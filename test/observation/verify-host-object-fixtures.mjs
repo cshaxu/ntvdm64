@@ -33,6 +33,27 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'original-mouse-units': {
+        unitComponent: 'mvdm-host',
+        cases: [
+            one('original-mouse-display_mode', ['PASS 8 mode cases and bidirectional VDD transitions without INT33'],
+                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_display_mode_test.c' }),
+            one('original-mouse-ega_restore', ['PASS EGA cursor temporary geometry restored'],
+                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_ega_restore_test.c' }),
+            one('original-mouse-cursor-state', ['PASS original software text cursor:', 'PASS saved text owner:'],
+                { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c' }),
+            one('original-mouse-coordinates', ['PASS original-coordinate-contract'],
+                { source: 'test/mvdm-host/softpc.new/host/src/original_mouse_coordinates_test.c' })
+        ],
+        after: ['src/mvdm-host/softpc.new/base/keymouse/mouse_io.c', host + 'nt_mouse.c',
+            'test/mvdm-host/softpc.new/base/keymouse/original_mouse_text_cursor_test.c']
+    },
+    'fm-service-unit': {
+        worker: true, target: 'fm_service_fixture', unitComponent: 'mvdm-host',
+        cases: [one('fm_service_fixture', ['PASS product FM: unavailable service, absent/failed/open MIDI, timer writes and repeated cleanup'],
+            { source: 'test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c' })],
+        after: [host + 'nt_sbfm.c']
+    },
     'wow-edit-contracts': {
         productGraph: { x86: 'wow32' }, unitComponent: 'mvdm-host', timeout: 15000,
         artifacts: ['edit-production-object.txt'],
@@ -311,7 +332,8 @@ Object.assign(profiles, {
     },
     'redirector-providers': {
         worker: true, redirector: true,
-        cases: [one('redirector-netapi-provider-test', [/assertions=[1-9]\d* failures=0/], { copy: true, map: [
+        cases: [one('redirector-netapi-provider-test', [/assertions=[1-9]\d* failures=0/], {
+            copy: true, kind: 'host-integration', source: 'test/integration/redirector/redirector_netapi_provider_test.c', map: [
             ...['VrGetUserName', 'VrGetCDNames', 'VrGetComputerName', 'VrGetDomainName', 'VrGetLogonServer',
                 'VrNetGetDCName', 'VrNetWkstaSetInfo', 'VrReturnAssignMode', 'VrSetAssignMode']
                 .map(symbol => mapOwner(symbol, 'vrnetapi.obj'))

@@ -1,5 +1,5 @@
 /* Diagnostic pass-through: record the real coordinate service, never alter it. */
-/* Generate mouse-coordinate-owner.c using verify-original-mouse-coordinates.cjs
+/* Generate mouse-coordinate-owner.c using verify-mouse-coordinates-guest.cjs
  * guest, then compile this unit in place of nt_mouse.obj for diagnostics. */
 #define EmulateCoordinates observed_coordinates
 #include "mouse-coordinate-owner.c"

@@ -36,5 +36,5 @@ copy /b "%ROOT%\test\observation\fixtures\keyboard-profile.pif" "%PROFILE%.stage
 "%PIF%" update "%PROFILE%.stage" --program "%BINARY%\MEM.EXE" --config "%BINARY%\config.nt" --autoexec "%BINARY%\autoexec.nt"
 if errorlevel 1 exit /b %errorlevel%
 move /y "%PROFILE%.stage" "%PROFILE%" >nul || exit /b 1
-copy /b /y "%ROOT%\test\mvdm-host\fixtures\S45-KEYBOARD-NTVDM.REG" "%BINARY%\NTVDM.REG" >nul
+copy /b /y "%ROOT%\test\integration\shadow-readers\S45-KEYBOARD-NTVDM.REG" "%BINARY%\NTVDM.REG" >nul
 exit /b %errorlevel%

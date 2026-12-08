@@ -35,6 +35,12 @@ worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/sound_midi_fixture.obj")
 add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
+worker_unit("obj/tests/fm-service.obj"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c"
+  "/nologo /MT /W4 /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\" /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc\"")
+worker_link("fm_service_fixture.exe" "/nologo /out:$out" "kernel32.lib"
+  INPUTS "obj/tests/fm-service.obj" "obj/host/nt_sbfm.obj" "obj/compat/vdm_control.obj")
+worker_group(fm_service_fixture "fm_service_fixture.exe")
 worker_unit("obj/tests/dem_directory_reset_test.obj"
   "${NTVDM_REPO}/test/integration/dem_directory_reset_test.c" "${profile_8} /Gy")
 worker_link("dem-directory-reset-test.exe"
@@ -59,12 +65,12 @@ worker_unit("obj/tests/redirector/coordination.obj"
 list(APPEND redirector_fixture "obj/tests/redirector/coordination.obj")
 set(redirector_system "kernel32.lib ntdll.lib netapi32.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib legacy_stdio_definitions.lib")
 worker_unit("obj/tests/redirector/providers.obj"
-  "${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_netapi_provider_test.c" "${redirector_profile}")
+  "${NTVDM_REPO}/test/integration/redirector/redirector_netapi_provider_test.c" "${redirector_profile}")
 worker_unit("obj/tests/redirector/async.obj"
   "${NTVDM_REPO}/src/compat/mvdm_redirector_async.c" "${redirector_profile}")
 worker_unit("obj/tests/redirector/vrnetapi.obj"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnetapi.c"
-  "${profile_10} /Gy /FI\"${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_netapi_fixture_binding.h\"")
+  "${profile_10} /Gy /FI\"${NTVDM_REPO}/test/integration/redirector/redirector_netapi_fixture_binding.h\"")
 worker_unit("obj/tests/redirector/vrnmpipe.obj"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnmpipe.c"
   "${profile_10} /Gy /DMVDM_REDIRECTOR_WORKER_EXPORTS")

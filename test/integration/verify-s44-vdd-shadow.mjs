@@ -32,7 +32,7 @@ const [template, expectedVdd] = cases.get(selected);
 const observer = fs.realpathSync(input.Observer);
 const vdd = fs.realpathSync(input.Vdd);
 assert.equal(path.basename(vdd).toLowerCase(), expectedVdd);
-const registryTemplate = path.join(repo, 'test/mvdm-host/fixtures', template);
+const registryTemplate = path.join(repo, 'test/integration/vdd', template);
 const logRoot = buildOwnedPath(input.LogRoot);
 fs.mkdirSync(logRoot);
 const log = name => path.join(logRoot, name);

@@ -1115,6 +1115,37 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P103 Original mouse and FM unit ownership
+
+D0743-D0790 bring the fixed DIR audit to 790 of 1,389 entries, leaving 599.
+Move twelve VDD and shadow-registry inputs beside their integration runners.
+Verify their byte identity and live staging paths. Move the real-worker
+redirector provider and its binding header to integration. The tab-stop
+companions at their fixed DIR positions were already delivered in P102.
+
+Replace three standalone mouse build runners with the shared fixture build.
+The restore-dispatch unit calls the same text-cursor assertions, eliminating
+the second executable and invocation. The coordinate fixture moves to the
+host owner. Both the shared projection and the retained guest diagnostic take
+the default video mode from current source. The dedicated guest diagnostic
+still builds its observer input and passed against the controlled guest
+memory and IRQ seam.
+
+Move the FM fixture link into the worker graph that already owns its
+production FM object. Attach it to the shared unit selector without requiring
+an object to be staged from a separately configured build. Audio hardware
+still stays outside the selected FM unit.
+
+The five newly selected cases passed in isolation. The checkpoint passed
+309 named cases in 441 architecture runs, with 95 cases outside its selection.
+Wall time was 106.200 s, including 0.752 s preparation, 71.353 s cached
+builds and 33.634 s execution and reporting. The relocated redirector
+provider target compiled and linked. Evidence:
+`build/t492-s8/p103-focused-cursor-state/timings.json`,
+`build/t492-s8/audited-unit-p103-cursor-state/checkpoint.json`,
+`build/t492-s8/p103-mouse-diagnostic/result.json` and
+`build/t492-s8/p103-redirector-build.log`.
+
 ### P102 WOW edit, COMMAND and DOS layout ownership
 
 D0715-D0742 bring the fixed DIR audit to 742 of 1,389 entries, leaving 647.

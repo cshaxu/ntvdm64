@@ -113,7 +113,7 @@ async function verify(name, out) {
         if (NoShadow === '1') {
             if (fs.existsSync(shadow)) fs.unlinkSync(shadow);
         } else {
-            const fixture = FixturePath ?? path.join(repo, 'test/mvdm-host/fixtures/S45-' + (named[name] ?? 'CPUENV') + '-NTVDM.REG');
+            const fixture = FixturePath ?? path.join(repo, 'test/integration/shadow-readers/S45-' + (named[name] ?? 'CPUENV') + '-NTVDM.REG');
             fs.copyFileSync(fixture, shadow);
             assert.equal(hashFile(shadow), hashFile(fixture), 'Registry fixture differs after staging');
         }

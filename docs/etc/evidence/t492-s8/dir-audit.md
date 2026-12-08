@@ -756,3 +756,51 @@ the original ID with a suffix.
 | D0740 | `dpmi32/dpmi_swint_selected_fixture.c` | DPMI interrupt ownership and stack rollback | Keep the existing DPMI32 unit and default registration. |
 | D0741 | `dpmi32/monitor_tib_layout_test.c` | Original monitor TIB offsets checked by the selected DPMI fixture | Record the supporting source separately without counting a duplicate executable. |
 | D0742 | `dpmi32/pm_entry_contract_fixture.c` | Protected-mode entry and descriptor transition | Keep the existing DPMI32 unit and default registration. |
+| D0743 | `S44-ENTRY-HOOK-NTVDM.REG` | VDD startup registration | Move beside VDD integration. |
+| D0744 | `S44-MEMORY-NTVDM.REG` | VDD memory profile | Move beside VDD integration. |
+| D0745 | `S44-TERMINATE-NTVDM.REG` | VDD shutdown registration | Move beside VDD integration. |
+| D0746 | `S45-BOOTDRIVE-ABSENT-NTVDM.REG` | Missing boot-drive value | Move to shadow-reader integration. |
+| D0747 | `S45-BOOTDRIVE-MALFORMED-NTVDM.REG` | Malformed boot-drive value | Move to shadow-reader integration. |
+| D0748 | `S45-BOOTDRIVE-NTVDM.REG` | Valid boot-drive value | Move to shadow-reader integration. |
+| D0749 | `S45-CPUENV-MALFORMED-NTVDM.REG` | Malformed CPU environment | Move to shadow-reader integration. |
+| D0750 | `S45-CPUENV-NTVDM.REG` | Valid CPU environment | Move to shadow-reader integration. |
+| D0751 | `S45-KEYBOARD-NTVDM.REG` | Keyboard selection profile | Move to shadow-reader integration and update the staging CMD. |
+| D0752 | `S45-VDD-MULTILINE-NTVDM.REG` | Multiline VDD list | Move beside VDD integration. |
+| D0753 | `S45-WOW-CONFIG-MALFORMED-NTVDM.REG` | Malformed WOW policy | Move to shadow-reader integration. |
+| D0754 | `S45-WOW-CONFIG-NTVDM.REG` | Valid WOW policy | Move to shadow-reader integration. |
+| D0755 | `tabstop-object-types.h` | Type declarations for the original edit object | Record the earlier P102 move beside the WOW32 unit. |
+| D0756 | `tabstop-release-seams.c` | Bounded release provider for both edit invocations | Record the earlier P102 move beside the WOW32 unit. |
+| D0757 | `wordbreak-object-fixture.c` | Six word-break cases | Record the earlier P102 move and shared registration. |
+| D0758 | `niddb_no_retry_fixture.c` | Allocation failure without retry against the real BIOS object | Keep the existing owner and default unit. |
+| D0759 | `ccpu_debug_match_test.c` | Original debugger match predicate | Keep the isolated CPU unit. |
+| D0760 | `ccpu_event_consumers.c` | Current CPU event consumers with controlled delivery | Keep the existing CPU unit. |
+| D0761 | `ccpu_leaf_declarations.c` | Compile-time CPU ABI and wrong-shape rejection | Keep the standalone build contract separate from executable units. |
+| D0762 | `ccpu_neg64_test.c` | Arithmetic and guard boundaries | Keep the existing CPU unit. |
+| D0763 | `ccpu_notification_fixture.c` | CPU scheduling and notification boundaries | Keep the existing CPU unit. |
+| D0764 | `ccpu_tlb_test.c` | Bounded invalidation and page witnesses | Keep the existing CPU registration and backfill its inventory row. |
+| D0765 | `guest_location_test.c` | CCPU location and range wrapper with inward context | Keep the existing CPU registration. |
+| D0766 | `guest_memory_coordination_test.c` | Scoped CCPU memory coordination | Keep the existing CPU registration and backfill its inventory row. |
+| D0767 | `original_mouse_coordinates_test.c` | Coordinate helpers from the original host mouse source | Move to its host owner and select it in the shared units. |
+| D0768 | `original_mouse_display_mode_test.c` | INT33 entry and VDD mode transitions on controlled inputs | Select it in the shared units. |
+| D0769 | `original_mouse_ega_restore_test.c` | EGA temporary geometry restoration | Select it in the shared units with assertions enabled. |
+| D0770 | `original_mouse_restore_dispatch_test.c` | Saved ownership and restore dispatch | Select it as the shared case for restore and text cursor assertions. |
+| D0771 | `original_mouse_text_cursor_test.c` | Software text cursor masks, position and restore | Exercise once through restore dispatch. Remove the separate build and invocation. |
+| D0772 | `verify-mouse-display-mode.cjs` | Standalone original display-mode projection | Replace with the shared build and runner. |
+| D0773 | `verify-mouse-ega-restore.cjs` | Standalone EGA body projection | Replace with the shared build and runner. |
+| D0774 | `verify-mouse-restore-dispatch.cjs` | Standalone text cursor and restore dispatch projection | Replace with the shared build and runner. |
+| D0775 | `verify-original-mouse-coordinates.cjs` | Unit producer and relative mouse integration diagnostic | Move the diagnostic to integration and replace its unit modes with the shared build. |
+| D0776 | `blocked_video_tick_test.c` | CPU ticks remain live while the presentation provider is blocked | Keep the bounded host unit. |
+| D0777 | `nt_sbfm_test.c` | Original FM callbacks without sound hardware | Link in the worker's own graph and select in the shared units. |
+| D0778 | `planar_painter_object_fixture.c` | Device memory, dirty range and publication order | Keep the existing selected-object unit. |
+| D0779 | `redirector_loader_dll.c` | Controlled dummy DLL provider for loader unit | Keep near the loader fixture. |
+| D0780 | `redirector_loader_test.c` | Loader rollback, missing exports and reuse | Keep the existing selected-source unit. |
+| D0781 | `softpc_delay_heartbeat_fixture.c` | Deterministic delay and heartbeat scheduling | Keep the bounded host unit. |
+| D0782 | `softpc_ica_lock_fixture.c` | ICA lock and IRQ gate ownership | Keep the bounded host unit. |
+| D0783 | `video7_packed_painter_test.c` | Packed renderer, written pixels and untouched space | Keep the bounded host unit. |
+| D0784 | `gameport_test.c` | Joystick state and timing at the VDD boundary | Keep the default unit and backfill its inventory row. |
+| D0785 | `dlc_worker_event_test.c` | DLC thread and event creation rollback | Keep the projected redirector unit. |
+| D0786 | `redir_async_queue_test.c` | Existing redirector queue and interrupt glue | Keep the projected redirector unit. |
+| D0787 | `redirector_lifecycle_test.c` | Controlled original initialization and DOS cleanup | Keep the existing owner and default unit. |
+| D0788 | `redirector_netapi_fixture_binding.h` | Win32 seam for whole-worker redirector test | Move beside redirector integration. |
+| D0789 | `redirector_netapi_provider_test.c` | Selected providers linked through worker session and guest memory | Move to redirector integration and label the existing profile. |
+| D0790 | `remote_computer_name_test.c` | Original name conversion and host API boundary | Keep the isolated redirector unit. |

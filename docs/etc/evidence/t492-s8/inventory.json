@@ -969,20 +969,16 @@
       "path": "test/adapter-mvdm-host-out/wow/dialog-template/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "remove",
-      "classification": "removed",
-      "evidence": "The original dialog template now builds against the production declaration header. No test, projection or build input includes this legacy stand-in.",
-      "reviewedSha256": "b8176b82b33405d180e3c53ecf7c009e2019282df217ffd5b8a6bd8b027b5b31",
-      "delivery": "T492 S8 P62",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Matched by the existing selected x86 CPU TLB target.",
+      "reviewedSha256": "663b82b425f4a1ac93502ad4f037661d467cca2e195371fe00fdf1a1b94904cd",
+      "delivery": "T492 S8 P103",
       "buildEvidence": [
-        "tools/build/wow-controls/projections.cmake",
-        "tools/build/wow-controls/units.cmake",
-        "tools/build/wow32/bitmap-tests.cmake",
-        "tools/build/wow32/common-return.cmake",
-        "tools/build/wow32/units.cmake"
+        "tools/build/worker/cpu-tests.cmake"
       ],
       "assertionMarkers": [],
-      "currentPath": null
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c"
     },
     {
       "order": 33,
@@ -2687,14 +2683,16 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retire",
-      "classification": "unselected-instrumentation",
-      "evidence": "No current target defines WOW_NAME_ALLOC_PROBE or applies its forced include. Reverified supported ordinary creation and unwind after removing the dormant instrumentation.",
-      "reviewedSha256": "3f11ae3c6d50a4df65efd41e7fbe9f71e17243dead81fc920a40090489bd2886",
-      "delivery": "removed",
-      "buildEvidence": [],
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Existing selected-object joystick device unit.",
+      "reviewedSha256": "ab6dd5f079d4acaa9115a2405cdec2989c2fb9961a12ace344e27c52c7f29a2a",
+      "delivery": "T492 S8 P103",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ],
       "assertionMarkers": [],
-      "currentPath": null
+      "currentPath": "test/mvdm-host/vdd/vjoy/gameport_test.c"
     },
     {
       "order": 131,
@@ -10700,168 +10698,180 @@
       "path": "test/mvdm-host/fixtures/S44-ENTRY-HOOK-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "ed5e3a1840b2bea49b59aa5a850c7e63fbedd1afae9d1ee57f4fd2bd2fdd1017",
       "evidence": "Selected isolated VDD shadow profile for S44-ENTRY-HOOK.",
       "buildEvidence": [
         "test/integration/verify-s44-vdd-shadow.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/vdd/S44-ENTRY-HOOK-NTVDM.REG"
     },
     {
       "order": 743,
       "path": "test/mvdm-host/fixtures/S44-MEMORY-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "627be1d92b522cda0cf4482a88a6b8dafbcf58e5cf16e466c9c6903943a0fb41",
       "evidence": "Selected isolated VDD shadow profile for S44-MEMORY.",
       "buildEvidence": [
         "test/integration/verify-s44-vdd-shadow.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/vdd/S44-MEMORY-NTVDM.REG"
     },
     {
       "order": 744,
       "path": "test/mvdm-host/fixtures/S44-TERMINATE-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "5d670592da8a45e48ea975ba6d471830cbbf724d190b90feed688852722d02ec",
       "evidence": "Selected isolated VDD shadow profile for S44-TERMINATE.",
       "buildEvidence": [
         "test/integration/verify-s44-vdd-shadow.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/vdd/S44-TERMINATE-NTVDM.REG"
     },
     {
       "order": 745,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-ABSENT-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "e3e217b97363c847ca03b8ba337cf27c53cab0979cb105995fda1c397fc8a767",
       "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE-ABSENT.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-BOOTDRIVE-ABSENT-NTVDM.REG"
     },
     {
       "order": 746,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "a0a460f6d8534f6d4a9d7507948dda2b5f1ef74680c6677b8a944578567952d5",
       "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE-MALFORMED.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-BOOTDRIVE-MALFORMED-NTVDM.REG"
     },
     {
       "order": 747,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "b81deb1e08d219242df603956f4deb60b66ba276d600021b04ea225210ea1f92",
       "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-BOOTDRIVE-NTVDM.REG"
     },
     {
       "order": 748,
       "path": "test/mvdm-host/fixtures/S45-CPUENV-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "55f833307e88b02caf42faa1ba3caa470d845c4dae843642d2b630b59bd43cd8",
       "evidence": "Distinct isolated shadow-reader input selected by CPUENV-MALFORMED.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-CPUENV-MALFORMED-NTVDM.REG"
     },
     {
       "order": 749,
       "path": "test/mvdm-host/fixtures/S45-CPUENV-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "6de9cf2d9b8bd952fecafec683f4ba728db653fef5b16a79b3c4618425f7bb61",
       "evidence": "Distinct isolated shadow-reader input selected by CPUENV.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-CPUENV-NTVDM.REG"
     },
     {
       "order": 750,
       "path": "test/mvdm-host/fixtures/S45-KEYBOARD-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "db44da50b54f10a0e398e6fcb4eae8ac0cb67ff35181c3f8bcd7d3b15fc9a556",
       "evidence": "Profile for the existing keyboard fixture staging CMD.",
       "buildEvidence": [
         "tools/test/prepare-keyboard-test.cmd"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-KEYBOARD-NTVDM.REG"
     },
     {
       "order": 751,
       "path": "test/mvdm-host/fixtures/S45-VDD-MULTILINE-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "237d2345d468bd4d23344f75935d26581ae03717989289e0c2b71ffe24a74dd7",
       "evidence": "Selected isolated VDD shadow profile for S45-VDD-MULTILINE.",
       "buildEvidence": [
         "test/integration/verify-s44-vdd-shadow.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/vdd/S45-VDD-MULTILINE-NTVDM.REG"
     },
     {
       "order": 752,
       "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "51152a1b4336585a79be0a65858dc6b3801810724dfd3e4593e63b7bc6cdee8f",
       "evidence": "Distinct isolated shadow-reader input selected by WOW-CONFIG-MALFORMED.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-WOW-CONFIG-MALFORMED-NTVDM.REG"
     },
     {
       "order": 753,
       "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-NTVDM.REG",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "integration-input",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "c0a1b8511ea16396eb0804fb285693337473088da1061185eec15e595b716680",
       "evidence": "Distinct isolated shadow-reader input selected by WOW-CONFIG.",
       "buildEvidence": [
         "test/integration/verify-shadow-readers.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/shadow-readers/S45-WOW-CONFIG-NTVDM.REG"
     },
     {
       "order": 754,
@@ -10885,14 +10895,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "87f19e914f243eabf0134e5279d9c1c168b60312a5242101960eb096fe758bc6",
-      "delivery": "unchanged",
-      "evidence": "Check lifetime, transfer and failure",
+      "classification": "unit",
+      "reviewedSha256": "7ca9194db2d0193f5bd615c1bd4c9f9d1f005a98c5084e0b26ad5dc96ef47445",
+      "delivery": "T492 S8 P103",
+      "evidence": "Existing owner-scoped guest memory coordination unit.",
       "evidenceBasis": "T485 S25 exact source object 70ddbb82e9df76e7980cecc2d34fc13577ff0d11; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c"
     },
     {
       "order": 756,
@@ -11216,13 +11227,18 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_coordinates_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P103",
       "evidence": "Selected original coordinate scaling and clamping under exact input controls.",
       "reviewedSha256": "4fd80aa0c50e9b659d182a1474c0f35afca9d4817224b1f5ae87a44a729358fe",
       "currentReferenceCandidates": [
         "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/original_mouse_coordinates_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -11230,13 +11246,17 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_display_mode_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P103",
       "evidence": "Eight display modes and VDD transitions without INT33.",
       "reviewedSha256": "0e1677f568c7bb1f17826e6df804ce7548342b73c5a0da16a528285f934f563f",
       "currentReferenceCandidates": [
         "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-display-mode.cjs"
+      ],
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -11244,13 +11264,17 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_ega_restore_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P103",
       "evidence": "EGA restore and temporary geometry correctness.",
       "reviewedSha256": "0569e65162e05f7dfccdc2b342b90125439c9d3588207d39a565559656929f17",
       "currentReferenceCandidates": [
         "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-ega-restore.cjs"
+      ],
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -11258,13 +11282,17 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P103",
       "evidence": "Restore dispatch, text ownership and one consumption boundaries.",
       "reviewedSha256": "7eea99018f1f8ff0aa937b9883b85d05a8af1e9ab0700ba408eca4b44177cacc",
       "currentReferenceCandidates": [
         "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-restore-dispatch.cjs"
+      ],
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -11272,13 +11300,14 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_text_cursor_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "consolidate",
+      "classification": "fixture-support",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "b36009febc6170322ea67a1ea678493ffd8bce43c380f4925076a07a966fa836",
-      "evidence": "Verify restore and update with synthetic cells",
+      "evidence": "This source supplies the text cursor assertions executed by the restore-dispatch unit. There is one executable and no separate producer.",
       "buildEvidence": [
-        "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c"
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ],
       "evidenceBasis": "T485 S25 exact source 0215b109a57a674002560539cd4ef57fe5411c1c and direct current build or runner reference."
     },
@@ -11287,45 +11316,64 @@
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-display-mode.cjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Builds selected display mode bodies for scoped inputs.",
-      "reviewedSha256": "d77d4a88d3be03a8773a4a769cb1768f963c2d05d19badbc7e2bf37baf61f341"
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P103",
+      "evidence": "Current-source projection and assertions are now run by the shared unit suite.",
+      "reviewedSha256": "d77d4a88d3be03a8773a4a769cb1768f963c2d05d19badbc7e2bf37baf61f341",
+      "historicalBlob": "5c2f1715b65ad173f18f3fb39955c69fad38c3f7",
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 782,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-ega-restore.cjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Builds sole EGA restore fixture with original selected implementation.",
-      "reviewedSha256": "d53dddbefcd3ca6f007a80f473ca10f9b624e7fc65ce1d6eb7523d3db31f9887"
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P103",
+      "evidence": "Current-source projection and assertions are now run by the shared unit suite.",
+      "reviewedSha256": "d53dddbefcd3ca6f007a80f473ca10f9b624e7fc65ce1d6eb7523d3db31f9887",
+      "historicalBlob": "bd54862dc0f3d4f580163c438c73861acaf01e11",
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 783,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-restore-dispatch.cjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Builds restore dispatch fixture and checks original scope.",
-      "reviewedSha256": "f7f662d9a173d88227fa280d9e1f96f9c5d3bafcca3333b373d35587d4173e64"
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P103",
+      "evidence": "Current-source projection and assertions are now run by the shared unit suite.",
+      "reviewedSha256": "f7f662d9a173d88227fa280d9e1f96f9c5d3bafcca3333b373d35587d4173e64",
+      "historicalBlob": "ef015ffc796fb73a79e9db9e580b33c42493c7eb",
+      "buildEvidence": [
+        "tools/build/fixtures/original-mouse-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 784,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration-diagnostic",
+      "delivery": "T492 S8 P103",
       "evidence": "Original coordinate cases and production relative adapter in controlled fixtures.",
-      "reviewedSha256": "7eb11758773fe8f48226e83fe285b4a5ad58e1a7294b08b3247f62f8b4de8f83",
+      "reviewedSha256": "79ac757cb5f38ef0758186bf173b8637fb7e7214e62eb24fab71c9ad77bc84c1",
       "currentReferenceCandidates": [
+        "test/integration/ntvdm64-386/mouse-coordinate-observer.c"
+      ],
+      "currentPath": "test/integration/ntvdm64-386/verify-mouse-coordinates-guest.cjs",
+      "buildEvidence": [
         "test/integration/ntvdm64-386/mouse-coordinate-observer.c"
       ]
     },
@@ -11334,14 +11382,15 @@
       "path": "test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "register",
+      "classification": "unit",
       "reviewedSha256": "76e7b6e9375e137bc421794882e345f71ee65859a47b1776dbd57031de37ba24",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "evidence": "FM initialized/unavailable/failed MIDI, timer messages and repeat cleanup",
       "evidenceBasis": "T485 S25 exact source object 538cd77d3b1726cb79856c7710a051fbd0db4ce4; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/CMakeLists.txt"
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -11617,29 +11666,33 @@
       "path": "test/mvdm-host/vdmredir/redirector_netapi_fixture_binding.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "ed4b1b0e11e543cf4724f540ef151ea0af85c6d50cc0b71d10781e084c085af3",
       "evidence": "Force-include Win32 NetAPI substitutions for the exact selected provider",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 5cc105fc4721666f6c078f4ae2825e40a8f70e1c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 5cc105fc4721666f6c078f4ae2825e40a8f70e1c and direct current build or runner reference.",
+      "currentPath": "test/integration/redirector/redirector_netapi_fixture_binding.h"
     },
     {
       "order": 804,
       "path": "test/mvdm-host/vdmredir/redirector_netapi_provider_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P103",
       "reviewedSha256": "3b48e17ba0fc0ac391418c232723357f2653242a2cf31bcb3005961ac7864f6a",
       "evidence": "Selected native provider responses and per-operation failure results.",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
-      ]
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/integration/redirector/redirector_netapi_provider_test.c"
     },
     {
       "order": 805,
