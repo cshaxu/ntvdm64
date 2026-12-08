@@ -18,6 +18,7 @@ active-packet transition does not change any candidate's proposed scope.
 | 1 | Guest Windows / host bidirectional launch routing research — investigate redirecting guest double-click launches to the host and routing MS-DOS VM host-command requests back to guest Windows, with explicit execution-location choices. | [Proposal](../proposals/proposal-win31-bidirectional-launch-routing-001.md) |
 | 2 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
 | 3 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
+| 4 | XP MVDM capability expansion and compatibility footprint reduction — identify missing XP capabilities worth integrating and reduce the compat and non-mvdm closure by reusing original MVDM or suitable host APIs. | [Proposal](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) |
 
 ## Historical dispositions
 
