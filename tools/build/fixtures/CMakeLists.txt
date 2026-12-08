@@ -62,6 +62,7 @@ fixture(native-hook-packet CL test/common/native-hook/packet_test.c src/common/n
 set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
 target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 fixture(native-launch-codec CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
+fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-base/connection.c)
 fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c src/compat/opennt_support_rtl.c)
 set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
 fixture(monitor-printer CL test/compat/monitor_printer_test.c src/compat/mvdm_vdm_tib.c

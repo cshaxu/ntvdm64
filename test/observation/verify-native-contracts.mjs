@@ -460,6 +460,11 @@ const profiles = {
         cases: [{ image: 'native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
+    'worker-io-connection': {
+        component: 'worker-base', testKind: 'unit',
+        cases: [{ image: 'worker-io-connection', marker: /^PASS worker I\/O acquisition/m }],
+        architectures: ['x86', 'x64']
+    },
     'native-launch-codec': {
         component: 'common', testKind: 'unit',
         cases: [{ image: 'native-launch-codec', marker: /^PASS native launch codec round-trip/m }],

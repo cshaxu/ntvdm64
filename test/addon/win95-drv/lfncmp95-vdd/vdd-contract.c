@@ -277,35 +277,51 @@ static void open_contract(void)
     request_validation();
 }
 
+static void time_contract(void)
+{
+    SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
+    SYSTEMTIME input={1995,12,0,8,9,50,1,230};
+    FILETIME local, utc, packed, zero={0};
+    WORD date, clock;
+    CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
+    CHECK(SystemTimeToFileTime(&input,&local));
+    CHECK(LocalFileTimeToFileTime(&local,&utc));
+    CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
+    CHECK(FileTimeToDosDateTime(&local,&date,&clock));
+    CHECK(packed.dwLowDateTime==((DWORD)date<<16|clock) && !packed.dwHighDateTime);
+    CHECK(dempLFNConvertFileTime(&packed,&zero,1)==0);
+    CHECK(packed.dwLowDateTime==0x00210000 && !packed.dwHighDateTime);
+    CHECK(dempLFNConvertFileTime(&packed,&utc,0)==0 && !memcmp(&packed,&utc,sizeof(utc)));
+    CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
+}
+
+static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
+{
+    observed_cf=99;init();CHECK(observed_cf==0);
+    wire=request();wire.action=1;
+    dispatch();CHECK(observed_cf==0 && observed_ax==0 && wire.handle==7 && wire.taken==1);
+    close_associated();
+    wire=request();wire.version++;
+    dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
+    namespace_contract(dispatch);
+}
+
 int wmain(int argc,WCHAR **argv)
 {
-    if(argc==3 && !wcscmp(argv[1],L"--unit")) {
+    CHECK(argc==3);
+    if(!wcscmp(argv[1],L"--unit")) {
         set_root(argv[2]);
+        time_contract();
         open_contract();
+        CHECK(bind_worker());
+        dispatch_contract(LfnInit,LfnDispatch);
         CHECK(DeleteFileW(owned_file()));
-        puts("PASS LFNCMP95 open disposition, sharing, DOS handle transfer and refusal");
+        puts("PASS LFNCMP95 open, namespace, search and DOS status contracts");
         return 0;
     }
-    CHECK(argc==3);
     set_root(argv[1]);
-    {
-        SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
-        SYSTEMTIME input={1995,12,0,8,9,50,1,230};
-        FILETIME local, utc, packed, zero={0};
-        WORD date, clock;
-        CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
-        CHECK(SystemTimeToFileTime(&input,&local));
-        CHECK(LocalFileTimeToFileTime(&local,&utc));
-        CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
-        CHECK(FileTimeToDosDateTime(&local,&date,&clock));
-        CHECK(packed.dwLowDateTime==((DWORD)date<<16|clock) && !packed.dwHighDateTime);
-        CHECK(dempLFNConvertFileTime(&packed,&zero,1)==0);
-        CHECK(packed.dwLowDateTime==0x00210000 && !packed.dwHighDateTime);
-        CHECK(dempLFNConvertFileTime(&packed,&utc,0)==0 && !memcmp(&packed,&utc,sizeof(utc)));
-        CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
-    }
+    time_contract();
     open_contract();
-    CHECK(GetFileAttributesW(owned_file())!=INVALID_FILE_ATTRIBUTES);
     {
         HMODULE dll=LoadLibraryW(argv[2]);
         void (WINAPI *init)(void), (WINAPI *dispatch)(void);
@@ -313,13 +329,7 @@ int wmain(int argc,WCHAR **argv)
         init=(void (WINAPI *)(void))GetProcAddress(dll,"LfnInit");
         dispatch=(void (WINAPI *)(void))GetProcAddress(dll,"LfnDispatch");
         CHECK(init && dispatch);
-        observed_cf=99;init();CHECK(observed_cf==0);
-        wire=request();wire.action=1;
-        dispatch();CHECK(observed_cf==0 && observed_ax==0 && wire.handle==7 && wire.taken==1);
-        close_associated();
-        wire=request();wire.version++;
-        dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
-        namespace_contract(dispatch);
+        dispatch_contract(init,dispatch);
         CHECK(FreeLibrary(dll));
     }
     CHECK(DeleteFileW(owned_file()));

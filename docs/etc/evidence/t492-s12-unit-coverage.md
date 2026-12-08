@@ -34,7 +34,7 @@ completeness still requires review within every row.
 | run16-exe | 3 | Binary admission and launch options. |
 | vdmredir-dll | 1 | DLL entry; original redirector provider checks belong to `mvdm-host`. |
 | vjoy-dll | provider | Build-only target composes the VJOY provider already exercised by `vjoy-gameport`. Retain live loader/device evidence for S13. |
-| worker-base | 6 | Input monitor, task observation and shutdown. |
+| worker-base | 8 | Input monitor, task observation, shutdown and I/O channel acquisition and release on x86 and x64. |
 | wow32-dll | 7 | Window control and task completion decisions, entry ABI and callback frame. |
 
 The untracked `src/tools` directory is outside the tracked-source census.
@@ -62,7 +62,7 @@ CREG navigation, pagination, value editing and transaction rejection.
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
 | LFNCMP95.386 | Registered | Request ABI and field conversion, INT 21 routing by operation/flags/handle, unchanged chaining and recursive-owner refusal with extended error. |
-| LFNCMP95.DLL | Registered | Open/create/truncate, Unicode path and data, sharing and handle inheritance, DOS handle transfer, error propagation and leak-free allocation failure. Namespace/search with actual DLL loading remains targeted. |
+| LFNCMP95.DLL | Registered | Open/create/truncate, Unicode path and data, sharing and handle inheritance, DOS handle transfer, error propagation and leak-free allocation failure. The default fixture also checks namespace, search and DOS timestamps. Actual DLL loading remains targeted. |
 | PDBCMP95.386 | Registered | PSP hook chains and preserves flags and updates readiness/fault evidence. Keep the original VMM32 layout and per-VM service comparisons focused. |
 | RMMCMP95.386 | Registered | Recognized caller, chaining, VM ownership, one-shot pairing and untouched caller code using synthetic relocation operands. |
 
@@ -254,3 +254,21 @@ The complete default checkpoint passed 592 runs in 175.227 s, with
 0.494 s preparation, 121.683 s cached builds and 52.370 s execution. The
 changed fixture graph reconfigured in this run. Both codec architectures
 and all 23 addon witnesses passed. See `build/t492-s12/units-p12-final/checkpoint.json`.
+
+## P13 worker I/O channel and LFNCMP95 namespace
+
+The worker-base fixture compiles the production connection code for x86 and
+x64 with controlled service replies and real owned event handles. It verifies
+acquire refusal, frontend wait failure, successful transfer, duplicate open
+refusal, release refusal with ownership intact and local close before the
+final acknowledgment, including acknowledgment failure.
+
+The default LFNCMP95 VDD fixture now also exercises DOS aliases, directory
+and attribute requests, search lifecycle, timestamp conversion and cleanup.
+The targeted test against the built DLL and the unit use the same namespace
+assertions. The targeted DLL registration and dispatch test passed.
+
+The complete default checkpoint passed 594 runs in 175.213 s, with
+0.567 s preparation, 112.848 s cached builds and 60.974 s execution. All
+23 addon images had passing default witnesses. See
+`build/t492-s12/units-p13-final-b/checkpoint.json`.
