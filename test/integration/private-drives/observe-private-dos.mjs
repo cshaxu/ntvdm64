@@ -12,10 +12,10 @@ export function stageDos(packageRoot, testFiles, run) {
     });
 }
 
-export async function observeDos(stage, binary, log, guests, environment = {}) {
+export async function observeDos(stage, binary, log, guest, { args: guestArgs = [], environment = {} } = {}) {
     const report = path.join(log, 'observer.txt');
     const args = [path.join(binary, 'run16.exe'), stage, report, '--wait', path.join(binary, 'FORCEDOS.EXE'),
-        ...guests.map(name => path.join(stage, 'tests', name)), '--observation-timeout-ms', '30000'];
+        path.join(stage, 'tests', guest), ...guestArgs, '--observation-timeout-ms', '30000'];
     const result = await runOwned(observer, args, {
         stdout: path.join(log, 'observer.log'), stderr: path.join(log, 'observer.err'), timeout: 45000,
         env: { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),

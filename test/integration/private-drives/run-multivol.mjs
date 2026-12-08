@@ -62,7 +62,7 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
         if (fs.existsSync(installedProvider)) fs.unlinkSync(installedProvider);
     } else fs.copyFileSync(provider, installedProvider);
 
-    await observeDos(stage, binary, out, [probeName], { NTVDM_FAT_LOG: path.join(out, 'fat.log') });
+    await observeDos(stage, binary, out, probeName, { environment: { NTVDM_FAT_LOG: path.join(out, 'fat.log') } });
     const witness = missingDll ? 'NOADDON.TXT' : 'MULTIDOS.TXT';
     fs.copyFileSync(path.join(c, witness), path.join(out, witness));
     assert(!fs.readdirSync(out).some(name => /\.boot$/i.test(name)), 'Unexpected persistent boot state');

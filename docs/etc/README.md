@@ -3333,3 +3333,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S12 final Full and unit verification](evidence/t492-s12-final-verification.json).
 - [T492 S13 integration coverage baseline](evidence/t492-s12-integration-audit.md).
 - [T492 S13 DIR-ordered integration candidate index](evidence/t492-s12-integration-index.tsv).
+- [T492 S13 integration execution and measurements](evidence/t492-s13-integration-execution.md).

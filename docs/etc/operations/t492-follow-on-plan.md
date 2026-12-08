@@ -205,7 +205,7 @@ records 597 unit runs and Full 30/30 on the unchanged published package.
 
 ## S13 Finish integration test restructuring and Full timing
 
-S13 is planned after S12. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
+S13 is active after S12. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
 for the initial coverage and reuse work, and the [S12 receipt](../evidence/t492-s12-final-verification.json)
 for the latest single-run timing baseline with the complete unit gate included.
 
@@ -227,6 +227,8 @@ remain outside Full and why.
 
 Carry forward the [baseline audit](../evidence/t492-s12-integration-audit.md)
 and [DIR-ordered candidate index](../evidence/t492-s12-integration-index.tsv).
+Record reviewed entries and measured batches in the
+[S13 execution record](../evidence/t492-s13-integration-execution.md).
 
 ## Owner-directed rename delivery
 
