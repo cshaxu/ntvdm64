@@ -1,8 +1,9 @@
 # T492 follow-on execution plan
 
-S1 through S7, S9 and S10 are closed. [Current](../../states/CURRENT.md) records
-the owner-directed admission of S11. S8 completed its unit phase. Its
-integration rework and unfiltered Full timing obligation remain deferred.
+S1 through S10 are closed. [Current](../../states/CURRENT.md) records the
+owner-directed admission of S11. S8 delivered the unit phase and initial
+integration consolidation. The owner assigned the remaining integration
+restructuring and unfiltered Full timing obligation to S12.
 
 ## S7 Preserve the window across temporary DOS graphics-buffer release
 
@@ -15,7 +16,7 @@ Console return. Retain the original buffer and input ownership contracts.
 Verify DOS and native launches, DOSONLY controls, real display transitions,
 ordered input retirement, and failure or cancellation cleanup.
 
-## S8 Profile and reduce Full verification time
+## S8 Delivered test consolidation and timing baseline
 
 The [initial coverage and timing record](../evidence/t492-s8/audit.md#final-verification-and-closure)
 is the rework baseline. Complete unit ownership and assertion cleanup first.
@@ -153,7 +154,7 @@ passed 30 of 30 gates in one unfiltered run, including all 561 unit
 executions, Win3.0 enhanced and Win3.1 standard startup, the Win3.1
 enhanced and Win95 desktop/audio and full-screen round trips, WOW
 and the DOS4GW/NESticle menu. The measured wall time was 1,430.967
-seconds. S8's deferred 600-second performance target remains open.
+seconds. The outstanding 600-second target is tracked in S12.
 
 ## S11 Audit and simplify existing C tools
 
@@ -185,6 +186,22 @@ entrypoints and affected consumers with targeted tests. At closure report
 the inventory total and counts retired, converted to CMD/CMake, converted
 to JavaScript, or retained with evidence. Apply the current verification and
 publication rules to the files actually changed.
+
+## S12 Finish integration test restructuring and Full timing
+
+The owner assigned the remaining S8 integration work to the tail of T492.
+Admit it after S11 closure. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
+for the initial coverage and reuse work, and the [S10 receipt](../evidence/t492-s1/s10-full-verification.json)
+for a single-run timing baseline with the unit gate included.
+
+Review remaining integration cases in directory order. Record the wall time
+spent in unit execution, each integration gate, and runner preparation and
+cleanup. Merge compatible guest scenarios in one session with independent
+readiness, assertions and cleanup, and preserve startup, failure and isolation
+coverage where a fresh process is required. Apply the earlier S8 coverage
+and environment rules to every change. Keep the complete unit gate in both
+delivery modes. Accept the unfiltered Full suite at at most 600 seconds
+end to end on equivalent inputs, including units, setup and cleanup.
 
 ## Owner-directed rename delivery
 

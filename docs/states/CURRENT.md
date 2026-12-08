@@ -7,8 +7,8 @@ The owner admitted S11 after S10 closure.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-is complete. Its integration rework and 600-second Full acceptance remain
-deferred.
+and the initial integration consolidation are delivered. The owner transferred
+the remaining integration work and 600-second Full target to planned S12.
 S10 P1 removes two original x86 RTL assembler objects from the production
 worker archive in favor of the reached NTDLL exports. The [provider audit
 and P1 result](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
@@ -114,11 +114,19 @@ window/input/lifetime results. The owner accepts S7 closure and admits S8.
 
 ## S8 Closure Record
 
+**Disposition: delivered scope closed; remaining integration work transferred to S12.**
 The [unit phase delivery](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-passed 561 executions through both delivery entries. At the owner-directed
-handoff to S10, the remaining integration restructuring and unfiltered
-600-second Full acceptance are recorded as deferred. Full S8 product
-acceptance remains outstanding.
+passed 561 executions through both delivery entries. The standalone cached
+checkpoint took 114.500 seconds including 30.651 seconds for test execution
+and reporting. The S8 Full integration and control gates took 1,546.137
+seconds of passing gate time, or 1,665.849 seconds inside the runner across
+both attempts including preparation and the failed preflight.
+
+The later [S10 Full receipt](../etc/evidence/t492-s1/s10-full-verification.json)
+records 30 passing gates in 1,430.967 seconds. Of that run, the unit gate
+took 95.757 seconds, the remaining gates totaled 1,286.539 seconds, and
+48.671 seconds were outside gate timings. The [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-finish-integration-test-restructuring-and-full-timing)
+owns the unfiltered 600-second acceptance criterion.
 
 The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
 test files and the roles of 119 external candidates. On the same S7 host
@@ -211,6 +219,6 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery. S8 unit work is complete and its integration
-work is deferred. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 is closed. S11 is active.
+window continuity delivery. S8 is closed with remaining integration
+work transferred to S12. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
+S10 is closed. S11 is active and S12 is planned.
