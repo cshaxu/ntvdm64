@@ -61,8 +61,8 @@ function save() {
     return checkpoint;
 }
 
-for (const [index, lane] of lanes.entries()) {
-    const status = stage[index];
+async function runLane(lane) {
+    const status = stage.find(item => item.name === lane.name);
     const root = path.join(out, lane.name);
     const executable = process.execPath;
     const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
@@ -104,6 +104,21 @@ for (const [index, lane] of lanes.entries()) {
         save();
     }
 }
+const [support, ctest, addon, ...hostLanes] = lanes;
+await runLane(support);
+await runLane(ctest);
+// Addon tests own separate build graphs. The two host lanes share fixture caches.
+const results = await Promise.allSettled([
+    runLane(addon),
+    (async () => { for (const lane of hostLanes) await runLane(lane); })()
+]);
+const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
+
+const laneOrder = new Map(lanes.map(({name}, index) => [name, index]));
+const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
+cases.sort(compareLanes);
+outsideSelection.sort(compareLanes);
 const {uncoveredAddons, componentCoverage} = save();
 assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
 assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));

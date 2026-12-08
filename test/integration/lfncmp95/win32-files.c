@@ -167,12 +167,61 @@ record:
  if(concurrent_report[1]!=WAIT_OBJECT_0)ExitProcess(98);
 }
 
+static void smoke_file(void)
+{
+ static DWORD result[25]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
+ char file[MAX_PATH], marker[MAX_PATH], content[8];
+ char *leaf;
+ DWORD got=0, length=GetModuleFileNameA(NULL,file,sizeof(file));
+ HANDLE dev,h=INVALID_HANDLE_VALUE;
+ if(!length || length>=sizeof(file)-32)ExitProcess(90);
+ leaf=file+length;
+ while(leaf>file && leaf[-1]!='\\')--leaf;
+ if(leaf==file)ExitProcess(90);
+ lstrcpyA(leaf,"LFS.DON");
+ lstrcpyA(marker,file);
+ lstrcpyA(leaf,"Long filename test.tmp");
+ /* This authored Win95 executable must distinguish Win9x from a native launch. */
+#pragma warning(suppress:4996)
+ result[24]=GetVersion();
+ dev=CreateFileA("\\\\.\\LFNCMP95",0,0,0,OPEN_EXISTING,0,0);
+ if(dev==INVALID_HANDLE_VALUE)result[21]=GetLastError();
+ else {
+  result[22]=DeviceIoControl(dev,1,0,0,result,40,&got,0);
+  result[23]=got;
+  if(!result[22])result[21]=GetLastError();
+ }
+ if(result[22] && result[23]==40) {
+  h=CreateFileA(file,GENERIC_READ|GENERIC_WRITE,0,0,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,0);
+  if(h!=INVALID_HANDLE_VALUE) {
+   result[20]=WriteFile(h,payload,8,&got,0) && got==8 && SetFilePointer(h,0,0,FILE_BEGIN)==0 &&
+    ReadFile(h,content,8,&got,0) && got==8;
+   if(result[20])for(DWORD i=0;i<8;++i)if(content[i]!=payload[i])result[20]=0;
+   if(!CloseHandle(h))result[20]=0;
+  }
+  if(!result[20])result[21]=GetLastError();
+  if(!DeviceIoControl(dev,1,0,0,result+10,40,&got,0) || got!=40) {
+   result[20]=0;
+   result[21]=GetLastError();
+  }
+ }
+ if(dev!=INVALID_HANDLE_VALUE)CloseHandle(dev);
+ lstrcpyA(leaf,"LFS.TMP");
+ h=CreateFileA(file,GENERIC_WRITE,0,0,CREATE_NEW,0,0);
+ if(h==INVALID_HANDLE_VALUE)ExitProcess(91);
+ if(!WriteFile(h,result,sizeof(result),&got,0) || got!=sizeof(result) || !CloseHandle(h) ||
+    !MoveFileA(file,marker))ExitProcess(91);
+ ExitProcess(result[20] ? 0 : 92);
+}
+
 void mainCRTStartup(void)
 {
  HANDLE log,dev,h,again; HMODULE shell; BOOL (WINAPI *is_lfn)(LPCSTR);
  DWORD n,i,j,got,oldProtect,address; RESULT *r; char *pages,*argument;
- for(argument=GetCommandLineA();*argument;argument++)
+ for(argument=GetCommandLineA();*argument;argument++) {
   if(!lstrcmpA(argument,"/lfn-child"))lifetime_child();
+  if(!lstrcmpA(argument,"/lfn-smoke"))smoke_file();
+ }
  report[0]=0x314e464c; report[1]=7;
  conversion[0]=MultiByteToWideChar(CP_ACP,0,"\xd6\xd0\xce\xc4",4,converted,4);
  conversion[1]=converted[0];conversion[2]=converted[1];

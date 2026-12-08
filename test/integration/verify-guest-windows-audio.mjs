@@ -91,7 +91,13 @@ function readOperations({ mci, port }) {
 }
 
 function verifyWin95Drivers() {
-    const receipt = fs.readFileSync(path.join(destination, 'PATCH', 'W95DRV.BIN'));
+    const patch = path.join(destination, 'PATCH');
+    const instance = fs.readFileSync(path.join(patch, 'INSTANCE.BIN'));
+    assert.equal(instance.length, 8, 'Incomplete DOS mouse instance receipt');
+    assert.deepEqual([instance.readUInt16LE(0), instance.readUInt16LE(2), instance.readUInt16LE(6)],
+        [1, 0, 0], 'INSIGNIA mouse instance or callback query failed');
+    assert(instance.readUInt16LE(4) > 0 && instance.readUInt16LE(4) < 0xa000, 'Invalid callback segment');
+    const receipt = fs.readFileSync(path.join(patch, 'W95DRV.BIN'));
     assert.equal(receipt.length, 60, 'Incomplete Win95 driver receipt');
     const dword = offset => receipt.readUInt32LE(offset);
     assert.deepEqual([dword(0), dword(4), dword(8)], [0x434d4d52, 1, 1], 'RMM DDT/list queries not witnessed');
@@ -99,14 +105,27 @@ function verifyWin95Drivers() {
     assert(dword(28) && dword(32), 'IOS caller or previous table missing');
     assert.deepEqual([dword(40), dword(44), dword(48)], [0x50424450, 63, 0], 'PDB initialization incomplete or faulted');
     assert(dword(52) > 0, 'PDB PSP service calls not witnessed');
-    const images = ['rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386'].map(name => {
-        const sha256 = hashFile(path.join(destination, 'PATCH', name));
+    const images = ['rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'insignia.386'].map(name => {
+        const sha256 = hashFile(path.join(patch, name));
         assert.equal(sha256, hashFile(path.join(release, name)), 'Wrong staged driver: ' + name);
         return { name, sha256 };
     });
-    writeJson(path.join(out, 'win95-drivers.json'), { images, rmm: { ddt: dword(4), list: dword(8) },
+    writeJson(path.join(out, 'win95-drivers.json'), { images, mouseInstance: { registered: true, callback: true },
+        rmm: { ddt: dword(4), list: dword(8) },
         ios: { publications: dword(24), canariesIntact: dword(36) === 1 },
         pdb: { readiness: dword(44), faults: dword(48), pspCalls: dword(52) } });
+    const lfn = fs.readFileSync(path.join(patch, 'LFS.DON'));
+    assert.equal(lfn.length, 100, 'Incomplete Win95 long filename receipt');
+    const stat = index => lfn.readUInt32LE(index * 4);
+    assert.equal(stat(24) & 0xffff, 4, 'The Win32 fixture did not execute inside Win95');
+    assert.deepEqual([stat(0), stat(1), stat(10), stat(11), stat(20)], [0x314e464c, 1, 0x314e464c, 1, 1],
+        `LFNCMP95 readiness or file I/O failed, guest error ${stat(21)}, initial query ${stat(22)}, bytes ${stat(23)}`);
+    const requests = stat(12) - stat(2), successes = stat(13) - stat(3);
+    assert(requests > 0 && successes > 0, 'The representative Win32 operation did not use the LFN driver');
+    const name = 'Long filename test.tmp';
+    assert(fs.readdirSync(patch).includes(name), 'Host did not receive the exact long file name');
+    assert.deepEqual(fs.readFileSync(path.join(patch, name)), Buffer.from('LFN-data'), 'Wrong long file contents');
+    writeJson(path.join(out, 'win95-lfn.json'), { name, requests, successes });
 }
 
 const controller = new AbortController();
@@ -130,7 +149,14 @@ try {
     assert.equal(profile.exit, 0, 'MCI witnesses did not build');
     const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(profileLog, 'utf8'))?.[1].trim();
     assert(cache, 'Missing guest fixture output directory');
-    if (roundtrip) await prepareDosFullscreenRoundtrip({ cache, out, task: copy.Task, destination, packageRoot: PackageRoot });
+    if (driverWitness) {
+        const image = path.join(repo, 'build/.ninja/fixtures-x86/win95-lfncmp95/LFNTEST.EXE');
+        const built = await buildFixture(['x86', 'win95-lfncmp95'], { stdout: path.join(out, 'lfn-build.txt') });
+        assert.equal(built.exit, 0, 'Win95 LFN fixture build failed');
+        await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task, image, 'LFNTEST.EXE'], out, 'lfn-stage.txt');
+    }
+    if (roundtrip) await prepareDosFullscreenRoundtrip({ cache, out, task: copy.Task, destination, packageRoot: PackageRoot,
+        dosProbe: driverWitness ? 'ROUND95K.COM' : undefined });
     const image = path.join(cache, driverWitness ? 'ROUND95.EXE' : roundtrip ? 'ROUNDAUD.EXE' : Kind.toUpperCase() + '.EXE');
     const endpoint = path.join(repo, 'build/.ninja/fixtures-x64/audio-output-observer.exe');
     for (const testCase of cases) {
@@ -199,8 +225,10 @@ try {
     await audio;
     try {
         if (roundtrip) captureDosFullscreenRoundtrip(destination, out, false);
-        const drivers = path.join(destination, 'PATCH', 'W95DRV.BIN');
-        if (driverWitness && fs.existsSync(drivers)) fs.copyFileSync(drivers, path.join(out, 'W95DRV.BIN'));
+        if (driverWitness) for (const name of ['W95DRV.BIN', 'LFS.DON', 'INSTANCE.BIN']) {
+            const file = path.join(destination, 'PATCH', name);
+            if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
+        }
         for (const name of ['MIDIDEV.BIN', 'MIDIACK.BIN', ...cases.map(item => path.basename(item.mci))]) {
             const file = path.join(destination, name);
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));

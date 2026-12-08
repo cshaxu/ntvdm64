@@ -8,6 +8,43 @@ int 16h
 cmp al,'w'
 jne fail
 %endif
+%ifdef W95_INSTANCE_WITNESS
+; VMD's original mouse instance and callback queries from the live DOS VM.
+push ds
+mov ax,1607h
+mov bx,000ch
+xor cx,cx
+int 2fh
+pop ds
+mov [instance_record],cx
+push ds
+mov ax,1607h
+mov bx,000ch
+mov cx,1
+mov si,0ffffh
+int 2fh
+mov dx,ds
+pop ds
+mov [instance_record+2],ax
+mov [instance_record+4],dx
+mov [instance_record+6],si
+mov dx,instance_file
+xor cx,cx
+mov ah,3ch
+int 21h
+jc fail
+mov bx,ax
+mov dx,instance_record
+mov cx,8
+mov ah,40h
+int 21h
+jc fail
+cmp ax,8
+jne fail
+mov ah,3eh
+int 21h
+jc fail
+%endif
 mov dx,ready
 xor cx,cx
 mov ah,3ch
@@ -74,4 +111,9 @@ receipt db W31_INSTALL,'\PATCH\EXEC.TXT',0
 
 %ifdef W31_FULLSCREEN_ROUNDTRIP
 returned db W31_INSTALL,'\PATCH\RETURN.KEY',0
+%endif
+
+%ifdef W95_INSTANCE_WITNESS
+instance_file db W31_INSTALL,'\PATCH\INSTANCE.BIN',0
+instance_record times 4 dw 0
 %endif

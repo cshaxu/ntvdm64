@@ -80,7 +80,10 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             const ntvdm = path.join(binary, 'ntvdm.exe');
             const monitor = MatrixMonitor ? path.join(binary, 'matrix-monitor.exe') : undefined;
             await RuntimeWatch?.beforeLaunch?.({ stage, binary, out, monitor, timeout: TimeoutMs, caseName: Case });
-            const env = { ...ObserverEnvironment, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
+            // Win95 WIN.CMD puts its PATCH directory on the native launch PATH for addon DLLs.
+            const hostPath = [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot];
+            if (Windows95) hostPath.unshift(patch);
+            const env = { ...ObserverEnvironment, PATH: hostPath.join(';'),
                 TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];

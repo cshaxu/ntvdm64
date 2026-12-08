@@ -102,16 +102,21 @@ async function preflight(requirements, file) {
 }
 
 let guestFixture = options.GuestFixture;
+const fixtureBuilds = [];
 if (Suite !== 'Control' && !guestFixture) {
-    await buildTest('x86', 'guest-command');
+    fixtureBuilds.push(buildTest('x86', 'guest-command'));
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
+if (Suite !== 'Product') fixtureBuilds.push(buildTest('x64', 'version-negatives'));
+const fixtureFailures = (await Promise.allSettled(fixtureBuilds))
+    .filter(result => result.status === 'rejected').map(result => result.reason);
+if (fixtureFailures.length) throw new AggregateError(fixtureFailures, fixtureFailures.map(error => error.message).join('\n'));
+
 if (Suite !== 'Control') assert(guestFixture && WindowObserver,
     'Product gate requires guest fixture and Window observer');
 const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
 const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
 if (Suite !== 'Product') {
-    await buildTest('x64', 'version-negatives');
     const fixtures = ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe',
         'monitor-rpc-test.exe', 'native-gui-startup-probe.exe'];
     const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
@@ -188,6 +193,12 @@ async function runSetupGates(gate, failures, runtime) {
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
     ], { stdout: report('guest-media.txt') }));
     if (Suite !== 'Full') return;
+    const jobs = await Promise.allSettled([runDesktopAndStorageGates(gate, failures), runAudioGates(gate, failures)]);
+    const errors = jobs.filter(job => job.status === 'rejected').map(job => job.reason);
+    if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
+}
+
+async function runDesktopAndStorageGates(gate, failures) {
     const desktopCases = [...installRoots].filter(([name]) => selected || !['win31-enhanced', 'win95'].includes(name));
     await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
@@ -249,9 +260,18 @@ async function runSetupGates(gate, failures, runtime) {
     await gate('guest-lfn', async () => {
         await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
     });
+}
+
+async function runAudioGates(gate, failures) {
+    // These cases observe one host audio endpoint and must not overlap each other.
     await gate('guest-audio', async () => {
-        await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]);
-        await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
+        // The timer probe only observes callbacks in its own WOW session.
+        const results = await Promise.allSettled([
+            node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]),
+            node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')])
+        ]);
+        const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
+        if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
     });
     const audioKinds = selected ? ['desktop', 'both', 'wav', 'midi'] : ['desktop'];
     await failures(['31', '95'].flatMap(version => audioKinds.map(kind => [version, kind])), ([version, kind]) => {
@@ -263,8 +283,6 @@ async function runSetupGates(gate, failures, runtime) {
             '--output-root', report(name), ...(version === '95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
         ], { timeout: 480000 }));
     });
-    await gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [...sourceArgs, '--build-root', report('wow-native-launch')]));
-    await gate('wow-sol-options', () => node(integration + 'verify-wow-sol-options.mjs', [...sourceArgs, '--build-root', report('sol-options'), '--no-trace', '1']));
 }
 
 async function runProductGates(gate, runtime, binary, controlled) {
@@ -351,14 +369,8 @@ function recordIsolatedInputs(runtime, evidence) {
     return rows;
 }
 
-async function runControlGates(gate, runtime, binary, controlled) {
+async function runIndependentControlGates(gate) {
     if (Suite === 'Product') return;
-    const boundArgs = [...observerArgs, '--package-root', runtime];
-    const ownedArgs = [...boundArgs, '--process-package-root', runtime, '--log-root', log];
-    await gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
-        ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
-        '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
-    ], { env: controlled }));
     await gate('native-monitor', () => node(integration + 'verify-native-monitor.mjs', [
         ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'console',
         '--expected-kind', native.has('ntmon.exe') ? 'WIN64' : 'WIN32'
@@ -389,6 +401,16 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--suite', 'devices', '--output-root', report('dos-vdd-devices')
         ]);
     });
+    if (Suite === 'Full') await gate('patch-relocation', async () => {
+        const cases = [
+            ['link', []],
+            ['ini', ['--grp', path.join(Win31InstallRoot, 'MAIN.GRP')]],
+            ['multisz', ['--system', path.join(Win95InstallRoot, 'SYSTEM.DAT')]]
+        ];
+        for (const [kind, args] of cases) await node(integration + 'win-path/verify-relocation.mjs', [
+            kind, '--bin', release, '--out', report('relocate-' + kind), ...args
+        ]);
+    });
     if (Suite === 'Full') await gate('mixed-batch-hooks', async () => {
         await buildTest('x86', 'native-payload-probes');
         await buildTest('x64', 'native-payload-probes');
@@ -399,6 +421,24 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--shells', 'COMMAND', '--modes', 'Console', '--log-root', report('mixed-batch-hooks')
         ]);
     });
+    if (Suite === 'Full') {
+        await gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [
+            ...sourceArgs, '--build-root', report('wow-native-launch')
+        ]));
+        await gate('wow-sol-options', () => node(integration + 'verify-wow-sol-options.mjs', [
+            ...sourceArgs, '--build-root', report('sol-options'), '--no-trace', '1'
+        ]));
+    }
+}
+
+async function runControlGates(gate, runtime, binary, controlled) {
+    if (Suite === 'Product') return;
+    const boundArgs = [...observerArgs, '--package-root', runtime];
+    const ownedArgs = [...boundArgs, '--process-package-root', runtime, '--log-root', log];
+    await gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
+        ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
+        '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
+    ], { env: controlled }));
     await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));
@@ -516,7 +556,8 @@ try {
         // Setup stages from the immutable publication, while the product
         // and control lanes each own a different stamped package.
         const setupGate = (name, perform) => gate(name, perform, null);
-        const lanes = await Promise.allSettled([runSetupGates(setupGate, group, runtime), runIsolatedProductGates(gate), controls()]);
+        const lanes = await Promise.allSettled([runSetupGates(setupGate, group, runtime), runIsolatedProductGates(gate),
+            controls(), runIndependentControlGates(setupGate)]);
         const failures = lanes.filter(lane => lane.status === 'rejected').map(lane => lane.reason);
         if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');

@@ -205,7 +205,9 @@ records 597 unit runs and Full 30/30 on the unchanged published package.
 
 ## S13 Finish integration test restructuring and Full timing
 
-S13 is active after S12. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
+S13 is closed. The [final Full receipt](../evidence/t492-s13-final-verification.json)
+records both the unfiltered timing qualification and the closure run.
+Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
 for the initial coverage and reuse work, and the [S12 receipt](../evidence/t492-s12-final-verification.json)
 for the latest single-run timing baseline with the complete unit gate included.
 

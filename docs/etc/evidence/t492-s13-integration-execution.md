@@ -15,6 +15,29 @@ All 182 candidates have an initial caller and behavior disposition. The
 [release coverage matrix](t492-s13-integration-coverage.md) tracks the
 separate runtime evidence and remaining gaps.
 
+For Full, retain representative contracts that require the published program,
+an actual guest, a host facility, or a handoff between them. A single gate can
+prove several such contracts if it records each outcome and completes guest
+exit and cleanup. The enhanced Win31 and Win95 gates each start one guest.
+They check desktop readiness, DOS fullscreen roundtrip, input after returning
+to the window, and both audio formats. The Win95 gate also records the separate
+driver and LFN outcomes.
+
+Keep optical-media, alternate driver configurations, extended editor matrices
+and repeated stress runs focused. Those runs answer additional questions that
+the representative Full gate does not claim. Keep deterministic format and
+option permutations in their owning unit suites. Keep the published export
+ordinal check in Full because it reads the actual distributed DLL/EXE ABI,
+and keep the controlled Console input batch because it exercises the host
+translation and registration boundary.
+
+`fatadd` covers both FATADD.SYS and FATADD.DLL. Its live DOS and Win95
+cases verify guest device access against real host files. Missing-backend
+and duplicate-driver cases use separate DOS boots, since CONFIG.SYS and
+the resident driver establish that state at boot. The component unit test
+owns the in-memory FAT and reset assertions. The native full contract also
+checks actual host files and the rollback of failed scans.
+
 | Entry | Verified caller and disposition |
 | --- | --- |
 | `check-nesticle-frames.mjs` | The DOS4GW gate uses the pixel oracle. Retain the frame evidence and distinguish it from process/window existence. |
@@ -418,3 +441,133 @@ case. Local evidence is in `build/t492-s13-p11-devices`. The standard
 `dos-vdd-devices` selected run passed all 597 unit tests and the two-device
 scenario in 34.556 s after unit verification, using the same 13-image
 released source package. Its receipts are in `build/t492-s13-p11-coverage`.
+
+## Focused installation media and tool consumers
+
+The released CAB tool and Win95 setup scripts passed on a copied qualified
+media set. All 1968 extracted member checks passed, with only MINI1.CAB,
+PRECOPY1.CAB, PRECOPY2.CAB and WIN95_10.CAB changed. Rejected damaged backup
+and current media controls left the other cabinets unchanged. Unapply
+restored the 45 original files byte-for-byte and preserved the unrelated
+PATCH entry. The compact receipt is `build/t492-s13-cab-media/result.json`.
+
+The release tools also passed the existing `win-path/verify-relocation.mjs`
+link, ini and multisz cases. WINPATH consumed LNK creation output, a copied
+Win31 MAIN.GRP edited by GRP, and a REG-produced hive using a real Win95
+SYSTEM.DAT source. Per-format output, preserved fields, path boundaries and
+the applicable undo checks passed. Evidence is under `build/t492-s13-link`,
+`build/t492-s13-grp` and `build/t492-s13-reg`. The release SZDD executable
+passed the six MS `expand.exe` readbacks and overwrite/missing input
+controls of the existing addon suite in `build/t492-s13-szdd-consumer`.
+
+## Focused scheduling and early Windows addon evidence
+
+The release Win95 native scheduling comparison passed with MLTITASK off
+and on. The held native child matched host CMD before and after release in
+both runs. The guest heartbeat stayed at 128 bytes during the disabled
+case and resumed afterward. It grew from 400 to 1098 bytes while the
+enabled case was held. Both profiles observed actual guest mouse movement,
+press and release with the released MOUSE.DRV and used the documented
+Win95 exit-one boundary. Receipts are in `build/t492-s13-scheduling-mouse`.
+
+The supported PEHOOK16 publish artifact still has SHA-256
+`D2FD2F7E1EE892B14F9D7FD3C910EBA180D7F13CDECD8AE943066550F9CA403A`.
+[T493 S1](t493-s1-win101-launch.md#reuse-of-the-runtime-commandcom) verified
+that addon on both early Windows versions, with a real native process and
+responsive guest Executive File menus. This retained evidence has a
+different host-package scope from the S13 Full run.
+
+## P12 Win95 LFN and mouse instance coverage
+
+The first LFN witness ran on Win95 (version DWORD C0000004), and device
+open failed with error 2. The prepared desktop runner called the PIF
+directly and omitted the host PATCH PATH entry supplied by the production
+Win95 launcher. With the matching environment, `win95-desktop-audio`
+passed WAV, MIDI, fullscreen roundtrip and return, RMM/IOS/PDB diagnostics,
+the DOS mouse instance and callback, and the native Win95 long-file
+write/read using LFNCMP95. One LFN request and one success were reported;
+the test independently verified the exact host filename and eight bytes.
+All 597 units passed. The Win95 gate took 151.123 s in `build/p12-final`.
+
+The relocation group in that selected run failed on the legacy PIF field
+size because the instrumented installation shared its evidence path.
+It now stages in a short owned directory and writes receipts only under
+the requested evidence root. The same INI/GRP/PIF case passed in a
+deliberately long evidence directory. The combined group also passed in
+the unfiltered run.
+
+## Full scheduling measurement
+
+The P5 Full run took 935.253 s. The sequential setup work was on the
+critical path: the three host endpoint audio gates alone took 348.8 s, and
+Win30, Win31 standard, COMPAT95, FATADD, LFN and the two WOW workloads
+ran in series with them. The test runner now keeps the endpoint gates
+serialized with each other and overlaps them with the independent desktop,
+storage and WOW workloads. The control cases which already create physical
+runtime copies run outside the shared-control-package sequence. All test
+assertions and the initial unit requirement are preserved. The first
+unfiltered measurement of this arrangement is `build/s13-full-p12`.
+It passed all 37 gates, including 597 unit executions, in 595.810 seconds
+from preparation through cleanup. Unit execution took 127.436 seconds
+and runner preparation took 36.666 seconds. The elapsed time was 796.255
+seconds below the S12 reference and 4.190 seconds below the target.
+
+The S12 and P5 unfiltered receipts have the same 30 named gates.
+Desktop-ready, the two DOS fullscreen transitions, return input and ordinary
+shutdown remain asserted in the corresponding enhanced Windows audio
+sessions. Driver-focused variants retain their own receipts for different
+profiles. The issued unfiltered measurement uses the same 13 production
+SHA-256 values confirmed independently at `assets/release`,
+`O:/WINNT/SYSTEM32` and the immutable test source.
+
+The 37 gates include all 30 S12 gate names plus the native monitor, live
+NTVDMD, DOS install drivers, DOS redirector, DOS VDD devices, patch relocation
+and mixed-batch hook witnesses. Shared Win95 and Win3.1 sessions retain
+separate assertions so an addon or frontend failure remains identifiable
+even when the guest startup is shared.
+
+## Full timing repeat
+
+After the cached full build, both publication locations and the isolated
+source matched the existing 13-image package. The build reproduced the
+same raw worker digest and the same twelve direct inputs as S12. The
+unfiltered repeat passed every gate in 612.433 seconds. Its desktop and
+storage lane reached the two WOW gates at 553.900 seconds. The last
+WOW gate finished at 612.002 seconds, while the serialized endpoint lane
+finished at 592.887 seconds.
+
+P13 schedules both independently staged WOW tests with the control
+workloads, alongside the desktop, storage and audio work. The x86 guest
+fixture and x64 service-version fixture build in separate caches and can
+overlap before input staging. The runner awaits both builds before
+validating their outputs. The change retains all 37 gates, the unit gate
+before integration, unchanged test inputs and serialized audio sampling.
+
+P13 passed the same 37 gates in 611.245 seconds. WOW native launch and SOL
+finished at 464.070 and 492.774 seconds. The initial fixture preparation
+took 28.068 seconds. The endpoint sequence became the critical path,
+with Win95 desktop and audio finishing at 610.622 seconds.
+
+P14 overlaps the existing Win16 multimedia timer probe and DOS audio
+inside their current gate. The timer fixture verifies callbacks and
+cancellation in an isolated WOW session and produces no audio. Real
+endpoint observers still run serially. Both branches retain independent
+assertions and evidence, and the gate awaits both branches.
+
+P14 passed again in 634.746 seconds. The DOS audio and WOW timer gate
+took 122.884 seconds, but the unit checkpoint grew from 141.104 to
+168.443 seconds. The addon lane accounted for 42.365 seconds and uses
+the independent addon and LFNCMP95 fixture caches.
+
+P15 runs that addon lane alongside the two host fixture lanes. The host
+fixture lanes remain serial because they share several build graphs.
+The checkpoint waits for both branches, preserves stable result order,
+and requires every existing unit execution before integration starts.
+
+The [final unfiltered run](t492-s13-final-verification.json) passed all
+37 gates in 548.842 seconds, including preparation and cleanup. It ran the
+same 597 units, with the unit gate taking 112.340 seconds. Compared to
+S12, the total improved by 843.223 seconds and retained all 30 original
+gate names. The source package and both publication locations matched all
+13 manifest image digests. The full build reproduced the accepted inputs
+without needing to overwrite the identical published package.

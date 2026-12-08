@@ -11,6 +11,7 @@ set(install "-DW31_INSTALL='${NTVDM_WIN31_INSTALL}'")
 guest_probe(win31-profile SCHED.COM ../integration/multitask/win31-scheduling-child.asm "${install}")
 guest_probe(win31-profile FULLKEY.COM win31_fullscreen_key.asm "${install}")
 guest_probe(win31-profile ROUNDKEY.COM win31_fullscreen_key.asm "${install}" -DW31_FULLSCREEN_ROUNDTRIP)
+guest_probe(win31-profile ROUND95K.COM win31_fullscreen_key.asm "${install}" -DW31_FULLSCREEN_ROUNDTRIP -DW95_INSTANCE_WITNESS)
 guest_probe(win31-profile ROUND.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP)
 guest_probe(win31-profile ROUND30.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_EXPECTED_VERSION=0x0300)
 guest_probe(win31-profile ROUNDTRACE.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_EXIT_RETURN_TRACE)
@@ -20,7 +21,7 @@ guest_probe(win31-profile MIDI.EXE win31_startup_contract.asm "${install}" -DW31
 guest_probe(win31-profile BOTH.EXE win31_startup_contract.asm "${install}" -DW31_AUDIO=2)
 guest_probe(win31-profile ROUNDAUD.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_AUDIO=2)
 set(win95_driver_witness "${NTVDM_REPO}/test/integration/win95-driver-witness.inc")
-guest_probe(win31-profile ROUND95.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_AUDIO=2
+guest_probe(win31-profile ROUND95.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_AUDIO=2 -DW95_LFN_SMOKE
   "-DW31_EDITOR_ACTIONS=\"${win95_driver_witness}\"")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/guest-probes/win31-profile/ROUND95.EXE" APPEND
   DEPENDS "${win95_driver_witness}")

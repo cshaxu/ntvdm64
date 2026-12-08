@@ -2,9 +2,10 @@
 
 ## Current Work
 
-**Active: M0 T492 S13** — integration coverage and Full runtime.
-Current priority is the [release integration coverage audit](../etc/evidence/t492-s13-integration-coverage.md).
-Continue the timing work after coverage dispositions and missing witnesses are established.
+**No active numeric M/T/S packet.** T492 remains open. S13 is closed.
+The [S13 Full receipt](../etc/evidence/t492-s13-final-verification.json)
+and [release coverage matrix](../etc/evidence/t492-s13-integration-coverage.md)
+record the final integrated coverage and runtime.
 The [S12 receipt](../etc/evidence/t492-s12-final-verification.json) records
 597 passing unit executions and Full 30/30 on the unchanged release.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
@@ -19,27 +20,6 @@ records the tested replacement, 1,536-byte worker reduction and zero
 mirror delta. The 33 remaining same-name spellings have a recorded
 disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
 including 561 unit executions, in 1,430.967 seconds.
-
-## Active Packet
-
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [Test coverage and reusable Full environments](../proposals/proposal-test-coverage-and-full-reuse-001.md) and [S13 plan](../etc/operations/t492-follow-on-plan.md#s13-finish-integration-test-restructuring-and-full-timing). |
-| Identifier Mode | M0 T492 S13; Ordinary Mode. |
-| Admission And Approval | The owner directed admission after S12 closure and authorized execution to the acceptance standard. |
-| Objective | Audit real integration contracts in DIR order, combine compatible guest workloads, and qualify unfiltered Full in at most 600 seconds. |
-| Non-goals | Changes to production or original guest, assertion weakening, or omitting the complete unit gate. |
-| Reference Baseline | Main 307bcf642, [S12 Full 30/30](../etc/evidence/t492-s12-final-verification.json), 597 unit runs, 1,392.065 seconds. |
-| Files And ABI Surface | Test runners, fixtures, cross-component product handoffs, guest/device boundaries and release verification. |
-| Applicable Rules | Unit ownership, environment prerequisites, stage isolation and cleanup, full package identity and normal S closure. |
-| Verification | Verify retained behavior and failure witnesses from actual outputs, then run targeted and unfiltered Full against the final release. |
-| Expected Markers | DIR-ordered dispositions, coverage for 13 host images and all addon images, and comparable per-gate and total elapsed times. |
-| Asset Needs | Existing release package, isolated copies of guest fixtures and native observers. |
-| Reporting Requirements | Report test dispositions, retained assertions, launch counts and elapsed seconds with equivalent inputs. |
-| Stop Conditions | Required fixture unavailable after scoped recovery, or a change outside the admitted test scope. |
-| Exit Criteria | Every required integration boundary has measured evidence, small and Full delivery retain all units, and unfiltered Full takes no more than 600 seconds including setup and cleanup. |
-| Original Owner Request | Audit integration scope, keep distinct driver and product witnesses, avoid needless guest restarts, and bring Full below ten minutes. |
-| Similar-Issue Sweep | Follow test entrypoints through wrappers, include runnable gates outside `test/integration`, and check shared destinations, liveness and host device ownership. |
 
 ## Completed S10 Packet
 
@@ -162,6 +142,17 @@ build and both release locations were verified against the existing
 13-image package. Its [unfiltered Full run](../etc/evidence/t492-s12-final-verification.json)
 passed 30/30 in 1,392.065 seconds, with 597 passing unit executions.
 
+## S13 Closure Record
+
+The [DIR audit and execution record](../etc/evidence/t492-s13-integration-execution.md)
+covers 182 entries. The [coverage matrix](../etc/evidence/t492-s13-integration-coverage.md)
+maps 13 host images and 23 addons to Full, owner-unit or focused evidence.
+Cached full build and both release locations were verified against the same
+13-image package. The [unfiltered Full receipt](../etc/evidence/t492-s13-final-verification.json)
+records 37 passing gates, including 597 unit executions, and the elapsed
+time with preparation and cleanup. The original guest and product sources
+have no S13 changes.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
@@ -238,4 +229,4 @@ S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 is closed with remaining integration
 work transferred to S13. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10, S11 and S12 are closed. S13 is active.
+S10, S11, S12 and S13 are closed.

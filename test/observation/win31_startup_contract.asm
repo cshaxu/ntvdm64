@@ -652,6 +652,9 @@ exit_return_name: db W31_INSTALL,'\PATCH\EXITRET.BIN',0
 %endif
 ready_name: db '@W31_READY_PATH@',0
 times 128-($-ready_name) db 0
+%ifdef W95_LFN_SMOKE
+lfn_smoke_done: db W31_INSTALL,'\PATCH\LFS.DON',0
+%endif
 %ifdef W31_PROMPT_CHECK
 prompt_name: db W31_INSTALL,'\DOSCHECK.PIF',0
 %ifdef W31_FULLSCREEN_ROUNDTRIP

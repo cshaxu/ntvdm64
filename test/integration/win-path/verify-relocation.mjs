@@ -69,6 +69,21 @@ function links() {
 
 
 function iniFiles() {
+    const temp = fs.realpathSync('O:/tmp');
+    const root = fs.mkdtempSync(path.join(temp, 'reloc-'));
+    assert.equal(path.dirname(root), temp);
+    try {
+        relocateIniFiles(root);
+        fs.writeFileSync(at('result.json'), JSON.stringify({ version: options.Version ?? '31', passed: true }) + '\n', { flag: 'wx' });
+    } finally {
+        assert.equal(fs.realpathSync(root), root, 'Relocation scratch path changed');
+        fs.rmSync(root, { recursive: true });
+    }
+}
+
+function relocateIniFiles(out) {
+    // The old PIF fields cannot store arbitrary paths under the evidence directory.
+    const at = name => path.join(out, name);
     const version = options.Version ?? '31';
     assert(['30', '31', '32'].includes(version), 'Expected a supported 3.x version');
     const sources = new Map([

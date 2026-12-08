@@ -69,3 +69,14 @@ ret
 
 .driver_path: db W31_INSTALL,'\PATCH\W95DRV.BIN',0
 .driver_end:
+push cs
+push word .lfn_command-code
+push word 0
+api 1,166                         ; WinExec
+cmp ax,32
+jb fatal
+mov bx,lfn_smoke_done-data
+call .wait_file
+jmp .lfn_end
+.lfn_command: db W31_INSTALL,'\PATCH\LFNTEST.EXE /lfn-smoke',0
+.lfn_end:

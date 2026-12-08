@@ -7,12 +7,12 @@ import { packageBinaryRoot } from '../observation/runtime-package.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
 
-export async function prepareDosFullscreenRoundtrip({ cache, out, task = out, destination, packageRoot }) {
+export async function prepareDosFullscreenRoundtrip({ cache, out, task = out, destination, packageRoot, dosProbe = 'ROUNDKEY.COM' }) {
     const patch = path.join(destination, 'PATCH');
     const release = path.join(repo, 'assets/release');
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, task,
         path.join(packageBinaryRoot(packageRoot), 'COMMAND.COM'), 'COMMAND.COM'], out, 'fullscreen-command.log');
-    await runGuestCommand('prepare-test-inputs', ['-GuestRoot', destination, task, path.join(cache, 'ROUNDKEY.COM'), 'FULLKEY.COM'],
+    await runGuestCommand('prepare-test-inputs', ['-GuestRoot', destination, task, path.join(cache, dosProbe), 'FULLKEY.COM'],
         out, 'fullscreen-key.log');
     const args = ['create', path.join(destination, 'DOSCHECK.PIF'), '--title', 'DOS fullscreen roundtrip',
         '--program', path.join(patch, 'COMMAND.COM'), '--directory', destination, '--arguments', '/c ' + path.join(destination, 'FULLKEY.COM'),
