@@ -193,20 +193,21 @@ for the unchanged formal binaries.
 
 ## S12 Complete production-component unit coverage
 
-S12 is active. Account for every tracked production owner under `src`,
+S12 is closed. The admitted scope accounted for every tracked production owner under `src`,
 including addon drivers and tools. Check the actual default registry,
 distinguish focused fixtures from default coverage, and add deterministic
 success and failure assertions under their implementation owner. Preserve
 the original guest and assign its public behavior to external fixtures.
 Record component, contract, fixture, default execution and measured run cost.
 See the [unit coverage ledger](../evidence/t492-s12-unit-coverage.md) for
-component order, current evidence and remaining contracts.
+component order and contract ownership. The [final receipt](../evidence/t492-s12-final-verification.json)
+records 597 unit runs and Full 30/30 on the unchanged published package.
 
 ## S13 Finish integration test restructuring and Full timing
 
 S13 is planned after S12. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
-for the initial coverage and reuse work, and the [S10 receipt](../evidence/t492-s1/s10-full-verification.json)
-for a single-run timing baseline with the unit gate included.
+for the initial coverage and reuse work, and the [S12 receipt](../evidence/t492-s12-final-verification.json)
+for the latest single-run timing baseline with the complete unit gate included.
 
 Review remaining integration cases in directory order. Record the wall time
 spent in unit execution, each integration gate, and runner preparation and

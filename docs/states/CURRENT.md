@@ -2,8 +2,10 @@
 
 ## Current Work
 
-**Active: M0 T492 S12** — complete production-component unit coverage.
-The owner moved integration coverage and Full optimization to planned S13.
+**No active M/T/S packet.** T492 S12 is closed. T492 remains open.
+The [S12 receipt](../etc/evidence/t492-s12-final-verification.json) records
+597 passing unit executions and Full 30/30 on the unchanged release.
+Integration coverage and Full optimization remain planned for S13.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
@@ -16,27 +18,6 @@ records the tested replacement, 1,536-byte worker reduction and zero
 mirror delta. The 33 remaining same-name spellings have a recorded
 disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
 including 561 unit executions, in 1,430.967 seconds.
-
-## Active Packet
-
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [Test coverage and reusable Full environments](../proposals/proposal-test-coverage-and-full-reuse-001.md) and [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-complete-production-component-unit-coverage). |
-| Identifier Mode | M0 T492 S12; Ordinary Mode. |
-| Admission And Approval | The owner directed S12 to finish unit coverage first for every production source component, including addon drivers, and moved the integration restructuring to S13. |
-| Objective | Audit deterministic public contracts and error boundaries by source owner in DIR order, supplement the default unit registry, and measure the complete unit suite. |
-| Non-goals | Product source and original guest changes, weakening assertions, changing addon functionality, or omitting the complete unit gate in either delivery mode. |
-| Reference Baseline | Main 0d946ef27, S8 test inventory, S10 single-run Full 30/30 wall clock of 1430.967 seconds, and S11 continuation receipts on the same 13-image release. |
-| Files And ABI Surface | Default unit registry, source-owner fixtures, addon release manifest, source ABI contracts and unit receipts. |
-| Applicable Rules | Unit assertion ownership, integration prerequisites, isolated test lifetimes, exact release identity, complete coverage mapping and normal S closure. |
-| Verification | Check real unit registry and assertions, verify added and changed fixtures, then run the complete default unit suite and applicable closure gates. |
-| Expected Markers | Source-owner rows with contracts, test locations and default execution receipts; measured preparation, build, execution and wall time. |
-| Asset Needs | The normal MSVC and NASM build caches, the pinned offline instruction-test SDK, and existing host or guest ABI fixtures. |
-| Reporting Requirements | Report unit execution, source-owner and addon image coverage, uncovered contracts, and preparation/build/execution wall times separately. |
-| Stop Conditions | Missing required unit input, a required original-source change that needs owner approval, or inability to establish a component contract with an isolated fixture. |
-| Exit Criteria | Every source owner's deterministic unit obligations are mapped and covered by the default unit gate. Shared providers and preserved guest interfaces have explicit assertion ownership. Complete unit execution and closure evidence are recorded. |
-| Original Owner Request | Audit all integration tests, identify missing coverage of the thirteen products and addons, decide which behaviors belong in Full, and find a path below ten minutes. |
-| Similar-Issue Sweep | Include integration entrypoints under tools and observation, and follow wrappers and native fixtures beyond their filenames. |
 
 ## Completed S10 Packet
 
@@ -151,6 +132,14 @@ records the owner-directed early delivery in commit 52f809f29.
 records the C/C++ tool replacements, protected source scope, publication
 transaction and Full 30/30 gate acceptance.
 
+## S12 Closure Record
+
+The [coverage ledger](../etc/evidence/t492-s12-unit-coverage.md) maps all 22
+source owners and the default witnesses for 23 addon images. The cached
+build and both release locations were verified against the existing
+13-image package. Its [unfiltered Full run](../etc/evidence/t492-s12-final-verification.json)
+passed 30/30 in 1,392.065 seconds, with 597 passing unit executions.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
@@ -227,4 +216,4 @@ S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 is closed with remaining integration
 work transferred to S13. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 and S11 are closed. S12 is active, and S13 is planned.
+S10, S11 and S12 are closed. S13 is planned.

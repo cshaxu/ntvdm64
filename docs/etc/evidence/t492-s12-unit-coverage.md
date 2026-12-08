@@ -9,8 +9,9 @@ and Full wall-clock target are scheduled in [S13](../operations/t492-follow-on-p
 
 Directory order is fixed from the tracked source tree. Counts are individual
 executions in the latest default checkpoint, including architecture variants.
-The representative assertions locate real existing coverage. Contract
-completeness still requires review within every row.
+The assertions record the selected deterministic contracts by owner. The
+runner, provider and integration boundaries in the sections below define
+the scope of each result.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
@@ -337,3 +338,24 @@ passed 597 runs in 176.210 s, with 119.771 s cached builds, 55.073 s
 execution and 0.623 s preparation. The launcher bootstrap entry took
 0.193 s on x86. The 22-component inventory and all 23 addon witnesses
 passed. See `build/t492-s12/units-p16-final/checkpoint.json`.
+
+## S12 acceptance
+
+One unfiltered Full run passed all 30 gates in 1,392.065 s. The default
+unit gate exercised the same 597 cases as P16. It took 136.492 s end to
+end, including 83.876 s cached builds, 50.938 s execution and 0.871 s
+preparation. There were 19 direct production owners, two provider-owned
+DLL packages, one preserved original guest, and 23 addon image witnesses.
+The unit runner's exclusions remain classified separately as integration,
+reference, diagnostic or compile-only work.
+
+The x86/x64 cached product build completed. The 13 images and manifest in
+both publication locations match the release package used in Full. Twelve
+fresh input hashes match the release inputs exactly. The rebuilt worker,
+stamped with the existing package identifier in a temporary copy, differs
+from its published peer only at the PE COFF and debug timestamps. The
+release was retained byte-for-byte. The qualified range changes no `src`
+or `assets` files, including original guest files and binaries. The
+[durable acceptance receipt](t492-s12-final-verification.json) supersedes
+the disposable output paths above. Integration redesign and the 600-second
+target remain in S13.
