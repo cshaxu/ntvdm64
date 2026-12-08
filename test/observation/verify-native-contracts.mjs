@@ -143,18 +143,21 @@ const profiles = {
             'src/mvdm-host/wow32/wmmedia.c', 'src/compat/wow_callback_frame_lease.c', 'src/compat/wow_user_native_extension.c',
             ...['wow_callback_frame_lease.h', 'wow_user_native_extension.h', 'wow_native_extension_provider.h']
                 .map(file => 'src/compat/include/' + file), 'test/mvdm-host/wow_native_extension_provider.h',
-            ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture', 'wow_native_extension_boundary_fixture',
-                'wow_public_callback_rejection_fixture'].map(stem => 'test/adapter-mvdm-host-out/wow/' + stem + '.c')],
+            'test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c',
+            ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
+                'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
             { image: 'extension-extension', name: 'extension', args: ['--verify'],
                 marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
             { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'],
                 marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
             { image: 'extension-rejection', name: 'rejection', args: ['--verify'],
+                component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-rejection',
                 marker: /WOW_PUBLIC_CALLBACK_REJECTION errors=0 .*invalid_size_untouched=1 no_guest_entry=1/ },
-            { image: 'extension-original-frame', name: 'frame', args: ['--verify'],
-                marker: /PASS selected CallBack16/, count: [/ORIGINAL_CALLBACK_FRAME phase=/g, 4] },
-            { image: 'extension-original-frame', name: 'abort', args: ['--verify-abort'], count: [/CALLBACK_ABORT_OK name=/g, 11] }
+            { image: 'extension-original-frame', name: 'frame-and-abort', args: ['--verify-all'],
+                component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-original-frame',
+                marker: /PASS selected CallBack16/,
+                counts: [[/ORIGINAL_CALLBACK_FRAME phase=/g, 4], [/CALLBACK_ABORT_OK name=/g, 11]] }
         ]
     },
     'wow-capture-required-root': {
@@ -238,6 +241,7 @@ const profiles = {
             marker: /WOW_REGISTRY_POPULATED_SHUTDOWN_OK/ }]
     },
     'wow-callback-cost-unit': {
+        testKind: 'diagnostic-control',
         evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['fixture.c', 'data.h', 'instrument.h', 'dispatch.h', 'probe.h']
             .map(suffix => observation + 'wow_callback_cost_' + suffix),
@@ -245,6 +249,7 @@ const profiles = {
             marker: /CALLBACK_COST_UNIT errors=0 nested=1 exact_result_error=1 rejection=1 exception=1 untracked=1 readonly=1 overflow=1 negative_states=9 negative_identities=3 handles=([0-9]+)\/\1 phase_tls=1/ }]
     },
     'wow-page-cost-unit': {
+        testKind: 'diagnostic-control',
         evidence: true, inOutput: true, timeout: 15000,
         frozenInputs: ['fixture.c', 'data.h', 'probe.h', 'instrument.h'].map(suffix => observation + 'wow_page_cost_' + suffix),
         cases: [{ image: 'wow-page-cost-unit', name: 'fixture', copyAs: 'ntvdm.exe', args: ['--control'],

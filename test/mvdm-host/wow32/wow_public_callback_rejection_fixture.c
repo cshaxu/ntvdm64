@@ -1,5 +1,5 @@
 /* Original exported algorithms with a deliberately rejecting CallBack16
- * dependency. Reuse existing resolver/link seams, not its frame-test main.
+ * dependency. Reuse the frame fixture's link seams.
  * This is an isolated result/prevalidation unit, not execution acceptance. */
 #define main wow_frame_unit_not_run
 #include "wow_original_callback_frame_fixture.c"

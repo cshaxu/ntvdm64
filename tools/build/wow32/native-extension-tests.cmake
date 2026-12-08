@@ -6,10 +6,10 @@ get_target_property(extension_flags original_wcall16 COMPILE_FLAGS)
 foreach(kind IN ITEMS extension mm-body rejection original-frame)
   if(kind STREQUAL "rejection")
     set(sources src/mvdm-host/wow32/wcall16.c
-      test/adapter-mvdm-host-out/wow/wow_public_callback_rejection_fixture.c)
+      test/mvdm-host/wow32/wow_public_callback_rejection_fixture.c)
   elseif(kind STREQUAL "original-frame")
     set(sources src/mvdm-host/wow32/wcall16.c src/compat/wow_callback_frame_lease.c
-      src/compat/wow_user_native_extension.c test/adapter-mvdm-host-out/wow/wow_callback_abort_fixture.c)
+      src/compat/wow_user_native_extension.c test/mvdm-host/wow32/wow_callback_abort_fixture.c)
   else()
     set(sources src/compat/wow_user_native_extension.c
       test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c)

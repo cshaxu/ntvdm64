@@ -1066,6 +1066,28 @@ builds 54.461 s and execution and evidence 19.505 s. The C1 enum unit took
 0.177 s. See `build/t492-s8/audited-unit-p40/checkpoint.json` for individual
 and component timings. The two catalogs have 76 cases pending review.
 The separate existing provider target also linked after the OEM header move.
+
+### P41 Consolidate the WOW32 callback frame runs
+
+- Move the three wcall16 fixtures into `test/mvdm-host/wow32`. The frame
+  unit selects the original C2 callback and inward Compat lease and native
+  extension objects. Guest memory, CPU state and task ownership use controlled
+  providers. The selected run covers all four resolver phases and all eleven
+  abort scenarios in one invocation, with independent allocations and resets.
+- Keep rejection in a separate executable because it links the same original
+  public wrappers against a rejecting CallBack16 provider. It checks exact
+  false and error returns, the normal size store, invalid-size output
+  preservation and no guest entry.
+- Classify the callback-cost and page-cost fixtures as diagnostic controls.
+  They exercise the instrumentation and readers with local data and Windows
+  process/module APIs. The diagnostic selectors and their assertions remain.
+  The native extension and original Multimedia cases still require review.
+
+The cached checkpoint passed 205 architecture-specific runs (94 CTest,
+62 native, 49 host object) in 91.021 s. Preparation took 0.533 s, builds
+69.353 s and execution and evidence 20.602 s. The two WOW32 runs took
+0.148 s and 0.169 s. The two catalogs have 71 pending cases. See
+`build/t492-s8/audited-unit-p41/checkpoint.json` for receipts and timings.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

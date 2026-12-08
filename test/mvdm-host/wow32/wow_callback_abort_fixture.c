@@ -11,7 +11,7 @@
 
 #include "compat/include/wow_user_runtime.h"
 #include "wow_user_native_call.h"
-#include "../../mvdm-host/wow_native_extension_provider.h"
+#include "../wow_native_extension_provider.h"
 
 /* The complete B translation unit also owns native extensions. They are
  * outside this frame/abort fixture; reaching one is a test failure. */
@@ -187,12 +187,16 @@ int __cdecl main(int argc,char **argv)
         "live-init","live-reserved","teardown","terminal","selector"};
     if(argc!=2 || !strcmp(argv[1],"--verify"))
         return fixture_original_four();
+    if(!strcmp(argv[1],"--verify-all")) {
+        result = fixture_original_four();
+        if(result) return result;
+    }
     caller=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     outbound=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     returned=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     if(!caller || !outbound || !returned)return 1;
     teb.WOW32Reserved=&task;
-    if(!strcmp(argv[1],"--verify-abort"))
+    if(!strcmp(argv[1],"--verify-abort") || !strcmp(argv[1],"--verify-all"))
         for(i=0;i<ARRAYSIZE(cases);++i)result|=abort_case(cases[i]);
     else if(!strncmp(argv[1],"--abort-",8))result=abort_case(argv[1]+8);
     else result=2;

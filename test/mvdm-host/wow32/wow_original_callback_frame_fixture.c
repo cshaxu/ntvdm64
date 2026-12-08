@@ -1,5 +1,5 @@
 /* Actual selected wcall16.c / CallBack16, with controlled resolver and CPU
- * boundaries. This is NOT a real guest/nonpresent-segment execution test. */
+ * boundaries. No guest execution is required. */
 #include "precomp.h"
 #include "wow_callback_frame_lease.h"
 #include <stdio.h>
