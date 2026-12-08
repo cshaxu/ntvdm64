@@ -1,5 +1,5 @@
-/* Supplementary exact-original-body ownership/fault evidence. Allocation,
- * mapping and window services are doubles; this is not a guest/runtime pass. */
+/* Direct message construction and lifetime checks with controlled providers
+ * for allocation, guest mappings and window services. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>

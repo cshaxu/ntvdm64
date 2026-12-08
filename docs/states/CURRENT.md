@@ -7,9 +7,9 @@ The owner rejected the initial S8 delivery and directed unit cleanup first.
 The original [31-gate verification](../etc/evidence/t492-s8/final-verification.json)
 is performance and coverage evidence. The compatibility and integration
 gate review waits until the unit work is complete. Product and Full now
-share the unit gate. The [P119 audit](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points)
-records 1,146 of 1,389 DIR entries and the matching unit runs under both
-entry points.
+share the unit gate, verified in [P119](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points).
+The [P120 audit](../etc/evidence/t492-s8/audit.md#p120-wow-message-unit-coverage-and-narrow-softpc-builds)
+records 1,184 of 1,389 DIR entries and 543 passing unit executions.
 
 ## Active Packet
 

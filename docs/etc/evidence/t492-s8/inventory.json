@@ -17049,10 +17049,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Observed fixture outcomes and exact completion controls.",
+      "classification": "diagnostic-support",
+      "evidence": "Baseline/candidate exception completion through a native observer. Retain the explicit diagnostic and repeated observed controls.",
       "currentPath": "test/observation/verify-native-fixture-exceptions.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "ed3d91a3ca09c50976070e6e9eee75ed8761c588505cb1f716da004656215834"
     },
     {
@@ -17060,11 +17060,12 @@
       "path": "test/observation/verify-native-frontend.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
-      "classification": "mixed-scope-runner",
-      "delivery": "targeted-verification-passed",
-      "evidence": "Manual AMD64 sibling fixtures; unlike Full transport coverage, includes native window library, input and session-argument controls.",
-      "reviewedSha256": "506e24174ca558169576c4154b599c72490a4b88ea3c32778b1901889709929f"
+      "disposition": "retain",
+      "classification": "integration-runner",
+      "delivery": "T492 S8 P120",
+      "evidence": "AMD64 controller, host input layout and private-desktop frame-failure composition. Preserve the maintained product/integration procedure.",
+      "reviewedSha256": "9e8063398c7ba8bae783fdb93e4ce4434fdc50891e4b26781bddb69fdbdc5c17",
+      "currentPath": "test/observation/verify-native-frontend.mjs"
     },
     {
       "order": 1156,
@@ -17072,10 +17073,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Manual architecture-specific native launcher capture, search and image classification with direct fixture exits.",
-      "reviewedSha256": "6d9294f0d215a5aa0612606aff6aab13699a5bc72693604856e99a14114c29bd"
+      "classification": "integration-runner",
+      "delivery": "T492 S8 P120",
+      "evidence": "ABI and live native launcher/image comparison across architectures. Retain the opt-in comparison. Isolated Run16 admission is covered by P117.",
+      "reviewedSha256": "6d9294f0d215a5aa0612606aff6aab13699a5bc72693604856e99a14114c29bd",
+      "currentPath": "test/observation/verify-native-launcher-abi.mjs"
     },
     {
       "order": 1157,
@@ -17083,10 +17085,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Independent observer inputs and native setup guard checks.",
+      "classification": "integration-runner",
+      "evidence": "Current observer inputs and setup/Console API controls. Retain the independent observer exercise.",
       "currentPath": "test/observation/verify-native-observers.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "c12329e843b1cc0e2beaa81134cd6e06b08fb4a72a3bf711cf8daae7554baf18"
     },
     {
@@ -17095,11 +17097,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Optional narrow native and selected guest test inputs grouped by suite.",
+      "classification": "integration-runner",
+      "evidence": "Native and selected guest inputs grouped by explicit suite. Preserve the focused integration driver.",
       "currentPath": "test/observation/verify-native-payload-checks.mjs",
-      "delivery": "T492 S8 P82",
-      "reviewedSha256": "980b78792455b70767caaa6d60f14bc0183b1d38f3742580bef7ff46f38eaa39"
+      "delivery": "T492 S8 P120",
+      "reviewedSha256": "4154583ed1c19381c47c02b700753c7887c2e8c91cc66bb3010f8d9c71524506"
     },
     {
       "order": 1159,
@@ -17108,9 +17110,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Compares published binary exports to the acknowledged ordinal manifest.",
+      "evidence": "Published NTVDM export map compared to the ordinal manifest. Retain the binary identity gate.",
       "currentPath": "test/observation/verify-ntvdm-export-ordinals.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "5edc982ed737e631113833a754bc8da5f56c4f096d5c5141aeeb4a7f4a255f33",
       "buildEvidence": [
         "tools/audit/Invoke-ProductVerification.mjs"
@@ -17122,10 +17124,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration",
-      "evidence": "Uses actual native editor fixture and mouse/menu witnesses.",
+      "classification": "integration-runner",
+      "evidence": "Real native editor and mouse/menu witnesses. Preserve the host integration runner.",
       "currentPath": "test/observation/verify-ntvwm-modern-edit-mouse.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "de1c83ed97c4e588b20be66729e2b284a4953e28745045e8d28f04f0a81fb980"
     },
     {
@@ -17134,10 +17136,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs selected real PIF caller object with controlled provider input.",
+      "classification": "integration-runner",
+      "evidence": "Actual OEM code page and short-directory filesystem behavior, including the original 64-byte startup path limit. Keep the opt-in host comparison. Its normal and long-path runs need a suitably located directory and OEM 437.",
       "currentPath": "test/observation/verify-oemuni-pif-caller.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "5f31d2f24c5a9982f762cd6d6a58353dc9121a412a5d83ce6946ff6fa3ea921f"
     },
     {
@@ -17146,10 +17148,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "tool-contract",
-      "evidence": "Tests owned fixture cleanup with native process identity and scoped negative cases.",
+      "classification": "integration-runner",
+      "evidence": "Real test-package process identity and scoped cleanup. Preserve the tooling integration checks and distinct refusal controls.",
       "currentPath": "test/observation/verify-owned-guest-cleanup.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "8f651f698b73e7f6f27d2557e607eea23383004bf994c98cec67539325b561e4",
       "buildEvidence": [
         "test/README.md"
@@ -17162,9 +17164,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Executes package layout and media/shadow checks. Firmware lookup refusal and WOW environment projection moved to the standalone unit selection.",
+      "evidence": "Package layout and resource/shadow evidence. Preserve package verification. Existing firmware and environment units own the isolated cases.",
       "currentPath": "test/observation/verify-package-resources.mjs",
-      "delivery": "T492 S8 P73",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "b0809abe51158564122afdcba27a046cf4a782f5130a2768b8f22d7685569258",
       "buildEvidence": [
         "tools/README.md"
@@ -17177,9 +17179,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Checks named export/import linkage on selected binary files.",
+      "evidence": "Exact named import/export checks against built images. Preserve binary composition verification.",
       "currentPath": "test/observation/verify-pe-bindings.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "0059e1d757fedb49f287004c4478fdacf63b4f827c400c7e8e2c030e0e4c0cd1"
     },
     {
@@ -17188,11 +17190,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Scoped execution of selected SoftPC object fixtures.",
+      "classification": "diagnostic-support",
+      "evidence": "Optional ABI rejection and source/object identity checks for controlled SoftPC providers. Reuse the common build helper to build only named contracts. Keep the positive C cases in the shared unit catalog.",
       "currentPath": "test/observation/verify-softpc-object-contract.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "780f0b7ac222380de45f699e086c0da74f6d9fd22668811dc91b02eeaf37d378"
+      "delivery": "T492 S8 P120",
+      "reviewedSha256": "5705b768a9135c789d165d0cc604dc41bad0431790bc51812b3817808b8c6b77"
     },
     {
       "order": 1166,
@@ -17200,10 +17202,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration",
-      "evidence": "Actual observer detects an owned private-desktop modal before a test watchdog.",
+      "classification": "integration-runner",
+      "evidence": "Private-desktop modal discovery and watchdog ordering. Preserve actual observer integration.",
       "currentPath": "test/observation/verify-startup-modal-observer.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "03c10996458a373b3e21abe5144cd7a1a2638d85b67c91d1d6c19b8dd10c9e42"
     },
     {
@@ -17212,10 +17214,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "tool-contract",
-      "evidence": "Checks owned staging and untouched unrelated registry content.",
+      "classification": "integration-runner",
+      "evidence": "Real package staging ownership and untouched unrelated settings. Preserve tooling integration.",
       "currentPath": "test/observation/verify-system32-package-staging.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "740ef9917926461a07f5c125a26bfeda000f8d457a6a7508b8831e32608b937d"
     },
     {
@@ -17224,10 +17226,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "tool-contract",
-      "evidence": "Commands use generated native test input utility with refusal controls.",
+      "classification": "integration-runner",
+      "evidence": "Native helper, real input files, and preparation/refusal outcomes. Preserve tooling integration.",
       "currentPath": "test/observation/verify-test-input-preparation.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "4d9be80963813b3d935c5800bfa08da781e2e7af3471575c797dbf899ee5898c"
     },
     {
@@ -17237,9 +17239,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "receipt-verifier",
-      "evidence": "Validates recorded DOS program identities, return and observation results.",
+      "evidence": "DOS task identity, return and process observation receipt validation. Preserve the report verifier.",
       "currentPath": "test/observation/verify-twelve-chain-records.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "30268e2ac0c68a9f1b4360a90d94384c08d16b48337657e594fa03daaad51651",
       "buildEvidence": [
         "test/integration/verify-twelve-target-chain.mjs"
@@ -17252,9 +17254,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "receipt-verifier",
-      "evidence": "Decodes paired mouse callback and allocation records.",
+      "evidence": "Parses paired actual mouse and allocation evidence. Preserve the diagnostic report reader.",
       "currentPath": "test/observation/verify-win31-mouse-reports.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "0477bc5a560b0c4a188986ce48e1a57c6500dd0b4e028ddd7adf7bf1fe83bcd7"
     },
     {
@@ -17263,10 +17265,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Selected fixture runner plus static cleanup boundary checks.",
+      "classification": "diagnostic-support",
+      "evidence": "Original baseline, bounded owner shape and selected cleanup diagnostics. Preserve the opt-in comparison with its external baseline.",
       "currentPath": "test/observation/verify-wow-cleanup-bounds.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "229311f7fd23abf1ac599c2c481d68dcb786559101839adc1c1597fbdfd01f63"
     },
     {
@@ -17275,10 +17277,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Coordinates and range assertions over fixture-controlled client views.",
+      "classification": "diagnostic-support",
+      "evidence": "Arithmetic design reference with a source guard and documented historical use. Preserve as design evidence. Its JavaScript arithmetic is not execution coverage of the product.",
       "currentPath": "test/observation/verify-wow-client-view-translation-contract.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "673b5e1a97a93c2b7eaaf2eceef5507d323027c051b311d37c6dd033c264506a"
     },
     {
@@ -17286,11 +17288,12 @@
       "path": "test/observation/verify-wow-control-boundaries.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "refine-selection",
-      "classification": "mixed-provider-runner",
-      "evidence": "Default42 cases unchanged. Research flags now select their existing individual build targets; six artifacts not run by default are no longer default dependencies.",
+      "disposition": "retain",
+      "classification": "diagnostic-support",
+      "evidence": "Scoped original control fixtures and separately selected research targets. Preserve opt-in investigations and shared registrations for isolated providers.",
       "reviewedSha256": "145dae96c9609d6db8baf5bd46eade5f019644d75d80f3958d30b9249bc5941f",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P120",
+      "currentPath": "test/observation/verify-wow-control-boundaries.mjs"
     },
     {
       "order": 1174,
@@ -17298,10 +17301,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs original creation boundaries, selecting logic-only if requested.",
+      "classification": "integration-runner",
+      "evidence": "Combined original entry/provider checks and actual native creation integration. Preserve the selected integration driver and its bounded diagnostic mode.",
       "currentPath": "test/observation/verify-wow-creation-boundaries.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "d7573a065a1f5ccc7d6147ec67bc8bf26154c9f274c4ce33a57726e348c12d10"
     },
     {
@@ -17310,10 +17313,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "tool-contract",
-      "evidence": "Checks owned instrumented package staging and expected refusal controls.",
+      "classification": "integration-runner",
+      "evidence": "Real isolated staging of diagnostic images with refusal checks. Preserve the staging tool integration.",
       "currentPath": "test/observation/verify-wow-diagnostic-stage.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "13ea86cdff2dba666edbe66d5850d0ee8b0831c7bded60eada5e8422af97b990"
     },
     {
@@ -17323,9 +17326,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "receipt-verifier",
-      "evidence": "Checks recorded copy-in/copy-out and early-reply witnesses.",
+      "evidence": "Actual copy-in/copy-out and early-reply records. Preserve the runtime receipt verifier.",
       "currentPath": "test/observation/verify-wow-message-capture.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "065902617c6bc7b578df532e87654782d6d41ced2b72dbfd0110f61e4eb2ef5f"
     },
     {
@@ -17334,11 +17337,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Selected original message construction modes and controlled expectations.",
+      "classification": "unit-runner",
+      "evidence": "Original construction, transaction, hook and dialog paths with controlled services. Register only the complete transaction fixture in the common unit suite. Reuse the same output assertions and keep explicit construction-only runs.",
       "currentPath": "test/observation/verify-wow-message-construction.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "1f98cd15eb1483c81df3bb0da5524fcace41f72a80e5804072bdcfd3207546bf"
+      "delivery": "T492 S8 P120",
+      "reviewedSha256": "cafe4275c58242517c283976e34ca8049f5fa1dcd3ae874a917ff823bf8c5c44"
     },
     {
       "order": 1178,
@@ -17346,10 +17349,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Checks native query reference results and selected object binding.",
+      "classification": "integration-runner",
+      "evidence": "Real native reference queries and object-link ownership proof. Preserve outside the unit catalog.",
       "currentPath": "test/observation/verify-wow-native-query-contract.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "e71f5c34f8255d4c383fde75154bdfdff84b98431a9de4ed634e7fbf0987de95"
     },
     {
@@ -17358,10 +17361,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Selectively dispatches the current native slot lifecycle fixtures.",
+      "classification": "integration-runner",
+      "evidence": "Dispatches selected native slot lifecycle cases and freezes their inputs. Keep the opt-in integration grouping.",
       "currentPath": "test/observation/verify-wow-native-slot-group.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "114f5fb220fb672859cd599e83ea9166a8676503569197b0cd15549e8d5a2d45"
     },
     {
@@ -17371,9 +17374,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Configured composition, owner checks and optional local registration evidence.",
+      "evidence": "Source/composition checks with optional registration evidence. Retain the architecture verifier.",
       "currentPath": "test/observation/verify-wow-output-composition.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "c9e05b61f8db36169c6c8389b0810e68952acc699322d768b79c66f124d5e91f"
     },
     {
@@ -17382,10 +17385,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Calls controlled print fixture and verifies output/cancellation witness.",
+      "classification": "integration-runner",
+      "evidence": "Actual output and cancellation from the native print backend. Keep the isolated host integration.",
       "currentPath": "test/observation/verify-wow-print-provider.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "63f360bffe7f20fc0c0110d19c77eb93a0f6cc667fbba720f368f478fedb5a99"
     },
     {
@@ -17395,9 +17398,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "receipt-verifier",
-      "evidence": "Verifies retained worker identity and application receipt consistency.",
+      "evidence": "Captured worker/app identity and milestone consistency. Preserve the runtime receipt verifier.",
       "currentPath": "test/observation/verify-wow-receipts.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "25d07c0971e77e15ec4fd429cd465bee46d19c658031a89d919a047512a0870d"
     },
     {
@@ -17406,10 +17409,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Selected retained original and adapted owner body compatibility proof.",
+      "classification": "diagnostic-support",
+      "evidence": "Exact baseline owner/composition and separately selected provider probes. Preserve the opt-in comparison and probe.",
       "currentPath": "test/observation/verify-wow-recovered-owner-bodies.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "1fb68b8179a21c6441a7740375f9ef0e25d2a95d328abae0b23f711915925385"
     },
     {
@@ -17418,10 +17421,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "receipt-verifier",
-      "evidence": "Verifies payload contents from the actual message probe.",
+      "classification": "integration-runner",
+      "evidence": "Native controls and recorded real message reply payload. Preserve the host-reference and integration checks.",
       "currentPath": "test/observation/verify-wow-reply-payload.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "e7db5364d558b8295e28881e57fa7a6e574c663b236c656807d6d6fc17303334",
       "buildEvidence": [
         "test/integration/verify-win16-message-probe.mjs"
@@ -17433,10 +17436,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Selected test objects and referenced lifecycle controls.",
+      "classification": "integration-runner",
+      "evidence": "Dispatches actual WOW lifecycle and native-boundary integration groups. Keep targeted integration selection.",
       "currentPath": "test/observation/verify-wow-selected-fixtures.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "18621d735a6614be462bc283ffeb3a375c85abd657fc9396a1b851b62fe67335",
       "buildEvidence": [
         "test/README.md"
@@ -17448,10 +17451,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Checks selected spooler provider/profile on owned fixture inputs.",
+      "classification": "static-contract",
+      "evidence": "Fixed guest manifest identity, NE module imports and spool dependency evidence. Keep the package/source check.",
       "currentPath": "test/observation/verify-wow-spool-profile.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "3dc487f9b3bd83f475e62d3e51c2d77a483c1fc6b097e79ba175f0ec0dda302b"
     },
     {
@@ -17460,10 +17463,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Declared task fixture milestones and cleanup state selection.",
+      "classification": "integration-runner",
+      "evidence": "Actual WOW, CCPU and host lifecycle effects across providers. Keep integration selectors and specialized diagnostics.",
       "currentPath": "test/observation/verify-wow-task-lifecycle.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "31e355d4b81e7bf4c68ff8069e8030b9ddb4d759c84d04eb78e89d016394baa5",
       "buildEvidence": [
         "test/README.md"
@@ -17476,9 +17479,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Reads generated product linkage and checks expected callback ABI boundaries.",
+      "evidence": "Calls source, original header and linked symbol checks for WOW callback ABI. Preserve ABI composition verification.",
       "currentPath": "test/observation/verify-wow-user-callback-abi.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "b65fcb8b9c443922c1f876de7d5ec302fa3dcd15bb7c6c0b48c623cbc82f4545"
     },
     {
@@ -17488,9 +17491,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Compares selected client view scopes and original owner references.",
+      "evidence": "Static source and owner comparison for client views. Keep the original diagnostic basis outside unit counts.",
       "currentPath": "test/observation/verify-wow32-client-view-gap.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "b36a930437583ad83d91e8e4ab4601557721542ae3fef2ff1e6af4dfad111b28"
     },
     {
@@ -17500,9 +17503,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Checks declared dynamic host API boundary and source metadata.",
+      "evidence": "Declared dynamic host API surface verification. Keep the source/binary architecture check.",
       "currentPath": "test/observation/verify-wow32-dynamic-host-surface.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "11452365084a739ebb5eecf04a5798099b7117884a259930e0feebb194e2f3e3"
     },
     {
@@ -17512,9 +17515,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Reads confirmed selected registration surfaces.",
+      "evidence": "Selected registration owners and interfaces. Keep the source architecture check.",
       "currentPath": "test/observation/verify-wow32-registration-surface.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P120",
       "reviewedSha256": "6d5ad36a5403c551ffdab91754c28cb459d63d8ade80b533387ad8d4908da3a7",
       "buildEvidence": [
         "test/observation/verify-native-contracts.mjs"
@@ -19476,16 +19479,17 @@
       "path": "test/observation/wow_message_construction_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "b2aee92e3ff7f9071f9e48844cae1523fa957a02eafc8062a5e32c0d905abe0b",
-      "evidence": "Verify parameter translation and callback/return",
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P120",
+      "reviewedSha256": "9d3d0a15c552b8d1ef6419dde218e71b66694b2dbf5496e4f5cec6d28d90682d",
+      "evidence": "Moved with D1173 and registered under mvdm-host. Count at D1309 in fixed DIR progress.",
       "buildEvidence": [
         "test/observation/verify-wow-message-construction.mjs",
         "tools/build/fixtures/wow-construction.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1502dd00dece6aeeb62b15b7dfcdf094dd783225 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1502dd00dece6aeeb62b15b7dfcdf094dd783225 and direct current build or runner reference.",
+      "currentPath": "test/mvdm-host/wow32/message_construction_fixture.c"
     },
     {
       "order": 1329,
@@ -20718,6 +20722,18 @@
       "delivery": "T492 S8 P118",
       "disposition": "add",
       "reviewedSha256": "a4c8bf3119adbe4da8b923f8eae63f43f8cb44f3b6096099a4c54c5035015186"
+    },
+    {
+      "order": 1414,
+      "path": "test/support/wow-message-witness.mjs",
+      "kind": "source",
+      "review": "reviewed",
+      "classification": "test-support",
+      "evidence": "Original construction, transaction, hook and dialog paths with controlled services. Register only the complete transaction fixture in the common unit suite. Reuse the same output assertions and keep explicit construction-only runs.",
+      "currentPath": "test/support/wow-message-witness.mjs",
+      "delivery": "T492 S8 P120",
+      "disposition": "add",
+      "reviewedSha256": "acc014a16ac05d65038b229c94a42f34fd8d0032edec1f428a20c0b3479a53f6"
     }
   ],
   "scripts": [

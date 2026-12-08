@@ -1160,3 +1160,41 @@ the original ID with a suffix.
 | D1144 | `verify-mouse-callback-reentry.mjs` | Bounded callback and input-consumer assertions with controlled registers and input | Move both sources to mvdm-host and run the fixture through the unit catalog. Remove the duplicate Full gate and standalone runner. |
 | D1145 | `verify-native-acquisition-interval.mjs` | Static inspection of the native presentation loop and source ordering | Retain the architecture diagnostic apart from behavioral unit counts. |
 | D1146 | `verify-native-contracts.mjs` | Native component unit catalog with cross-component diagnostics | Classify the actual WOW/CCPU callback-abort chain as host integration. Require an explicit classification for every non-unit case. |
+| D1147 | `verify-native-fixture-exceptions.mjs` | Baseline/candidate exception completion through a native observer | Retain the explicit diagnostic and repeated observed controls. |
+| D1148 | `verify-native-frontend.mjs` | AMD64 controller, host input layout and private-desktop frame-failure composition | Preserve the maintained product/integration procedure. |
+| D1149 | `verify-native-launcher-abi.mjs` | ABI and live native launcher/image comparison across architectures | Retain the opt-in comparison. Isolated Run16 admission is covered by P117. |
+| D1150 | `verify-native-observers.mjs` | Current observer inputs and setup/Console API controls | Retain the independent observer exercise. |
+| D1151 | `verify-native-payload-checks.mjs` | Native and selected guest inputs grouped by explicit suite | Preserve the focused integration driver. |
+| D1152 | `verify-ntvdm-export-ordinals.mjs` | Published NTVDM export map compared to the ordinal manifest | Retain the binary identity gate. |
+| D1153 | `verify-ntvwm-modern-edit-mouse.mjs` | Real native editor and mouse/menu witnesses | Preserve the host integration runner. |
+| D1154 | `verify-oemuni-pif-caller.mjs` | Actual OEM code page and short-directory filesystem behavior, including the original 64-byte startup path limit | Keep the opt-in host comparison. Its normal and long-path runs need a suitably located directory and OEM 437. |
+| D1155 | `verify-owned-guest-cleanup.mjs` | Real test-package process identity and scoped cleanup | Preserve the tooling integration checks and distinct refusal controls. |
+| D1156 | `verify-package-resources.mjs` | Package layout and resource/shadow evidence | Preserve package verification. Existing firmware and environment units own the isolated cases. |
+| D1157 | `verify-pe-bindings.mjs` | Exact named import/export checks against built images | Preserve binary composition verification. |
+| D1158 | `verify-softpc-object-contract.mjs` | Optional ABI rejection and source/object identity checks for controlled SoftPC providers | Reuse the common build helper to build only named contracts. Keep the positive C cases in the shared unit catalog. |
+| D1159 | `verify-startup-modal-observer.mjs` | Private-desktop modal discovery and watchdog ordering | Preserve actual observer integration. |
+| D1160 | `verify-system32-package-staging.mjs` | Real package staging ownership and untouched unrelated settings | Preserve tooling integration. |
+| D1161 | `verify-test-input-preparation.mjs` | Native helper, real input files, and preparation/refusal outcomes | Preserve tooling integration. |
+| D1162 | `verify-twelve-chain-records.mjs` | DOS task identity, return and process observation receipt validation | Preserve the report verifier. |
+| D1163 | `verify-win31-mouse-reports.mjs` | Parses paired actual mouse and allocation evidence | Preserve the diagnostic report reader. |
+| D1164 | `verify-wow32-client-view-gap.mjs` | Static source and owner comparison for client views | Keep the original diagnostic basis outside unit counts. |
+| D1165 | `verify-wow32-dynamic-host-surface.mjs` | Declared dynamic host API surface verification | Keep the source/binary architecture check. |
+| D1166 | `verify-wow32-registration-surface.mjs` | Selected registration owners and interfaces | Keep the source architecture check. |
+| D1167 | `verify-wow-cleanup-bounds.mjs` | Original baseline, bounded owner shape and selected cleanup diagnostics | Preserve the opt-in comparison with its external baseline. |
+| D1168 | `verify-wow-client-view-translation-contract.mjs` | Arithmetic design reference with a source guard and documented historical use | Preserve as design evidence. Its JavaScript arithmetic is not execution coverage of the product. |
+| D1169 | `verify-wow-control-boundaries.mjs` | Scoped original control fixtures and separately selected research targets | Preserve opt-in investigations and shared registrations for isolated providers. |
+| D1170 | `verify-wow-creation-boundaries.mjs` | Combined original entry/provider checks and actual native creation integration | Preserve the selected integration driver and its bounded diagnostic mode. |
+| D1171 | `verify-wow-diagnostic-stage.mjs` | Real isolated staging of diagnostic images with refusal checks | Preserve the staging tool integration. |
+| D1172 | `verify-wow-message-capture.mjs` | Actual copy-in/copy-out and early-reply records | Preserve the runtime receipt verifier. |
+| D1173 | `verify-wow-message-construction.mjs` | Original construction, transaction, hook and dialog paths with controlled services | Register only the complete transaction fixture in the common unit suite. Reuse the same output assertions and keep explicit construction-only runs. |
+| D1174 | `verify-wow-native-query-contract.mjs` | Real native reference queries and object-link ownership proof | Preserve outside the unit catalog. |
+| D1175 | `verify-wow-native-slot-group.mjs` | Dispatches selected native slot lifecycle cases and freezes their inputs | Keep the opt-in integration grouping. |
+| D1176 | `verify-wow-output-composition.mjs` | Source/composition checks with optional registration evidence | Retain the architecture verifier. |
+| D1177 | `verify-wow-print-provider.mjs` | Actual output and cancellation from the native print backend | Keep the isolated host integration. |
+| D1178 | `verify-wow-receipts.mjs` | Captured worker/app identity and milestone consistency | Preserve the runtime receipt verifier. |
+| D1179 | `verify-wow-recovered-owner-bodies.mjs` | Exact baseline owner/composition and separately selected provider probes | Preserve the opt-in comparison and probe. |
+| D1180 | `verify-wow-reply-payload.mjs` | Native controls and recorded real message reply payload | Preserve the host-reference and integration checks. |
+| D1181 | `verify-wow-selected-fixtures.mjs` | Dispatches actual WOW lifecycle and native-boundary integration groups | Keep targeted integration selection. |
+| D1182 | `verify-wow-spool-profile.mjs` | Fixed guest manifest identity, NE module imports and spool dependency evidence | Keep the package/source check. |
+| D1183 | `verify-wow-task-lifecycle.mjs` | Actual WOW, CCPU and host lifecycle effects across providers | Keep integration selectors and specialized diagnostics. |
+| D1184 | `verify-wow-user-callback-abi.mjs` | Calls source, original header and linked symbol checks for WOW callback ABI | Preserve ABI composition verification. |

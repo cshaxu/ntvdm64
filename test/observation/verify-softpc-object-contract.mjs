@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { buildUnitTargets } from '../build/unit-targets.mjs';
 
 const { BuildRoot, Contract = 'qevnt' } = fixtureOptions(['BuildRoot'], ['Contract']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
@@ -34,8 +35,8 @@ assert(names.every(name => Object.hasOwn(configuration, name)), 'Unknown object 
 const receipt = { result: 'running', contracts: [], scope: 'Cached original objects with controlled host fixtures' };
 const runTime = 30000;
 try {
-    const result = await buildFixture(['x86', 'softpc-contracts'],
-        { stdout: path.join(out, 'build.stdout.txt'), stderr: path.join(out, 'build.stderr.txt') });
+    const result = await buildUnitTargets('x86', 'worker',
+        names.map(name => name + '-object-contract.exe'), path.join(out, 'build'));
     assert.equal(result.exit, 0, 'Native SoftPC fixture build failed');
     for (const name of names) {
         const configured = configuration[name];

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from './guest-archive.mjs';
 import { buildUnitGroups } from '../build/unit-targets.mjs';
+import { assertWowMessageWitness, wowMessageSources } from '../support/wow-message-witness.mjs';
 
 const worker = 'build/.ninja/msvc-x86-release/worker';
 const host = 'src/mvdm-host/softpc.new/host/src/';
@@ -33,6 +34,20 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'wow-message-transaction': {
+        unitComponent: 'mvdm-host', target: 'wow-message-transaction-contract', freezeAfterBuild: true,
+        before: () => wowMessageSources,
+        after: [
+            'test/support/wow-message-witness.mjs', 'test/mvdm-host/wow32/message_construction_fixture.c',
+            'tools/build/fixtures/wow-construction.cmake', 'tools/build/SourceProjection.cmake',
+            ...['exact_body', 'types', 'map_types', 'messages', 'lifetime'].map(name =>
+                'build/.ninja/fixtures-x86/message-transaction/message_construction_' + name + '.h')
+        ],
+        cases: [one('wow-message-transaction-contract', [], {
+            source: 'test/mvdm-host/wow32/message_construction_fixture.c',
+            check: output => assertWowMessageWitness(output, true)
+        })]
+    },
     'mouse-callback-reentry': {
         unitComponent: 'mvdm-host',
         after: [
@@ -1009,6 +1024,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
             if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
             else assert.match(witness, marker);
         }
+        item.check?.(witness);
         const sources = item.source ? hashes([item.source]) : [];
         runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
         timing.passed = true;

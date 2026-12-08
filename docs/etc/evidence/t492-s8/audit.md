@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P120 WOW message unit coverage and narrow SoftPC builds
+
+D1147-D1184 bring the fixed DIR audit to 1,184 of 1,389 entries, leaving 205.
+The original WOW message fixture moves under mvdm-host and the default
+suite runs its complete transaction profile once. It covers the base
+construction checks, 19 transaction families, eight hook outcomes, and the
+dialog entry and cleanup controls. The existing focused script uses the
+same witness reader and builds only the selected profile.
+
+The SoftPC object diagnostic now builds only the requested worker targets
+through the common driver. It still verifies the compiler's expected ABI
+rejection, keeps source and object identity checks, and runs the requested
+native control cases. Existing positive SoftPC units stay in their catalog.
+Targeted runs passed for QEVNT and NIDDB, including the ABI refusal controls.
+The respective build receipts list only their requested target. Both WOW
+message profiles also passed through the standalone diagnostic entry.
+
+The final checkpoint passed 358 distinct product cases across 509
+architecture runs plus 34 test-support runs. Wall time was 137.205 s,
+with 0.418 s preparation, 100.743 s cached builds and 35.423 s execution
+and reporting. The newly registered message fixture ran 191 internal
+scenarios without failure. See `build/t492-s8/audited-unit-p120/checkpoint.json`.
+
 ### P119 Unit catalogs and delivery entry points
 
 D1120-D1146 bring the fixed DIR audit to 1,146 of 1,389 entries, leaving 243.
