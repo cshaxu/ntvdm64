@@ -16,14 +16,23 @@ add_library(shared_win32_test_providers STATIC
   "${ROOT}/src/lib-win32/process-image/image.c"
   "${ROOT}/src/lib-win32/process-image/file_handle.c"
   "${ROOT}/src/lib-win32/process-image/remote.c"
+  "${ROOT}/src/lib-win32/process-observation/observation.c"
   "${ROOT}/src/lib-win32/process-launch/process.c"
   "${ROOT}/src/lib-win32/process-launch/command_line.c")
 target_include_directories(shared_win32_test_providers PUBLIC "${ROOT}/src")
 target_compile_definitions(shared_win32_test_providers PUBLIC _WIN32_WINNT=0x0A00)
-set(shared_tests)
-foreach(fixture file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_transfer_test
+set(component_fixtures file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_transfer_test
     process-image/image process-image/access process-launch/attributes
-    process-launch/command_line process-launch/process)
+    process-launch/command_line process-launch/process
+    process-observation/console_members_test process-observation/observation_failure_test
+    process-observation/observation_test rpc/local_binding_test rpc/peer_test)
+if(MSVC)
+  # The production thread wrapper uses Microsoft structured exception handling.
+  target_sources(shared_win32_test_providers PRIVATE "${ROOT}/src/lib-win32/thread/thread.c")
+  list(APPEND component_fixtures thread/thread_test)
+endif()
+set(shared_tests)
+foreach(fixture IN LISTS component_fixtures)
   string(REPLACE "/" "-" name "shared-${fixture}")
   add_executable(${name} "${fixture}.c")
   target_link_libraries(${name} PRIVATE shared_win32_test_providers)
@@ -32,7 +41,7 @@ foreach(fixture file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_t
   if(fixture STREQUAL "file/identity_test")
     set_tests_properties(${name} PROPERTIES ENVIRONMENT
       "TMP=${CMAKE_CURRENT_BINARY_DIR};TEMP=${CMAKE_CURRENT_BINARY_DIR}")
-  elseif(NOT fixture MATCHES "^pipe/")
+  elseif(NOT fixture MATCHES "^(pipe|rpc|process-observation|thread)/")
     set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE)
   endif()
   list(APPEND shared_tests ${name})

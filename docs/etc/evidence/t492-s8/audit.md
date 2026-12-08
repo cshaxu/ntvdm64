@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P97 Register process observation, RPC and thread units in lib-win32
+
+D0618-D0644 bring the fixed DIR audit to 644 of 1,389 entries, leaving
+745. Keep the separately runnable cross-width matrix and source identity
+checks. The local process launch case already runs in CTest.
+
+Move six existing fixtures from standalone worker build targets to the
+lib-win32 CTest build: three process-observation cases, two controlled RPC
+cases and the thread lifetime case. The thread test is enabled for both
+MSVC architectures because the actual owner uses structured exception
+handling. Remove the six old worker build recipes and the unused
+duplicate process launch test recipe. Assertions and production
+implementations are unchanged.
+
+The audited checkpoint passed 244 named cases in 374 architecture runs.
+Wall time was 145.119 s: preparation 3.527 s, cached builds 112.657 s,
+and execution and reporting 28.512 s. The six promoted cases took
+0.079-0.462 s per architecture. lib-win32 ran 24 cases per architecture
+with 7.250 s aggregate case time. The regenerated x86 worker graph had
+no link rules for the seven retired test executables. Evidence:
+`build/t492-s8/audited-unit-p97/checkpoint.json`.
+
 ### P96 Give file, pipe and handle tests one component build owner
 
 D0600-D0617 bring the fixed DIR audit to 617 of 1,389 entries, leaving

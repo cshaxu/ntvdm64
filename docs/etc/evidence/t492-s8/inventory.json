@@ -9518,11 +9518,11 @@
       "path": "test/lib-win32/CMakeLists.txt",
       "kind": "build-selector",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "test-registration",
-      "delivery": "T492 S8 P96",
-      "reviewedSha256": "e5969d23427bb20f425d9109ca15dcd5c47c5c68fd09b6e385088347f4d8e56b",
-      "evidence": "Component CTest owns file identity, pipe pair and pipe transfer registration on x86 and x64. The multi-architecture matrix keeps its prerequisites.",
+      "delivery": "T492 S8 P97",
+      "reviewedSha256": "673ada17cc3e15cd70644f6c552f42705fa2e971c52fe39c09817eaa604e209e",
+      "evidence": "Registers the original file, pipe, process-observation, RPC and MSVC thread fixtures for the component.",
       "buildEvidence": [
         "CMakeLists.txt"
       ]
@@ -9909,11 +9909,11 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "reviewedSha256": "1cb04ffc852c2d97251e111f6852b94715f336e5d448ca0f6ee3eda22d46a2dc",
-      "delivery": "unchanged",
-      "evidence": "Verify suspended start, resume, and returned exit",
+      "delivery": "T492 S8 P97",
+      "evidence": "Owns suspended process start, resume, exit and refusal in CTest; duplicate worker recipe removed.",
       "evidenceBasis": "T485 S25 exact source object 95065fd50261f0adbe39cfbf1517eea95fda948e; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9921,14 +9921,14 @@
       "path": "test/lib-win32/process-observation/console_members_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "b361ab0ef0d29c0b913a05632aed06dbd42da8407e982de8ff3c2f0d8e1f2f0a",
-      "delivery": "unchanged",
-      "evidence": "Verify expected process membership and closure",
+      "delivery": "T492 S8 P97",
+      "evidence": "Controls membership snapshot retry, size and allocation lifetime.",
       "evidenceBasis": "T485 S25 exact source object a78319ceb0375cd76b0da3dcbcdd74be38a68239; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9936,14 +9936,14 @@
       "path": "test/lib-win32/process-observation/observation_failure_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "55686225256bcf89155816bf777870b0a731e16fa4e93996dd435aee2e4f4042",
-      "delivery": "unchanged",
-      "evidence": "Report failure cleanly without replacing caller output",
+      "delivery": "T492 S8 P97",
+      "evidence": "Controls native failure outputs and wait cleanup.",
       "evidenceBasis": "T485 S25 exact source object d3d68bd2ef5a86be0c7012998b0af2cf7e8c668d; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9951,13 +9951,13 @@
       "path": "test/lib-win32/process-observation/observation_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "native-component",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P97",
       "reviewedSha256": "15981d3c79548ea9bdb02134df966def4001fad22b7e93345941706e06e5e090",
-      "evidence": "Real child wait, drain and callback ordering under controlled lifecycle.",
+      "evidence": "Uses its own child process and handles to check identity, ancestry and draining a callback.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9967,9 +9967,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "documentation",
-      "delivery": "T492 S8 P96",
-      "reviewedSha256": "046cca445bc7637e2e93b90f5e6386e68aa9d1911b91c33bcce0c6b50edd6566",
-      "evidence": "Build and case selection, file and pipe contracts, and separate architecture matrix scope.",
+      "delivery": "T492 S8 P97",
+      "reviewedSha256": "42a61d2819729a5344df85742d9564c5787f35eddde94bb7d41ad74c004cd897",
+      "evidence": "Documents the owning component contracts and separate width matrix.",
       "buildEvidence": [
         "test/lib-win32/CMakeLists.txt"
       ]
@@ -9979,14 +9979,14 @@
       "path": "test/lib-win32/rpc/local_binding_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "bfd016d6a8110500d3e7a756cfcaa4acbcea4dbae7097463a0a5e27f6e9a3da2",
-      "delivery": "unchanged",
-      "evidence": "Check ncalrpc binding and cleanup",
+      "delivery": "T492 S8 P97",
+      "evidence": "Controls local binding creation, authentication, error propagation and resource release.",
       "evidenceBasis": "T485 S25 exact source object 7145d2bf2f6d91790ca1e4401860f8e0151b8a4b; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9994,14 +9994,14 @@
       "path": "test/lib-win32/rpc/peer_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "4e1af4c35d83d82d1bc317a246c4a30ddde11920cbe4636ae6ace4c7e826ee0a",
-      "delivery": "unchanged",
-      "evidence": "Verify peer identity and rejection contracts",
+      "delivery": "T492 S8 P97",
+      "evidence": "Controls locality, PID matching, peer exit and failure.",
       "evidenceBasis": "T485 S25 exact source object 81d62b65b80e89d44fafd5a0a74d4df4a6bd8e26; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -10009,14 +10009,14 @@
       "path": "test/lib-win32/thread/thread_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "1b2199e6321de70c7acc38589348465558b87d86f4159ea354c468da2d8c8081",
-      "delivery": "unchanged",
-      "evidence": "Verify callback entry/return and lifetime",
+      "delivery": "T492 S8 P97",
+      "evidence": "Exercises real owned thread entry and cleanup with the MSVC production provider.",
       "evidenceBasis": "T485 S25 exact source object df95e922576678678d3540708632eaea9f168b35; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {

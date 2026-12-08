@@ -631,3 +631,30 @@ the original ID with a suffix.
 | D0615 | `lib-win32/handle/handle.c` | Handle duplication, inheritance and ownership | Keep its existing two-architecture CTest case. Remove the unused duplicate worker test target. |
 | D0616 | `lib-win32/pipe/pipe_pair_test.c` | Owned same-process pipe creation and byte transfer | Register under lib-win32 on x86 and x64; retire the separate worker link recipe. |
 | D0617 | `lib-win32/pipe/pipe_transfer_test.c` | Controlled partial I/O, completion priority, peer loss and cancellation drain | Register under lib-win32 on x86 and x64; retire the separate worker link recipe. |
+| D0618 | `lib-win32/process-hook/cross_helper.c` | Controlled child startup result for the width matrix | Keep the dependent matrix helper binary. |
+| D0619 | `lib-win32/process-hook/cross_helper.def` | Export definitions for D0618 | Keep as its linker input. |
+| D0620 | `lib-win32/process-hook/cross_payload.c` | Architecture pairing and rejection in owned fixture processes | Keep the matrix payload outside local CTest. |
+| D0621 | `lib-win32/process-hook/late_batch.c` | Batch lifecycle and cleanup | Keep the existing portable CTest registration. |
+| D0622 | `lib-win32/process-hook/late_guard_race.c` | Bounded ownership and concurrent cleanup | Keep the component race test and its separate provider inputs. |
+| D0623 | `lib-win32/process-hook/link.c` | Library linkage and provider surface | Keep the standalone CTest entry. |
+| D0624 | `lib-win32/process-hook/payload.c` | Repeated install and cleanup in an owned fixture process | Keep the existing local lifecycle test. |
+| D0625 | `lib-win32/process-hook/payload_direct.c` | Local cleanup/retry check and input to the explicit width matrix | Keep the shared binary and both entry modes. |
+| D0626 | `lib-win32/process-hook/payload_test.c` | Bounded outcome validation with a controlled fixture | Keep the current CTest registration. |
+| D0627 | `lib-win32/process-hook/propagate.c` | Owned process-family lifecycle and refusal checks | Keep the existing portable CTest registration. |
+| D0628 | `lib-win32/process-hook/unwind.c` | Rollback and resource ownership | Keep the existing portable CTest registration. |
+| D0629 | `lib-win32/process-hook/upstream-sha256.txt` | Pinned source hashes | Keep as source-identity input, outside runtime unit counts. |
+| D0630 | `lib-win32/process-hook/verify-upstream.mjs` | Compares the pinned source with its imported counterpart | Keep the source-identity verifier separate from behavior tests. |
+| D0631 | `lib-win32/process-hook/portable/CMakeLists.txt` | Common standalone and parent-consumed component fixture build | Keep the existing shared build entry. |
+| D0632 | `lib-win32/process-hook/portable/README.md` | Describes toolchain and standalone test invocation | Keep with the portable build. |
+| D0633 | `lib-win32/process-image/access.c` | Access status and validation against self/owned process handles | Keep the component contract. |
+| D0634 | `lib-win32/process-image/image.c` | Machine input parsing and file/provider outcomes | Keep the architecture-local unit. |
+| D0635 | `lib-win32/process-image/image_machine_test.c` | Two actual binary-width inputs and owned process checks | Keep the matrix's explicit two-tree runner. |
+| D0636 | `lib-win32/process-launch/attributes.c` | Process attribute initialization and failure cleanup | P96 retired the duplicate worker target. Keep the component CTest registration. |
+| D0637 | `lib-win32/process-launch/command_line.c` | Bounded command line composition and preservation of raw argument tails | Keep the component unit. |
+| D0638 | `lib-win32/process-launch/process.c` | Owned suspended child, resume, exit and launch failure | Keep the existing component CTest. Retire the worker-only duplicate recipe. |
+| D0639 | `lib-win32/process-observation/console_members_test.c` | Controlled snapshot resizing, retry limits and allocation cleanup | Register on x86/x64 in lib-win32 and retire the worker recipe. |
+| D0640 | `lib-win32/process-observation/observation_failure_test.c` | Controlled native failure outputs and wait cleanup | Register in the component CTest on x86/x64. |
+| D0641 | `lib-win32/process-observation/observation_test.c` | Actual own-process identity, child ancestry and wait callback retirement | Register in the component CTest on x86/x64. Retain its owned native process boundary. |
+| D0642 | `lib-win32/rpc/local_binding_test.c` | Controlled local binding construction and resource release | Register on x86/x64 in lib-win32. Keep actual broker connectivity in integration. |
+| D0643 | `lib-win32/rpc/peer_test.c` | Controlled peer validation, exit and identity mismatch | Register on x86/x64 in the provider component. |
+| D0644 | `lib-win32/thread/thread_test.c` | Real owned thread entry acceptance, rejection and cleanup | Register the production SEH wrapper under MSVC x86/x64 and retire the legacy worker recipe. |
