@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P69 Finish the build-directory ownership review
+
+D0193-D0212 bring the fixed DIR audit to 212 of 1,389 entries, with 1,177
+remaining. The WOW thunk macro assertion now follows `mvdm-host/wow32`.
+It still compiles once under each existing production profile and does not
+add a separate execution. Both targets compiled. The WOW32 SoftPC profile
+audit passed for 91 authored/generated commands and one original table
+generation path.
+
+The Win95 prepare-only PIF checks and the Win3.1 and Win95 offline Setup
+and launcher suites passed. Keep their assertions on tool behavior outside
+the production unit count. The three suites exercised distinct boundaries
+from installation media to configuration of synthetic installed copies.
+No runnable unit registration changed. The latest timed aggregate remains
+P68. The maintained-unit selection still requires complete review before
+it can serve as the default delivery gate.
+
 ### P68 Host register byte order and tooling boundaries
 
 D0182-D0192 bring the fixed DIR audit to 192 of 1,389 entries with 1,197

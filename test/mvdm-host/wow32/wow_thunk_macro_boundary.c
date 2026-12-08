@@ -1,3 +1,4 @@
+/* Compile under both production WOW profiles to verify thunk macro scope. */
 #include "precomp.h"
 
 #ifdef WOW_ORIGINAL_THUNK_BUILD

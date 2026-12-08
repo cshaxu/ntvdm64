@@ -54,7 +54,7 @@ function softpcProfile() {
                 ++generatedWowTables;
                 continue;
             }
-            if (component === 'wow32' && relative === 'test/build/wow_thunk_macro_boundary.c' &&
+            if (component === 'wow32' && relative === 'test/mvdm-host/wow32/wow_thunk_macro_boundary.c' &&
                 command.includes('/DWOW_ORIGINAL_THUNK_BUILD')) continue;
 
             ++checked;

@@ -4238,7 +4238,7 @@
       "disposition": "retain",
       "classification": "build-integration",
       "evidence": "Builds selected SoftPC profile and worker descriptors, checks link ownership and register endianness.",
-      "reviewedSha256": "b00a664e4badef026b2a3627290fe589000065a7ee5de11764e229e6bb1038f3",
+      "reviewedSha256": "0283a2167bccd25a451cd73e7fabf22145ff3a99ca5509ea09f66626e7d29291",
       "delivery": "unchanged"
     },
     {
@@ -4290,11 +4290,16 @@
       "path": "test/build/wow_thunk_macro_boundary.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "compile-only",
-      "evidence": "Preprocessor ABI split and product build profile check.",
-      "reviewedSha256": "088fa607b9e8aa8095ee6dfe8fce2d1ee3e368cb2599e5cdaaa1a954609f6802",
-      "delivery": "unchanged"
+      "evidence": "Actual WOW32 build compiles the original and adapter profiles once each. Move the compile assertion beside the owning source component.",
+      "reviewedSha256": "bb08768cd3a15da6330813f32987009baef5490f348a2955f427a5a99a79e45a",
+      "delivery": "T492 S8 P69",
+      "currentPath": "test/mvdm-host/wow32/wow_thunk_macro_boundary.c",
+      "buildEvidence": [
+        "tools/build/wow32/units.cmake",
+        "test/build/verify-product-build.mjs"
+      ]
     },
     {
       "order": 248,
