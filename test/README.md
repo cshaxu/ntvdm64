@@ -149,6 +149,11 @@ or `--gui-target` with a matching authored PE fixture. The
 `integration/verify-monitor-tree-integration.mjs` runner holds DOS, native CMD,
 WOW and detached GUI identities in one private package and checks independent
 retirement using the actual management client.
+The `ntmon-layout-logic` unit profile checks NTMON formatting and selection
+with controlled snapshots. The same `monitor-layout-test.exe` without
+arguments checks the actual Console layout and input-mode restoration.
+The independent Windows Console references use
+`observation/verify-native-console-reference.mjs`.
 
 `integration/verify-native-observation.mjs` uses a staged runtime, a
 native observation probe and an identity-bound monitor client. Select a

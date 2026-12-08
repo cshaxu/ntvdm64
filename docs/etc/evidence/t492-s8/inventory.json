@@ -7597,12 +7597,12 @@
       "path": "test/integration/verify-native-console-reference.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration",
-      "delivery": "unchanged",
-      "currentPath": "test/integration/verify-native-console-reference.mjs",
-      "evidence": "Independent real Windows Console behavior comparison, no guest boot.",
-      "reviewedSha256": "5f68b10335aca3bc3a276f4502e61331044c82dc3341eeb55fee3922c1c3d553"
+      "disposition": "move-reference",
+      "classification": "host-reference",
+      "delivery": "T492 S8 P81",
+      "currentPath": "test/observation/verify-native-console-reference.mjs",
+      "evidence": "Reference cases observe native Windows Console behavior without a product package.",
+      "reviewedSha256": "034f7c0f48b24e01c421d62a6526956915675f1c6c20636223f7648d666bc11f"
     },
     {
       "order": 521,
@@ -14474,16 +14474,17 @@
       "path": "test/observation/monitor_layout_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "fbd8907d0b1580668ee82b865f85ffdf76fcd959d6cc9a1c29faff3e8cbc346e",
-      "evidence": "Current monitor layout unit covers column/viewport contract under native/worker fixture builds.",
+      "disposition": "split-unit-and-host-integration",
+      "classification": "mixed",
+      "delivery": "T492 S8 P81",
+      "reviewedSha256": "ac0cbc485c20f5df5a21e1a135a74d7dd77917455c7230fd4a817bd2a430cffe",
+      "evidence": "Explicit --logic executes formatting, selection and controlled snapshots. Default execution verifies actual Console cells and input mode.",
       "buildEvidence": [
         "tools/build/native-family/monitor.cmake",
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ca814a7c58103487f323d474e13d3873b8a3e4d4 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ca814a7c58103487f323d474e13d3873b8a3e4d4 and direct current build or runner reference.",
+      "currentPath": "test/ntmon-exe/monitor_layout_test.c"
     },
     {
       "order": 1012,
@@ -16411,8 +16412,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P80",
-      "reviewedSha256": "e81b187cdefc4c9378f71d2be066edac01034f221a00e904edf0b518485b582a",
+      "delivery": "T492 S8 P81",
+      "reviewedSha256": "668b052d7dd5b8e67d0ccc691c8847daa3498c570e2a172de7129e8c37c92719",
       "buildEvidence": [
         "test/README.md"
       ]

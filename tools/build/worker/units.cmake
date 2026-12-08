@@ -672,7 +672,7 @@ worker_unit("obj/tests/worker_identity_version.obj" "${NTVDM_REPO}/test/integrat
 worker_link("worker-identity-version-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/worker_identity_version.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "lib-process-launch.lib" "lib-handle.lib"
   DEPENDS "ntsrv.exe")
-worker_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/observation/monitor_layout_test.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-layout-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/observation/monitor_live_view_test.c" "${profile_49}" "obj/basesrv/service.h")

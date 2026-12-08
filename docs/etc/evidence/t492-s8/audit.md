@@ -1115,6 +1115,25 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P81 Split NTMON logic from real Console observation
+
+D0337-D0350 bring the fixed DIR audit to 350 of 1,389 entries, leaving
+1,039. Native routing, process observation, window lifecycle and VT fidelity
+retain their integration witnesses. The three Windows-only Console references
+move to `test/observation`. Prepend, Inheritance and WowHidden passed from
+the new entrypoint. See `build/t492-s8/p81-native-reference/result.json`.
+
+The monitor layout source now lives with `ntmon-exe`. The `--logic` mode
+checks formatting, task selection and mocked management without attaching a
+Console. The default mode verifies the actual Console layout and input-mode
+restoration. Both paths passed on x86 and x64. See
+`build/t492-s8/p81-monitor-console-x86` and `build/t492-s8/p81-monitor-console-x64`.
+
+The audited unit checkpoint passed 209 distinct cases in 306 architecture
+runs. Wall time was 85.071 s, with 0.408 s preparation, 60.039 s cached
+builds and 24.199 s execution and evidence. The two NTMON logic runs took
+0.186 s combined. See `build/t492-s8/audited-unit-p81/checkpoint.json`.
+
 ### P80 Run bounded Console dispatch checks as NTCON units
 
 D0325-D0336 bring the fixed DIR audit to 336 of 1,389 entries, leaving

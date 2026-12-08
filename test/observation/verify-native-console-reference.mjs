@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { requirePrivateDesktop } from './runtime-package.mjs';
 
 const { Observer, OutputRoot, Case = 'All' } = fixtureOptions(['Observer', 'OutputRoot'], ['Case']);
 const cases = {

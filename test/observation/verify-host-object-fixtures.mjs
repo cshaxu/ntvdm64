@@ -301,6 +301,13 @@ Object.assign(profiles, {
             })
         ]
     },
+    'ntmon-layout-logic': {
+        unitComponent: 'ntmon-exe', arches: ['x86', 'x64'],
+        productGraph: {x86: 'worker', x64: 'monitor'}, target: 'monitor-layout-test.exe',
+        cases: [one('monitor-layout-test', ['PASS monitor logic'], {
+            args: () => ['--logic'], source: 'test/ntmon-exe/monitor_layout_test.c'
+        })]
+    },
     'wow-compat-worker-contracts': {
         worker: true, unitComponent: 'compat', cases: [
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {

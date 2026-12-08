@@ -182,12 +182,9 @@ static void cell(int x,int y,WCHAR glyph,WORD attribute)
     assert(screen[y*80+x].Char.UnicodeChar==glyph);
     assert(screen[y*80+x].Attributes==attribute);
 }
-int wmain(void)
+static void monitor_logic(void)
 {
-    HANDLE output;
     MONITOR_STATE state={0};
-    DTASKMGR_WORKER items[24]={0};
-    ULONG i;
     assert(sizeof(DTASKMGR_KEY)==24 && offsetof(DTASKMGR_KEY,object)==16);
     assert(sizeof(DTASKMGR_WORKER)==616 && offsetof(DTASKMGR_WORKER,image)==88);
     {
@@ -246,6 +243,21 @@ int wmain(void)
         assert(!refresh(&probe,&copy,&count) && count==1 && same_key(&copy[0].key,&native.key));
         MIDL_user_free(copy);reply_items=NULL;reply_count=0;
     }
+    selection_and_input();
+}
+
+int wmain(int argc,WCHAR **argv)
+{
+    HANDLE output;
+    MONITOR_STATE state={0};
+    DTASKMGR_WORKER items[24]={0};
+    ULONG i;
+    if (argc==2 && !wcscmp(argv[1],L"--logic")) {
+        monitor_logic();
+        puts("PASS monitor logic: formatting, selection, trace and management actions");
+        return 0;
+    }
+    if (argc!=1) return 2;
     BOOL allocated=AllocConsole();
     output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
@@ -460,7 +472,6 @@ int wmain(void)
     }
     CloseHandle(output);
     if (allocated) FreeConsole();
-    selection_and_input();
-    puts("PASS: aligned mixed tree, exact title/footer, EDIT frame/colors/25 rows, scrolling, stable refresh/selection and production UP/DOWN/DEL/ESC dispatch");
+    puts("PASS: aligned mixed tree, exact title/footer, EDIT frame/colors/25 rows, scrolling and stable refresh");
     return 0;
 }
