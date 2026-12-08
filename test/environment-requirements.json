@@ -29,6 +29,8 @@
     "rpc": [],
     "native-monitor": ["private-desktop"],
     "ntvdmd-live": ["private-desktop"],
+    "dos-install-drivers": ["private-desktop"],
+    "dos-redirector-netapi": ["private-desktop"],
     "native-gui": ["private-desktop"],
     "version-negatives": [],
     "strict-dir": ["private-desktop"],

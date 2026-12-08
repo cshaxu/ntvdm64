@@ -22,7 +22,8 @@ async function verifyDosProfiles() {
         KRNTEST: { drivers: ['KRNLEXEC.SYS'], marker: 'KRN.OK', other: 'KRN.BAD', exit: 0, program: 'KRNPROBE.COM' },
         KRNNODRIVER: { drivers: [], marker: 'KRN.BAD', other: 'KRN.OK', exit: 1, program: 'KRNPROBE.COM' }
     };
-    assert(!Case || Object.hasOwn(profiles, Case), 'Unknown DOS driver case');
+    assert(!Case || Case === 'DOSALL' || Object.hasOwn(profiles, Case), 'Unknown DOS driver case');
+    const selected = Case === 'DOSALL' ? Object.keys(profiles) : Case ? [Case] : ['SFTTEST', 'NODRIVER'];
     const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
     const observer = fs.realpathSync(Observer);
     const release = path.join(repo, 'assets/release');
@@ -37,7 +38,7 @@ async function verifyDosProfiles() {
         return hash;
     }
     const results = [];
-    for (const name of Case ? [Case] : ['SFTTEST', 'NODRIVER']) {
+    for (const name of selected) {
         const { drivers, marker, other, phase, program = 'SFTTEST.COM', exit = 0 } = profiles[name];
         const evidence = path.join(out, name);
         fs.mkdirSync(evidence);

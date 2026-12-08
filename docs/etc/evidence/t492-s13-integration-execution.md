@@ -360,3 +360,17 @@ retired normally. The selected run took 221.020 s including preparation and
 cleanup. Its monitor and debugger gates took 10.811 s and 22.156 s.
 Local receipts are in `build/t492-s13-p7-coverage-r2`. Unfiltered Full is
 still pending for the updated gate set.
+
+## P8 DOS install drivers and local redirector
+
+The standard Full entry now runs `dos-install-drivers` and
+`dos-redirector-netapi`. The selected run passed all 597 units and both new
+gates using the official release as the source. The four real DOS driver
+profiles exercised SFT phase 6 and missing-provider phase 1, three KRNLEXEC
+EXECs and failed-EXEC propagation, and the expected no-KRNLEXEC exit 1.
+The redirector verifier reached `NETAPI-OK` from the local guest DOS request,
+then verified no surviving package users and an unchanged staged inventory.
+No network destination or account data was collected. The gates took
+59.646 s and 34.622 s. Local receipts are in `build/t492-s13-p8-coverage`.
+This was a selected run. An unfiltered run still needs to verify the new
+gates together with the rest of Full.

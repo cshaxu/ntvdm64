@@ -24,13 +24,13 @@ The 13 rows come from `assets/release/release-manifest.json`.
 | ntvwm.exe | Native editor return, native request and managed frontend processes | Preserve launcher/target and handoff evidence. |
 | ntmon.exe | Published image identity; the session-management gate runs `monitor-rpc-test.exe` | Full gate `native-monitor` now passes in a targeted run with the same release. Actual WIN64 Console tree, ESC and exit 0 were verified. The Window input witness stays focused and the live RPC tree stays separately covered. |
 | WOW32.DLL | Real WinMine/SOL/WRITE windows and WINOLDAP native launch | Map distinct live crossings, including the focused shared Clipboard scenario. |
-| VDMREDIR.DLL | Published image identity | Verify an actual guest redirector call and result with `verify-redirector-guest.mjs` or a compatible shared DOS ABI case. |
+| VDMREDIR.DLL | Published image identity | Full gate `dos-redirector-netapi` passed in P8. The DOS probe exercised the local user-name request through the redirector and emitted `NETAPI-OK` without recording the user name. Pipe and remote provider cases remain focused. |
 | nthook32.dll | Published image identity | Establish actual x86 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
 | nthook64.dll | Published image identity | Establish actual x64 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
 
 The P5 unfiltered run confirms representative behavior for six host images.
-Two further Full gates passed when selected with all units in P7, bringing
-direct release evidence to eight images. Five still need a current direct
+Three further Full gates passed when selected with all units in P7 and P8,
+bringing direct release evidence to nine images. Four still need a current direct
 behavioral witness or an equivalent existing result. Individual contract
 gaps can remain on a row with a confirmed witness.
 
@@ -45,8 +45,8 @@ have default unit witnesses from S12.
 | COMPAT95.SYS | Twelve DOS version, register/FLAGS and provider-presence records | Preserve the separate original, active and SETVER-conflict configurations. |
 | MLTITASK.386 | Guest configuration and boot profiles | Verify actual loaded driver and command submission/completion using the existing scheduling/launch matrix. |
 | INSIGNIA.386 | Guest configuration and boot profiles | Verify actual loaded driver and VM/mouse handoff using a live guest. |
-| SFTCON.SYS | Default unit evidence | Compare the real install, driver-absent control and Windows witness from `verify-sftcon.mjs`. |
-| KRNLEXEC.SYS | Guest configuration and boot profiles | Establish behavior that needs the driver, with a loader control where it adds evidence. |
+| SFTCON.SYS | Default unit evidence | P8 `dos-install-drivers` observed the real SFT behavior with the driver installed, plus the distinct missing-provider phase with KRNLEXEC still present. |
+| KRNLEXEC.SYS | Guest configuration and boot profiles | P8 `dos-install-drivers` observed three successful EXECs with the expected child status, flag consumption and failed EXEC behavior. The no-driver control emitted its failure record and returned 1. |
 | RMMCMP95.386 | Guest configuration and boot profiles | Use `verify-win95-rmm.mjs` to verify real activation. |
 | IOSCMP95.386 | Guest configuration and boot profiles | Identify a real IOS service witness tied to this driver. |
 | PDBCMP95.386 | Guest configuration and boot profiles | Identify the real guest PSP/PDB behavior provided by the adapter. |
@@ -65,8 +65,9 @@ have default unit witnesses from S12.
 | WINPATH.EXE | `prepareGuestProbeCopy` uses path discovery for installed guests | Keep successful relocated boot and verify the chosen path against the actual copy. |
 | REG.EXE | Default unit evidence | Use a real supported registry-hive workflow with independent consumer readback. |
 
-This first pass confirms seven addon Full witnesses, comprising three
-driver images and four utilities. Sixteen remaining images need stronger
+The P5 unfiltered run confirms seven addon Full witnesses, comprising three
+driver images and four utilities. P8 adds two driver witnesses verified in a
+selected run. Fourteen remaining images need stronger
 behavioral evidence or an explicit, evidence-based decision on their
 appropriate focused integration scope. A shared scenario can validate
 several images when its output proves each named boundary.

@@ -372,6 +372,16 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--vdd-binary', path.join(build, '.ninja/msvc-x86-release/worker', fixture),
             '--build-root', report('ntvdmd-live')]);
     });
+    await gate('dos-install-drivers', () => node(integration + 'verify-sftcon.mjs', [
+        ...sourceArgs, '--case', 'DOSALL', '--output-root', report('dos-install-drivers')
+    ]));
+    await gate('dos-redirector-netapi', () => {
+        assert(TerminalObserver, 'Redirector gate requires the retained Terminal observer');
+        return node(integration + 'verify-redirector-guest.mjs', [
+            ...sourceArgs, '--case', 'guest-boundary', '--modes', 'netapi',
+            '--terminal-observer', TerminalObserver, '--output-root', report('dos-redirector-netapi')
+        ]);
+    });
     await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));
