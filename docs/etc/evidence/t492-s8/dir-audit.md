@@ -658,3 +658,17 @@ the original ID with a suffix.
 | D0642 | `lib-win32/rpc/local_binding_test.c` | Controlled local binding construction and resource release | Register on x86/x64 in lib-win32. Keep actual broker connectivity in integration. |
 | D0643 | `lib-win32/rpc/peer_test.c` | Controlled peer validation, exit and identity mismatch | Register on x86/x64 in the provider component. |
 | D0644 | `lib-win32/thread/thread_test.c` | Real owned thread entry acceptance, rejection and cleanup | Register the production SEH wrapper under MSVC x86/x64 and retire the legacy worker recipe. |
+| D0645 | `mvdm/oemuni/oemuni_config_path_fixture.c` | Compat PIF path conversion with installed ANSI and OEM codecs | Move to Compat. Preserve the explicit native-codepage comparison entry. |
+| D0646 | `mvdm/oemuni/oemuni_dbcs_fixture.c` | OEM size and byte semantics with controlled CP932 and real mapped lookup | Move to MVDM host OEM and register its x86 fixture. |
+| D0647 | `mvdm/oemuni/oemuni_expand_failure_fixture.c` | OEM expansion and environment conversion failure and cleanup | Move to MVDM host OEM and register its x86 fixture. |
+| D0648 | `mvdm/oemuni/oemuni_failure_fixture.c` | Actual installed codepages and native environment file-name results | Move to MVDM host OEM. Keep its explicit host-codepage comparison entry. |
+| D0649 | `mvdm/oemuni/oemuni_family_fixture.c` | Native OEM host API family with an explicit CP437 requirement | Move to MVDM host OEM. Keep the opt-in native comparison separate from the bounded profiles. |
+| D0650 | `mvdm/oemuni/oemuni_font_fixture.c` | Original OEM font wrapper and controlled conversion, reuse and failure | Move to MVDM host OEM and register its x86 fixture. |
+| D0651 | `mvdm/oemuni/oemuni_font_retry_fixture.c` | DEM retry, UI/error outcomes, and font retirement with fake providers | Move to the MVDM host DEM owner and register its x86 fixture. |
+| D0652 | `mvdm/oemuni/oemuni_media_fixture.c` | DEM media OEM bytes, padding and guard preservation | Move to MVDM host DEM and register the current-source x86 run. Keep the separate historical comparison runner. |
+| D0653 | `mvdm/oemuni/oemuni_pif_caller_fixture.c` | Original COMMAND PIF caller with runtime short-path/codepage prerequisites | Move to the MVDM host COMMAND owner. Keep available as an explicit host comparison. |
+| D0654 | `mvdm/oemuni/oemuni_pif_fault_fixture.c` | PIF I/O fault and resource cleanup using controlled providers | Move to the MVDM host PIF owner and register x86. |
+| D0655 | `mvdm/oemuni/oemuni_pif_parser_fixture.c` | PIF parser and malformed inputs using caller-owned files | Move to the MVDM host PIF owner and register x86 with owned TEMP/TMP. |
+| D0656 | `mvdm/oemuni/oemuni_pif_root_fixture.c` | Cross-component PIF and real NTVDM session root integration | Move to integration fixtures. Preserve the actual session composition test. |
+| D0657 | `mvdm/oemuni/verify-media-owner.mjs` | Compares retained original snapshot with current DEM media projection | Move to observation and update its build and fixture hash reference. |
+| D0658 | `mvdm/suballoc/suballoc_lifecycle_fixture.c` | Original allocator reuse, movement, exhaustion and commit failure | Move to the MVDM host allocator owner and register the supported x86 lifecycle. Keep the known-limitations audit mode explicit. |

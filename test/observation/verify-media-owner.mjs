@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
 const { OriginalRoot, OutputRoot } = fixtureOptions(['OriginalRoot', 'OutputRoot']);
 const original = fs.realpathSync(OriginalRoot);
@@ -35,5 +35,5 @@ for (const [name, source, exit, marker] of [
         type_sha256: hashFile(path.join(source, 'dos/dem/dosdef.h')) });
 }
 writeJson(path.join(out, 'result.json'), { scope: 'Extracted source owners with a mocked volume query',
-    fixture_sha256: hashFile(path.join(repo, 'test/mvdm/oemuni/oemuni_media_fixture.c')), cases: rows });
+    fixture_sha256: hashFile(path.join(repo, 'test/mvdm-host/dos/dem/oemuni_media_fixture.c')), cases: rows });
 console.log('PASS media owner and original overwritten-label control');

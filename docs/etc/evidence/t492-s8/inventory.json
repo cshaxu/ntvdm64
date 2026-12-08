@@ -11969,202 +11969,224 @@
       "path": "test/mvdm/oemuni/oemuni_config_path_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "opt-in-native-comparison",
       "reviewedSha256": "1c1bcde48ce6d7a3daa25985f55cba97944b7309cbfb7180ae7b37062bd0ab45",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Check path conversion, return shape and scope",
       "evidenceBasis": "T485 S25 exact source object 7f6f3a6920ccef38befe634e9a66e74d3f8fe058; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/oemuni_config_path_fixture.c"
     },
     {
       "order": 836,
       "path": "test/mvdm/oemuni/oemuni_dbcs_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "e7b450311e003fc7d5daf512ef4f17f0770754ab078b67b1309ba892f8c9c857",
       "evidence": "DBCS conversion, path bounds and error preservation with deterministic native substitutes.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/oemuni/oemuni_dbcs_fixture.c"
     },
     {
       "order": 837,
       "path": "test/mvdm/oemuni/oemuni_expand_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "068a0a17552f48ba623127bcb3f3c3029a5af02cd2de696ea3458ca9bac3b5ff",
       "evidence": "Expansion allocation/conversion failure ordering and cleanup.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/oemuni/oemuni_expand_failure_fixture.c"
     },
     {
       "order": 838,
       "path": "test/mvdm/oemuni/oemuni_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "opt-in-native-comparison",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "de49c81404bde90562d8eda75c5b43efe5e80f0ac4ed10e828a9bb81e8009992",
       "evidence": "Bounded invalid input and native/OEM environment results.",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/oemuni/oemuni_failure_fixture.c"
     },
     {
       "order": 839,
       "path": "test/mvdm/oemuni/oemuni_family_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "opt-in-native-comparison",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "6857249d9fb189934fb5a2543a508463a1eebebadfbf8287c100111f136b0194",
       "evidence": "OEM file, directory, environment and font API family with fixture-owned inputs.",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/oemuni/oemuni_family_fixture.c"
     },
     {
       "order": 840,
       "path": "test/mvdm/oemuni/oemuni_font_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "49e38f0d7d34196c5378396965cfa360dd7be16d802c4c7a640c92fae217013d",
       "evidence": "OEM font conversion, provider failure and reuse of static Unicode storage.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/oemuni/oemuni_font_fixture.c"
     },
     {
       "order": 841,
       "path": "test/mvdm/oemuni/oemuni_font_retry_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "a93d3f0a5c99f7f3bd57028911f289766e7ae38c3d7ca734d611951ad1a73184",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P98",
+      "reviewedSha256": "4397019ac026ceea856650cfdd034862429b64693113bbfb129d151537906d75",
       "evidence": "Distinct DEM dialog, retry and font removal outcomes.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/dos/dem/oemuni_font_retry_fixture.c"
     },
     {
       "order": 842,
       "path": "test/mvdm/oemuni/oemuni_media_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "4a430fb6a12a5f72f175f8763e0717675e309aedbb0d4e60da2bc1660a0b9fcc",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Verify title/OEM media bytes and chosen failure behavior",
       "evidenceBasis": "T485 S25 exact source object dbb670c6991ac902e052266280af0b22f7626b3d; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/media-owner.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/dos/dem/oemuni_media_fixture.c"
     },
     {
       "order": 843,
       "path": "test/mvdm/oemuni/oemuni_pif_caller_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "opt-in-native-comparison",
       "reviewedSha256": "0789f44a7902f4c582ce41e152f713ccc3cc259bc34508ecbdf2e177a6ca1af5",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Verify short/long paths and OEM bytes at caller",
       "evidenceBasis": "T485 S25 exact source object 8099c6a0179d1fdc5744787ff35e95737b5581d6; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c"
     },
     {
       "order": 844,
       "path": "test/mvdm/oemuni/oemuni_pif_fault_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "79fb1573195d37687429df654b124bb1b568174ad2b10fa8faccfada84a966ee",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Check read/seek/allocation/handle rollback",
       "evidenceBasis": "T485 S25 exact source object 61f1f5441334622b0b823d0a415348f8d474e4b8; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c"
     },
     {
       "order": 845,
       "path": "test/mvdm/oemuni/oemuni_pif_parser_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "bbce1c1ed95a78e818d3e715a20ce59957f5e636c32938109f43ce91e34d978e",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Verify valid config pointers and malformed input handling",
       "evidenceBasis": "T485 S25 exact source object 16c401bd6102ecfeb71f2fa9bef71900c6e58321; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c"
     },
     {
       "order": 846,
       "path": "test/mvdm/oemuni/oemuni_pif_root_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P98",
       "reviewedSha256": "ee97f213569bbcc73a2e08271fa737444707f688c7ccbb7ae201d4b76da49a79",
       "evidence": "Original PIF parser and session root provider with bound/absent path checks.",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/fixtures/oemuni_pif_root_fixture.c"
     },
     {
       "order": 847,
       "path": "test/mvdm/oemuni/verify-media-owner.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "reviewedSha256": "39ea0cdc00baa91b073f1c38c98e6afb90425579b7626df87666c4391fa6a3f3",
+      "disposition": "relocate-research",
+      "classification": "receipt-verifier",
+      "delivery": "T492 S8 P98",
+      "reviewedSha256": "df07a0e7b21c2c5f79b6b394e905b37cda16f56e85c9bf851265b8df2d06f23e",
       "evidence": "Builds and compares selected DEM media results against the known original canary overwrite control.",
       "buildEvidence": [
         "tools/build/fixtures/media-owner.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/verify-media-owner.mjs"
     },
     {
       "order": 848,
       "path": "test/mvdm/suballoc/suballoc_lifecycle_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "5a61ac4f547d1247672c1daffc0495412d476fda7c2c50a6e91b4e109ffc1f92",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P98",
       "evidence": "Allocation, reuse, failure and release lifecycle",
       "evidenceBasis": "T485 S25 exact source object d03f0ee9aa5f5ccbc5956b482471f87b4abe7a5d; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/CMakeLists.txt"
-      ]
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c"
     },
     {
       "order": 849,

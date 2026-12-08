@@ -57,35 +57,37 @@ function(oem_test name source profile)
   set_property(GLOBAL APPEND PROPERTY oem_tests "${CMAKE_BINARY_DIR}/${name}.exe")
 endfunction()
 foreach(kind IN ITEMS family failure)
-  oem_test("oemuni-${kind}-fixture" "test/mvdm/oemuni/oemuni_${kind}_fixture.c"
+  oem_test("oemuni-${kind}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c"
     "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 endforeach()
 oem_test(oem-mapped-boundary-fixture test/integration/private-drives/oem-boundary.c
   "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
-foreach(kind IN ITEMS expand_failure dbcs font font_retry media)
+foreach(kind IN ITEMS expand_failure dbcs font)
   string(REPLACE "_" "-" name "${kind}")
-  oem_test("oemuni-${name}-fixture" "test/mvdm/oemuni/oemuni_${kind}_fixture.c" "${oem_test_profile}")
+  oem_test("oemuni-${name}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c" "${oem_test_profile}")
 endforeach()
+oem_test(oemuni-font-retry-fixture test/mvdm-host/dos/dem/oemuni_font_retry_fixture.c "${oem_test_profile}")
+oem_test(oemuni-media-fixture test/mvdm-host/dos/dem/oemuni_media_fixture.c "${oem_test_profile}")
 oem_test(oem-support-fixture test/mvdm-host/t282_s11_oem_support_fixture.c
   "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 oem_test(cmd-temp-fixture test/mvdm-host/dos/command/temp_file_fixture.c "${oem_test_profile}")
 oem_test(cmd-tail-fixture test/mvdm-host/dos/command/command_tail_fixture.c "${oem_test_profile}")
 oem_test(cmd-svc-probe test/mvdm-host/dos/command/command_service_fixture.c
   "${oem_test_profile}" "obj/command/cmddisp.obj")
-oem_test(oemuni-config-path-fixture test/mvdm/oemuni/oemuni_config_path_fixture.c
+oem_test(oemuni-config-path-fixture test/compat/oemuni_config_path_fixture.c
   "${oem_test_profile}" "obj/compat/pif_path.obj")
 oem_test(event-startup-fixture test/observation/event_thread_startup_failure.c
   "${profile_1}" "obj/adapter-softpc/mvdm_softpc_event_thread.obj")
-oem_test(oemuni-pif-fault-fixture test/mvdm/oemuni/oemuni_pif_fault_fixture.c
+oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c
   "${profile_1}" "obj/oemuni/process.obj")
-oem_test(oemuni-pif-root-fixture test/mvdm/oemuni/oemuni_pif_root_fixture.c
+oem_test(oemuni-pif-root-fixture test/integration/fixtures/oemuni_pif_root_fixture.c
   "${profile_1}" "obj/ntvdm/session/session.obj" "obj/compat/guest_memory_lease.obj"
   "obj/adapter-softpc/mvdm_softpc_firmware.obj" "obj/common/system_root.obj"
   "obj/common/guest_environment.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj"
   "obj/compat/host_context.obj" "obj/compat/pif_path.obj")
-oem_test(oemuni-pif-parser-fixture test/mvdm/oemuni/oemuni_pif_parser_fixture.c
+oem_test(oemuni-pif-parser-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c
   "${profile_1}" "obj/host/nt_pif.obj" "obj/oemuni/process.obj")
-oem_test(oemuni-pif-caller-fixture test/mvdm/oemuni/oemuni_pif_caller_fixture.c
+oem_test(oemuni-pif-caller-fixture test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
   "obj/command/cmdpif.obj" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 # Original disk call paths with test-only native I/O traps (never host volumes).
@@ -99,5 +101,9 @@ oem_projection(raw-floppy-io.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
   "ULONG nt_floppy_read(BYTE drive" "int DiskOpenRetry(char chDrive)" FALSE)
 oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c
   "${oem_test_profile}")
+worker_group(oem-bounded-units
+  "oemuni-dbcs-fixture.exe" "oemuni-expand-failure-fixture.exe"
+  "oemuni-font-fixture.exe" "oemuni-font-retry-fixture.exe" "oemuni-media-fixture.exe"
+  "oemuni-pif-fault-fixture.exe" "oemuni-pif-parser-fixture.exe")
 get_property(oem_tests GLOBAL PROPERTY oem_tests)
 add_custom_target(oem-tests DEPENDS ${oem_tests})

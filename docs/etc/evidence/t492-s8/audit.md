@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P98 Move OEM, PIF and allocator fixtures to their owners
+
+D0645-D0658 bring the fixed DIR audit to 658 of 1,389 entries, leaving
+731. Move the OEM, DEM, COMMAND and PIF fixtures out of the old
+`test/mvdm` category. The underlying Compat path conversion fixture goes
+to Compat. The real-session fixture goes to integration. The DEM media
+comparison against an original source tree goes to observation.
+
+Register seven bounded MVDM host OEM/DEM/PIF cases and the supported
+allocator lifecycle in the x86 host unit selection. Keep environment-bound
+OEM/ANSI and short-path checks available as explicit comparisons. The
+allocator's opt-in original-limitations characterization remains separate
+from the positive lifecycle receipt.
+
+The complete legacy OEM fixture build still succeeds from the new
+locations. The eight newly selected cases passed separately and in the
+audited checkpoint. The checkpoint passed 252 named cases in 382
+architecture runs. Wall time was 80.831 s: preparation 0.420 s, cached
+builds 54.487 s, and execution and reporting 25.497 s. The eight newly
+selected executions took 0.029-0.074 s each after the warm build.
+Evidence: `build/t492-s8/p98-oem-all-build.log` and
+`build/t492-s8/audited-unit-p98/checkpoint.json`.
+
 ### P97 Register process observation, RPC and thread units in lib-win32
 
 D0618-D0644 bring the fixed DIR audit to 644 of 1,389 entries, leaving

@@ -44,7 +44,7 @@ static BOOL WINAPI close_provider(HANDLE handle)
 { (void)handle; ++closed; return TRUE; }
 #define CreateFileW create_provider
 #define RemoveFontResourceW remove_provider
-#include "../../../src/mvdm-host/oemuni/file.c"
+#include "mvdm-host/oemuni/file.c"
 
 /* Test-only CPU/guest-memory inputs, not a replacement DEM implementation. */
 #define GetVDMAddr(segment, offset) ((void)(segment), (void)(offset), guest_name)

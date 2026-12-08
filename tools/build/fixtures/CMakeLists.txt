@@ -113,7 +113,7 @@ endif()
 add_custom_target(observation-tools DEPENDS ${observer_targets})
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(suballoc_lifecycle_fixture LINK src/mvdm-host/suballoc/suballoc.c
-    test/mvdm/suballoc/suballoc_lifecycle_fixture.c)
+    test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c)
   set_property(TARGET suballoc_lifecycle_fixture_objects PROPERTY COMPILE_OPTIONS
     /nologo /TC /W4 "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
   target_compile_definitions(suballoc_lifecycle_fixture_objects PRIVATE WIN32 WINNT)

@@ -33,6 +33,31 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'oem-bounded-units': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [
+            ['dbcs', 'mvdm-host/oemuni/oemuni_dbcs_fixture.c', 'MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS'],
+            ['expand-failure', 'mvdm-host/oemuni/oemuni_expand_failure_fixture.c', 'S37_ENV_CONVERSION_FAILURE_ORDER_OK'],
+            ['font', 'mvdm-host/oemuni/oemuni_font_fixture.c', 'S37_FONT_ORIGINAL_OEM_CONVERSION_RESULT_FAILURE_TEB_REUSE_OK'],
+            ['font-retry', 'mvdm-host/dos/dem/oemuni_font_retry_fixture.c', /S37_DEM_FONT_RETRY scenario=\d+ creates=\d+ removes=\d+ posts=\d+ errors=\d+ PASS/],
+            ['media', 'mvdm-host/dos/dem/oemuni_media_fixture.c', 'S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK'],
+            ['pif-fault', 'mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c', 'PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK'],
+            ['pif-parser', 'mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c', 'PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK']
+        ].map(([name, source, marker]) => one('oemuni-' + name + '-fixture', [marker],
+            { source: 'test/' + source, localTemp: true })),
+        after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
+            'src/mvdm-host/dos/dem/demfile.c', 'src/mvdm-host/dos/dem/demgset.c',
+            host + 'nt_pif.c']
+    },
+    'suballoc-lifecycle': {
+        unitComponent: 'mvdm-host',
+        cases: [one('suballoc_lifecycle_fixture', [
+            'SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK', 'SUBALLOC_PRECEDING_OVERLAP_DATA_OK',
+            'SUBALLOC_ELSEWHERE_DATA_OK', 'SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK',
+            'SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK'
+        ], { source: 'test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c' })],
+        after: ['src/mvdm-host/suballoc/suballoc.c']
+    },
     'raw-disk-boundary': {
         worker: true, unitComponent: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
         cases: [one('raw-disk-boundary-fixture', [
