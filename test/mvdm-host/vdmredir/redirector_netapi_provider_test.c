@@ -1,4 +1,4 @@
-#include "../../common/guest_memory_fixture.h"
+#include "../../support/session_guest_memory_fixture.h"
 #include <windows.h>
 #include <lm.h>
 #include <winternl.h>

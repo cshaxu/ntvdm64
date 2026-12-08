@@ -21,7 +21,6 @@ try {
     for (const arch of roots.keys())
         for (const name of ['native-capture-test', 'frontend-scope-lifetime-test', 'rtl-x86-fixture'])
             await run(arch, name);
-    await run('x64', 'application-search-test', [path.join(out, 'search-fixture')]);
     const windows = process.env.WINDIR;
     assert(windows, 'Missing WINDIR');
     await run('x64', 'run16-image-classification-test', [
@@ -30,4 +29,4 @@ try {
 } finally {
     writeJson(path.join(out, 'results.json'), results);
 }
-console.log('PASS native launcher capture, environment, scope, search, and image classification');
+console.log('PASS native launcher capture, environment, scope and image classification');

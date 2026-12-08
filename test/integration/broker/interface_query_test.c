@@ -1,5 +1,5 @@
 /* Actual host RPC management provider, isolated process-qualified endpoint.
- * Links the production query and generated client, not a mock completion. */
+ * Exercises the production query and generated client with native RPC. */
 #include <windows.h>
 #include <rpc.h>
 #include <stdio.h>

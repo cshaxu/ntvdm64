@@ -3,7 +3,6 @@ set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM
 family_unit("obj/lib-win32/process-image/application.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_unit("obj/run16/entry.obj" "${NTVDM_REPO}/src/run16-exe/main.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
 family_unit("obj/lib-win32/process-image/application_search.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application_search.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/common/application_search.obj" "${NTVDM_REPO}/src/common/application_search.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/run16/image_classification.obj" "${NTVDM_REPO}/src/run16-exe/image_classification.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /O2")
 family_unit("obj/run16/launch_options.obj" "${NTVDM_REPO}/src/run16-exe/launch_options.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -104,9 +103,6 @@ family_image("run16.exe" "/nologo /machine:x64 /subsystem:console /entry:wWinMai
 family_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/observation/run16_image_classification_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("run16-image-classification-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
   "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/run16/support.obj" "original-opennt-rtl-native.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/application_search.obj" "${NTVDM_REPO}/test/common/application_search_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_image("application-search-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/application_search.obj" "obj/common/application_search.obj" "obj/lib-win32/process-image/application_search.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntdll/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /O2" "obj/basesrv/service.h")
 family_image("native-capture-test.exe" "/nologo /machine:x64 /subsystem:console /entry:mainCRTStartup /opt:ref"
   "obj/tests/native_capture.obj" "obj/opennt-base-client/capture.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/run16/support.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")

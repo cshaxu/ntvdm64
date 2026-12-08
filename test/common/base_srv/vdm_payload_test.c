@@ -1,6 +1,4 @@
 #include "common/protocol/vdm_protocol.h"
-#include "common/protocol/vdm_protocol.h"
-#include "common/protocol/vdm_protocol.h"
 #include "common/base_srv/vdm_payload.h"
 #include "common/base_srv/vdm_message.h"
 #include <stdio.h>

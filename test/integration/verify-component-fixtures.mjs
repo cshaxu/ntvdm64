@@ -81,17 +81,9 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             files: manifest.files.length, compiled: manifest.files.filter(row => row.compile).length
         });
     } else if (selected === 'broker-protocol') {
-        await build('broker-protocol-fixtures');
-        const image = path.join(worker, 'vdm-protocol-test.exe');
-        const map = fs.readFileSync(image + '.map', 'utf8').split(/\r?\n/);
-        for (const [name, object] of [
-            ['broker_vdm_payload_encode', 'vdm_payload'], ['broker_vdm_payload_validate', 'vdm_payload'],
-            ['broker_vdm_message_read', 'vdm_message']
-        ]) assert(map.some(line => line.includes('common-base-srv-transport:' + object + '.obj') &&
-            new RegExp('\\s_' + name + '\\s').test(line)), 'Missing real protocol provider: ' + name);
-        const bytes = fs.readFileSync(image);
-        assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(0x3c) + 4), 0x14c, 'Expected x86 fixture');
-        await run('vdm-protocol', image, [], { timeout: 10000 });
+        const runner = path.join(repo, 'test/observation/verify-host-object-fixtures.mjs');
+        await run('vdm-protocol', process.execPath, [runner, '--suite', 'broker-protocol',
+            '--output-root', path.join(output, 'protocol-unit')], { timeout: 180000 });
     } else {
         const directory = builtRoot(options.NativeBuild, path.join(repo, 'build/.ninja/msvc-x64-release/worker'));
         const release = fs.realpathSync(options.ReleaseRoot ?? path.join(repo, 'assets/release'));

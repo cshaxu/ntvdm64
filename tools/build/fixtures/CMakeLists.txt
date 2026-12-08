@@ -56,6 +56,8 @@ endfunction()
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(ccpu-alu-oracle CL test/observation/ccpu_alu_oracle.c)
 endif()
+fixture(application-search-test CL test/lib-win32/process-image/application_search_test.c
+  src/lib-win32/process-image/application_search.c)
 fixture(native-hook-packet CL test/common/native-hook/packet_test.c src/common/native-hook/packet.c)
 set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
 target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)

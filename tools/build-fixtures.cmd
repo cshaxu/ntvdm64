@@ -74,6 +74,7 @@ set "SELECTED="
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-hook-packet" set "SELECTED=1"
+if "%TARGET%"=="application-search-test" set "SELECTED=1"
 if "%TARGET%"=="package-rpc-client" set "SELECTED=1"
 if "%TARGET%"=="package-rpc-client" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="package-identity" set "SELECTED=1"

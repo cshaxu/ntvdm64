@@ -264,6 +264,48 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'application-search-test': {
+        unitComponent: 'lib-win32', arches: ['x86', 'x64'],
+        cases: [one('application-search-test', ['APPLICATION-SEARCH-PASS'], {
+            source: 'test/lib-win32/process-image/application_search_test.c',
+            args: out => [path.join(out, 'search-fixture')]
+        })],
+        after: ['src/lib-win32/process-image/application_search.c']
+    },
+    'broker-protocol': {
+        worker: true, target: 'broker-protocol-fixtures', unitComponent: 'common',
+        cases: [one('vdm-protocol-test', ['PASS: eleven operation envelopes', 'PASS: all eight copied VDM fields'], {
+            source: 'test/common/base_srv/vdm_payload_test.c',
+            map: [
+                /_broker_vdm_payload_encode\s+.*common-base-srv-transport:vdm_payload\.obj/,
+                /_broker_vdm_payload_validate\s+.*common-base-srv-transport:vdm_payload\.obj/,
+                /_broker_vdm_message_read\s+.*common-base-srv-transport:vdm_message\.obj/
+            ]
+        })]
+    },
+    'common-rpc-unit-fixtures': {
+        worker: true, unitComponent: 'common',
+        cases: [
+            one('common-frontend-control-test', [/PASS common frontend-control RPC \d+ checks 0 failures/], {
+                source: 'test/common/rpc/frontend_control_test.c'
+            }),
+            one('common-management-test', [/common-management: \d+ checks, 0 failures/], {
+                source: 'test/common/rpc/management_test.c'
+            }),
+            one('common-native-command-test', [/COMMON-NATIVE-RPC checks=\d+ failures=0/], {
+                source: 'test/common/rpc/native_command_test.c'
+            }),
+            one('common-worker-control-test', [/PASS common worker-control RPC \d+ checks 0 failures/], {
+                source: 'test/common/rpc/worker_control_test.c'
+            })
+        ]
+    },
+    'rpc-interface-query': {
+        worker: true, target: 'rpc-interface-query-test.exe', timeout: 30000,
+        cases: [one('rpc-interface-query-test', [/RPC-INTERFACE-QUERY checks=\d+ failures=0 allocations=0/], {
+            source: 'test/integration/broker/interface_query_test.c', kind: 'host-integration'
+        })]
+    },
     'host-cpu-endian-default': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
         cases: [one('host-cpu-endian-default', [], {

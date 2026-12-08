@@ -4306,33 +4306,42 @@
       "path": "test/common/application_search_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "unit",
-      "evidence": "Explicit path, suffix, root/drive, Unicode and buffer limits through selected resolver.",
-      "reviewedSha256": "b4ffb54eb954180d3616991e7d82ab918b4bb2c4997edbdab5fe762dd8c1ebfb",
-      "delivery": "unchanged"
+      "evidence": "Resolver assertions call the lib-win32 provider directly on both architectures. Remove the previous launcher test execution.",
+      "reviewedSha256": "d025dc0899000c9838121a3d236e9db576654efd0b2d0ae9ed69ee9aa16cce24",
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/lib-win32/process-image/application_search_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 249,
       "path": "test/common/base_srv/vdm_payload_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Eight serialized fields, truncated lengths, overlap and output preservation.",
-      "reviewedSha256": "0ea23b23bf7a43d5ae3a765bb923506f102b318ca5b12002a454eab2c3de47f7",
-      "delivery": "unchanged"
+      "evidence": "Protocol envelope and copied payload semantics validated against real Common transport symbols.",
+      "reviewedSha256": "cc28fce71293fdbfb0d930d00c255c0325f6440deb99d575abb342ae28fcaba9",
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/common/base_srv/vdm_payload_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 250,
       "path": "test/common/guest_memory_fixture.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "evidence": "Shared injected guest memory for bounded adapter fixtures.",
-      "reviewedSha256": "8263356a61d880f01516610e71c3d1b20e4c447a5abb1c5bd9c85b56a490895e",
-      "delivery": "unchanged"
+      "evidence": "Session-specific fixture setup shared by three test callers. Move it out of Common.",
+      "reviewedSha256": "e0194be41b4393b22004f6c726f038c81e0c2462b5c95cbd8b7bf5eae963ae24",
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/support/session_guest_memory_fixture.h"
     },
     {
       "order": 251,
@@ -4350,55 +4359,75 @@
       "path": "test/common/rpc/frontend_control_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Controlled RPC stubs and actual resource balance verify frontend request mapping.",
+      "evidence": "Frontend client failure, output and handle lifecycle with controlled peers.",
       "reviewedSha256": "ad1a6ee6d7222f0b6e0c41c464778f18f152232f1e2222c2dde2b1951efddda7",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/common/rpc/frontend_control_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 253,
       "path": "test/common/rpc/interface_query_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-component",
-      "evidence": "Real local RPC management provider, isolation and poll budget; no guest start. Actual local RPC with an owned endpoint and fixture-specific lifecycle, built by worker units.",
-      "reviewedSha256": "6f7e2a9d9ee2b2512767300e7ec97e1fa715c07edbd5ab294a34f55a2ff34479",
-      "delivery": "unchanged"
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Runs native Windows RPC against a real process-qualified endpoint and waits for real timeout and cleanup.",
+      "reviewedSha256": "c73d6305d1b667064019ec06e5cba3353e9bbfe479f59a31d25fdb1eb9c208a3",
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/integration/broker/interface_query_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 254,
       "path": "test/common/rpc/management_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Controlled async transport, task receipt and allocation behavior.",
+      "evidence": "Common management RPC status and disposal with controlled stubs.",
       "reviewedSha256": "58c6317b1692a29652834ccaf4a5c6d3e27a4be10880836d6820c5a95b695b1f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/common/rpc/management_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 255,
       "path": "test/common/rpc/native_command_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Controlled async launch result, exception propagation and resource cleanup.",
+      "evidence": "Native-command result mapping and resources with controlled peers.",
       "reviewedSha256": "e953d51cda51677647ce9bc6223d32734b47d25c227216cfd8381aae7cba08c7",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/common/rpc/native_command_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 256,
       "path": "test/common/rpc/worker_control_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Worker request binding, cancellation and handle balance with controlled transport.",
+      "evidence": "Worker client failure, output and handle lifecycle with controlled peers.",
       "reviewedSha256": "2a5d9ed5875e1649def52306cad3fede90711f4adb0a872a8a7100e7329ddaa6",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P70",
+      "currentPath": "test/common/rpc/worker_control_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 257,
@@ -6972,7 +7001,7 @@
       "classification": "mixed-scope-runner",
       "delivery": "unchanged",
       "evidence": "Explicit optional frontend, command, protocol and native worker profiles; only selected real provider profiles exercise a runtime.",
-      "reviewedSha256": "153b7733a55d41ff2157ce99920a15d2c3781c605ee737adab22a1f2361d9c78"
+      "reviewedSha256": "7f7fd99a566ab07ab8b81c2484ea0503d071844313cfa05ad4deb98901613ef9"
     },
     {
       "order": 485,
@@ -11309,7 +11338,7 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "delivery": "unchanged",
-      "reviewedSha256": "61b4fa886b951fec7aa264ba4a175cf600bde8ed2e1c857aa7107781374dd176",
+      "reviewedSha256": "3b48e17ba0fc0ac391418c232723357f2653242a2cf31bcb3005961ac7864f6a",
       "evidence": "Selected native provider responses and per-operation failure results.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
@@ -12100,7 +12129,7 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "delivery": "unchanged",
-      "reviewedSha256": "16c46649f5f9579c3cdc9278dc580954ca4a32fd2a9a105e30cc09e7989b5b9e",
+      "reviewedSha256": "4e8a3ffc41b6c408f8f885fbb5afd30c32821b31db5e61b2e9603726b0767c86",
       "evidence": "Capture input, output, handle and error contracts using controlled providers.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
@@ -16221,7 +16250,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "41188596cc175fd158e6e69dde06ee2c26c4086fb6d9491e793869a3f9d0a8a3",
+      "reviewedSha256": "9077609be5f1317980951bde1ee7afe6162b273528f2cb4551eb0aed9110ad68",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16336,7 +16365,7 @@
       "classification": "bounded-provider-runner",
       "delivery": "unchanged",
       "evidence": "Manual architecture-specific native launcher capture, search and image classification with direct fixture exits.",
-      "reviewedSha256": "a67a17c9c2f9648d307ee0bde0f3759255804ce173feea57a8c90cdeb1a397b9"
+      "reviewedSha256": "6d9294f0d215a5aa0612606aff6aab13699a5bc72693604856e99a14114c29bd"
     },
     {
       "order": 1157,

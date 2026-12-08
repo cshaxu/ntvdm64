@@ -281,10 +281,6 @@ worker_link("native-lifetime-pair-target.exe" "/nologo /subsystem:windows /entry
 worker_unit("obj/run16/entry.obj" "${NTVDM_REPO}/src/run16-exe/main.c" "${profile_39}")
 worker_unit("obj/lib-win32/process-image/application.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
 worker_unit("obj/lib-win32/process-image/application_search.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application_search.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
-worker_unit("obj/common/application_search.obj" "${NTVDM_REPO}/src/common/application_search.c" "${profile_49}")
-worker_unit("obj/tests/application_search.obj" "${NTVDM_REPO}/test/common/application_search_test.c" "${profile_49}")
-worker_link("application-search-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/application_search.obj" "obj/common/application_search.obj" "obj/lib-win32/process-image/application_search.obj")
 worker_unit("obj/common/guest_environment.obj" "${NTVDM_REPO}/src/compat/guest_environment.c" "${profile_22}")
 worker_unit("obj/tests/guest_environment.obj" "${NTVDM_REPO}/test/compat/guest_environment_test.c" "${profile_49}")
 worker_link("guest-environment-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
@@ -392,7 +388,7 @@ worker_archive("common-rpc.lib"
 worker_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-management-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib")
-worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/common/rpc/interface_query_test.c" "${profile_49}")
+worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/integration/broker/interface_query_test.c" "${profile_49}")
 worker_link("rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rpc_interface_query.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/tests/common_worker_control.obj" "${NTVDM_REPO}/test/common/rpc/worker_control_test.c" "${profile_49}" "obj/basesrv/service.h")
@@ -404,6 +400,8 @@ worker_link("common-frontend-control-test.exe" "/nologo /subsystem:console /out:
 worker_unit("obj/tests/common_native_command.obj" "${NTVDM_REPO}/test/common/rpc/native_command_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-native-command-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_native_command.obj" "common-rpc.lib" "lib-rpc.lib")
+worker_group("common-rpc-unit-fixtures" "common-frontend-control-test.exe" "common-management-test.exe"
+  "common-native-command-test.exe" "common-worker-control-test.exe")
 worker_unit("obj/tests/common_console_members.obj" "${NTVDM_REPO}/test/lib-win32/process-observation/console_members_test.c" "${profile_49}")
 worker_link("common-console-members-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/common_console_members.obj")

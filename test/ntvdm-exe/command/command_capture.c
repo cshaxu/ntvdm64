@@ -10,7 +10,7 @@
 #include "compat/include/mvdm_vm_capture.h"
 #include "compat/include/mvdm_vm_text.h"
 #include "ntvdm-exe/session/session.h"
-#include "../../common/guest_memory_fixture.h"
+#include "../../support/session_guest_memory_fixture.h"
 
 /* Capture tests must never dispatch a native child. */
 DWORD ntvdm_command_launch_prepare(unsigned int service, const char *command,

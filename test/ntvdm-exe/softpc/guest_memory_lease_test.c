@@ -1,4 +1,4 @@
-#include "../../common/guest_memory_fixture.h"
+#include "../../support/session_guest_memory_fixture.h"
 #include "ntvdm-exe/session/session.h"
 
 #include <string.h>

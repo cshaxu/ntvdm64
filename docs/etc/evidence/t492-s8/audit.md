@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P70 Assign resolver and Common RPC test ownership
+
+D0213-D0221 bring the fixed DIR audit to 221 of 1,389 entries, with 1,168
+remaining. Windows executable resolution now exercises the actual lib-win32
+provider on x86 and x64. The old launcher ABI run no longer duplicates
+those assertions. Put Session test setup in shared test support and retain
+the registered Common packet unit.
+
+Register the Common VDM payload check, with linker-map ownership assertions,
+and four Common RPC client tests that use controlled peers. The old broker
+protocol entry calls the same unit runner. The interface query test connects
+to a real Windows RPC server and exercises real deadline and cleanup behavior.
+Its standalone runner remains outside the unit selection.
+The focused RPC run passed 33 checks, the redirector passed 29 checks with
+the moved Session helper, and the original broker protocol entry passed
+through the shared unit runner. See `build/t492-s8/p70-rpc-and-redirector`
+and `build/t492-s8/p70-broker-protocol`.
+
+The audited unit checkpoint passed 177 distinct cases and 253 architecture
+runs. Wall time was 147.320 s, including 1.349 s preparation, 115.147 s cached
+builds and 30.240 s execution and evidence. This run used the main worktree,
+which also contained pre-existing console graphics changes outside P70.
+See `build/t492-s8/audited-unit-p70/checkpoint.json`.
+
 ### P69 Finish the build-directory ownership review
 
 D0193-D0212 bring the fixed DIR audit to 212 of 1,389 entries, with 1,177
