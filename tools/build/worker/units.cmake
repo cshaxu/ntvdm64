@@ -296,7 +296,7 @@ worker_archive("worker-base.lib"
   "obj/worker-base/connection.obj" "obj/worker-base/shutdown_close.obj" "obj/worker-base/publication.obj" "obj/worker-base/input_watch.obj" "obj/worker-base/input_readiness.obj" "obj/worker-base/task_observation.obj")
 worker_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/worker-base/worker_task_observation_test.c" "${profile_49}")
 worker_link("worker-task-observation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/worker_task_observation.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/worker_task_observation.obj" "worker-base.lib")
 worker_unit("obj/tests/worker_input_watch.obj" "${NTVDM_REPO}/test/worker-base/worker_input_watch_test.c" "${profile_49}")
 worker_link("worker-input-watch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/worker_input_watch.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")

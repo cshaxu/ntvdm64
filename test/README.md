@@ -93,7 +93,7 @@ A few examples of the distinction:
   lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
 - `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
-- `integration/verify-dos-identity-pair.mjs`: a diagnostic integration
+- `observation/verify-dos-identity-pair.mjs`: a diagnostic run
   reproducer of the still-unresolved identity defect, not a passing gate.
 
 `integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,

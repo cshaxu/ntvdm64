@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildFixture, buildOwnedPath, fixtureOptions, repo, writeJson } from '../observation/fixture-process.mjs';
-import { stageSystem32 } from '../observation/runtime-package.mjs';
-import { processCommandRowsForImage } from '../observation/pinned-test-process.mjs';
-import { freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
-import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
+import { buildFixture, buildOwnedPath, fixtureOptions, repo, writeJson } from './fixture-process.mjs';
+import { stageSystem32 } from './runtime-package.mjs';
+import { processCommandRowsForImage } from './pinned-test-process.mjs';
+import { freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
+import { runGuestCommand, runPreparedWindowsDesktop } from '../integration/run-prepared-windows-desktop.mjs';
 
 const { DosOnly = '0', Run = 'a', BaselineRoot, Observer, InstallSource } = fixtureOptions(
     ['BaselineRoot', 'Observer', 'InstallSource'], ['DosOnly', 'Run']);

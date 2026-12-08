@@ -8,6 +8,9 @@ family_unit("obj/worker-base/input_readiness.obj" "${NTVDM_REPO}/src/compat/inpu
 family_unit("obj/worker-base/task_observation.obj" "${NTVDM_REPO}/src/worker-base/task_observation.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("worker-base.lib"
   "obj/worker-base/connection.obj" "obj/worker-base/shutdown_close.obj" "obj/worker-base/publication.obj" "obj/worker-base/input_watch.obj" "obj/worker-base/input_readiness.obj" "obj/worker-base/task_observation.obj")
+family_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/worker-base/worker_task_observation_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_image("worker-task-observation-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
+  "obj/tests/worker_task_observation.obj" "worker-base.lib" "kernel32.lib")
 family_unit("obj/ntvwm/next_command.obj" "${NTVDM_REPO}/src/ntvwm-exe/next_command.c" "${native_flags} /we4013 /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/ntvwm/main.obj" "${NTVDM_REPO}/src/ntvwm-exe/main.c" "${native_flags} /we4013 /I \"${CMAKE_BINARY_DIR}/frontend-font\" /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/ntvwm/presentation.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${native_flags} /we4013 /I frontend-font /O2" "obj/basesrv/service.h")

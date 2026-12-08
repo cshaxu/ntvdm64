@@ -4031,10 +4031,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Controlled callback path proves copy/order/overflow and off-producer cancellation/join semantics, separate from isolated guest task observation. Worker units.",
+      "classification": "unit",
+      "evidence": "The controlled publisher fixture verifies copied items, ordering, overflow, cancellation and join; both worker build graphs run it.",
       "reviewedSha256": "a9110aea7b526316b7ddbb44b67009e7bbf7b2c0b1d8051b4487777975ee7926",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P79",
+      "currentPath": "test/worker-base/worker_task_observation_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/worker.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 225,
@@ -7295,12 +7301,12 @@
       "path": "test/integration/verify-dos-identity-pair.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "currentPath": "test/integration/verify-dos-identity-pair.mjs",
-      "evidence": "Independent role and release evidence intended for guest identity investigation, not a Full closure gate.",
-      "reviewedSha256": "54db2e6832c99b9071d15f112a08a9096e6d069a676066d27150b6629d647c7c"
+      "disposition": "move-diagnostic",
+      "classification": "diagnostic",
+      "delivery": "T492 S8 P79",
+      "currentPath": "test/observation/verify-dos-identity-pair.mjs",
+      "evidence": "Captures process and event evidence from an instrumented worker; the separate analyzer checks the observed identities.",
+      "reviewedSha256": "01aa017dd9dcde1693a4c13fcdbee2d97323396db682a59324ffbd92e183452f"
     },
     {
       "order": 498,
@@ -10431,10 +10437,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P79",
       "reviewedSha256": "9184918a04bf9a6aecf99471985d3bfbac13e6ec7f41ff0617c293efa9edbda1",
-      "evidence": "DEM directory reset scope and state results.",
+      "evidence": "The DEM directory-reset fixture uses real filesystem queries, handle retirement and the host NtVdmControl fallback.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
       ]
@@ -16393,8 +16399,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P78",
-      "reviewedSha256": "2444df5b0f39bdfa83e1589da965d1bf9e600573e55cc873f672ad41784f19a4",
+      "delivery": "T492 S8 P79",
+      "reviewedSha256": "a4f1673de200b8bbe8cd9724a4464208a21393133f1e2363fe1a21a028c88381",
       "buildEvidence": [
         "test/README.md"
       ]

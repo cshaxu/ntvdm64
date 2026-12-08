@@ -120,6 +120,7 @@ Object.assign(profiles, {
     },
     'dem-directory-reset': {
         worker: true, cases: [one('dem-directory-reset-test', ['assertions=119 failures=0'], {
+            kind: 'host-integration',
             copy: true, args: out => [path.join(out, 'files')], map: [
                 ...['FileFindOpen', 'FileFindReset', 'FileFindNext', 'FillFCBSrchBuf']
                     .map(symbol => mapOwner(symbol, 'dem_directory_reset_test.obj')),
@@ -268,6 +269,13 @@ Object.assign(profiles, {
         productGraph: {x86: 'worker', x64: 'frontend'}, target: 'frontend-base-unit-fixtures',
         cases: ['channel', 'service', 'video'].map(name => one('frontend-base-' + name + '-test',
             ['PASS frontend-base ' + name], {name, source: 'test/frontend-base/' + name + '_test.c'}))
+    },
+    'worker-task-observation': {
+        worker: true, unitComponent: 'worker-base', arches: ['x86', 'x64'],
+        target: 'worker-task-observation-test.exe', timeout: 20000,
+        cases: [one('worker-task-observation-test', ['PASS copied ordered outbox'], {
+            source: 'test/worker-base/worker_task_observation_test.c'
+        })]
     },
     'ntcon-local-input': {
         unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],

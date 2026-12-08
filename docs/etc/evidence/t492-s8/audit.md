@@ -1115,6 +1115,26 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P79 Register the Worker Base publication unit
+
+D0315-D0324 bring the fixed DIR audit to 324 of 1,389 entries, leaving
+1,065. Retain the end-to-end task trace, DLC, DOS4GW, COMMAND, media, frame,
+state, recovery and observation checks. The DOS identity capture runner moves
+to `test/observation` as an instrumented diagnostic. Its imports and argument
+validation were checked. This batch did not rerun the guest experiment.
+
+The existing Worker Base publisher fixture now runs against the production
+worker archive on x86 and x64. The x86 link drops unused libraries. The case
+holds a controlled consumer and checks queue order, overflow reporting and
+cancellation/join without a broker. The DEM directory reset remains a host
+integration case because it uses actual filesystem and native monitor APIs.
+
+The audited unit checkpoint passed 206 distinct cases in 300 architecture
+runs. Wall time was 71.688 s, including preparation 0.341 s, cached builds
+49.506 s, and execution and evidence 21.430 s. Worker Base publication took
+0.162 s on x86 and 0.123 s on x64. See
+`build/t492-s8/audited-unit-p79/checkpoint.json` for all component timings.
+
 ### P78 Register NTCON units and consolidate Console close checks
 
 D0308-D0314 bring the fixed DIR audit to 314 of 1,389 entries, leaving

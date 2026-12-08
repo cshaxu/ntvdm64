@@ -18,7 +18,7 @@ claim that instrumentation has zero timing or translation-cache effect.
   builds controller.exe, A.COM and B.COM using native CMake/NASM targets. The
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.
-- Run `node test/integration/verify-dos-identity-pair.mjs` with `--baseline-root`
+- Run `node test/observation/verify-dos-identity-pair.mjs` with `--baseline-root`
   pointing to the approved guest-media package, `--observer` pointing to
   the current console startup observer and `--install-source` pointing to
   the Win31 installation to copy. It builds and stages a fresh
