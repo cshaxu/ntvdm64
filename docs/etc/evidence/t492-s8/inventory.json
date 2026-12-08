@@ -6796,11 +6796,12 @@
       "path": "test/integration/private-drives/system-transfer-observer.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Unmodified SYS execution observer. Current manual or dynamic consumer requires verification. Manual actual SYS transfer witness, independent of guest-boot acceptance.",
+      "disposition": "remove-retired",
+      "classification": "historical-guest-probe",
+      "evidence": "Original SYS observer has no supported builder, runner or output consumer.",
       "reviewedSha256": "b11934d19292dd7c30691d72525991bbf1b865f63654ad9f70179fd97dd4a73f",
-      "delivery": "unchanged"
+      "historicalBlob": "53b38ec20da0a8e6970abf4e0da0bbe3fedc7f52",
+      "delivery": "T492 S8 P94"
     },
     {
       "order": 455,
@@ -6890,11 +6891,12 @@
       "path": "test/integration/private-drives/verify-win95-setup-stage.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate-research",
       "classification": "receipt-verifier",
       "evidence": "Validates existing captured guest Setup stage proof; never runs a separate guest.",
-      "reviewedSha256": "637198ffe1d331504e06bdc03a7ffd42d37992f585dff968d323e1b8ed2921ae",
-      "delivery": "unchanged"
+      "reviewedSha256": "cd9737a9adaa26aabf4bc3b261d81f0a443cdb8c9e5f7fd839e29606ae0cf1ba",
+      "currentPath": "test/observation/verify-win95-setup-stage.mjs",
+      "delivery": "T492 S8 P94"
     },
     {
       "order": 463,
@@ -6956,11 +6958,12 @@
       "path": "test/integration/private-drives/win95-setup-fixture.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared owned short Setup stage and CMD orchestration used by profile tests.",
-      "reviewedSha256": "115c799324923c108bcdb8a43ff503a555487c3d41899e016176b803beed636e",
-      "delivery": "unchanged"
+      "reviewedSha256": "c685931c99f5a8eb562eb98ebcb0710931fd6fad004575ee055cbeb541609265",
+      "currentPath": "test/build/win95-setup-fixture.mjs",
+      "delivery": "T492 S8 P94"
     },
     {
       "order": 469,
@@ -8660,9 +8663,9 @@
       "disposition": "retain",
       "classification": "fixture-support",
       "currentPath": "test/integration/win95-sound/.gitattributes",
-      "delivery": "unchanged",
-      "reviewedSha256": "daca0dc3d64a40503f0ee511f367802f47593545c6710ac52f7af15d906aa6e0",
-      "evidence": "Preserves the maintained WAV fixture format."
+      "delivery": "T492 S8 P94",
+      "reviewedSha256": "06a6e680898d2255a31c266f0d70958049a2ff37b2b6704b45428030cfba4313",
+      "evidence": "Retains WAV byte-preservation and removes attributes for three absent research files. Current WAV SHA256 matches its historical receipt."
     },
     {
       "order": 603,

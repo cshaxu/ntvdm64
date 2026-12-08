@@ -1,5 +1,2 @@
-# Exact input snapshots: retain bytes bound by inputs.json.
-audio-frequency-observer.c -text -whitespace
-envcount.asm -text -whitespace
-mci95-timed.asm -text -whitespace
+# Keep the current WAV fixture byte-for-byte.
 TADA.WAV -text -whitespace

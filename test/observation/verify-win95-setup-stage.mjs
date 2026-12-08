@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from './fixture-process.mjs';
 
 const [stage, ...args] = process.argv.slice(2);
 const optional = {

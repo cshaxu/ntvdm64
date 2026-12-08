@@ -555,3 +555,22 @@ the original ID with a suffix.
 | D0539 | `integration/private-drives/search-binding-gap.c` | Compat mapped and unbound search regression | Completed in P89 as `test/compat/guest_search_binding_test.c`, registered on x86 and x64. |
 | D0540 | `integration/private-drives/search-core.c` | Compat explicit search list and path resolution | Completed in P89 as `test/compat/guest_search_core_test.c`, registered on x86 and x64. |
 | D0541 | `integration/private-drives/search-native.c` | Native Windows SearchPath comparison without product code | Keep the documented manual host reference, outside the unit suite. |
+| D0542 | `integration/private-drives/setup-boot.asm` | Real guest DOS transition into setup/boot, with distinct initialization build variants | Keep in the setup stage-2 builder. |
+| D0543 | `integration/private-drives/setup-desktop.asm` | Win16 desktop startup witness for actual setup and relaunch | Keep in the setup stage-2 builder. |
+| D0544 | `integration/private-drives/setup-desktop-hold.inc` | Extends the Win16 witness long enough for external desktop verification | Keep as D0543's assembly input. |
+| D0545 | `integration/private-drives/setup-observer.asm` | Historical manual in-guest setup comparison with sourced evidence | Keep its documented manual use; no default unit registration. |
+| D0546 | `integration/private-drives/subst_actions.inc` | Actual guest DOS private alias creation/readback/removal witness | Keep in the common private-drive DOS assembly build. |
+| D0547 | `integration/private-drives/system-transfer-observer.asm` | Standalone historical SYS observer, unreferenced by maintained builds or receipt readers | Remove from the live tree. Original Git blob: `53b38ec20da0a8e6970abf4e0da0bbe3fedc7f52`. |
+| D0548 | `integration/private-drives/verify-mouse-click-order.mjs` | Real Win95 Calculator input order and button state under a private desktop | Keep the integration runner outside the unit count. |
+| D0549 | `integration/private-drives/verify-win95-setup-stage.mjs` | Validates retained Setup receipts without launching a guest | Move to observation. Verify both profile branches and the desktop-readiness rejection with synthetic receipts. |
+| D0550 | `integration/private-drives/version-wrapper-control.asm` | Authored DOS initializer control used by the setup stage-2 builder | Keep for real guest version and state restoration evidence. |
+| D0551 | `integration/private-drives/vm_pair.asm` | Per-role path and alias operations in actual guest VMs | Keep the shared pair fixture input used by D0527. |
+| D0552 | `integration/private-drives/vm_parent.asm` | Parent EXEC wrapper for per-VM nested program profiles | Keep as D0527's optional parent fixture. |
+| D0553 | `integration/private-drives/win31_actions.inc` | Guest Win16 private-drive file action sequence | Keep the included action table referenced by D0503. |
+| D0554 | `integration/private-drives/win31_data.inc` | Inputs and completion marker data for D0503 | Keep with the action table. |
+| D0555 | `integration/private-drives/win95-setup-fixture.mjs` | Short isolated scratch stage and CMD calls used exclusively by build/setup tests | Move into `test/build` and update all four consumers. |
+| D0556 | `integration/private-drives/worker_exit.c` | Native watcher matches image path and records actual worker exit | Keep the fixture linked by the DOS builder and used in the live runner. |
+| D0557 | `integration/win95-sound/.gitattributes` | Preserves exact audio media bytes and still listed three removed research sources | Retain only the active WAV attributes. |
+| D0558 | `integration/win95-sound/inputs.json` | Historical source and package hash receipt | Keep the historical record alongside the documented current media. |
+| D0559 | `integration/win95-sound/README.md` | Separates the historical recording from the current WAV/MIDI integrations | Keep as the media provenance and scope description. |
+| D0560 | `integration/win95-sound/TADA.WAV` | Actual shared guest audio fixture | Keep the hash-verified synthetic media used by the live audio runner. |

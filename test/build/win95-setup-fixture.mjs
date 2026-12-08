@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, runOwned } from '../../observation/fixture-process.mjs';
+import { cmdLine, runOwned } from '../observation/fixture-process.mjs';
 
 export async function withShortSetupStage(run) {
     const scratch = fs.realpathSync('O:/tmp');

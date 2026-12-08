@@ -1115,6 +1115,25 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P94 Separate Win95 setup helpers and retire stale fixture inputs
+
+D0542-D0560 bring the fixed DIR audit to 560 of 1,389 entries, leaving
+829. Move the offline setup receipt verifier to observation and the
+owned setup fixture helper to build tests. All four helper callers now
+import it from the owning directory. Remove the unused SYS observer and
+three attribute rules for absent audio research sources. The active WAV
+hash matches its recorded digest.
+
+The ScanDisk/option fixture and LFN installed-profile fixture passed in
+2.494 s and 6.758 s, respectively. The relocated receipt verifier
+accepted synthetic stage 1 and stage 2 reports and rejected a readiness
+report without its required handle. Evidence:
+`build/t492-s8/p94-setup-profile/result.json`,
+`build/t492-s8/p94-lfn-profile/result.json`, and
+`build/t492-s8/p94-retained-o1fmvA`. No guest boot or product unit
+registration changed. The latest product unit selection remains 231
+cases in 348 architecture runs from P93.
+
 ### P93 Separate fixed/floppy caller assertions from Compat disk policy
 
 D0528-D0541 bring the fixed DIR audit to 541 of 1,389 entries, leaving
