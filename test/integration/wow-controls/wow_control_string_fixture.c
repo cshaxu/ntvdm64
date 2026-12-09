@@ -4,7 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "wow_edit_native_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 LONG GetPrefixCount(LPCWSTR, int, LPWSTR, int);
 BOOL WINAPI PSMGetTextExtent(HDC, LPCWSTR, int, PSIZE);
 BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);

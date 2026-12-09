@@ -5,7 +5,7 @@
  * T483 S6 P24 owner-approved extraction: WowGetDefWindowProcBits.
  * Original function bodies and existing host bindings are preserved.
  */
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_default_message_bindings.h"
 #define gSharedInfo wow_default_message_state
 #define UserAssert(exp) ((void)sizeof(exp))

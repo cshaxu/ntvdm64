@@ -17,7 +17,7 @@ typedef struct _ZONE_HEADER {
     ULONG TotalSegmentSize;
 } ZONE_HEADER, *PZONE_HEADER;
 
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include <imm.h>
 #include <immdev.h>
 #pragma push_macro("PTHREADINFO")

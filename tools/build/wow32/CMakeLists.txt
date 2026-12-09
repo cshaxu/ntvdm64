@@ -21,6 +21,7 @@ set(CMAKE_C_CREATE_SHARED_LIBRARY "<CMAKE_LINKER> /nologo /machine:x86 /dll <LIN
 include(profiles.cmake)
 set(wow_original_include_dirs
   "${CMAKE_CURRENT_BINARY_DIR}"
+  "${CMAKE_CURRENT_LIST_DIR}/include"
   "${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc"
   "${NTVDM_REPO}/src/non-mvdm/windows/core/w32inc")
 function(wow_unit name source flags)

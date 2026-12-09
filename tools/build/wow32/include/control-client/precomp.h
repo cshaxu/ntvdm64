@@ -29,7 +29,7 @@
 #include <winternl.h>
 #include "wow_user_exception_filter.h"
 #pragma warning(push)
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 /* OpenNT user.h:67, retained caller prerequisite. */
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))

@@ -4,7 +4,7 @@
 #include "wow_user_client_view_layout.h"
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_window_client_state_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include <stdio.h>
 
 /* Lifetime adapter only: original message algorithm and allocator behavior

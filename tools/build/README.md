@@ -10,6 +10,12 @@ owns exact-target disposal and final residual inspection.
 Root-level compiler/linker products are prohibited and deliberately are not
 hidden by `.gitignore`. Do not keep a reusable task-specific configure tree.
 
+The WOW and original USER compiler profiles share their private declaration
+assembly in `wow32/include/`. The WOW32 graph exposes that search root to
+its original, generated and product units. The worker's original event
+unit and the dedicated WOW fixtures receive it explicitly. Compat
+implementation units continue to use their own A/B include roots.
+
 `bootstrap.cmd` builds the selected original generators and native package
 identity tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
 `NTVDM_VSDEVCMD` may select the Visual Studio environment script explicitly.

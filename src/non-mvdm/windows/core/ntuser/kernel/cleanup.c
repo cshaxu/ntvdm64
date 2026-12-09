@@ -12,7 +12,7 @@
 
 #define WOW_ORIGINAL_CLEANUP
 #include "wow_cleanup_bindings.h"
-#include "compat/include/wow_shared_user_abi.h"
+#include "wow_shared_user_abi.h"
 typedef wow_task_order_process *PPROCESSINFO;
 typedef wow_task_order_entry *PTDB;
 #define WOW_USER_OBJECT_FLAGS_ONLY

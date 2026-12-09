@@ -1,5 +1,5 @@
 #include "wow_edit_conversion_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_edit_entry_bindings.h"
 #include <stdio.h>
 

@@ -2,7 +2,7 @@
 #define WOW_CONTROL_DRAW_STATE_PRECOMP_H
 #include <windows.h>
 #include <winternl.h>
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_control_draw_state.h"
 #include "wow_edit_drawing_bindings.h"
 #include "wow_edit_native_bindings.h"

@@ -10,7 +10,7 @@
 /* Original header assumes its /Gz compilation environment. This CCPU
  * fixture uses /Gd; spell the existing provider ABI on that declaration. */
 #define UserRegisterWowHandlers WINAPI UserRegisterWowHandlers
-#include "compat/include/wow_shared_user_abi.h"
+#include "wow_shared_user_abi.h"
 #include "compat/include/wow_standard_class_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "compat/include/wow_button_lifetime.h"
@@ -165,7 +165,7 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #define UserLpkTabbedTextOut WINAPI UserLpkTabbedTextOut
 #define UserLpkPSMTextOut WINAPI UserLpkPSMTextOut
 #define FreeDDEData WINAPI FreeDDEData
-#include "compat/include/wow_edit_lookaside_bindings.h"
+#include "wow_edit_lookaside_bindings.h"
 #undef FreeDDEData
 #undef UserLpkPSMTextOut
 #undef UserLpkTabbedTextOut
@@ -175,7 +175,7 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #undef TabTextOut
 #undef CreateMenuFromResource
 #undef DispatchClientMessage
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "compat/include/wow_default_message_bindings.h"
 /* Fixture is /Gd; bind the actual product /Gz symbols without changing their ABI. */
 HWND WINAPI fixture_InternalCreateDialog(HANDLE, LPDLGTEMPLATE, DWORD, HWND, DLGPROC, LONG, UINT);
@@ -193,7 +193,7 @@ extern CRITICAL_SECTION fixture_gcsLookaside;
 #pragma comment(linker, "/alternatename:_fixture_gcsLookaside=_gcsLookaside")
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 static const wow_edit_conversion_provider fixture_edit_conversion_provider = {
     fixture_EditWndProcA, fixture_EditWndProcW, FNID_CALLWINDOWPROC,
     CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI
@@ -249,7 +249,7 @@ static const wow_control_state_providers fixture_control_state_provider = {
     fixture_SetWindowState, fixture_ClearWindowState, WFWIN40COMPAT,
     wow_original_change_compat_state
 };
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "compat/include/wow_user_registered_callbacks.h"
 #undef GetWindowBorders
 extern HANDLE WINAPI W32LocalAlloc(UINT, UINT, HANDLE);

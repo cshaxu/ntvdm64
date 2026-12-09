@@ -68,3 +68,29 @@ was published with 26 matching image digests and matching manifests.
 Only the unstamped WOW32 input changed. The complete unit checkpoint
 passed 597 runs, and the real SOL Options modal and launcher completion
 gate passed on private desktop. The whole targeted command exited 0.
+
+## P4 C-only declaration assembly
+
+Moved 13 private compilation headers into the existing WOW build include
+directory. They cover all nine header files that emitted the 13 original
+physical B-to-C1 include pairs, plus four neighboring precompiled-header
+wrappers in the same profiles. The selected source graphs no longer read
+any of the old paths. The WOW32 graph supplies the new search root to
+original, generated and product units. Only the original event unit in
+the NTVDM worker and the dedicated fixtures need additional explicit
+configuration. The A/B compiler boundary check passed 348 object checks
+across the eight native build graphs.
+
+The one original file edited in P4 is C1 `cleanup.c`. Its existing
+adaptation include resolves to the same relocated declaration assembly.
+The raw and non-excluded counts remain 13 points and 98 lines against
+XP SP1. Its identity is refreshed in the mirror register. P4 adds zero
+mirror points and lines, and the cumulative S2 delta is +1 point and
++8 lines, all in `csenda.c`. The retained OLE connections and the
+316 NTVDM and 49 WOW32 export ordinals were checked.
+
+The cached full build passed. Package `47BE2143-5532-4FD2-A936-594C48204C64`
+was published to both destinations with 26 matching image digests.
+Only the unstamped NTVDM and WOW32 inputs changed. Complete units
+passed 597 runs and the real WINMINE, SOL and WRITE frontier gate
+passed. The targeted command exited 0.

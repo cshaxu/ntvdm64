@@ -1,7 +1,7 @@
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_finalization_provider.h"
 #include "wow_user_client_view_layout.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_dialog_context_bindings.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"

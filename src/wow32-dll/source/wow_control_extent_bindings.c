@@ -2,7 +2,7 @@
 #include "wow_control_extent_bindings.h"
 #include <stddef.h>
 #include "wow_edit_state_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 C_ASSERT(sizeof(void *) == 4);
 C_ASSERT(sizeof(CBOX) == 76);
 C_ASSERT(offsetof(COMBOWND, pcbox) == sizeof(WND));

@@ -4,7 +4,7 @@
 
 /* Use the actual original WND/DLG layout. Native operation doubles and
  * lifetime observations remain local to this fixture. */
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 typedef struct { PWND held; } TL;
 C_ASSERT(sizeof(void *) == 4);
 /* XP x86 DLG: nine four-byte slots, SYSMODALWINDOWS not selected. */

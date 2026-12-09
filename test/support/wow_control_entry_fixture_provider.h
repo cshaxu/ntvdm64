@@ -2,7 +2,7 @@
 #define WOW_CONTROL_ENTRY_FIXTURE_PROVIDER_H
 #include "compat/include/wow_edit_entry_bindings.h"
 #include <winternl.h>
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 /* Bind actual /Gz control bodies in /Gd fixtures, as product DLL attach does. */
 LONG WINAPI fixture_EditWndProcA(HWND, UINT, WPARAM, LPARAM);
 #pragma comment(linker, "/alternatename:_fixture_EditWndProcA@16=_EditWndProcA@16")

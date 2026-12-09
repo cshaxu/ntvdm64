@@ -36,6 +36,9 @@ were checked on package 33C63679-B939-4C7C-9F2A-524335308A0C.
 S2 P3 [gives the USER helper its C1 data symbol](../etc/evidence/t494-s2-delivery.md#p3-c1-user-shared-data-namespace).
 All units and the real SOL Options gate passed on package
 74E5F2CF-5990-4C3B-9DDC-0DB325DB350E.
+S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
+Both destinations and targeted verification qualify package
+47BE2143-5532-4FD2-A936-594C48204C64. S2 Full closure follows.
 
 ## Active Packet
 
@@ -71,8 +74,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T494 S2 P3 publication package is
-74E5F2CF-5990-4C3B-9DDC-0DB325DB350E. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T494 S2 P4 publication package is
+47BE2143-5532-4FD2-A936-594C48204C64. All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)

@@ -5,7 +5,7 @@
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "non-mvdm/public/internal/windows/inc/wingdip.h"
 #include "wow_edit_entry_bindings.h"
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 typedef char wow_drawing_color_capacity[(sizeof(wow_edit_system_brushes) /
     sizeof(wow_edit_system_brushes[0]) == COLOR_MAX) ? 1 : -1];
 

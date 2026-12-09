@@ -1,4 +1,4 @@
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_task_environment_fixture_provider.h"
 #include "ntvdm-exe/session/session.h"
 #include "wow_user_task_lifecycle.h"

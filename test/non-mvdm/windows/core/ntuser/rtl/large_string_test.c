@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "compat/include/wow_multibyte.h"
 VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING, LPCWSTR, UINT);
 VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);

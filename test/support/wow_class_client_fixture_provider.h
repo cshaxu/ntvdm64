@@ -1,6 +1,6 @@
 #ifndef WOW_CLASS_CLIENT_FIXTURE_PROVIDER_H
 #define WOW_CLASS_CLIENT_FIXTURE_PROVIDER_H
-#include "compat/include/wow_user_client_view_layout.h"
+#include "wow_user_client_view_layout.h"
 #include "compat/include/wow_class_client_bindings.h"
 #include "wow_window_access_fixture_provider.h"
 extern ATOM WINAPI wow_original_register_class(WNDCLASSA *, DWORD *);
