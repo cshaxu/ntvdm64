@@ -142,7 +142,9 @@ wow_unit(obj_compat_wow_standard_class_bindings_obj "${NTVDM_REPO}/src/compat/wo
 wow_unit(obj_compat_wow_user_registration_bridge_obj "${NTVDM_REPO}/src/compat/wow_user_registration_bridge.c" "${compat_wow_cflags}")
 wow_unit(obj_adapter-win32_chartran_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/chartran.c" "${cflags} /FI \"${NTVDM_REPO}/src/compat/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_char_conversion_abi.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_native_text_descriptor.h\"")
 wow_unit(obj_adapter-win32_random_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/random.c" "${cflags} /FI \"${NTVDM_REPO}/src/compat/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_user_exception_filter.h\"")
-wow_unit(obj_adapter-win32_help_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/help.c" "${cflags} /FI \"${NTVDM_REPO}/src/compat/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_window_client_state_bindings.h\" /FI \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/userrtl.h\"")
+# USER's native server-info declaration and WOW's guest address must not
+# resolve to each other when their original objects are in the same DLL.
+wow_unit(obj_adapter-win32_help_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/help.c" "${cflags} /Dgpsi=wow_user_gpsi /FI \"${NTVDM_REPO}/src/compat/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_window_client_state_bindings.h\" /FI \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/userrtl.h\"")
 wow_unit(obj_adapter-win32_crt_compat_obj "${NTVDM_REPO}/src/lib-win32/crt-compat/crt_compat.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_start_glass_obj "${NTVDM_REPO}/src/compat/wow_start_glass.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_hook_native_binding_obj "${NTVDM_REPO}/src/compat/wow_hook_native_binding.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")

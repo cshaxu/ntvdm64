@@ -51,3 +51,20 @@ passing unit and frontier gates, then rejected the two Full-only
 gate names. Their standalone runs completed successfully. This
 record counts the actual passing gates, not that command's exit as
 an overall pass.
+
+## P3 C1 USER shared-data namespace
+
+The original `help.c` object referenced WOW32's `_gpsi` in the
+`FIsParentDude` and `EnumPwndDlgChildProc` sections. Neither section
+survived in the retail map. A compile-unit binding now resolves those
+preserved definitions through C1's already selected `_wow_user_gpsi`
+declaration. The live `GetContextHelpId` continues to use the existing
+window client state service. No new global, guest pointer conversion or
+runtime initialization was introduced. Mirror delta: 0 points and
+0 lines.
+
+The cached full build passed. Package `74E5F2CF-5990-4C3B-9DDC-0DB325DB350E`
+was published with 26 matching image digests and matching manifests.
+Only the unstamped WOW32 input changed. The complete unit checkpoint
+passed 597 runs, and the real SOL Options modal and launcher completion
+gate passed on private desktop. The whole targeted command exited 0.
