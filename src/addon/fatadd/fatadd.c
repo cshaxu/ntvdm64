@@ -8,11 +8,11 @@
 #include <windows.h>
 #define NFILES 8192
 #define CLUSTERS 32236
-#define SPC 16
+#define SPC 32
 #define PART 63
 #define ROOT 253
 #define DATA 285
-#define TOTAL 516033
+#define TOTAL 1031773
 #define CLUSTER_BYTES (SPC * 512u)
 #pragma pack(push, 1)
 typedef struct
@@ -363,7 +363,7 @@ static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
     n = v->owner[cluster];
     if (!n || !v->nodes[n].live)
         return TRUE;
-    off += v->ordinal[cluster] * 8192;
+    off += v->ordinal[cluster] * CLUSTER_BYTES;
     if (v->nodes[n].attrs & FILE_ATTRIBUTE_DIRECTORY)
         return directory(v, n, off, b);
     if (off >= v->nodes[n].size)
@@ -415,7 +415,7 @@ static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
         if (cluster < CLUSTERS)
         {
             n = v->owner[cluster];
-            off = v->ordinal[cluster] * 8192 + (relative - DATA) % SPC * 512;
+            off = v->ordinal[cluster] * CLUSTER_BYTES + (relative - DATA) % SPC * 512;
             if (n && v->nodes[n].live && !(v->nodes[n].attrs & FILE_ATTRIBUTE_DIRECTORY) &&
                 off <= v->nodes[n].size && v->nodes[n].size - off >= 512)
             {

@@ -129,6 +129,14 @@ static int check_session(void)
     g_drive_type = test_drive_type;
     CHECK(initialize_volumes());
     CHECK(volume_count == 2 && volumes[2] && volumes[5] && !volumes[3]);
+    /* A populated installation larger than 252 MiB must fit the FAT view. */
+    volumes[2]->node_count = 2;
+    volumes[2]->nodes[1].live = TRUE;
+    volumes[2]->nodes[1].size = 300u * 1024u * 1024u;
+    CHECK(resize_chains(volumes[2]));
+    CHECK(volumes[2]->nodes[1].allocated == 300u * 1024u * 1024u / CLUSTER_BYTES);
+    CHECK(*(DWORD *)(volumes[2]->vbr + 32) == DATA + (CLUSTERS - 2) * SPC);
+    CHECK(PART + *(DWORD *)(volumes[2]->vbr + 32) <= 1024u * 16u * 63u);
     CHECK(!wcscmp(volumes[2]->nodes[0].path,L"C:\\"));
     CHECK(!initialize_volumes());
     memcpy(sector,volumes[2]->mbr,512);
