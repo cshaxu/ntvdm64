@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
-import { buildUnitGroups } from '../build/unit-targets.mjs';
+import { buildUnitGroups, unitProductRoot } from '../build/unit-targets.mjs';
 
 import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
@@ -613,7 +613,10 @@ async function runProfile(name, profile, destination, frozen, timings) {
         const out = separate ? path.join(destination, arch) : destination;
         if (separate) fs.mkdirSync(out);
         const dual = architectures.length > 1 && !separate;
-        const cache = path.join(repo, 'build/.ninja', profile.cache ?? (profile.worker ? 'msvc-x86-release/worker' : 'fixtures-' + arch));
+        const graph = buildGraph(profile);
+        const cache = path.join(repo, graph === 'worker' || graph === 'wow32'
+            ? unitProductRoot(arch) + '/' + graph
+            : 'build/.ninja/' + (profile.cache ?? 'fixtures-' + arch));
 
         if (profile.map) {
             const map = fs.readFileSync(path.join(cache, profile.map.file), 'utf8');

@@ -4,10 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from './guest-archive.mjs';
-import { buildUnitGroups } from '../build/unit-targets.mjs';
+import { buildUnitGroups, unitProductRoot } from '../build/unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../support/wow-message-witness.mjs';
 
-const worker = 'build/.ninja/msvc-x86-release/worker';
+const worker = unitProductRoot('x86') + '/worker';
 const host = 'src/mvdm-host/softpc.new/host/src/';
 const observed = 'test/observation/';
 const runner = fileURLToPath(import.meta.url);
@@ -1053,7 +1053,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
     if (out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
     const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
-        : product ? 'build/.ninja/msvc-' + arch + '-release/' + product : 'build/.ninja/fixtures-' + arch;
+        : product ? unitProductRoot(arch) + '/' + product : 'build/.ninja/fixtures-' + arch;
     if (WorkerBuild && profile.workerBuild) {
         const begin = performance.now();
         const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };

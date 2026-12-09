@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { buildUnitTargets } from './unit-targets.mjs';
+import { buildUnitTargets, unitProductRoot } from './unit-targets.mjs';
 
 const started = performance.now();
 const { OutputRoot, Jobs = '4' } = fixtureOptions(['OutputRoot'], ['Jobs']);
@@ -80,7 +80,7 @@ for (const architecture of architectures) {
         buildUnitTargets(architecture, 'ctest', ['unit-test-binaries'], prefix));
     assert.equal(built, 0, 'CTest fixture build failed: ' + architecture);
     const selection = [
-        '--test-dir', path.join(repo, 'build/.ninja/msvc-' + architecture + '-release'),
+        '--test-dir', path.join(repo, unitProductRoot(architecture)),
         '-LE', 'integration'
     ];
     assert.equal(await invoke(architecture, 'discover', [...selection, '--show-only=json-v1']), 0, 'CTest discovery failed');

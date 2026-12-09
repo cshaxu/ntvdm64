@@ -2,6 +2,18 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { cmdLine, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 
+export function unitCpuProfile() {
+    const profile = process.env.NTVDM_UNIT_CPU_PROFILE ?? 'spc386';
+    assert(['spc386', 'spc486'].includes(profile), 'Expected unit CPU profile spc386 or spc486');
+    return profile;
+}
+
+export function unitProductRoot(architecture) {
+    return architecture === 'x86' && unitCpuProfile() === 'spc486'
+        ? 'build/.ninja/msvc-x86-spc486-release-ccache'
+        : 'build/.ninja/msvc-' + architecture + '-release';
+}
+
 export function buildUnitTargets(architecture, graph, targets, prefix) {
     assert(['x86', 'x64'].includes(architecture));
     assert(['ctest', 'fixtures', 'worker', 'frontend', 'monitor', 'launcher', 'service', 'wow32', 'controls'].includes(graph));

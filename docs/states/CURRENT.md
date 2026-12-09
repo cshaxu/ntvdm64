@@ -2,8 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S1 met its compile-only exit criterion.
-T495 remains open. See the [five-stage plan](../proposals/proposal-ntvdm-486-profile-001.md).
+**No active M/T/S packet.** T495 S2 is closed. T495 remains open.
+See the [five-stage plan](../proposals/proposal-ntvdm-486-profile-001.md).
+
+## S2 Closure Record
+
+The [SPC486 unit receipt](../etc/evidence/t495-s2-spc486-unit-verification.md)
+records all 597 maintained unit executions passing across the five lanes
+in 110.653 seconds. The CCPU TLB fixture linked and ran from the alternate
+graph. The S1 worker hash was unchanged. S3 owns integration qualification.
 
 ## S1 Closure Record
 

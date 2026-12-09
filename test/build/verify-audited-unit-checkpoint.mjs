@@ -2,12 +2,26 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { unitComponentCoverage } from './unit-component-coverage.mjs';
+import { unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+const cpuProfile = unitCpuProfile();
+const worker = path.join(repo, unitProductRoot('x86'), 'worker');
+const cpuObject = path.join(worker, 'obj/ccpu/c_main.obj');
+const profileInputs = cpuProfile === 'spc486' ? {
+    worker,
+    cpuObject,
+    cpuObjectSha256: hashFile(cpuObject)
+} : undefined;
+if (profileInputs) {
+    const ninja = fs.readFileSync(path.join(worker, 'build.ninja'), 'utf8');
+    const owner = /^build [^\r\n]*c_main\.c\.obj:[^\r\n]*\r?\n(?:  [^\r\n]*\r?\n)*?  FLAGS = ([^\r\n]+)/m.exec(ninja);
+    assert.match(owner?.[1] ?? '', /(?:^| )\/DSPC486(?: |$)/, 'Worker CCPU must be built with SPC486');
+}
 const lanes = [
     { name: 'test-support', script: 'test/build/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/build/verify-unit-ctest.mjs', report: 'result.json', args: [] },
@@ -46,6 +60,7 @@ function save() {
     const componentCoverage = unitComponentCoverage(trackedPaths, cases);
     const checkpoint = {
         scope: 'audited-unit-checkpoint',
+        cpuProfile, profileInputs,
         passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
             !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
         addonCoverage, uncoveredAddons,
