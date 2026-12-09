@@ -1,5 +1,5 @@
-#ifndef WOW_ORIGINAL_CLASS_CLIENT_BINDINGS_H
-#define WOW_ORIGINAL_CLASS_CLIENT_BINDINGS_H
+#ifndef WOW_ANSI_CLIENT_BINDINGS_H
+#define WOW_ANSI_CLIENT_BINDINGS_H
 #include "compat/include/wow_class_client_bindings.h"
 #include "nt.h"
 #include "wow_edit_lookaside_bindings.h"
@@ -23,6 +23,7 @@ UINT WINAPI wow_class_client_atom_name(ATOM, PUNICODE_STRING);
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #define VERMAX 0xffff
 DWORD GetAppCompatFlags2(WORD);
+LPWSTR ClassNameToVersion(LPCWSTR, LPWSTR, LPWSTR *, BOOL);
 #define TEXT_FN(x) x##A
 #define GetClientInfo() (wow_class_client_current()->thread->pClientInfo)
 #define GETEXPWINVER(module) (wow_class_client_current()->get_version(module))

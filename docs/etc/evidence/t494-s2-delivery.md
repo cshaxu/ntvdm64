@@ -23,3 +23,31 @@ Two setup attempts failed before starting gates: one used the raw worker
 cache as the stamped comparison input, and one passed an installed root
 where the native fixture requires a build-owned staging source. Both were
 corrected in the evidence inputs, with the same product package retained.
+
+## P2 original ANSI USER display owner
+
+Restored the original XP ANSI client entry `csenda.c`, with one bounded
+include substitution for this build. It compiles the unchanged C1
+`ntcftxt.h`; the extracted F class entry calls the original
+`RegisterClassExWOWA` body across that boundary. Both display symbols
+now resolve to `csenda.c.obj`, including the same DEVMODE preparation.
+The C2 caller and all 49 named WOW32 export ordinals are unchanged.
+Mirror delta: C2 0 points and 0 lines; C1 +1 point and +8 lines.
+The six removed private include lines and the two replacement lines
+are recorded as X08379 with the pinned source hash and `#line 23`.
+
+Cached full build and 26-hash dual publication passed for
+`33C63679-B939-4C7C-9F2A-524335308A0C`. WOW32 was the only changed
+unstamped host image. Complete units passed 597 runs. The actual
+WINMINE, SOL and WRITE frontier gate passed. The native launch and
+SOL Options gates passed through their standalone entrypoints using
+the same approved guest archive and matching published host files.
+
+The first runtime attempt used the wrong window observer. The second
+inherited the installed root's custom drive map and WRITE showed
+`Cannot find WINSPOOL.EXE`. Fresh staging from the approved
+`winnt.zip` resolved the observation. The Product suite recorded
+passing unit and frontier gates, then rejected the two Full-only
+gate names. Their standalone runs completed successfully. This
+record counts the actual passing gates, not that command's exit as
+an overall pass.

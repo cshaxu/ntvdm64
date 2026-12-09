@@ -5,10 +5,9 @@
  * T483 S6 P24 owner-approved extraction: RegisterClassWOWA.
  * Original function bodies and existing host bindings are preserved.
  */
-#define WOW_ORIGINAL_CLASS_CLIENT
-#include "wow32-dll/include/wow_original_class_client_bindings.h"
-LPWSTR ClassNameToVersion(LPCWSTR, LPWSTR, LPWSTR *, BOOL);
-#include "non-mvdm/windows/core/ntuser/client/ntcftxt.h"
+#include "wow_ansi_client_bindings.h"
+#include "ntsend.h"
+ATOM WINAPI RegisterClassExWOWA(WNDCLASSEXA *, LPDWORD, WORD, DWORD);
 
 
 /***************************************************************************\

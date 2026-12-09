@@ -24,12 +24,15 @@ and separates direct include, linked source provider and runtime assembly.
 The two C2-to-F display binds and one A-to-C1 shadowed system API
 are implementation candidates. The C1-to-C2 USER shared-data case
 has its own ownership disposition.
-The production sources and published package are unchanged.
+P4 left the production sources and published package unchanged.
 S1 research is accepted for S2 admission. Its runtime references qualify
 the unchanged baseline package. See the [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence).
 S2 P1 [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion).
 Both destinations and the targeted gates qualify package
 3A6EFE42-C317-4447-90B7-728685872A39. Full is pending S2 closure.
+S2 P2 [restores the C1 ANSI USER display owner](../etc/evidence/t494-s2-delivery.md#p2-original-ansi-user-display-owner).
+The two original display symbols and all 49 WOW32 name ordinals
+were checked on package 33C63679-B939-4C7C-9F2A-524335308A0C.
 
 ## Active Packet
 
@@ -65,8 +68,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T494 S2 P1 publication package is
-3A6EFE42-C317-4447-90B7-728685872A39. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T494 S2 P2 publication package is
+33C63679-B939-4C7C-9F2A-524335308A0C. All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
@@ -86,8 +89,8 @@ The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Non-guest mirrors:1417 files,878 byte-identical,1181 identical after evidenced
-#error exclusions,236 different,1757 points/32632 changed lines (T491 integration +5 points/-40 lines).
+Non-guest mirrors:1418 files,878 byte-identical,1181 identical after evidenced
+#error exclusions,237 different,1758 points/32640 changed lines (T494 P2 adds the ANSI client owner).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
