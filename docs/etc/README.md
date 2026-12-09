@@ -3345,3 +3345,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T494 S1 source-component closure](evidence/t494-s1-source-closure.md), [file roles](evidence/t494-s1-source-ownership.tsv), [compile units](evidence/t494-s1-source-units.tsv), [compiler reach](evidence/t494-s1-source-compiler-boundary.tsv), [direct includes](evidence/t494-s1-source-direct-include.tsv), [source providers](evidence/t494-s1-source-symbol-boundary.tsv) and [WOW assembly registrations](evidence/t494-s1-source-wow-registrations.tsv).
 - [T494 S2 source-boundary delivery](evidence/t494-s2-delivery.md) and [final Full receipt](evidence/t494-s2-full-verification.json).
 - [T494 S3 architecture, display and RTL evidence](evidence/t494-s3-architecture-display-rtl.md).
+- [T494 S3 follow-on ABI, build and source candidates](evidence/t494-s3-follow-on-candidates.md).
