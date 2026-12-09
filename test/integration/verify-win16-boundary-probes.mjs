@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case = 'discovery', PrebuiltProbe } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'PrebuiltProbe']);
@@ -93,8 +93,8 @@ async function observe(stage, binary) {
     const inputFiles = [...testFiles, ...['run16.exe', 'ntvdm.exe', 'WOW32.DLL'].map(name => path.join(binary, name))];
     if (Case === 'discovery') {
         inputFiles.push(path.join(binary, 'KRNL386.EXE'), path.join(binary, 'USER.EXE'), path.join(out, 'peer.exe'),
-            path.join(repo, 'test/observation/win16_discovery_probe.asm'),
-            path.join(repo, 'test/observation/wow_discovery_peer.c'));
+            path.join(repo, 'test/integration/observation/win16_discovery_probe.asm'),
+            path.join(repo, 'test/integration/observation/wow_discovery_peer.c'));
     }
     writeJson(path.join(out, 'inputs.json'), inputFiles.map(file => ({ path: file, sha256: hashFile(file) })));
     saveRuntimeManifest(stage, path.join(out, 'manifest.json'));

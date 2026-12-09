@@ -215,7 +215,7 @@ stream observer invokes native CMD /d /c with the space-free absolute matrix
 path and R: argument. Final diff review, historical-timeout disposition and
 verified publication/commit remain open; this table does not close S4.
 
-`test/observation/run16_new_console_lifecycle.c` now accepts `--wow` in place
+`test/integration/observation/run16_new_console_lifecycle.c` now accepts `--wow` in place
 of numeric completion arguments. Build with MSVC x86 /MT /W4 and user32.lib,
 with /Fo and /Fe below build/M0-T423/S4. Invoke the resulting
 `wow-console-lifecycle.exe R:\ APP.EXE REPORT --wow`, with R: temporarily
@@ -806,7 +806,7 @@ of the seven product binaries; it does not claim the expanded S5 fault matrix.
 #### Same-checkpoint stream matrix and termination-owner audit
 
 The unchanged one-shot package passes the existing
-test/observation/s34_host_pipe_matrix.cmd under the enhanced observer and
+test/integration/observation/s34_host_pipe_matrix.cmd under the enhanced observer and
 private desktop. Launch: native SystemRoot/System32/cmd.exe /d /c
 with one command string `call <absolute matrix path> R:` and working directory
 R: mapped to build/M0-T423/S4/p. Evidence:
@@ -857,7 +857,7 @@ not interactive WOW acceptance or S4 closure/publication.
 
 #### Same-checkpoint execution versus frontend lifetime
 
-Recompiled current test/observation/frontend_loss_noio_test.c as x86 /MT;
+Recompiled current test/integration/observation/frontend_loss_noio_test.c as x86 /MT;
 build/M0-T423/S4/frontend-loss-noio-current-build.log records the build. The
 test is copied only to the build package's tests/NOIOLIFE.EXE, using existing
 authored tests/NOIO.COM without changing guest media. With R: mapped to that

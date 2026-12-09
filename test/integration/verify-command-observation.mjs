@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { verifyCommandExitStatus } from '../../tools/audit/Verify-CommandExitStatus.mjs';
+import { fixtureOptions, freshEvidence, hashFile, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { verifyCommandExitStatus } from './Verify-CommandExitStatus.mjs';
 
 const { Case, RuntimeRoot, Observer, LogRoot, LogPrefix, Iterations = '4', Modes, Cases } =
     fixtureOptions(['Case', 'RuntimeRoot', 'Observer', 'LogRoot'], ['LogPrefix', 'Iterations', 'Modes', 'Cases']);

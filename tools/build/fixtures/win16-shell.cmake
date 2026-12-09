@@ -24,7 +24,7 @@ foreach(drive RANGE 0 25)
 endforeach()
 get_property(outputs GLOBAL PROPERTY guest_shell)
 set(root "${CMAKE_BINARY_DIR}/guest-probes/shell")
-set(source "${NTVDM_REPO}/test/observation/wow_caret_native_observer.c")
+set(source "${NTVDM_REPO}/test/integration/observation/wow_caret_native_observer.c")
 add_custom_command(OUTPUT "${root}/CARHOST.DLL" "${root}/caret.lib"
   COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /O2 "${source}" "/Fo${root}/caret.obj"
     /link user32.lib "/OUT:${root}/CARHOST.DLL" "/IMPLIB:${root}/caret.lib"
@@ -53,7 +53,7 @@ if(NOT NTVDM_OLE_PROVIDER STREQUAL "")
     message(FATAL_ERROR "Invalid provider RVA")
   endif()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${map}")
-  set(source "${NTVDM_REPO}/test/observation/wow_ole_descriptor_roundtrip.c")
+  set(source "${NTVDM_REPO}/test/integration/observation/wow_ole_descriptor_roundtrip.c")
   add_custom_command(OUTPUT "${root}/OLEHOST.DLL" "${root}/ole.lib"
     COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT /O2 "/DOLE_PROVIDER_RVA=${rva}"
       "${source}" "/Fo${root}/ole.obj" /link "/OUT:${root}/OLEHOST.DLL"

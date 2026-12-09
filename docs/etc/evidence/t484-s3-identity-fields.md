@@ -27,7 +27,7 @@ candidate is marked complete. Current fixed census remains315/355,40 remaining.
 
 ## Verification
 
-Extend the existing test/build/verify-win31-probe-paths.ps1 suite, using the
+Extend the existing test/integration/setup/verify-win31-probe-paths.ps1 suite, using the
 same CMD/CMake/NASM producers and stable caches. Seven actual COM variants
 (base, continuation, nested, ordered, Win95, Win95 native, retirement), each
 with A and B roles, match the prior clear/copy algorithm byte for byte across

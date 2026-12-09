@@ -237,7 +237,7 @@ the diagnostic character with Backspace before submitting an empty line, and
 switches further input away from the now-dead CAF HWND. Pre-Enter snapshots
 are now taken before sending Enter, not immediately after sending it.
 
-`test/observation/console_handoff_pty_probe.c` supplies an owned ConPTY/Job
+`test/integration/observation/console_handoff_pty_probe.c` supplies an owned ConPTY/Job
 container and captures its actual terminal output. The observer's opt-in
 owned-PTY mode keeps this Console instead of detaching into AllocConsole.
 The test-only inherited input-pipe handle is made non-inheritable before
@@ -262,7 +262,7 @@ Evidence under `build/t447-s4-p4`:
 ### Pending cooked-read buffer experiment
 
 An independently authored host-only diagnostic,
-`test/observation/console_cooked_buffer_probe.c`, tests a concrete possible
+`test/integration/observation/console_cooked_buffer_probe.c`, tests a concrete possible
 mechanism without modifying or launching product/guest images. Public Microsoft
 [Console host source](https://github.com/microsoft/terminal/blob/main/src/host/readDataCooked.cpp)
 retains a SCREEN_INFORMATION reference for each cooked read and uses that

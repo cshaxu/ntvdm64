@@ -1,7 +1,7 @@
 # T484 S3 P25: native CPU contract producers
 
 Four inline compiler runners are consolidated into the CMD cpu-contracts
-group and test/observation/verify-cpu-contracts.ps1. The assertion runner never
+group and test/integration/observation/verify-cpu-contracts.ps1. The assertion runner never
 constructs compiler commands, extracts flags from Ninja, or emits source.
 Negative compile targets are separate and excluded from product/all.
 

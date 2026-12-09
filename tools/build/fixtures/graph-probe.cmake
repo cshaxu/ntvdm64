@@ -1,5 +1,5 @@
 function(ntvdm_graph_probe output)
-  set(input "${NTVDM_REPO}/test/observation/wow_page_cost_probe.h")
+  set(input "${NTVDM_REPO}/test/integration/observation/wow_page_cost_probe.h")
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${input}")
   file(READ "${input}" original)
   string(REGEX MATCHALL "\"ntvdm.exe\"" modules "${original}")

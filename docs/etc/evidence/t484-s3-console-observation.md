@@ -24,7 +24,7 @@ Production code is unchanged.
 [Builds](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/build-result.json)
 and [private-desktop runtime checks](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/runtime-result.json)
 pass:45046 assertions on each architecture. The reusable runtime-only entry
-is test/observation/verify-frame-codepage.ps1; its caller must build the CMD
+is test/integration/observation/verify-frame-codepage.ps1; its caller must build the CMD
 frame-codepage targets and existing observation-tools beforehand.
 
 [Cached full host build](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/product-build-result.json)

@@ -59,4 +59,4 @@ to unchanged product bytes. No new product build/publication or Full run is
 claimed; only the new bounded host fixture was compiled/run. No O:/winnt write,
 push, guest modification or external repository write. S22/finding 51 follows.
 
-The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/observation/verify-native-contracts.mjs).
+The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/support/unit/verify-native-contracts.mjs).

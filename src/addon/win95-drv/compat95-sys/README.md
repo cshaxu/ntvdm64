@@ -183,7 +183,7 @@ identity-bound to the supplied localized retail IO.SYS SHA-256
 `325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673`:
 
 ```text
-node test/observation/extract-win95-logo.mjs --io-sys <existing-read-only-copy>/IO.SYS --output <fresh-local-output>/LOGO.SYS
+node test/integration/observation/extract-win95-logo.mjs --io-sys <existing-read-only-copy>/IO.SYS --output <fresh-local-output>/LOGO.SYS
 ```
 
 It reads the DS-compressed bitmap, checks every block and exact BMP geometry,

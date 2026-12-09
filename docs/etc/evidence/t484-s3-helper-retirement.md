@@ -11,7 +11,7 @@ warnings are visible, not hidden or treated as new runtime passes.
 The top-level COMMAND capture target uses the same native projection helper.
 Its projected bytes equal the standalone fixtures on both architectures.
 The three superseded generators and their two Python wiring/extraction
-helpers are removed; tools/test have no remaining executable references.
+helpers are removed; test/integration/setup have no remaining executable references.
 Historical evidence keeps its original invocation descriptions.
 
 PID4100 passed five executable cases and four original compile instances.

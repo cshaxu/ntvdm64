@@ -10,12 +10,12 @@ outside the frozen355 inventory. Remove three expired standalone samplers:
   covers capacities0/1/4/32, empty title and child exit behavior through the
   current worker target. Its old AB sample is not claimed as a separate retained
   assertion or a newly executed test.
-- test/observation/optical_native_toc.ps1 has no live caller and dumps one
+- test/integration/observation/optical_native_toc.ps1 has no live caller and dumps one
   physical drive's TOC without a regression assertion. Retain the current
   original MSCDEX optical integration case, no-media contract, repeated reads
   and optional ExpectedOpticalFrames assertion. Removing the host sampler is
   not a new optical pass or a claim of equivalent physical-device coverage.
-- test/observation/verify-logon-token-lifetime.ps1 tests the historical external
+- test/integration/observation/verify-logon-token-lifetime.ps1 tests the historical external
   C# helper's WindowsIdentity/GC ownership failure. That helper is no longer
   present in the current production chain. The native logon_environment.c
   explicitly owns its token through CreateEnvironmentBlock, then closes it

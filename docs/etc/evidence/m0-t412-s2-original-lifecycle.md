@@ -2,7 +2,7 @@
 
 ## Composition and reproduction
 
-Run `node tools/audit/Verify-BrokerOriginalLifecycle.mjs`. Each invocation
+Run `node test/tools/audit/Verify-BrokerOriginalLifecycle.mjs`. Each invocation
 compiles the complete unchanged `non-mvdm/base/win32/server/srvvdm.c`, a
 test host, and the original RtlConvertLongToLuid body extracted from the
 accepted original declaration carrier. The inline storage specifier is removed
@@ -144,7 +144,7 @@ Classification review found a concrete ABI hazard before importing its body.
 Original GetBinaryTypeW allocates RTL_RELATIVE_NAME locally. Its original
 declaration in public/sdk/inc/nturtl.h contains STRING plus HANDLE: 12 bytes
 on x86. The installed native RtlDosPathNameToNtPathName_U writes a fourth
-DWORD. `node tools/audit/Verify-BrokerPathNameAbi.mjs` proves this with an
+DWORD. `node test/tools/audit/Verify-BrokerPathNameAbi.mjs` proves this with an
 overallocated guarded fixture for both absolute and relative paths: the DWORD
 at offset 12 changes from A5A5A5A5 to zero, while four guard DWORDs beginning
 at offset 16 remain unchanged. The original 12-byte storage would be too small.
@@ -174,7 +174,7 @@ image dependency against the four real package files. It opens execute-only
 file handles with read/delete sharing, calls NtCreateSection with SEC_IMAGE
 and PAGE_EXECUTE, closes resources and executes no guest code. Its driver
 records sizes and SHA-256 identities and checks the inputs are unchanged.
-Command: `node tools/audit/Verify-BrokerPathNameAbi.mjs`; results remain under
+Command: `node test/tools/audit/Verify-BrokerPathNameAbi.mjs`; results remain under
 `build/M0-T412/S2/path-abi/result.json`.
 
 | Input | Actual native status | Original GetBinaryTypeW disposition |
@@ -238,7 +238,7 @@ cast into modern PEB memory. Test suffix initialization uses the original
 baseinit.c values. Notices remain with imported source; no new source family
 or redistribution permission is claimed.
 
-`node tools/audit/Verify-BrokerOriginalClassifier.mjs` passes:
+`node test/tools/audit/Verify-BrokerOriginalClassifier.mjs` passes:
 
 - MEM, COMMAND and EDIT classify as DOS; WRITE as WOW.
 - The fixture's native x86 PE classifies correctly by absolute and relative path.
@@ -294,7 +294,7 @@ these finite bindings (rung 2); direct modern headers lack those historical
 process/Console/CRT contracts (rung 1 cannot close alone). Neither mirror-body
 intrusion nor autonomous launch policy is necessary (rungs 3/4 rejected).
 
-`node tools/audit/Verify-BrokerOriginalLifecycle.mjs` now additionally passes:
+`node test/tools/audit/Verify-BrokerOriginalLifecycle.mjs` now additionally passes:
 
 - Quoted full application path and whitespace yield the exact /? CR/LF/NUL
   command tail in the original server-owned record.

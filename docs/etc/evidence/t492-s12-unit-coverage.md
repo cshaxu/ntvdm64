@@ -116,7 +116,7 @@ COMPAT95 and IOSCMP95 now run from the default checkpoint using their
 existing instruction fixtures. The test consumes current-build inputs and
 the project's already pinned Unicorn 2.1.4 SDK. Its test-only offline cache
 and digest requirements are documented in the
-[machine fixture guide](../../../test/support/win95-machine/README.md).
+[machine fixture guide](../../../test/integration/support/win95-machine/README.md).
 The three media-dependent machine cases stay outside this admission.
 
 Standalone addon lane: 12 groups passed in 29.050 s. Complete default

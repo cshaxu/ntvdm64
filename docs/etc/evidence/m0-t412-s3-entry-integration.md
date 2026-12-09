@@ -86,8 +86,8 @@ On 2026-09-14 the following passed against a temporary test-owned broker:
 
 ```text
 cmd /d /c build\M0-T412\S3\product\run-ninja-parallel.cmd run16.exe basesrv.exe ntvdm.exe
-node tools/audit/Verify-BasesrvProduct.mjs
-node tools/audit/Verify-Run16Entry.mjs
+node test/tools/audit/Verify-BasesrvProduct.mjs
+node test/tools/audit/Verify-Run16Entry.mjs
 ```
 
 The three EXEs are build artifacts only.  This checkpoint does **not** deliver
@@ -184,7 +184,7 @@ Commands, from the repository root:
 ```text
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build/New-T310OriginalSoftpcNinja.ps1 -Architecture x86 -BuildRoot O:/repos.hobby/ntvdm64/build/M0-T412/S3/product -NodeExecutable O:/.nvm/versions/node/v22.22.1/bin/node.exe -ParallelJobs 4
 cmd /d /c build\M0-T412\S3\product\run-ninja-parallel.cmd run16.exe
-node tools/audit/Verify-Run16Entry.mjs
+node test/tools/audit/Verify-Run16Entry.mjs
 ```
 
 Build artifact: build/M0-T412/S3/product/run16.exe, 157,184 bytes,
@@ -219,7 +219,7 @@ binding, then restore it on every exit before freeing that context. No native
 pointer enters wire records. Unbound lookup returns NULL, never a manufactured
 default caller; original service entry must not run in that state.
 
-`node tools/audit/Verify-BrokerOriginalLifecycle.mjs` passes with outputs under
+`node test/tools/audit/Verify-BrokerOriginalLifecycle.mjs` passes with outputs under
 S3/original-lifecycle, preserving S2 evidence. The map selects request.obj;
 tests check empty initial TLS, nested restoration, independent enqueue-thread
 binding and explicit teardown, together with all original lifecycle checks.
@@ -483,7 +483,7 @@ rundown. All local recipient contexts must outlive pending work; the owner
 serializes operations, and callbacks must not reenter the journal. Commit only
 releases bookkeeping and adds no fallible remote operation after publication.
 
-`node tools/audit/Verify-VdmDeliveryJournal.mjs` builds x86 /MT below
+`node test/tools/audit/Verify-VdmDeliveryJournal.mjs` builds x86 /MT below
 build/M0-T412/S3/delivery-journal and passes partial-acquisition rollback,
 unknown-reply retention, revoke failure/retry, successful commit and sender
 event survival. It uses production receipt storage and real local event

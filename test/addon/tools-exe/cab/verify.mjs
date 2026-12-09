@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
 const { Cab, Output } = fixtureOptions(['Output'], ['Cab']);
 const cab = fs.realpathSync(Cab ?? path.join(repo, 'build/.ninja/addon/cab/cab.exe'));

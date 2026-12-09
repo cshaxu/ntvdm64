@@ -39,8 +39,8 @@ It does not establish that a real DOS/WOW/Windows workload works end to end.
 | ntsrv-exe | BaseSrv service contracts and explicit peer doubles. The service runner starts bounded service fixtures. |
 | mvdm-host, non-mvdm | Original host and compatibility-boundary fixtures. Mocked guest state does not establish guest acceptance. |
 | addon | Independently authored add-on logic/ABI fixtures; a host mock alone does not prove a working guest driver. |
-| build, audit | Build and verification tooling contracts, release checks and unit drivers. These do not count as production-component unit cases. |
-| observation | Shared observers, independent stimulus sources, fixture builders, diagnostic analyzers and remaining bounded provider-unit runners. Tools here are dependencies, not an additional acceptance tier. |
+| tools/build, tools/audit | Bounded unit checks for repository tools. These do not count as production-component unit cases. |
+| support | Shared test mechanics used by component fixtures and integration tests. |
 
 The BaseSrv unit runner lives in ntsrv-exe/opennt/source; native-worker fixture tests
 live in ntvwm-exe. A unit may link multiple inner components. Production code
@@ -50,14 +50,14 @@ Follow the [unit-test hierarchy](../docs/rules/ARCHITECTURE.md#unit-test-hierarc
 for component paths, allowed dependencies and assertion ownership.
 
 Run the x86/x64 CTest unit registrations with
-`node test/build/verify-unit-ctest.mjs --output-root build/<fresh-unit-result>`.
+`node test/support/unit/verify-unit-ctest.mjs --output-root build/<fresh-unit-result>`.
 This builds the registered unit targets with the existing cached presets,
 excludes the labeled desktop integration tests, and records per-case,
 build and execution times. The separate fixture runners described below
 have additional cases outside CTest.
 
 Run the maintained unit suite directly with
-`node test/build/verify-audited-unit-checkpoint.mjs --output-root build/<fresh-unit-result>`.
+`node test/support/unit/verify-audited-unit-checkpoint.mjs --output-root build/<fresh-unit-result>`.
 It runs the CTest registrations, both component fixture catalogs,
 and the test-tool self-tests under `test/support`. Each self-test runs once
 in the host Node process and is reported separately from x86/x64 product
@@ -66,17 +66,21 @@ and the explicit classification of excluded cases. Product verification runs
 the same unit suite once before its integration gates. `--only-gates`
 selects the integration scope and leaves the unit selection intact.
 
-## Setup tool tests
+## Setup tool integration tests
 
-Run the Win1.01 installation patch checks with `node test/build/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.
+Run the Win1.01 installation patch checks with `node test/integration/tools/setup/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.
 
 The offline Win3.x and Win95 configuration suites are
-`test/build/verify-win3x-setup.mjs` and
-`test/build/verify-win95-setup-profile.mjs`. Give each a fresh short
+`test/integration/tools/setup/verify-win3x-setup.mjs` and
+`test/integration/tools/setup/verify-win95-setup-profile.mjs`. Give each a fresh short
 `--build-root` for its PIF fields. The launch input preparation check
-`test/build/verify-guest-launch-inputs.mjs` uses its own disposable stage.
+`test/integration/setup/verify-guest-launch-inputs.mjs` uses its own disposable stage.
 
 ## Integration tests
+
+Integration preparation scripts live in `test/integration/setup`. Native observers,
+guest stimulus and runtime diagnostics live in `test/integration/observation`.
+Tool unit tests follow the tool tree in `test/tools` and tool integration tests live in `test/integration/tools`.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
@@ -122,13 +126,13 @@ A few examples of the distinction:
   lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
 - `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
-- `observation/verify-dos-identity-pair.mjs`: a diagnostic run
+- `integration/observation/verify-dos-identity-pair.mjs`: a diagnostic run
   reproducer of the still-unresolved identity defect, not a passing gate.
 
 `integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,
 observer lifetime and cleanup across the palette, kerning, embedding and
 controls cases. Each case checks its own guest receipt.
-`observation/runtime-package.mjs` provides package staging and cleanup for
+`integration/observation/runtime-package.mjs` provides package staging and cleanup for
 Node runners. Use `integration/run-prepared-windows-desktop.mjs` for an isolated,
 prepared desktop profile. `--windows95 1` selects Windows 95, and
 `--win95-exit-boundary 1` accepts its recorded exit-1 boundary.
@@ -137,7 +141,7 @@ mouse checks. The S44 witness runs through
 `integration/verify-s44-vdd-shadow.mjs` with `--package-root`, `--observer`,
 `--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
 or `--worker-loss` for worker replacement. Run the read-only package identity
-check with `observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
+check with `integration/observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
 `integration/verify-run16-service-loss.mjs` checks a native CMD/PING or WOW
 WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
 from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
@@ -182,7 +186,7 @@ The `ntmon-layout-logic` unit profile checks NTMON formatting and selection
 with controlled snapshots. The same `monitor-layout-test.exe` without
 arguments checks the actual Console layout and input-mode restoration.
 The independent Windows Console references use
-`observation/verify-native-console-reference.mjs`.
+`integration/observation/verify-native-console-reference.mjs`.
 
 `integration/verify-native-observation.mjs` uses a staged runtime, a
 native observation probe and an identity-bound monitor client. Select a
@@ -196,7 +200,7 @@ must not import individual cases or silently decide their expected result.
 
 ## Native contract runner
 
-Run one suite with `node test/observation/verify-native-contracts.mjs --suite wow-dib-contracts --output-root build/dib-check`.
+Run one suite with `node test/support/unit/verify-native-contracts.mjs --suite wow-dib-contracts --output-root build/dib-check`.
 Use a fresh output directory under `build/`. The suite builds the existing CMD targets and saves their logs and fixture output.
 
 The suite names are `redir-contracts`, `wow-dib-contracts`, `wow-provider-contracts`,
@@ -276,7 +280,7 @@ mentions them. No current product failure was removed to make a gate pass.
 Run the AMD64 frontend fixtures with the existing x64 cache and observation tools.
 
 ```cmd
-node test/observation/verify-native-frontend.mjs --native-build build/.ninja/msvc-x64-release/frontend --log-root build/frontend-check
+node test/integration/observation/verify-native-frontend.mjs --native-build build/.ninja/msvc-x64-release/frontend --log-root build/frontend-check
 ```
 
 The native frontend smoke command covers the local window controls and frame
@@ -294,7 +298,7 @@ registration and forwarding with a controlled provider.
 The `compat-relative-mouse-bridge` CTest case covers relative-motion scaling,
 route isolation and queue pressure with a controlled IRQ boundary.
 Win95 loader runs produce the input for the offline
-`observation/verify-win95-paging-result.mjs` comparator.
+`integration/observation/verify-win95-paging-result.mjs` comparator.
 The `wow-start-glass-forwarding` unit profile covers the Compat forwarding
 contract. The `wow-start-glass` x86 fixture covers the actual private desktop.
 
@@ -306,11 +310,11 @@ Pass `--workload all` for the complete workload matrix or select one workload by
 Provide `--package-root`, `--observer` and a fresh `--build-root`. The ALU reference
 generator is built through the existing fixture target unless `--oracle` is supplied.
 
-Use `node test/observation/verify-host-object-fixtures.mjs --suite all --output-root build/host-object-check`
+Use `node test/support/unit/verify-host-object-fixtures.mjs --suite all --output-root build/host-object-check`
 for the native BASE, DEM, DPMI, redirector, painter and guest-memory fixtures.
 Select a target by suite name or use `--suite redirector-family` for the lifecycle and provider group.
 
-Use `node test/observation/build-win95-probe.mjs --kind all --output-root build/win95-probes`
+Use `node test/integration/observation/build-win95-probe.mjs --kind all --output-root build/win95-probes`
 to build and check Win95 diagnostic images. Select loader, menu, dos_restart or bootlogo for one probe.
 
 Use `node test/integration/verify-wow-diagnostic-cost.mjs <page|graph|callback> --build-root build/wow-cost --observer <observer>`
@@ -323,20 +327,20 @@ The default unit checkpoint invokes the deterministic addon suites with cached
 products from the current checkout. It records addon runs, architectures and
 executable hashes in the same unit receipt as the host contracts.
 
-Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. Run `node test/integration/win-path/verify-relocation.mjs packages --bin assets/release --out build/<short-name> --win31-fixture <installed-copy> --win95-source <hive-directory>` for Win30, Win31, Win32 and Win95 CMD apply and rollback. Add `--win30-fixture` for a separate Win30 source. Use a short output directory because legacy PIF fields limit the length of relocated paths. The same runner has `ini`, `link`, `multisz`, `registry`, and `win30` subcommands for focused checks.
+Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. Run `node test/integration/tools/win-path/verify-relocation.mjs packages --bin assets/release --out build/<short-name> --win31-fixture <installed-copy> --win95-source <hive-directory>` for Win30, Win31, Win32 and Win95 CMD apply and rollback. Add `--win30-fixture` for a separate Win30 source. Use a short output directory because legacy PIF fields limit the length of relocated paths. The same runner has `ini`, `link`, `multisz`, `registry`, and `win30` subcommands for focused checks.
 
-After the cached product build, run `node test/tools/build/verify-build-tools.mjs --suite all --output-root build/check-build-tools` for the font and C-VID generator tests and the x86 product TIB map/COFF checks.
+After the cached product build, run `node test/integration/tools/build/verify-build-tools.mjs --suite all --output-root build/check-build-tools` for the font and C-VID generator tests and the x86 product TIB map/COFF checks.
 
 To rebuild the Win1.01 control fixtures using the current worker cache, run `tools/build-fixtures.cmd x86 win101-control-fixtures build/.ninja/msvc-x86-release/worker`.
 
-For the current guest INI contract, run `tools/build-addon.cmd ini` and then `node test/addon/tools-exe/ini/verify.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`. The driver staging integration is `node test/integration/guest-ini/verify-driver-policy.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-driver-policy`.
+For the current guest INI contract, run `tools/build-addon.cmd ini` and then `node test/addon/tools-exe/ini/verify.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`. The driver staging integration is `node test/integration/tools/guest-ini/verify-driver-policy.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-driver-policy`.
 For standalone GRP, LNK and PIF contracts, run `node test/addon/tools-exe/verify-formats.mjs grp|lnk|pif --tool <exe> --out build/<new-directory>`; the `grp` case takes `--source <tagless-grp>`.
 
 Use `test/addon/tools-exe/reg/verify-layout.mjs` for REG layout contracts. Its
 `batch` selector expects a Win3.1 REG.DAT file via `--win31` and a Win95 hive
-directory via `--win95`. Use `test/addon/winpath-exe/verify-win95-relocation.mjs`
+directory via `--win95`. Use `test/integration/tools/win-path/verify-win95-relocation.mjs`
 for WINPATH's standalone Win95 relocation contract. The publication integration
-is `node test/integration/addon-publication/verify-addon-publication.mjs --run-root build/<new-directory>`.
+is `node test/integration/tools/addon-publication/verify-addon-publication.mjs --run-root build/<new-directory>`.
 
 Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --package-root PACKAGE --observer OBSERVER --build-root build/win16-case` for DC, raw spool, HDC printing, or dialog checks. Case names are `dc`, `raw-spool`, `print`, `dialog` and `common-dialog`. For Win95 RMM, use `node test/integration/verify-win95-rmm.mjs --package-root PACKAGE --install-source WINDOWS --output-root build/win95-rmm`. The copied installation is checked with DOSONLY 0/1 and multitask disabled/enabled.
 
@@ -356,7 +360,7 @@ Use `test/integration/verify-dos-observation.mjs` for DOS EXEC, PSP reuse, TSR a
 
 Use `test/integration/multitask/verify-win31-setup-modes.mjs` for the installed Win3.1 DOSONLY, prompt scheduling and fullscreen controls, or `test/integration/multitask/verify-win95-launch-matrix.mjs` for the four Win95 launch profiles. Both accept `--package-root`, `--install-source`, `--observer` and `--output-root`. Use `--dos-reentry 1` for the DOS reentry scheduling pair. The Win95 runner also accepts `--native-scheduling 1` or `--restart-check 1`.
 
-Run `node test/observation/verify-owned-guest-cleanup.mjs --output-root build/<fresh-directory>` to check owned setup-copy cleanup and witness retention. The shared cleanup runs the Windows Script Host WMI query to detect live processes referring to the copy.
+Run `node test/integration/observation/verify-owned-guest-cleanup.mjs --output-root build/<fresh-directory>` to check owned setup-copy cleanup and witness retention. The shared cleanup runs the Windows Script Host WMI query to detect live processes referring to the copy.
 
 For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.
 
@@ -371,9 +375,9 @@ For the guest redirector, run `node test/integration/verify-redirector-guest.mjs
 For native Console routing, run `node test/integration/verify-native-console-routing.mjs --package-root PACKAGE --observer OBSERVER --output-root build/native-console --case CASE`. Use `redirection` for outer CMD, `host-root --probe HOST_ROOT_PROBE` for host path retention, or `root-console --gui-probe GUI_PROBE --identity-probe IDENTITY_PROBE` for the eight root cases. `--selected-cases` accepts a comma-separated subset of root cases.
 
 For the projected BIOS and keyboard controller unit group, run
-`node test/observation/verify-host-object-fixtures.mjs --suite keyboard-contracts --output-root build/keyboard-contracts`.
+`node test/support/unit/verify-host-object-fixtures.mjs --suite keyboard-contracts --output-root build/keyboard-contracts`.
 
-For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
+For Win31 enhanced-mode observation, run `node test/integration/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
 
 Full runs `win31-desktop-audio` and `win95-desktop-audio`. Each starts one
 isolated enhanced mode guest, exercises the DOS window/fullscreen roundtrip
@@ -393,7 +397,7 @@ worker input recorded in the staged runtime manifest. Use
 samples give no timing evidence.
 
 For an explicit offline snapshot of an owned stage, run
-`node test/observation/read-ccpu-paged.mjs --pid PID --created FILETIME_HEX --stage STAGE --map MAP --output build/sample.json`.
+`node test/integration/observation/read-ccpu-paged.mjs --pid PID --created FILETIME_HEX --stage STAGE --map MAP --output build/sample.json`.
 The creation time comes from the exact process pin. Optional `--freeze`
 takes the paused sample; optional `--save-ram` writes the isolated guest
 RAM next to the JSON and records any unreadable pages.
@@ -402,8 +406,8 @@ For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --pac
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.
 
-For installed Win95 launch configuration, run `node test/build/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks two launch profiles, four no-write controls, and repeated install with original backup preservation.
+For installed Win95 launch configuration, run `node test/integration/tools/setup/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks two launch profiles, four no-write controls, and repeated install with original backup preservation.
 
-Use `test/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
+Use `test/integration/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
 
-Use `node test/observation/build-wow-diagnostic.mjs --kind all --output-root build/wow-diagnostics` to build all WOW diagnostic providers against the current cached WOW32. Use an individual kind to select one provider. The command records distinct diagnostic and normal DLL hashes.
+Use `node test/integration/observation/build-wow-diagnostic.mjs --kind all --output-root build/wow-diagnostics` to build all WOW diagnostic providers against the current cached WOW32. Use an individual kind to select one provider. The command records distinct diagnostic and normal DLL hashes.

@@ -70,7 +70,7 @@ absolute inputs. Historical runtime evidence remains in the T435 record.
 
 The Win16 directory probe now accepts a current window observer when optional
 diagnostics are selected. An isolated live guest run verified the Windows,
-system and kernel directory APIs. Five extractors under `test/observation/historical`
+system and kernel directory APIs. Five extractors under `test/integration/observation/historical`
 already take a historical source root. Four other scripts use the old names
 only for generated output (frontend library, guest memory lease, PM entry and
 WOW task lifecycle). The late Console probe also writes a historically named

@@ -42,7 +42,7 @@ Retain published-wow-r1 as a verifier failure: the old S2 window reader
 reported the visible WINMINE window but lacked window-utf16 records required
 by the selected exact-title assertion. Its cleanup began with the observer
 still running; the ensuing launcher -1 is not a standalone failure verdict.
-R2 compiled current test/observation/worker_window_snapshot.c x86 /MT as
+R2 compiled current test/integration/observation/worker_window_snapshot.c x86 /MT as
 build/M0-T423/S9/publication-window-reader.exe and passed all three cases.
 No product binary or configuration changed between these two runs.
 
@@ -145,7 +145,7 @@ closing that window and direct completion 0. Current fixture SHA256 is
 40FB8EB0F02E1001E09C212F08F08986874B64EB63ACAA960B6453CDF9197EB7;
 gui-gate-observer is
 CBCCD0C5DDF20BC671B64974975FEC8909A5F7C06B806D94DB6383835BF94677.
-Sources are test/observation/wow_shared_launch_test.c and
+Sources are test/integration/observation/wow_shared_launch_test.c and
 console_startup_observer.c, compiled x86 /MT under build/M0-T423/S9.
 Run the fixture with R:/, the physical S9/p path, --async or --wait-first,
 then --dos-input; WOW_TEST_OBSERVER selects gui-gate-observer and
@@ -424,7 +424,7 @@ handling, distinguish encoder correctness from backend limitations. No wheel
 parity, production P or publication is claimed.
 
 Direct isolation now reproduces the same boundary. The independently authored
-test/observation/conpty_wheel_probe.c links only the production ConPTY resource
+test/integration/observation/conpty_wheel_probe.c links only the production ConPTY resource
 and launch bindings, never native_console_backend.c or its mouse encoder. It
 sends 77 literal bytes: SGR 64,64,65,66,66,67 at (7,4), then a Win32-input Z
 terminator. The child calls ReadConsoleInputW. Evidence:
@@ -694,7 +694,7 @@ character and palette attributes. The converter is moved from the view into
 the terminal owner, not duplicated. This does not claim to merge concurrent
 native output whose projected contents differ from the old Console snapshot.
 
-test/observation/native_terminal_test.c --console-unicode adds 17 required
+test/integration/observation/native_terminal_test.c --console-unicode adds 17 required
 assertions, selected by verify-native-terminal.ps1. The case produces actual
 UTF-8 terminal output containing combining accents, Chinese wide characters,
 a supplementary-plane emoji, precise RGB and bold/italic. It moves one line
@@ -813,12 +813,12 @@ production P, Window17 pass, or S9 closure.
 
 Question: can the existing fresh-only ntcon_terminal_seed_console be reused
 for DOS-to-native handoff on the retained parser? The checked-in
-test/observation/native_terminal_test.c --live-seed-audit now exercises
+test/integration/observation/native_terminal_test.c --live-seed-audit now exercises
 non-default RGB pen, disabled wrapping, saved cursor, repeated history import,
 split UTF-8 and split CSI against the unchanged production terminal source.
 This is an authored in-memory boundary diagnostic, not DOS runtime acceptance.
 
-Build using test/observation/verify-native-terminal.ps1 with
+Build using test/integration/observation/verify-native-terminal.ps1 with
 BuildRoot=build/M0-T423/S9/live-seed-audit-r2 and
 LogPath=O:/winnt/Logs2/t423-s9-live-seed-baseline-r2.log, then run its
 terminal-test.exe --live-seed-audit. Retained diagnostic output is
@@ -952,7 +952,7 @@ it still sees (11,4), writes SECOND and returns 37. This is an authored host
 boundary probe, not a DOS integration pass. It makes no guest or product change.
 The sentinel establishes input processing order rather than relying on sleep.
 
-Verification: test/observation/verify-conpty-cursor-inheritance.ps1 with
+Verification: test/integration/observation/verify-conpty-cursor-inheritance.ps1 with
 BuildRoot=build/M0-T423/S9/reused-cursor-r1 and
 LogPath=O:/winnt/Logs2/t423-s9-reused-cursor-r1.log. MSVC x86 /MT build and all
 three assertions pass, including REUSED-CURSOR local-moved=1 first=37 second=37
@@ -1093,7 +1093,7 @@ The immediate action is capability tests, not speculative product deletion.
 
 ## Real x86 lifetime probe
 
-Checked-in test: `test/observation/conpty_lifecycle_test.c`. This authored
+Checked-in test: `test/integration/observation/conpty_lifecycle_test.c`. This authored
 probe starts one leader and an inherited-Console leaf inside ConPTY; named
 events gate leaf completion. It never launches the product, guest, UI window
 or owner desktop. Cleanup owns only the exact probe processes/session.
@@ -1102,7 +1102,7 @@ Reproduction from the repo root: initialize VS2022 BuildTools VsDevCmd.bat
 with `-arch=x86 -host_arch=x64`, then run
 `cl /nologo /MT /W4 /Fo:build/M0-T423/S9/conpty-lifecycle.obj
 /Fe:build/M0-T423/S9/conpty-lifecycle.exe
-test/observation/conpty_lifecycle_test.c`. All outputs remain below build.
+test/integration/observation/conpty_lifecycle_test.c`. All outputs remain below build.
 Run the resulting executable without arguments, redirecting its report to a
 fresh O:/winnt/Logs2 path. Nonzero return fails the fixture. It requires the
 ReleasePseudoConsole export; absence is a failed capability, not a skip/pass.
@@ -1172,7 +1172,7 @@ It was downloaded and path-validated before extraction solely under
 `build/M0-T423/S9/libvterm-audit`; no production source import. LICENSE is MIT,
 copyright Paul Evans (2008), requiring notice retention. The nine src/*.c
 units, two public headers and internal headers/generated encoding includes
-are the candidate compile closure; CLI tools/tests are not runtime inputs.
+are the candidate compile closure; CLI test/integration/setups are not runtime inputs.
 The nine C files contain 4,827 nonblank lines, not a zero-footprint dependency.
 
 The original sources compile unchanged with MSVC Win32/x86 /MT /std:c11
@@ -1180,7 +1180,7 @@ The original sources compile unchanged with MSVC Win32/x86 /MT /std:c11
 `compile-r1.log` retains upstream signedness/narrowing warnings, not errors.
 There are no GUI/toolkit or POSIX runtime dependencies in this selected closure.
 
-Checked-in admission test `test/observation/conpty_terminal_candidate_test.c`
+Checked-in admission test `test/integration/observation/conpty_terminal_candidate_test.c`
 links those nine objects with /MT /std:c11 /W4. It passes 20 assertions in
 `t423-s9-terminal-candidate-r2.log`: one-byte input fragmentation, CJK width,
 combining character, RGB attributes, single cursor reply, alternate-screen
@@ -1355,7 +1355,7 @@ replacement of the current frontend launch mechanic, not an OpenNT mirror
 change. The old helper caller remains selected until backend migration is
 complete. This candidate is not yet a delivered production P.
 
-The checked-in test/observation/conpty_launch_test.c calls this production
+The checked-in test/integration/observation/conpty_launch_test.c calls this production
 entry with real x86 children and real ConPTY. Eight standard-stream masks
 assert exact Console/disk stream classification, actual redirected OUT/ERR
 bytes, actual target exit 37 and inherited capability operations. Another
@@ -1378,7 +1378,7 @@ Retained failures changed the implementation:
   only inside this modern frontend translation unit, not original mirrors.
 
 Reproduce from the MSVC x86 developer environment using bundled pwsh:
-`test/observation/verify-conpty-launch.ps1 -BuildRoot build/M0-T423/S9/launch-r5 -LogPath O:/winnt/Logs2/t423-s9-conpty-launch-r5.log`.
+`test/integration/observation/verify-conpty-launch.ps1 -BuildRoot build/M0-T423/S9/launch-r5 -LogPath O:/winnt/Logs2/t423-s9-conpty-launch-r5.log`.
 Use fresh run/log names; the script rejects overwriting retained evidence.
 The Win32/x86 /MT /W4 build is warning-free and all 12 cases pass. The
 existing test/app/frontend_request_client_test.c also passes its six cases
@@ -1480,7 +1480,7 @@ does not synchronously write replies to ConPTY. take_replies transfers one
 owned byte block exactly once for a separate input-side drain. This is a
 production-owner candidate, not yet the formal frontend-selected provider.
 
-test/observation/native_terminal_test.c verifies fragmented UTF-8/VT, CJK
+test/integration/observation/native_terminal_test.c verifies fragmented UTF-8/VT, CJK
 width, combining characters, RGB, cursor/visibility, alternate screen,
 resize and one-time CPR reply consumption. Its real child then writes VT
 through its Console, the production ConPTY resource passes resulting output
@@ -1489,7 +1489,7 @@ and coordinates after natural EOF. The child returns 37. All 107 assertions
 pass, including per-byte feed checks; this is not 107 different capabilities.
 
 Reproduce in the x86 developer environment with bundled pwsh:
-`test/observation/verify-native-terminal.ps1 -BuildRoot build/M0-T423/S9/terminal-r3 -LogPath O:/winnt/Logs2/t423-s9-native-terminal-r3.log`.
+`test/integration/observation/verify-native-terminal.ps1 -BuildRoot build/M0-T423/S9/terminal-r3 -LogPath O:/winnt/Logs2/t423-s9-native-terminal-r3.log`.
 The script rebuilds the pinned source from the repository archive, builds the
 binding/fixture, checks process failure and requires its positive completion
 marker. The binding is /MT /W4 /std:c11 and warning-free. Unchanged upstream
@@ -1636,11 +1636,11 @@ External cancellation and the stable output-end event have duplicated local
 handles. Closing an ended physical ConPTY does not signal frontend cancellation.
 
 Reproduce with the x86 MSVC /MT environment and
-test/observation/verify-native-terminal.ps1, BuildRoot
+test/integration/observation/verify-native-terminal.ps1, BuildRoot
 build/M0-T423/S9/backend-r2 and LogPath
 O:/winnt/Logs2/t423-s9-backend-r2.log. The pinned unchanged libvterm closure
 is built first. The existing 183 terminal assertions pass. The new
-test/observation/native_backend_test.c links the actual backend, resource,
+test/integration/observation/native_backend_test.c links the actual backend, resource,
 terminal and launch sources. Two consecutive real native bursts each prove
 BACKEND-READY output through the parser, input key Z, left press/release and
 unpressed movement, actual exit 37, final-client EOF, zero occupancy, stable
@@ -1942,7 +1942,7 @@ reads a blank old cell: cursor inheritance does not clone frontend screen
 contents into the Windows Console buffer.
 
 Reproducer after VsDevCmd -arch=x86 -host_arch=x64:
-test/observation/verify-conpty-cursor-inheritance.ps1
+test/integration/observation/verify-conpty-cursor-inheritance.ps1
 -BuildRoot build/M0-T423/S9/cursor-inherit-r2
 -LogPath O:/winnt/Logs2/t423-s9-cursor-inherit-r2.log.
 The script rebuilds pinned unchanged libvterm and checks both exact markers;
@@ -2050,7 +2050,7 @@ output reads. The observer session ended with chain failure, not a timeout
 assumed to mean termination. Exact failed-run PIDs were subsequently inspected
 and cleaned; cleanup is not lifecycle acceptance.
 
-test/observation/conpty_admission_test.c now requires the newly launched child
+test/integration/observation/conpty_admission_test.c now requires the newly launched child
 to write ADMISSION-OUTPUT-READY through WriteConsoleA, receive an x from the
 same production ConPTY input pipe, and exit 37. The earlier client stays alive.
 verify-conpty-launch.ps1, BuildRoot build/M0-T423/S9/admission-io-r1, records
@@ -2108,7 +2108,7 @@ has been added to production. Source references:
 
 ### Job membership is not a drop-in retirement predicate
 
-test/observation/conpty_job_membership_test.c launches an authored real target
+test/integration/observation/conpty_job_membership_test.c launches an authored real target
 through production native_conpty/native_console_launch. The target proves it
 has a Console, calls FreeConsole, proves it no longer has one, and remains alive
 on its exact finish event. The owner assigns only that target to a no-limit
@@ -2222,7 +2222,7 @@ snapshot contains the positive retention/cancellation witness. This tests
 the revised policy without treating a timed sleep as descendant completion.
 
 The production resource suite was rebuilt and rerun independently:
-test/observation/verify-conpty-launch.ps1 with
+test/integration/observation/verify-conpty-launch.ps1 with
 BuildRoot=build/M0-T423/S9/persistent-resource-r1 and
 LogPath=O:/winnt/Logs2/t423-s9-persistent-resource-r1.log. All 13 launch/stream/
 failure cases, 11 lifecycle/input cases and two admission cases pass. In
@@ -2337,7 +2337,7 @@ housekeeping is not normal retirement evidence.
 All five Console cases pass at O:/winnt/Logs2/t423-s9-conpty-fault-r5-*: normal,
 frontend, launcher, worker and conpty. Every case includes unrelated-session
 survival and actual result 53, in addition to its own normal/error guest
-contract. Build source is test/observation/frontend_loss_noio_test.c, MSVC
+contract. Build source is test/integration/observation/frontend_loss_noio_test.c, MSVC
 x86 /MT /W4, build/M0-T423/S9/conpty-fault-r5/build.log. Reports/manifests use
 build/M0-T423/S9/conpty-fault-evidence-r5. Window matrix remains separately
 pending at this record point. The text-composition regression remains open.

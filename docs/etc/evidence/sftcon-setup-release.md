@@ -13,8 +13,8 @@ only NE-header adaptations. Manual installation acceptance belongs to the owner.
 This follows the [driver experiment](sftcon-win31-test.md).
 
 The driver assembly bytes are unchanged from that experiment. The independent
-source is now [sftcon.asm](../../../src/addon/sftcon-sys/sftcon.asm), with
-[build.cmd](../../../src/addon/sftcon-sys/build.cmd). CMake/Ninja owns the sftcon
+source is now [sftcon.asm](../../../src/addon/win3x-drv/sftcon-sys/sftcon.asm), with
+[build.cmd](../../../src/addon/win3x-drv/sftcon-sys/build.cmd). CMake/Ninja owns the sftcon
 target and source/tool receipt. The normal addon publisher includes five
 drivers and eleven utilities. The source/output identities are registered in
 `assets/release/addon-manifest.json`. No original DOS or Windows source is rebuilt.

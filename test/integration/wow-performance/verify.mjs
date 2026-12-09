@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const switches = new Set();
 const args = process.argv.slice(2).filter(arg => {

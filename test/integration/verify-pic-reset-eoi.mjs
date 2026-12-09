@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { OutputRoot, BuildCache = 'build/.ninja/msvc-x86-release/worker', PackageRoot, Observer } =
     fixtureOptions(['OutputRoot'], ['BuildCache', 'PackageRoot', 'Observer']);
@@ -53,7 +53,7 @@ if (PackageRoot) {
     const build = await buildFixture(['x86', 'cpu-guest-probes'], { stdout: path.join(out, 'build.log') });
     assert.equal(build.exit, 0, 'PIC guest probe build failed');
     const input = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/cpu-integration/PICIRQ.COM');
-    const source = path.join(repo, 'test/observation/pic_reset_eoi_guest.asm');
+    const source = path.join(repo, 'test/integration/observation/pic_reset_eoi_guest.asm');
     writeJson(path.join(out, 'guest-inputs.json'), [source, input, observer].map(file => ({ file, sha256: hashFile(file) })));
     const results = [];
     await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {

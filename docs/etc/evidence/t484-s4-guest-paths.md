@@ -34,7 +34,7 @@ for comparison only, not current build dependencies.
   operations and return nonzero outside loops.
 - negative-linear/result.txt verifies missing-PIF preflight and stale-candidate
   rejection leave both input and existing candidate unchanged. This regression
-  is retained in test/build/verify-guest-path-preparation.ps1.
+  is retained in test/integration/setup/verify-guest-path-preparation.ps1.
 - test-linear-result.json records the final two preparers' complete byte/hash
   comparisons, source identity and owned-copy cleanup. The preceding comparison
   also passed224 Win31 and1166 Win95 files but did not prove the error path;

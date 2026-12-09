@@ -14,7 +14,7 @@ acceptance and does not alter any guest file.
   `D24767FF50C4C7017E6FCF5F550E120DB0F580F7C07C77CBE7E99E4432F52B36`
   (77 active C inputs).
 - The pinned immutable USER profile is verified by
-  `test/observation/verify-wow-user-profile.ps1`: PMODE32, 49 binary
+  `test/integration/observation/verify-wow-user-profile.ps1`: PMODE32, 49 binary
   consumer checks, USER build identity `84000000`.
 
 ## Immutable Win16 media

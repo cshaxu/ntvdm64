@@ -3,11 +3,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { pinTestProcess, processRowsForImage, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { pinTestProcess, processRowsForImage, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestInputEvent } from '../observation/test-input-event.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const input = fixtureOptions(['Observer', 'WindowReader', 'PackageRoot', 'BuildRoot', 'LogPrefix'], ['ProcessPackageRoot']);
 assert(/^[a-z0-9-]+$/i.test(input.LogPrefix), 'Invalid log prefix');

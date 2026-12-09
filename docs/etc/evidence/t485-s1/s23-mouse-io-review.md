@@ -69,7 +69,7 @@ explanation are corrected above.
 
 Actual-source fixtures in test/mvdm-host/softpc.new/base/keymouse verify
 hardware mode transitions without INT33, saved text page and painter identity,
-and EGA geometry restoration. test/observation/fixtures/mouse_callback_reentry.c
+and EGA geometry restoration. test/integration/observation/fixtures/mouse_callback_reentry.c
 projects the production entry/return and verifies nested register frames.
 Their mocked memory/devices do not replace a final-package guest roundtrip.
 Build, publication, focused runtime results and final census remain pending

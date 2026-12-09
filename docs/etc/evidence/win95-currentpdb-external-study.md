@@ -235,7 +235,7 @@ been changed for this prototype. The debug-menu consumer remains unresolved.
 prototype source and VxD hashes, raw guest witnesses and matrix verdicts.
 The candidate source is `src/addon/pdbcmp95-386/pdbcmp95.asm`; the build output
 is `build/.ninja/pdbcmp95-prototype/pdbcmp95.386`. Canonical authored probes
-are `test/observation/pdbcmp95_cache_test.py`, `pdbcmp95_dos_probe.asm` and
+are `test/integration/observation/pdbcmp95_cache_test.py`, `pdbcmp95_dos_probe.asm` and
 `pdbcmp95_tasks.inc`. No release entry or patch95 delta was removed.
 
 - DOSONLY=0: two real DOS VMs (IDs 2 and 3) launched, queried PSP, changed to

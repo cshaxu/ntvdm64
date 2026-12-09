@@ -6,7 +6,7 @@ NTVDM64.386 或某一种 guest 操作系统。原版 guest 不修改、不重新
 
 ## 证据接收与审计
 
-接收 [侧会话记录](../../../test/observation/dos-identity-probe.md) 及其六个未提交
+接收 [侧会话记录](../../../test/integration/observation/dos-identity-probe.md) 及其六个未提交
 测试文件，原样保留。逐项核对 build/side-dos-identity/findings.json 中两个
 case 的证据 SHA256，均匹配；阅读原始事件日志、A/B RUN/END 与 Run16 快照。
 没有重复执行客机或修改产品/发布文件。

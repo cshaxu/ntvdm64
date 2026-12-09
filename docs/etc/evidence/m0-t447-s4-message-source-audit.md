@@ -726,7 +726,7 @@ candidate speedup is claimed yet; P3 remains installed.
 The real EMS control initially fails on unchanged P3 with EMS NOT INSTALLED,
 not a candidate regression. Original nt_pif.h defaults EMS limit/request to0;
 config.c obtains the DOS allocation from PIFEMSMemSize, while WOW deliberately
-uses0. Reuse test/observation/ems_pif_builder.c to request1MiB in a private
+uses0. Reuse test/integration/observation/ems_pif_builder.c to request1MiB in a private
 E30.PIF/E30.NT/E30AUTO.NT profile. The existing memory-transition runner uses
 SUBST and foreground tools, so the new observer runner reuses its producer,
 not that obsolete orchestration. No installed profile or original guest is
@@ -1375,7 +1375,7 @@ test/integration/verify-native-modal-control.ps1 with mandatory Observer,
 CompilerDriver and fresh build-owned BuildRoot. Native-control-r4 passes that
 committed-form runner, explicitly x86/MT/O2; native_modal_control.c and the
 shared wow_native_modal_probe.c never load WOW/style. The actual guest runner
-is test/observation/verify-win16-native-modal-probe.ps1 with PackageRoot,
+is test/integration/observation/verify-win16-native-modal-probe.ps1 with PackageRoot,
 Observer, CompilerDriver, the actual-message group's LogonHelper assembly,
 fresh BuildRoot and WindowStyle Off/Win16/All. Each root records exact inputs,
 image hashes, real owned processes/deadlines, guest returns and retirement.
@@ -2434,7 +2434,7 @@ cost but its exclusive weight is not separately measured. Do not repeat the
 rejected assumption that fewer classes exist or treat a permanent native
 reference counter as free of lifetime obligations. Reassess only after the
 typed transfer group's composed evidence, without shrinking full S4 scope.
-P8 changes test/observation/governance only, no product source, ABI, mirror,
+P8 changes test/integration/observation/governance only, no product source, ABI, mirror,
 guest, release bytes or accepted semantics. P7 remains the installed runtime.
 
 P8 second-role review checks all12 changed documentation/test files against
@@ -5475,7 +5475,7 @@ of movement, exception cleanup or concurrent mapping lifetime.
 Native evidence is necessary before changing normal output: the earlier
 COPYDATA early-reply witness protects the sender's page but does not observe
 USER's receiver capture. The new independently authored
-test/observation/wow_message_capture_control.c uses raw public USER32 only:
+test/integration/observation/wow_message_capture_control.c uses raw public USER32 only:
 main-thread native WndProc plus held sender-thread handle, four standard
 messages, early ReplyMessage6, sender-owned page protected NOACCESS and
 verified unreadable, acknowledgement, then a second cross-thread scalar
@@ -5591,7 +5591,7 @@ The complete source/alternatives/budget are in the working plan and local
 345 registration; this cohort is not the complete M4 inventory or S4 closure.
 
 Supplemental producer is
-test/observation/verify-wow-message-construction.ps1, using the exact selected
+test/integration/observation/verify-wow-message-construction.ps1, using the exact selected
 whole original converter bodies/types and six original parameter-map functions
 with lower allocator/mapping/window services doubled. Baseline58fa75e55 and
 candidate are compiled x86 /MT /O2 /W4 /WX. Model-r1 lacks test declarations;
@@ -5674,7 +5674,7 @@ exit0 is not success. Both queued successors refuse their failed prerequisite;
 no application/publication success is inferred from those refusals.
 
 The reusable unpublished observer is
-test/observation/new-wow-common-return-diagnostic.ps1 plus
+test/integration/observation/new-wow-common-return-diagnostic.ps1 plus
 wow_common_return_diagnostic.h. It compiles two generated copies of current
 project-owned lifecycle/thunk sources and relinks the exact cached original
 objects into a separate DLL. It never edits a product source/cache object,
@@ -7191,7 +7191,7 @@ closure. No production source, mirror, public/wire ABI, release binary,
 guest ZIP or configuration changes. The native observation supplies a missing
 input to the whole conversion design, not a source of trace-derived patches.
 
-Reproducer: test/observation/verify-wow-message-capture.ps1 -EvidenceRoot
+Reproducer: test/integration/observation/verify-wow-message-capture.ps1 -EvidenceRoot
 <fresh build child>, launched hidden with recorded PID/arguments and a3000s
 outer budget. It builds the existing wow_capture_native_control target in
 each stable MSVC Release tree after explicit VsDevCmd -arch=x86/x64, proves
@@ -7655,7 +7655,7 @@ retains the original strict failure. No sleep, manager, retained state,
 private USER access, ABI, mirror or guest change. Continuous native mutation
 is not claimed to guarantee acquisition progress.
 
-The formal source entrypoint is test/observation/verify-wow-native-chain-capture.ps1,
+The formal source entrypoint is test/integration/observation/verify-wow-native-chain-capture.ps1,
 with a fresh build child and the stable x86 compiler driver; -Reacquire selects
 the full transaction matrix. The raw three native witnesses additionally
 assert that existing foreign-cycle cutting and allocation failure never mark

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { unitComponentCoverage } from '../build/unit-component-coverage.mjs';
+import { unitComponentCoverage } from './unit/unit-component-coverage.mjs';
 
 test('component coverage discovers tracked production owners and requires a passing native unit', () => {
     const tracked = ['src/new-component/target.cmake', 'src/common/unit.c',

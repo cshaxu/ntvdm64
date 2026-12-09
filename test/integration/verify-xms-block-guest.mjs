@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Case = 'Boundaries' } = fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot'], ['Case']);
 const scenarios = { Boundaries: 'XMS-BOUNDARIES-PASS', Existing: 'S35_XMS_ALLOC_MOVE_REALLOC_FREE_A20_OK',

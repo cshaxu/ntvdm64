@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { readObservation, readObservationCsv, recordInputs, writeObservationCsv } from '../observation/performance-evidence.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { readObservation, readObservationCsv, recordInputs, writeObservationCsv } from './observation/performance-evidence.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const switches = ['NativeExtension','ThreadClientView','StructuredPayloads','ReplyPayloadLifetime',
     'TimeoutPayloadLifetime','CopyDataProc32','SharedWorkerControl','PendingSend','Construction','ClassicDde',
@@ -45,7 +45,7 @@ const pkg = fs.realpathSync(opt.PackageRoot), observer = fs.realpathSync(opt.Obs
 const hasManifest = fs.existsSync(path.join(pkg,'product-system32-manifest.json'));
 const root = freshEvidence('BuildRoot', ['--build-root', opt.BuildRoot]);
 const out = name => path.join(root, name);
-const fixture = name => path.join(repo, 'test/observation', name);
+const fixture = name => path.join(repo, 'test/integration/observation', name);
 const write = (name, text) => fs.writeFileSync(out(name), text + '\n');
 const json = (name, value) => writeJson(out(name), value);
 let transaction, externalBits;
@@ -107,7 +107,7 @@ async function run() {
             externalBits = machine === 0x14c ? 32 : 64;
         }
     } else copy.push(path.join(cache, 'MSGHOST.DLL'), 'MSGHOST.DLL', path.join(cache, 'MSGHOST.lib'), 'MSGHOST.lib');
-    await command('prepare', 'tools/test/prepare-test-inputs.cmd', copy);
+    await command('prepare', 'test/integration/setup/prepare-test-inputs.cmd', copy);
     recordInputs(out('probe-inputs.csv'), [fixture('win16_message_probe.asm'), fixture('wow_message_peer.c'),
         fileURLToPath(import.meta.url), ...names.slice(0,3).map(out)]);
     if (reply) recordInputs(out('reply-source-inputs.csv'), [fixture('wow_reply_payload_lifetime.h'), fixture('verify-wow-reply-payload.mjs')]);
@@ -119,7 +119,7 @@ async function run() {
     await withPhysicalRuntimeStage(pkg, observer, async (stage,binary) => {
         if (hasManifest) saveRuntimeManifest(stage, out('manifest.json'));
         if (network !== 'Package') {
-            await command('network-prepare', 'tools/test/prepare-guest-ini.cmd', [stage, network]);
+            await command('network-prepare', 'test/integration/setup/prepare-guest-ini.cmd', [stage, network]);
             json('network-profile.json', { selection: network, profileHash: hashFile(path.join(stage, 'system.ini')) });
         }
         recordInputs(out('runtime-inputs.csv'), ['run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe','WOW32.DLL',

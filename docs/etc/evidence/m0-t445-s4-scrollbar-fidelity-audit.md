@@ -749,7 +749,7 @@ removal remain checked. Pixel helpers now accept an explicit axis rather than
 inferring EDIT orientation from LISTBOX style bits.
 
 Full hidden runner PID44172, start2026-10-12 18:33:13 local, exits0. Command:
-test/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r153.
+test/integration/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r153.
 Both x86/x64 pass791,847 model checks, native API probes, retained list/Combo
 and multicolumn cases, new both-axis EDIT checks, and27,261 full gallery checks.
 GDI attachment baseline/final remains56/56. The x86 combined-popup screenshot
@@ -778,7 +778,7 @@ The comparison includes1008 ink pixels and asserts the top item stays0. It
 does not merely check a scrollbar value or a blank rectangle.
 
 Full hidden r154 runner PID3812, start2026-10-12 18:38:02 local, exit0, uses
-test/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r154.
+test/integration/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r154.
 Both widths pass the new pixel test, retained list/Combo/EDIT and model/API
 checks,27,261 full gallery assertions, and GDI56/56. x64 demo SHA-256:
 F2004C0C21BE3BFF9A65D890070A49F6036FB0867FE419D0F70DD325898BF886.
@@ -822,7 +822,7 @@ the unshortened26px. Correct the probe's source-derived sample rectangle, keep
 all578 samples and the assertion, and retain mismatch diagnostics.
 
 Full hidden r158 runner PID36868 start2026-10-12 18:47:00 local exits0 using
-test/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r158.
+test/integration/observation/verify-win16-style.ps1 -BuildRoot build/M0-T445/S4/r158.
 Both widths pass6 horizontal-list native boundaries, content/axis/pixel checks,
 the retained list/Combo/EDIT suites,791,847 model checks, native API probes,
 27,261 gallery assertions and GDI56/56. The x64 demo hash is

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, hashFile, repo } from '../../test/observation/fixture-process.mjs';
+import { buildOwnedPath, hashFile, repo } from '../../test/support/fixture-process.mjs';
 import { matchingBlocks } from './mirror-edit-blocks.mjs';
 
 export function armInventory(raw) {

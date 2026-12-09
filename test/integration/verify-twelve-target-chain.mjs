@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { prepareFrontendChain } from './frontend-chain-plan.mjs';
 
 const { Observer, BuildRoot, PackageRoot, ProcessPackageRoot, EvidenceRoot, LogRoot, LogPrefix, Cases = 'WDW-DWD,DDW-WWD' } =
@@ -101,7 +101,7 @@ for (const Case of selected) {
         }
         const frontends = new Set(owners.map(row => row[0]));
         const observerQuery = spawnSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'), [
-            '//NoLogo', path.join(repo, 'test/observation/find-guest-copy-users.js'), runtime, String(process.pid), String(process.ppid)
+            '//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'), runtime, String(process.pid), String(process.ppid)
         ], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
         if (observerQuery.error) throw observerQuery.error;
         assert.equal(observerQuery.status, 0, 'Could not check for native frontend helpers');
@@ -119,7 +119,7 @@ for (const Case of selected) {
         assert(!alive(), 'Owned frontend did not retire naturally');
         summary.push({ Case, EventsPath, frontends: owners, checkpoints: 12, normalRetirement: true });
         writeJson(path.join(evidence, 'summary.json'), summary);
-        const validated = await runOwned(process.execPath, [path.join(repo, 'test/observation/verify-twelve-chain-records.mjs'),
+        const validated = await runOwned(process.execPath, [path.join(repo, 'test/integration/observation/verify-twelve-chain-records.mjs'),
             '--evidence-root', evidence, '--layout', 'current'], {
             timeout: 10000, stdout: path.join(evidence, Case + '.records.log'), stderr: path.join(evidence, Case + '.records.err')
         });

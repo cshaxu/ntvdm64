@@ -164,7 +164,7 @@ original vdm.c's selected x86 classification branch maps this status to OS/2,
 which run16 rejects before broker submission. Public GetBinaryType returns
 DOS/type1. r028 lacked execute file rights; r029 had a probe uint literal error;
 neither is a pass. r027 process inventory was denied and is not lifecycle proof.
-The reproducible read-only probe is test/observation/inspect-ne-classification.ps1
+The reproducible read-only probe is test/integration/observation/inspect-ne-classification.ps1
 with explicit Image/BuildRoot. Classification is not changed; direct WOW
 execution of this application remains unverified, not an installer/PIF failure.
 

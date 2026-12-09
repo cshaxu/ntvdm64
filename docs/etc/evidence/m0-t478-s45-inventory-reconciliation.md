@@ -665,7 +665,7 @@ No overlong-tail or arbitrary advertised-capacity safety is claimed.
 All26 startup identities now have bounded dispositions; this is not a universal
 startup fault-path pass.1033 active inventory identities remain pending in the
 larger S45/T478 reconciliation. Product source and S43 release remain unchanged;
-only focused test/build support/evidence changed. No product rebuild, new Full,
+only focused test/tools/build support/evidence changed. No product rebuild, new Full,
 publication, O:/winnt write or push is claimed or required for these unchanged
 product inputs.
 

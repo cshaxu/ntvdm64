@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { buildOwnedPath, fixtureOptions, hashFile, repo } from '../../test/observation/fixture-process.mjs';
-import { guestArchive, listGuestArchiveMembers, readGuestArchiveMember } from '../../test/observation/guest-archive.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo } from '../../test/support/fixture-process.mjs';
+import { guestArchive, listGuestArchiveMembers, readGuestArchiveMember } from '../../test/integration/observation/guest-archive.mjs';
 
 function image(bytes) {
     const result = { format: 'DOS/data', module: null, imports: [] };

@@ -28,7 +28,7 @@ original buffer and frees the NetAPI allocation before handling failure.
 
 The existing production-function fixture is
 test/mvdm-host/vdmredir/remote_computer_name_test.c, selected by
-test/observation/verify-redirector-remote-name.ps1. It checks ASCII, non-ASCII,
+test/integration/observation/verify-redirector-remote-name.ps1. It checks ASCII, non-ASCII,
 capacity rejection and NetAPI failure with controlled providers, not a remote
 server or guest. Its existing long-name rejection is an explicit boundary,
 not proof that all valid computer names work. Final residual minimality review

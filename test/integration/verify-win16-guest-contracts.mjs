@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { verifyPrintOutput } from '../observation/print-witness.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { verifyPrintOutput } from './observation/print-witness.mjs';
 
 const cases = {
     'raw-spool': { image: 'RAWPROBE', source: 'win16_raw_spool_probe.asm', normalExit: false },
@@ -22,7 +22,7 @@ const observer = fs.realpathSync(Observer);
 const debuggerImage = DebugObserver ? fs.realpathSync(DebugObserver) : null;
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const file = leaf => path.join(root, leaf);
-const sourcePath = path.join(repo, 'test/observation', source);
+const sourcePath = path.join(repo, 'test/integration/observation', source);
 
 async function prepare() {
     if (name === 'print') {
@@ -115,7 +115,7 @@ try {
             assert(approved.includes(hashFile(spool)), 'Require approved immutable WINSPOOL companion');
             inputs.push(spool);
         }
-        if (debuggerImage) inputs.push(debuggerImage, path.join(repo, 'test/observation/wow_exception_observer.c'));
+        if (debuggerImage) inputs.push(debuggerImage, path.join(repo, 'test/integration/observation/wow_exception_observer.c'));
         const hashes = inputs.map(file => ({ path: file, sha256: hashFile(file) }));
         writeJson(file('inputs.json'), hashes);
 

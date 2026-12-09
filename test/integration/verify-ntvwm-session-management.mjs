@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { assertNoConflictingPackageBroker, inspectPhysicalRuntimeStage, packageBinaryRoot, readPackageIdentity,
-    retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { Observer, MonitorRpc, PackageRoot, ProcessPackageRoot = PackageRoot, LogRoot, LogPrefix,
     TwoSessions = '0', TaskTrace = '0', Mode = 'worker-close' } = fixtureOptions(

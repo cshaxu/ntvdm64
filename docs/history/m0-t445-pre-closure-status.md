@@ -26,7 +26,7 @@ See the [S1 closure design](../etc/evidence/m0-t445-s1-installation-design.md).
 | Objective | Retain delivered20px renderer/menu/About fixes; restore W16Style demo geometry to20px proportions and remove the owner-retired title prefix from all styled windows, preserving original captions and policy propagation; verify and republish. |
 | Non-goals | No guest/mirror edits, new public option, RPC redesign, global theme mutation, NTCON styling, ntvdm.exe appearance owner or unrelated WOW recovery. |
 | Reference Baseline | Delivered/pushed S8 466d816bc, thirteen published images. Owner confirms activation, not complete visual acceptance. |
-| Files And ABI Surface | src/ntw16s-dll, src/nthook32-dll (both widths), src/wow32-dll, thin W16Style consumer as needed, test/build/publication and documents; local DLL ABI only, no wire changes. |
+| Files And ABI Surface | src/ntw16s-dll, src/nthook32-dll (both widths), src/wow32-dll, thin W16Style consumer as needed, test/tools/build/publication and documents; local DLL ABI only, no wire changes. |
 | Applicable Rules | All authorities; background owned build/tests; preserve unrelated changes; no security bypass. |
 | Verification | Original S8 gates plus20px raster/metrics checks, actual WINMINE hover and About window/process/call evidence; background probes, coherent thirteen-image publication, governance and review. |
 | Expected Markers |20px title/menu/controls and matching demo geometry; application captions unchanged with no generated prefix; actual attachment/propagation proved independently; no host menu overlay or guest/mirror diff. |

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 export const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');
 

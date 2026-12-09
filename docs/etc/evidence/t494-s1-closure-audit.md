@@ -209,7 +209,7 @@ Reproduce by using the release graph at the fixed revision from
 `build/.ninja/msvc-x86-release/{worker,wow32}/build.ninja`. Take each
 retail link edge's exact inputs, DEF and MSVC environment, changing output,
 map and import-library paths to scratch. Enumerate the candidate and
-control PE names/ordinals with `test/observation/pe-image.mjs` and use
+control PE names/ordinals with `test/integration/observation/pe-image.mjs` and use
 `link /dump /imports` for the WOW32 import comparison. For the pinning
 tests, assign explicit ordinals to the surviving names from the published
 PE. For WOW32 use the five object paths in the [P2 candidate table](t494-s1-core-closure.md#ordered-decision-candidates).

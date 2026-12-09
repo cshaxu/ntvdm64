@@ -16,7 +16,7 @@ if defined DOSMODE (
  copy /b /y "%~1\PATCH\CONFIG.MAP" "%~1\PATCH\CONFIG.NT" >nul
  if errorlevel 1 exit /b 1
 )
-call tools\test\build-dos-identity.cmd "%~2\pair" "%~1"
+call test\integration\setup\build-dos-identity.cmd "%~2\pair" "%~1"
 if errorlevel 1 exit /b 1
 nasm -f bin -DPRIVATE_DRIVE_PAIR %PARENT% "-DW31_INSTALL='%~1'" build\.ninja\dos-identity\controller.asm -o "%~2\pair\controller.exe"
 if errorlevel 1 exit /b 1

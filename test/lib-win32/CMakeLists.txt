@@ -6,7 +6,7 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 get_filename_component(ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 enable_testing()
-add_subdirectory(process-hook/portable)
+add_subdirectory(process-hook process-hook/portable)
 
 add_library(shared_win32_test_providers STATIC
   "${ROOT}/src/lib-win32/file/identity.c"

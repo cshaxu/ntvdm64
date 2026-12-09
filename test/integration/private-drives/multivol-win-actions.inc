@@ -45,7 +45,10 @@ mov al,[mv_letter-data]
 cmp [es:39],al
 jne fatal
 ; Read MARKER.TXT through the virtual FAT directory and data sector too.
-mov word [mv_lba-data],316
+multivol_geometry es:0, fatal
+mov [mv_lba-data],ax
+mov [mv_data_lba-data],bx
+mov [mv_sectors_per_cluster-data],cx
 .mv_root:
 call mv_read_lba
 mov es,[mv_selector-data]
@@ -63,8 +66,11 @@ cmp bx,11
 jb .mv_name
 mov ax,[es:si+26]
 sub ax,2
-shl ax,4
-add ax,348
+mul word [mv_sectors_per_cluster-data]
+test dx,dx
+jnz fatal
+add ax,[mv_data_lba-data]
+jc fatal
 mov [mv_lba-data],ax
 call mv_read_lba
 mov es,[mv_selector-data]
@@ -82,7 +88,8 @@ add si,32
 cmp si,512
 jb .mv_entry
 inc word [mv_lba-data]
-cmp word [mv_lba-data],348
+mov ax,[mv_data_lba-data]
+cmp [mv_lba-data],ax
 jb .mv_root
 jmp fatal
 .mv_write:

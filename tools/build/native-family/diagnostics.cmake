@@ -33,7 +33,7 @@ if(NTVDM_COMPONENT STREQUAL "frontend")
   family_image("frontend-frame-codepage-test.exe" "${flags}" ${inputs})
   add_custom_target(frame-codepage DEPENDS "${CMAKE_BINARY_DIR}/frontend-frame-codepage-test.exe")
   family_diagnostic(console-grid ntcon.exe obj/opennt-abi-host-compat/console_grid.obj
-    "${NTVDM_REPO}/test/observation/console_grid_diagnostic.c")
+    "${NTVDM_REPO}/test/integration/observation/console_grid_diagnostic.c")
 elseif(NTVDM_COMPONENT STREQUAL "service")
   set(source "${NTVDM_REPO}/src/ntsrv-exe/main.c")
   file(READ "${source}" text)

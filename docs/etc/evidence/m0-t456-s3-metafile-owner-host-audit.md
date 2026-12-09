@@ -37,7 +37,7 @@ by the retained original body are available and coherent: an x86 `/MT` run
 creates a classic metafile, gets and sets its bits, copies and reloads it,
 plays it into a bitmap, enumerates records, and confirms zero-bit restore and
 null playback fail. The checked-in entry
-`test/observation/verify-wow-metafile-host.ps1` recorded at
+`test/integration/observation/verify-wow-metafile-host.ps1` recorded at
 `build/t456-s3/metafile-host-r3`:
 
 ```

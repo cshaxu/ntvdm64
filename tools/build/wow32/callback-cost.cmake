@@ -23,7 +23,7 @@ if(NOT restored STREQUAL original)
 endif()
 set(root "${CMAKE_BINARY_DIR}/diagnostics/callback-cost")
 file(MAKE_DIRECTORY "${root}")
-set(test "${NTVDM_REPO}/test/observation")
+set(test "${NTVDM_REPO}/test/integration/observation")
 file(CONFIGURE OUTPUT "${root}/callback-profile.c" CONTENT
   "#include \"${test}/wow_callback_cost_instrument.h\"\n${body}\n#include \"${test}/wow_callback_cost_dispatch.h\"\n" @ONLY NEWLINE_STYLE LF)
 get_target_property(flags obj_compat_wow_window_words_binding_obj COMPILE_FLAGS)

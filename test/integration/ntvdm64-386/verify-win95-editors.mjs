@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
@@ -67,7 +67,7 @@ async function prepare() {
     const features=[[mouseMenu,'MOUSE_MENU'],[save,'SAVE_WITNESS'],[guestInput,'GUEST_INPUT'],[guestOnly,'GUEST_ONLY'],
         [fullscreen,'FULLSCREEN'],[blocking,'BLOCKING'],[dosFirst,'DOS_FIRST'],[frontendRoot,'FRONTEND'],[keyboard,'FRONTEND_KEYS'],
         [!windows31&&(mouseMenu||guestInput),'CHILD_GEOMETRY']].filter(([enabled])=>enabled).map(([,name])=>name);
-    const controller=out('controller.exe'), builder=path.join(repo,'tools/test/build-win95-editor.cmd');
+    const controller=out('controller.exe'), builder=path.join(repo,'test/integration/setup/build-win95-editor.cmd');
     const args=[controller,dest,features.join(';'),DismissWelcomeTitleHex];
     const receipt=await runOwned(process.env.ComSpec||'cmd.exe',['/d','/v:off','/s','/c',cmdLine(builder,args)],{
         stdout:out('controller-build.stdout.txt'),stderr:out('controller-build.stderr.txt'),windowsVerbatimArguments:true,timeout:300000,

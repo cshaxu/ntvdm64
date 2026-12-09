@@ -46,6 +46,32 @@ org 100h
     pop ds
     push cs
     pop es
+    ; Unsupported extended DPB must fail so callers can query the standard DPB.
+    push ds
+    push cs
+    pop es
+    mov di,addon_buffer
+    xor ax,ax
+    mov cx,32
+    cld
+    rep stosw
+    mov di,addon_buffer
+    mov cx,63
+    mov dx,3
+    mov ax,7302h
+    clc
+    int 21h
+    jnc fail
+    cmp ax,1
+    jne fail
+    mov ah,32h
+    mov dl,3
+    int 21h
+    test al,al
+    jnz fail
+    pop ds
+    push cs
+    pop es
     ; Real-mode control: unique failure and unchanged buffer, no disk write.
     mov bx,addon_buffer
     mov ax,0201h

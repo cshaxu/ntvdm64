@@ -30,7 +30,7 @@ signatures and real-mode far-call/protected callback conventions are retained.
 
 The mouse101-tests and mouse30-tests targets are real/protected-mode test
 families against this same source, not alternative driver binaries.
-Run `node test/observation/build-mouse-driver-fixtures.mjs --family all --build-root build/mouse-check` from the repository root to collect both families.
+Run `node test/integration/observation/build-mouse-driver-fixtures.mjs --family all --build-root build/mouse-check` from the repository root to collect both families.
 Select `win101` or `win31` to collect one family. Inspect an individual driver with
-`node test/observation/audit-mouse-driver.mjs --driver <path>`.
+`node test/integration/observation/audit-mouse-driver.mjs --driver <path>`.
 See [acceptance evidence](../../../docs/etc/evidence/mouse-unified.md).

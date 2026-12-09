@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, repo } from '../../../support/fixture-process.mjs';
+
+const { WorkerBuildRoot } = fixtureOptions(['WorkerBuildRoot']);
+const read = file => fs.readFileSync(path.join(repo, file), 'utf8');
+const graph = fs.readFileSync(path.join(WorkerBuildRoot, 'build.ninja'), 'utf8');
+const link = graph.match(/^build VDMREDIR\.dll[^\r\n]*/im)?.[0];
+assert(link && /ntvdm\.lib/i.test(link), 'VDMREDIR must use the worker-owned thread entry');
+assert.doesNotMatch(link, /(?:common-worker-thread|compat-worker-thread|lib-thread)\.lib/i);
+assert.doesNotMatch(graph, /src\/common\/worker-thread\/bridge\.c|src\/ntvdm-exe\/win32\/thread_start_compat\.c/i);
+const assertIndependent = text => assert.doesNotMatch(text, /ntvdm-exe\/|worker-base\/|common\//i);
+const thread = read('src/lib-win32/thread/thread.c') + read('src/lib-win32/thread/thread.h');
+assertIndependent(thread);
+assert.throws(() => assertIndependent(thread + '\n#include "ntvdm-exe/session/session.h"'));
+const compat = read('src/compat/thread_start.c') + read('src/compat/include/thread_lifecycle.h');
+assert.doesNotMatch(compat, /common\/|worker-base\/|ntvdm-exe\/|mvdm-host\/|session_thread_/i);
+assert.match(read('src/ntvdm-exe/softpc/mvdm_standalone_worker.c'), /opennt_thread_initialize\(\)/i);
+assert.doesNotMatch(read('src/vdmredir-dll/source/mvdm_redirector_dll_entry.c'), /thread_initialize/i);
+console.log('PASS VDMREDIR worker-owned thread closure and generic-library negative control');

@@ -3,13 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readPackageIdentity, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { processRowsForCommand } from '../observation/pinned-test-process.mjs';
-import { buildWindowInspector, readPrivateDesktopWindows } from '../observation/private-desktop-windows.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readPackageIdentity, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { processRowsForCommand } from './observation/pinned-test-process.mjs';
+import { buildWindowInspector, readPrivateDesktopWindows } from './observation/private-desktop-windows.mjs';
 
 export async function runGuestCommand(name, args, out, log, timeout = 180000) {
-    const script = path.join(repo, 'tools/test', name + '.cmd');
+    const script = path.join(repo, 'test/integration/setup', name + '.cmd');
     const result = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(script, args)],
         { stdout: path.join(out, log), windowsVerbatimArguments: true, timeout });

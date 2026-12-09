@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, buildOwnedPath, fixtureOptions, repo, runOwned } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, buildOwnedPath, fixtureOptions, repo, runOwned } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, ReportPath, LogonEnvironment = '0' } =
     fixtureOptions(['Observer', 'PackageRoot', 'ReportPath'], ['LogonEnvironment']);

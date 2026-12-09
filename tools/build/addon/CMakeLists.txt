@@ -30,7 +30,7 @@ function(addon_source path)
 endfunction()
 
 set(reg_headers common/file-helpers.h tools-exe/reg/catalog.h tools-exe/reg/list.h tools-exe/reg/batch.h)
-set(winpath_headers common/path-replace.h winpath-exe/discover31.h winpath-exe/ini-values.h winpath-exe/registry-values.h)
+set(winpath_headers common/path-replace.h tools-exe/winpath/discover31.h tools-exe/winpath/ini-values.h tools-exe/winpath/registry-values.h)
 foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg)
   if(id MATCHES "^(patch|path)")
     set(group patches)
@@ -38,7 +38,7 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg)
     set(group tools-exe)
   endif()
   if(id STREQUAL "winpath")
-    set(${id}_source "src/addon/${id}-exe/${id}.c")
+    set(${id}_source "src/addon/tools-exe/${id}/${id}.c")
   else()
     set(${id}_source "src/addon/${group}/${id}/${id}.c")
   endif()
@@ -118,14 +118,14 @@ set_property(TARGET compat95-tests PROPERTY EXCLUDE_FROM_ALL TRUE)
 addon_binary(compat95-exec-test DOSEXEC.COM "${NTVDM_REPO}/test/integration/private-drives/dos-version-exec.asm")
 set_property(TARGET compat95-exec-test PROPERTY EXCLUDE_FROM_ALL TRUE)
 add_dependencies(compat95-tests compat95-exec-test)
-addon_binary(pehook16 pehook16.exe "${NTVDM_REPO}/src/addon/pehook16-exe/pehook16.asm")
-addon_binary(krnlexec KRNLEXEC.SYS "${NTVDM_REPO}/src/addon/krnlexec-sys/krnlexec.asm")
-addon_binary(sftcon SFTCON.SYS "${NTVDM_REPO}/src/addon/sftcon-sys/sftcon.asm")
+addon_binary(pehook16 pehook16.exe "${NTVDM_REPO}/src/addon/win1x-win2x-drv/pehook16-exe/pehook16.asm")
+addon_binary(krnlexec KRNLEXEC.SYS "${NTVDM_REPO}/src/addon/win3x-win95-drv/krnlexec-sys/krnlexec.asm")
+addon_binary(sftcon SFTCON.SYS "${NTVDM_REPO}/src/addon/win3x-drv/sftcon-sys/sftcon.asm")
 addon_binary(mouse MOUSE.DRV "${NTVDM_REPO}/src/addon/mouse-drv/mouse.asm")
 set(addon_dependencies)
 
 foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95)
-  set(source "${NTVDM_REPO}/src/addon/${id}-386/${id}.asm")
+  set(source "${NTVDM_REPO}/src/addon/win3x-win95-drv/${id}-386/${id}.asm")
   if(id MATCHES "^(rmmcmp95|ioscmp95|pdbcmp95|lfncmp95)$")
     set(source "${NTVDM_REPO}/src/addon/win95-drv/${id}-386/${id}.asm")
   endif()
@@ -150,7 +150,7 @@ foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95)
 endforeach()
 
 # The VDD is loaded in the x86 worker; native addon tools remain AMD64.
-set(fatadd_inputs src/addon/fatadd/fatadd.c tools/build/addon/fatadd/CMakeLists.txt
+set(fatadd_inputs src/addon/win95-drv/fatadd/fatadd.c tools/build/addon/fatadd/CMakeLists.txt
   tools/build/addon/fatadd/build.cmd tools/build/BuildTree.cmake)
 set(fatadd_dependencies)
 foreach(input IN LISTS fatadd_inputs)
@@ -161,14 +161,14 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL"
   COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-vdd
   DEPENDS ${fatadd_dependencies} VERBATIM)
 add_custom_target(fatadd-vdd ALL DEPENDS "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL")
-addon_binary(fatadd FATADD.SYS "${NTVDM_REPO}/src/addon/fatadd/fatadd.asm")
+addon_binary(fatadd FATADD.SYS "${NTVDM_REPO}/src/addon/win95-drv/fatadd/fatadd.asm")
 add_dependencies(fatadd fatadd-vdd)
 add_custom_target(fatadd-tests
   COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-contract
   DEPENDS fatadd VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
-set(lfn_vdd_inputs src/addon/win95-drv/lfncmp95-vdd/lfncmp95.c src/addon/win95-drv/lfncmp95-vdd/request.h
+set(lfn_vdd_inputs src/addon/win95-drv/lfncmp95-dll/lfncmp95.c src/addon/win95-drv/lfncmp95-dll/request.h
   tools/build/addon/lfncmp95/CMakeLists.txt tools/build/addon/lfncmp95/build.cmd
   tools/build/BuildTree.cmake)
 set(lfn_vdd_dependencies)
@@ -230,18 +230,18 @@ endfunction()
 foreach(id IN ITEMS compat95 compat95-control)
   driver_receipt(${id} compat95.sys ${compat_receipt_sources})
 endforeach()
-driver_receipt(pehook16 pehook16.exe src/addon/pehook16-exe/pehook16.asm)
-driver_receipt(krnlexec KRNLEXEC.SYS src/addon/krnlexec-sys/krnlexec.asm)
+driver_receipt(pehook16 pehook16.exe src/addon/win1x-win2x-drv/pehook16-exe/pehook16.asm)
+driver_receipt(krnlexec KRNLEXEC.SYS src/addon/win3x-win95-drv/krnlexec-sys/krnlexec.asm)
 
-driver_receipt(sftcon SFTCON.SYS src/addon/sftcon-sys/sftcon.asm)
+driver_receipt(sftcon SFTCON.SYS src/addon/win3x-drv/sftcon-sys/sftcon.asm)
 driver_receipt(mouse MOUSE.DRV src/addon/mouse-drv/mouse.asm)
 driver_receipt(rmmcmp95 rmmcmp95.386 src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm)
 driver_receipt(ioscmp95 ioscmp95.386 src/addon/win95-drv/ioscmp95-386/ioscmp95.asm)
 driver_receipt(pdbcmp95 pdbcmp95.386 src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm)
 driver_receipt(lfncmp95 lfncmp95.386 src/addon/win95-drv/lfncmp95-386/lfncmp95.asm)
-driver_receipt(insignia insignia.386 src/addon/insignia-386/insignia.asm)
-driver_receipt(mltitask mltitask.386 src/addon/mltitask-386/mltitask.asm)
-driver_receipt(fatadd FATADD.SYS src/addon/fatadd/fatadd.asm tools/build/addon/CMakeLists.txt)
+driver_receipt(insignia insignia.386 src/addon/win3x-win95-drv/insignia-386/insignia.asm)
+driver_receipt(mltitask mltitask.386 src/addon/win3x-win95-drv/mltitask-386/mltitask.asm)
+driver_receipt(fatadd FATADD.SYS src/addon/win95-drv/fatadd/fatadd.asm tools/build/addon/CMakeLists.txt)
 driver_receipt(fatadd-vdd FATADD.DLL ${fatadd_inputs})
 driver_receipt(lfncmp95-vdd LFNCMP95.DLL ${lfn_vdd_inputs})
 
@@ -250,7 +250,7 @@ driver_receipt(lfncmp95-vdd LFNCMP95.DLL ${lfn_vdd_inputs})
 function(mouse_probe family filename source)
   set(id "${family}-${filename}")
   addon_binary("${id}" "${filename}"
-    "${NTVDM_REPO}/test/observation/${source}"
+    "${NTVDM_REPO}/test/integration/observation/${source}"
     -I "${NTVDM_REPO}/src/addon/mouse-drv/" ${ARGN})
   set_property(TARGET "${id}" PROPERTY EXCLUDE_FROM_ALL TRUE)
   set_property(GLOBAL APPEND PROPERTY "${family}_tests" "${id}")

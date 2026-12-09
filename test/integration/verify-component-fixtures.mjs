@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
-import { buildUnitTargets } from '../build/unit-targets.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop } from './observation/runtime-package.mjs';
+import { buildUnitTargets } from '../support/unit/unit-targets.mjs';
 
 const options = fixtureOptions(['Suite', 'OutputRoot'], ['BuildRoot', 'NativeBuild', 'ReleaseRoot', 'Observer', 'Cases']);
 const { Suite: suite } = options;
@@ -52,7 +52,7 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             for (const name of names) await run('frontend-base-' + name, path.join(directory, 'frontend-base-' + name + '-test.exe'),
                 [], { pattern: 'PASS frontend-base ' + name });
         } else {
-            const runner = path.join(repo, 'test/observation/verify-host-object-fixtures.mjs');
+            const runner = path.join(repo, 'test/support/unit/verify-host-object-fixtures.mjs');
             await run('frontend-base', process.execPath, [runner, '--suite', 'frontend-base',
                 '--output-root', path.join(output, 'frontend-base-unit')], { timeout: 180000 });
         }
@@ -84,7 +84,7 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             files: manifest.files.length, compiled: manifest.files.filter(row => row.compile).length
         });
     } else if (selected === 'broker-protocol') {
-        const runner = path.join(repo, 'test/observation/verify-host-object-fixtures.mjs');
+        const runner = path.join(repo, 'test/support/unit/verify-host-object-fixtures.mjs');
         await run('vdm-protocol', process.execPath, [runner, '--suite', 'broker-protocol',
             '--output-root', path.join(output, 'protocol-unit')], { timeout: 180000 });
     } else {

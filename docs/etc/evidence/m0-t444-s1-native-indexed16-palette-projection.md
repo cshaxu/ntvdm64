@@ -213,7 +213,7 @@ candidate and the same guest/configuration/input assertions. No first-bad
 commit has been established; the direct runtime trace, not a speculative
 commit attribution, identifies this failure boundary.
 
-`test/observation/verify-blocked-video-tick.ps1` extracts the actual current
+`test/integration/observation/verify-blocked-video-tick.ps1` extracts the actual current
 production functions into a focused test carrier. Run r071 proves blocked
 ticks emit no transport call, retain dirty/cursor/mode/stream state, resume
 normally, ignore unrelated shell-count bits, preserve final pre-block paint,

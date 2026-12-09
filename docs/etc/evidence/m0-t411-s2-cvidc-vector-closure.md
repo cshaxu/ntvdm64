@@ -59,7 +59,7 @@ outside this result and transfer to S3/S4.
 ## Verification
 
 ```text
-node v22.22.1 tools/audit/Verify-T411CvidcVectorContract.mjs .
+node v22.22.1 test/tools/audit/Verify-T411CvidcVectorContract.mjs .
 => {"public_slots":154,"private_slots":55,...}
 
 build/M0-T411/S2/r004-cvid-vector-slim-run/cvidc-vector-binding-fixture.exe

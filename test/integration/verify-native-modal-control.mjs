@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const { Observer, BuildRoot } = fixtureOptions(['Observer', 'BuildRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
@@ -19,7 +19,7 @@ const peer = path.join(out, 'peer.exe');
 fs.copyFileSync(path.join(cache, 'native-modal-control.exe'), image, fs.constants.COPYFILE_EXCL);
 fs.copyFileSync(path.join(cache, 'native-modal-peer.exe'), peer, fs.constants.COPYFILE_EXCL);
 const inputs = [fileURLToPath(import.meta.url), image, peer, observer,
-    ...['native_modal_control.c', 'wow_native_modal_probe.c'].map(name => path.join(repo, 'test/observation', name))]
+    ...['native_modal_control.c', 'wow_native_modal_probe.c'].map(name => path.join(repo, 'test/integration/observation', name))]
     .map(file => ({ file, sha256: hashFile(file) }));
 writeJson(path.join(out, 'inputs.json'), inputs);
 const report = path.join(out, 'observer.txt');

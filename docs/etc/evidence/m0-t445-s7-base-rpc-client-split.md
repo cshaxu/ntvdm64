@@ -88,7 +88,7 @@ still requires both parent and grandchild completion witnesses per case.
 r130 compiles both widths successfully; r131 runs the full unquoted safe-path
 matrix. Its first Off x86-to-x64 chain has both actual child success records;
 remaining cases are pending. The reusable observer is now
-test/observation/verify-style-product-chains.ps1: same owned physical stage,
+test/integration/observation/verify-style-product-chains.ps1: same owned physical stage,
 private-desktop fixture, controlled environment, per-policy child witnesses
 and cleanup. Unlike root-exit-only checks it rejects missing descendant
 evidence and preserves witness/failure files before deleting its test stage.

@@ -9,7 +9,7 @@ and suspends threads; this observer reads a WOW32 DWORD without suspension.
 Do not add a second sampler or change the assertion into a weaker witness.
 
 Move the existing three public P/Invoke declarations byte-identically (LF)
-into test/observation/tabstop_reader.cs. The existing native C# build rule now
+into test/integration/observation/tabstop_reader.cs. The existing native C# build rule now
 handles window-inspector and tabstop-reader through one loop, with the same
 Framework64 csc, AnyCPU profile, source/compiler dependencies and stable cache.
 The caller builds before launching the guest and loads the resulting DLL;

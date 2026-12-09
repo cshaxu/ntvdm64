@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { bootLogoSampler } from '../observation/win95-bootlogo-sampling.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { bootLogoSampler } from './observation/win95-bootlogo-sampling.mjs';
 import { runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage }
-    from '../observation/runtime-package.mjs';
+    from './observation/runtime-package.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from './run-prepared-windows-desktop.mjs';
 

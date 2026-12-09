@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { recordInputs, readObservation, writeObservationCsv } from '../observation/performance-evidence.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { recordInputs, readObservation, writeObservationCsv } from './observation/performance-evidence.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, runtimePackageUsers, saveRuntimeManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withMineObserver } from '../observation/wow-mine-session.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withMineObserver } from './observation/wow-mine-session.mjs';
 
 const argv = process.argv.slice(2);
 const flags = argv.filter(arg => /^--?installed$/i.test(arg));

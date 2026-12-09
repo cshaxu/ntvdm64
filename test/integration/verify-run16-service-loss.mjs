@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { pinTestProcess, processRowsForImage, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { pinTestProcess, processRowsForImage, stageProcessRows, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const args = process.argv.slice(2);
 const options = [];

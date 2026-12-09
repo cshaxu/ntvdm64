@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { ProbePath, OutputRoot, PackageRoot, Observer, WowMap, WowDll } =
     fixtureOptions(['OutputRoot', 'PackageRoot', 'Observer', 'WowMap', 'WowDll'], ['ProbePath']);

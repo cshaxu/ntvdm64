@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, OriginalModule } = fixtureOptions(
     ['PackageRoot', 'Observer', 'BuildRoot'], ['OriginalModule']);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, repo } from '../../observation/fixture-process.mjs';
+import { hashFile, repo } from '../../support/fixture-process.mjs';
 
 const source = path.join(repo, 'src/lib-win32/process-hook');
 const manifest = fs.readFileSync(new URL('upstream-sha256.txt', import.meta.url), 'ascii').trimEnd();

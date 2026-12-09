@@ -262,7 +262,7 @@ package publication was made by this test work.
 
 ## Real new-worker startup fault gate
 
-Added `test/observation/wow_startup_fault_test.c`. The authored native
+Added `test/integration/observation/wow_startup_fault_test.c`. The authored native
 supervisor creates a private unswitched desktop, owns a fresh broker and
 starts real run16 WINMINE with DEBUG_PROCESS. It identifies the new worker
 by exact physical image path and injects at that worker's WOW32 DLL-load
@@ -519,7 +519,7 @@ not a substitute.
 
 ## Real shared-WOW startup fault verification
 
-Extended `test/observation/wow_shared_launch_test.c` with `--worker-fault`
+Extended `test/integration/observation/wow_shared_launch_test.c` with `--worker-fault`
 and `--broker-fault`. These are test-only switches, not product controls.
 After a real asynchronous WINMINE launch and verified worker image path, the
 fixture finds that worker's WOWExecClass thread on its private, unswitched
@@ -885,7 +885,7 @@ it does not replace still-open WOW reuse/failure or ordinary DOS17 gates.
 
 ### Real shared-WOW probe: retained failure, not reuse acceptance
 
-The private-desktop `test/observation/wow_shared_launch_test.c` probe uses
+The private-desktop `test/integration/observation/wow_shared_launch_test.c` probe uses
 the staged T:/ package and its physical build/M0-T423/S8/p identity. Run
 `t423-s8-wow-shared-r1` below O:/winnt/Logs2 reports the first asynchronous
 launcher returned successfully with WINMINE worker 33388 still alive, then

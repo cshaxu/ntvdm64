@@ -37,6 +37,13 @@ checked and rollback on a separate copy restored the original Cabinet hashes.
 The Windows 98 Setup package and complete installation acceptance are separate
 from this CAB delivery. No original XP SP1 mirror source changed.
 
+### S5 P4 — test layout and Full delivery
+
+The [P4 receipt](../etc/evidence/t495-s5-test-layout-delivery.md) records
+the coordinated test and addon layout changes, 601/601 units, 36/36 Full
+integration gates, and the verified dual publication. Windows 98 Setup
+remains the active objective.
+
 ## S4 Closure Record
 
 The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md) records three

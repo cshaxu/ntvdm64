@@ -10,9 +10,9 @@ and renamed guest-ini; its original network modes remain supported.
 
 There is one selected executable/target, one source file and one CMD entry:
 
-- test/observation/guest_ini.c and fixture target guest-ini;
+- test/integration/observation/guest_ini.c and fixture target guest-ini;
 - tools/prepare-guest-ini.cmd;
-- test/observation/verify-guest-ini.ps1, extending the original assertions.
+- test/integration/observation/verify-guest-ini.ps1, extending the original assertions.
 
 All live build and test consumers use these names. Old names in historical
 receipts and the planned S5 consolidation inventory identify provenance, not

@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { captureNtmonLiveView } from '../observation/capture-ntmon-live-view.mjs';
-import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { signalTestEvent, waitTestEvent, withTestEventGroup } from '../observation/test-input-event.mjs';
+import { captureNtmonLiveView } from './observation/capture-ntmon-live-view.mjs';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { pinTestProcess, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { signalTestEvent, waitTestEvent, withTestEventGroup } from './observation/test-input-event.mjs';
 
 let captureWow = false;
 const named = [];

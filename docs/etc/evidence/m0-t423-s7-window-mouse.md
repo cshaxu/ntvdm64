@@ -708,7 +708,7 @@ verification. No broad regression or live publication is inferred.
 ### Stationary Window route and recovered guest probes
 
 Migrated the reference's authored mouse-cursor-count.asm, mouse-cursor-video.asm
-and window-mouse.asm byte content into the existing test/observation directory.
+and window-mouse.asm byte content into the existing test/integration/observation directory.
 These are test programs, not replacements or patches for immutable guest media.
 NASM -f bin produced build/M0-T423/S7/*.com with SHA-256 respectively:
 11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662,
@@ -867,7 +867,7 @@ cursor integration, full inherited regression, seven-file publication and P.
 
 ### Real text cursor acceptance
 
-Added authored test/observation/mouse-cursor-text.asm. It waits for a T key
+Added authored test/integration/observation/mouse-cursor-text.asm. It waits for a T key
 after S7_TEXT_CURSOR_READY; the private-desktop observer sends public Console
 CAF, verifies the frontend Window, then sends the key there. The probe uses
 INT33 to select a software text mask, show it, move one cell and hide it,
@@ -935,7 +935,7 @@ Windows command line. The test runner now passes ProcessStartInfo.ArgumentList
 entries and accepts a hash-checked physical package alias plus explicit LogRoot.
 This is a harness failure/correction, not a guest or product result.
 
-Corrected test/observation/observe-wow-frontiers.ps1, observer-text.exe,
+Corrected test/integration/observation/observe-wow-frontiers.ps1, observer-text.exe,
 worker-window-snapshot.exe, PackageRoot Q:/, physical S7/p and LogRoot Logs2
 completed prefix m0-t423-s7-wow-r24. Separate 4/8/12/16-second snapshots show
 WINMINE's localized main window (class/title UTF16 00C900A800C000D7), SOL's

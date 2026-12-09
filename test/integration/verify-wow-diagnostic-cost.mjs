@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from '../observation/performance-evidence.mjs';
+import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const [kind, ...arguments_] = process.argv.slice(2);
 const profiles = {
@@ -37,7 +37,7 @@ const provider = fs.realpathSync(ProviderBuildRoot);
 const images = fs.realpathSync(ImageRoot);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const at = name => path.join(out, name);
-const obs = name => path.join(repo, 'test/observation', name);
+const obs = name => path.join(repo, 'test/integration/observation', name);
 const fixtureRoot = path.join(repo, 'build/.ninja/fixtures-x86');
 const latency = path.join(here, 'verify-wow-mine-latency.mjs');
 const target = path.join(page ? worker : provider, 'diagnostics', kind + '-cost');
@@ -208,7 +208,7 @@ function mapRva() {
 async function prepare(name, folder, replacement) {
     const args = [at(folder), images, worker, provider, ...(replacement ? [replacement] : [])];
     await owned(name, process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c',
-        cmdLine(path.join(repo, 'tools/test/prepare-wow-diagnostic.cmd'), args)], 120000, true);
+        cmdLine(path.join(repo, 'test/integration/setup/prepare-wow-diagnostic.cmd'), args)], 120000, true);
 }
 
 async function measure(name, folder, flags) {

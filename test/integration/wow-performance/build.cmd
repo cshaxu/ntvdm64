@@ -7,5 +7,5 @@ call "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Too
 if errorlevel 1 exit /b %errorlevel%
 if not exist "%PERF_BUILD%" mkdir "%PERF_BUILD%"
 if errorlevel 1 exit /b %errorlevel%
-cl.exe /nologo /O2 /MT /W3 /D_CRT_SECURE_NO_WARNINGS /I "%~dp0." /I "%PERF_REPO%\test\observation" /Fo"%PERF_BUILD%\timeline-probe.obj" /Fe"%PERF_BUILD%\timeline-probe.exe" "%~dp0timeline-probe.c" /link user32.lib gdi32.lib psapi.lib dbghelp.lib
+cl.exe /nologo /O2 /MT /W3 /D_CRT_SECURE_NO_WARNINGS /I "%~dp0." /I "%PERF_REPO%\test\integration\observation" /Fo"%PERF_BUILD%\timeline-probe.obj" /Fe"%PERF_BUILD%\timeline-probe.exe" "%~dp0timeline-probe.c" /link user32.lib gdi32.lib psapi.lib dbghelp.lib
 exit /b %errorlevel%

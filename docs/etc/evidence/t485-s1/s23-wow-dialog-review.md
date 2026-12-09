@@ -31,7 +31,7 @@ the captured mapping on an exception; reverting the success guard would call
 native USER after rejection. This is a concrete control-flow/ownership
 boundary, not proof based only on existing adapter dependencies.
 
-Existing test/observation/wow_message_construction_fixture.c compiles the actual
+Existing test/integration/observation/wow_message_construction_fixture.c compiles the actual
 current WU32IsDialogMessage body. Its three cases assert normal conversion,
 native exception with zero remaining mappings, and rejected conversion with
 zero native calls/result0. The selected Transaction runner also covers five

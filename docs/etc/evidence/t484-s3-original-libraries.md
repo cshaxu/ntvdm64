@@ -22,7 +22,7 @@ continue to select the product inputs. No original file or algorithm is removed.
 `tools/build-fixtures.cmd x86 command-initialization` builds and runs through
 the existing worker graph. The fixture checks initial globals and actual
 CMDInit behavior and passes. x64 selection is explicitly rejected with exit2.
-No old generator references remain in executable tools/test callers.
+No old generator references remain in executable test/integration/setup callers.
 
 Final cached full host build PID20780 passes. All11 raw product images and22
 publication hashes are unchanged, so the current dual-published package remains

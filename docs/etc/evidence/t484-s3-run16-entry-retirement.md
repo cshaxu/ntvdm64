@@ -14,9 +14,9 @@ This is why retaining the T412 producer unchanged would test the wrong package.
 
 Current coverage remains in test/app/run16_launch_options_test.c (exact tail
 pointer/quoting and options), test/lib-win32/process-launch/command_line.c
-(argument boundaries), test/observation/verify-base-classifier-path.ps1
+(argument boundaries), test/integration/observation/verify-base-classifier-path.ps1
 (selected classifier objects and native layouts), and
- test/observation/verify-native-launcher-abi.ps1 (capture/environment/scope/search).
+ test/integration/observation/verify-native-launcher-abi.ps1 (capture/environment/scope/search).
 Actual native worker requests, exit values and streams are covered separately
 by test/integration/base_client_rpc_first_test.c and
  test/integration/verify-broker-io-handoff.ps1. These are scope mappings, not a

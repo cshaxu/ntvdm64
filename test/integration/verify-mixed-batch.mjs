@@ -6,10 +6,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { assertBatchJournal } from '../support/batch-journal.mjs';
-import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
-    saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestEventGroup } from '../observation/test-input-event.mjs';
+    saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestEventGroup } from './observation/test-input-event.mjs';
 
 const named = [];
 let typeahead = false;
@@ -42,7 +42,7 @@ const observer = fs.realpathSync(input.Observer);
 const evidence = freshEvidence('LogRoot', ['--log-root', input.LogRoot]);
 const out = name => path.join(evidence, name);
 const read = file => fs.readFileSync(file, 'utf8');
-const tools = path.join(repo, 'test/observation');
+const tools = path.join(repo, 'test/integration/observation');
 const reader = input.WindowObserver && fs.realpathSync(input.WindowObserver);
 const pif = input.PifBuilder ?? path.join(repo, 'assets/release/PIF.EXE');
 assert(!cases.includes('Wow') || reader, 'WOW BAT needs actual private-desktop window observation');

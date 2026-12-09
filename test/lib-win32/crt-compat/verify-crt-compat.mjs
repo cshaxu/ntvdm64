@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const options = fixtureOptions(['OutputRoot', 'WorkerBuildRoot', 'WowBuildRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, options.OutputRoot)]);

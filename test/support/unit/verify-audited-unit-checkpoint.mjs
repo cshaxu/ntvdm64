@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { unitComponentCoverage } from './unit-component-coverage.mjs';
+import { unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+
+const start = performance.now();
+const { OutputRoot } = fixtureOptions(['OutputRoot']);
+const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+const cpuProfile = unitCpuProfile();
+const worker = path.join(repo, unitProductRoot('x86'), 'worker');
+const cpuObject = path.join(worker, 'obj/ccpu/c_main.obj');
+const profileInputs = cpuProfile === 'spc486' ? {
+    worker,
+    cpuObject,
+    cpuObjectSha256: hashFile(cpuObject)
+} : undefined;
+if (profileInputs) {
+    const ninja = fs.readFileSync(path.join(worker, 'build.ninja'), 'utf8');
+    const owner = /^build [^\r\n]*c_main\.c\.obj:[^\r\n]*\r?\n(?:  [^\r\n]*\r?\n)*?  FLAGS = ([^\r\n]+)/m.exec(ninja);
+    assert.match(owner?.[1] ?? '', /(?:^| )\/DSPC486(?: |$)/, 'Worker CCPU must be built with SPC486');
+}
+const lanes = [
+    { name: 'test-support', script: 'test/support/unit/verify-test-support-units.mjs', report: 'result.json', args: [] },
+    { name: 'ctest', script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [] },
+    { name: 'addon', script: 'test/addon/verify-units.mjs', report: 'result.json', args: [] },
+    { name: 'native-contracts', script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json',
+        args: ['--suite', 'audited-units'] },
+    { name: 'host-objects', script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json',
+        args: ['--suite', 'audited-units'] }
+];
+const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
+const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
+const cases = [];
+const outsideSelection = [];
+const addonManifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
+const addonImages = [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
+const trackedPaths = execFileSync('git', ['ls-files', '-z', '--cached', '--', 'src/'],
+    {cwd: repo, encoding: 'utf8'}).split('\0');
+assert(trackedPaths.some(file => file.startsWith('src/')), 'No tracked production sources discovered');
+const preparationMs = Math.round(performance.now() - start);
+
+function save() {
+    const components = new Map();
+    for (const item of cases) {
+        const component = components.get(item.component) ??
+            {name: item.component, x86: 0, x64: 0, host: 0, aggregateCaseMs: 0};
+        ++component[item.architecture];
+        component.aggregateCaseMs += item.elapsedMs;
+        components.set(item.component, component);
+    }
+    const addonCoverage = addonImages.map(image => ({
+        image,
+        units: cases.filter(item => item.images?.some(name => name.toLowerCase() === image.toLowerCase()))
+            .map(item => item.case ?? item.name)
+    }));
+    const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
+    const componentCoverage = unitComponentCoverage(trackedPaths, cases);
+    const checkpoint = {
+        scope: 'audited-unit-checkpoint',
+        cpuProfile, profileInputs,
+        passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
+            !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
+        addonCoverage, uncoveredAddons,
+        componentCoverage,
+        suites: stage, cases, outsideSelection, components: [...components.values()],
+        slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
+        preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
+        buildMs: sum(stage, lane => lane.buildMs ?? 0),
+        executionMs: sum(stage, lane => lane.executionMs ?? 0),
+        elapsedMs: Math.round(performance.now() - start)
+    };
+    writeJson(path.join(out, 'checkpoint.json'), checkpoint);
+    return checkpoint;
+}
+
+async function runLane(lane) {
+    const status = stage.find(item => item.name === lane.name);
+    const root = path.join(out, lane.name);
+    const executable = process.execPath;
+    const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
+    const started = performance.now();
+    status.status = 'running';
+    save();
+    try {
+        const processResult = await runOwned(executable, args, {
+            stdout: root + '.stdout', stderr: root + '.stderr', timeout: 600000,
+            onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
+        });
+        assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
+        const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
+        const architectures = lane.name === 'test-support' ? ['host'] : ['x86', 'x64'];
+        assert(report.cases.length && report.cases.every(item => item.passed && item.component &&
+            architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
+        'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
+        cases.push(...report.cases.map(item => ({
+            lane: lane.name,
+            ...(lane.name === 'host-objects' && item.suite === 'fatadd-provider-unit' ? {images: ['FATADD.DLL']} : {}),
+            ...item
+        })));
+        outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
+        outsideSelection.push(...(report.compileOnly ?? []).map(profile => ({
+            lane: lane.name, profile, kind: 'compile-only'
+        })));
+        status.buildMs = report.buildMs ?? sum(report.builds, item => item.elapsedMs);
+        status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
+        status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
+        status.runs = report.cases.length;
+        status.status = 'passed';
+        console.log('PASS ' + lane.name + ' ' + status.runs + ' runs');
+    } catch (error) {
+        status.status = 'failed';
+        status.error = error.message;
+        throw error;
+    } finally {
+        status.elapsedMs = Math.round(performance.now() - started);
+        save();
+    }
+}
+const [support, ctest, addon, ...hostLanes] = lanes;
+await runLane(support);
+await runLane(ctest);
+// Addon tests own separate build graphs. The two host lanes share fixture caches.
+const results = await Promise.allSettled([
+    runLane(addon),
+    (async () => { for (const lane of hostLanes) await runLane(lane); })()
+]);
+const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
+
+const laneOrder = new Map(lanes.map(({name}, index) => [name, index]));
+const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
+cases.sort(compareLanes);
+outsideSelection.sort(compareLanes);
+const {uncoveredAddons, componentCoverage} = save();
+assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
+assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
+assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));
+console.log('PASS audited unit checkpoint: ' + cases.length + ' runs; ' +
+    outsideSelection.length + ' cases outside this selection are recorded in checkpoint.json');

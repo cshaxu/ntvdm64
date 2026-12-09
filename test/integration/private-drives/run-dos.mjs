@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../../observation/pinned-test-process.mjs';
-import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { observer } from './observe-private-dos.mjs';
 
 const fixtures = path.join(repo, 'build/private-drives');

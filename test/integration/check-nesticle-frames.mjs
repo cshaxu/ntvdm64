@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import { writeJson } from '../observation/fixture-process.mjs';
-import { encodeRgbPng } from '../observation/rgb-png.mjs';
+import { writeJson } from '../support/fixture-process.mjs';
+import { encodeRgbPng } from './observation/rgb-png.mjs';
 
 // CPU/View/Settings/Misc glyphs from the verified startup image, excluding the animated cursor.
 const menu = '23cc9e02d7f682bd9963a2e85a4863c92c09967f8b7a6b6fcc1e0d4d75a3eeae';

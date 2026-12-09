@@ -1,6 +1,7 @@
 ; Independent two-volume DOS witness. Original guest binaries remain unchanged.
 bits 16
 org 100h
+%include "test/integration/private-drives/multivol-bpb.inc"
 start:
     mov ax,cs
     mov ds,ax
@@ -197,7 +198,10 @@ start:
     cmp [buffer],al
     jne fail
     ; Find MARKER.TXT through BIOS root-directory sectors and read its data.
-    mov word [root_lba],316
+    multivol_geometry logical, fail
+    mov [root_lba],ax
+    mov [data_lba],bx
+    mov [sectors_per_cluster],cx
 .root:
     mov ax,[root_lba]
     call read_lba
@@ -217,14 +221,18 @@ start:
     cmp si,512
     jb .entry
     inc word [root_lba]
-    cmp word [root_lba],348
+    mov ax,[data_lba]
+    cmp [root_lba],ax
     jb .root
     jmp fail
 .found:
     mov ax,[buffer+si+26]
     sub ax,2
-    shl ax,4
-    add ax,348
+    mul word [sectors_per_cluster]
+    test dx,dx
+    jnz fail
+    add ax,[data_lba]
+    jc fail
     call read_lba
     jc fail
     mov al,[file_byte]
@@ -320,6 +328,8 @@ letter db 0
 disk db 0
 file_byte db 0
 root_lba dw 0
+data_lba dw 0
+sectors_per_cluster dw 0
 params dw 0,tail,0,0,0,0,0
 tail db 0,13
 buffer times 512 db 0

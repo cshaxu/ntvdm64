@@ -4,7 +4,7 @@
 
 B0058 already selected native CMake targets, but its PowerShell runner still
 generated per-architecture CMD build programs. The three finite target groups
-now belong to `test/build/wow-message-probes.cmake`; their CMD entry is
+now belong to `test/integration/setup/wow-message-probes.cmake`; their CMD entry is
 `tools/build-fixtures.cmd <x86|x64> wow-message-<external|cross|pending>`.
 Existing per-target sources, definitions, options, libraries and output paths
 are unchanged. The assertion runner delegates to CMD rather than writing

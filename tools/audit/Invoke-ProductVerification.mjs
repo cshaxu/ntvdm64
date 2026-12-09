@@ -4,10 +4,10 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
+    withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
 import { defaultGuestInstallRoots } from '../../test/integration/prepare-guest-probe-copy.mjs';
 
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
@@ -131,7 +131,7 @@ if (Suite !== 'Product') {
         inputPairs.push(path.join(versionBuild, 'diagnostics/version-' + variant, 'ntsrv.exe'), 'version-negative-' + variant + '.exe');
     }
     const inputRoot = report('control-inputs');
-    await batch('tools/test/prepare-test-inputs.cmd', [inputRoot, ...inputPairs]);
+    await batch('test/integration/setup/prepare-test-inputs.cmd', [inputRoot, ...inputPairs]);
     stageOptions.testFiles = inputPairs.filter((_value, index) => index % 2 === 1).map(name => path.join(inputRoot, name));
     stageOptions.bindTestIdentity = true;
     stageOptions.replaceTestFiles = true;
@@ -151,13 +151,16 @@ for (const [key, name] of nativeOptions) {
     precedingNative = options[key];
 }
 
-function verifyPackage(binary) {
-    const names = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe'];
+function verifyPackage(root) {
+    const binary = packageBinaryRoot(root);
+    const rows = new Map(verifiedPackageManifest(root).map(row => [row.name.toLowerCase(), row]));
+    const names = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL'];
     function matchCache(name, input = path.join(cache, name)) {
-        assert.equal(hashFile(path.join(binary, name)), hashFile(input), 'Build cache/runtime mismatch: ' + name);
+        const row = rows.get(name.toLowerCase());
+        assert(row, 'Package manifest lacks build input: ' + name);
+        assert.equal(hashFile(input), row.inputSha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
     }
     for (const name of names) matchCache(name, native.get(name));
-    names.push('WOW32.DLL', 'VDMREDIR.DLL');
     if (fs.existsSync(path.join(cache, 'nthook32.dll'))) {
         matchCache('nthook32.dll');
         names.push('nthook32.dll');
@@ -192,7 +195,7 @@ const observerArgs = ['--observer', observer];
 const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
 
 async function runSetupGates(gate, failures, runtime) {
-    if (Suite !== 'Control') await gate('guest-media', () => node('test/observation/verify-guest-media.mjs', [
+    if (Suite !== 'Control') await gate('guest-media', () => node('test/integration/observation/verify-guest-media.mjs', [
         runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
     ], { stdout: report('guest-media.txt') }));
@@ -292,7 +295,7 @@ async function runAudioGates(gate, failures) {
 async function runProductGates(gate, runtime, binary, controlled) {
     if (Suite === 'Control') return;
     await gate('wow-frontiers', async () => {
-        await node('test/observation/observe-wow-frontiers.mjs', [
+        await node('test/integration/observation/observe-wow-frontiers.mjs', [
             ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored', '--package-root', runtime,
             '--process-package-root', runtime, '--log-root', log, '--wait-target', '1'
         ], { env: { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 });
@@ -338,7 +341,7 @@ async function runProductGates(gate, runtime, binary, controlled) {
                 }
             }
             if (InputPolicy === 'Observed') env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
-            return node('tools/audit/Verify-CommandExitStatus.mjs', [
+            return node('test/integration/Verify-CommandExitStatus.mjs', [
                 ...observerArgs, '--package-root', runtime, '--process-package-root', runtime, '--log-root', log, '--log-prefix', name,
                 '--xp-guest-media', xp, '--guest-fixture-path', guestFixture
             ], { env, timeout: 480000 });
@@ -381,7 +384,7 @@ async function runIndependentControlGates(gate) {
     ]));
     await gate('ntvdmd-live', async () => {
         const fixture = 'ntvdm-export-live-vdd.dll';
-        await batch('tools/test/build-unit-targets.cmd', ['x86', 'worker', fixture], {
+        await batch('test/support/unit/build-unit-targets.cmd', ['x86', 'worker', fixture], {
             stdout: report('ntvdmd-live-build.txt')
         });
         await node(integration + 'verify-ntvdm-export-live.mjs', [...sourceArgs,
@@ -411,7 +414,7 @@ async function runIndependentControlGates(gate) {
             ['ini', ['--grp', path.join(Win31InstallRoot, 'MAIN.GRP')]],
             ['multisz', ['--system', path.join(Win95InstallRoot, 'SYSTEM.DAT')]]
         ];
-        for (const [kind, args] of cases) await node(integration + 'win-path/verify-relocation.mjs', [
+        for (const [kind, args] of cases) await node(integration + 'tools/win-path/verify-relocation.mjs', [
             kind, '--bin', release, '--out', report('relocate-' + kind), ...args
         ]);
     });
@@ -447,7 +450,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));
     const env = { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' };
-    await gate('version-negatives', () => node('tools/audit/Verify-ProductVersions.mjs', [
+    await gate('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
         '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
     ], { env }));
     if (!TerminalObserver && (!selected || selected.includes('strict-dir'))) throw Error('Control gate requires the retained Terminal observer');
@@ -488,7 +491,7 @@ const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.
 assert(!selected || selected.length && new Set(selected).size === selected.length &&
     selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
 try {
-    const manifest = verifyPackage(packageBinaryRoot(sourceRuntime));
+    const manifest = verifyPackage(sourceRuntime);
     writeJson(report('runtime-manifest.json'), manifest);
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json');
@@ -544,15 +547,15 @@ try {
             if (errors.length) throw Error(errors.join('\n'));
         }
 
-        if (!skipUnits) await gate('unit-tests', () => node('test/build/verify-audited-unit-checkpoint.mjs', [
+        if (!skipUnits) await gate('unit-tests', () => node('test/support/unit/verify-audited-unit-checkpoint.mjs', [
             '--output-root', report('unit-tests')
         ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
         async function controls() {
-            await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
+            await gate('console-input-batch', () => node('test/integration/observation/verify-console-input-batch.mjs', [
                 '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
             ], { stdout: report('console-input-batch.txt') }));
             await gate('ntvdm-export-ordinals', async () => {
-                const verifier = 'test/observation/verify-ntvdm-export-ordinals.mjs';
+                const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
                 await node(verifier, [
                     path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv'), '142,146'
                 ], { stdout: report('ntvdm-export-ordinals.txt') });
@@ -572,7 +575,7 @@ try {
         const failures = lanes.filter(lane => lane.status === 'rejected').map(lane => lane.reason);
         if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
-        assert.deepEqual(verifyPackage(packageBinaryRoot(sourceRuntime)), manifest, 'Published runtime changed');
+        assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
         assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
         console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' :
             skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +

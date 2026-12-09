@@ -17,7 +17,7 @@ actual GetModuleFileNameW path and exits 37. Real run16 --wait submits it
 through the production native route. This is not a model of SearchPath.
 
 Build: VsDevCmd.bat -arch=x86 -host_arch=x64, then cl /nologo /W4 /WX /MT
-/DUNICODE /D_UNICODE test/observation/application_search_identity_probe.c,
+/DUNICODE /D_UNICODE test/integration/observation/application_search_identity_probe.c,
 explicit /Fo and /Fe below build/M0-T427/S1/r001, /SUBSYSTEM:WINDOWS.
 
 Run: test/integration/verify-application-search-baseline.ps1 -PackageRoot

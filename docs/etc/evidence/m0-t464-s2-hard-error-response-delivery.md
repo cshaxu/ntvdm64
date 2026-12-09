@@ -34,7 +34,7 @@ documented private-server boundary.
 
 ## Evidence
 
-`test/observation/verify-wow-hard-error-decoder.ps1` builds the retained x86
+`test/integration/observation/verify-wow-hard-error-decoder.ps1` builds the retained x86
 decoder fixture and passes five assertions:
 
 ```text

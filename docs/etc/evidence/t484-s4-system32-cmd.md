@@ -26,7 +26,7 @@ including the license. No original guest or winnt.zip is modified.
 
 ## Tests
 
-Four current observation tests now call test/observation/Invoke-System32Stage.ps1,
+Four current observation tests now call test/integration/observation/Invoke-System32Stage.ps1,
 an assertion-runner argument/error adapter only. It invokes CMD and cannot
 produce a package itself. The existing full staging test now checks eleven
 images including VCDEX instead of its stale ten-image assertion. It retains

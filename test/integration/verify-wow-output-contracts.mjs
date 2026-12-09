@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { BuildRoot, PackageRoot } = fixtureOptions(['BuildRoot', 'PackageRoot']);
 const output = buildOwnedPath(path.resolve(repo, BuildRoot));
@@ -10,7 +10,7 @@ fs.mkdirSync(output);
 const results = [];
 const guest = path.join(output, 'GDIPROBE.EXE');
 const assembly = await runOwned('nasm.exe', [
-    '-f', 'bin', '-o', guest, path.join(repo, 'test/observation/win16_gdi_output.asm')
+    '-f', 'bin', '-o', guest, path.join(repo, 'test/integration/observation/win16_gdi_output.asm')
 ], { stdout: path.join(output, 'assembly.log'), timeout: 15000 });
 assert.equal(assembly.exit, 0, 'GDI guest assembly failed');
 const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');

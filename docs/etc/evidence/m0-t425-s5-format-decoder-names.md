@@ -114,7 +114,7 @@ Retained product entrypoints are tools/audit/Verify-CommandExitStatus.ps1
 -OrdinaryFrontend (once per Console and Window), verify-command-native-edit-return,
 verify-frontend-relaunch, verify-ntvwm-management -TwoSessions,
 verify-broker-retirement, verify-s7-rpc-fixtures and verify-native-gui-routing
-under test/observation, tools/audit/Verify-ProductVersions.mjs and
-test/observation/observe-wow-frontiers.ps1 -WaitTarget. Run scripts and exact
+under test/integration/observation, test/integration/tools/audit/Verify-ProductVersions.mjs and
+test/integration/observation/observe-wow-frontiers.ps1 -WaitTarget. Run scripts and exact
 arguments/report locations are retained in run-final.ps1/run-regressions.ps1
 under the declared S5 root. Only Z: is used temporarily and removed in finally.

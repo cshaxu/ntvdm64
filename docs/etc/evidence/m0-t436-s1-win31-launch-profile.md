@@ -259,7 +259,7 @@ ienabled is the original idle detector's flag, not CPU EFLAGS.IF: it must
 not be interpreted as proof of disabled guest interrupts. No CPU, timer,
 mouse, mirror or production-adapter repair follows from these observations.
 
-Entrypoint: test/observation/observe-win31-enhanced.ps1, with PackageRoot
+Entrypoint: test/integration/observation/observe-win31-enhanced.ps1, with PackageRoot
 O:/winnt, Pif O:/win31/PATCH/E386/PATCH/WIN31.PIF and build roots
 build/M0-T436/S1/r059-current-retail and r060-timer-evidence. Both use the
 exact published NTVDM map and read-only guest probe; r060 additionally uses

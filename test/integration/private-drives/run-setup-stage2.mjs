@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { disableSetupVxds } from './disable-setup-vxds.mjs';
 import { observer } from './observe-private-dos.mjs';
 

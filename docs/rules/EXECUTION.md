@@ -682,7 +682,7 @@ test media, staging, old configure trees and old output packages. The active
 task records its temporary root, owner, wall-clock/size/no-progress budgets
 before running. At a phase/task boundary, join its owned background jobs,
 retain only necessary results/hashes/conclusions in tracked task evidence,
-then remove unneeded output. Reusable tools belong in tracked tools/test,
+then remove unneeded output. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.
 
 Owner clarification: `O:/tmp` test stages and guest installation copies are
@@ -723,7 +723,7 @@ runtime package to `O:\winnt`: original guest media/configuration, the three
 runtime executables (`run16.exe`, `ntsrv.exe`, `ntvdm.exe`), and the two
 selected runtime DLLs. `O:\winnt` is not a build root: no object, library,
 generated source, intermediate, fixture executable, test manifest, or other
-test/build result may be written at its root. Every executable test harness,
+test/tools/build result may be written at its root. Every executable test harness,
 guest probe, test-only DLL, test manifest, fixture media, or test build result
 must be written below `O:\winnt\tests\`; tests must refer to that location
 explicitly and must not rely on package-root discovery. Every observation,

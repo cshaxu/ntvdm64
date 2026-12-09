@@ -81,7 +81,7 @@ if(NOT restored STREQUAL original)
   message(FATAL_ERROR "Graph diagnostic reversal failed")
 endif()
 set(root "${CMAKE_BINARY_DIR}/diagnostics/graph-cost")
-set(test "${NTVDM_REPO}/test/observation")
+set(test "${NTVDM_REPO}/test/integration/observation")
 file(MAKE_DIRECTORY "${root}")
 file(CONFIGURE OUTPUT "${root}/graph-profile.c" CONTENT
   "#include \"${test}/wow_graph_cost_instrument.h\"\n${body}" @ONLY NEWLINE_STYLE LF)

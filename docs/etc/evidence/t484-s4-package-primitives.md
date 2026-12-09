@@ -15,7 +15,7 @@ remain unchanged.
 
 ## Verification
 
-Test source: test/build/Test-PackageIdentityTool.ps1. Assertions cover generated
+Test source: test/tools/build/Test-PackageIdentityTool.ps1. Assertions cover generated
 identity, real released x86/x64 inputs, opposite-machine rejection, stamped
 copies and exact GUID bytes, source preservation, empty file, bad DOS signature,
 out-of-file PE offset, invalid optional-header magic, absent input, unknown

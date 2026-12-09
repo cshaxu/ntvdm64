@@ -1,6 +1,6 @@
 # T484 S3 P167 current external-message package contract
 
-Retire test/observation/verify-wow-callback-image-root.ps1 (36 lines). It has
+Retire test/integration/observation/verify-wow-callback-image-root.ps1 (36 lines). It has
 no current test/tool caller, points to a nonexistent observation-local
 verify-wow-callback-cost.ps1, omits its required Observer argument, and expects
 a historical13-image error string and a distinct P9 candidate. This is a

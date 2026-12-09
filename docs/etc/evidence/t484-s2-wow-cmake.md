@@ -10,7 +10,7 @@ an actual NTVDM producer dependency. No mirror or original guest is changed.
 ## Evidence and interpretation
 
 - Initial native build PID2804 passed all235 compile/import/link steps.
-- `test/build/test-wow32-build-migration.py` compares actual Ninja commands:
+- `test/tools/build/test-wow32-build-migration.py` compares actual Ninja commands:
   all228 C compilation units preserve ordered defines, undefines, include and
   forced-header paths, and ABI/optimization options. The remaining units are
   original assembly and two resources. The linked image comparison checks
@@ -33,7 +33,7 @@ an actual NTVDM producer dependency. No mirror or original guest is changed.
 [Compact evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-wow-cmake/migration-review.json)
 includes carrier identities and the retained pre-migration graph. The graph
 is audit evidence only, never a build input. Reproduce the comparison with
-`test/build/test-wow32-build-migration.py --tree <current-WOW-tree>
+`test/tools/build/test-wow32-build-migration.py --tree <current-WOW-tree>
 --baseline-graph <before-build.ninja> --baseline-image <P4-raw-WOW32.dll>`.
 
 ## Additional failed observation

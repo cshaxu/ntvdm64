@@ -42,7 +42,7 @@ int mvdm_softpc_wow_page_domain_project_window_graph(ULONG count,const mvdm_soft
 set(root "${CMAKE_BINARY_DIR}/diagnostics/page-cost")
 file(MAKE_DIRECTORY "${root}")
 file(CONFIGURE OUTPUT "${root}/page-domain-profile.c" CONTENT
-  "#include \"${NTVDM_REPO}/test/observation/wow_page_cost_instrument.h\"\n#define qsort page_cost_qsort\n${body}\n${wrappers}" @ONLY NEWLINE_STYLE LF)
+  "#include \"${NTVDM_REPO}/test/integration/observation/wow_page_cost_instrument.h\"\n#define qsort page_cost_qsort\n${body}\n${wrappers}" @ONLY NEWLINE_STYLE LF)
 get_target_property(flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
 get_filename_component(source_directory "${source}" DIRECTORY)
 string(APPEND flags " /I\"${source_directory}\"")

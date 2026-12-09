@@ -1,11 +1,11 @@
-#include "../../fixtures/window_frame.h"
+#include "../../../../support/lib-nxvm/window_frame.h"
 static kvm_frame_exchange *frames;
 #include "lib/types/test.h"
 #include "lib/types/win32/test.h"
 #include "lib/kvm-window/window.h"
 #include "lib/types/win32/window.h"
 #include "lib/types/win32/sync.h"
-#include "../../fixtures/lifetime.h"
+#include "../../../../support/lib-nxvm/lifetime.h"
 
 static lib_u32 closed_handles;
 static lib_win32_dword LIB_WIN32_WINAPI idle_worker(void *opaque);

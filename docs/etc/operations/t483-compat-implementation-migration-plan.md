@@ -239,7 +239,7 @@ the coherent eleven-image package to assets/release and O:/WINNT/system32,
 verify all22 hashes, run affected focused tests, commit and push. Default
 runtime scope is targeted, not Full, under the owner's current instruction.
 Source movement alone is not proof when binding or state ownership changes.
-Do not use old candidate test/build receipts for changed final source.
+Do not use old candidate test/tools/build receipts for changed final source.
 
 The first chain must cover distinct instances, repeated binding, failed bind
 rollback, failed unbind retention, teardown, mapping aliases/bounds and

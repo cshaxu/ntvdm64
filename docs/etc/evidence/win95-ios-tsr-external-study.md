@@ -328,7 +328,7 @@ They require Unicorn; the VxD input is assembled with NASM `-w-other -f bin
 register/stack preservation, nested publication, discarded ICODE and hook
 installation failure. Actual original-media execution remains separate
 research evidence. The file and device runtime probes are retained under
-`test/observation/win95_ios_*`.
+`test/integration/observation/win95_ios_*`.
 
 Known boundary: all accepted Win95 cases retain the existing exit code 1;
 normal shutdown is not claimed. No user installation or original media was

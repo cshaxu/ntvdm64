@@ -50,11 +50,11 @@ the production source. Raw compile/fixture output stays under this build root.
 Commands:
 
 ```text
-node tools/audit/Verify-CcpuEventConsumption.mjs 1270035e5
-node tools/audit/Verify-CcpuEventConsumption.mjs
+node test/tools/audit/Verify-CcpuEventConsumption.mjs 1270035e5
+node test/tools/audit/Verify-CcpuEventConsumption.mjs
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build/New-T310OriginalSoftpcNinja.ps1 -Architecture x86 -BuildRoot build/M0-T412/S1/event-profile/product -NodeExecutable O:/.nvm/versions/node/v22.22.1/bin/node.exe -ParallelJobs 4
 cmd /d /c build\M0-T412\S1\event-profile\product\run-ninja-parallel.cmd original-softpc-process.exe ccpu-halt-reset-test.exe
-node tools/audit/Verify-CcpuHaltReset.mjs 1270035e5
+node test/tools/audit/Verify-CcpuHaltReset.mjs 1270035e5
 ```
 
 The source-extracted test uses the actual local atomic helpers and consumer

@@ -3,7 +3,7 @@ if(NOT NTVDM_ARCH STREQUAL "x64")
   return()
 endif()
 add_library(console-api-input OBJECT EXCLUDE_FROM_ALL
-  "${NTVDM_REPO}/test/observation/private-mouse-input.c")
+  "${NTVDM_REPO}/test/integration/observation/private-mouse-input.c")
 target_compile_options(console-api-input PRIVATE /nologo /std:c11)
 target_compile_definitions(console-api-input PRIVATE WIN31_CONSOLE_API_TRACE)
 target_include_directories(console-api-input PRIVATE "${NTVDM_REPO}/src"
@@ -12,7 +12,7 @@ set(outputs)
 foreach(kind IN ITEMS normal fault)
   set(target console-api-${kind})
   add_library(${target} OBJECT EXCLUDE_FROM_ALL
-    "${NTVDM_REPO}/test/observation/win31_console_api_trace.c"
+    "${NTVDM_REPO}/test/integration/observation/win31_console_api_trace.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/late_guard.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/late_patch.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/minhook/src/buffer.c"

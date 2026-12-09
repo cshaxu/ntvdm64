@@ -104,7 +104,7 @@ DOS precision, the DOS epoch, native-format preservation and failed first
 search cleanup. Missing worker-provider loads must fail.
 
 The existing Win16 probe build also produces `TIME95.EXE` from
-`test/observation/win95_filetime_probe.asm`. Run it as the witness in an
+`test/integration/observation/win95_filetime_probe.asm`. Run it as the witness in an
 isolated Win95 installation with the matching published LFN pair, then run
 `node test/integration/lfncmp95/read-result.mjs timestamps DRIVE_ROOT`. This compares enumeration FILETIME and
 guest-local conversion against original DOS file-time and AX71A7 results for

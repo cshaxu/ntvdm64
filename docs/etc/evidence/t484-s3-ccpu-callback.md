@@ -18,7 +18,7 @@ link evidence. The real-mode pointer and TEB seams prove frame fields and
 nested CCPU return ordering, not a full WOW16 trampoline, protected-selector
 translation, USER lifecycle or guest acceptance.
 
-Final entry: test/observation/verify-ccpu-callback.ps1. Both callback and
+Final entry: test/integration/observation/verify-ccpu-callback.ps1. Both callback and
 bounded CCPU executable assertions returned zero. Their hashes and PIDs are
 in the [result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-ccpu-callback/result.json).
 The diagnostic observer's own exit code is not a passing test result.

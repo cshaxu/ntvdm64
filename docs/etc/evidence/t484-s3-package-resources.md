@@ -6,7 +6,7 @@ retain the current source bodies and their input closures. Runtime media
 staging is explicit test setup rather than a configure-time side effect.
 No production, mirror or original guest sources change.
 
-`test/observation/verify-package-resources.ps1` passes ten runtime cases:
+`test/integration/observation/verify-package-resources.ps1` passes ten runtime cases:
 package root derivation and rejection, unknown embedded-ROM rejection, WOW
 initial environment, media lookup/shadow reuse and cleanup, and flat-media
 rejection, each on x86/x64. Unknown-ROM rejection does not prove successful

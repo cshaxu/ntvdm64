@@ -67,7 +67,7 @@ foreach(fixture IN ITEMS
     foreach(boundary IN ITEMS startup-stop startup-join shutdown-stop shutdown-join)
       add_test(NAME "${name}-${boundary}" COMMAND "${CMAKE_COMMAND}"
         "-DPROGRAM=$<TARGET_FILE:${name}>" "-DFAULT=${fault}"
-        -P "${CMAKE_CURRENT_LIST_DIR}/lib/fixtures/lifetime.cmake")
+        -P "${ROOT}/test/support/lib-nxvm/lifetime.cmake")
       set_tests_properties("${name}-${boundary}" PROPERTIES TIMEOUT 30)
       math(EXPR fault "${fault} + 1")
     endforeach()

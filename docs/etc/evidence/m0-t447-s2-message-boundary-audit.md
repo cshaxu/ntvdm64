@@ -2878,7 +2878,7 @@ No fresh application launch, runtime edit or new acceptance pass in this review.
 
 ### Real Win16 CBT acceptance result
 
-Implemented independent test/observation/win16_hook_probe.asm and
+Implemented independent test/integration/observation/win16_hook_probe.asm and
 verify-win16-hook-probe.ps1. No original guest is built or modified. The
 probe imports the audited original APIs, uses current-task WH_CBT and
 MakeProcInstance, queries class names before creation callbacks finish,

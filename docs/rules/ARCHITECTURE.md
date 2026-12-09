@@ -65,8 +65,11 @@ runtime dependency even when its name never appears in a source include.
 The unit-test component tree mirrors the production component tree. Place
 each unit under `test/<component>/` with the same component name as
 `src/<component>/`, and follow the production subsystem path where one
-exists. Classify by the owner of the behavior under assertion. Shared test
-support and integration entrypoints have separate directories and ownership.
+exists. Classify by the owner of the behavior under assertion. Shared unit
+fixtures live under test/support. All integration tests and their setup,
+guest stimuli, observers, and cleanup live under test/integration. Tool
+unit tests mirror the tools tree under test/tools. Tool integration tests
+live under test/integration/tools.
 
 1. Each layer owns unit coverage of its component contracts, including
    relevant normal behavior, boundaries, failures and resource lifetime.

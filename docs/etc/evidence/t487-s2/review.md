@@ -7,7 +7,7 @@ admit the queued performance work or change production binaries.
 
 ## Scope and review
 
-All 24 root-level test CMD wrappers move to tools/test. Their complete old/new
+All 24 root-level test CMD wrappers move to test/integration/setup. Their complete old/new
 comparison is preserved in build/t487/tools-review/moves.diff, with original
 HEAD bytes under old/. Changes adjust repository roots, build-graph paths,
 released-tool paths and sibling/operator-script calls. Parameter validation,
@@ -16,14 +16,14 @@ The three byte-identical moves are copy-guest-probe, prepare-ems-test and
 prepare-progman-test. No forwarding copies remain at the old locations.
 
 All 57 changed test/Full callers were reviewed. The 56 non-Python files are
-exactly equivalent after reversing tools/test path substitutions (line endings
+exactly equivalent after reversing test/integration/setup path substitutions (line endings
 normalized for this auxiliary comparison). The Python selector fixture also
-creates the new nested tools/test directory; its test assertions are unchanged.
-Changed PowerShell files parse successfully. Active tools/test/src/workflow
+creates the new nested test/integration/setup directory; its test assertions are unchanged.
+Changed PowerShell files parse successfully. Active test/integration/setup/src/workflow
 references contain no calls to deleted wrappers; build-tools references are
 intentional generated native-graph helpers, not stale root-level paths.
 
-Root tools README and tools/test README distinguish test preparation from
+Root tools README and test/integration/setup README distinguish test preparation from
 operator installation packages and formal product build/publication entries.
 Production source, mirror files, original guest and assets are untouched.
 

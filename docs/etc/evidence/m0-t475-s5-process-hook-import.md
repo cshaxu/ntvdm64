@@ -206,7 +206,7 @@ legacy fixtures and the test-only Detours implementation remain outstanding.
 
 The startup-only Win31 Console trace now uses the shared C trampoline
 transaction; it preserves logging, original call/result and LastError.
-`test/observation/verify-console-trace-c.ps1` exercised real interception,
+`test/integration/observation/verify-console-trace-c.ps1` exercised real interception,
 log content, the original function and LastError under x86 and x64 MSVC
 (`build/t475-s5/console-trace.process`, exit 0). A test-only NTVDM relink
 using the actual product object archive and the C trace also succeeded

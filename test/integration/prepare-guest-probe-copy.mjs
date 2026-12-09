@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
 const winpath = path.join(repo, 'assets/release/WINPATH.EXE');
 const targets = ['PATCH/MLTITASK.386', 'PATCH/INSIGNIA.386', 'PATCH/INTS.386', 'PATCH/RETIRE.386', 'SYSTEM/MOUSE.DRV'];
@@ -32,7 +32,7 @@ function inventory(source) {
 }
 
 async function prepareCommand(task, log, name, args) {
-    const image = path.join(repo, 'tools/test', name + '.cmd');
+    const image = path.join(repo, 'test/integration/setup', name + '.cmd');
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(image, args)],
         { stdout: path.join(task, log + '.log'), timeout: 180000, windowsVerbatimArguments: true });
     assert.equal(result.exit, 0, 'Guest preparation failed: ' + path.join(task, log + '.log'));
@@ -77,7 +77,7 @@ export function removeGuestProbeCopy(destination, task, source, { local = false 
         'Guest copy owner differs');
     checkOwner();
     const users = spawnSync(path.join(process.env.SystemRoot, 'System32/cscript.exe'),
-        ['//NoLogo', path.join(repo, 'test/observation/find-guest-copy-users.js'), root, String(process.pid), String(process.ppid)],
+        ['//NoLogo', path.join(repo, 'test/integration/observation/find-guest-copy-users.js'), root, String(process.pid), String(process.ppid)],
         { encoding: 'utf8', windowsHide: true, timeout: 10000 });
     if (users.error) throw users.error;
     assert.equal(users.status, 0, 'Guest process lookup failed: ' + users.stderr.trim());

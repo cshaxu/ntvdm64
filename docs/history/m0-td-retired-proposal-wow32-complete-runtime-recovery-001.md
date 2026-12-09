@@ -83,7 +83,7 @@ advanced startup. The current proven failure is USER GetDesktopWindow at
 reads DOS IVT bytes 055A0016, followed by an invalid WND dereference. It is a
 missing host client-view publication, not evidence of a guest or CCPU bug.
 The exact r20 witness and instruction signatures are in the S42 ledger and
-`test/observation/verify-wow-user-profile.ps1`. WOWInitTask is ordinal 011F;
+`test/integration/observation/verify-wow-user-profile.ps1`. WOWInitTask is ordinal 011F;
 010F is DosWowInit. A 010F trace is not proof of task initialization.
 
 Outstanding work, each assigned below:

@@ -33,7 +33,7 @@ weaker authentication level was accepted. No guest code runs in these tests.
 Run after the CMD build:
 
 ```text
-node tools/audit/Verify-BrokerResourceAttachment.mjs build/.ninja/msvc-x86-release/worker/resource-tests build/resource-attachment-proof
+node test/integration/Verify-BrokerResourceAttachment.mjs build/.ninja/msvc-x86-release/worker/resource-tests build/resource-attachment-proof
 ```
 
 Cached full product build and11 raw/22 published-copy hash checks follow the

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const profiles = {
     Transfer: ['ccpu_transfer_probe.asm', ['CCPU NOT XCHG LEA PASS checks=3276800'], 'CCPU TRANSFER FAIL phase=1'],
@@ -42,9 +42,9 @@ assert(all ? NegativeOracle === '0' : NegativeOracle === '0' || profiles[selecte
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const observer = fs.realpathSync(Observer);
 const runner = fileURLToPath(import.meta.url);
-const sourceDir = path.join(repo, 'test/observation');
+const sourceDir = path.join(repo, 'test/integration/observation');
 const native = path.join(repo, 'build/.ninja/fixtures-x86');
-const pifPreparation = path.join(repo, 'tools/test/prepare-memory-pif.cmd');
+const pifPreparation = path.join(repo, 'test/integration/setup/prepare-memory-pif.cmd');
 const environmentExe = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
 const builder = path.join(repo, 'tools/build-fixtures.cmd');
 

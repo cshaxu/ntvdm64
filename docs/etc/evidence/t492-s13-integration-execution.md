@@ -203,7 +203,7 @@ checks actual host files and the rollback of failed scans.
 | `private-drives/build-snapshot.cmd` | Optional read-only CPU and drive-table diagnostic for Win31 with the exact link map. Keep outside Full; it does not establish guest completion. |
 | `private-drives/copy-win31-package.cmd` | Shared Win31/Win95 private-drive package preparation. Keep under the two runners; copying a DLL is not evidence of its use. |
 | `private-drives/create-win31-profile.cmd` | Prepares PIF and startup files for the Win31 mapping cases. Keep as fixture setup; the live runner verifies the launch and mapping. |
-| `private-drives/disable-setup-vxds.mjs` | Deterministic profile rewrite verified by `test/build/verify-disabled-vxd.mjs`. Keep as shared helper for stage-two removal controls, with driver behavior asserted by the live runner. |
+| `private-drives/disable-setup-vxds.mjs` | Deterministic profile rewrite verified by `test/integration/setup/verify-disabled-vxd.mjs`. Keep as shared helper for stage-two removal controls, with driver behavior asserted by the live runner. |
 | `private-drives/enable-instance.cmd` | Applies the INSIGNIA-on, MLTITASK-off profile for Win31 instance tests. Keep as fixture preparation and verify actual instance behavior in the consuming test. |
 | `private-drives/observe-private-dos.mjs` | Launch and evidence helper for DOS, version, multivolume, worker-pair and setup scenarios. Keep one shared observer path and assign each verdict to its caller. |
 | `private-drives/prepare-cancel.cmd` | Fixture setup for the private DOS cancellation control. Keep with the cancellation and cleanup outcome checks. |

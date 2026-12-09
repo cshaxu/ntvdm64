@@ -47,7 +47,7 @@ Full gates as replacements for the case-specific gaps listed above.
 
 ## Focused validation
 
-Run `pwsh -NoProfile -File test/observation/verify-dem-directory-reset.ps1
+Run `pwsh -NoProfile -File test/integration/observation/verify-dem-directory-reset.ps1
 -OutputRoot build/t485-s25/reopened-dem-directory-r3` from the repository.
 The runner rebuilt the existing x86 fixture and checked link ownership.
 The linked `_apfnSVC` resolved to `original-mvdm-dem:demdisp.obj`; the

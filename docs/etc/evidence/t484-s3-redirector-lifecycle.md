@@ -13,7 +13,7 @@ are replaced by the current runtime family entry, not claimed as passing
 their historical eleven-graph or x64 product matrices. No original source,
 guest image or product ABI changes.
 
-The final runtime entry is `test/observation/verify-redirector-family.ps1`.
+The final runtime entry is `test/integration/observation/verify-redirector-family.ps1`.
 It delegates all binary production to `tools/build-fixtures.cmd`, runs five
 lifecycle instances,14 capacity assertions and24 provider assertions. All
 pass; the provider MAP verifies nine actual original entrypoints. COMMAND

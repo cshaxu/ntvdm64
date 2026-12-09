@@ -60,7 +60,7 @@ Five residual blocks remain pending owner decision. Original-first review
 does not approve retention. There are no unconditional original omissions
 introduced by this batch. Verification targets: existing
 verify-wow-native-extension-boundaries.ps1, verify-wow-original-callback-frame.ps1
-and verify-wow-callback-abort-ccpu.ps1 under test/observation. Runtime/build
+and verify-wow-callback-abort-ccpu.ps1 under test/integration/observation. Runtime/build
 verification remains pending until the cumulative batch delivery.
 
 ## Mechanical experiment

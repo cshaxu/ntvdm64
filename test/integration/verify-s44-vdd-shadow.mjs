@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestInputEvent } from '../observation/test-input-event.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from './observation/pinned-test-process.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const args = process.argv.slice(2);
 const options = [];

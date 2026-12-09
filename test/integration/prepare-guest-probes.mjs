@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { cmdLine, fixtureOptions, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
 const mode = process.argv[2];
 assert(['win16', 'win31', 'wow-app'].includes(mode), 'Expected win16, win31 or wow-app');
@@ -29,7 +29,7 @@ const arch = mode === 'win16' ? 'x86' : 'x64';
 const target = mode === 'win16' ? (probe === 'DISCOVER' ? 'win16-discovery' : 'win16-probes')
     : (WindowsProbeImage ? 'win31-dosonly' : 'win31-matrix');
 const timeout = mode === 'win16' ? 300000 : 120000;
-const builder = mode === 'wow-app' ? 'tools/test/build-wow-app-probe.cmd' : 'tools/build-fixtures.cmd';
+const builder = mode === 'wow-app' ? 'test/integration/setup/build-wow-app-probe.cmd' : 'tools/build-fixtures.cmd';
 const inputs = mode === 'wow-app' ? [Name, out] : [arch, target];
 const result = await runCmd(builder, inputs, mode === 'wow-app' ? 'compile' : 'assemble', timeout);
 writeJson(path.join(out, 'producer.json'), { ...result, command: builder, arguments: inputs, timeout });
@@ -46,7 +46,7 @@ if (mode === 'win16') {
     assert.equal(binder.exit, 0, 'Win31 path binder build failed');
     const cache = path.join(repo, 'build/.ninja/fixtures-x64/guest-probes/win31-matrix');
     const windows = WindowsProbeImage ?? path.join(cache, 'W31CHECK.EXE');
-    const copied = await runCmd('tools/test/prepare-test-inputs.cmd', [out, windows, 'W31CHECK.EXE',
+    const copied = await runCmd('test/integration/setup/prepare-test-inputs.cmd', [out, windows, 'W31CHECK.EXE',
         path.join(cache, 'W31DOS.COM'), 'W31DOS.COM'], 'prepared-inputs', 10000);
     assert.equal(copied.exit, 0, 'Win31 witness input preparation failed');
 }

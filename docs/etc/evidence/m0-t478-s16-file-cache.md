@@ -29,7 +29,7 @@ reentrant external mutations are not a new supported contract.
 ## Focused evidence
 
 [Test](../../../test/mvdm-host/wow32/wow_file_cache_test.c) and
-[runner](../../../test/observation/verify-native-contracts.mjs) link the actual
+[runner](../../../test/support/unit/verify-native-contracts.mjs) link the actual
 selected x86 wkfileio.obj, substituting only four import relocations in a copy.
 Normal tests use real private files and native read-only mappings, with
 FILE_FLAG_DELETE_ON_CLOSE. They cover one through eleven populated entries,

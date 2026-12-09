@@ -1,7 +1,7 @@
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
-fixture(wow-mine-host CL test/observation/wow_mine_gameplay_probe.c)
+fixture(wow-mine-host CL test/integration/observation/wow_mine_gameplay_probe.c)
 set_property(TARGET wow-mine-host_objects PROPERTY COMPILE_OPTIONS
   /nologo /O2 /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
 set_property(TARGET wow-mine-host_objects PROPERTY FIXTURE_LIBRARIES user32.lib gdi32.lib dwmapi.lib)
@@ -25,7 +25,7 @@ foreach(kind IN ITEMS generic fault shell shell-ignore shell-abort shell-ignore-
       list(APPEND flags -DCHILD)
     endif()
   endif()
-  set(source "${NTVDM_REPO}/test/observation/win16_${stem}_probe.asm")
+  set(source "${NTVDM_REPO}/test/integration/observation/win16_${stem}_probe.asm")
   add_custom_command(OUTPUT "${root}/${kind}.exe" "${root}/${kind}.lst"
     COMMAND "${NTVDM_NASM}" -f bin ${flags} -o "${root}/${kind}.exe"
       -l "${root}/${kind}.lst" "${source}"
@@ -33,7 +33,7 @@ foreach(kind IN ITEMS generic fault shell shell-ignore shell-abort shell-ignore-
   list(APPEND outputs "${root}/${kind}.exe" "${root}/${kind}.lst")
 endforeach()
 foreach(rounds RANGE 1 32)
-  set(source "${NTVDM_REPO}/test/observation/win16_common_dialog_probe.asm")
+  set(source "${NTVDM_REPO}/test/integration/observation/win16_common_dialog_probe.asm")
   add_custom_command(OUTPUT "${root}/dialog-${rounds}.exe" "${root}/dialog-${rounds}.lst"
     COMMAND "${NTVDM_NASM}" -f bin "-DCOMMON_DIALOG_ROUNDS=${rounds}"
       -o "${root}/dialog-${rounds}.exe" -l "${root}/dialog-${rounds}.lst" "${source}"
@@ -42,7 +42,7 @@ foreach(rounds RANGE 1 32)
 endforeach()
 function(generic_host directory define exported)
   file(MAKE_DIRECTORY "${directory}")
-  set(source "${NTVDM_REPO}/test/observation/wow_generic_callback_probe.c")
+  set(source "${NTVDM_REPO}/test/integration/observation/wow_generic_callback_probe.c")
   add_custom_command(OUTPUT "${directory}/GENHOST.DLL" "${directory}/GENHOST.lib"
     COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT /O2 "/D${define}"
       "/Fo${directory}/generic.obj" "${source}" /link "/OUT:${directory}/GENHOST.DLL"

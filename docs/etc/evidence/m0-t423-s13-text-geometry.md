@@ -201,7 +201,7 @@ r46 and Window r47 regressions are running; publication remains the S12 set.
 Earlier complete regressions must be rerun for these changed production inputs.
 
 r46 Console and r47 Window have now each completed17/17 passing cases.
-r48 adds test/observation/ntw32_mouse_probe.c, an ordinary native Console
+r48 adds test/integration/observation/ntw32_mouse_probe.c, an ordinary native Console
 application launched by candidate run16. It requests80x50 and waits for real
 MOUSE_EVENT records. The existing private desktop observer uses WINDOW_INPUT,
 TEXT_CURSOR and S7MOUSE.dll to switch through CAF, then injects motion/press/
@@ -284,7 +284,7 @@ previous frontiers: WINMINE main window, SOL OOM, WRITE OOM. Physical play,
 foreground activation and clipping remain owner-waived, not proved by these
 background observations.
 
-New test/observation/ntw32_geometry_handoff_probe.c is an ordinary Win32
+New test/integration/observation/ntw32_geometry_handoff_probe.c is an ordinary Win32
 target, built by the formal ntw32-geometry-handoff-probe.exe target and copied
 only to candidate tests/GEOMH.EXE. It observes its inherited80x25 logical view,
 deliberately applies80x43 or80x50 with a200-row history prefix, and performs

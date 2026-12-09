@@ -24,7 +24,7 @@ function(worker_trace_unit name member source)
     set(dependencies)
   endif()
   set(output "diagnostics/${name}/${source}.obj")
-  worker_unit("${output}" "${NTVDM_REPO}/test/observation/${source}.c" "${flags}" ${dependencies})
+  worker_unit("${output}" "${NTVDM_REPO}/test/integration/observation/${source}.c" "${flags}" ${dependencies})
   string(MAKE_C_IDENTIFIER "unit_${output}" unit)
   target_compile_definitions(${unit} PRIVATE
     "S35_ENVIRONMENT_TRACE_LOG=\"${CMAKE_BINARY_DIR}/diagnostics/${name}/events.txt\""
@@ -138,7 +138,7 @@ foreach(spec IN ITEMS "win101-guard|win101_install_write_guard|win101_guard_entr
   list(GET parts 1 source)
   list(GET parts 2 entry)
   set(object "diagnostics/${name}/observer.obj")
-  worker_unit("${object}" "${NTVDM_REPO}/test/observation/${source}.c"
+  worker_unit("${object}" "${NTVDM_REPO}/test/integration/observation/${source}.c"
     "${profile_59}")
   get_target_property(inputs image_ntvdm_exe WORKER_LINK_INPUTS)
   get_target_property(dependencies image_ntvdm_exe WORKER_LINK_DEPENDS)

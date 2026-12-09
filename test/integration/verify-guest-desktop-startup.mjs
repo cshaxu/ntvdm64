@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, repo, runOwned } from '../observation/fixture-process.mjs';
-import { packageBinaryRoot } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, repo, runOwned } from '../support/fixture-process.mjs';
+import { packageBinaryRoot } from './observation/runtime-package.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
 

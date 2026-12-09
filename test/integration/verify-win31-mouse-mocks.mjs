@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { DriverBuild, PackageRoot, Observer, BuildRoot, Case = 'all' } =
     fixtureOptions(['DriverBuild', 'PackageRoot', 'Observer', 'BuildRoot'], ['Case']);
@@ -41,7 +41,7 @@ for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
         assert(result.exit === 0 && observed.includes('result=exited') && observed.includes('exit=0x00000000') &&
             screen.includes(marker), 'Guest mouse mock did not complete: ' + name);
         const row = { name, role, fixtureSha256, checks, completed: true, exitCode: 0,
-            source: 'test/observation/win31_mouse_driver_guest.asm' };
+            source: 'test/integration/observation/win31_mouse_driver_guest.asm' };
         writeJson(path.join(out, verdict), row);
         results.push(row);
         console.log(marker);

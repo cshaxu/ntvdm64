@@ -21,7 +21,7 @@ This source describes the intended contract, not what our guest actually does.
 
 ## Actual dialog discovery
 
-Independent authored PE32 test/observation/win95_dos_restart_probe.c was built
+Independent authored PE32 test/integration/observation/win95_dos_restart_probe.c was built
 with the established CRT-free Win95 probe recipe. No original guest was rebuilt.
 An owned private-desktop run of an isolated O:/WINDOWS copy observed version
 C0000004, Progman HWND 00A0, and opened the real shutdown dialog with WM_CLOSE.

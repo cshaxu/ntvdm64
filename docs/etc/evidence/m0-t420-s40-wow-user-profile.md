@@ -68,7 +68,7 @@ mapping together. A zeroed SHAREDINFO or partial callback table is not an
 acceptable substitute. Existing native callback fixtures do not close these
 remaining real-guest requirements.
 
-Run `test/observation/verify-wow-user-profile.ps1` from the repository.
+Run `test/integration/observation/verify-wow-user-profile.ps1` from the repository.
 The check hashes both selected and deployed USER.EXE, parses the NE segment
 table, resolves symbols in the retained original map, checks actual instruction
 bytes, and enumerates all LOCALAPI mappings with their original function bodies
@@ -1380,7 +1380,7 @@ remains open; this defect is not claimed as the current WRITE failure's cause.
 
 ### Complete USER input-table ABI gate
 
-Added test/observation/verify-wow-user-callback-abi.ps1 and ran it against
+Added test/integration/observation/verify-wow-user-callback-abi.ps1 and ran it against
 provider-formal-r5 after the window-callback repair. It reads the original
 PFNWOWHANDLERSIN declaration, checks exactly 21 unique direct assignments in
 W32Init, requires each declared type to be WINAPI, then inspects the formal
@@ -1399,7 +1399,7 @@ as a table pass. The repaired window callback is the only new calling-convention
 repair identified in this table sweep. The prior real stack-delta fixture
 remains the positive/negative execution evidence for that specific repair.
 
-Command: test/observation/verify-wow-user-callback-abi.ps1 -BuildRoot
+Command: test/integration/observation/verify-wow-user-callback-abi.ps1 -BuildRoot
 build/M0-T420/S40/provider-formal-r5. Full read-only result and object identities:
 O:/winnt/logs/s40-user-callback-abi.json. This gate does not prove argument
 meaning, callback body semantics/reachability, the twenty-slot output table,
@@ -1675,7 +1675,7 @@ resource consumption. This is source evidence only, not a passed bitmap
 slot, provider registration, or Win16 workload.
 
 The first source-reuse experiment now passes. Test-only
-`test/observation/extract-wow-bitmap-header-fixture.ps1` pins the above
+`test/integration/observation/extract-wow-bitmap-header-fixture.ps1` pins the above
 clres.c hash and mechanically extracts the original constants, OLDCURSOR,
 HowManyColors, TrulyMonochrome and CopyDibHdr without editing their bodies.
 Output stays in build/M0-T420/S40/bitmap-original-r1; it is not a production
@@ -1955,7 +1955,7 @@ calls; no raw guest caller has been enabled by this composition work.
 ### Positive native resource names and guest-span audit
 
 The binding fixture now embeds a synthetic host bitmap under integer ID 101
-and string name S40BITMAP. test/observation/new-wow-bitmap-test-resource.ps1
+and string name S40BITMAP. test/integration/observation/new-wow-bitmap-test-resource.ps1
 generates its 66-byte BMP strictly under the build root; the checked-in RC
 selects it twice. Neither the generator nor RC modifies historical guest media.
 Both original WOWLoadBitmapA name branches load successfully from the fixture
@@ -2157,7 +2157,7 @@ function applies ulClientDelta only inside the desktop range. Every call
 returns through its original RETF with correct EAX and restored stack depth.
 The existing clock/paging/native-backing tests pass in the same run.
 
-Runner: test/observation/verify-wow-original-handle-validator.ps1. It pins
+Runner: test/integration/observation/verify-wow-original-handle-validator.ps1. It pins
 USER.EXE SHA-256 before and after, bounds execution and requires both the
 ten-case marker and final CCPU boundary marker. The optional environment
 input is restored afterward. This is a real immutable guest function in a
@@ -2271,7 +2271,7 @@ closure replaces the simpler proposed public-registration wrapper plan.
 
 ### Original class client executable contract
 
-`test/observation/extract-wow-class-registration-fixture.ps1` now hash-checks
+`test/integration/observation/extract-wow-class-registration-fixture.ps1` now hash-checks
 the two sources above and original inc/ntsend.h
 (`B708F1FEE46E93735C4C931D556E16DAA9679E6352D72620904D18AD21396ABF`).
 It extracts the four complete original function bodies into the disposable
@@ -4146,7 +4146,7 @@ not real Win16 instruction execution or a complete S40 acceptance result.
 
 ### Whole output-table composition checkpoint
 
-`test/observation/verify-wow-output-composition.ps1` pins original client.c,
+`test/integration/observation/verify-wow-output-composition.ps1` pins original client.c,
 extracts all 20 UserRegisterWowHandlers assignments, checks their field set
 against the selected original wowuserp.h, and reports exact decorated symbols
 and owners from the formal map. It deliberately reports symbol presence, not
@@ -5493,7 +5493,7 @@ continued unsuccessful search also runs outside the system atom table.
 This is original host source, not guest media or an adapter-introduced change.
 
 The pinned-source, symbolic-only verifier
-test/observation/verify-wow-cleanup-bounds.ps1 reports entries=13,
+test/integration/observation/verify-wow-cleanup-bounds.ps1 reports entries=13,
 OriginalIterationBound=52, FirstUnsafeProcedureIndex=13 and corrected bound=13.
 Source hash is DFB0FB8D81AFEB555B3631ADC5456F4CEB13142F2E954A6F2B22631C49142E5C.
 Log: build/M0-T420/S40/class-registration-r1/cleanup-bounds.log.
@@ -5650,7 +5650,7 @@ mutation, production deployment, full DOS regression, commit or push occurred.
 
 ### Repeatable original-owner body gate
 
-test/observation/verify-wow-recovered-owner-bodies.ps1 now verifies pinned
+test/integration/observation/verify-wow-recovered-owner-bodies.ps1 now verifies pinned
 OpenNT source hashes, original CRLF and complete AddAttachment, Recalc2,
 RecalcThreadAttachment and _RegisterClassEx bodies. It permits only the exact
 registered explicit-context signature/call substitutions. All four pass.

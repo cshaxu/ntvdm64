@@ -74,7 +74,7 @@ Run its run-ninja-parallel.cmd product-programs and the focused fixture targets.
 The primary build completed 602 steps. New-T404S5Wow32ProviderNinja.ps1,
 Architecture=x86, BuildRoot=run-root/wow32 and ParentImportLibrary=run-root/ntvdm.lib,
 rebuilt WOW32.DLL from 77 bodies/105 carriers. The startup observer was rebuilt
-x86 /MT from test/observation/console_startup_observer.c with user32/dbghelp;
+x86 /MT from test/integration/observation/console_startup_observer.c with user32/dbghelp;
 all objects and outputs stay in the run root. Subsequent fixture-only incremental
 builds leave the tested production artifacts unchanged.
 

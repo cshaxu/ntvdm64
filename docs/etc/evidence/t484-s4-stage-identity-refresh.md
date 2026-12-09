@@ -28,7 +28,7 @@ and the input manifest unchanged.
 
 ## Verification and evidence
 
-The existing `test/build/Test-PackageIdentityTool.ps1` now covers manifest parsing
+The existing `test/tools/build/Test-PackageIdentityTool.ps1` now covers manifest parsing
 and invokes the real shared physical-stage provider for both ordinary copying
 and fresh identity. It checks all11 resource IDs, manifest hashes, provenance,
 source preservation and removal through the existing ownership helper. A wrong

@@ -18,9 +18,9 @@ No reference image or historical font becomes a runtime/build resource.
 - test/app/win16_style_demo.c: standalone GUI; no arguments opens four
   windows; --test <bitmap> creates a private desktop, runs assertions and
   PrintWindow-captures its own HWNDs. It never switches the user's desktop.
-- test/observation/verify-win16-style.ps1: fresh build-owned x86/x64 Ninja
+- test/integration/observation/verify-win16-style.ps1: fresh build-owned x86/x64 Ninja
   graphs, MSVC /MT /O2 /W4 /WX /utf-8, static archive and GUI-subsystem EXE.
-- test/observation/compare-win16-style.ps1: explicit fixture-region pixel
+- test/integration/observation/compare-win16-style.ps1: explicit fixture-region pixel
   inspection and nearest-neighbour detail sheet; not a generic visual scorer.
 
 The library has no thread, IPC, launch/task policy or product dependency.
@@ -138,7 +138,7 @@ modified. Selected SHA-256 identities:
 - VGA.DRV: 53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A
 - VGASYS.FON: 7BAEFA14EF8EF2355374D0B5061043DD5F4F8C33FF57680366E4A725F91646F8
 
-test/observation/inspect-win31-frame-resources.ps1 decodes selected NE RT_BITMAP
+test/integration/observation/inspect-win31-frame-resources.ps1 decodes selected NE RT_BITMAP
 records read-only, with bounded 4-bit CORE/INFO DIB support. Background r024
 returns zero and preserves offsets/dimensions and a 4x nearest-neighbour
 research sheet. OEM names are matched against src/mvdm/wow16/inc/windows.h.

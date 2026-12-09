@@ -21,7 +21,7 @@ endif()
 # FORCE also clears an old launcher when a non-cache preset is selected.
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}" CACHE STRING "Repository-local optional cache" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
-include(test/build/wow-message-probes.cmake)
+include(test/integration/setup/wow-message-probes.cmake)
 include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/lib-nxvm")
 enable_testing()
 add_subdirectory(test/lib-win32 shared-tests EXCLUDE_FROM_ALL)
@@ -30,7 +30,6 @@ add_subdirectory(test/mvdm-host/softpc.new/base/ccpu386 ccpu-tests EXCLUDE_FROM_
 add_subdirectory(test/ntvdm-exe/softpc softpc-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
-add_subdirectory(test/compat/command compat-command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
 add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries shared-nxvm-tests ccpu-bios-width-test
@@ -41,7 +40,7 @@ add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries sha
   monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test
   compat-guest-search-tests compat-guest-path-concurrency compat-guest-path-contracts)
 if(NTVDM_ARCHITECTURE STREQUAL "x86")
-  add_executable(ccpu-alu-oracle EXCLUDE_FROM_ALL test/observation/ccpu_alu_oracle.c)
+  add_executable(ccpu-alu-oracle EXCLUDE_FROM_ALL test/integration/observation/ccpu_alu_oracle.c)
   target_compile_options(ccpu-alu-oracle PRIVATE /W4 /WX)
   target_compile_definitions(ccpu-alu-oracle PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()

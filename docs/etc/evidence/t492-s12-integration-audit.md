@@ -34,7 +34,7 @@ The directory and ownership rules in
 | Addon owner or output | Unit evidence | Full integration witness or gap |
 | --- | --- | --- |
 | FATADD.SYS and FATADD.DLL | Default DLL unit covers enumeration, in-memory boot I/O, session reset and release. Audit SYS request and return status separately. | Real DOS install and drive use, plus Win95 visibility and file I/O. Retain registration failure coverage where it crosses the guest/host boundary. |
-| COMPAT95, RMMCMP95, IOSCMP95, PDBCMP95 | Focused CCPU fixtures in `test/addon/verify-machine.mjs`. Reuse bounded driver contracts in default units where controlled inputs are available. | COMPAT95 has a real DOS version gate. Existing focused RMM activation can supply one Win95 witness. Prove IOS and PDB are loaded and exercise their distinct service paths. |
+| COMPAT95, RMMCMP95, IOSCMP95, PDBCMP95 | Focused CCPU fixtures in `test/integration/addon/verify-machine.mjs`. Reuse bounded driver contracts in default units where controlled inputs are available. | COMPAT95 has a real DOS version gate. Existing focused RMM activation can supply one Win95 witness. Prove IOS and PDB are loaded and exercise their distinct service paths. |
 | LFNCMP95 VxD and VDD | Focused VDD contract loads the DLL and uses a real directory and codepage. Put deterministic request validation and error mapping under the actual owners. | The guest LFN gate needs an explicit provider witness. Copying the driver or writing SYSTEM.INI alone establishes deployment. |
 | INSIGNIA and MLTITASK | Audit deterministic VM callback and request lifecycle behavior with controlled inputs. | Exercise windowed DOS input, DOS/PE launch routing and completion with the intended loaded providers. Keep alternate profiles focused where they add a distinct branch. |
 | KRNLEXEC and SFTCON | KRNLEXEC has a focused machine fixture. Verify SFTCON's deterministic request and status rules in the default suite. | The existing SFTCON runner has real guest driver-present and driver-absent probes. Combine compatible positive scenarios while preserving negative configuration coverage. |
@@ -59,7 +59,7 @@ literal reachable reference. Static references can be imports or conditional
 calls. The other 156 rows therefore require caller and behavior review, and
 their count does not measure missing Full cases. The complete audit also
 includes runnable integration entries outside that directory, especially
-setup tests under `test/build`, runtime gates under `test/observation`, and
+setup tests under `test/tools/build`, runtime gates under `test/integration/observation`, and
 verification orchestrators under `tools/audit`. Entrypoint dispositions
 remain open until those callers and assertions have been checked.
 

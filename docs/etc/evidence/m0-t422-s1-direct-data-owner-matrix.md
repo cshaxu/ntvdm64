@@ -10,7 +10,7 @@ WOW32 route can be called restored?
 ## Inputs and procedure
 
 The read-side ABI is hash-pinned by
-`test/observation/verify-wow-user-profile.ps1`.  It verifies 49 instruction
+`test/integration/observation/verify-wow-user-profile.ps1`.  It verifies 49 instruction
 patterns in the immutable `USER.EXE` and emits the corresponding offsets.
 The write side was inspected in the current worker page domain,
 `wuman.c::WU32NotifyWow`, the target-local registration/object bindings and

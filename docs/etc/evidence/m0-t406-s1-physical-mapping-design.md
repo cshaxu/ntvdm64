@@ -399,7 +399,7 @@ Owner request: “我要的是咱们跑集成测试 比如mem.exe command.com ed
 programs, not the adapter fixture. No product source, EXE or guest media changed.
 Execution/document governance keeps this within the active S1 observation brief.
 
-The test-only test/observation/mapping_workload_observer.c was compiled with
+The test-only test/integration/observation/mapping_workload_observer.c was compiled with
 MSVC x86 /TC /MT /W4 /WX and kernel32.lib/user32.lib into
 build/M0-T406/S1/r002-workload-observation/mapping-workload-observer.exe.
 It creates a dedicated real Console, preserves ordinary product arguments and

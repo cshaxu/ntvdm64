@@ -1253,7 +1253,7 @@ markers to complete single-byte events. The original host consumer
 `nt_event.c::CalcNumberOfUnusedKeyEvents` uses this count to select the suffix
 of input history to return. The immutable guest is not the owner of this code.
 
-Reproducer: `test/observation/verify-keyboard-buffer-count.ps1 -BuildRoot
+Reproducer: `test/integration/observation/verify-keyboard-buffer-count.ps1 -BuildRoot
 O:/repos.hobby/ntvdm64/build/M0-T423/S6/keyboard-count-original` extracts the
 actual selected function, compiles MSVC x86 /MT and controls only ring state
 and reset. No guest or instruction executor is involved. Original source
@@ -1307,7 +1307,7 @@ actual failing run rather than infer success from another instrumented pass.
 
 ### Private keyboard-state observation
 
-The checked-in `test/observation/keyba_observed.c` includes the selected
+The checked-in `test/integration/observation/keyba_observed.c` includes the selected
 original keyba translation unit and wraps only its externally called unread
 counter. It snapshots markers, held count, output/pending state and scan data
 before calling that original counter/reset. The formal graph exposes a
@@ -1429,7 +1429,7 @@ original result; other port state fields are observations after its lock release
 Use the previous private-desktop nested-mem recipe, but set
 MVDM_TEST_KEYBOARD_REPORT to a fresh `.bin` path under O:/winnt/logs (CREATE_NEW
 rejects accidental evidence overwrite). After worker exit and cleanup, run
-test/observation/Read-KeyboardObservation.ps1 -Path that-file. The decoder
+test/integration/observation/Read-KeyboardObservation.ps1 -Path that-file. The decoder
 requires magic/version, exact mapped size, completed record kinds and zero
 overflow. It rejects the old text format in a negative check. The mapping stays
 process-owned until exit, so an explicit cleanup also preserves observations.
@@ -1466,7 +1466,7 @@ displace that valid make in the returned suffix. An ignored release before the
 unread make does not do so. This is a host input/history boundary, not guest
 code or a CPU-instruction conclusion.
 
-Reproducer: test/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary
+Reproducer: test/integration/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary
 -BuildRoot O:/repos.hobby/ntvdm64/build/M0-T423/S6/keyboard-history-boundary.
 The fixture composes extracted actual host_key_up, keys_in_6805_buff and
 ReturnUnusedKeyEvents; it controls an unread single-byte M marker, raw history
@@ -1564,7 +1564,7 @@ No S6 publication or closure is claimed.
 
 ### Actual prepend callers and duplicate-release provenance
 
-The diagnostic worker additionally substitutes test/observation/nt_event_observed.c,
+The diagnostic worker additionally substitutes test/integration/observation/nt_event_observed.c,
 which includes the entire selected original nt_event.c and wraps only its
 WriteConsoleInputVDMW call. The wrapper executes the unchanged production
 prepend, preserves result/last-error, then copies caller, count, written count,
@@ -1751,7 +1751,7 @@ The actual count and ReturnUnusedKeyEvents bodies then return both raw records,
 incorrectly including consumed M. This complements the earlier zero-packet
 release counterexample: raw events can under-count or over-count device events.
 
-Command: test/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary
+Command: test/integration/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary
 -BuildRoot O:/repos.hobby/ntvdm64/build/M0-T423/S6/keyboard-history-expanded-return.
 MSVC Win32/x86 /MT /W4 compilation succeeds. Eight controls pass; four
 preservation assertions fail (ignored release after make, captured duplicate
@@ -2028,7 +2028,7 @@ that a specific guest command produced it in a real run. Original cmd_to_6805
 send those through do_q_int. Direct cmd_to_8042 responses are distinct: its
 NTVDM branch clears output_full and must not be conflated with this case.
 
-Ran test/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary with
+Ran test/integration/observation/verify-keyboard-buffer-count.ps1 -HistoryBoundary with
 BuildRoot build/M0-T423/S6/keyboard-history-provenance-r1. MSVC x86 /MT builds;
 the test deliberately fails with eight controls passing and six preservation
 assertions failing (the four retained cases plus both new consumed-M replays).

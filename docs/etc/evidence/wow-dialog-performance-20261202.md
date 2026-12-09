@@ -36,7 +36,7 @@ sources, maps, candidates and frame sequences are retained under
   environment preflight, and cleans only its own stages/processes. Builds and
   tests run in recorded background processes. Failed attempts are retained.
 - `make-probe.py` derives a test-only observer from
-  `test/observation/wow_sol_options_probe.c`. The observer discovers native menu
+  `test/integration/observation/wow_sol_options_probe.c`. The observer discovers native menu
   command IDs, posts the actual command, captures actual client pixels and checks
   dialog closure / parent recovery. It does not use WM_PRINT, UpdateWindow or
   guest modifications to force the measured paint.

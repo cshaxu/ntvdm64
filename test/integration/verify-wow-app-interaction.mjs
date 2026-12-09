@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case, Guest, Mode, Rounds = '1', VisibleDesktop = '0', CaptureFault = '0',
     NoTrace = '0', RuntimeImages } = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot', 'Case'],
@@ -30,7 +30,7 @@ const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (root
     saveRuntimeManifest(root, path.join(out, 'runtime-manifest.json'));
     const target = Case === 'sol' ? path.join(root, 'SOL.EXE') : path.join(root, 'tests', 'GUEST', path.basename(guest));
     if (Mode === 'progman') {
-        const args = ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/test/prepare-progman-test.cmd'), [root, path.dirname(guest)])];
+        const args = ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'test/integration/setup/prepare-progman-test.cmd'), [root, path.dirname(guest)])];
         assert.equal((await runOwned(process.env.ComSpec || 'cmd.exe', args, {
             ...logs('program-groups'), windowsVerbatimArguments: true, timeout: 30000
         })).exit, 0, 'Program group preparation failed');

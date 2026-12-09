@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { packageBinaryRoot, runtimePackageUsers } from '../../observation/runtime-package.mjs';
+import { buildFixture, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { packageBinaryRoot, runtimePackageUsers } from '../observation/runtime-package.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 
 const pif = path.join(repo, 'assets/release/PIF.EXE');
 const mouse = path.join(repo, 'build/.ninja/fixtures-x64/mouse-tools');
 const nativeCmd = path.join(process.env.SystemRoot, 'System32/cmd.exe');
-const query = path.join(repo, 'test/observation/find-guest-copy-users.js');
+const query = path.join(repo, 'test/integration/observation/find-guest-copy-users.js');
 
 async function command(image, args, log, accepted = [0]) {
     const result = await runOwned(image, args, { stdout: log, timeout: 10000 });

@@ -2,7 +2,7 @@
 #include "lib/types/file.h"
 #include "lib/types/win32/test.h"
 #include "lib/kvm-window/window_interface.h"
-#include "../../../lib-nxvm/lib/fixtures/window_frame.h"
+#include "../../../support/lib-nxvm/window_frame.h"
 
 static lib_win32_handle entered, exited, retired, done;
 static lib_win32_wndproc original;

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const { Observer, Driver, EvidenceRoot } = fixtureOptions(['Observer', 'Driver', 'EvidenceRoot']);
 const out = freshEvidence('EvidenceRoot', ['--evidence-root', path.resolve(repo, EvidenceRoot)]);

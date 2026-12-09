@@ -199,13 +199,13 @@ diagnostic worker with `tools\build-fixtures.cmd x86 vm-continuation-observer`.
 The worker graph renames the bridge entry to mvdm_vm_bridge_bop_direct and
 interposes CmdDispatch in the test-only nt_bop object. Supply the resulting
 `diagnostics/vm-continuation/ntvdm.exe` from the x86 worker cache to
-`tools\test\stage-system32.cmd -DiagnosticNtvdm` with the usual package inputs.
+`test\integration\setup\stage-system32.cmd -DiagnosticNtvdm` with the usual package inputs.
 The staging command preserves the link map and generates a coherent manifest
 in the disposable test package. In RealCommand mode, command admission
 and input BOP16--18 delegate to production; old keyboard diagnostics cannot
 return fabricated success for these requests.
 
-Compile test/observation/win31_vm_unread_input_child.c as an ordinary native
+Compile test/integration/observation/win31_vm_unread_input_child.c as an ordinary native
 CUI test executable. Use the Node identity runner with `--continuation`,
 `--real-command`, `--unread-input-image` and `--unread-input-mode` (sequence,
 repeat, function, extended, or oem), plus the usual addon, package, installation,
@@ -272,7 +272,7 @@ not DBCS or guest-runtime codepage-switch acceptance.
 disposable Win95 installation copy. Supply the authored MLTITASK.386, INSIGNIA driver,
 test interrupt observer, diagnostic real-command package and console observer.
 The copy path must be an unused short `O:\tmp` path of the same length as the
-source, so `tools/test/relocate-guest-hives.cmd` and released `WINPATH.EXE replace-equal` can update copied registry values
+source, so `test/integration/setup/relocate-guest-hives.cmd` and released `WINPATH.EXE replace-equal` can update copied registry values
 without changing their extents. The test leaves the source installation
 unchanged, assigns conventional memory explicitly in its PIFs, and checks
 that native and DOS editor menus belong to different VMs and both commands

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readObservation, readObservationCsv, recordInputs } from '../observation/performance-evidence.mjs';
+import { buildOwnedPath, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readObservation, readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const labels = ['BuildOnly','CrossWorkers','PendingSend'];
 const flags = new Set(), argv = process.argv.slice(2), options = [];
@@ -89,7 +89,7 @@ async function packageForRun() {
         recordInputs(out('candidate-manifest.csv'),[manifest]);
         return pkg;
     }
-    await command('prepare-package','tools/test/prepare-wow-diagnostic.cmd',[out('media'),release],120);
+    await command('prepare-package','test/integration/setup/prepare-wow-diagnostic.cmd',[out('media'),release],120);
     const pkg=out('media/WINNT');
     for(const row of checkedRows(releaseRows,expected)) {
         const name=row.Name??row.name,sha=(row.Sha256??row.sha256).toUpperCase();

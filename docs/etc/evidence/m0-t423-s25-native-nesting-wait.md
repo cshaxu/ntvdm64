@@ -96,7 +96,7 @@ A negative probe substituted a live but deliberately non-registering
 `exit=0x000005b4` (`ERROR_TIMEOUT`) after about 11.6 seconds including test
 setup, rather than hanging or starting a target. Raw report:
 `build/M0-T423/S25/protocol24-stuck-live.txt`. The fixture source is
-`test/observation/ntw32_unregistered_worker.c`; it is not in any product
+`test/integration/observation/ntw32_unregistered_worker.c`; it is not in any product
 link. The complete protocol-24 native candidate then returned 0 and showed
 the Windows version for `cmd /c ver`, and returned `0x17` with
 `INNER-NATIVE-RETURNED` for the repository's nested script. Raw reports are

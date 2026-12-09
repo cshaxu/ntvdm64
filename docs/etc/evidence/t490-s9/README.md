@@ -36,7 +36,7 @@ Full has passing evidence for all 35 distinct gates, aggregated without
 repeating successful gates: build/t490-s9/full, full-resume, full-remaining,
 and the final FATADD Win95 subcase. The first Win95 gate failed before guest
 launch because test-copy relocation omitted PATCH/ROOT.DOS; the launcher then
-regenerated its PIF with the old path. tools/test/rebase-guest-paths.cmd now
+regenerated its PIF with the old path. test/integration/setup/rebase-guest-paths.cmd now
 relocates that existing metadata as well, retaining the exact PIF assertion.
 
 The first FATADD Win95 subcase completed its disk witness but timed out waiting

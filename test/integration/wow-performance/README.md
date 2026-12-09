@@ -1,6 +1,6 @@
 # WOW multiwindow acceptance replay
 
-This preserves the accepted performance handoff's real-window probe, rather than adding a replacement observer or simulated dialog. Source provenance: squash 787d4c175dce83b6464d6dbc1d0aac0e8f585f06, docs/etc/evidence/wow-performance-stage-handoff.md; original executable build used independent-tree build/base-advance-fd6871d65/partial-relations/timeline-probe.c. The probe preserves all executable tokens and line mappings (only its final empty line is removed); both local headers remain byte-identical to the P21 preserved inputs. provenance.json records both identities. The shared wow_probe_thread_snapshot.h remains in test/observation.
+This preserves the accepted performance handoff's real-window probe, rather than adding a replacement observer or simulated dialog. Source provenance: squash 787d4c175dce83b6464d6dbc1d0aac0e8f585f06, docs/etc/evidence/wow-performance-stage-handoff.md; original executable build used independent-tree build/base-advance-fd6871d65/partial-relations/timeline-probe.c. The probe preserves all executable tokens and line mappings (only its final empty line is removed); both local headers remain byte-identical to the P21 preserved inputs. provenance.json records both identities. The shared wow_probe_thread_snapshot.h remains in test/integration/observation.
 
 Build from repository root (x86 compiler required):
 

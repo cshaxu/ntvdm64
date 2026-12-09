@@ -3,7 +3,7 @@ foreach(pair IN ITEMS "query|wow_native_query_contract.c" "queue|wow_native_queu
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 kind)
   list(GET parts 1 source)
-  wow_unit(native_${kind}_reference "${NTVDM_REPO}/test/observation/${source}"
+  wow_unit(native_${kind}_reference "${NTVDM_REPO}/test/integration/observation/${source}"
     "/nologo /TC /MT /W4 /WX")
   set_property(TARGET native_${kind}_reference PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(output "${CMAKE_BINARY_DIR}/native-${kind}.exe")

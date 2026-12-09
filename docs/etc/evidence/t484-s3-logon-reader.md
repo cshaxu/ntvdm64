@@ -3,7 +3,7 @@
 B0028/B0029/B0030 still accepted an external C# LogonHelper and loaded it through
 Add-Type, despite their DOS probe producers already being CMD/native. Reuse the
 existing native logon-environment.exe and extract the already delivered latency
-runner's read/timeout/disposal logic into test/observation/logon-environment.ps1.
+runner's read/timeout/disposal logic into test/integration/observation/logon-environment.ps1.
 All four callers now share that same reader. Values stay in memory; process
 records contain only PID/start/image and existing reports contain names/lengths.
 Remove the three obsolete LogonHelper parameters; no current repository caller

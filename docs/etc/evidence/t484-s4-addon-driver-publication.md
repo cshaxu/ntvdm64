@@ -23,7 +23,7 @@ qualification. There is no publisher switch that bypasses that requirement.
 
 ## Observations and tests
 
-`test/build/Test-AddonPublication.ps1` exercises the real CMD entry in a fresh
+`test/tools/build/Test-AddonPublication.ps1` exercises the real CMD entry in a fresh
 build-owned output. It checks all14 image hashes and source/qualification fields;
 rejects a changed authored driver with an unmatched build receipt before touching
 the output; then supplies the matching test receipt and proves the changed image

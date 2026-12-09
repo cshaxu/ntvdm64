@@ -36,7 +36,7 @@ could therefore never be a live product provider.
 
 ## Verification
 
-1. `node tools/audit/Verify-T416S2WowCommandCarrier.mjs` passes: complete
+1. `node test/tools/audit/Verify-T416S2WowCommandCarrier.mjs` passes: complete
    fallback absence, original parser, run16's original command construction
    call, and the exact `CreateProcessW` command-buffer handoff.
 2. `test/broker/original_server_lifecycle.c` rebuilt in

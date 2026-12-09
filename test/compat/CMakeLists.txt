@@ -102,3 +102,5 @@ foreach(profile IN ITEMS paths temp files provider)
     -P "${CMAKE_CURRENT_SOURCE_DIR}/run-owned-file-test.cmake")
   set_tests_properties("compat-guest-contract-${profile}" PROPERTIES TIMEOUT 45)
 endforeach()
+
+include(command-path-tests.cmake)

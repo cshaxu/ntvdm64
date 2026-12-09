@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stageProcessRows } from '../../observation/pinned-test-process.mjs';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { findPackageProcess, pinTestProcess, stageProcessRows } from '../observation/pinned-test-process.mjs';
 import { observer } from './observe-private-dos.mjs';
 
 const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot', 'OutputRoot']);

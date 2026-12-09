@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence } from '../../../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence } from '../../../support/fixture-process.mjs';
 
 const options = fixtureOptions(['Tool', 'Out']);
 const tool = fs.realpathSync(options.Tool);

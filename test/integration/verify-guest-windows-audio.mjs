@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
 import { captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
@@ -168,13 +168,13 @@ try {
     const inputs = { version: Version, kind: Kind, probe: hashFile(image),
         media: Kind === 'both' ? Object.fromEntries(cases.map(item => [item.kind, item.mediaSha256])) : cases[0].mediaSha256,
         endpoint: hashFile(endpoint),
-        startupSource: hashFile(path.join(repo, 'test/observation/win31_startup_contract.asm')),
-        audioSource: hashFile(path.join(repo, 'test/observation/win31_audio.inc')) };
+        startupSource: hashFile(path.join(repo, 'test/integration/observation/win31_startup_contract.asm')),
+        audioSource: hashFile(path.join(repo, 'test/integration/observation/win31_audio.inc')) };
     writeJson(path.join(out, 'inputs.json'), inputs);
     if (midi) writeJson(path.join(out, 'midi-inputs.json'), {
         image: hashFile(path.join(destination, 'MIDIOK.EXE')),
-        source: hashFile(path.join(repo, 'test/observation/win31_midi_warning.inc')),
-        mediaSource: hashFile(path.join(repo, 'test/observation/midi_tones.asm'))
+        source: hashFile(path.join(repo, 'test/integration/observation/win31_midi_warning.inc')),
+        mediaSource: hashFile(path.join(repo, 'test/integration/observation/midi_tones.asm'))
     });
     audio = (async () => {
         for (const testCase of cases) {

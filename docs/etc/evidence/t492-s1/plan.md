@@ -168,11 +168,11 @@ The direct-call index is incomplete, so these counts are lower-bound static call
 
 | Priority | Script / ID | Distinct recorded direct callers | Migration requirement |
 | --- | --- | ---: | --- |
-| S3 shared | test/observation/isolated_package_cleanup.ps1 / S0480 | 156 | One test-only shared owner/cleanup implementation; preserve identity and ownership checks, physical O:/tmp boundary, process cleanup, manifest checks and failure propagation. No second cleanup state machine. |
-| S3 shared | test/observation/logon-environment.ps1 / S0481 | 20 | Reuse existing native environment provider; preserve its inputs and result contract without exposing values in audit output. |
+| S3 shared | test/integration/observation/isolated_package_cleanup.ps1 / S0480 | 156 | One test-only shared owner/cleanup implementation; preserve identity and ownership checks, physical O:/tmp boundary, process cleanup, manifest checks and failure propagation. No second cleanup state machine. |
+| S3 shared | test/integration/observation/logon-environment.ps1 / S0481 | 20 | Reuse existing native environment provider; preserve its inputs and result contract without exposing values in audit output. |
 | S3 shared | test/integration/win31_runtime_matrix_test.ps1 / S0384 | 11 | Preserve all matrix cases and their conditional semantics; reuse one common runner rather than duplicating setups. |
 | S3 shared | test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1 / S0171; New-Win95ProbeCopy.ps1 / S0172 | 9 / 8 | Preserve isolated guest copy and ownership/identity checks; share underlying staging and INI tools. Keep dynamically constructed callers. |
-| S3 shared | test/observation/guest_archive.ps1 / S0464; test/integration/Invoke-Win16ProbeBuild.ps1 / S0150 | 8 / 8 | Keep immutable guest-member validation and existing fixture build provider; do not rebuild original guest. |
+| S3 shared | test/integration/observation/guest_archive.ps1 / S0464; test/integration/Invoke-Win16ProbeBuild.ps1 / S0150 | 8 / 8 | Keep immutable guest-member validation and existing fixture build provider; do not rebuild original guest. |
 | S3 shared | tools/audit/native-source-graph.ps1 / S0669 | 6 | Centralize graph/dependency parsing and retain failure/negative checks; no new parallel parser. |
 | S3 integrated | tools/audit/Invoke-ProductVerification.ps1 / S0667 | orchestrator | Move Full orchestration after shared contracts exist; preserve every gate, environment classification, timeouts, cleanup and package identity. |
 | S4 | Remaining Python rows | per-file ledger | Delete S2 history first; reuse existing CMD/CMake and shared JS where appropriate. Preserve each required input, output and negative assertion. |

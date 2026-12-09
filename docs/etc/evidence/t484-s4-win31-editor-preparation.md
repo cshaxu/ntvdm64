@@ -49,8 +49,8 @@ commands, start/finish times, logs and result artifacts.
   product inputs/images justify reuse of the coherent published host package;
   test-only utilities are not product release artifacts.
 
-Checked-in tests: test/observation/verify-guest-ini.ps1,
-test/build/verify-win31-preparation.ps1 and the real shared runtime matrix.
+Checked-in tests: test/integration/observation/verify-guest-ini.ps1,
+test/integration/setup/verify-win31-preparation.ps1 and the real shared runtime matrix.
 
 ## Limits and remaining work
 

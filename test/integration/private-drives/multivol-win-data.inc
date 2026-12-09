@@ -10,4 +10,6 @@ mv_selector dw 0
 mv_segment dw 0
 mv_regs times 50 db 0
 mv_lba dw 0
+mv_data_lba dw 0
+mv_sectors_per_cluster dw 0
 mv_short db 'MARKER  TXT'

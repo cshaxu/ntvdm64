@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { writeJson } from '../../observation/fixture-process.mjs';
+import { writeJson } from '../../support/fixture-process.mjs';
 
 export const vmIdentitySignature = 0x4e544d56;
 

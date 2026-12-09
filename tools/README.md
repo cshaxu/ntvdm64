@@ -28,20 +28,20 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-`test/build-win95-editor.cmd output destination features [welcome-title-hex]`
+`test/tools/build-win95-editor.cmd output destination features [welcome-title-hex]`
 uses the same native editor-controller graph as Win31. Features are a quoted
 semicolon-separated list selected by the integration runner; the optional
 welcome title is1-63 nonzero guest ANSI bytes in hex. Generated code retains
 the existing input, geometry and blocking behaviors. Outputs stay below build/.
 
-`test/build-vm-identity.cmd output dos|retirement|reuse|controller [defines]`
+`test/tools/build-vm-identity.cmd output dos|retirement|reuse|controller [defines]`
 assembles the shared Win31/Win95 identity witnesses. Defines are a quoted,
 semicolon-separated list of the existing NASM `-DNAME=value` options. Output
 must be new and below repository build/. Each source kind uses a stable native
 cache and preserves its actual input options; test installation/configuration
 and runtime assertions remain with the integration runner.
 
-`test/build-win31-editor.cmd output destination mouse dosonly save first-dos first-before-second`
+`test/tools/build-win31-editor.cmd output destination mouse dosonly save first-dos first-before-second`
 builds the independent Win16 editor controller with five boolean switches.
 Output must be a new file below repository build/. Destination is the isolated
 Windows installation path embedded in test receipts. The stable native graph
@@ -49,21 +49,21 @@ tracks that path, switches and all assembly includes; it does not rebuild
 original guest binaries. DOSONLY rejects save and first-before-second modes.
 
 `build-fixtures.cmd x86 host-thread-boundaries` links the current original
-heartbeat/ICA objects. `node test/observation/verify-host-object-fixtures.mjs --suite host-thread-boundaries --output-root build/host-thread` runs their suspend,
+heartbeat/ICA objects. `node test/support/unit/verify-host-object-fixtures.mjs --suite host-thread-boundaries --output-root build/host-thread` runs their suspend,
 resume and lock-exclusion checks; no separate historical CPU graph.
 
 `build-fixtures.cmd x86|x64 thread-lifecycle` produces thread alert/join,
 session lifecycle and the shared-binding DLL fixtures. The existing
-`node test/observation/verify-host-object-fixtures.mjs --suite thread-lifecycle --output-root build/thread-lifecycle` delegates compilation to this CMD entry;
+`node test/support/unit/verify-host-object-fixtures.mjs --suite thread-lifecycle --output-root build/thread-lifecycle` delegates compilation to this CMD entry;
 `-Architecture` defaults to x86 and also supports x64.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;
-`presentation-font` supports x86/x64. `node test/observation/verify-console-contracts.mjs --output-root <fresh-build-path>`
+`presentation-font` supports x86/x64. `node test/integration/observation/verify-console-contracts.mjs --output-root <fresh-build-path>`
 runs native input/text checks on an owned private desktop and font snapshots.
 
 `build-fixtures.cmd x86|x64 package-resources` produces package-layout,
 firmware rejection, media-path and WOW initial-environment fixtures.
-`test/observation/verify-package-resources.mjs` runs both architectures with
+`test/integration/observation/verify-package-resources.mjs` runs both architectures with
 an explicit runtime input and fresh build evidence directory; media copying
 belongs to test setup, not a configure-time generator.
 
@@ -104,16 +104,16 @@ disk-space declaration against the actual x86 DEM profile; it is compile-only.
 initialization on x86/x64. `redirector-capacity` builds the Compat guest-copy
 fixture on both architectures. `command-redirection` and `redirector-providers`
 use the x86 worker graph. Run these cases with
-`node test/observation/verify-host-object-fixtures.mjs --suite redirector-family --output-root <fresh-build-path>`.
+`node test/support/unit/verify-host-object-fixtures.mjs --suite redirector-family --output-root <fresh-build-path>`.
 Run the PIF caller in a short working directory; its separate
 `--expect-long-startdir` case verifies the original64-byte rejection boundary.
 
-`test/build-memory-probes.cmd ems <new-build-output> <runtime-test-root>` builds
+`test/tools/build-memory-probes.cmd ems <new-build-output> <runtime-test-root>` builds
 the three EMS/DOS probes and writes their PIF/configuration files. EMS uses
 test/prepare-memory-pif.cmd and the existing PIF editor, with an authored test
 template that preserves the prior record fields. The runtime test directory
 must already exist.
-`test/build-memory-probes.cmd xms <new-build-output> <runtime-test-root>
+`test/tools/build-memory-probes.cmd xms <new-build-output> <runtime-test-root>
 [default|default-low|reserved] [normal|fault]` selects the XMS/INT15 and
 startup-fault variants. Reserved INT15 keeps its original low-DOS behavior.
 The output directory must be new and below this repository's build directory.

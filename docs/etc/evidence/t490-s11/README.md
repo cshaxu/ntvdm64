@@ -39,7 +39,7 @@ destination check, rejecting O:/WINNT and all its descendants before build or
 copy. The existing CMake generator was rerun successfully so the cached direct
 publisher has the same check. No host or addon binary was rebuilt/published.
 
-test/build/Test-PublicationBoundary.ps1 passed eight destination cases, both
+test/tools/build/Test-PublicationBoundary.ps1 passed eight destination cases, both
 publisher entry guards, and all 73 guest archive member identities. It is also
 wired into the existing Test-AddonPublication entry. The broader publication
 suite and Full were not rerun for this destination-only change. Raw results

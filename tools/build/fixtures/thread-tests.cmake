@@ -8,7 +8,7 @@ target_include_directories(standalone-cleanup_objects PRIVATE "${CMAKE_BINARY_DI
 ntvdm_source_projection(softpc_thread_exit.inc
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_thred.c"
   "VOID\nWINAPI\nhost_ExitThread(" "" "" FALSE)
-fixture(nt-thread-alert-fixture LINK test/observation/nt_thread_alert_compat_fixture.c)
+fixture(nt-thread-alert-fixture LINK test/integration/observation/nt_thread_alert_compat_fixture.c)
 target_include_directories(nt-thread-alert-fixture_objects PRIVATE
   "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
 set_property(TARGET nt-thread-alert-fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)

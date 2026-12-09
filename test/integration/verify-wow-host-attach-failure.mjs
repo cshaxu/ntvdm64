@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, ExpectedWow32Sha256, BuildRoot, FailureMode = 'AttachFailure' } =
     fixtureOptions(['PackageRoot', 'Observer', 'ExpectedWow32Sha256', 'BuildRoot'], ['FailureMode']);

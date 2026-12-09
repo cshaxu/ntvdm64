@@ -21,7 +21,7 @@ has native import-validation callers and needs separate treatment.
 
 ## Verification and limits
 
-Read source and searched tools/test/root CMake for the full deleted closure.
+Read source and searched test/integration/setup/root CMake for the full deleted closure.
 Post-deletion search has no remaining references in those current roots.
 Git reports no assets change. Five files/394 lines removed. No product or
 build graph changed; no new build, runtime test or publication is claimed.

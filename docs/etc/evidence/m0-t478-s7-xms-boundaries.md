@@ -50,7 +50,7 @@ Suballocator callback rollback remains the separate proposed S8.
 
 ## Focused verification
 
-`test/observation/verify-xms-block-boundaries.ps1` compiles the actual selected
+`test/integration/observation/verify-xms-block-boundaries.ps1` compiles the actual selected
 xmsblock.c with the product XMS flags and links original-mvdm-host-suballoc.lib.
 The fixture substitutes register storage and backing callbacks, not the
 allocation/reallocation logic. Unused move/query dependencies resolve only to

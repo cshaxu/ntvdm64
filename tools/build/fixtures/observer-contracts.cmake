@@ -23,8 +23,8 @@ foreach(kind IN ITEMS console palette guard-win101 guard-win31)
       set(observer win31_setup_write_guard)
     endif()
   endif()
-  fixture(observer-${kind} CL "test/observation/fixtures/${fixture_source}.c"
-    "test/observation/${observer}.c" "${hook}/startup_hooks.c"
+  fixture(observer-${kind} CL "test/integration/observation/fixtures/${fixture_source}.c"
+    "test/integration/observation/${observer}.c" "${hook}/startup_hooks.c"
     "${hook}/minhook/src/buffer.c" "${hook}/minhook/src/trampoline.c"
     "${hook}/minhook/src/hde/${decoder}.c")
   set_property(TARGET observer-${kind}_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11 /W4 /we4013)
@@ -35,7 +35,7 @@ foreach(kind IN ITEMS console palette guard-win101 guard-win31)
   endif()
 endforeach()
 if(NTVDM_ARCH STREQUAL "x64")
-  fixture(console-api-late CL test/observation/fixtures/console_api_late_fixture.c)
+  fixture(console-api-late CL test/integration/observation/fixtures/console_api_late_fixture.c)
   set_property(TARGET console-api-late_objects PROPERTY COMPILE_OPTIONS /nologo /std:c11)
   set_property(TARGET console-api-late_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/console-api/ntcon.exe"

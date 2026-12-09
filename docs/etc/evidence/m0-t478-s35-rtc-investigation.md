@@ -18,7 +18,7 @@ None of these source files alone identifies the current loaded guest owner.
 
 ## Controlled host-body finding
 
-`test/observation/verify-rtc-bios-contract.py --build-root
+`test/integration/observation/verify-rtc-bios-contract.py --build-root
 build/t478-s35/rtc-before` ran in owned background PID18308 with a 90-second
 compile and 15-second execution limit. It compiles the exact selected rtc_int
 body with its actual rtc_bios.h, using controlled CMOS/SAS/register/callback

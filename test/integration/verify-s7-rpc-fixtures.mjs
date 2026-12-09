@@ -5,8 +5,8 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const workerCases = ['ntvwm-execution', 'ntvwm-public-startup', 'frontend-root-parent', 'admitted-vdm',
     'frontend-io-fault', 'worker-console-exit'];

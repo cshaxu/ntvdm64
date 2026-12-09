@@ -15,7 +15,7 @@ binder instead of maintaining a second byte-patching implementation. Test-only
 path arguments are still provided by the runtime case. This is not a general
 binary patcher, new product component, or a new guest execution mechanism.
 
-Checked-in verification: test/build/verify-win31-probe-paths.ps1, supplied the
+Checked-in verification: test/integration/setup/verify-win31-probe-paths.ps1, supplied the
 native binder, two real assembled templates and a fresh build-owned output root.
 It verifies every non-field byte is unchanged, exact strings/zero padding and
 unchanged total sizes. Missing marker, duplicate marker, truncated field and

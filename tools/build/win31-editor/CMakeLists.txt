@@ -64,8 +64,8 @@ endforeach()
 configure_file(config.inc.in config.inc @ONLY NEWLINE_STYLE LF)
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/controller.exe"
   COMMAND "${NASM}" -f bin -p "${CMAKE_BINARY_DIR}/config.inc"
-    -o "${CMAKE_BINARY_DIR}/controller.exe" "${repo}/test/observation/win31_startup_contract.asm"
-  DEPENDS "${CMAKE_BINARY_DIR}/config.inc" "${repo}/test/observation/win31_startup_contract.asm"
+    -o "${CMAKE_BINARY_DIR}/controller.exe" "${repo}/test/integration/observation/win31_startup_contract.asm"
+  DEPENDS "${CMAKE_BINARY_DIR}/config.inc" "${repo}/test/integration/observation/win31_startup_contract.asm"
     "${editor}/editor-actions.inc" "${editor}/editor-routines.inc"
     "${editor}/editor-events.inc" "${editor}/editor-data.inc"
     "${editor}/frontend-mouse-request.inc" ${extra} "${NASM}" VERBATIM)

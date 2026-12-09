@@ -485,7 +485,7 @@ Execute both fixtures with the retained private, unswitched desktop observer
 build/M0-T425/S6/r005/observer.exe. The DOS fixture intentionally dispatches
 the original-shaped close callback and exits 73; native fixture exits zero.
 Raw reports are build/M0-T425/S8/r001/focused-*/. Actual assertions live in
-test/app/console_client_test.c and test/observation/ntvwm_presentation_test.c.
+test/app/console_client_test.c and test/integration/observation/ntvwm_presentation_test.c.
 
 - DOS: 100 identical publications produce no new protocol request/serial;
   cursor/font/palette/cell changes publish; a delta forces republication;

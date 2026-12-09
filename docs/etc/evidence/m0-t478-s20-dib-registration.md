@@ -65,4 +65,4 @@ all ten release hashes. Package e6000fef-d461-4e0f-b17c-decb791bd449
 is published only to this worktree assets/release. DOS4GW/NESticle remain
 owner-excluded, not counted as passing. No O:/winnt write or push. S21 follows.
 
-The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/observation/verify-native-contracts.mjs).
+The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/support/unit/verify-native-contracts.mjs).

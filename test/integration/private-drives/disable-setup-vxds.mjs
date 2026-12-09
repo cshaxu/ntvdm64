@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, repo } from '../../observation/fixture-process.mjs';
+import { buildOwnedPath, repo } from '../../support/fixture-process.mjs';
 
-import { inspectPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+import { inspectPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const ini = path.join(repo, 'assets/release/INI.EXE');
 

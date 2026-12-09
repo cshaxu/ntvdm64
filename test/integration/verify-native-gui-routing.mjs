@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const options = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix'], ['LaunchRoot', 'MonitorRpc', 'FullDeadlines']);
 const observer = fs.realpathSync(options.Observer);

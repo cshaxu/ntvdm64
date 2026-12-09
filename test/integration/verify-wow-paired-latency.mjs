@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from '../observation/performance-evidence.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const { BuildRoot, BaselineRoot, CandidateRoot, Observer, CompilerDriver } =
     fixtureOptions(['BuildRoot', 'BaselineRoot', 'CandidateRoot', 'Observer', 'CompilerDriver']);
@@ -21,7 +21,7 @@ const ems = path.join(here, 'verify-cpu-guest-programs.mjs');
 const release = path.join(repo, 'assets/release');
 const manifest = path.join(release, 'release-manifest.json');
 const prepare = path.join(repo, 'build/.ninja/build-tools/prepare-wow-diagnostic.cmd');
-const source = path.join(repo, 'test/observation');
+const source = path.join(repo, 'test/integration/observation');
 const packageRoot = at('media/WINNT');
 const binary = path.join(packageRoot, 'system32');
 const comparisons = ['ntvdm.exe', 'WOW32.DLL'];

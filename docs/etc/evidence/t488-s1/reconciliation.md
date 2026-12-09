@@ -33,7 +33,7 @@ Paths in the first column are historical; current paths are repository-relative.
 | 7 | src/ntvdm-exe/softpc/mvdm_vm_notification.c | BOP dispatch moved to compat/mvdm_vm_bridge.c:17 uses real BIOS ingress;18 returns BIOS word and repeat. IRQ notification remains compat/mvdm_vm_notification.c. No success stub found on this production chain. |
 | 8 | src/ntvdm-exe/softpc/mvdm_vm_wake.c | Integrated under compat: append overflow/allocation checks, exact VM/generation, peek versus consume, unread-buffer free on retire/reset. |
 | 9 | test/ntvdm-exe/softpc/mvdm_vm_notification_test.c | Integrated and expanded: failed generation preserves input; no duplicate return; physical make/release and modifier cases;40-record ordering, append/peek, VM isolation/reuse/reset; conversion failure retains record; F1 and F11/F12 modifiers. Existing CMake target uses current executor/compat providers; converter and broker boundaries are substitutes, not real PIC/guest coverage. |
-| 10 | tests/observation/win31_vm_unread_input_child.c | Retained under test/observation, expanded beyond z/sequence/repeat/F1 to extended/OEM and two-VM/two-round roles. Current verify-win31-identity.ps1 checks real child reports and BIOS peek/read; source retained, not an orphaned name match. |
+| 10 | tests/observation/win31_vm_unread_input_child.c | Retained under test/integration/observation, expanded beyond z/sequence/repeat/F1 to extended/OEM and two-VM/two-round roles. Current verify-win31-identity.ps1 checks real child reports and BIOS peek/read; source retained, not an orphaned name match. |
 
 ## Validation and limits
 

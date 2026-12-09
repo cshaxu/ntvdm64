@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from '../observation/performance-evidence.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const { BuildRoot, BaselineImages, BaselineWorker, BaselineProvider, CandidateImages, CandidateWorker,
     CandidateProvider, Observer, CompilerDriver, InstalledPackageRoot } = fixtureOptions(
@@ -16,10 +16,10 @@ const entry = path.join(here, 'verify-wow-diagnostic-cost.mjs');
 const sequence = ['baseline', 'composed', 'composed-repeat', 'baseline-repeat'];
 const environments = ['normal', 'normal-sampled', 'private'];
 const majorInputs = [fileURLToPath(import.meta.url), entry, fs.realpathSync(Observer), fs.realpathSync(CompilerDriver),
-    path.join(repo, 'test/observation/summarize-wow-callback-cost.mjs'),
+    path.join(repo, 'test/integration/observation/summarize-wow-callback-cost.mjs'),
     path.join(repo, 'test/support/wow-callback-correlation.mjs'),
     path.join(repo, 'test/support/wow-callback-correlation.test.mjs'),
-    path.join(repo, 'test/observation/performance-evidence.mjs')];
+    path.join(repo, 'test/integration/observation/performance-evidence.mjs')];
 const published = readManifest(path.join(repo, 'assets/release'));
 try {
     const baseline = frozenSet(BaselineImages, BaselineWorker, BaselineProvider);

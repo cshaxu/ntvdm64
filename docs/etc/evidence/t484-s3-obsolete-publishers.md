@@ -1,7 +1,7 @@
 # T484 S3 P212: retire obsolete single-image publishers
 
 This retrospective tool cleanup removes StageProductExecutable.mjs and
-StageWow32Provider.mjs. A current tools/test/CMake reference scan finds no
+StageWow32Provider.mjs. A current test/integration/setup/CMake reference scan finds no
 executable callers. Historical T404/T406/T412 evidence and the old proposal
 remain as provenance; EXECUTION.md's still-imperative single-image invocation
 is corrected to the already adopted coherent-package publication rules.

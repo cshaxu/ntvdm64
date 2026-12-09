@@ -1,5 +1,5 @@
 set(root "${CMAKE_BINARY_DIR}/diagnostics/common-return")
-set(header "${NTVDM_REPO}/test/observation/wow_common_return_diagnostic.h")
+set(header "${NTVDM_REPO}/test/integration/observation/wow_common_return_diagnostic.h")
 set(sources)
 foreach(name IN ITEMS wow_user_task_lifecycle wow_user_thunk_scope)
   set(input "${NTVDM_REPO}/src/compat/${name}.c")

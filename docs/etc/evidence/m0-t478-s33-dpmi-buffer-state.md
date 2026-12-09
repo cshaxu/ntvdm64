@@ -34,13 +34,13 @@ under authoritative process inspection. Subsequent admission checks identified
 missing active-packet syntax and proposal link; these were corrected before
 test implementation. Admission then passed (PID 30668).
 
-- `python test/observation/verify-dpmi-buffer-state.py --build-root build/t478-s33/buffer-state`
+- `python test/integration/observation/verify-dpmi-buffer-state.py --build-root build/t478-s33/buffer-state`
   (PID 27384): both original comparisons and 133 controlled x86 body checks pass.
   It compiles the original buffer/state bodies, excluding SegmentToSelector's
   guest executor. Register/selector dependencies are controlled, not real CPU
   execution. Release-style assertions are disabled; exhaustion checks the
   sentinel without dereferencing it, and does not claim safe exhaustion.
-- `test/observation/verify-guest-memory-lease.ps1 -BuildRoot build/t478-s33/lease-current`
+- `test/integration/observation/verify-guest-memory-lease.ps1 -BuildRoot build/t478-s33/lease-current`
   (child PID 20200, 180-second owned deadline): 45 boundary checks and session
   fixture exit zero. Existing test source and production source are unchanged.
 - `test/integration/verify-dpmi-int21-state.ps1 -PackageRoot build/t478-s32/package-final -BuildRoot <worktree>/build/t478-s33/int21-live -Observer build/t478-s32/observer.exe`

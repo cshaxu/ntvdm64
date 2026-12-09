@@ -55,7 +55,7 @@ The sibling source selection has no matching correction to adopt.
 
 ## Actual tests
 
-test/observation/verify-dem-directory-reset.ps1 compiles the selected original
+test/integration/observation/verify-dem-directory-reset.ps1 compiles the selected original
 demsrch.c through test/mvdm-host/dem_directory_reset_test.c using production
 Ninja DEM flags, x86 /MT CCPU40. No private types/algorithm are copied.
 Existing fixture seams supply unrelated CPU/host closure; actual filesystem

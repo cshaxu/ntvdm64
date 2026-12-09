@@ -1169,7 +1169,7 @@ delivered single-worker/dual-Hook gates; see
 | [T422 S2 planning handoff](evidence/m0-t422-s2-planning-handoff.md) | M0 T422 S2 | Owner-revised preservation closure and complete C-item transfer. | Retain through T422 acceptance. |
 | [T422 S3 message/task checklist](evidence/m0-t422-s3-message-task-checklist.md) | M0 T422 S3 handoff | Incomplete message/callback/task work transferred to successor S1; no functional closure. | Retain through successor acceptance. |
 | [T422 S2 reproducible run evidence protocol](operations/m0-t422-s2-run-evidence-protocol.md) | M0 T422 S2 | Defines unique run identity, frozen source/artifact inputs, non-overwriting logs, causal controls and sealed milestone retention. | Retain through T422 acceptance and explicit evidence-retention review. |
-| [WOW client-view translation fixture](../../test/observation/verify-wow-client-view-translation-contract.mjs) | M0 T422 S1 | Verifies the source-shaped client/server numeric relation, zero-pair rejection and overflow negative control; it is design evidence, not WOW16 acceptance. | Retain through S2 X01 closure. |
+| [WOW client-view translation fixture](../../test/integration/observation/verify-wow-client-view-translation-contract.mjs) | M0 T422 S1 | Verifies the source-shaped client/server numeric relation, zero-pair rejection and overflow negative control; it is design evidence, not WOW16 acceptance. | Retain through S2 X01 closure. |
 | [T420 S43 debugger capability ledger](evidence/m0-t420-s43-debugger-capability-ledger.md) | M0 T420 S43 | Selected original `dbg` source/caller inventory, event-transport investigation and required debugger acceptance matrix. | Retain through T420 completion. |
 | [T420 S44 VDD capability ledger](evidence/m0-t420-s44-vdd-capability-ledger.md) | M0 T420 S44 | Selected original VDD owner/caller inventory, package-local shadow-registry binding and completed production-path/lifecycle evidence. | Retain through T420 completion. |
 | [T420 S45 static registry admission audit](evidence/m0-t420-s45-shadow-registry-admission-audit.md) | M0 T420 S45 | Actual worker import baseline, original-reader classification and same-shaped immutable-provider design. | Retain through T420 completion. |
@@ -3354,3 +3354,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S3 SPC486 delivery](evidence/t495-s3-spc486-delivery.md) and [Full integration receipt](evidence/t495-s3-spc486-full-verification.json).
 
 - [T495 S4 SPC486 units and repairs](evidence/t495-s4-spc486-units.md).
+- [T495 S5 P4 test layout and Full delivery](evidence/t495-s5-test-layout-delivery.md).

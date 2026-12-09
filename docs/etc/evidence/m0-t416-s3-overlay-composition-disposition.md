@@ -15,7 +15,7 @@ the established standalone x86 ownership and failure contracts?
 - Every tracked overlay file was compared with its complete original source
   where one exists.  The audit checked definition/caller/build edges with
   `rg`, generated the C-VID table from `c2cpusad.h`, and ran
-  `node tools/audit/Verify-T411CvidcVectorContract.mjs` using Node 22.
+  `node test/tools/audit/Verify-T411CvidcVectorContract.mjs` using Node 22.
 
 The current physical implementation inventory is seven MVDM source/header
 files / **221 lines** and one OpenNT-host fragment / **27 lines** (README files

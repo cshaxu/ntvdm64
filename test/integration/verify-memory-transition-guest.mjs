@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { RuntimeRoot, Observer, BuildRoot, Case, DosOnly = '0' } =
     fixtureOptions(['RuntimeRoot', 'Observer', 'BuildRoot', 'Case'], ['DosOnly']);
@@ -11,7 +11,7 @@ const observer = fs.realpathSync(Observer);
 const runtime = fs.realpathSync(RuntimeRoot);
 const cache = path.join(repo, 'build/.ninja/fixtures-x86');
 const probes = path.join(cache, 'guest-probes/memory-transition');
-const sources = path.join(repo, 'test/observation');
+const sources = path.join(repo, 'test/integration/observation');
 const int32 = ['S38_INT32_RETURN_OK', 'S38_FAULT32_RETURN_NEGATIVE_OK', 'S38_HARDWARE_IRQ_RETURN_OK'];
 const desc32 = ['S38_DESCRIPTOR_CLIENT32_OK', 'S38_DESCRIPTOR_REJECTION_PRESERVATION_OK'];
 const tsrMarkers = ['S38_TSR_PARENT_RETURN_OK', 'S38_TSR_FOLLOWING_DPMI_CLIENTS_OK',
@@ -72,7 +72,7 @@ function prepareInputs(name, out, source, tsr) {
 }
 
 async function prepareEms(out, stage, binary) {
-    const script = path.join(repo, 'tools/test/prepare-ems-test.cmd');
+    const script = path.join(repo, 'test/integration/setup/prepare-ems-test.cmd');
     const prepare = (folder, tag) => runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(script, [folder])],
         { windowsVerbatimArguments: true, stdout: path.join(out, 'ems-' + tag + '.txt'), timeout: 15000 });

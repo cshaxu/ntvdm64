@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
-import { runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { processCommandRowsForImage, stageProcessRows } from '../../observation/pinned-test-process.mjs';
+import { runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { processCommandRowsForImage, stageProcessRows } from '../observation/pinned-test-process.mjs';
 
 const enter=131073, escape=196609, ctrl=196612, alt=196613;
 const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);

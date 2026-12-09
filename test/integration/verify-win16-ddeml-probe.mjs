@@ -3,9 +3,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 
 const { PackageRoot, Observer, BuildRoot, DdemlImage, ExpectedDdemlSha256, Case = 'init',
     SelfCallbackControl = '0', WindowWordControl = '0' } = fixtureOptions(
@@ -28,7 +28,7 @@ const probe = register ? 'DDREG' : 'DDINIT';
 const variant = (words ? 'DDWORD' : probe) + (self ? '-self' : '');
 const prepared = file('prepared');
 const guestImage = path.join(prepared, probe + '.EXE');
-const source = path.join(repo, 'test/observation', 'win16_ddeml_' + (words ? 'window_word' : kind) + '_probe.asm');
+const source = path.join(repo, 'test/integration/observation', 'win16_ddeml_' + (words ? 'window_word' : kind) + '_probe.asm');
 const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/win16');
 const userenv = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');
 const witnessNames = ['DPRE.BIN', 'DPOST.BIN', 'DSTAGE.BIN', 'DINIT.BIN', 'DREG.BIN'];
@@ -90,12 +90,12 @@ try {
     const assembler = execFileSync('where.exe', ['nasm.exe'], { windowsHide: true, encoding: 'utf8', timeout: 10000 }).split(/\r?\n/)[0];
     const built = await buildFixture(['x86', 'win16-probes'], { stdout: file('assemble.out'), stderr: file('assemble.err') });
     assert.equal(built.exit, 0, 'DDEML guest probe build failed');
-    await run('prepare', cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/test/prepare-test-inputs.cmd'),
+    await run('prepare', cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'test/integration/setup/prepare-test-inputs.cmd'),
         [prepared, path.join(cache, variant + '.EXE'), probe + '.EXE', dll, 'DDEML.DLL'])], 120000, process.env, true);
     receipt('inputs.csv', [source, script, observer, assembler, guestImage, dll]);
     const reader = await buildFixture(['x64', 'logon-environment'], { stdout: file('environment-build.out'), stderr: file('environment-build.err') });
     assert.equal(reader.exit, 0, 'Current-token environment probe build failed');
-    receipt('environment-inputs.csv', [userenv, path.join(repo, 'test/observation/logon-environment.mjs')]);
+    receipt('environment-inputs.csv', [userenv, path.join(repo, 'test/integration/observation/logon-environment.mjs')]);
     const user = await logonEnvironmentVariables(userenv, file('environment-process.json'));
     await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         const tests = path.join(stage, 'tests');

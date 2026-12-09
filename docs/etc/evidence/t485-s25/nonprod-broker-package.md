@@ -11,7 +11,7 @@ VCDEX and VJOY members. The synthetic broker identity fixture still tests the
 
 | File | Contract and current dependency |
 | --- | --- |
-| `test/observation/isolated_package_cleanup.ps1` | Uses the existing native `ntvdm-package-id --manifest` parser for supported component sets, relative paths and common GUID. It also checks every image hash and compares the manifest GUID to the embedded NTSRV identity. The existing partial snapshot helper keeps its behavior. |
+| `test/integration/observation/isolated_package_cleanup.ps1` | Uses the existing native `ntvdm-package-id --manifest` parser for supported component sets, relative paths and common GUID. It also checks every image hash and compares the manifest GUID to the embedded NTSRV identity. The existing partial snapshot helper keeps its behavior. |
 | `test/broker/verify-package-fresh-stage.ps1` | Creates two fresh package IDs independently. Reuses physical staging with `-BindTestIdentity` to bind the fixture probe without editing a published file. |
 | `test/broker/verify-package-identity.ps1` | Keeps the selected synthetic identity participants, distinct endpoints, mixed-file rejection and missing-resource rejection. The source comment distinguishes broker scope from the release manifest. |
 | `test/broker/verify-package-isolation.ps1` | Reuses the manifest and embedded identity check. Tests two live NTSRV instances, expected same-identity guard rejection, B reconnecting after A is stopped, and no fallthrough from A to B. |

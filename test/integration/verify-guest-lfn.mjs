@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot } = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
@@ -45,7 +45,7 @@ try {
                 fs.copyFileSync(probe, image);
                 saveRuntimeManifest(runtime, path.join(evidence, 'manifest.json'));
                 writeJson(path.join(evidence, 'inputs.json'), [probe, fileURLToPath(import.meta.url),
-                    path.join(repo, 'test/observation/guest_lfn_probe.asm')].map(file => ({ file, sha256: hashFile(file) })));
+                    path.join(repo, 'test/integration/observation/guest_lfn_probe.asm')].map(file => ({ file, sha256: hashFile(file) })));
                 const log = path.join(evidence, 'observer.txt');
                 const guest = { kind, work, evidence, log, ready: path.join(work, 'READY.BIN'), completed: false };
                 guest.run = runOwned(observer, [path.join(binary, 'run16.exe'), work, log,

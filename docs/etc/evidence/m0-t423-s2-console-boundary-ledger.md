@@ -51,7 +51,7 @@ audit. S1 build-only waiver does not apply to S2.
 Read cmdexec.c::cmdExec32/cmdCreateProcess, cmdmisc.c::cmdGetNextCmd and
 nt_event.c::nt_block_event_thread/nt_resume_event_thread/nt_process_suspend_event.
 The source order is now guarded by
-test/observation/verify-dos-frontend-handoff-source.ps1; six assertions passed
+test/integration/observation/verify-dos-frontend-handoff-source.ps1; six assertions passed
 on c39b9ca0c production source. This is a source-order test, not runtime proof.
 
 1. cmdExec32 calls nt_block_event_thread(0) before starting cmdCreateProcess.
@@ -103,7 +103,7 @@ No S2 runtime pass is claimed by the source guard.
 
 ## Build-selected Console surface inventory
 
-Run test/observation/audit-dos-console-build-surface.ps1 against the S1 formal
+Run test/integration/observation/audit-dos-console-build-surface.ps1 against the S1 formal
 build.ninja; add -Callsites for reproducible file/line candidates. The script
 removes comments/string literals, reads only graph-selected worker C files,
 and does not generate output outside build. It is not a preprocessor or call
@@ -731,7 +731,7 @@ failure path and make active-lease loss bounded without treating normal root
 completion/resident waiting as a fatal event.
 
 The dialog hypothesis is now runtime-proven. A read-only test-owned worker
-window snapshot (test/observation/worker_window_snapshot.c, x86 /MT, object
+window snapshot (test/integration/observation/worker_window_snapshot.c, x86 /MT, object
 and EXE below build/M0-T423/S2) enumerates the observer's explicitly named
 private desktop, filters windows to the verified worker PID and reads text
 with bounded SendMessageTimeout. It sends no input or close messages.
@@ -1581,7 +1581,7 @@ SHA-256 of tested inputs/artifact:
 
 Follow-up verification on the same repair: the default native fixture also
 passes original Check/Update/Get/ExitVDM lifecycle. Real RPC suite
-`tools/audit/Verify-BasesrvProduct.mjs` returned zero with
+`test/tools/audit/Verify-BasesrvProduct.mjs` returned zero with
 OPENNT_BROKER_PRODUCT_BUILD=`build/M0-T423/S1/restart-formal-x86`,
 OPENNT_BROKER_TEST_BUILD=`build/M0-T423/S2/rpc-stop-drain-20260926`, and
 OPENNT_BROKER_TEST_LOGS=`O:/winnt/logs`. It verified original command delivery,
@@ -1725,7 +1725,7 @@ for this T; headless verification is sufficient. This supersedes the foreground
 gameplay gate for T423 only, not DOS/native/lifecycle or publication requirements.
 The proposal and active brief record this exception explicitly.
 
-Added test/observation/observe-wow-frontiers.ps1: launches each original guest
+Added test/integration/observation/observe-wow-frontiers.ps1: launches each original guest
 on the observer's unswitched private desktop, reads test-owned worker windows,
 records bounded outcomes, cleans package processes and verifies unchanged
 SYSTEM.INI. It neither sends input nor bypasses the existing modal. This is a
@@ -2284,7 +2284,7 @@ ownership/input and full failure-matrix requirements still prevent S2 closure.
 Reused the unchanged test-only KMTST.COM from
 build/M0-T420/S25/keymouse-r12 with its manifest SHA-256
 E7AD00E9C0DB2E3113ACDFF83984078F42DC1267E9464A55F2FD301387BB6255;
-test/observation/keymouse_capability.asm is unchanged since 49785e1b9.
+test/integration/observation/keymouse_capability.asm is unchanged since 49785e1b9.
 This is an authored test probe, not modified product guest media.
 The native observer now logs failure stage/error and supports an opt-in
 MVDM_TEST_KEYMOUSE_SHARED_CONSOLE=1 path. Its original new-Console/AttachConsole
@@ -2590,7 +2590,7 @@ event type is local-only and is not an admissible wire frame.
 | SetConsoleActiveScreenBuffer precedes palette publication | Mode, surface generation and palette ordering must survive transport; late chunks from a retired surface cannot repaint a new mode. |
 | Text return reselects original text surface | Keep ordered text/stream/control events and existing final-output barrier; graphics latest-frame coalescing must not discard text or lifecycle events. |
 
-`test/observation/verify-dos-video-source-contract.ps1` passes 13 source
+`test/integration/observation/verify-dos-video-source-contract.ps1` passes 13 source
 assertions covering producer bit depth, orientation, compression, palette
 table, original buffer/palette calls, write-lock/invalidation order, inclusive
 edges and the existing guest probe's mode13h-to-mode3 sequence. This is a
@@ -2855,7 +2855,7 @@ Window rendering, and do not close S2 or deliver a production P.
 
 ### Real guest frame witness and unresolved text return
 
-Added test/observation/video_frame_delivery.asm: an independently authored
+Added test/integration/observation/video_frame_delivery.asm: an independently authored
 mode-13 DOS probe writes color indices 12h and 2Ah into the two 32,000-byte
 halves of A000h, waits 55 BIOS ticks, then selects mode 3, prints a marker and
 exits. Its default variant waits another 18 ticks after printing; NASM
@@ -2872,7 +2872,7 @@ This is instrumented frontend integration evidence, not a test of production
 launcher path discovery or final Window rendering.
 
 Reproducer: NASM -f bin -o build/M0-T423/S2/VFRAME.COM
-test/observation/video_frame_delivery.asm; then
+test/integration/observation/video_frame_delivery.asm; then
 test/integration/verify-video-frame-delivery.ps1 with FormalBuild
 build/M0-T423/S1/restart-formal-x86, WowBuild
 build/M0-T423/S1/restart-wow-x86, Backup
@@ -3743,7 +3743,7 @@ infer the missing initialized count from the already incorrect request.
 The selected rung is a registered local correction to the retained original
 owner, not an independent reimplementation.
 
-Reproducer: test/observation/verify-unused-key-return.ps1 extracts the exact
+Reproducer: test/integration/observation/verify-unused-key-return.ps1 extracts the exact
 production function and compiles test/app/unused_key_return_test.c with MSVC
 x86 /MT. Its external history/write/cleanup functions are controlled fixtures,
 not a claim that the whole Console implementation is tested. The red run at
@@ -3833,7 +3833,7 @@ rounds after one warmup round cover 51 channel lifetimes with fresh generations;
 the process handle count must match before and after the measured rounds.
 This does not claim that arbitrary scheduling interleavings are exhausted.
 
-Build: test/observation/build-console-channel-lifetime.ps1 -BuildRoot
+Build: test/integration/observation/build-console-channel-lifetime.ps1 -BuildRoot
 build/M0-T423/S2/channel-lifetime-r2, MSVC x86 /MT. The first link attempt
 omitted the existing grid implementation and failed; the reproducible builder
 now compiles that actual provider too, not a stub. Existing production compiler
@@ -3856,7 +3856,7 @@ entire broker/guest completion-race matrix or the physical pointer/focus gate.
 ### Current compiled Console owner reconciliation
 
 At production revision 94762fa70, reran
-test/observation/audit-dos-console-build-surface.ps1 against
+test/integration/observation/audit-dos-console-build-surface.ps1 against
 build/M0-T423/S1/restart-formal-x86/build.ninja with the installed MSVC x86
 dumpbin. The graph selects 411 distinct worker C units; the lexical inventory
 has 248 occurrences in 17 files and 88 spellings, including definitions and
@@ -3965,7 +3965,7 @@ before-late-exit subcase, not untested topology combinations or S2 as a whole.
 
 Added -NestedDosChild to Verify-BrokerFinalLifecycle.ps1, requiring
 -DosNativeLoss and optionally -LauncherLoss. The authored
-test/observation/dos-native-dos-loss.bat starts CMD /c run16 COMMAND, then
+test/integration/observation/dos-native-dos-loss.bat starts CMD /c run16 COMMAND, then
 checks the native result, prints recovery markers and runs MEM. No original
 guest media is modified. The private observer holds input behind a gate until
 the nested COMMAND prompt and its exact launcher process are established.
@@ -4242,7 +4242,7 @@ O:/winnt/logs; tests clean up retained survivors only after their assertions.
 | Guest keyboard/mouse | keymouse-observer / keymouse-guest | Existing authored KMTST and production observer return 0 after keyboard, modifier-release, mouse callback and normal return checks. No physical desktop interaction is certified. |
 | Headless WOW3 | wow-winmine / wow-sol / wow-write | All remain alive through the 16-second samples at the existing NETWORK.DRV modal. Observer timeout is an observation bound, not app completion or gameplay acceptance. |
 
-The native fixture source is test/observation/run16_unpaired_native_test.c;
+The native fixture source is test/integration/observation/run16_unpaired_native_test.c;
 build-run16-unpaired-native.ps1 builds x86 /MT CUI and GUI variants below build.
 Run each through console-startup-observer with MVDM_OBSERVER_PRIVATE_DESKTOP=1,
 TEST_RUNTIME_ROOT set to the package and UNPAIRED_NATIVE_REPORT to its assertion
@@ -4407,7 +4407,7 @@ stopped/joined normally. Across 85 cases, no owned-handle growth is allowed.
 Only broker attachment is substituted; no original guest or production file
 changes. The suspended child never executes guest or other application code.
 
-x86 /MT compilation succeeds via test/observation/build-console-channel-lifetime.ps1
+x86 /MT compilation succeeds via test/integration/observation/build-console-channel-lifetime.ps1
 under build/M0-T423/S2/channel-terminal-eof. Fixture SHA-256:
 2B800CC4203D08D43699CE6924A1FCACAD59C871B416364148BE882997816949.
 Two unswitched private-desktop runs, O:/winnt/logs/m0-t423-s2-channel-terminal-eof-a
@@ -4427,7 +4427,7 @@ Terminal. That gate stays open. This fixture never clips or moves the pointer.
 
 ### Guest progress after frontend loss: retained completion failure
 
-test/observation/frontend_loss_noio.asm is an independently authored COM probe,
+test/integration/observation/frontend_loss_noio.asm is an independently authored COM probe,
 not modified original media. It creates logs/NIOREADY, polls for logs/NIOGO,
 then creates logs/NIODONE and invokes DOS exit 7. It makes no Console input or
 output request. The native controller frontend_loss_noio_test.c creates GO
@@ -4553,7 +4553,7 @@ Reproducible checked-in tests:
   the asynchronous process watch; it now waits for that actual cleanup with
   the same bounded deadline already used by sibling tests, without weakening
   the re-entry/wakeup assertions.
-- test/observation/frontend_loss_noio_test.c plus the unchanged authored
+- test/integration/observation/frontend_loss_noio_test.c plus the unchanged authored
   frontend_loss_noio.asm: the native controller captures the exact worker
   before ending the root. Abnormal root=91 closes the worker without any guest
   Console request. --normal holds the native target until the controller has

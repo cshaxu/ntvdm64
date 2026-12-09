@@ -3,11 +3,11 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, readPackageIdentity, requirePrivateDesktop,
-    runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
-import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../../observation/pinned-test-process.mjs';
-import { withTestInputEvent } from '../../observation/test-input-event.mjs';
+    runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { withTestInputEvent } from '../observation/test-input-event.mjs';
 
 const modes = {
     identity: [['Fixture'], ['ScopeDll']],

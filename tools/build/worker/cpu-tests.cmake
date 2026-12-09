@@ -139,7 +139,7 @@ if(SPC486)
   worker_group(ccpu-spc486 "ccpu-spc486.exe")
 endif()
 worker_unit("obj/tests/native-int-prefix.obj"
-  "${NTVDM_REPO}/test/observation/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
+  "${NTVDM_REPO}/test/integration/observation/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
 worker_link("native-int-prefix.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/native-int-prefix.obj")
 worker_group(native-int-prefix "native-int-prefix.exe")

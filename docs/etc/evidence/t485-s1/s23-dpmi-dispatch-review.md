@@ -268,7 +268,7 @@ as fresh final-package passes. Remaining points have these specific contracts:
   caller offset. X00258/X00259/X00261 admit the existing DOS metadata pairs
   46/66 and47/67 and map their25/2-byte packets. X00262 initializes format42's
   length to5/7 based on packet flags rather than using uninitialized Length.
-  test/observation/dpmi_ioctl_boundary.c records actual buffer lengths and
+  test/integration/observation/dpmi_ioctl_boundary.c records actual buffer lengths and
   balance around the real translator, with a test-only device token and no disk
   writes. These are packet-contract fixes, not application-name exceptions.
 - X00263: a32-bit track packet's selector at+13 lies outside the13-byte

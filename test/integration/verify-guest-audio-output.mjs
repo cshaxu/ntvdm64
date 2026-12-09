@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case = 'all', DebugObserver } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'DebugObserver']);
@@ -99,7 +99,7 @@ function mediaResult(bytes) {
 async function observeAudio(name, item) {
     const out = casePath(name);
     const file = path.join(cache, item.file);
-    const sources = [file, path.join(repo, 'test/observation', item.source), envImage, audioImage,
+    const sources = [file, path.join(repo, 'test/integration/observation', item.source), envImage, audioImage,
         path.join(repo, 'test/integration/audio-output/audio_output_observer.c'), observer];
     writeJson(path.join(out, 'inputs.json'), sources.map(file => ({ file, sha256: hashFile(file) })));
     await withPhysicalRuntimeStage(runtime, observer, async (stage, binary) => {

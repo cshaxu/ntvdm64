@@ -54,7 +54,7 @@ function(fixture name link_mode)
   add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
 endfunction()
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(ccpu-alu-oracle CL test/observation/ccpu_alu_oracle.c)
+  fixture(ccpu-alu-oracle CL test/integration/observation/ccpu_alu_oracle.c)
 endif()
 fixture(application-search-test CL test/lib-win32/process-image/application_search_test.c
   src/lib-win32/process-image/application_search.c)
@@ -70,7 +70,7 @@ fixture(monitor-printer CL test/compat/monitor_printer_test.c src/compat/mvdm_vd
 set_property(TARGET monitor-printer_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
 fixture(audio-output-observer CL test/integration/audio-output/audio_output_observer.c)
 set_property(TARGET audio-output-observer_objects PROPERTY FIXTURE_LIBRARIES ole32.lib uuid.lib winmm.lib)
-fixture(logon-environment CL test/observation/logon_environment.c)
+fixture(logon-environment CL test/integration/observation/logon_environment.c)
 set_property(TARGET logon-environment_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX)
 set_property(TARGET logon-environment_objects PROPERTY FIXTURE_LIBRARIES userenv.lib advapi32.lib)
 include(wow-host-contracts.cmake)
@@ -86,11 +86,11 @@ include(wow-ui-probes.cmake)
 include(media-owner.cmake)
 include(win95-probes.cmake)
 set(observer_targets)
-foreach(pair IN ITEMS "console-startup-observer|test/observation/console_startup_observer"
-    "wow-exception-observer|test/observation/wow_exception_observer"
-    "input-milestone-test|test/support/input_milestone_test" "worker-window-snapshot|test/observation/worker_window_snapshot"
+foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/console_startup_observer"
+    "wow-exception-observer|test/integration/observation/wow_exception_observer"
+    "input-milestone-test|test/support/input_milestone_test" "worker-window-snapshot|test/integration/observation/worker_window_snapshot"
     "run16-direct-command-observer|test/integration/native-launcher/run16_direct_command_observer"
-    "terminal-observer|test/observation/console_terminal_observer")
+    "terminal-observer|test/integration/observation/console_terminal_observer")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
   list(GET parts 1 source)
@@ -166,7 +166,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   foreach(pair IN ITEMS "S34N|test/integration/command-stream/command_native_child_fixture.c"
       "S34E|test/integration/command-stream/command_stream_echo_fixture.c"
       "command-stream-observer|test/integration/command-stream/command_stream_observer.c"
-      "keymouse-capability-observer|test/observation/keymouse_capability_observer.c")
+      "keymouse-capability-observer|test/integration/observation/keymouse_capability_observer.c")
     string(REPLACE "|" ";" parts "${pair}")
     list(GET parts 0 name)
     list(GET parts 1 source)
@@ -384,7 +384,7 @@ include(base-contracts.cmake)
 include(blocked-video.cmake)
 include(console-contracts.cmake)
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(fatadd-provider-unit CL test/addon/fatadd/fat-addon-contract.c)
+  fixture(fatadd-provider-unit CL test/addon/win95-drv/fatadd/fat-addon-contract.c)
 endif()
 include(dpmi-buffer.cmake)
 
@@ -417,7 +417,7 @@ if(NTVDM_ARCH STREQUAL "x64")
   set(observer_compiler "$ENV{SystemRoot}/Microsoft.NET/Framework64/v4.0.30319/csc.exe")
   foreach(name IN ITEMS window-inspector tabstop-reader)
     string(REPLACE "-" "_" source_name "${name}")
-    set(source "${NTVDM_REPO}/test/observation/${source_name}.cs")
+    set(source "${NTVDM_REPO}/test/integration/observation/${source_name}.cs")
     file(TO_NATIVE_PATH "${source}" native_source)
     file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/${name}.exe" native_output)
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.exe"
@@ -428,9 +428,9 @@ if(NTVDM_ARCH STREQUAL "x64")
     add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
   endforeach()
 endif()
-fixture(win31-probe-paths CL test/observation/win31_probe_paths.c)
-fixture(addon-publication-file-lock CL test/integration/addon-publication/addon_publication_file_lock.c)
-fixture(startup-modal-fixture CL test/observation/startup_modal_fixture.c)
+fixture(win31-probe-paths CL test/integration/observation/win31_probe_paths.c)
+fixture(addon-publication-file-lock CL test/integration/tools/addon-publication/addon_publication_file_lock.c)
+fixture(startup-modal-fixture CL test/integration/observation/startup_modal_fixture.c)
 set_property(TARGET startup-modal-fixture_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 
 if(NTVDM_ARCH STREQUAL "x64")

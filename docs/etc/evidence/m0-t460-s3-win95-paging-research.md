@@ -35,7 +35,7 @@ evidence supplies that distinction. No disassembled implementation is imported.
 
 ## Verification and installation
 
-Independent producer: `test/observation/build-win95-loader-probe.ps1` and
+Independent producer: `test/integration/observation/build-win95-loader-probe.ps1` and
 `win95_loader_probe.c`. Runtime entry: `verify-win95-loader.ps1`, with
 `-AfterMigration -Paging Off` versus `-AfterMigration -Paging On`.
 `test/component-integration/win95_paging_result_test.py --off <off-run>

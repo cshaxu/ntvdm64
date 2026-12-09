@@ -40,7 +40,7 @@ ntvdm_source_projection(native_input_geometry.inc "${NTVDM_REPO}/src/ntvwm-exe/p
 set(window_diagnostics src/compat/native_console_diagnostics.c
   src/lib-win32/process-observation/console_members.c)
 fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)
-fixture(native-window-sizing CL test/observation/native_window_sizing_probe.c)
+fixture(native-window-sizing CL test/integration/observation/native_window_sizing_probe.c)
 fixture(ntvwm-carrier-guard CL test/integration/native-console/ntvwm_carrier_guard_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
 fixture(ntvwm-carrier-order CL test/ntvwm-exe/ntvwm_carrier_order_test.c)

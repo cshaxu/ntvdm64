@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, runOwned } from '../observation/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, packageBinaryRoot } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, runOwned } from '../support/fixture-process.mjs';
+import { assertNoConflictingPackageBroker, packageBinaryRoot } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, ReportPath, Case, Rounds = '12' } =
     fixtureOptions(['Observer', 'PackageRoot', 'ReportPath', 'Case'], ['Rounds']);

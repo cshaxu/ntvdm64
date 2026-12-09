@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
-    from '../observation/fixture-process.mjs';
+    from '../support/fixture-process.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -68,8 +68,8 @@ for (const suite of ['pif-hash', 'szdd']) {
     await verify(suite, providers, root + 'verify-patch-utilities.mjs',
         ['--suite', suite, '--pif', exe('pif'), '--hash', exe('hash'), '--szdd', exe('szdd')], '--build-root');
 }
-await verify('winpath', ['winpath'], 'test/addon/winpath-exe/verify-win95-relocation.mjs',
-    ['--unit', '1', '--tool', exe('winpath')], '--output-root');
+await verify('winpath', ['winpath'], 'test/addon/tools-exe/winpath/verify-win95-relocation.mjs',
+    ['--tool', exe('winpath')], '--output-root');
 
 const compatBuild = path.join(repo, 'build/.ninja/addon/compat95');
 for (const [name, image, extra] of [
@@ -79,7 +79,7 @@ for (const [name, image, extra] of [
     const reportRoot = path.join(output, name + '-instructions');
     const started = performance.now();
     const execution = await runOwned(process.execPath,
-        [path.join(repo, 'test/addon/verify-machine.mjs'), '--case', name,
+        [path.join(repo, 'test/integration/addon/verify-machine.mjs'), '--case', name,
             '--sdk-archive', machineArchive, '--output-root', reportRoot, ...extra], {
             stdout: reportRoot + '.log', stderr: reportRoot + '.err', timeout: 220000
         });

@@ -16,7 +16,7 @@ No new success is claimed for independently selected research modes.
 Runtime PID32800 exited0: all38 default control fixtures passed. These cover
 original control bodies, local lifecycle, callbacks and native references;
 they are not full guest acceptance. Product, mirrors and original guest are
-unchanged. Removal reduces test/build source by146 net lines.
+unchanged. Removal reduces test/tools/build source by146 net lines.
 
 Final PID33236 exited0: full cached host build,38 stable fixture image
 hashes/mtimes, x64 rejection2,11 raw host hashes and22 publication-copy

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { runtimePackageUsers } from '../../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { runtimePackageUsers } from '../observation/runtime-package.mjs';
 import { observer } from './observe-private-dos.mjs';
 import { runSetupStage2 } from './run-setup-stage2.mjs';
 

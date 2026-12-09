@@ -12,7 +12,7 @@ This inventory reads the current `src/wow32-dll/sources` manifest and every
 selected `src/wow32-dll/source/*.c` file.  Line counts are physical current
 source lines; they do not count generated build files, headers, or the 77
 original `src/mvdm/wow32` bodies.  The original DLL link inventory is checked
-by `test/observation/verify-wow32-s1-formal-graph.ps1`.
+by `test/integration/observation/verify-wow32-s1-formal-graph.ps1`.
 
 The result is deliberately an ownership inventory, not a functional-pass
 claim.  A file can be a necessary standalone boundary and still be incomplete

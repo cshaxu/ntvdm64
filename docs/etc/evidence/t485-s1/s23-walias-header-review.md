@@ -58,9 +58,9 @@ This is local source verification, not a build or runtime acceptance claim.
 
 Source witnesses: walias.c, wmsg16.c, wumsg.c and the B GDI owner above.
 Existing focused verification entrypoints are
-test/observation/verify-wow-gdi-alias.ps1,
-test/observation/verify-wow-copydata-lifetime.ps1 and
-test/observation/verify-wow-dde-alias.ps1. Their fixtures cover alias retirement,
+test/integration/observation/verify-wow-gdi-alias.ps1,
+test/integration/observation/verify-wow-copydata-lifetime.ps1 and
+test/integration/observation/verify-wow-dde-alias.ps1. Their fixtures cover alias retirement,
 partial allocation/unwind, nested borrowed COPYDATA, modified payload release,
 HWND0 success and exact DDE pair rollback. Native fixtures do not independently
 prove a complete guest application run. No new test run is claimed here.

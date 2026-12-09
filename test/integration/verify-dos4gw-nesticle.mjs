@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { verifyNesticleFrames } from './check-nesticle-frames.mjs';
 
 const { RuntimeRoot, Observer, FixtureRoot, ReportRoot, PifPath, MinimalEnvironment = '1' } =

@@ -12,7 +12,7 @@ migrate the obsolete visual helper. Historical findings remain in Git/evidence.
 
 Keep the OEM guest and DPMI fatal assertions. No existing test was demonstrated
 to replace their real DOS volume/file checks or exact fault-dialog actions.
-Move each existing C# body unchanged to test/observation, built through the
+Move each existing C# body unchanged to test/integration/observation, built through the
 shared native csc/CMD rule. Runners load the cached assembly instead of compiling
 source through Add-Type. Existing guest assertions and failure handling remain.
 Their old runtime staging still requires reconciliation; producer migration is

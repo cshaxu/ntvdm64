@@ -6,7 +6,7 @@ the alternate product with `tools\build.cmd x86 spc486`:
 
 ```bat
 set "NTVDM_UNIT_CPU_PROFILE=spc486"
-node test\build\verify-audited-unit-checkpoint.mjs --output-root build\spc486-units
+node test\tools\build\verify-audited-unit-checkpoint.mjs --output-root build\spc486-units
 ```
 
 Run with a fresh output directory. The x86 CTest, worker-object and WOW32

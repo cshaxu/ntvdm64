@@ -92,7 +92,7 @@ Fresh root: `build/M0-T420/S2/formal-x86-001`.
 2. `cvidc-vector-binding-fixture.exe` passed: `38 pairs x 4 values, 81 slots,
    latches/selectors, republish, old-provider negative control, concurrent
    scratch preservation`.
-3. `node tools/audit/Verify-T411CvidcVectorContract.mjs .
+3. `node test/tools/audit/Verify-T411CvidcVectorContract.mjs .
    build/M0-T420/S2/formal-x86-001/ntvdm.exe.map` passed and reported the
    154/55 slot counts, direct effective-address selection, required early/full
    bind, and `gdp_owner=cvidc/ev_glue.c` with map verification.

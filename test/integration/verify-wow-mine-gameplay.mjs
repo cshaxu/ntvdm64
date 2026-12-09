@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withMineObserver } from '../observation/wow-mine-session.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withMineObserver } from './observation/wow-mine-session.mjs';
 
 const flags = ['VisibleDesktop', 'StartupOnly', 'RetiringSibling', 'CbtSibling', 'ExceptionSibling', 'StartupFailureSibling', 'ShellExceptionSibling'];
 const values = ['CommonDialogRounds', 'ShellExceptionResponse', 'CallbackAbortPhase', 'StartupDiagnosticManifest',
@@ -78,7 +78,7 @@ const cache = path.join(repo, 'build/.ninja/fixtures-x86');
 const probes = path.join(cache, 'guest-probes/mine');
 
 async function prepare(label, args) {
-    const script = path.join(repo, 'tools/test/prepare-test-inputs.cmd');
+    const script = path.join(repo, 'test/integration/setup/prepare-test-inputs.cmd');
     const copied = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', cmdLine(script, [evidence, ...args])],
         { stdout: out(label + '.log'), stderr: out(label + '.err'), windowsVerbatimArguments: true, timeout: 60000 });
     assert.equal(copied.exit, 0, 'Input preparation failed: ' + label);
@@ -90,7 +90,7 @@ if (siblings) {
     name = ShellExceptionSibling ? 'SHLPROBE' : CbtSibling ? 'CBTPROB' :
         ExceptionSibling || StartupFailureSibling ? 'GENPROBE' : 'CDLPROBE';
     const stem = { SHLPROBE: 'shell', CBTPROB: 'hook', GENPROBE: 'generic', CDLPROBE: 'common_dialog' }[name];
-    siblingSource = path.join(repo, 'test/observation/win16_' + stem + '_probe.asm');
+    siblingSource = path.join(repo, 'test/integration/observation/win16_' + stem + '_probe.asm');
     let kind = RetiringSibling ? 'dialog-' + rounds : ExceptionSibling ? 'fault' : 'generic';
     if (ShellExceptionSibling) kind = 'shell' + (response === 'ignore' ? '-ignore' : '') + (abortPhase ? '-abort' : '');
     if (PrebuiltStartupProbe) {
@@ -107,7 +107,7 @@ if (siblings) {
     if (ExceptionSibling) {
         await prepare('prepare-exception', [path.join(probes, 'GENHOST.DLL'), 'GENHOST.DLL']);
         testFiles.push(out('GENHOST.DLL'));
-        writeJson(out('native-inputs.json'), [path.join(repo, 'test/observation/wow_generic_callback_probe.c'), out('GENHOST.DLL')].map(digest));
+        writeJson(out('native-inputs.json'), [path.join(repo, 'test/integration/observation/wow_generic_callback_probe.c'), out('GENHOST.DLL')].map(digest));
     }
 }
 

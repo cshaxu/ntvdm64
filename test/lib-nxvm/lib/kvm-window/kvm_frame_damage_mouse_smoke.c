@@ -1,4 +1,4 @@
-#include "../fixtures/window_frame.h"
+#include "../../../support/lib-nxvm/window_frame.h"
 static kvm_frame_exchange *frames;
 #include "lib/types/test.h"
 #include "lib/kvm-window/window.h"

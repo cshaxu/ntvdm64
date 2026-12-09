@@ -2644,7 +2644,7 @@ new task, renumbering historical evidence or weakening the checker.
 Owner requests stacking the single feature commit on the latest main again.
 Backup ref backup/private-drives-before-rebase-6f96de996 preserves the old tip.
 Only indexes/Current conflict; both sets of evidence are retained. Main moves
-test tools into tools/test. Three private-drive callers now reference the moved
+test tools into test/integration/setup. Three private-drive callers now reference the moved
 build-dos-identity, prepare-guest-ini and select-guest-launch scripts. Automatic
 merges retain the same relocation in shared test consumers. Product source
 is byte-identical to the prior tip; assets match main. No build/runtime tests

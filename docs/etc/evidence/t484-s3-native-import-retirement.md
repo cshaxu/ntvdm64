@@ -15,7 +15,7 @@ No current caller of that runner passes the removed arguments.
 ## Verification and limitations
 
 Source/caller audit establishes no current staging graph consumes the wrapper.
-Post-edit tools/test/root CMake searches find no reference to either deleted
+Post-edit test/integration/setup/root CMake searches find no reference to either deleted
 entrypoint. Background PID19616 passes PowerShell syntax checks for all three
 edited runners and compares their retained actual package/ABI caller lines
 against HEAD. Manual diff review confirms only retired import blocks changed.

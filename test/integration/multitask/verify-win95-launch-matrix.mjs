@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../observation/fixture-process.mjs';
-import { requirePrivateDesktop } from '../../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 import { buildMouseTools, prepareWindowsScheduling } from './windows-scheduling.mjs';

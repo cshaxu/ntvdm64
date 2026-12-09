@@ -9,8 +9,8 @@ filename remains historical; it is not a current build input.
 | test/app/Verify-T410NativeConsoleRoute.ps1 | Removed obsolete source-shape check. It reads nonexistent src/app/entry.c and asserts retired Console implementation markers; it has no executable caller. Current Console tests are retained. This is not claimed as a fresh Console runtime pass. |
 | test/mvdm-host/dos/Verify-T409FastIoFallback.ps1 | Reads the configured x86 source manifest, requires demdisp.obj, retains original dispatch and guest fallback assertions. Pass. |
 | test/mvdm-host/dos/Verify-T409OriginalVddLifecycle.ps1 | Reads the configured x86 source manifest, requires demfile.obj, retains original SFT initialization/allocation/retrieval/release assertions. Pass. |
-| test/observation/verify-dem-directory-reset.ps1 | Compilation/linking moved into the native worker graph using the real DEM profile and existing CCPU fixture providers. Runner retains original symbol-map ownership, timeout, filesystem checks and115 assertions. Pass. |
-| test/observation/verify-redirector-oem-capacity.ps1 | Both variants use native targets and the current production redirector profile/archive. Reuses the native bounded source projection instead of invoking Python extraction. Keeps original provider symbol ownership, allocation/free/register/copy ordering and14/18 assertions. Both pass. |
+| test/integration/observation/verify-dem-directory-reset.ps1 | Compilation/linking moved into the native worker graph using the real DEM profile and existing CCPU fixture providers. Runner retains original symbol-map ownership, timeout, filesystem checks and115 assertions. Pass. |
+| test/integration/observation/verify-redirector-oem-capacity.ps1 | Both variants use native targets and the current production redirector profile/archive. Reuses the native bounded source projection instead of invoking Python extraction. Keeps original provider symbol ownership, allocation/free/register/copy ordering and14/18 assertions. Both pass. |
 
 The old worker generator is deleted after these consumers are resolved.
 Current documentation links now point to native build owners. Worker link

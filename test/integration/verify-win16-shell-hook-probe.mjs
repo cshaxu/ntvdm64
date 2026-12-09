@@ -3,11 +3,11 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { recordInputs, writeObservationCsv } from '../observation/performance-evidence.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { recordInputs, writeObservationCsv } from './observation/performance-evidence.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const switches = ['LeaveHookInstalled', 'OleRoundtrip', 'OpticalNoMedia'];
 const flags = new Set(), opts = [];
@@ -57,7 +57,7 @@ async function run() {
     const observer = fs.realpathSync(Observer), pkg = fs.realpathSync(PackageRoot);
     const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
     const out = name => path.join(root, name);
-    const fixture = name => path.join(repo, 'test/observation', name);
+    const fixture = name => path.join(repo, 'test/integration/observation', name);
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/shell');
     const [program, source] = cases[kind];
     const reportName = path.parse(program).name + '.BIN';

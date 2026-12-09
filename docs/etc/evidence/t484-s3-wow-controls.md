@@ -18,7 +18,7 @@ binds the current window-access provider, shared with the existing message
 fixture. Before correction SetWindowLong reported ERROR_INVALID_STATE and the
 test later dereferenced a null edit descriptor. Original assertions remain.
 
-Final entry: test/observation/verify-wow-control-boundaries.ps1, default cohort.
+Final entry: test/integration/observation/verify-wow-control-boundaries.ps1, default cohort.
 All 38 runtime cases returned zero. Additional research outputs were built,
 not claimed as runtime passes. The initial failed cohort is not acceptance.
 See the [result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-wow-controls/result.json),

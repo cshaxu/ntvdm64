@@ -512,7 +512,7 @@ the original ID with a suffix.
 | D0496 | `integration/private-drives/copy-win31-package.cmd` | Copies a test runtime into an absent destination | Keep the shared copy primitive used by the Win95 runner. |
 | D0497 | `integration/private-drives/create-win31-profile.cmd` | Changes paging and writes a PIF in the test installation | Keep as guest setup, whose outputs are used by private-drive Win31 profiles. |
 | D0498 | `integration/private-drives/device-map-query.c` | Compares the real Windows process device table and free drive letters to the Compat mapping | Keep the native boundary fixture. Its host-table baseline and unused-letter assumptions are part of that evidence. |
-| D0499 | `integration/private-drives/disable-setup-vxds.mjs` | Normalizes a copied Win95 setup input for selected profiles | Keep the setup helper and the independent harness test at `test/build/verify-disabled-vxd.mjs`. |
+| D0499 | `integration/private-drives/disable-setup-vxds.mjs` | Normalizes a copied Win95 setup input for selected profiles | Keep the setup helper and the independent harness test at `test/integration/setup/verify-disabled-vxd.mjs`. |
 | D0500 | `integration/private-drives/dos-version.asm` | Asks real guest DOS for version and writes a receipt | Keep the authored DOSVER fixture in the addon test build. |
 | D0501 | `integration/private-drives/dos-version-exec.asm` | Runs a child through guest DOS EXEC for version propagation | Keep the DOSEXEC fixture. It adds a parent/child boundary distinct from D0500. |
 | D0502 | `integration/private-drives/drive_paths.asm` | Drives real DOS file, mount, LFN and SUBST scenarios | Keep the common assembly input shared by the DRVTEST profiles. |
@@ -568,7 +568,7 @@ the original ID with a suffix.
 | D0552 | `integration/private-drives/vm_parent.asm` | Parent EXEC wrapper for per-VM nested program profiles | Keep as D0527's optional parent fixture. |
 | D0553 | `integration/private-drives/win31_actions.inc` | Guest Win16 private-drive file action sequence | Keep the included action table referenced by D0503. |
 | D0554 | `integration/private-drives/win31_data.inc` | Inputs and completion marker data for D0503 | Keep with the action table. |
-| D0555 | `integration/private-drives/win95-setup-fixture.mjs` | Short isolated scratch stage and CMD calls used exclusively by build/setup tests | Move into `test/build` and update all four consumers. |
+| D0555 | `integration/private-drives/win95-setup-fixture.mjs` | Short isolated scratch stage and CMD calls used exclusively by build/setup tests | Move into `test/tools/build` and update all four consumers. |
 | D0556 | `integration/private-drives/worker_exit.c` | Native watcher matches image path and records actual worker exit | Keep the fixture linked by the DOS builder and used in the live runner. |
 | D0557 | `integration/win95-sound/.gitattributes` | Preserves exact audio media bytes and still listed three removed research sources | Retain only the active WAV attributes. |
 | D0558 | `integration/win95-sound/inputs.json` | Historical source and package hash receipt | Keep the historical record alongside the documented current media. |

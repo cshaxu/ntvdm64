@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../observation/guest-archive.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { copyVerifiedGuestArchiveMembers } from './observation/guest-archive.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, EnvironmentProbe, LogRoot, Cases = 'share,ansi-absent,ansi-loaded', DefaultsProbe } =
     fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot'], ['Cases', 'DefaultsProbe']);

@@ -129,8 +129,8 @@ static void check_device(machine_bytes image, int fatadd, uint8_t command, int d
             CHECK(!services.vector_sets && !services.vdd_calls && !services.sft_calls);
         } else {
             CHECK(machine_word(cpu, REQUEST + 14) && machine_word(cpu, REQUEST + 14) < image.size);
-            CHECK(services.vector_sets == (fatadd ? 4 : 2));
-            CHECK(services.vector_mask == (fatadd ? 29 : 18));
+            CHECK(services.vector_sets == (fatadd ? 5 : 2));
+            CHECK(services.vector_mask == (fatadd ? 31 : 18));
             CHECK(services.vdd_calls == fatadd);
             CHECK(machine_get(cpu, SFT + 0x17) == (fatadd ? 0u : 0x204e4f43));
             CHECK(!machine_get(cpu, SFT + 0x21 + 0x17));

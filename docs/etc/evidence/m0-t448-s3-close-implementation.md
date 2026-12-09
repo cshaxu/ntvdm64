@@ -1031,7 +1031,7 @@ Build/runtime/delivery evidence pending; this is not S3 closure.
 
 r13 build PID 14012 started 2026-10-21 09:11:17 UTC. Deadline/service runner
 34940 and wire runner 34372 wait for their predecessors. Evidence uses fresh
-r13 paths under build/t448-s3; no mutable test/build input changes while running.
+r13 paths under build/t448-s3; no mutable test/tools/build input changes while running.
 
 Full thirteen-image and second incremental build passed 09:14:34 UTC; service38
 passed 09:14:54 UTC. Governance PID 25744 passed 09:14:04 UTC. Sixteen actual
@@ -1490,7 +1490,7 @@ The native execution fixture now uses actual NTSRV-created NTCON, one request
 submission, authenticated execution-context plus frontend retention, and the
 real service Console-return operation. It no longer impersonates the frontend
 to attach a pipe. The removed local inactive-barrier assertion maps to
-test/observation/ntvwm_presentation_test.c run_case(0/6): ERROR_NOT_READY on
+test/integration/observation/ntvwm_presentation_test.c run_case(0/6): ERROR_NOT_READY on
 the first barrier, continued frame publication and a successful later barrier,
 with operation 38 (implicit activation) explicitly forbidden. This mapping
 still needs a fresh affected-fixture run; it is not new passing evidence.
@@ -2931,7 +2931,7 @@ supplemental checks. The CAF check reports actual NTMON self-delete and active
 buffer echo before Enter. This covers the staged Console-scope change, not the
 remaining original natural/fatal exits or partial initialization.
 
-Independent `test/observation/console_tsr_exit.asm` uses DOS INT 21h/AH=31h;
+Independent `test/integration/observation/console_tsr_exit.asm` uses DOS INT 21h/AH=31h;
 it does not replace or patch any original guest. The temporary runner is
 `build/t448-s3/tsr-r43.ps1`. Initial PID 22328 failed before execution because
 the stage lacked a tests directory. After creating that directory, PID 25132
@@ -3044,7 +3044,7 @@ membership initialization retains resources for the existing request/dispatch
 path; a missing local stop_requested event is harmless, not an attempted
 SetEvent(NULL). No timeout, replay, new IPC or mirror change is introduced.
 
-Reproducible test: test/observation/verify-ntvwm-close-priority.ps1 with
+Reproducible test: test/integration/observation/verify-ntvwm-close-priority.ps1 with
 BuildRoot below build, CompilerWrapper for MSVC x64 and FontInclude naming the
 generated frontend-font directory. It compiles the actual main.c owner and
 production worker-base shutdown helper. Case 7 injects backend registration
@@ -3432,7 +3432,7 @@ remain explicitly pending for final S3 review, not silently certified here.
 
 The five changed mirror files retain LF and DIV-356 registration; delta versus
 P18 is +46/-8 (net +38), not a reduction. Owned product net growth is +117;
-test/build net growth including the new 14-line verifier is +142. New tests
+test/tools/build net growth including the new 14-line verifier is +142. New tests
 are correctness coverage; obsolete RPC removal is the identified reduction
 opportunity, not permission to delete their retained identity/rights coverage.
 Guest files and assets/winnt.zip remain unchanged.

@@ -3,10 +3,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from '../observation/performance-evidence.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
-    withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const switches = new Set();
 const args = process.argv.slice(2).filter(argument => {
@@ -30,8 +30,8 @@ const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, Build
 const at = name => path.join(out, name);
 const observer = fs.realpathSync(Observer);
 const packageRoot = fs.realpathSync(PackageRoot);
-const assembly = path.join(repo, 'test/observation/win16_clipboard_probe.asm');
-const bridge = path.join(repo, 'test/observation/wow_clipboard_native_bridge.c');
+const assembly = path.join(repo, 'test/integration/observation/win16_clipboard_probe.asm');
+const bridge = path.join(repo, 'test/integration/observation/wow_clipboard_native_bridge.c');
 const probe = at('CLIPPRB.EXE');
 const peer = at('GENHOST.DLL');
 const retirement = at('CLIPRET.EXE');

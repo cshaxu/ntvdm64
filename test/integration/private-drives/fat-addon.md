@@ -1,7 +1,7 @@
 # FATADD contracts and integration tests
 
 Production source and configuration are owned by
-[src/addon/fatadd](../../../src/addon/fatadd/README.md). T490 S2 replaces the
+[src/addon/win95-drv/fatadd](../../../src/addon/win95-drv/fatadd/README.md). T490 S2 replaces the
 experimental producer and fixed runtime6 dependency. Earlier installer evidence
 remains in the [research record](../../../docs/etc/evidence/private-drives/win95-setup-disk-observation-zh.md);
 it does not establish acceptance of a later package or complete disk emulation.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, repo } from '../../observation/fixture-process.mjs';
+import { fixtureOptions, repo } from '../../support/fixture-process.mjs';
 
 const { RepositoryRoot = repo, BuildCache = 'build/.ninja/msvc-x86-release/worker' } =
     fixtureOptions([], ['RepositoryRoot', 'BuildCache']);

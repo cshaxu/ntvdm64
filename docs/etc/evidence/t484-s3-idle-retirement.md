@@ -8,7 +8,7 @@ Server_Connect. Restoring the old graph or expectations would test obsolete beha
 
 Delete verify_ntsrv_idle.mjs and ntsrv_idle_test.c (263 lines). Keep the actual
 ntsrv_idle_client.c used by the native package-rpc-client target and P158's real
-RPC isolation. No current tools/test callers reference either removed file.
+RPC isolation. No current test/integration/setup callers reference either removed file.
 No production, guest, published image or product build graph changed.
 
 Current temporal requirements belong to test/adapter-basesrv/idle_policy_test.c:

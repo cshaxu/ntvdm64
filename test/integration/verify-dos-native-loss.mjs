@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { pinTestProcess, processCommandRowsForImage, stopTestPackageProcess,
-    testProcessDescendants } from '../observation/pinned-test-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestInputEvent } from '../observation/test-input-event.mjs';
+    testProcessDescendants } from './observation/pinned-test-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const { Observer, PackageRoot, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['Observer', 'Case']);
 const cases = ['target', 'native-root', 'nested-target', 'nested-launcher', 'nested-control'];

@@ -55,7 +55,7 @@ SHA256 `3FA8630062662A20FF13F87A49C4A7460040A6178E9334A4DE24392DAE23C80C`.
 It retains the MIT attribution and isolates startup/join faults without
 importing unrelated sizing/capture mocks. It includes the actual local imported
 Win32 provider and links the production library; external source is not a
-test/build dependency.
+test/tools/build dependency.
 
 ## Implementation boundary
 

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../../observation/pinned-test-process.mjs';
-import { runtimePackageUsers } from '../../observation/runtime-package.mjs';
+import { hashFile, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { runtimePackageUsers } from '../observation/runtime-package.mjs';
 
 export function watchWin31Lifecycle({ observer, install, application, bindPair, action }) {
     assert(['serviceLoss', 'workerClose', 'consoleClose'].includes(action), 'Invalid lifecycle case');

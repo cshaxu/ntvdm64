@@ -45,7 +45,7 @@ character tables; matching layout follows the owner's explicit row allocation.
 
 ## Verification
 
-Run `powershell -NoProfile -ExecutionPolicy Bypass -File test/observation/verify-dtmgr-layout.ps1`
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File test/integration/observation/verify-dtmgr-layout.ps1`
 from the repository. The script freshly generates the current RPC client and
 compiles/links dtmgr and its fixture using VS 2022 MSVC Win32/x86 /MT, /W4,
 /we4013 and SDK 10.0.22621.0. Outputs stay in

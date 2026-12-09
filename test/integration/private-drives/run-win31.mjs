@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
-import { processRowsForImage } from '../../observation/pinned-test-process.mjs';
-import { saveRuntimeManifest } from '../../observation/runtime-package.mjs';
+import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { processRowsForImage } from '../observation/pinned-test-process.mjs';
+import { saveRuntimeManifest } from '../observation/runtime-package.mjs';
 import { freshShortGuestPath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 

@@ -5,7 +5,7 @@ find_program(NASM NAMES nasm.exe REQUIRED)
 if(NOT DOS_IDENTITY_DEST MATCHES "^[A-Za-z]:[/\\]" OR DOS_IDENTITY_DEST MATCHES "['\";\r\n]")
   message(FATAL_ERROR "Expected an absolute DOS installation path")
 endif()
-set(startup "${repo}/test/observation/win31_startup_contract.asm")
+set(startup "${repo}/test/integration/observation/win31_startup_contract.asm")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${startup}")
 file(READ "${startup}" source)
 string(REPLACE "\r\n" "\n" source "${source}")
@@ -37,8 +37,8 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/controller.exe"
 foreach(role IN ITEMS A B)
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${role}.COM"
     COMMAND "${NASM}" -f bin "-DW31_INSTALL='${DOS_IDENTITY_DEST}'" "-DROLE='${role}'"
-      "${repo}/test/observation/dos_identity_child.asm" -o "${CMAKE_BINARY_DIR}/${role}.COM"
-    DEPENDS "${repo}/test/observation/dos_identity_child.asm" "${NASM}" VERBATIM)
+      "${repo}/test/integration/observation/dos_identity_child.asm" -o "${CMAKE_BINARY_DIR}/${role}.COM"
+    DEPENDS "${repo}/test/integration/observation/dos_identity_child.asm" "${NASM}" VERBATIM)
 endforeach()
 add_custom_target(identity ALL DEPENDS "${CMAKE_BINARY_DIR}/controller.exe"
   "${CMAKE_BINARY_DIR}/A.COM" "${CMAKE_BINARY_DIR}/B.COM")

@@ -9,7 +9,7 @@ Remove both files rather than migrate this second staging implementation.
 The T427 historical test result remains; its link becomes a historical source
 name instead of pointing at a deleted live file.
 
-The retained full gate test/observation/verify-guest-media.py verifies approved
+The retained full gate test/integration/observation/verify-guest-media.py verifies approved
 archive hash, exact membership, per-file archive identities, unique canonical
 package paths and installed media hashes. It allows the existing configuration
 and manifested VCDEX host-provider boundaries. No archive or guest is changed.

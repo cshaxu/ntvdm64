@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case = 'all' } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case']);
@@ -35,7 +35,7 @@ for (const [name, variant] of Object.entries(variants)) {
             const tests = path.join(stage, 'tests');
             const guest = path.join(tests, image + '.EXE');
             const report = path.join(evidence, 'observer.txt');
-            const source = path.join(repo, 'test/observation/win16_printdlg_' + name + '_probe.asm');
+            const source = path.join(repo, 'test/integration/observation/win16_printdlg_' + name + '_probe.asm');
             writeJson(path.join(evidence, 'inputs.json'),
                 [source, probe, path.join(binary, 'WOW32.DLL')].map(file => ({ path: file, sha256: hashFile(file) })));
             const result = await runOwned(observer,

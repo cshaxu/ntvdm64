@@ -8,7 +8,7 @@ if(NOT NTVDM_WIN31_INSTALL MATCHES "^[A-Za-z]:[\\/][A-Za-z0-9_ .:/\\-]+$" OR pat
   message(FATAL_ERROR "Invalid short ASCII Win31 fixture installation path")
 endif()
 set(install "-DW31_INSTALL='${NTVDM_WIN31_INSTALL}'")
-guest_probe(win31-profile SCHED.COM ../integration/multitask/win31-scheduling-child.asm "${install}")
+guest_probe(win31-profile SCHED.COM ../multitask/win31-scheduling-child.asm "${install}")
 guest_probe(win31-profile FULLKEY.COM win31_fullscreen_key.asm "${install}")
 guest_probe(win31-profile ROUNDKEY.COM win31_fullscreen_key.asm "${install}" -DW31_FULLSCREEN_ROUNDTRIP)
 guest_probe(win31-profile ROUND95K.COM win31_fullscreen_key.asm "${install}" -DW31_FULLSCREEN_ROUNDTRIP -DW95_INSTANCE_WITNESS)

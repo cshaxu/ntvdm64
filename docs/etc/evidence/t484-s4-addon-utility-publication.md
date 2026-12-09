@@ -20,7 +20,7 @@ of the retired entry was found. Mouse and Compat95 publication remain S4 work.
 
 ## Verification
 
-Entrypoint: `test/build/Test-AddonUtilityPublication.ps1 -RunRoot <fresh-build-path>`.
+Entrypoint: `test/tools/build/Test-AddonUtilityPublication.ps1 -RunRoot <fresh-build-path>`.
 It exercises the real CMD publisher, checks nine source and binary identities,
 five driver identities and every retained qualification field. It also rejects
 mismatched driver bytes and a missing destination manifest before touching the

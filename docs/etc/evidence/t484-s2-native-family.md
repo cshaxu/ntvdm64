@@ -10,7 +10,7 @@ manifest. No mirror or original guest changes are included.
 
 ## Evidence
 
-- `test/build/test-native-family-migration.py` compares actual Ninja commands
+- `test/tools/build/test-native-family-migration.py` compares actual Ninja commands
   against the retained prior graphs. Worker/frontend/monitor/launcher/service
   preserve respectively75/85/29/70/71 C compilation contexts,20/12/6/19/16
   archives and4/17/7/6/7 links. All330 compilation contexts,73 archives and41

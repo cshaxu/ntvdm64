@@ -24,7 +24,7 @@ to their inert .ps1.txt files; no historical script was executed.
 Current compat/mvdm_vm_guest_io.c contains returned_bios_word and
 mvdm_vm_executor_return_key_bop; the notification fixture still contains
 returned_input_tests. Wake/notification implementations moved to compat, and
-the independent unread-input child now lives under test/observation.
+the independent unread-input child now lives under test/integration/observation.
 These are location findings only, not final semantic dispositions.
 See inventory.json:10 files inventoried,0 final dispositions completed.
 

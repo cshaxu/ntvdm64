@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, hashFile, writeJson } from '../../observation/fixture-process.mjs';
+import { buildOwnedPath, hashFile, writeJson } from '../../support/fixture-process.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
 const roles = ['A', 'B'];

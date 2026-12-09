@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Probe, Observer, RunRoot, DiagnoseWindows = '0', WindowObserver } =
     fixtureOptions(['PackageRoot', 'Probe', 'Observer', 'RunRoot'], ['DiagnoseWindows', 'WindowObserver']);

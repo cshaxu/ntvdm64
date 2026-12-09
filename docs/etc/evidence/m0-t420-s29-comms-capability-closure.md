@@ -28,7 +28,7 @@ synthetic port or a false successful transfer.
 
 ## Real guest witness
 
-`test/observation/comms_capability.asm`, built by
+`test/integration/observation/comms_capability.asm`, built by
 `tools/build/Build-T420S29CommsGuestTest.ps1`, is a test-only DOS COM image.
 It calls INT 14h functions 00h/03h and INT 17h functions 01h/02h.  It neither
 writes a byte to a serial/printer device nor provides a replacement provider.
@@ -58,7 +58,7 @@ EOF, direct/interactive/nested/repeated MEM, COMMAND `/c`, guest exit 7, and
 EDIT return followed by MEM.  The machine-readable result is
 `O:\winnt\logs\m0-t420-s29-command-r2-summary.json`.
 
-S29 changes only test/build observation material.  Product mirror delta is
+S29 changes only test/tools/build observation material.  Product mirror delta is
 zero, overlay delta is zero, and no production autonomous implementation was
 introduced.  This closes the full selected communications package under its
 explicit no-device-medium profile; provisioning real serial or printer media

@@ -25,8 +25,8 @@ Tracked inputs:
 - `test/broker/resource_attachment.c`: two test-only process roles, a local
   authenticated endpoint and finite resource assertions. The security callback
   checks the caller's impersonated AuthenticationId against the server's logon.
-- `tools/audit/Verify-BrokerResourceAttachment.mjs`: build and bounded owned-child
-  execution. Run with `node tools/audit/Verify-BrokerResourceAttachment.mjs`.
+- `test/integration/Verify-BrokerResourceAttachment.mjs`: build and bounded owned-child
+  execution. Run with `node test/integration/Verify-BrokerResourceAttachment.mjs`.
 
 Everything is generated below `build/M0-T412/S1/rpc-resource`. Each invocation
 regenerates MIDL outputs and recompiles every fixture object and executable;

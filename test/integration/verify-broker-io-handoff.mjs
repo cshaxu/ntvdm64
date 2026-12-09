@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { RuntimeRoot, Observer, ReportPrefix, Case = 'nested-window', NativeMachine = 'I386',
     WindowOwnedConsole = '0', GuestPath } = fixtureOptions(['RuntimeRoot', 'Observer', 'ReportPrefix'],

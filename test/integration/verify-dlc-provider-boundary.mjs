@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Output, Observer } = fixtureOptions(['PackageRoot', 'Output', 'Observer']);
 const out = freshEvidence('Output', ['--output', path.resolve(repo, Output)]);
@@ -30,7 +30,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
     assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x00000000'),
         'DLC probe did not complete normally');
     assert.match(fs.readFileSync(report + '.console.txt', 'utf8').replaceAll('\0', ''), /DLC-REAL-RESULT=\s*07/);
-    const inputs = [path.join(repo, 'test/observation/vdmredir_dlc_probe.asm'), probe, path.join(binary, 'VDMREDIR.DLL')]
+    const inputs = [path.join(repo, 'test/integration/observation/vdmredir_dlc_probe.asm'), probe, path.join(binary, 'VDMREDIR.DLL')]
         .map(file => ({ file, sha256: hashFile(file) }));
     writeJson(path.join(out, 'result.json'), { result: 'pass', status: '07', exit: 0,
         scope: 'Original unavailable-provider status', inputs });

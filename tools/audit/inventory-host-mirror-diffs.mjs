@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../../test/observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../../test/support/fixture-process.mjs';
 import { editBlocks } from './mirror-edit-blocks.mjs';
 import { arms, branchBody, guard, guardAnchors, isError, isLine, logicalLines, sha, witnessedReferencePairs }
     from './mirror-exclusion-proof.mjs';

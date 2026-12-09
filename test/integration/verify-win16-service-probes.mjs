@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const asyncCases = {
     Completion: [],
@@ -78,7 +78,7 @@ const evidence = freshEvidence('BuildRoot', ['--build-root', path.resolve(BuildR
 const observer = fs.realpathSync(Observer);
 const packageRoot = fs.realpathSync(PackageRoot);
 const stem = toolHelp ? 'THPROBE' : synchronous ? 'WSKPROBE' : 'WSKASYNC';
-const source = path.join(repo, 'test/observation',
+const source = path.join(repo, 'test/integration/observation',
     toolHelp ? 'win16_toolhelp_probe.asm' : synchronous ? 'win16_winsock_probe.asm' : 'win16_winsock_async_probe.asm');
 const probe = path.join(evidence, stem + '.EXE');
 const exitFile = path.join(evidence, 'result.exit');

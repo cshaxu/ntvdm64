@@ -56,7 +56,7 @@ No publication or commit has occurred.
 
 The x86 worker target (533 steps) and WOW32 target (238 steps) completed with
 exit 0. The actual generated WOW32 object and assembled helper were linked
-into test/observation/wow_generic_thunk_test.c, adapted from the retained
+into test/integration/observation/wow_generic_thunk_test.c, adapted from the retained
 historical chain matrix without its obsolete EBX wrapper and with sufficient
 32-argument fixture storage. All 12 checks passed: zero/one argument, four
 source/destination convention flag combinations against both cdecl and

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../support/fixture-process.mjs';
 
 const { X86, X64, LogRoot } = fixtureOptions(['X86', 'X64', 'LogRoot']);
 const trees = { x86: fs.realpathSync(X86), x64: fs.realpathSync(X64) };

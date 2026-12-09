@@ -71,7 +71,7 @@ that earlier rejection alone was not used as proof of this new exclusion. Origin
 
 ## Focused verification and interpretation
 
-`test/observation/verify-redirector-server-enum.ps1` compiles actual apisrv.c
+`test/integration/observation/verify-redirector-server-enum.ps1` compiles actual apisrv.c
 with its production CCPU40/x86 flags, replacing only public NetServerEnum and
 NetApiBufferFree at the fixture boundary. It links real original conversion
 helpers; the map verifies XsNetServerEnum2 from apisrv-test.obj and XsFillEnumBuffer

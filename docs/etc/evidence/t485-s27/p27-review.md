@@ -30,7 +30,7 @@ XP kernel/server.c GetCharDimensions calls _GetTextMetricsW through TMW_INTERNAL
 
 ## Complete compilation-context correspondence
 
-All 14 full-TU entries found under tools/test are wired. Existing nt.h is forced before the appended context; original /I priority and /Gz remain unchanged.
+All 14 full-TU entries found under test/integration/setup are wired. Existing nt.h is forced before the appended context; original /I priority and /Gz remain unchanged.
 
 - draw.c: wow32 control-draw -> compat/control-drawing/precomp; control push_owner -> test/edit-drawing/precomp.
 - drawtext.c: wow32 control-text-rtl and control state_drawing_text -> compat/control-drawing/precomp.

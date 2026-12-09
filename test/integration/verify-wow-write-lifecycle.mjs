@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, BuildRoot, Observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'),
     RuntimeImages = 'run16.exe,ntsrv.exe,ntcon.exe,ntvdm.exe,ntvwm.exe' } =

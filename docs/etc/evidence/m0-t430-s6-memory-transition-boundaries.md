@@ -48,7 +48,7 @@ slots, rollback/reuse, teardown/no commit, repeated end and epoch rollover.
 The existing session-level lease test also passes unchanged.
 
 Reproduce using
-`test/observation/verify-guest-memory-lease.ps1 -BuildRoot build/M0-T430/S6/<fresh>`.
+`test/integration/observation/verify-guest-memory-lease.ps1 -BuildRoot build/M0-T430/S6/<fresh>`.
 `r006-lease-replay` retains build/result/source+binary identity for both tests.
 `r005-lease-replay` is a failed runner quoting attempt, not a product failure.
 
@@ -125,7 +125,7 @@ algorithms are not rewritten. No new SoftPC import is warranted by this proof.
 | Concurrent notification | Extract current complete atomic functions and actual local masks verbatim. Two real Windows producers raise distinct bits for4096 rounds;8192 raises, selective consumption preserves the other bit; timer clear preserves other notifications. This is adapter synchronization proof, not a guest IRQ throughput/SLA measurement. |
 
 Reproduce notification with
-`test/observation/verify-ccpu-notification.ps1 -BuildRoot build/M0-T430/S6/<fresh>`.
+`test/integration/observation/verify-ccpu-notification.ps1 -BuildRoot build/M0-T430/S6/<fresh>`.
 `r018-notification-final` passes and records source/extraction/fixture/EXE hashes.
 `r016-notification` passed the earlier fixture revision. Actual CPU/PIC
 `r022-cpu-replay` passes and retains source/EXE/linked-provider identities.

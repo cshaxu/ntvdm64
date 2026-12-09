@@ -8,14 +8,14 @@ Microsoft guest sources, installed systems and media are not build targets.
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
-| fatadd | fatadd.asm + fatadd.c -> FATADD.SYS + x86 FATADD.DLL | tools/build-addon.cmd fatadd |
+| [fatadd](win95-drv/fatadd/) | fatadd.asm + fatadd.c -> FATADD.SYS + x86 FATADD.DLL | tools/build-addon.cmd fatadd |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm and functional ASM modules → compat95.sys (includes IOS real-mode layout) | tools/build-addon.cmd compat95 |
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
 | ioscmp95-386 | ioscmp95.asm -> ioscmp95.386 (protected-mode IOS adapter) | tools/build-addon.cmd ioscmp95 |
 | pdbcmp95-386 | pdbcmp95.asm -> pdbcmp95.386 (DOS VM process bookkeeping adapter) | tools/build-addon.cmd pdbcmp95 |
 | lfncmp95-386 | lfncmp95.asm -> lfncmp95.386 (Win95 Unicode request bridge) | tools/build-addon.cmd lfncmp95 |
-| [lfncmp95-vdd](win95-drv/lfncmp95-vdd/) | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
+| [lfncmp95-dll](win95-drv/lfncmp95-dll/) | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | mltitask-386 | mltitask.asm → mltitask.386 | tools/build-addon.cmd mltitask |
 | pehook16-exe | pehook16.asm → pehook16.exe (Win1.01 and 2.03 PE launch adapter) | tools/build-addon.cmd pehook16 |
@@ -44,9 +44,15 @@ component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom
 WLINK through native CMake/Ninja targets in `build/.ninja/addon`. WLINK is
 resolved from PATH or `build/.tools/openwatcom/binnt64`; the linker DLL and
 configuration beside it are tracked inputs. No tools are downloaded.
+The Win95 driver sources and their host DLLs live under `win95-drv`;
+matching native fixtures live under `test/addon/win95-drv`. The existing
+`fatadd-vdd` and `lfncmp95-vdd` build target IDs still describe the VDD ABI;
+the LFNCMP95 source directory is named `lfncmp95-dll`. Installation scripts
+consume the unchanged output filenames from `assets/release`.
+
 FATADD's x86 VDD uses `build/.ninja/addon-x86` through the same producer;
 the native utilities remain AMD64. Its [configuration and supported disk
-operations](fatadd/README.md) are separate from ordinary DOS drive mapping.
+operations](win95-drv/fatadd/README.md) are separate from ordinary DOS drive mapping.
 
 The native `BUILD.CMD output-exe` entries delegate to this producer and
 copy the selected result; objects stay in the stable cache. Driver outputs

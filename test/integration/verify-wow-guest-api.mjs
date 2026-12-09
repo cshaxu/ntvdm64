@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const guests = { kerning: 'KERNTEST', palette: 'PALTEST', embedding: 'EMBTEST', controls: 'CTLPROBE' };
 const { Case, PackageRoot, OutputRoot, Observer, ExpectStall } = fixtureOptions(

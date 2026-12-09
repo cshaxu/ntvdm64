@@ -36,7 +36,7 @@ full T412 matrix and owner acceptance remain open.
 | Objective | Verify final same-source three-program composition and settle D01-D07/D10, code accounting and explicit residual boundaries. |
 | Non-goals | No new T, full WRITE recovery, guest changes, worker reaper or invented service policy. |
 | Reference Baseline | df2467de0 delivery; whole-T comparison starts at S1 input 08b33351b1c341bb433f27ab517ee9a4e0bc3e0c. |
-| Files And ABI Surface | Final verification tools/tests, scoped source registers and governance/evidence; existing protocol 2 and APP_VERSION 0.0.412 unchanged. |
+| Files And ABI Surface | Final verification test/integration/setups, scoped source registers and governance/evidence; existing protocol 2 and APP_VERSION 0.0.412 unchanged. |
 | Applicable Rules | All current execution, source, architecture, coding and document authorities; source-first minimal diff. |
 | Verification | Fresh x86 /MT build; original-owner fixtures, actual RPC/security/resources, Console matrix, WOW coordination and broker lifecycle/races; hashes, governance and Git synchronization. |
 | Expected Markers | Every mandatory broker contract passes on identified final inputs; separate historical proof, current proof and out-of-scope workload limits. |
@@ -232,7 +232,7 @@ product repair. Full evidence is [indexed here](../evidence/m0-t411-s1-ccpu40-cv
 ## M0 T410 S1 Closure Record
 
 S1 removed 1,033 lines of isolated project-owned window/input-presentation
-code and stale test/build wiring, without adding a replacement GUI. The final
+code and stale test/tools/build wiring, without adding a replacement GUI. The final
 x86 product linked and was staged at `O:\ntvdm64\ntvdm32.exe` (3,229,696
 bytes, SHA-256 `c0771b414f93b1f1644765447f89439860e23e6f9fb67a1319222955b267652f`).
 The native text Console path remains selected. The automated disposable-stage
@@ -280,7 +280,7 @@ Owner follow-up: “我要的是咱们跑集成测试 比如mem.exe command.com 
 还有write.exe 看看是否有过命中”. Run these four deployed ordinary CLI
 workloads with bounded real-Console observation, automated welcome dismissal
 and command exit, PID-correlated mapping logs and test-owned process cleanup.
-Only a test harness may be added under test/observation; its fresh build root
+Only a test harness may be added under test/integration/observation; its fresh build root
 is build/M0-T406/S1/r002-workload-observation. No product change is needed.
 Four-program integration completed and repeated with Job PID tracking: MEM
 and COMMAND exit 0; EDIT reaches welcome/editor and accepts Esc before timed

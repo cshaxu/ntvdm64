@@ -91,7 +91,7 @@ paths. Exit uses W32ExitWowProcess to preserve authorization, ExitVDM and exit.
 Exception necessity is supported by the existing complete-TU
 wow_dispatch_exception_fixture.c: pre-setup failure, nested callback frames,
 original W32Exception Close/Ignore, and debugger-first-chance propagation.
-Reuse test/observation/verify-wow-dispatch-exception.ps1 for this final candidate;
+Reuse test/integration/observation/verify-wow-dispatch-exception.ps1 for this final candidate;
 no claim that it has run yet. No build starts until whole-file review and
 related test preparation are complete.
 

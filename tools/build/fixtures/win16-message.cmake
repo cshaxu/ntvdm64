@@ -30,7 +30,7 @@ foreach(feature IN LISTS features)
 endforeach()
 set(root "${CMAKE_BINARY_DIR}/guest-probes/message/${NTVDM_MESSAGE_MASK}")
 file(MAKE_DIRECTORY "${root}")
-set(source "${NTVDM_REPO}/test/observation/win16_message_probe.asm")
+set(source "${NTVDM_REPO}/test/integration/observation/win16_message_probe.asm")
 set(outputs)
 foreach(role SEND RECV)
   set(flags ${guest_flags})
@@ -48,13 +48,13 @@ foreach(role SEND RECV)
     DEPENDS "${source}" "${NTVDM_NASM}" VERBATIM)
   list(APPEND outputs "${root}/MSG${role}.EXE" "${root}/${role}.lst")
 endforeach()
-set(peer "${NTVDM_REPO}/test/observation/wow_message_peer.c")
+set(peer "${NTVDM_REPO}/test/integration/observation/wow_message_peer.c")
 add_custom_command(OUTPUT "${root}/MSGHOST.DLL" "${root}/MSGHOST.lib"
   COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT /O2 /W4 /WX
     /D_CRT_SECURE_NO_WARNINGS ${native_flags} "/Fo${root}/peer.obj" "${peer}"
     /link "/OUT:${root}/MSGHOST.DLL" "/IMPLIB:${root}/MSGHOST.lib"
     /EXPORT:MessagePeer=_MessagePeer@4 /EXPORT:MessageExtension=_MessageExtension@12 user32.lib
-  DEPENDS "${peer}" "${NTVDM_REPO}/test/observation/wow_reply_payload_lifetime.h"
+  DEPENDS "${peer}" "${NTVDM_REPO}/test/integration/observation/wow_reply_payload_lifetime.h"
     "${CMAKE_C_COMPILER}"
   BYPRODUCTS "${root}/peer.obj" "${root}/MSGHOST.exp"
   WORKING_DIRECTORY "${root}" VERBATIM)

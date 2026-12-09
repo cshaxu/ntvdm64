@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { fixtureOptions } from '../../observation/fixture-process.mjs';
+import { fixtureOptions } from '../../support/fixture-process.mjs';
 
 const [beforeFile, afterFile, updateFile, ...options] = process.argv.slice(2);
 assert(beforeFile && afterFile && updateFile,

@@ -26,7 +26,7 @@ but that question does not authorize expanding this interval-only delivery.
   and links ntvwm.exe. Seven sealed S6 runtime files are reused unchanged;
   S7/r001/runtime is the coherent candidate. build.log retains an initial
   invocation rejected for a nonexistent test target before compilation.
-- test/observation/verify-native-acquisition-interval.ps1 checks the actual
+- test/integration/observation/verify-native-acquisition-interval.ps1 checks the actual
   production20ms literal and unchanged shutdown/release wait-set (source
   contract only), passing in S7/source-check.txt.
 - test/integration/verify-worker-neutral-input.ps1 with the original

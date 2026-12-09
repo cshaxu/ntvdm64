@@ -41,7 +41,7 @@ are retained because they carry real state:
 | Original MVDM split-word arithmetic | These are guest ABI values, selectors, offsets, file positions or descriptors; they are not host-pointer adapters. |
 
 Accordingly, this sweep removes **two production adapter implementations,
-three adapter headers/shadow headers, two obsolete test/build helpers, and
+three adapter headers/shadow headers, two obsolete test/tools/build helpers, and
 the associated build/README registrations**.  The tracked change is 17 added
 lines and 210 removed lines, for a net reduction of 193 lines.  No mirror file
 was added.

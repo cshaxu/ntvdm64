@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const flags = ['LoadOnly', 'MciOle', 'OleServer', 'AppLocalMmsystem', 'NoTimer', 'UserTimer'];
 const options = fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], [...flags, 'DebugObserver']);
@@ -15,7 +15,7 @@ assert(!userTimer || !flags.slice(0, -1).some(flag => options[flag] === '1'), 'U
 assert(!(mciOle && oleServer) && (!(mciOle || oleServer) || !(loadOnly || noTimer || appLocal)), 'Choose one independent DLL probe mode');
 const root = freshEvidence('BuildRoot', ['--build-root', options.BuildRoot]);
 const observer = fs.realpathSync(options.Observer);
-const observation = path.join(repo, 'test/observation');
+const observation = path.join(repo, 'test/integration/observation');
 const pathAt = name => path.join(root, name);
 const inputHashes = files => files.map(file => ({ file, sha256: hashFile(file) }));
 const environmentImage = path.join(repo, 'build/.ninja/fixtures-x64/logon-environment.exe');

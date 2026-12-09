@@ -167,8 +167,8 @@ and evidence are not overwritten.
 | DOS/native repeated launch and cooked return | `test/integration/verify-frontend-relaunch.ps1`: same outer CMD, DOS -> native -> DOS, final cooked echo result19, original Console/cursor/input restoration barrier. |
 | Deep nested handoff | `test/integration/verify-command-native-edit-return.ps1`: COMMAND -> CMD -> modern EDIT -> CMD -> DOS MEM and completion; preserve screen/title/geometry/input and parent-resume ordering. |
 | Broker-authoritative retirement | `test/integration/verify-broker-retirement.ps1` plus focused deadline tests: frontend/worker loss for both kinds, pending startup, workerless10s cancellation, independent session survives, highest-priority control wakes blocked GetNext, broker death wakes all nonmonitor clients without polling. |
-| Independent native roots | `test/observation/verify-ntw32-management.ps1 -TwoSessions`: exact authorized close and unaffected session input/result23, no cross-root reuse. |
-| Product regressions | Same Console17 and Window17 scripts/arguments as S3 evidence, guest output-gated 17/17 each; retained WINMINE/SOL/WRITE frontiers via `test/observation/observe-wow-frontiers.ps1`, do not relabel known memory errors as usability passes. |
+| Independent native roots | `test/integration/observation/verify-ntw32-management.ps1 -TwoSessions`: exact authorized close and unaffected session input/result23, no cross-root reuse. |
+| Product regressions | Same Console17 and Window17 scripts/arguments as S3 evidence, guest output-gated 17/17 each; retained WINMINE/SOL/WRITE frontiers via `test/integration/observation/observe-wow-frontiers.ps1`, do not relabel known memory errors as usability passes. |
 | Wire coherence | Regenerate MIDL and rebuild affected x86 links together; real service rejects old interface, protocol and application version; no mixed-package registration. |
 | No mirror/lib/guest changes | Review `git diff -- src/mvdm src/non-mvdm/host lib` and guest/config identities, exact source/build graph, deletion of superseded clients and auth/ownership/lock/failure contract review. |
 | Delivery | Governance, relative links, `git diff --check`, eight-file tested/publication hash equality, recoverable S3 set, reviewed sequential P and clean pushed main. T remains open. |
@@ -579,7 +579,7 @@ teardown wait 0, worker/frontend exit 0, no live participants or Console windows
 This is independent-Console lifecycle evidence, not the full S4 release gate.
 
 Exact probe: MSVC x86 /MT /O2 builds
-test/observation/run16_new_console_lifecycle.c with object and executable
+test/integration/observation/run16_new_console_lifecycle.c with object and executable
 outputs in build/M0-T424/S4/r001. With Z: mapped to its runtime candidate:
 
 ```powershell

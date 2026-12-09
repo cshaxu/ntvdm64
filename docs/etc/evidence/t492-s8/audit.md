@@ -290,7 +290,7 @@ unused default build artifacts. Final Full is outstanding.
 ## Win95 setup tool checks
 
 The CAB, disabled VxD, setup profile, setup handoff, installed profile, and
-original media verifiers are under `test/build`. None launches Windows.
+original media verifiers are under `test/tools/build`. None launches Windows.
 All seven invocations passed, including both installed-profile modes. The
 handoff and initializer checks shared a presence-only source tree, then
 copied it for independent mutations. The original media check examined
@@ -370,7 +370,7 @@ P14 was 967/1,398 baseline files reviewed.
 ## Setup profiles, launch inputs and native link tool
 
 P15 moves four offline checks and their shared profile helper from
-integration to `test/build`. The Win3.x and Win95 launch profile tools
+integration to `test/tools/build`. The Win3.x and Win95 launch profile tools
 run actual CMD files with a launcher double. The launch preparation
 test covers eight owned-input cases. The LNK utility passed six synthetic
 controls and 26 original Win95 shortcuts. The initial
@@ -407,7 +407,7 @@ runner remains available.
 
 The patch utility check passed 63 cases. The installed Win1.01 and
 Win2.03 SETVER copies passed read-only archive identity and table-only
-checks. Both verifiers now live under `test/build`. See the
+checks. Both verifiers now live under `test/tools/build`. See the
 [P17 verification](p17-verification.json).
 
 Progress through P17 was 1,101/1,398 baseline files reviewed.
@@ -481,7 +481,7 @@ the default gate count.
 | `tools/build/SourceProjection.cmake` | 1 | Shared source-selection helper for fixture, command, worker and WOW32 builds. Retain as build support. |
 | `tools/build/worker/*.cmake`, `tools/build/wow-controls/*.cmake`, `tools/build/wow32/*.cmake` | 42 | Included in their respective projects. Cover mixed production composition, test target definitions and diagnostic targets. Retain the live definitions. An included CMake file is not a runtime result. |
 | `tools/build-fixtures.cmd` | 1 | Common fixture builder used by the test runtime and focused runners. Retain shared selection and build caching. |
-| `tools/test/*.cmd` in the baseline list | 9 | The memory builder has an explicit documented manual entry. The other eight support guest probe build, DOS identity, guest witness, keyboard, PIF, Win31 editors/matrix, or guest launch selection. Their consumers are the corresponding integration or build checks, including the Full desktop matrix. Retain as input preparation. |
+| `test/integration/setup/*.cmd` in the baseline list | 9 | The memory builder has an explicit documented manual entry. The other eight support guest probe build, DOS identity, guest witness, keyboard, PIF, Win31 editors/matrix, or guest launch selection. Their consumers are the corresponding integration or build checks, including the Full desktop matrix. Retain as input preparation. |
 | `tools/audit/Invoke-ProductVerification.mjs`, `Verify-CommandExitStatus.mjs`, `Verify-ProductVersions.mjs` | 3 | Default orchestration and invoked command/version assertions. The command checker is also used by observation and performance runners. Retain the shared checker and the two independent assertions. |
 | `tools/audit/audit-guest-archive.mjs`, `inventory-host-mirror-diffs.mjs`, `inventory-mirror-conditions.mjs` | 3 | Guest archive and mirror census tools. Retain outside the test case count. |
 | Other baseline `tools/audit` verifiers | 5 | Broker attachment has a documented standalone native-probe route. Frontend link ownership, generated-input stability, non-worker compiler closure and worker thread boundaries are selectable build/source audits. Keep these specialized tools outside the default runtime gate count. |
@@ -2248,7 +2248,7 @@ took 0.296 s combined. See `build/t492-s8/audited-unit-p85-final/checkpoint.json
 D0381-D0394 bring the fixed DIR audit to 394 of 1,389 entries, leaving
 995. Retain real mouse, desktop, loader, graphics, WOW and Clipboard checks
 with their existing runtime requirements. The Win95 paging comparator runs
-offline and moves to `test/observation`. Its relocated entrypoint passed a
+offline and moves to `test/integration/observation`. Its relocated entrypoint passed a
 synthetic positive receipt and rejected a wrong commit result. No new guest
 paging run was performed. See `build/t492-s8/p84-paging-control`.
 
@@ -2304,7 +2304,7 @@ combined. See `build/t492-s8/audited-unit-p82/checkpoint.json`.
 D0337-D0350 bring the fixed DIR audit to 350 of 1,389 entries, leaving
 1,039. Native routing, process observation, window lifecycle and VT fidelity
 retain their integration witnesses. The three Windows-only Console references
-move to `test/observation`. Prepend, Inheritance and WowHidden passed from
+move to `test/integration/observation`. Prepend, Inheritance and WowHidden passed from
 the new entrypoint. See `build/t492-s8/p81-native-reference/result.json`.
 
 The monitor layout source now lives with `ntmon-exe`. The `--logic` mode
@@ -2344,7 +2344,7 @@ took 0.452 s combined. See `build/t492-s8/audited-unit-p80-final/checkpoint.json
 D0315-D0324 bring the fixed DIR audit to 324 of 1,389 entries, leaving
 1,065. Retain the end-to-end task trace, DLC, DOS4GW, COMMAND, media, frame,
 state, recovery and observation checks. The DOS identity capture runner moves
-to `test/observation` as an instrumented diagnostic. Its imports and argument
+to `test/integration/observation` as an instrumented diagnostic. Its imports and argument
 validation were checked. This batch did not rerun the guest experiment.
 
 The existing Worker Base publisher fixture now runs against the production

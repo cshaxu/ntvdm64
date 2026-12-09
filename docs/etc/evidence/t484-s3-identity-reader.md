@@ -7,7 +7,7 @@ the same uppercase 16-byte representation. Failed image/resource reads still
 return null through the test helper; a missing native tool is a prerequisite error.
 No product lifecycle, guest or package bytes are changed.
 
-The existing test/observation/verify-cleanup-identity.ps1 now covers unstamped and
+The existing test/integration/observation/verify-cleanup-identity.ps1 now covers unstamped and
 missing images, exact identity byte order, unchanged file hashes and the existing
 stale-process/unowned-path rejection. No second test runner is introduced.
 

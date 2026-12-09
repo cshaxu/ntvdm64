@@ -2,7 +2,7 @@
 
 ## Scope and reproduction
 
-`node tools/audit/Verify-BrokerOriginalCompilation.mjs` compiles the complete
+`node test/tools/audit/Verify-BrokerOriginalCompilation.mjs` compiles the complete
 selected `src/non-mvdm/base/win32/server/srvvdm.c`, without changing its
 function bodies. It uses the existing formal x86 CCPU40 graph's compiler flags,
 MSVC 2022, and a test-only declaration boundary. All generated files remain in

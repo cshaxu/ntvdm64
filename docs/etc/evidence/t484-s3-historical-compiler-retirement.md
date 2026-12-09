@@ -7,11 +7,11 @@ entries outside the frozen355 inventory. Four are frozen T480 audit replay:
 capture-host-mirror-preprocessing.py, capture-t480-s3-environment.py,
 capture-t480-s3-objects.py and verify-t480-s2-preprocessing.py, all formerly
 under tools/audit. They replay commands from old evidence and restrict outputs
-to old task directories. No current test/build caller selects them. Retire them,
+to old task directories. No current test/tools/build caller selects them. Retire them,
 retain the old results, and replace two historical Markdown links with source
 names so history does not imply a current executable tool.
 
-Retire test/observation/verify-dpmi-swint-diagnostic-source.py. Its GCC-generated
+Retire test/integration/observation/verify-dpmi-swint-diagnostic-source.py. Its GCC-generated
 body fixture asserts report/target callbacks that the current DpmiSwIntHandler
 no longer invokes. Keep and run verify-dpmi-swint-selected.ps1, which builds the
 actual selected dpmiint.c and exercises absent/v86/protected stack failure,

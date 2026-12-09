@@ -3,9 +3,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestInputEvent } from '../observation/test-input-event.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const { PackageRoot, ProcessPackageRoot, Observer, MonitorRpc, LogRoot, Case = 'DOS' } =
     fixtureOptions(['PackageRoot', 'Observer', 'MonitorRpc', 'LogRoot'], ['ProcessPackageRoot', 'Case']);

@@ -31,7 +31,7 @@ converters to a shim would merely relocate complexity and original code.
 
 Evidence: wmdisp32.c::wow_message_heap32, wow_message_release32,
 wow_message_unwind32, wow_message_free16; and the actual function table in
-test/observation/wow_message_construction_fixture.c::heap_transactions.
+test/integration/observation/wow_message_construction_fixture.c::heap_transactions.
 That existing test covers all14 control families, allocation failure,
 normal release, repeated cleanup, pre-call copy fault and copyback fault.
 This review inspects its assertions; a new final-package run is still pending.

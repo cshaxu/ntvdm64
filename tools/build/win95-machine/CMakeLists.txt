@@ -27,19 +27,19 @@ get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 set(addons "${repo}/src/addon/win95-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 add_executable(win95-machine-tests
-  "${repo}/test/support/win95-machine/machine.c"
+  "${repo}/test/integration/support/win95-machine/machine.c"
   "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
   "${repo}/test/addon/dos-device-machine-test.c"
-  "${repo}/test/addon/pehook16-exe/pehook-machine-test.c"
-  "${repo}/test/addon/insignia-386/insignia-machine-test.c"
-  "${repo}/test/addon/mltitask-386/mltitask-machine-test.c"
+  "${repo}/test/addon/win1x-win2x-drv/pehook16-exe/pehook-machine-test.c"
+  "${repo}/test/addon/win3x-win95-drv/insignia-386/insignia-machine-test.c"
+  "${repo}/test/addon/win3x-win95-drv/mltitask-386/mltitask-machine-test.c"
   "${repo}/test/addon/win95-drv/lfncmp95-386/lfncmp-machine-test.c"
   "${repo}/test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c"
   "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
   "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"
-  "${repo}/test/addon/krnlexec-sys/krnl-machine-test.c"
+  "${repo}/test/addon/win3x-win95-drv/krnlexec-sys/krnl-machine-test.c"
   "${repo}/test/addon/win95-drv/pdbcmp95-386/pdb-machine-test.c")
-target_include_directories(win95-machine-tests PRIVATE "${repo}/test/support/win95-machine" "${sdk}/unicorn/include")
+target_include_directories(win95-machine-tests PRIVATE "${repo}/test/integration/support/win95-machine" "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
 target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")
 
@@ -56,7 +56,7 @@ machine_payload(pdb "${addons}/pdbcmp95-386/pdbcmp95.asm" PDB_TEST)
 add_dependencies(win95-machine-tests rmm-payload pdb-payload)
 
 function(mouse_payload name scenario)
-  set(source "${repo}/test/observation/${scenario}_mouse_driver_guest.asm")
+  set(source "${repo}/test/integration/observation/${scenario}_mouse_driver_guest.asm")
   set(driver "${repo}/src/addon/mouse-drv/mouse.asm")
   set(payload "${CMAKE_CURRENT_BINARY_DIR}/${name}.com")
   add_custom_command(OUTPUT "${payload}"
@@ -81,8 +81,8 @@ function(addon_fixture name owner source)
   add_custom_target(${name}-payload DEPENDS "${payload}")
   add_dependencies(win95-machine-tests ${name}-payload)
 endfunction()
-addon_fixture(pehook pehook16-exe pehook16.asm)
-addon_fixture(insignia insignia-386 insignia.asm)
-addon_fixture(mltitask mltitask-386 mltitask.asm)
+addon_fixture(pehook win1x-win2x-drv/pehook16-exe pehook16.asm)
+addon_fixture(insignia win3x-win95-drv/insignia-386 insignia.asm)
+addon_fixture(mltitask win3x-win95-drv/mltitask-386 mltitask.asm)
 addon_fixture(lfncmp win95-drv/lfncmp95-386 lfncmp95.asm)
-addon_fixture(krnl krnlexec-sys krnlexec.asm)
+addon_fixture(krnl win3x-win95-drv/krnlexec-sys krnlexec.asm)

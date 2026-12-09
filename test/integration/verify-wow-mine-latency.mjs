@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
-import { readObservationCsv, recordInputs, writeObservationCsv } from '../observation/performance-evidence.mjs';
-import { assertNoConflictingPackageBroker, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { withTestInputEvent } from '../observation/test-input-event.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
+import { readObservationCsv, recordInputs, writeObservationCsv } from './observation/performance-evidence.mjs';
+import { assertNoConflictingPackageBroker, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const switches = new Set();
 const args = process.argv.slice(2).filter(arg => {
@@ -35,7 +35,7 @@ const observer = fs.realpathSync(Observer);
 const pkg = fs.realpathSync(PackageRoot);
 const binary = path.join(pkg, 'system32');
 assert(!installed || pkg.toLowerCase() === 'o:\\winnt', 'Installed scope mismatch');
-const fixture = name => path.join(repo, 'test/observation', name);
+const fixture = name => path.join(repo, 'test/integration/observation', name);
 const inputs = [fileURLToPath(import.meta.url), observer, fs.realpathSync(CompilerDriver),
     fixture('wow_mine_latency_probe.c'), fixture('wow_mine_gameplay_probe.c'), fixture('wow_native_pc_sample.c'),
     fixture('logon_environment.c'), path.join(repo, 'tools/build/fixtures/wow-latency.cmake'),

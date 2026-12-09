@@ -6,7 +6,7 @@ not the count of S24's 36 active dispositions or seven machinery reductions.
 
 ## Reviewed groups
 
-- Repository housekeeping: obsolete root entrypoints, retired tools/tests,
+- Repository housekeeping: obsolete root entrypoints, retired test/integration/setups,
   archived proposals and 250 byte-identical historical evidence aliases.
   Each alias was checked against the surviving working-file SHA256 and both
   HEAD Git blobs. All 250 match. Historical facts remain indexed; no original

@@ -392,7 +392,7 @@ restoration scope in delivery evidence, not as a retained mirror exception.
   the `O:\winnt` package root. Every harness, guest probe, test-only binary,
   test manifest and test build result belongs below `O:\winnt\tests\`; every
   observation, diagnostic and runtime log, including stdout/stderr captures,
-  belongs below `O:\winnt\logs\`. No test/build product or log belongs beside
+  belongs below `O:\winnt\logs\`. No test/tools/build product or log belongs beside
   package-root executables or guest media. `O:\winnt\builds\` is reserved
   only for deliberately retained versioned runtime-package history.
 - Put concise tracked evidence, inventories and manifests in `docs/etc/`.

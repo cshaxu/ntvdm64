@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const options = fixtureOptions(['BuildRoot'], ['RuntimeRoot', 'Observer', 'Case', 'FixturePath',
     'ExpectedTraceCsv', 'NoShadow', 'GuestArguments']);
@@ -70,7 +70,7 @@ async function observe(binary, out, args, env) {
 }
 
 async function keyboard(stage, binary, out, env) {
-    const tool = path.join(repo, 'tools/test/prepare-keyboard-test.cmd');
+    const tool = path.join(repo, 'test/integration/setup/prepare-keyboard-test.cmd');
     const prepared = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(tool, [stage, out])],
         { stdout: path.join(out, 'prepare.txt'), windowsVerbatimArguments: true, timeout: 20000 });

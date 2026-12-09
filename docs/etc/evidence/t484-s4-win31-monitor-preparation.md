@@ -15,7 +15,7 @@ create a separate matrix-monitor.exe, then stages it next to the package
 images. The staging collision check remains in force.
 
 Evidence root: build/t484-s4-bound-monitor. The full cached build and
-test/build/Test-PackageIdentityTool.ps1 passed on PID16704 with the final
+test/tools/build/Test-PackageIdentityTool.ps1 passed on PID16704 with the final
 CMD template. The test checks the attachment identity, adjacent placement,
 source integrity, cleanup, and rejection of invalid options. The two
 published locations retain the same 22 host hashes. The matrix program,
