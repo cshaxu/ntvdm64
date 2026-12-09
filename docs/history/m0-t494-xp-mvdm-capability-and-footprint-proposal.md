@@ -1,4 +1,6 @@
-# Proposal — XP MVDM capability expansion and footprint reduction
+# Archived T494 proposal — XP MVDM capability expansion and footprint reduction
+
+The owner closed T494 after S1–S3. See the [closure and retained boundaries](m0-t494-closure.md).
 
 ## Status and objective
 
@@ -6,8 +8,9 @@ The owner requests a functionally complete NTVDM host core and the
 largest viable original XP SP1 `src/mvdm-host` production closure, with
 the smallest necessary mirror delta. Keep `src/non-mvdm` and
 `src/compat` to the external providers and adaptations the core needs.
-[Queue](../states/QUEUE.md) owns the ordering.
-The owner admitted this candidate as T494. The [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md) and [Current](../states/CURRENT.md) record the active scope.
+The owner admitted this candidate as T494. The
+[admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md)
+records the executed scope.
 
 ## Research scope
 

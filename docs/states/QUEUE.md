@@ -17,8 +17,8 @@ No unadmitted candidates remain.
 
 ## Historical dispositions
 
-The owner admitted XP MVDM capability expansion and footprint reduction in [Current](CURRENT.md).
-Its first phase is the capability and production footprint inventory.
+The owner closed [XP MVDM capability expansion and footprint reduction](CURRENT.md#recent-m0-closures)
+after its inventory, source-boundary delivery and ABI cleanup.
 
 On 2026-12-08 the owner cancelled three candidates: [Guest Windows / host bidirectional launch routing](../history/m0-td-retired-proposal-win31-bidirectional-launch-routing-001.md),
 [Host-rendered Win32 applications inside guest Windows](../history/m0-td-retired-proposal-win31-host-window-presentation-001.md),

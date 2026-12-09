@@ -2,8 +2,8 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T494 S3 is closed.
-T494 remains open.
+**No active M/T/S packet.** The owner approved
+[T494 closure](../history/m0-t494-closure.md) after S1–S3.
 The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
 records component ownership, the counted RTL retention decision and the
 host display-mode limit.
@@ -121,6 +121,9 @@ is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
 
+- [T494](../history/m0-t494-closure.md): XP MVDM source closure audit,
+  source-boundary repairs and ABI cleanup. Final unfiltered Full 37/37.
+
 - [T492](../history/m0-t492-closure.md): script migration, host delivery and
   test restructuring. Final unfiltered Full 37/37 in 548.842 seconds.
 
@@ -144,5 +147,4 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
-owner-closed. T492 is owner-closed after S1–S13. T494 remains open after
-the S1 audit, S2 source-boundary delivery and S3 ABI, build and source cleanup.
+owner-closed. T492 is owner-closed after S1–S13.

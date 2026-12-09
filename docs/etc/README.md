@@ -3338,6 +3338,7 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S13 unfiltered P5 verification and critical path](evidence/t492-s13-p5-full-verification.json).
 - [T492 S13 final unfiltered Full](evidence/t492-s13-final-verification.json).
 - [T492 final closure](../history/m0-t492-closure.md).
+- [T494 final closure](../history/m0-t494-closure.md).
 - [T494 XP MVDM capability and footprint research plan](operations/t494-xp-mvdm-capability-and-footprint.md).
 - [T494 S1 capability inventory](evidence/t494-s1-inventory.md), [per-file footprint](evidence/t494-s1-footprint.tsv), and [release image receipt](evidence/t494-s1-footprint.json).
 - [T494 S1 original host closure](evidence/t494-s1-core-closure.md), [measurements](evidence/t494-s1-core-receipt.json), [production sources](evidence/t494-s1-core-sources.tsv), [symbol boundary](evidence/t494-s1-core-symbol-boundary.tsv) and [PE exports](evidence/t494-s1-core-exports.tsv).

@@ -2,6 +2,9 @@
 
 ## Status and objective
 
+The owner closed T494 after S1–S3. The [closure](../../history/m0-t494-closure.md)
+records the accepted delivery and retained boundaries.
+
 The primary goal is a functionally complete NTVDM host core, with the
 largest viable production closure owned by the original XP SP1
 `src/mvdm-host` and the smallest necessary mirror delta. Recover each

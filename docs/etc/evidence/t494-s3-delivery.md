@@ -63,4 +63,5 @@ NTVDM exports decreased from 316 to 314 and WOW32 from 49 to 29.
 Surviving name ordinals and all retired slots were checked against the
 final PE images. Compat C and header code decreased by 215 lines.
 The non-excluded XP SP1 mirror delta is zero points and zero lines.
-S3 is closed. T494 remains open.
+S3 delivered this package before the owner approved
+[T494 closure](../../history/m0-t494-closure.md).
