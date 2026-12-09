@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 set "TARGET=%~1"
-if not defined TARGET set /p "TARGET=Target Windows 95 installation-media copy: "
+if not defined TARGET set /p "TARGET=Target Windows Setup media copy: "
 if not defined TARGET exit /b 64
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 set "PAYLOAD=%~2"
 if not defined PAYLOAD set "PAYLOAD=%~dp0..\..\assets\release"
 for %%I in ("%PAYLOAD%") do set "PAYLOAD=%%~fI"
 if not "%~3"=="" exit /b 64
-for %%F in (SETUP.EXE MINI.CAB PRECOPY1.CAB WIN95_03.CAB) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
+for %%F in (SETUP.EXE) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
 set "FILES=HASH.EXE MOUSE.DRV PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL FATADD.SYS FATADD.DLL"
 for %%F in (CAB.EXE COMMAND.COM %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
 for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
@@ -26,7 +26,7 @@ copy /b "%~dp0..\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 >"%PATCH%\CABNEW.TXT" type nul
 >"%WORK%\CHANGED.TXT" type nul
 rem Plan and validate every replacement before changing any cabinet.
-for %%G in (mini main precopy) do for %%F in ("%WORK%\%%G\*.CAB") do call :record "%%~fF" || goto fail
+for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do call :record "%%~fF" || goto fail
 for /f "usebackq delims=" %%F in ("%WORK%\CHANGED.TXT") do (
   move "%TARGET%\%%~nxF" "%TARGET%\%%~nxF.BAK" >nul || goto rollback
   copy /b "%%~fF" "%TARGET%\%%~nxF" >nul || goto rollback

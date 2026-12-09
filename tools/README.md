@@ -13,7 +13,7 @@ are provenance-bound inputs, not project-generated release copies.
 | opennt | Retained original tools requested by the owner. |
 | win-path | Discover and reversibly repair installed Windows 3.x and Windows 95 paths. |
 | win31-setup | Prepare a recoverable media copy and generate launch profiles. |
-| win95-setup | Win95 installation media preparation, two-stage setup, installed launch and recovery. |
+| win95-setup | Windows 95 and Windows 98 installation media preparation, two-stage setup, installed launch and recovery. |
 | win101-setup | Win1.01 media-copy preparation and launch profiles. |
 | win203-setup | Win2.03 media-copy preparation and launch profiles. |
 | win30-setup | Win3.0 media-copy preparation and three-mode launch profiles. |

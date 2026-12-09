@@ -51,6 +51,13 @@ the coordinated test and addon layout changes, 601/601 units, 36/36 Full
 integration gates, and the verified dual publication. Windows 98 Setup
 remains the active objective.
 
+### S5 P5 — unified Setup media preparation
+
+The [P5 receipt](../etc/evidence/t495-s5-unified-setup.md) records one Setup
+package for both releases, cabinet recovery checks and verified PATCH
+deployment. Win98 ran WININIT in isolation and encountered a host
+environment-setup error before desktop acceptance.
+
 ## S4 Closure Record
 
 The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md) records three

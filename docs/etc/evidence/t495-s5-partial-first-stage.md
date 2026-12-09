@@ -4,7 +4,7 @@ On 2026-12-09 the Windows 98 Setup first stage was repeated on an isolated
 copy of the previously incomplete mapped C drive, without `/IQ`. The isolated
 media copy used the released `FATADD.SYS` SHA-256
 `DFA8198F7032AE271E51F21893442C6197B114092769DCDD2A160011B2B4F448`.
-Setup was configured for `C:\WINDOWS` and the supplied unattended user data.
+Setup was configured for the WINDOWS directory on guest drive C: and the supplied unattended user data.
 
 The observed Setup log recorded `CHKDSK=1`, `Chkdsk:Drive 'C:' returned 0`,
 `[FileCopy]`, and `RootFilesRenamed=PASSED`. The private desktop displayed the

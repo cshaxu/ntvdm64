@@ -52,7 +52,7 @@ const results = await withShortSetupStage(async stage => {
         assert.equal(result.exit, expected, 'Wrong setup result: ' + name);
         const transcript = fs.readFileSync(path.join(out, name + '.log'), 'utf8');
         assert.match(transcript, /Setup launcher returned 233\./, 'Setup did not use the owned launcher fixture');
-        assert.match(transcript, /Installed Windows 95 directory on the host/i, 'Missing explicit host prompt');
+        assert.match(transcript, /Installed Windows directory on the host/i, 'Missing explicit host prompt');
         cases.push({ name, exit: result.exit });
     }
     await run('empty-target', '', 3);

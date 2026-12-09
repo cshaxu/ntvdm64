@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 set "TARGET=%~1"
-if not defined TARGET set /p "TARGET=Target prepared Windows 95 media directory: "
+if not defined TARGET set /p "TARGET=Target prepared Windows media directory: "
 if not defined TARGET exit /b 64
 if not "%~2"=="" exit /b 64
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
@@ -20,7 +20,7 @@ for /f "usebackq tokens=1,2 delims=|" %%H in ("%PATCH%\CABORIG.TXT") do del /q "
 del /q "%WORK%\hash.txt"
 rmdir "%WORK%" || exit /b 5
 for %%F in (HASH.EXE CABORIG.TXT CABNEW.TXT MOUSE.DRV PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 NTVDM64.386 MULTITSK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL FATADD.SYS FATADD.DLL FATADD.INI SETUP.CMD INSTALL.CMD WIN.CMD DRVCFG.CMD CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F" || exit /b 5
-echo Windows 95 cabinets restored. Unrelated PATCH contents are retained.
+echo Windows cabinets restored. Unrelated PATCH contents are retained.
 rem Deleting this deployed script is the final operation; do not recurse into TEMP.
 (del /q "%PATCH%\UNAPPLY.CMD" & rmdir "%PATCH%" 2>nul & exit /b 0)
 :verify

@@ -35,7 +35,7 @@ set "RESULT=4"
 >>"%WORK%\AUTOEXEC.NT" echo SET PATH=%DOSMEDIA%;%%SystemRoot%%\system32
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%DOSMEDIA%\PATCH\TEMP
 >>"%WORK%\AUTOEXEC.NT" echo SET TMP=%DOSMEDIA%\PATCH\TEMP
-"%PATCH%PIF.EXE" create "%WORK%\SETUP.PIF" --title "Windows 95 Setup" --program "%DOSMEDIA%\SETUP.EXE" --directory "%DOSMEDIA%\." --arguments "%OPTIONS%" --config "%PATCH%TEMP\CONFIG.NT" --autoexec "%PATCH%TEMP\AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
+"%PATCH%PIF.EXE" create "%WORK%\SETUP.PIF" --title "Windows Setup" --program "%DOSMEDIA%\SETUP.EXE" --directory "%DOSMEDIA%\." --arguments "%OPTIONS%" --config "%PATCH%TEMP\CONFIG.NT" --autoexec "%PATCH%TEMP\AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do move /y "%WORK%\%%F" "%PATCH%TEMP\%%F" >nul || goto cleanup
 set "RESULT=0"
 :cleanup
@@ -53,7 +53,7 @@ popd
 echo Setup launcher returned %RESULT%. This alone does not establish completed file copying.
 rem Original Setup's restart can disconnect the launcher; its code is diagnostic.
 set "TARGET="
-set /p "TARGET=Installed Windows 95 directory on the host: "
+set /p "TARGET=Installed Windows directory on the host: "
 if not defined TARGET (echo No installation directory supplied. No PATCH was generated.& exit /b 3)
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (WININIT.EXE WININIT.INI) do if not exist "%TARGET%\%%F" (echo Incomplete first-stage installation: missing %%F.& exit /b 3)
@@ -70,11 +70,11 @@ exit /b %errorlevel%
 :configure_installed
 setlocal EnableExtensions DisableDelayedExpansion
 set "TARGET=%~1"
-if not defined TARGET set /p "TARGET=Target installed Windows 95 directory: "
+if not defined TARGET set /p "TARGET=Target installed Windows directory: "
 if not defined TARGET exit /b 64
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%I in ("%TARGET%") do set "TARGET=%%~sI"
-if not "%TARGET: =%"=="%TARGET%" (echo Win95 requires a short root without spaces.& exit /b 5)
+if not "%TARGET: =%"=="%TARGET%" (echo Windows requires a short root without spaces.& exit /b 5)
 set "RELEASE=%~2"
 if not defined RELEASE set "RELEASE=%~dp0..\..\assets\release"
 for %%I in ("%RELEASE%") do set "RELEASE=%%~fI"

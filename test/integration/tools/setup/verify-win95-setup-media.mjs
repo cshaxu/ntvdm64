@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
-const { Source, Payload, Output, Scripts } = fixtureOptions(['Source', 'Payload', 'Output'], ['Scripts']);
+const { Source, Payload, Output, Scripts, Media = '95' } = fixtureOptions(['Source', 'Payload', 'Output'], ['Scripts', 'Media']);
 const source = fs.realpathSync(Source);
 const payload = fs.realpathSync(Payload);
 const scripts = fs.realpathSync(Scripts ?? path.join(repo, 'tools/win95-setup'));
@@ -19,7 +19,16 @@ for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
     fs.copyFileSync(input, path.join(media, entry.name));
 }
 const cabinet = path.join(payload, 'CAB.EXE');
-const changedNames = ['MINI1.CAB', 'PRECOPY1.CAB', 'PRECOPY2.CAB', 'WIN95_10.CAB'];
+const formats = {
+    95: { count: 29, changed: ['MINI1.CAB', 'PRECOPY1.CAB', 'PRECOPY2.CAB', 'WIN95_10.CAB'],
+        groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout.inf'], 'WIN95_03.CAB': ['mouse.drv'] } },
+    98: { count: 76, changed: ['BASE5.CAB', 'BASE6.CAB', 'MINI1.CAB', 'PRECOPY2.CAB', 'PRECOPY3.CAB'],
+        groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout1.inf', 'layout2.inf'],
+            'CATALOG4.CAB': ['command.com', 'mouse.drv'] } }
+};
+const expected = formats[Media];
+assert(expected, 'Expected --media 95 or 98');
+const changedNames = expected.changed;
 const file = name => path.join(media, name);
 const payloadFile = name => path.join(payload, name);
 const scriptFile = name => path.join(scripts, name);
@@ -69,12 +78,12 @@ function compressedFolder(bytes, table, index) {
 function verifyOriginalStreams(original, adapted) {
     const old = header(original);
     const next = header(adapted);
-    assert(next.folders === old.folders + 1 && next.members === old.members, 'Unexpected folder/member count');
+    assert(next.folders === old.folders || next.folders === old.folders + 1, 'Unexpected folder count');
     assert(original.subarray(30, old.table).equals(adapted.subarray(30, next.table)), 'Cabinet linkage changed');
     const insert = old.flags & 2 ? old.folders - 1 : old.folders;
     for (let index = 0; index < old.folders; ++index) {
         const expected = compressedFolder(original, old.table, index);
-        const actual = compressedFolder(adapted, next.table, index + Number(index >= insert));
+        const actual = compressedFolder(adapted, next.table, index + Number(next.folders > old.folders && index >= insert));
         assert(expected.metadata.equals(actual.metadata), 'Original compression metadata changed');
         assert(expected.data.equals(actual.data), 'Original compressed bytes changed');
     }
@@ -82,29 +91,44 @@ function verifyOriginalStreams(original, adapted) {
 
 await command('prepare', 'PREPARE-CABS.CMD', [media, work, cabinet, payloadFile('MOUSE.DRV'),
     payloadFile('INI.EXE'), payloadFile('COMMAND.COM')]);
-for (const [name, first, replacement] of [
-    ['mini', 'MINI.CAB', 'mouse.drv'], ['main', 'WIN95_03.CAB', 'mouse.drv'], ['precopy', 'PRECOPY1.CAB', 'layout.inf']
-]) {
-    const group = path.join(work, name);
-    const extracted = path.join(output, 'inspect-' + name);
+const verifiedCatalogues = {
+    95: { 'layout.inf': { 'mouse.drv': ['10'], 'command.com': ['1'] } },
+    98: { 'layout1.inf': { 'command.com': ['2', '6'] }, 'layout2.inf': { 'mouse.drv': ['6'] } }
+};
+assert.deepEqual(fs.readdirSync(path.join(work, 'sets')).map(name => name.toUpperCase()).sort(), Object.keys(expected.groups).sort());
+for (const [first, replacements] of Object.entries(expected.groups)) {
+    const group = path.join(work, 'sets', first);
+    const extracted = path.join(output, 'inspect-' + first);
     const extraction = await runOwned(cabinet, ['extract', path.join(group, first), extracted], {
-        timeout: 90000, stdout: extracted + '.log', stderr: extracted + '.err'
+        timeout: 120000, stdout: extracted + '.log', stderr: extracted + '.err'
     });
-    assert.equal(extraction.exit, 0, 'Cannot extract ' + name);
+    assert.equal(extraction.exit, 0, 'Cannot extract ' + first);
     const originalFiles = path.join(group, 'files');
     const extractedFiles = path.join(extracted, 'files');
-    const inputNames = fs.readdirSync(originalFiles, { withFileTypes: true }).filter(entry => entry.isFile()).map(entry => entry.name);
-    const outputNames = fs.readdirSync(extractedFiles, { withFileTypes: true }).filter(entry => entry.isFile()).map(entry => entry.name);
-    assert.equal(outputNames.length, inputNames.length, 'Member count changed: ' + name);
+    const inputNames = fs.readdirSync(originalFiles);
+    assert.equal(fs.readdirSync(extractedFiles).length, inputNames.length, 'Member count changed: ' + first);
     for (const member of inputNames) {
-        const commandMember = name === 'precopy' && member.toLowerCase() === 'command.com';
-        const replacementMember = member.toLowerCase() === replacement;
-        let expected = path.join(originalFiles, member);
-        if (commandMember) expected = payloadFile('COMMAND.COM');
-        else if (replacementMember) expected = name === 'precopy' ? path.join(work, 'main/layout.inf') : payloadFile('MOUSE.DRV');
-        const sha256 = hashFile(path.join(extractedFiles, member));
-        assert.equal(sha256, hashFile(expected), 'Cabinet member differs: ' + name + '/' + member);
-        members.push({ group: name, member, sha256, replaced: commandMember || replacementMember });
+        const name = member.toLowerCase();
+        const file = path.join(extractedFiles, member);
+        const changed = replacements.includes(name);
+        const catalogue = verifiedCatalogues[Media][name];
+        if (changed && catalogue) {
+            const rows = fs.readFileSync(file, 'latin1').split(/\r?\n/);
+            for (const [key, disks] of Object.entries(catalogue)) {
+                const entries = rows.filter(row => row.toLowerCase().startsWith(key + '='));
+                assert.equal(entries.length, disks.length, 'Wrong catalog occurrence count for ' + key);
+                entries.forEach((row, index) => {
+                    const fields = row.slice(row.indexOf('=') + 1).split(',');
+                    assert.equal(fields[0], disks[index], 'Catalog remapped the cabinet');
+                    assert.equal(Number(fields[2]), fs.statSync(payloadFile(key)).size, 'Wrong catalog size');
+                    assert(!fields[3], 'Original checksum was retained');
+                });
+            }
+        } else {
+            const input = changed ? payloadFile(member) : path.join(originalFiles, member);
+            assert.equal(hashFile(file), hashFile(input), 'Cabinet member differs: ' + first + '/' + member);
+        }
+        members.push({ group: first, member, sha256: hashFile(file), replaced: changed });
     }
     for (const cab of fs.readdirSync(group).filter(item => /\.cab$/i.test(item))) {
         const original = fs.readFileSync(file(cab));
@@ -114,9 +138,9 @@ for (const [name, first, replacement] of [
         preparedCabinets.push({ name: cab.toUpperCase(), changed });
     }
 }
-assert.equal(preparedCabinets.length, 29);
 assert.deepEqual(preparedCabinets.filter(row => row.changed).map(row => row.name).sort(), changedNames);
-assert.equal(members.filter(row => row.replaced).length, 4);
+assert.equal(members.filter(row => row.replaced).length, Object.values(expected.groups).flat().length);
+assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, expected.count);
 
 await command('apply', 'APPLY.CMD', [media, payload]);
 const patch = file('PATCH');

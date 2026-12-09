@@ -40,7 +40,7 @@ if exist "%PATCH%FATADD.SYS" (
 )
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
-rem Keep Win95's DOS environment within the observed sound-compatible range.
+rem Keep the guest DOS environment within the observed sound-compatible range.
 rem Keep the host environment; only generate guest SET commands in this profile.
 if /i not "%~1"=="--inherit-env" (
   set | "%SystemRoot%\System32\findstr.exe" /r /i /v /c:"^[a-z_][a-z_0-9()]*=" >nul
@@ -60,7 +60,7 @@ if exist "%ROOT%\WININIT.INI" (
   if not exist "%ROOT%\WININIT.EXE" (echo Pending WININIT.INI requires original WININIT.EXE.& goto cleanup)
   >>"%WORK%\AUTOEXEC.NT" echo %DOSROOT%\WININIT.EXE
 )
-"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows 95" --program "%DOSROOT%\WIN.COM" --directory "%DOSROOT%" --arguments "" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
+"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSROOT%\WIN.COM" --directory "%DOSROOT%" --arguments "" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
 :install_ini
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup

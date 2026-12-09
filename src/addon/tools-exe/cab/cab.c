@@ -17,7 +17,7 @@
 #define MAX_FILES 8192
 typedef struct {
     char name[256], disk[256];
-    unsigned id, index, bytes;
+    unsigned id, index, bytes, flags, folders;
 } CAB;
 typedef struct {
     char name[256];
@@ -53,7 +53,7 @@ static BOOL string_at(const BYTE *b, size_t bytes, size_t *at, char *out, size_t
     if(end==bytes || end-*at>=capacity)return FALSE;
     memcpy(out,b+*at,end-*at);out[end-*at]=0;*at=end+1;return TRUE;
 }
-static BOOL inventory(SET *s, const char *first) {
+static BOOL inventory(SET *s, const char *first, FILE *scan) {
     char name[256],path[MAX_PATH],next[256],discard[256];
     strcpy_s(name,sizeof(name),first);
     while (*name) {
@@ -68,14 +68,18 @@ static BOOL inventory(SET *s, const char *first) {
         if(fread(b,1,(size_t)bytes,f)!=(size_t)bytes){free(b);fclose(f);return FALSE;}fclose(f);
         if(memcmp(b,"MSCF",4) || u32(b+8)!=(unsigned)bytes){free(b);return FALSE;}
         flags=u16(b+30);count=u16(b+28);at=36;next[0]=0;
-        if(flags&4){free(b);return FALSE;} /* Reserved/custom Cabinet headers are outside this prototype. */
+        if(flags&4) {
+            if(!scan || bytes<40 || (at=40+u16(b+36))>(size_t)bytes){free(b);return FALSE;}
+        }
         cab=&s->cabinets[s->cabinet_count];
         strcpy_s(cab->name,sizeof(cab->name),name);cab->id=u16(b+32);cab->index=u16(b+34);cab->bytes=(unsigned)bytes;
+        cab->flags=flags;cab->folders=u16(b+26);
         if(s->cabinet_count && (cab->id!=s->cabinets[0].id || cab->index!=s->cabinets[0].index+s->cabinet_count)){free(b);return FALSE;}
         if(flags&1)for(i=0;i<2;i++)if(!string_at(b,bytes,&at,discard,sizeof(discard))){free(b);return FALSE;}
         if(flags&2) {
             if(!string_at(b,bytes,&at,next,sizeof(next)) || !string_at(b,bytes,&at,discard,sizeof(discard))){free(b);return FALSE;}
         }
+        if(scan && fprintf(scan,"cabinet\t%s\t%u\t%u\t%s\n",name,cab->id,cab->index,next)<0){free(b);return FALSE;}
         sprintf_s(cab->disk,sizeof(cab->disk),"Disk %u",cab->index+1);
         at=u32(b+16);
         for(i=0;i<count;i++) {
@@ -83,12 +87,17 @@ static BOOL inventory(SET *s, const char *first) {
             if(at+16>(size_t)bytes){free(b);return FALSE;}
             size=u32(b+at);folder=u16(b+at+8);date=(USHORT)u16(b+at+10);
             time=(USHORT)u16(b+at+12);attributes=(USHORT)u16(b+at+14);at+=16;
-            if(!string_at(b,bytes,&at,file,sizeof(file)) || !leaf(file)){free(b);return FALSE;}
+            if(!string_at(b,bytes,&at,file,sizeof(file)) || (!scan && !leaf(file))){free(b);return FALSE;}
             if(folder==0xfffd || folder==0xffff)continue; /* Started in an earlier cabinet. */
+            if(scan) {
+                if(strpbrk(file,"\t\r\n") || fprintf(scan,"member\t%s\t%s\t%u\n",name,file,size)<0){free(b);return FALSE;}
+                continue;
+            }
             if(s->member_count==MAX_FILES || member(s,file)){free(b);return FALSE;}
             m=&s->members[s->member_count++];strcpy_s(m->name,sizeof(m->name),file);
             m->size=size;m->cabinet=s->cabinet_count;m->date=date;m->time=time;m->attributes=attributes;
         }
+        if(scan){free(b);return TRUE;}
         fprintf(stderr,"INPUT %s index=%u files=%u\n",cab->name,cab->index,count);
         s->cabinet_count++;strcpy_s(name,sizeof(name),next);free(b);
     }
@@ -217,7 +226,8 @@ static BOOL same_file(const char *a,const char *b,BOOL *same) {
 static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
     BYTE *b=NULL,*p=NULL,*out=NULL;FILE_ROW *rows=NULL;
     unsigned bytes,pbytes,flags,folders,count,folder_at,files_at,files_end;size_t at;
-    unsigned i,j,insert,extra,data_at,pos,pdata,psize;BOOL ok=FALSE;
+    unsigned i,j,insert,removed=0,removed_bytes=0,added_bytes=0,data_at,pos,pdata=0,psize=0;
+    unsigned inserted=patch->member_count?1:0,files_new,cabinet_new;BOOL ok=FALSE;
     char path[MAX_PATH],name[256],discard[256];FILE *f=NULL;
     if(!join(path,s->input,s->cabinets[ci].name) || !(b=read_blob(path,&bytes)))goto done;
     if(bytes<36 || memcmp(b,"MSCF",4) || u32(b+8)!=bytes)goto done;
@@ -240,12 +250,12 @@ static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
             if(r->member->replacement){fprintf(stderr,"Replacement spans cabinets: %s\n",name);goto done;}
             r->folder=(raw==0xfffe)?folders-1:0;
         }else {if(raw>=folders)goto done;r->folder=raw;}
+        if(r->member->replacement){removed++;removed_bytes+=r->length;}
     }
     files_end=(unsigned)at;
-    /* Inserting between a continued first and last folder requires two
-     * distinct folders. Refuse a through-folder rather than changing peers. */
-    if((flags&3)==3 && folders==1){fprintf(stderr,"No local folder boundary in %s\n",s->cabinets[ci].name);goto done;}
-    insert=(flags&2)?folders-1:folders;
+    /* A through-folder can lose a member record, but cannot accept a new folder. */
+    if(inserted && (flags&3)==3 && folders==1)goto done;
+    insert=inserted && (flags&2)?folders-1:folders;
     for(i=0;i<folders;i++) {
         unsigned off=u32(b+folder_at+i*8),blocks=u16(b+folder_at+i*8+4);
         if(off<files_end || off>bytes)goto done;
@@ -254,50 +264,61 @@ static BOOL local_cabinet(SET *s,unsigned ci,SET *patch) {
             off+=8+u16(b+off+4);
         }
     }
-    if(!join(path,patch->output,patch->cabinets[0].name) || !(p=read_blob(path,&pbytes)))goto done;
-    if(pbytes<44 || memcmp(p,"MSCF",4) || u32(p+8)!=pbytes ||
-       u16(p+30) || u16(p+26)!=1 || u16(p+28)!=patch->member_count)goto done;
-    pdata=u32(p+36);if(pdata>pbytes)goto done;
-    psize=pbytes-pdata;extra=8+psize;
-    if(extra>128*1024*1024-bytes)goto done;
-    out=malloc(bytes+extra);if(!out)goto done;
-    memcpy(out,b,folder_at+insert*8);
-    memcpy(out+folder_at+insert*8,p+36,8);
-    memcpy(out+folder_at+(insert+1)*8,b+folder_at+insert*8,bytes-folder_at-insert*8);
-    put32(out+8,bytes+extra);put32(out+16,files_at+8);put16(out+26,folders+1);
-    data_at=bytes+8;
-    for(i=0;i<=folders;i++) {
-        unsigned off=folder_at+i*8;
-        put32(out+off,i==insert?data_at:u32(out+off)+8);
+    if(inserted) {
+        unsigned patch_files;
+        if(!join(path,patch->output,patch->cabinets[0].name) || !(p=read_blob(path,&pbytes)))goto done;
+        if(pbytes<44 || memcmp(p,"MSCF",4) || u32(p+8)!=pbytes ||
+           u16(p+30) || u16(p+26)!=1 || u16(p+28)!=patch->member_count)goto done;
+        patch_files=u32(p+16);pdata=u32(p+36);
+        if(patch_files<44 || pdata<patch_files || pdata>pbytes)goto done;
+        added_bytes=pdata-patch_files;psize=pbytes-pdata;
     }
-    /* CFFILE rows remain sorted by actual folder and offset. Continuation
-     * sentinels are retained; only ordinary folder indices shift. */
-    pos=files_at+8;
-    for(j=0;j<=folders;j++) {
-        if(j==insert) {
+    files_new=files_end-removed_bytes+8*inserted+added_bytes;
+    data_at=bytes-files_end+files_new;
+    cabinet_new=data_at+psize;
+    if(cabinet_new>128*1024*1024 || count-removed+patch->member_count>0xffff)goto done;
+    out=malloc(cabinet_new);if(!out)goto done;
+    memcpy(out,b,folder_at+insert*8);
+    if(inserted)memcpy(out+folder_at+insert*8,p+36,8);
+    memcpy(out+folder_at+(insert+inserted)*8,b+folder_at+insert*8,files_at-folder_at-insert*8);
+    put32(out+8,cabinet_new);put32(out+16,files_at+8*inserted);
+    put16(out+26,folders+inserted);put16(out+28,count-removed+patch->member_count);
+    for(i=0;i<folders+inserted;i++) {
+        unsigned off=folder_at+i*8;
+        put32(out+off,inserted && i==insert?data_at:u32(out+off)-files_end+files_new);
+    }
+    /* Keep CFFILE order by unchanged folder. Ordinary indices shift around
+     * the independent replacement folder; continuation sentinels stay intact. */
+    pos=files_at+8*inserted;
+    for(j=0;j<folders+inserted;j++) {
+        if(inserted && j==insert) {
             at=u32(p+16);
             for(i=0;i<patch->member_count;i++) {
                 unsigned begin=(unsigned)at;
                 if(at>pdata || pdata-at<16)goto done;at+=16;
-                if(!string_at(p,pdata,&at,name,sizeof(name)) || pos>files_end+8 || at-begin>files_end+8-pos)goto done;
+                if(!string_at(p,pdata,&at,name,sizeof(name)) || pos>files_new || at-begin>files_new-pos)goto done;
                 memcpy(out+pos,p+begin,at-begin);put16(out+pos+8,insert);pos+=(unsigned)at-begin;
             }
         }else for(i=0;i<count;i++) {
-            FILE_ROW *r=&rows[i];unsigned folder=r->folder+(r->folder>=insert);
+            FILE_ROW *r=&rows[i];unsigned folder=r->folder+(inserted && r->folder>=insert);
             if(folder!=j || r->member->replacement)continue;
-            if(pos>files_end+8 || r->length>files_end+8-pos)goto done;
+            if(pos>files_new || r->length>files_new-pos)goto done;
             memcpy(out+pos,b+r->at,r->length);
             if(u16(b+r->at+8)<0xfffd)put16(out+pos+8,folder);
             pos+=r->length;
         }
     }
-    if(pos!=files_end+8)goto done;
-    memcpy(out+data_at,p+pdata,psize);
+    if(pos!=files_new)goto done;
+    memcpy(out+files_new,b+files_end,bytes-files_end);
+    if(inserted)memcpy(out+data_at,p+pdata,psize);
     if(!join(path,s->output,s->cabinets[ci].name) || fopen_s(&f,path,"wb"))goto done;
-    ok=fwrite(out,1,bytes+extra,f)==bytes+extra;
+    ok=fwrite(out,1,cabinet_new,f)==cabinet_new;
     if(fclose(f))ok=FALSE;f=NULL;
 done:
     if(f)fclose(f);free(rows);free(out);free(p);free(b);return ok;
+}
+static BOOL local_boundary(const CAB *cab) {
+    return (cab->flags&3)!=3 || cab->folders>1;
 }
 static BOOL replace_local(SET *s) {
     SET *patch=calloc(1,sizeof(*patch));unsigned i,j;BOOL ok=FALSE,same;
@@ -312,21 +333,32 @@ static BOOL replace_local(SET *s) {
             if(same)m->replacement=NULL;
         }
         m->placed=TRUE;m->placed_index=m->cabinet;m->packed_size=m->size;
+        if(m->replacement && !local_boundary(&s->cabinets[m->cabinet])) {
+            for(j=m->cabinet+1;j<s->cabinet_count;j++)if(local_boundary(&s->cabinets[j]))break;
+            if(j==s->cabinet_count)goto done;
+            m->placed_index=j;
+        }
     }
     for(i=0;i<s->cabinet_count;i++) {
+        BOOL removed=FALSE;
         memset(patch,0,sizeof(*patch));
-        for(j=0;j<s->member_count;j++)if(s->members[j].cabinet==i && s->members[j].replacement)
-            patch->members[patch->member_count++]=s->members[j];
-        if(!patch->member_count) {
+        for(j=0;j<s->member_count;j++)if(s->members[j].replacement) {
+            if(s->members[j].cabinet==i)removed=TRUE;
+            if(s->members[j].placed_index==i)patch->members[patch->member_count++]=s->members[j];
+        }
+        if(!removed && !patch->member_count) {
             if(!join(path,s->input,s->cabinets[i].name) || !join(target,s->output,s->cabinets[i].name) || !CopyFileA(path,target,TRUE))goto done;
             continue;
         }
-        patch->cabinet_count=1;strcpy_s(patch->cabinets[0].name,256,"local.cab");
-        sprintf_s(sub,sizeof(sub),"local-%u",i);
-        if(!join(patch->output,s->temp,sub) || !CreateDirectoryA(patch->output,NULL))goto done;
-        strcpy_s(patch->temp,MAX_PATH,patch->output);
-        for(j=0;j<patch->member_count;j++)patch->members[j].placed=FALSE;
-        if(!pack(patch) || !local_cabinet(s,i,patch))goto done;
+        if(patch->member_count) {
+            patch->cabinet_count=1;strcpy_s(patch->cabinets[0].name,256,"local.cab");
+            sprintf_s(sub,sizeof(sub),"local-%u",i);
+            if(!join(patch->output,s->temp,sub) || !CreateDirectoryA(patch->output,NULL))goto done;
+            strcpy_s(patch->temp,MAX_PATH,patch->output);
+            for(j=0;j<patch->member_count;j++)patch->members[j].placed=FALSE;
+            if(!pack(patch))goto done;
+        }
+        if(!local_cabinet(s,i,patch))goto done;
         for(j=0;j<patch->member_count;j++)member(s,patch->members[j].name)->packed_size=patch->members[j].packed_size;
     }
     ok=TRUE;
@@ -376,8 +408,25 @@ static BOOL source_directory(SET *s,const char *path,const char *prefix,unsigned
     if(ok && GetLastError()!=ERROR_NO_MORE_FILES)ok=FALSE;
     FindClose(find);return ok && s->member_count!=0;
 }
+static BOOL scan_directory(SET *s,const char *root) {
+    WIN32_FIND_DATAA data;HANDLE find;char pattern[MAX_PATH];BOOL ok=TRUE;
+    DWORD length=GetFullPathNameA(root,MAX_PATH,s->input,NULL);
+    if(!length || length>=MAX_PATH || !join(pattern,s->input,"*.cab"))return FALSE;
+    find=FindFirstFileA(pattern,&data);if(find==INVALID_HANDLE_VALUE)return FALSE;
+    do {
+        const char *extension=strrchr(data.cFileName,'.');
+        if((data.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT)) ||
+            !extension || _stricmp(extension,".cab"))continue;
+        if(!inventory(s,data.cFileName,stdout)){
+            fprintf(stderr,"Cannot scan %s\n",data.cFileName);ok=FALSE;break;
+        }
+    }while(FindNextFileA(find,&data));
+    if(ok && GetLastError()!=ERROR_NO_MORE_FILES)ok=FALSE;
+    FindClose(find);return ok && fflush(stdout)==0;
+}
 static void usage(void) {
     fputs("Usage:\n"
+          "  cab scan FLAT-DIRECTORY\n"
           "  cab list FIRST.CAB\n"
           "  cab extract FIRST.CAB NEW-DIRECTORY\n"
           "  cab repack FIRST.CAB NEW-DIRECTORY [--replace MEMBER FILE]...\n"
@@ -392,6 +441,11 @@ int main(int argc,char **argv) {
     BOOL ok=FALSE,listing,extracting,repacking,creating,local;DWORD length;
     const char *prefix="data";unsigned capacity=1474560;
     if(argc<3){usage();return 64;}
+    if(!strcmp(argv[1],"scan")) {
+        if(argc!=3){usage();return 64;}
+        s=calloc(1,sizeof(*s));if(!s)return 1;
+        ok=scan_directory(s,argv[2]);free(s);return ok?0:1;
+    }
     listing=!strcmp(argv[1],"list");extracting=!strcmp(argv[1],"extract");
     repacking=!strcmp(argv[1],"repack");creating=!strcmp(argv[1],"pack");
     local=!strcmp(argv[1],"replace");
@@ -416,7 +470,7 @@ int main(int argc,char **argv) {
         length=GetFullPathNameA(argv[2],MAX_PATH,first,NULL);
         if(!length||length>=MAX_PATH||!(slash=strrchr(first,'\\'))){result=2;goto done;}
         *slash=0;strcpy_s(s->input,sizeof(s->input),first);
-        if(!inventory(s,slash+1))goto done;
+        if(!inventory(s,slash+1,NULL))goto done;
         if(listing){ok=report(s,stdout,FALSE);goto done;}
         if(repacking||local)for(i=4;i<argc;i+=3) {
             MEMBER *m;

@@ -7,6 +7,7 @@ Existing Cabinet chains can contain up to 128 volumes. The pack command
 continues to create at most 64 volumes.
 
 ```text
+cab scan FLAT-DIRECTORY
 cab list FIRST.CAB
 cab extract FIRST.CAB NEW-DIRECTORY
 cab repack FIRST.CAB NEW-DIRECTORY [--replace MEMBER FILE]...
@@ -48,4 +49,6 @@ cannot be read back by this utility. The generic continuation tests use
 64 KiB cabinets. Extraction validates member bytes; original date/attributes
 are retained for repacking, not applied to extracted filesystem files.
 
-Local replacement keeps unrelated CABs byte-identical and copies existing compressed streams unchanged. It appends one independent FCI folder inside each affected CAB, updates member records and folder offsets, and retains original continuation links and cabinet indices. Old replaced data stays unreferenced; this trades modest size growth for preserving neighboring compressed bytes. It does not promise original floppy capacity. Identical replacement bytes do not rewrite the CAB. Continued replacement members and single-folder through-cabinets are rejected without falling back to whole-set repacking. Local replacement also limits replacement files and resulting cabinets to 128 MiB.
+Local replacement keeps unrelated CABs byte-identical and copies existing compressed streams unchanged. It appends one independent FCI folder inside each affected CAB, updates member records and folder offsets, and retains original continuation links and cabinet indices. Old replaced data stays unreferenced; this trades modest size growth for preserving neighboring compressed bytes. It does not promise original floppy capacity. Identical replacement bytes do not rewrite the CAB. Continued replacement members are rejected. Ordinary members in a single-folder through-cabinet are relocated to the next cabinet with a local folder boundary. Their original and final locations are recorded in members.tsv. Local replacement also limits replacement files and resulting cabinets to 128 MiB.
+
+Scan is read-only. It emits tab-separated cabinet records with name, set ID, index and next name, and member records with cabinet name, member name and size. Continued fragments are omitted.

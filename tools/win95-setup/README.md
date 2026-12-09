@@ -1,22 +1,14 @@
-# Windows 95 setup preparation
-
-The earlier CAB.EXE workflow completed original first-stage copying, user-selected target
-PATCH deployment, second-stage Explorer entry and ordinary relaunch using the
-supplied Chinese upgrade media in isolated directories. This version requires
-the S9 runtime filesystem exports.
-FATADD has no separate configuration or persistent private boot-state files.
-Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
-S18 adds deployment/CAB recovery and real installed-Win95 LFN verification;
-those targeted checks are not a repeat of the complete two-stage installation.
+# Windows 95 and Windows 98 Setup
 
 ## User workflow
 
-1. Copy the supplied flat Windows 95 installation media into an isolated
+1. Copy the supplied flat Windows 95 or Windows 98 installation media into an isolated
    directory. Like win101/203/30/31-setup, this package uses host paths directly;
    its installation scripts do not translate mapped drive paths. FATADD still
    uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD media-copy payload-directory`. Omitted arguments
    prompt for the media and use assets/release for the payload.
+   Media preparation requires Node.js to coordinate the released CAB and INI tools.
 3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
    its parent directory and skips ScanDisk. `--skip-scandisk` remains accepted
    for existing callers but is no longer necessary.
@@ -28,21 +20,19 @@ those targeted checks are not a repeat of the complete two-stage installation.
    and later ordinary launches. There is no FINISH.CMD step.
 
 Setup always supplies `/IS`, at the owner's request, to skip ScanDisk.
-SMC is not suppressed. The existing qualified media is a Chinese
-upgrade release, using a copied Win3.1 directory and owner-supplied serial.
-Other media layouts require their own verification.
-
 ## Cabinet preparation
 
-`PREPARE-CABS.CMD media new-work cab.exe mouse.drv ini.exe command.com` extracts the
-original catalog, replaces mouse.drv in MINI and WIN95_03 continuation sets,
-and updates SourceDisksFiles cabinet indices and the replaced member's size
-in LAYOUT.INF. It replaces that catalog within the PRECOPY continuation set.
-This Win95-specific policy resides in CMD, using generic CAB.EXE and INI.EXE.
-CAB.EXE handles Cabinet metadata and continuation records, not INF contents.
-The original XP COMMAND.COM from assets/winnt.zip replaces the Win95 COMMAND.COM member in PRECOPY1.CAB. Its bytes are not modified or rebuilt. The layout size is updated and its obsolete checksum cleared.
+The preparation script scans every CAB file in the media directory read-only.
+It follows cabinet links and finds all instances of MOUSE.DRV and COMMAND.COM.
+The original XP COMMAND.COM comes from assets/winnt.zip. The script updates
+each matching SourceDisksFiles occurrence with the actual output cabinet
+number, replacement size and cleared obsolete checksum.
 
-CAB.EXE replace preserves existing compressed streams and continuation links, adding a separate compressed folder only in a cabinet with changed members. Unchanged cabinets retain their exact original bytes. Replaced members leave unreferenced old compressed data; flat-media CAB sizes may grow. Continued replacement members and unsafe through-folder layouts are rejected, never silently repacked. The qualified media changes only MINI1.CAB, WIN95_10.CAB, PRECOPY1.CAB and PRECOPY2.CAB; the other 25 cabinets remain byte-identical.
+CAB.EXE preserves existing compressed streams and continuation links. It uses
+an independent compressed folder for replacement bytes. If a cabinet has a
+single folder continuing in both directions, the member record is removed
+there and the replacement is placed at the next available folder boundary
+in the same chain. The catalog follows that placement.
 
 All native preparation outputs are new directories. APPLY finishes preparation
 before replacing media and preserves only actually changed original CABs as adjacent `.CAB.BAK`
@@ -97,7 +87,7 @@ backend cannot initialize; it offers no protection if it was never loaded.
 
 ## Existing installations
 
-Use `SETUP.CMD --install` and enter an already installed Windows 95 directory.
+Use `SETUP.CMD --install` and enter an already installed Windows directory.
 Automation may supply `--install host-directory payload-directory drvcfg-path`.
 This calls the same integrated configuration routine used after installation.
 UNAPPLY.CMD restores installation
