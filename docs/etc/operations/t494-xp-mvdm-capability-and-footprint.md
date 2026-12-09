@@ -51,7 +51,9 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
    the pinned XP SP1 baseline, starting at `mvdm-host` entrypoints. Map
    reached original implementations, gaps and paths partly owned by
    `compat` or `non-mvdm`. Trace their production, build-time and test
-   consumers separately.
+   consumers separately. The [P3 research record](../evidence/t494-s1-closure-audit.md)
+   resolves the sampled references and additional export inventory and
+   records isolated candidate results for owner review.
 2. **S2, planned.** Rank candidates by recovered original host behavior,
    reduced mirror difference and smaller external closure. Specify the
    dependency changes, measured or estimated deltas and focused

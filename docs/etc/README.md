@@ -3341,3 +3341,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T494 XP MVDM capability and footprint research plan](operations/t494-xp-mvdm-capability-and-footprint.md).
 - [T494 S1 capability inventory](evidence/t494-s1-inventory.md), [per-file footprint](evidence/t494-s1-footprint.tsv), and [release image receipt](evidence/t494-s1-footprint.json).
 - [T494 S1 original host closure](evidence/t494-s1-core-closure.md), [measurements](evidence/t494-s1-core-receipt.json), [production sources](evidence/t494-s1-core-sources.tsv), [symbol boundary](evidence/t494-s1-core-symbol-boundary.tsv) and [PE exports](evidence/t494-s1-core-exports.tsv).
+- [T494 S1 completed closure research](evidence/t494-s1-closure-audit.md), [671 reference decisions](evidence/t494-s1-boundary-decisions.tsv) and [170 export decisions](evidence/t494-s1-export-decisions.tsv).

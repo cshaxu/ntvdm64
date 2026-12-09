@@ -13,8 +13,12 @@ for 13 release images and 799 outer-layer paths. The owner clarified that the
 next audit starts from original `mvdm-host` entrypoints and follows the
 complete production path through any external provider.
 S1 P2 records the [original host closure and exposed interfaces](../etc/evidence/t494-s1-core-closure.md).
-The first implementation candidate for owner review is the WOW32
-compiler-generated export surface. S1 remains the active research packet.
+S1 P3 records the [completed research audit and candidate evidence](../etc/evidence/t494-s1-closure-audit.md)
+for all 671 sampled same-image references and 170 additional exports.
+Isolated links verified candidate removals of two NTVDM exports and
+20 compiler-generated WOW32 exports with surviving ordinals preserved.
+The production sources and published package are unchanged.
+S1 remains active for owner review and formal closure.
 
 ## Active Packet
 
