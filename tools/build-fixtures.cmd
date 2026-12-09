@@ -262,7 +262,7 @@ if "%TARGET%"=="original-mouse-units" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dos_find_layout_fixture" set "SELECTED=1"
 if "%TARGET%"=="dos_find_layout_fixture" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="vdm_control_fixture" set "SELECTED=1"
-for %%I in (base_sound_sentry_fixture original_sound_sentry_fixture ntioapi_facade_fixture) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (base_sound_sentry_fixture original_sound_sentry_fixture ntioapi_native_fixture) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="redirector-lifecycle" set "SELECTED=1"
 if "%TARGET%"=="package-resources" set "SELECTED=1"
 for %%I in (softpc-firmware-resource-fixture softpc-wow-boot-environment-fixture) do if "%TARGET%"=="%%I" set "SELECTED=1"

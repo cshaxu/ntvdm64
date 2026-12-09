@@ -2,9 +2,8 @@
 
 ## Current Work
 
-**Active: M0 T494 S3** — reconcile host image ownership, verify the restored
-Win16 display boundary and audit the counted RTL conversion and free family.
-The owner admits S3 following S2 closure.
+**No active M/T/S packet.** T494 S3 is closed.
+T494 remains open.
 The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
 records component ownership, the counted RTL retention decision and the
 host display-mode limit.
@@ -43,26 +42,15 @@ S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-deli
 Both destinations and targeted verification qualify package
 47BE2143-5532-4FD2-A936-594C48204C64.
 
-## Active Packet
+## S3 Closure Record
 
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [XP MVDM capability and footprint](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md). |
-| Identifier Mode | M0 T494 S3, Ordinary Mode. |
-| Admission And Approval | Owner approved the architecture reconciliation, display verification and first RTL source-family audit. |
-| Objective | Record the source and image owners, verify C2-to-C1 display behavior, and determine whether the counted RTL conversion and free family can be reduced. |
-| Non-goals | NTVDM/WOW32 export retirement, `probe.c` pruning, original guest changes, unrelated WOW and filesystem reductions. |
-| Reference Baseline | Main ca73299e3 and the [S2 Full receipt](../etc/evidence/t494-s2-full-verification.json). |
-| Files And ABI Surface | Architecture rules, component-owned tests, the WOW display contract and counted RTL conversion/free. Preserve existing product exports. |
-| Applicable Rules | Original-source ownership, inner-layer test hierarchy, synchronous contracts and evidence-based mirror differences. |
-| Verification | Provider and display contract checks, real product evidence for any claimed guest behavior, RTL caller/provider and heap ownership checks. Apply delivery gates to production changes. |
-| Expected Markers | Documented DLL image owners, passing display assertions, and measured RTL disposition with supporting evidence. |
-| Asset Needs | Cached host build, approved guest package and existing test fixtures. |
-| Reporting Requirements | Separate source, compile/link, ABI and runtime evidence. Report actual test results and non-excluded mirror changes. |
-| Stop Conditions | Incompatible guest or host behavior, unexplained allocator ownership, or a mirror increase outside standing approval. |
-| Exit Criteria | Reconcile architecture, close the display evidence gap and disposition the RTL family. |
-| Original Owner Request | 按照你的建议执行准入一个S3来做。 |
-| Similar-Issue Sweep | Distinguish original C2 DLL bodies from F image assembly, and examine RTL conversions together with their callers and matching frees. |
+The [S3 delivery](../etc/evidence/t494-s3-delivery.md) records all five
+approved changes. NTVDM retains 314 exports and WOW32 retains 29, with
+surviving ordinals preserved. Compat C and header code is 215 lines
+smaller. The non-excluded XP SP1 mirror delta is zero points and lines.
+The [Full receipt](../etc/evidence/t494-s3-full-verification.json)
+records 37/37 gates, 597 unit executions and 568.926 seconds on the
+final package. The physical 8-bpp transition remains untested on this host.
 
 ## S2 Closure Record
 
@@ -85,8 +73,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T494 S2 P5 publication package is
-75A39CBB-4C12-4588-B8CF-F10312CDBB4F. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T494 S3 publication package is
+A64F187C-A326-4982-9BF7-5C346231DA1D. All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
@@ -157,4 +145,4 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 is owner-closed after S1–S13. T494 remains open after
-the S1 audit and S2 source-boundary delivery.
+the S1 audit, S2 source-boundary delivery and S3 ABI, build and source cleanup.

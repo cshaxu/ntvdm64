@@ -43,6 +43,14 @@ DWORD WINAPI wow_user_full_handle(wow_user_object_table *, WORD);
 /* Original WOW conversion projection. Short forms consume the existing
  * index/uniqueness representation, never a new native sample. */
 HWND WINAPI wow_user_window_native_handle(HWND);
+
+/* Only classify the x86 representation. The caller still owns generation,
+ * null and pseudo-handle policy. */
+static __inline BOOL wow_user_window_is_short_handle(HWND window)
+{
+    ULONG value = (ULONG)(ULONG_PTR)window;
+    return value == LOWORD(value) || (LONG)value == (LONG)(SHORT)LOWORD(value);
+}
 /* Resolve a current-worker window at a modern USER ownership boundary.
  * The caller may provide the original signed/zero-extended HWND32 carrier or
  * the exact currently published full HWND.  NULL is preserved only when the

@@ -64,7 +64,6 @@ wow_unit(obj_opennt-user_control-client-mngrayc_obj "${NTVDM_REPO}/src/non-mvdm/
 wow_unit(obj_opennt-user_button-client_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/btnctl.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_BUTTON_CLIENT")
 wow_unit(obj_opennt-user_button-blit_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/mngrayc.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/button-drawing\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_BUTTON_BLIT_ONLY")
 wow_unit(obj_opennt-user_cleanup_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/cleanup.c" "${cflags}")
-wow_unit(obj_opennt-user_probe_obj "${NTVDM_REPO}/src/non-mvdm/base/ntos/ex/probe.c" "${cflags}")
 wow_unit(obj_opennt-user_class-remove_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/class.c" "${cflags} /DWOW_ORIGINAL_CLASS_REMOVAL /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\"")
 wow_unit(obj_opennt-user_class-register_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/class.c" "${cflags} /DWOW_ORIGINAL_CLASS_REGISTRATION /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\"")
 wow_unit(obj_opennt-user_taskman_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/taskman.c" "${cflags}")
@@ -77,6 +76,13 @@ wow_unit(obj_opennt-user_class-client_obj "${NTVDM_REPO}/src/non-mvdm/windows/co
 set(wow_ansi_client_flags "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /FI \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\" /I \"${NTVDM_REPO}/src\" /I \"${NTVDM_REPO}/src/compat/include\" /I \"${NTVDM_REPO}/src/mvdm-host/wow32\" /I \"${NTVDM_REPO}/src/mvdm-host/inc\" /I \"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc\" /I \"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/base/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/shell/inc\" /I \"${NTVDM_REPO}/tools/build/wow32/include\"")
 wow_unit(obj_wow32-dll_wow_class_client_obj "${NTVDM_REPO}/src/wow32-dll/source/wow_class_client.c" "${wow_ansi_client_flags}")
 wow_unit(obj_opennt-user_csenda_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/csenda.c" "${wow_ansi_client_flags}")
+# These USER implementations are internal to WOW32. Suppress SDK exports
+# only for the compile instances that define the corresponding entrypoints.
+foreach(target IN ITEMS obj_opennt-user_csenda_obj obj_opennt-user_clres_obj
+    obj_opennt-user_control-text-client_obj obj_opennt-user_control-client-mngrayc_obj
+    obj_opennt-user_control-body-winmgrc_obj)
+  target_compile_definitions(${target} PRIVATE WINUSERAPI=)
+endforeach()
 wow_unit(obj_opennt-user_class_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/class.c" "${cflags}")
 wow_unit(obj_compat_wow_user_registration_state_obj "${NTVDM_REPO}/src/compat/wow_user_registration_state.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_callback_frame_lease_obj "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c" "${compat_wow_cflags}")

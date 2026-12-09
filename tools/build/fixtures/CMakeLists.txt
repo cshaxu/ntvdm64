@@ -126,11 +126,10 @@ if(NTVDM_ARCH STREQUAL "x86")
     "libcmt.lib;libvcruntime.lib;libucrt.lib")
   add_custom_target(suballoc-lifecycle DEPENDS suballoc_lifecycle_fixture)
 endif()
-fixture(ntioapi_facade_fixture LINK src/compat/ntioapi_facade.c
-  src/compat/dem_restart_hint.c test/compat/ntioapi_facade_test.c)
-set_property(TARGET ntioapi_facade_fixture_objects PROPERTY COMPILE_OPTIONS
+fixture(ntioapi_native_fixture LINK src/compat/dem_restart_hint.c test/compat/ntioapi_native_test.c)
+set_property(TARGET ntioapi_native_fixture_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /W4 /std:c11 /we4013)
-set_property(TARGET ntioapi_facade_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
+set_property(TARGET ntioapi_native_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
 fixture(vdm_control_fixture LINK test/compat/vdm_control_test.c src/compat/vdm_control.c)
 set_property(TARGET vdm_control_fixture_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4)
 set_source_files_properties("${NTVDM_REPO}/test/compat/vdm_control_test.c"
@@ -150,7 +149,7 @@ target_include_directories(original_sound_sentry_fixture_objects PRIVATE
 target_compile_options(original_sound_sentry_fixture_objects PRIVATE /we4013
   "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
 set_property(TARGET original_sound_sentry_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-add_custom_target(system-fixtures DEPENDS ntioapi_facade_fixture vdm_control_fixture
+add_custom_target(system-fixtures DEPENDS ntioapi_native_fixture vdm_control_fixture
   base_sound_sentry_fixture original_sound_sentry_fixture)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(dos_find_layout_fixture LINKDEFAULT test/mvdm-host/dos/dem/dos_find_layout_test.c)

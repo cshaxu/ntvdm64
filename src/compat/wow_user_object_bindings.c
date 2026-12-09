@@ -210,8 +210,7 @@ typedef mvdm_softpc_wow_window_observation window_observation;
 HWND WINAPI wow_user_window_native_handle(HWND window)
 {
     wow_user_runtime_thread *binding;
-    if (!window || ((ULONG)(ULONG_PTR)window != LOWORD(window) &&
-            (LONG)(LONG_PTR)window != (LONG)(SHORT)LOWORD(window))) return window;
+    if (!window || !wow_user_window_is_short_handle(window)) return window;
     binding = wow_user_runtime_current();
     if (!binding || !binding->thread || !binding->thread->ppi ||
             !binding->thread->ppi->objects) {
@@ -225,7 +224,6 @@ HWND WINAPI wow_user_window_owned_handle(HWND window, BOOL allow_null)
 {
     wow_user_runtime_thread *binding;
     HWND full;
-    ULONG value;
     if (!window) {
         if (allow_null) return NULL;
         SetLastError(ERROR_INVALID_WINDOW_HANDLE);
@@ -240,10 +238,7 @@ HWND WINAPI wow_user_window_owned_handle(HWND window, BOOL allow_null)
     full = wow_user_window_full_handle(binding->thread->ppi->objects,
         LOWORD(window));
     if (!full) return NULL;
-    value = (ULONG)(ULONG_PTR)window;
-    if (value != LOWORD(window) &&
-            (LONG)(LONG_PTR)window != (LONG)(SHORT)LOWORD(window) &&
-            window != full) {
+    if (!wow_user_window_is_short_handle(window) && window != full) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return NULL;
     }
@@ -260,8 +255,7 @@ HWND WINAPI wow_user_window_public_handle(HWND window)
      * either zero-extended or sign-extended from a 16-bit guest HWND.  Letting
      * an arbitrary full native HWND pass through would hide a caller which
      * escaped the sole identity authority (the worker's published table). */
-    if ((ULONG)(ULONG_PTR)window != LOWORD(window) &&
-            (LONG)(LONG_PTR)window != (LONG)(SHORT)LOWORD(window)) {
+    if (!wow_user_window_is_short_handle(window)) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return NULL;
     }

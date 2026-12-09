@@ -3046,21 +3046,6 @@ int mvdm_softpc_wow_page_domain_collect_observed_windows(void)
     return 1;
 }
 
-/* Research cache identity witness: preserve raw relation backing identity,
- * not merely the HWND stored at its destination. Caller retains this source
- * and excludes guest/native callouts, as for read_window_view. */
-int mvdm_research_read_window_keys(ULONG backing,ULONG *keys)
-{
-    mvdm_softpc_wow_window_borrow *borrow;
-    DWORD saved=GetLastError();ULONG i;
-    if(!keys || !backing){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
-        SetLastError(ERROR_INVALID_STATE);return 0;
-    }
-    for(i=0;i<4;++i)keys[i]=page_domain_read_owned_word(backing+window_relation_offsets[i]);
-    SetLastError(saved);return 1;
-}
-
 static int copy_client_graph_fields(ULONG backing,
     const mvdm_softpc_wow_window_borrow *borrow,
     wow_client_graph_fields *row, ULONG *relation_keys)
@@ -3115,19 +3100,5 @@ int mvdm_softpc_wow_page_domain_read_graph_fields(ULONG backing,
         SetLastError(ERROR_INVALID_STATE);return 0;
     }
     if(!copy_client_graph_fields(backing,borrow,&value,keys))return 0;
-    *row=value;SetLastError(saved);return 1;
-}
-
-int mvdm_research_read_keyed_window_view(ULONG backing,
-    mvdm_softpc_wow_window_observation *row,ULONG *keys)
-{
-    mvdm_softpc_wow_window_borrow *borrow;
-    mvdm_softpc_wow_window_observation value;
-    DWORD saved=GetLastError();
-    if(!row || !keys){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
-        SetLastError(ERROR_INVALID_STATE);return 0;
-    }
-    if(!copy_window_observation(backing,borrow,&value,NULL,0,keys))return 0;
     *row=value;SetLastError(saved);return 1;
 }

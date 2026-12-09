@@ -847,7 +847,7 @@ Object.assign(profiles, {
                 source: 'test/compat/keyboard_origin_test.c'
             }),
             one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
-                source: 'test/compat/ntioapi_completion_test.c'
+                source: 'test/compat/ntioapi_completion_test.c', copy: true, args: out => [path.dirname(out)]
             }),
             one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
                 source: 'test/compat/system_root_test.c', copy: true, args: out => [path.dirname(out)]
@@ -857,13 +857,13 @@ Object.assign(profiles, {
             })
         ],
         after: ['src/compat/console_bitmap.c', 'src/compat/guest_environment.c',
-            'src/compat/mvdm_keyboard_history.c', 'src/compat/ntioapi_facade.c',
+            'src/compat/mvdm_keyboard_history.c', 'src/compat/include/ntioapi.h',
             'src/compat/system_root.c', 'src/compat/v7_pointer.c']
     },
-    'ntioapi_facade_fixture': {
+    'ntioapi_native_fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
-        cases: [one('ntioapi_facade_fixture', [], { source: 'test/compat/ntioapi_facade_test.c' })],
-        after: ['src/compat/ntioapi_facade.c', 'src/compat/dem_restart_hint.c']
+        cases: [one('ntioapi_native_fixture', [], { source: 'test/compat/ntioapi_native_test.c' })],
+        after: ['src/compat/include/ntioapi.h', 'src/compat/dem_restart_hint.c']
     },
     'application-search-test': {
         unitComponent: 'lib-win32', arches: ['x86', 'x64'],

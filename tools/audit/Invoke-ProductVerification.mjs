@@ -549,9 +549,16 @@ try {
             await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
                 '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
             ], { stdout: report('console-input-batch.txt') }));
-            await gate('ntvdm-export-ordinals', () => node('test/observation/verify-ntvdm-export-ordinals.mjs', [
-                path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
-            ], { stdout: report('ntvdm-export-ordinals.txt') }));
+            await gate('ntvdm-export-ordinals', async () => {
+                const verifier = 'test/observation/verify-ntvdm-export-ordinals.mjs';
+                await node(verifier, [
+                    path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv'), '142,146'
+                ], { stdout: report('ntvdm-export-ordinals.txt') });
+                await node(verifier, [
+                    path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/wow32-export-ordinals.csv'),
+                    '1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,20,21,22,23,24'
+                ], { stdout: report('wow32-export-ordinals.txt') });
+            });
             await runControlGates(gate, runtime, binary, controlled);
         }
 

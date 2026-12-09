@@ -62,7 +62,6 @@ set(wow_extra_order
   obj_opennt-user_button-client_obj
   obj_opennt-user_button-blit_obj
   obj_opennt-user_cleanup_obj
-  obj_opennt-user_probe_obj
   obj_opennt-user_class-remove_obj
   obj_opennt-user_class-register_obj
   obj_opennt-user_taskman_obj

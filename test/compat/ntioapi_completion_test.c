@@ -1,117 +1,115 @@
 #define WIN32_NO_STATUS
 #include <windows.h>
+#include <winternl.h>
 #undef WIN32_NO_STATUS
 #include <ntstatus.h>
-#include <winternl.h>
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
+#include "compat/include/ntioapi.h"
 
-static FARPROC completion_lookup(HMODULE module, LPCSTR name);
-#define GetProcAddress completion_lookup
-#include "../../src/compat/ntioapi_facade.c"
-#undef GetProcAddress
+typedef struct completion {
+    IO_STATUS_BLOCK *status;
+    BOOL delivered;
+} completion;
 
-static PIO_STATUS_BLOCK pending_status;
-static HANDLE pending_event;
-static PVOID pending_context;
-static PIO_APC_ROUTINE pending_apc;
-static unsigned apc_calls;
-static NTSTATUS provider_result = STATUS_PENDING;
-static unsigned checks, failures;
-
-static NTSTATUS NTAPI control_pending(HANDLE file, HANDLE event,
-    PIO_APC_ROUTINE apc, PVOID context, PIO_STATUS_BLOCK status, ULONG code,
-    PVOID input, ULONG input_length, PVOID output, ULONG output_length)
+static VOID NTAPI directory_apc(PVOID context, PIO_STATUS_BLOCK status, ULONG reserved)
 {
-    (void)file; (void)code; (void)input; (void)input_length;
-    (void)output; (void)output_length;
-    pending_status = status;
-    pending_event = event;
-    pending_context = context;
-    pending_apc = apc;
-    if (provider_result != STATUS_PENDING) {
-        status->Status = provider_result;
-        status->Information = 19;
-    }
-    return provider_result;
-}
-
-static NTSTATUS NTAPI directory_pending(HANDLE file, HANDLE event,
-    PIO_APC_ROUTINE apc, PVOID context, PIO_STATUS_BLOCK status,
-    PVOID information, ULONG length, ADAPTER_FILE_INFORMATION_CLASS kind,
-    BOOLEAN one, PUNICODE_STRING name, BOOLEAN restart)
-{
-    (void)kind; (void)one; (void)name; (void)restart;
-    return control_pending(file, event, apc, context, status, 0,
-                           information, length, NULL, 0);
-}
-
-static FARPROC completion_lookup(HMODULE module, LPCSTR name)
-{
-    if (!strcmp(name, "NtQueryDirectoryFile")) return (FARPROC)directory_pending;
-    if (!strcmp(name, "NtFsControlFile") ||
-        !strcmp(name, "NtDeviceIoControlFile")) return (FARPROC)control_pending;
-    return GetProcAddress(module, name);
-}
-
-static void check(BOOL condition, const char *name)
-{
-    ++checks;
-    if (!condition) { ++failures; printf("FAIL %s\n", name); }
-}
-
-static VOID NTAPI completion_apc(PVOID context, PIO_STATUS_BLOCK status, ULONG reserved)
-{
+    completion *call = context;
     (void)reserved;
-    check(context == pending_context && status == pending_status, "APC identity");
-    ++apc_calls;
+    call->delivered = status == call->status;
 }
 
-int main(void)
+static BOOL query_directory(HANDLE directory, HANDLE event, BOOL use_apc)
 {
-    unsigned kind, outcome;
-    HANDLE event = CreateEventW(NULL, TRUE, FALSE, NULL);
-    check(event != NULL, "event created");
-    for (outcome = 0; outcome != 4; ++outcome) for (kind = 0; kind != 3; ++kind) {
-        OPENNT_IO_STATUS_BLOCK status = { STATUS_UNSUCCESSFUL, 0x12345678 };
-        NTSTATUS result;
-        provider_result = outcome < 2 ? STATUS_PENDING :
-                          outcome == 2 ? STATUS_SUCCESS : STATUS_ACCESS_DENIED;
-        ResetEvent(event);
-        pending_status = NULL;
-        if (kind == 0)
-            result = opennt_NtQueryDirectoryFile(NULL, event, completion_apc, &kind,
-                &status, NULL, 0, (ADAPTER_FILE_INFORMATION_CLASS)1,
-                FALSE, NULL, FALSE);
-        else if (kind == 1)
-            result = opennt_NtFsControlFile(NULL, event, completion_apc, &kind,
-                &status, 0, NULL, 0, NULL, 0);
-        else
-            result = opennt_NtDeviceIoControlFile(NULL, event, completion_apc, &kind,
-                &status, 0, NULL, 0, NULL, 0);
-        check(result == provider_result, "provider result preserved");
-        check(pending_status == (PIO_STATUS_BLOCK)&status, "caller owns completion");
-        check(pending_event == event && pending_context == &kind &&
-              pending_apc == completion_apc, "completion routing");
-        if (outcome >= 2) {
-            check(status.Status == provider_result && status.Information == 19,
-                  "synchronous completion");
-            continue;
-        }
-        check(status.Status == STATUS_UNSUCCESSFUL && status.Information == 0x12345678,
-              "pending call does not fabricate completion");
-        if (pending_status == (PIO_STATUS_BLOCK)&status) {
-            pending_status->Information = 37;
-            pending_status->Status = outcome == 0 ? STATUS_SUCCESS : STATUS_CANCELLED;
-            pending_apc(pending_context, pending_status, 0);
-            SetEvent(pending_event);
-            check(WaitForSingleObject(event, 0) == WAIT_OBJECT_0, "completion event");
-            check(status.Status == (outcome == 0 ? STATUS_SUCCESS : STATUS_CANCELLED) && status.Information == 37,
-                  "completion after facade returns");
-        }
+    static WCHAR name[] = L"fixture.txt";
+    volatile union {
+        FILE_BOTH_DIR_INFORMATION row;
+        BYTE buffer[512];
+    } result;
+    UNICODE_STRING filter = { sizeof(name) - sizeof(WCHAR), sizeof(name), name };
+    volatile IO_STATUS_BLOCK status = { STATUS_UNSUCCESSFUL, 0 };
+    completion call = { (PIO_STATUS_BLOCK)&status, FALSE };
+    NTSTATUS code;
+    WCHAR reported[ARRAYSIZE(name) - 1];
+
+    if (event) ResetEvent(event);
+    code = NtQueryDirectoryFile(directory, event, use_apc ? directory_apc : NULL,
+        use_apc ? &call : NULL, (PIO_STATUS_BLOCK)&status, (PVOID)result.buffer, sizeof(result.buffer),
+        FileBothDirectoryInformation, TRUE, &filter, TRUE);
+    if (code == STATUS_PENDING && (!event || WaitForSingleObject(event, 5000) != WAIT_OBJECT_0)) {
+        CancelIoEx(directory, NULL);
+        WaitForSingleObject(event ? event : directory, INFINITE);
+        return FALSE;
     }
-    CloseHandle(event);
-    check(apc_calls == 6, "all pending requests completed or cancelled before release");
+    if (code < 0) {
+        printf("directory query (%s): status %08lx\n", use_apc ? "APC" : "event", (ULONG)code);
+        return FALSE;
+    }
+    if (use_apc && !call.delivered)
+        SleepEx(5000, TRUE);
+    if (status.Status != STATUS_SUCCESS || status.Information > sizeof(result.buffer) ||
+            status.Information < (ULONG_PTR)FIELD_OFFSET(FILE_BOTH_DIR_INFORMATION, FileName) + filter.Length)
+        return FALSE;
+    if (use_apc && !call.delivered) {
+        printf("directory query completed without APC notification: status %08lx\n", (ULONG)code);
+        return FALSE;
+    }
+    /* Check asynchronous status and callback identity, and validate the
+     * directory payload on the synchronous handle used by the DEM path. */
+    if (event) return TRUE;
+    if (result.row.FileNameLength != filter.Length) {
+        printf("synchronous directory result: status %08lx completion %08lx bytes %lu name %lu\n",
+            (ULONG)code, (ULONG)status.Status,
+            (ULONG)status.Information, result.row.FileNameLength);
+        return FALSE;
+    }
+    for (unsigned index = 0; index < ARRAYSIZE(reported); ++index)
+        reported[index] = result.row.FileName[index];
+    if (memcmp(reported, name, filter.Length) != 0) return FALSE;
+    return TRUE;
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    WCHAR directory_path[MAX_PATH], file_path[MAX_PATH];
+    IO_STATUS_BLOCK invalid = { STATUS_UNSUCCESSFUL, 0 };
+    BYTE unused[64];
+    HANDLE directory = INVALID_HANDLE_VALUE, synchronous = INVALID_HANDLE_VALUE, file, event = NULL;
+    unsigned checks = 0, failures = 0;
+    if (argc != 2 || !GetTempFileNameW(argv[1], L"nio", 0, directory_path))
+        return 2;
+    if (!DeleteFileW(directory_path) || !CreateDirectoryW(directory_path, NULL))
+        return 2;
+    if (swprintf_s(file_path, ARRAYSIZE(file_path), L"%ls\\fixture.txt", directory_path) < 0) {
+        RemoveDirectoryW(directory_path);
+        return 2;
+    }
+    file = CreateFileW(file_path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) goto cleanup;
+    CloseHandle(file);
+    directory = CreateFileW(directory_path, FILE_LIST_DIRECTORY, FILE_SHARE_READ,
+        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
+    synchronous = CreateFileW(directory_path, FILE_LIST_DIRECTORY, FILE_SHARE_READ,
+        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    event = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (directory == INVALID_HANDLE_VALUE || synchronous == INVALID_HANDLE_VALUE || !event) goto cleanup;
+    checks = 4;
+    if (!query_directory(directory, event, FALSE)) { puts("FAIL event query"); ++failures; }
+    if (!query_directory(directory, event, TRUE)) { puts("FAIL APC query"); ++failures; }
+    if (!query_directory(synchronous, NULL, FALSE)) { puts("FAIL synchronous directory result"); ++failures; }
+    if (NT_SUCCESS(NtQueryDirectoryFile(INVALID_HANDLE_VALUE, NULL, NULL, NULL,
+            &invalid, unused, sizeof(unused), FileBothDirectoryInformation, TRUE, NULL, TRUE))) {
+        puts("FAIL invalid handle");
+        ++failures;
+    }
+cleanup:
+    if (event) CloseHandle(event);
+    if (synchronous != INVALID_HANDLE_VALUE) CloseHandle(synchronous);
+    if (directory != INVALID_HANDLE_VALUE) CloseHandle(directory);
+    DeleteFileW(file_path);
+    RemoveDirectoryW(directory_path);
+    if (!checks) return 2;
     printf("ntioapi completion: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

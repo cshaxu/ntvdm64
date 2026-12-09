@@ -161,57 +161,34 @@ typedef struct _FILE_ALIGNMENT_INFORMATION {
 #define STATUS_OBJECT_PATH_NOT_FOUND ((NTSTATUS)0xC000003AL)
 #endif
 
-/* DIVERGENCE: modern public headers omit these declarations even though
- * ntdll exports the historical call shapes.  Resolve at runtime so absence
- * returns STATUS_NOT_IMPLEMENTED rather than creating an unreviewed import. */
-NTSTATUS NTAPI opennt_NtQueryDirectoryFile(
+/* The SDK declares NtOpenFile, NtCreateFile, NtQueryObject and NtDeviceIoControlFile.
+ * Declare the remaining native NTDLL imports with their reached XP signatures. */
+NTSYSAPI NTSTATUS NTAPI NtQueryDirectoryFile(
     HANDLE FileHandle, HANDLE Event, PIO_APC_ROUTINE ApcRoutine,
     PVOID ApcContext, POPENNT_IO_STATUS_BLOCK IoStatusBlock, PVOID FileInformation,
     ULONG Length, ADAPTER_FILE_INFORMATION_CLASS FileInformationClass,
     BOOLEAN ReturnSingleEntry, PUNICODE_STRING FileName, BOOLEAN RestartScan);
 
-NTSTATUS NTAPI opennt_NtQueryVolumeInformationFile(
+NTSYSAPI NTSTATUS NTAPI NtQueryVolumeInformationFile(
     HANDLE FileHandle, POPENNT_IO_STATUS_BLOCK IoStatusBlock, PVOID FsInformation,
     ULONG Length, ADAPTER_FS_INFORMATION_CLASS FsInformationClass);
 
-NTSTATUS NTAPI opennt_NtOpenSymbolicLinkObject(
+NTSYSAPI NTSTATUS NTAPI NtOpenSymbolicLinkObject(
     PHANDLE LinkHandle, ACCESS_MASK DesiredAccess,
     POBJECT_ATTRIBUTES ObjectAttributes);
 
-NTSTATUS NTAPI opennt_NtQuerySymbolicLinkObject(
+NTSYSAPI NTSTATUS NTAPI NtQuerySymbolicLinkObject(
     HANDLE LinkHandle, PUNICODE_STRING LinkTarget, PULONG ReturnedLength);
 
-NTSTATUS NTAPI opennt_NtOpenFile(
-    PHANDLE FileHandle, ACCESS_MASK DesiredAccess,
-    POBJECT_ATTRIBUTES ObjectAttributes, POPENNT_IO_STATUS_BLOCK IoStatusBlock,
-    ULONG ShareAccess, ULONG OpenOptions);
-
-NTSTATUS NTAPI opennt_NtCreateFile(
-    PHANDLE FileHandle, ACCESS_MASK DesiredAccess,
-    POBJECT_ATTRIBUTES ObjectAttributes, POPENNT_IO_STATUS_BLOCK IoStatusBlock,
-    PLARGE_INTEGER AllocationSize, ULONG FileAttributes, ULONG ShareAccess,
-    ULONG CreateDisposition, ULONG CreateOptions, PVOID EaBuffer,
-    ULONG EaLength);
-
-NTSTATUS NTAPI opennt_NtQueryObject(
-    HANDLE Handle, ULONG ObjectInformationClass, PVOID ObjectInformation,
-    ULONG ObjectInformationLength, PULONG ReturnLength);
-
-NTSTATUS NTAPI opennt_NtQueryInformationFile(
+NTSYSAPI NTSTATUS NTAPI NtQueryInformationFile(
     HANDLE FileHandle, POPENNT_IO_STATUS_BLOCK IoStatusBlock,
     PVOID FileInformation, ULONG Length,
     ADAPTER_FILE_INFORMATION_CLASS FileInformationClass);
 
-NTSTATUS NTAPI opennt_NtFsControlFile(
+NTSYSAPI NTSTATUS NTAPI NtFsControlFile(
     HANDLE FileHandle, HANDLE Event, PIO_APC_ROUTINE ApcRoutine,
     PVOID ApcContext, POPENNT_IO_STATUS_BLOCK IoStatusBlock,
     ULONG FsControlCode, PVOID InputBuffer, ULONG InputBufferLength,
-    PVOID OutputBuffer, ULONG OutputBufferLength);
-
-NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
-    HANDLE FileHandle, HANDLE Event, PIO_APC_ROUTINE ApcRoutine,
-    PVOID ApcContext, POPENNT_IO_STATUS_BLOCK IoStatusBlock,
-    ULONG IoControlCode, PVOID InputBuffer, ULONG InputBufferLength,
     PVOID OutputBuffer, ULONG OutputBufferLength);
 
 /* Source IO_STATUS_BLOCK remains the native XP-compatible declaration.
@@ -222,15 +199,5 @@ NTSTATUS NTAPI opennt_NtDeviceIoControlFile(
 #define PFILE_FS_DEVICE_INFORMATION POPENNT_FILE_FS_DEVICE_INFORMATION
 #define OBJECT_NAME_INFORMATION OPENNT_OBJECT_NAME_INFORMATION
 #define POBJECT_NAME_INFORMATION POPENNT_OBJECT_NAME_INFORMATION
-#define NtOpenFile opennt_NtOpenFile
-#define NtCreateFile opennt_NtCreateFile
-#define NtQueryObject opennt_NtQueryObject
-#define NtQueryDirectoryFile opennt_NtQueryDirectoryFile
-#define NtQueryVolumeInformationFile opennt_NtQueryVolumeInformationFile
-#define NtOpenSymbolicLinkObject opennt_NtOpenSymbolicLinkObject
-#define NtQuerySymbolicLinkObject opennt_NtQuerySymbolicLinkObject
-#define NtQueryInformationFile opennt_NtQueryInformationFile
-#define NtFsControlFile opennt_NtFsControlFile
-#define NtDeviceIoControlFile opennt_NtDeviceIoControlFile
 
 #endif

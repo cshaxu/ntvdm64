@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <winternl.h>
 #include "wow_user_borrow_scope.h"
+#include "wow_user_object_bindings.h"
 #include "compat/include/wow_user_runtime.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_class_client_bindings.h"
@@ -590,9 +591,7 @@ struct _WW *WINAPI wow_user_borrow_window(HWND window)
     if (!current_scope || (GetLastError() != ERROR_NOT_FOUND &&
             GetLastError() != ERROR_ACCESS_DENIED)) return NULL;
     full = mvdm_softpc_wow_page_domain_window_handle(LOWORD(window));
-    if (!full || ((ULONG)(ULONG_PTR)window != full &&
-            (ULONG)(ULONG_PTR)window != (ULONG)LOWORD(window) &&
-            (ULONG)(ULONG_PTR)window != (ULONG)(LONG)(SHORT)LOWORD(window))) return NULL;
+    if (!full || ((ULONG)(ULONG_PTR)window != full && !wow_user_window_is_short_handle(window))) return NULL;
     backing = mvdm_softpc_wow_page_domain_borrow_window(full);
     if (!backing) return NULL;
     binding = retain_window_generation((HWND)(ULONG_PTR)full, backing, NULL);

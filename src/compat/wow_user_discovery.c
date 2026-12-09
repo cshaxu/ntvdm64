@@ -50,8 +50,7 @@ DWORD WINAPI wow_native_GetWindowThreadProcessId(HWND window, LPDWORD process)
     HWND full;
     BOOL held;
     DWORD result = 0, error, saved = GetLastError();
-    if (!window || ((ULONG)(ULONG_PTR)window != LOWORD(window) &&
-            (LONG)(LONG_PTR)window != (LONG)(SHORT)LOWORD(window)))
+    if (!window || !wow_user_window_is_short_handle(window))
         return GetWindowThreadProcessId(window, process);
     binding = wow_user_runtime_current();
     if (!binding) { SetLastError(ERROR_INVALID_STATE); return 0; }
