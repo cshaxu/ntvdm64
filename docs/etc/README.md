@@ -3349,3 +3349,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T494 S3 follow-on ABI, build and source candidates](evidence/t494-s3-follow-on-candidates.md).
 - [T494 S3 source, build and ABI delivery](evidence/t494-s3-delivery.md).
 - [T494 S3 final Full verification receipt](evidence/t494-s3-full-verification.json).
+- [T495 S1 SPC486 source restoration and build receipt](evidence/t495-s1-spc486-build.md).

@@ -33,17 +33,17 @@ INVLPG CPU Functions.
 
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+
+GLOBAL VOID
+INVLPG
+       	          
+IFN1(
+	IU32, op1	/* src operand */
+    )
 
 
-
-
-
-
-
-
-
-
-
+   {
+   invalidate_tlb_entry((IU32) op1);
+   }
 
 #endif /* SPC486 */

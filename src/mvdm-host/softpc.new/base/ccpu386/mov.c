@@ -91,8 +91,8 @@ IFN2(
 
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
-
+#define CR0_VALID_BITS 0xe005003f
+#define CR3_VALID_BITS 0xfffff018
 #else
 #define CR0_VALID_BITS 0x8000001f
 #define CR3_VALID_BITS 0xfffff000

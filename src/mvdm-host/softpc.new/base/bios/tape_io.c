@@ -398,12 +398,12 @@ half_word target_AR;
 		break;
 
 #ifdef	SPC486
-#error Excluded unsupported SPC486 profile
-
-
-
-
-
+	case 0xc9:
+		setCF( 0 );
+		setAH( 0 );
+		setCX( 0xE401 );
+		note_trace0(GENERAL_VERBOSE, "INT15: C9 chip revision");
+		break;
 #endif	/* SPC486 */
 
 	/* Keyboard intercept 0x4f, wait_event 83, wait 86 are all no longer

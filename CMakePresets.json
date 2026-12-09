@@ -8,6 +8,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "NTVDM_ARCHITECTURE": "x86",
+        "SPC486": "OFF",
         "NTVDM_USE_CCACHE": "OFF",
         "CMAKE_C_COMPILER_LAUNCHER": ""
       }
@@ -24,6 +25,12 @@
       "cacheVariables": { "NTVDM_USE_CCACHE": "ON" }
     },
     {
+      "name": "msvc-x86-spc486-release-ccache",
+      "inherits": "msvc-x86-release-ccache",
+      "binaryDir": "${sourceDir}/build/.ninja/msvc-x86-spc486-release-ccache",
+      "cacheVariables": { "SPC486": "ON" }
+    },
+    {
       "name": "msvc-x64-release-ccache",
       "inherits": "msvc-x64-release",
       "cacheVariables": { "NTVDM_USE_CCACHE": "ON" }
@@ -33,6 +40,7 @@
     { "name": "msvc-x86-release", "configurePreset": "msvc-x86-release" },
     { "name": "msvc-x64-release", "configurePreset": "msvc-x64-release" },
     { "name": "msvc-x86-release-ccache", "configurePreset": "msvc-x86-release-ccache" },
+    { "name": "msvc-x86-spc486-release-ccache", "configurePreset": "msvc-x86-spc486-release-ccache" },
     { "name": "msvc-x64-release-ccache", "configurePreset": "msvc-x64-release-ccache" }
   ]
 }

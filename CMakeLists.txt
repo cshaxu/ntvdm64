@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include(tools/build/BuildTree.cmake)
 project(ntvdm64_host_tools LANGUAGES C)
+option(SPC486 "Enable the original SPC486 extensions in the x86 CCPU worker" OFF)
 if(NOT MSVC)
   message(FATAL_ERROR "The admitted host source islands require MSVC /MT; GCC is not a product profile")
 endif()
@@ -80,6 +81,7 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
   set(_worker_tree "${CMAKE_BINARY_DIR}/worker")
   execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/worker"
     -B "${_worker_tree}" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
+    "-DSPC486=${SPC486}"
     "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}" "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
     "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
     COMMAND_ERROR_IS_FATAL ANY)

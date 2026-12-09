@@ -458,7 +458,7 @@ IFN4(
  */
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+#define XX_error_code stack_sel
 #else
 #define XX_error_code 0
 #endif

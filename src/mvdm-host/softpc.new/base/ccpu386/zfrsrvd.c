@@ -4842,18 +4842,18 @@ void TakeNpxExceptionInt()
 	NpxFIP = NpxExceptionEIP;
 
 #ifdef	SPC486
-#error Excluded unsupported SPC486 profile
-
-
-
-
-
-
-
-
-
-
-
+	if (GET_NE() == 0)
+	{
+#ifndef SFELLOW
+		ica_hw_interrupt (ICA_SLAVE, CPU_AT_NPX_INT, 1);
+#else	/* SFELLOW */
+		c_cpu_interrupt(CPU_NPX_INT, 0);
+#endif	/* SFELLOW */
+	}
+	else
+	{
+		Int16();
+	}
 #else	/* SPC486 */
 	ica_hw_interrupt (ICA_SLAVE, CPU_AT_NPX_INT, 1);
 #endif	/* SPC486 */

@@ -32,14 +32,14 @@ INVD CPU Functions.
 
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
 
-
-
-
-
-
-
-
+VOID
+INVD()
+   {
+   /*
+      If cache is implemented - then make call to flush cache.
+      flush_cache();
+    */
+   }
 
 #endif /* SPC486 */

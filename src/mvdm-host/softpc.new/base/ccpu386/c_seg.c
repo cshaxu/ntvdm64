@@ -75,7 +75,7 @@ IFN3(
 
       /* show segment has been accessed (i486 only writes if changed) */
 #ifdef	SPC486
-#error Excluded unsupported SPC486 profile
+      if ((entry->AR & ACCESSED) == 0)
 #endif	/* SPC486 */
 	 spr_write_byte(descr_addr+5, (IU8)entry->AR | ACCESSED);
       entry->AR |= ACCESSED;
@@ -114,7 +114,7 @@ IFN3(
    {
    /* show segment has been accessed (i486 only writes if changed) */
 #ifdef	SPC486
-#error Excluded unsupported SPC486 profile
+   if ((entry->AR & ACCESSED) == 0)
 #endif	/* SPC486 */
       spr_write_byte(descr_addr+5, (IU8)entry->AR | ACCESSED);
    entry->AR |= ACCESSED;
@@ -303,7 +303,7 @@ IFN2(
 
 	 /* show segment has been accessed (i486 only writes if changed) */
 #ifdef	SPC486
-#error Excluded unsupported SPC486 profile
+	 if ((entry.AR & ACCESSED) == 0)
 #endif	/* SPC486 */
 	    spr_write_byte(descr_addr+5, (IU8)entry.AR | ACCESSED);
 	 entry.AR |= ACCESSED;

@@ -203,25 +203,25 @@ LOCAL IU32 page_address[NR_TLB_SETS * NR_TLB_ENTRIES * NR_ACCESS_MODES];
  */
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+/*                      WP reqd avail */
+LOCAL BOOL access_check[2] [4] [4] =
+   {
+      {  /* WP = 0 */
+	 /*  S_R     S_W     U_R     U_W  */
+	 { FALSE, FALSE, FALSE, FALSE },   /* S_R */
+	 { FALSE, FALSE, FALSE, FALSE },   /* S_W */
+	 { TRUE , TRUE , FALSE, FALSE },   /* U_R */
+	 { TRUE , TRUE , TRUE , FALSE }    /* U_W */
+      },
+      {  /* WP = 1 */
+	 /*  S_R     S_W     U_R     U_W  */
+	 { FALSE, FALSE, FALSE, FALSE },   /* S_R */
+	 { FALSE, FALSE, TRUE , FALSE },   /* S_W */
+	 { TRUE , TRUE , FALSE, FALSE },   /* U_R */
+	 { TRUE , TRUE , TRUE , FALSE }    /* U_W */
+      }
+   };
 
 #else
 
@@ -273,40 +273,40 @@ flush_tlb()
    }
 
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+/* Invalidate TLB entry.                                              */
+/*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+GLOBAL VOID
+invalidate_tlb_entry
+       	          
+IFN1(
+	IU32, lin	/* Linear Address */
+    )
 
 
+   {
+   ISM32 set, entry;
+   TLB_ENTRY *e;	/* current tlb entry */
 
+   entry = lin >> DIR_TBL_SHIFT & 0x07;   /* isolate bits 14-12 */
+   lin = lin & ~OFFSET_MASK;	/* drop any offset */
 
+   for ( set = 0; set < NR_TLB_SETS; set++ )
+      {
+      e = &tlb[set][entry];
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+      if ( e->v && e->la == lin )
+	 {
+	 /* Valid entry for given address: Flush it. */
+#ifdef FAST_TLB
+	 /* Remove associated page_index entry */
+	 page_index[e->la >> DIR_TBL_SHIFT] = PI_NOT_VALID;
+#endif /* FAST_TLB */
+	 e->v = FALSE;
+	 }
+      }
+   }
 
 #endif /* SPC486 */
 
@@ -378,7 +378,7 @@ IFN2(
 
 	 /* check access validity */
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+	 if ( access_check[GET_WP()][access][e->mode] )
 #else
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
@@ -447,7 +447,7 @@ IFN2(
 
    /* check access validity */
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+   if ( access_check[GET_WP()][access][comb] )
 #else
    if ( access_check[access][comb] )
 #endif /* SPC486 */
@@ -720,7 +720,7 @@ xtrn2phy IFN3
 
 	 /* check access validity */
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+	 if ( access_check[GET_WP()][access][e->mode] )
 #else
 	 if ( access_check[access][e->mode] )
 #endif /* SPC486 */
@@ -760,7 +760,7 @@ xtrn2phy IFN3
 
    /* check access validity */
 #ifdef SPC486
-#error Excluded unsupported SPC486 profile
+   if ( access_check[GET_WP()][access][comb] )
 #else
    if ( access_check[access][comb] )
 #endif /* SPC486 */

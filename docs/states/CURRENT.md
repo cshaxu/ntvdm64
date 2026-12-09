@@ -2,8 +2,16 @@
 
 ## Current Work
 
-**No active M/T/S packet.** The owner approved
-[T494 closure](../history/m0-t494-closure.md) after S1–S3.
+**No active M/T/S packet.** T495 S1 met its compile-only exit criterion.
+T495 remains open. See the [five-stage plan](../proposals/proposal-ntvdm-486-profile-001.md).
+
+## S1 Closure Record
+
+The [SPC486 build receipt](../etc/evidence/t495-s1-spc486-build.md)
+records 35 restored XP SP1 branches across 15 source files and the successful
+alternate x86 build. The ordinary presets still select SPC386. S2 owns the
+first runtime gate, the existing unit suite on the alternate profile.
+
 The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
 records component ownership, the counted RTL retention decision and the
 host display-mode limit.
@@ -42,7 +50,7 @@ S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-deli
 Both destinations and targeted verification qualify package
 47BE2143-5532-4FD2-A936-594C48204C64.
 
-## S3 Closure Record
+## T494 S3 Closure Record
 
 The [S3 delivery](../etc/evidence/t494-s3-delivery.md) records all five
 approved changes. NTVDM retains 314 exports and WOW32 retains 29, with
@@ -52,7 +60,7 @@ The [Full receipt](../etc/evidence/t494-s3-full-verification.json)
 records 37/37 gates, 597 unit executions and 568.926 seconds on the
 final package. The physical 8-bpp transition remains untested on this host.
 
-## S2 Closure Record
+## T494 S2 Closure Record
 
 The [four source-boundary deliveries](../etc/evidence/t494-s2-delivery.md)
 completed their targeted verification. The [P5 Full receipt](../etc/evidence/t494-s2-full-verification.json)
@@ -61,7 +69,7 @@ on the final package. Its 13 runtime source hashes match both publication
 destinations. The 11 original OLE connections remain. The non-excluded
 XP SP1 mirror delta is +1 point and +8 lines in `csenda.c`.
 
-## S1 Closure Record
+## T494 S1 Closure Record
 
 The owner admitted S2 after delivery of the T494 S1 research. The
 [S1 source audit](../etc/evidence/t494-s1-source-closure.md) and
