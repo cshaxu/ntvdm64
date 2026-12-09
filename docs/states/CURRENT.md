@@ -2,8 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T494 S2 is closed.
-T494 remains open.
+**Active: M0 T494 S3** — reconcile host image ownership, verify the restored
+Win16 display boundary and audit the counted RTL conversion and free family.
+The owner admits S3 following S2 closure.
+The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
+records component ownership, the counted RTL retention decision and the
+host display-mode limit.
 T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
@@ -38,6 +42,27 @@ All units and the real SOL Options gate passed on package
 S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
 Both destinations and targeted verification qualify package
 47BE2143-5532-4FD2-A936-594C48204C64.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [XP MVDM capability and footprint](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md). |
+| Identifier Mode | M0 T494 S3, Ordinary Mode. |
+| Admission And Approval | Owner approved the architecture reconciliation, display verification and first RTL source-family audit. |
+| Objective | Record the source and image owners, verify C2-to-C1 display behavior, and determine whether the counted RTL conversion and free family can be reduced. |
+| Non-goals | NTVDM/WOW32 export retirement, `probe.c` pruning, original guest changes, unrelated WOW and filesystem reductions. |
+| Reference Baseline | Main ca73299e3 and the [S2 Full receipt](../etc/evidence/t494-s2-full-verification.json). |
+| Files And ABI Surface | Architecture rules, component-owned tests, the WOW display contract and counted RTL conversion/free. Preserve existing product exports. |
+| Applicable Rules | Original-source ownership, inner-layer test hierarchy, synchronous contracts and evidence-based mirror differences. |
+| Verification | Provider and display contract checks, real product evidence for any claimed guest behavior, RTL caller/provider and heap ownership checks. Apply delivery gates to production changes. |
+| Expected Markers | Documented DLL image owners, passing display assertions, and measured RTL disposition with supporting evidence. |
+| Asset Needs | Cached host build, approved guest package and existing test fixtures. |
+| Reporting Requirements | Separate source, compile/link, ABI and runtime evidence. Report actual test results and non-excluded mirror changes. |
+| Stop Conditions | Incompatible guest or host behavior, unexplained allocator ownership, or a mirror increase outside standing approval. |
+| Exit Criteria | Reconcile architecture, close the display evidence gap and disposition the RTL family. |
+| Original Owner Request | 按照你的建议执行准入一个S3来做。 |
+| Similar-Issue Sweep | Distinguish original C2 DLL bodies from F image assembly, and examine RTL conversions together with their callers and matching frees. |
 
 ## S2 Closure Record
 

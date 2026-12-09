@@ -61,6 +61,13 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
 2. **S2, closed.** The [four source-boundary deliveries](../evidence/t494-s2-delivery.md)
    and [final Full receipt](../evidence/t494-s2-full-verification.json)
    record the approved implementation, per-issue checks and final acceptance.
+3. **S3, active.** Record the debugger and joystick DLL image ownership,
+   verify the Win16 display path restored in S2, and trace the counted
+   RTL conversion/free family to a supported reduction or a justified
+   retention decision. ABI export pruning and unused build inputs stay
+   outside this packet. The [S3 evidence](../evidence/t494-s3-architecture-display-rtl.md)
+   records the architecture reconciliation and OEM conversion counterexamples.
+   The current host cannot exercise a real 8-bpp display transition.
 
 ## S2 delivery sequence
 
