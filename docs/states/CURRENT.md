@@ -37,6 +37,13 @@ checked and rollback on a separate copy restored the original Cabinet hashes.
 The Windows 98 Setup package and complete installation acceptance are separate
 from this CAB delivery. No original XP SP1 mirror source changed.
 
+### S5 partial-drive first-stage result
+
+The [first-stage receipt](../etc/evidence/t495-s5-partial-first-stage.md)
+records the default disk check passing on an isolated incomplete C drive and
+Setup reaching its restart prompt. The isolated drive was cleaned at exit;
+this does not establish a subsequent Win98 desktop.
+
 ### S5 P4 — test layout and Full delivery
 
 The [P4 receipt](../etc/evidence/t495-s5-test-layout-delivery.md) records
