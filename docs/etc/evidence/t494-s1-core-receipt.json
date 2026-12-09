@@ -1,0 +1,183 @@
+{
+  "sourceCommit": "2fa9dddfe341ef5b14b3742645c74f4f874eaaa9",
+  "xpSp1": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "manifestSha256": "961FFF3A482E7ED4167FECD81EB13A6C3833E307057A726B02A447FA3B274DEA",
+  "tables": {
+    "exports": {
+      "records": 391,
+      "sha256": "DDCC6A9AC57997A6E3BE77D2AF3570121D096FBA2F8831E8C5BF20376B5AAA71"
+    },
+    "sources": {
+      "records": 811,
+      "sha256": "E5B2DFE5C93457CB67BE740E0D41B15219A6A34B29DDF153CD9E016B2CFBAA4E"
+    },
+    "symbolBoundary": {
+      "records": 671,
+      "sha256": "ABB614C1BDF8E8887521B0F439E6AED8A644C6BE2F9EA90FD572373D3C62AC5B"
+    }
+  },
+  "uniqueSources": {
+    "common": 21,
+    "compat": 174,
+    "frontend-base": 2,
+    "lib-softpc": 4,
+    "lib-win32": 25,
+    "mvdm-host": 461,
+    "non-mvdm": 88,
+    "ntvdm-exe": 23,
+    "worker-base": 4,
+    "wow32-dll": 8,
+    "vdmredir-dll": 1
+  },
+  "images": {
+    "ntvdm.exe": {
+      "names": 316,
+      "xpNames": 167,
+      "staticallyImported": 223,
+      "sourceLiteralReferences": 15,
+      "sources": {
+        "common": 21,
+        "compat": 94,
+        "frontend-base": 2,
+        "lib-softpc": 4,
+        "lib-win32": 25,
+        "mvdm-host": 357,
+        "non-mvdm": 4,
+        "ntvdm-exe": 23,
+        "worker-base": 4
+      },
+      "symbolBoundaryObservations": 411
+    },
+    "wow32.dll": {
+      "names": 49,
+      "xpNames": 28,
+      "staticallyImported": 0,
+      "sourceLiteralReferences": 5,
+      "sources": {
+        "compat": 78,
+        "lib-win32": 1,
+        "mvdm-host": 83,
+        "non-mvdm": 59,
+        "wow32-dll": 8
+      },
+      "symbolBoundaryObservations": 228
+    },
+    "vdmredir.dll": {
+      "names": 10,
+      "xpNames": 10,
+      "staticallyImported": 0,
+      "sourceLiteralReferences": 10,
+      "sources": {
+        "compat": 6,
+        "mvdm-host": 13,
+        "non-mvdm": 27,
+        "vdmredir-dll": 1
+      },
+      "symbolBoundaryObservations": 32
+    },
+    "ntvdmd.dll": {
+      "names": 12,
+      "xpNames": 12,
+      "staticallyImported": 0,
+      "sourceLiteralReferences": 12,
+      "sources": {
+        "mvdm-host": 6
+      },
+      "symbolBoundaryObservations": 0
+    },
+    "vjoy.dll": {
+      "names": 1,
+      "xpNames": 1,
+      "staticallyImported": 0,
+      "sourceLiteralReferences": 0,
+      "sources": {
+        "mvdm-host": 1
+      },
+      "symbolBoundaryObservations": 0
+    },
+    "vcdex.dll": {
+      "names": 3,
+      "xpNames": 3,
+      "staticallyImported": 0,
+      "sourceLiteralReferences": 1,
+      "sources": {
+        "compat": 2,
+        "mvdm-host": 1
+      },
+      "symbolBoundaryObservations": 0
+    }
+  },
+  "importEdges": {
+    "ntvdm.exe": {
+      "ntvdmd.dll": 40,
+      "vcdex.dll": 14,
+      "vdmredir.dll": 40,
+      "wow32.dll": 173,
+      "vjoy.dll": 3
+    }
+  },
+  "hostImportModules": [
+    {
+      "name": "ntvdm.exe",
+      "modules": [
+        "advapi32.dll",
+        "gdi32.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "rpcrt4.dll",
+        "shell32.dll",
+        "user32.dll"
+      ]
+    },
+    {
+      "name": "wow32.dll",
+      "modules": [
+        "advapi32.dll",
+        "apphelp.dll",
+        "comdlg32.dll",
+        "gdi32.dll",
+        "imm32.dll",
+        "kernel32.dll",
+        "ntdll.dll",
+        "ntvdm.exe",
+        "shell32.dll",
+        "user32.dll",
+        "userenv.dll",
+        "version.dll"
+      ]
+    },
+    {
+      "name": "vdmredir.dll",
+      "modules": [
+        "kernel32.dll",
+        "netapi32.dll",
+        "ntdll.dll",
+        "ntvdm.exe"
+      ]
+    },
+    {
+      "name": "ntvdmd.dll",
+      "modules": [
+        "kernel32.dll",
+        "ntdll.dll",
+        "ntvdm.exe",
+        "user32.dll"
+      ]
+    },
+    {
+      "name": "vjoy.dll",
+      "modules": [
+        "kernel32.dll",
+        "ntvdm.exe"
+      ]
+    },
+    {
+      "name": "vcdex.dll",
+      "modules": [
+        "kernel32.dll",
+        "ntvdm.exe"
+      ]
+    }
+  ]
+}

@@ -12,6 +12,9 @@ S1 P1 records the [XP capability matrix and production footprint](../etc/evidenc
 for 13 release images and 799 outer-layer paths. The owner clarified that the
 next audit starts from original `mvdm-host` entrypoints and follows the
 complete production path through any external provider.
+S1 P2 records the [original host closure and exposed interfaces](../etc/evidence/t494-s1-core-closure.md).
+The first implementation candidate for owner review is the WOW32
+compiler-generated export surface. S1 remains the active research packet.
 
 ## Active Packet
 
