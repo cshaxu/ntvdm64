@@ -2,8 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S3 is closed. T495 remains open.
-See the [five-stage plan](../proposals/proposal-ntvdm-486-profile-001.md).
+**Active: M0 T495 S4** — add SPC486 unit coverage.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [NTVDM 486 profile](../proposals/proposal-ntvdm-486-profile-001.md). |
+| Identifier Mode | M0 T495 S4, Ordinary Mode. |
+| Admission And Approval | Owner approved the WP repair and subsequent XADD/NPX candidate verification; fix confirmed defects with before/after units and targeted five-step deliveries, then continue SPC486 coverage. |
+| Objective | Correct stale translations on MOV CR0.WP changes, then exercise the remaining restored XP SP1 SPC486 paths through real CCPU providers. |
+| Non-goals | Unrelated production changes or Windows 98 Setup. |
+| Reference Baseline | T495 S3 a199eb6cd and S1 restored SPC486 branches. |
+| Files And ABI Surface | MOV CR0, CCPU unit fixtures, test build wiring and unit census. |
+| Applicable Rules | Source-owned units, use the existing CCPU profiles and avoid copied implementations. |
+| Verification | Confirm the regression fails before and passes after the fix. Build, publish, run all units and paging-relevant integration, commit and push before additional coverage work. |
+| Expected Markers | Real register, memory, flags, reset and paging assertions with independently selected SPC486 objects. |
+| Asset Needs | Existing MSVC worker builds and native unit infrastructure. |
+| Reporting Requirements | Record covered behavior, any remaining edges and complete execution counts. |
+| Stop Conditions | Unrelated production changes outside the approved WP, XADD and NPX investigations. |
+| Exit Criteria | New assertions and existing units pass, with evidence committed and pushed. |
+| Original Owner Request | 准入并执行完成 S4，完成后跑全量单元测试。 |
+| Similar-Issue Sweep | Audit scalar, read-modify-write, stack/fault, fetch/control and data memory behavior. |
 
 ## S3 Closure Record
 
@@ -95,8 +115,10 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T495 S3 SPC486 publication package is
-E751AF54-8F88-48A7-A129-3B6FE877CE28. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T495 S4 P1 SPC486 publication package is
+31145A46-A2C3-41DB-9A65-2FDDAD1B85B3. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
+records the WP before/after regression, 598 passing units and two passing integration gates.
+All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC386. The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
@@ -116,8 +138,8 @@ The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Non-guest mirrors:1418 files,878 byte-identical,1181 identical after evidenced
-#error exclusions,237 different,1758 points/32640 changed lines (T494 P2 adds the ANSI client owner).
+Non-guest mirrors:1418 files,885 byte-identical,1179 identical after evidenced
+#error exclusions,239 different,1764 points/32677 changed lines (T495 S4 P1 full census).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;

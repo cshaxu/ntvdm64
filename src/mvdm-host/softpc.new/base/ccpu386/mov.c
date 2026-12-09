@@ -124,6 +124,11 @@ IFN2(
       if ( (op2 & BIT31_MASK) && !(op2 & BIT0_MASK) )
 	 GP((IU16)0, FAULT_MOV_CR_PAGE_IN_RM);
 
+#ifdef SPC486
+      if ( (GET_CR(CR_STAT) ^ op2) & BIT16_MASK )
+	 flush_tlb(); /* Cached write permissions depend on CR0.WP. */
+#endif
+#line 127
       /* Note ET bit is set at RESET time and remains unchanged */
       keep_et = GET_ET();
       SET_CR(CR_STAT, op2 & CR0_VALID_BITS);

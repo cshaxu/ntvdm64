@@ -4,10 +4,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from './guest-archive.mjs';
-import { buildUnitGroups, unitProductRoot } from '../build/unit-targets.mjs';
+import { buildUnitGroups, unitCpuProfile, unitProductRoot } from '../build/unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../support/wow-message-witness.mjs';
 
 const worker = unitProductRoot('x86') + '/worker';
+const spc486 = unitCpuProfile() === 'spc486';
 const host = 'src/mvdm-host/softpc.new/host/src/';
 const observed = 'test/observation/';
 const runner = fileURLToPath(import.meta.url);
@@ -387,7 +388,8 @@ Object.assign(profiles, {
     },
     'ccpu-tlb-test': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-tlb-test', [
-            'CCPU_TLB_DUPLICATE_MAPPING_PASS', 'CCPU_TLB_MONITOR_CACHE_PASS', 'CCPU_TLB_PAGE_FLAGS_PASS'
+            'CCPU_TLB_DUPLICATE_MAPPING_PASS', 'CCPU_TLB_MONITOR_CACHE_PASS', 'CCPU_TLB_PAGE_FLAGS_PASS',
+            ...(spc486 ? ['CCPU_SPC486_WRITE_PROTECT_PASS', 'CCPU_SPC486_INVLPG_PASS'] : [])
         ], { map: ['lin2phy', 'xtrn2phy', 'flush_tlb'].map(symbol => mapOwner(symbol, 'c_tlb.obj')) })],
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c',
             'test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c']
@@ -990,6 +992,18 @@ Object.assign(profiles, {
             'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c', 'test/support/guest_memory_provider.h']
     }
 });
+if (spc486) {
+    profiles['ccpu-spc486'] = {
+        worker: true, unitComponent: 'mvdm-host', timeout: 15000,
+        cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=15 reset=1 cr0=1 bios=1 segment=1 wp_transition=1'], {
+            source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c',
+            map: [mapOwner('c_cpu_simulate', 'c_main.obj'),
+                mapOwner('BSWAP', 'bswap.obj'), mapOwner('CMPXCHG32', 'cmpxchg.obj'),
+                mapOwner('XADD', 'xadd.obj'), mapOwner('cassette_io', 'tape_io.obj'),
+                mapOwner('MOV_CR', 'mov.obj'), mapOwner('lin2phy', 'c_tlb.obj')]
+        })]
+    };
+}
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
 const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptions(['Suite'],
     ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild']);

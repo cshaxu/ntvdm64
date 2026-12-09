@@ -4,10 +4,14 @@
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
+#include <c_main.h>
 #include <c_reg.h>
 #include <c_tlb.h>
 #include <c_page.h>
 #include <ccpusas4.h>
+#ifdef SPC486
+#include <invlpg.h>
+#endif
 
 enum {
     directory = 0x4000, table = 0x5000, linear_page = 0x2000,
@@ -78,5 +82,31 @@ int main(void)
     CHECK(*table_word(directory) == (table | present | writable | accessed));
     CHECK(*table_word(table + 8) == (0x8000 | present | writable | accessed | dirty));
     puts("CCPU_TLB_PAGE_FLAGS_PASS");
+#ifdef SPC486
+    reset_tables(present | user | dirty);
+    SET_WP(0);
+    CHECK(xtrn2phy(linear_page, PG_S | PG_W, &physical) && physical == 0x8000);
+    SET_WP(1);
+    CHECK(!xtrn2phy(linear_page, PG_S | PG_W, &physical));
+    flush_tlb();
+    CHECK(!xtrn2phy(linear_page, PG_S | PG_W, &physical));
+    CHECK(xtrn2phy(linear_page, PG_U | PG_R, &physical) && physical == 0x8000);
+    CHECK(!xtrn2phy(linear_page, PG_U | PG_W, &physical));
+    SET_WP(0);
+    CHECK(xtrn2phy(linear_page, PG_S | PG_W, &physical) && physical == 0x8000);
+    puts("CCPU_SPC486_WRITE_PROTECT_PASS");
+
+    reset_tables(present | writable | user);
+    *table_word(table + 12) = 0xa000 | present | writable | user;
+    CHECK(lin2phy(linear_page, PG_U | PG_R) == 0x8000);
+    CHECK(lin2phy(linear_page + 0x1000, PG_U | PG_R) == 0xa000);
+    *table_word(table + 8) = 0x9000 | present | writable | user;
+    *table_word(table + 12) = 0xb000 | present | writable | user;
+    CHECK(lin2phy(linear_page, PG_U | PG_R) == 0x8000);
+    INVLPG(linear_page + 0x123);
+    CHECK(lin2phy(linear_page, PG_U | PG_R) == 0x9000);
+    CHECK(lin2phy(linear_page + 0x1000, PG_U | PG_R) == 0xa000);
+    puts("CCPU_SPC486_INVLPG_PASS");
+#endif
     return 0;
 }

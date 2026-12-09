@@ -103,9 +103,25 @@ worker_group(ccpu-event-consumers "ccpu-event-consumers.exe")
 get_target_property(tlb_profile unit_obj_ccpu_c_tlb_obj COMPILE_FLAGS)
 worker_unit("obj/tests/ccpu-tlb-test.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c" "${tlb_profile}")
+set(tlb_units "obj/tests/ccpu-tlb-test.obj" "obj/ccpu/c_tlb.obj")
+if(SPC486)
+  list(APPEND tlb_units "obj/ccpu/invlpg.obj")
+endif()
 worker_link("ccpu-tlb-test.exe" "/nologo /opt:ref /out:$out /map:$out.map" "kernel32.lib"
-  INPUTS "obj/tests/ccpu-tlb-test.obj" "obj/ccpu/c_tlb.obj")
+  INPUTS ${tlb_units})
 worker_group(ccpu-tlb-test "ccpu-tlb-test.exe")
+if(SPC486)
+  # Run the selected original CCPU in-process with the bounded CPU fixture inputs.
+  get_target_property(spc486_inputs image_ccpu_throughput_fixture_exe WORKER_LINK_INPUTS)
+  list(REMOVE_ITEM spc486_inputs "obj/tests/ccpu_throughput_fixture.obj")
+  get_property(spc486_prefix GLOBAL PROPERTY image_ccpu_throughput_fixture_exe_prefix)
+  get_property(spc486_suffix GLOBAL PROPERTY image_ccpu_throughput_fixture_exe_suffix)
+  worker_unit("obj/tests/ccpu-spc486.obj"
+    "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c" "${cpu_profile}")
+  worker_link("ccpu-spc486.exe" "${spc486_prefix}" "${spc486_suffix}"
+    INPUTS "obj/tests/ccpu-spc486.obj" ${spc486_inputs})
+  worker_group(ccpu-spc486 "ccpu-spc486.exe")
+endif()
 worker_unit("obj/tests/native-int-prefix.obj"
   "${NTVDM_REPO}/test/observation/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
 worker_link("native-int-prefix.exe" "/nologo /out:$out" "kernel32.lib"
