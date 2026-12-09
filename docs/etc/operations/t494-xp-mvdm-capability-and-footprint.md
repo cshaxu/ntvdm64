@@ -47,7 +47,7 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
 
 ## S sequence
 
-1. **S1, active.** Inventory the shipped capabilities by subsystem against
+1. **S1, research delivered.** Inventory the shipped capabilities by subsystem against
    the pinned XP SP1 baseline, starting at `mvdm-host` entrypoints. Map
    reached original implementations, gaps and paths partly owned by
    `compat` or `non-mvdm`. Trace their production, build-time and test
@@ -58,10 +58,22 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
    records the compiler include graph, source providers, assembly routes
    and proposed ownership changes. Keep that source graph as the primary
    closure record, with the image/ABI audit as corroboration.
-2. **S2, planned.** Rank candidates by recovered original host behavior,
-   reduced mirror difference and smaller external closure. Specify the
-   dependency changes, measured or estimated deltas and focused
-   verification. Present the implementation candidates for owner review.
+2. **S2, active.** Implement the confirmed source-boundary repairs with
+   the owner's per-issue delivery cadence and final Full acceptance.
+
+## S2 delivery sequence
+
+1. Remove the accidental A-to-C1 status conversion binding with an
+   independent host operation. Cover PE classification and failure routing.
+2. Restore the display query/change provider boundary and preserve the
+   Win16 DEVMODE contract. Cover original WOW launch and display behavior.
+3. Give the C1 USER shared-data consumer its original owner while preserving
+   the WOW registration pointer and initialization/retirement order.
+4. Assign the C-only include files to actual compile owners. Preserve B's
+   valid dependency rules and all original OLE API connections.
+5. Verify final original-source ownership and run Full as the S2 closure
+   delivery. Larger size-reduction studies without proven parity remain
+   research findings.
 
 ## Research scope
 

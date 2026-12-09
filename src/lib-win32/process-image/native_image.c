@@ -17,6 +17,19 @@ NTSTATUS NTAPI NtQuerySection(HANDLE, ULONG, PVOID, ULONG, PULONG);
 #include "native_image.h"
 #include <wchar.h>
 
+static DWORD native_image_status_error(NTSTATUS status)
+{
+    typedef ULONG (NTAPI *status_converter)(NTSTATUS);
+    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+    status_converter convert;
+
+    if (!ntdll) return GetLastError();
+    /* Resolve against NTDLL explicitly because the worker also links a
+     * separate historical implementation for its original DOS callers. */
+    convert = (status_converter)GetProcAddress(ntdll, "RtlNtStatusToDosError");
+    return convert ? convert(status) : GetLastError();
+}
+
 DWORD win32_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
 {
     HANDLE file,section=NULL;
@@ -35,7 +48,7 @@ DWORD win32_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
         status=NtQuerySection(section,WIN32_SECTION_IMAGE_INFORMATION,&information,sizeof(information),NULL);
         CloseHandle(section);
     }
-    if(!NT_SUCCESS(status))return RtlNtStatusToDosError(status);
+    if(!NT_SUCCESS(status))return native_image_status_error(status);
     if(information.ImageCharacteristics & IMAGE_FILE_DLL)return ERROR_BAD_EXE_FORMAT;
     if((information.Machine!=IMAGE_FILE_MACHINE_I386 && information.Machine!=IMAGE_FILE_MACHINE_AMD64) ||
        (information.SubSystemType!=IMAGE_SUBSYSTEM_WINDOWS_GUI &&

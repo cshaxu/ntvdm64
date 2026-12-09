@@ -2,8 +2,9 @@
 
 ## Current Work
 
-**Active: M0 T494 S1** — restore the viable original XP MVDM host closure.
-The owner admits the first remaining queue candidate in Ordinary Mode.
+**Active: M0 T494 S2** — repair the audited source-component boundaries.
+The owner admits implementation in Ordinary Mode and authorizes S2 closure
+after its final Full delivery.
 T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
@@ -24,35 +25,48 @@ The two C2-to-F display binds and one A-to-C1 shadowed system API
 are implementation candidates. The C1-to-C2 USER shared-data case
 has its own ownership disposition.
 The production sources and published package are unchanged.
-S1 remains active for owner review and formal closure.
+S1 research is accepted for S2 admission. Its runtime references qualify
+the unchanged baseline package. See the [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence).
+S2 P1 [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion).
+Both destinations and the targeted gates qualify package
+3A6EFE42-C317-4447-90B7-728685872A39. Full is pending S2 closure.
 
 ## Active Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
 | Candidate Proposal | [XP MVDM capability and footprint proposal](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) and [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md). |
-| Identifier Mode | M0 T494 S1; Ordinary Mode. |
+| Identifier Mode | M0 T494 S2; Ordinary Mode. |
 | Parallel Task Reservation | M0 T493; [prior separate branch admission and actual state](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#admission-and-baseline). |
-| Admission And Approval | Owner directs admission of the first remaining Queue candidate as a new T. S1 is research and inventory. |
-| Objective | Identify the largest viable original mvdm-host production closure with minimal mirror diff. Keep non-mvdm and compat to the external providers and adaptations the host core needs. |
-| Non-goals | Product implementation, new imports or adapters, original guest modification and publication. |
-| Reference Baseline | Main 1e2728a3b, XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, and [T492 S10 delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md). |
-| Files And ABI Surface | Inventory and evidence under docs; trace src/mvdm-host first, then its reached src/non-mvdm and src/compat providers, build paths, exports and guest-visible contracts. |
+| Admission And Approval | Owner admits S2 to repair the confirmed S1 findings and orders one targeted five-step delivery per issue plus Full at closure. |
+| Objective | Remove the accidental A-to-C1 binding and both C2-to-F display links, repair USER shared-data ownership, and put C-specific assembly headers at their actual owning boundary. |
+| Non-goals | Original guest modification, backend replacement, unrelated shell changes, and replacing the 11 original OLE connections with new interfaces. |
+| Reference Baseline | Main 2cb5c4e07, XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, and [S1 source closure](../etc/evidence/t494-s1-source-closure.md). |
+| Files And ABI Surface | A native PE metadata query, the C1 USER ANSI display and shared-data providers, the WOW32 class/build bindings, and the original C-only include assemblies. Preserve named DLL contracts and guest ABI. |
 | Applicable Rules | Original-first evidence, architecture and ABI ownership, mirror point and changed-line accounting, build cleanup at T closure. |
-| Verification | Compare fixed source and current build selection, establish actual consumers and providers, and record current runtime evidence and gaps. Check tracked documentation with the governance verifier. |
-| Expected Markers | Per-subsystem original entrypoint, selected implementation, missing capability, external boundary and evidence. Source closure records direct includes, same-image providers and actual registration ownership separately. |
-| Asset Needs | Registered local XP SP1 sources, current build graphs, existing release and test evidence. |
-| Reporting Requirements | Report recovered or recoverable original host paths, the reason each external provider remains, footprint by component and non-excluded mirror points and lines. |
-| Stop Conditions | Missing reference or runtime evidence, or an implementation decision requiring owner review. Record evidence gaps without assuming behavior. |
-| Exit Criteria | Original core and external provider inventories reconcile with the fixed XP baseline and production build. Each confirmed capability or gap names the relevant callers, provider and verification evidence. |
-| Original Owner Request | 准入新的队列任务新 T。 |
-| Similar-Issue Sweep | Check alternate compile paths, duplicate compatibility providers, original implementations and equivalent modern host API candidates. |
+| Verification | Cached full build, dual publication, complete units and targeted integration per issue, commit and push. At closure run the full sequence with all integration gates against the final published package. |
+| Expected Markers | Real A provider, both display providers, correct USER registration and help state, exact include owners, unchanged original OLE contract. Record source and mirror deltas separately. |
+| Asset Needs | Registered local XP SP1 sources, selected CCPU40 build graphs, approved guest media and current standard regression fixtures. |
+| Reporting Requirements | Before/after source component edges and mirror diff points/lines; package identities, all five steps, fixture outcomes, and open issues. |
+| Stop Conditions | Material mirror delta outside standing approval, changed guest semantics, or a delivery gate without evidence. |
+| Exit Criteria | Each repair has a targeted delivery, all confirmable boundaries reconcile, and the final package passes Full and is pushed with the S2 closure record. |
+| Original Owner Request | 准入 S2 修复上述问题。每项小五件套，全部完成后跑大五件套收口。 |
+| Similar-Issue Sweep | Check regular and force-included C-only headers, same-image interception of public APIs, original OLE and USER connections, and retained BYTE/ANSI and pointer-state contracts. |
+
+## S1 Closure Record
+
+The owner admitted S2 after delivery of the T494 S1 research. The
+[S1 source audit](../etc/evidence/t494-s1-source-closure.md) and
+[S1 symbol and export report](../etc/evidence/t494-s1-closure-audit.md)
+record the completed inventory, isolated checks and remaining
+implementation decisions. S1 was research-only. Its unchanged release
+baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-final-verification.json).
 
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current S10 P1 publication package is
-072A06B4-91F0-4023-954E-D83A35BBD23D. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T494 S2 P1 publication package is
+3A6EFE42-C317-4447-90B7-728685872A39. All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
