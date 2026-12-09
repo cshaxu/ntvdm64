@@ -17,6 +17,12 @@ S1 P3 records the [completed research audit and candidate evidence](../etc/evide
 for all 671 sampled same-image references and 170 additional exports.
 Isolated links verified candidate removals of two NTVDM exports and
 20 compiler-generated WOW32 exports with surviving ordinals preserved.
+S1 P4 records the [source-component closure](../etc/evidence/t494-s1-source-closure.md).
+It reconciles 823 C compiler traces against the selected production graph
+and separates direct include, linked source provider and runtime assembly.
+The two C2-to-F display binds and one A-to-C1 shadowed system API
+are implementation candidates. The C1-to-C2 USER shared-data case
+has its own ownership disposition.
 The production sources and published package are unchanged.
 S1 remains active for owner review and formal closure.
 
@@ -34,7 +40,7 @@ S1 remains active for owner review and formal closure.
 | Files And ABI Surface | Inventory and evidence under docs; trace src/mvdm-host first, then its reached src/non-mvdm and src/compat providers, build paths, exports and guest-visible contracts. |
 | Applicable Rules | Original-first evidence, architecture and ABI ownership, mirror point and changed-line accounting, build cleanup at T closure. |
 | Verification | Compare fixed source and current build selection, establish actual consumers and providers, and record current runtime evidence and gaps. Check tracked documentation with the governance verifier. |
-| Expected Markers | Per-subsystem original entrypoint, selected implementation, missing capability, external boundary and evidence; separate production ownership from retained mirror and test-only files. |
+| Expected Markers | Per-subsystem original entrypoint, selected implementation, missing capability, external boundary and evidence. Source closure records direct includes, same-image providers and actual registration ownership separately. |
 | Asset Needs | Registered local XP SP1 sources, current build graphs, existing release and test evidence. |
 | Reporting Requirements | Report recovered or recoverable original host paths, the reason each external provider remains, footprint by component and non-excluded mirror points and lines. |
 | Stop Conditions | Missing reference or runtime evidence, or an implementation decision requiring owner review. Record evidence gaps without assuming behavior. |

@@ -54,6 +54,10 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
    consumers separately. The [P3 research record](../evidence/t494-s1-closure-audit.md)
    resolves the sampled references and additional export inventory and
    records isolated candidate results for owner review.
+   The [P4 source-component research](../evidence/t494-s1-source-closure.md)
+   records the compiler include graph, source providers, assembly routes
+   and proposed ownership changes. Keep that source graph as the primary
+   closure record, with the image/ABI audit as corroboration.
 2. **S2, planned.** Rank candidates by recovered original host behavior,
    reduced mirror difference and smaller external closure. Specify the
    dependency changes, measured or estimated deltas and focused
