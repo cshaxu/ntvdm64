@@ -1776,8 +1776,8 @@ TYPE0FAB:
 	 F_Eb(0);
 	 F_Gb(1);
 	 XADD(&ops[0].sng, &ops[1].sng, 8);
-	 P_Eb(0);
 	 P_Gb(1);
+	 P_Eb(0);
 #else
 	 Int6();
 #endif /* SPC486 */
@@ -1797,8 +1797,8 @@ TYPE0FAB:
 	    F_Ew(0);
 	    F_Gw(1);
 	    XADD(&ops[0].sng, &ops[1].sng, 16);
-	    P_Ew(0);
 	    P_Gw(1);
+	    P_Ew(0);
 	    }
 	 else   /* USE32 */
 	    {
@@ -1807,8 +1807,8 @@ TYPE0FAB:
 	    F_Ed(0);
 	    F_Gd(1);
 	    XADD(&ops[0].sng, &ops[1].sng, 32);
-	    P_Ed(0);
 	    P_Gd(1);
+	    P_Ed(0);
 	    }
 #else
 	 Int6();

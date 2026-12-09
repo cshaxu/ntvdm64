@@ -77,6 +77,21 @@ worker_link("ccpu-notification.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/ccpu-notification.obj")
 worker_group(ccpu-notification "ccpu-notification.exe")
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_source_projection(npx-dispatch.inc
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c"
+  "GLOBAL IBOOL NpxIntrNeeded = FALSE;" "" "" TRUE)
+foreach(profile IN ITEMS 386 486)
+  set(npx_flags "/nologo /TC /MT /W4 /I\"${CMAKE_BINARY_DIR}\"")
+  if(profile STREQUAL "486")
+    string(APPEND npx_flags " /DSPC486")
+  endif()
+  worker_unit("obj/tests/ccpu-npx-${profile}.obj"
+    "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_npx_dispatch_test.c"
+    "${npx_flags}" "npx-dispatch.inc")
+  worker_link("ccpu-npx-${profile}.exe" "/nologo /out:$out" "kernel32.lib"
+    INPUTS "obj/tests/ccpu-npx-${profile}.obj")
+endforeach()
+worker_group(ccpu-npx-dispatch "ccpu-npx-386.exe" "ccpu-npx-486.exe")
 ntvdm_source_projection(event-halt.inc "${notification_source}"
   "       while ( TRUE )" "\tquick_mode = FALSE;\n\n#endif\t/* PIG */" "" FALSE)
 ntvdm_source_projection(event-reset.inc "${notification_source}"

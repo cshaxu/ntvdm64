@@ -386,6 +386,15 @@ Object.assign(profiles, {
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
+    'ccpu-npx-dispatch': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: ['386', '486'].map(profile => one('ccpu-npx-' + profile,
+            ['CCPU_NPX_DISPATCH failures=0'], {
+                source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_npx_dispatch_test.c'
+            })),
+        artifacts: ['npx-dispatch.inc', 'npx-dispatch.sha256'],
+        after: ['src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c']
+    },
     'ccpu-tlb-test': {
         worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-tlb-test', [
             'CCPU_TLB_DUPLICATE_MAPPING_PASS', 'CCPU_TLB_MONITOR_CACHE_PASS', 'CCPU_TLB_PAGE_FLAGS_PASS',
@@ -995,7 +1004,7 @@ Object.assign(profiles, {
 if (spc486) {
     profiles['ccpu-spc486'] = {
         worker: true, unitComponent: 'mvdm-host', timeout: 15000,
-        cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=15 reset=1 cr0=1 bios=1 segment=1 wp_transition=1'], {
+        cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1'], {
             source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c',
             map: [mapOwner('c_cpu_simulate', 'c_main.obj'),
                 mapOwner('BSWAP', 'bswap.obj'), mapOwner('CMPXCHG32', 'cmpxchg.obj'),

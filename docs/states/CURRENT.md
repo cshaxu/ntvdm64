@@ -115,9 +115,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T495 S4 P1 SPC486 publication package is
-31145A46-A2C3-41DB-9A65-2FDDAD1B85B3. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
-records the WP before/after regression, 598 passing units and two passing integration gates.
+VCDEX.DLL and VJOY.DLL. Current T495 S4 P2 SPC486 publication package is
+D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
+records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC386. The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
@@ -138,8 +138,8 @@ The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Non-guest mirrors:1418 files,885 byte-identical,1179 identical after evidenced
-#error exclusions,239 different,1764 points/32677 changed lines (T495 S4 P1 full census).
+Non-guest mirrors:1418 files,885 byte-identical,1178 identical after evidenced
+#error exclusions,240 different,1774 points/32694 changed lines (T495 S4 P2 full census).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;

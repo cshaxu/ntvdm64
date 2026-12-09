@@ -63,6 +63,12 @@ static const instruction_case cases[] = {
         0x12340001,0,0xaabb7fff, 0x12347fff,0,0xaabb8000,0x894},
     {"XADD dword", {0x66,0x0f,0xc1,0xd8}, 4,
         0xffffffff,1,0, 0,0xffffffff,0,0x55},
+    {"XADD same byte", {0x0f,0xc0,0xc0}, 3,
+        0x12345601,0,0, 0x12345602,0,0,0},
+    {"XADD same word", {0x0f,0xc1,0xc0}, 3,
+        0x12340001,0,0, 0x12340002,0,0,0},
+    {"XADD same dword", {0x66,0x0f,0xc1,0xc0}, 4,
+        1,0,0, 2,0,0,0},
     {"CMPXCHG byte equal", {0x0f,0xb0,0xdf}, 3,
         0x12345644,0x87654492,0, 0x12345644,0x87659292,0,0x44},
     {"CMPXCHG byte unequal", {0x0f,0xb0,0xdf}, 3,
@@ -120,7 +126,7 @@ static int exercise_cpu(void)
         0,0,0,0,0,0,0,0,           /* Null descriptor. */
         0xff,0xff,0,0,0,0x92,0,0  /* Present ring-0 data, not accessed. */
     };
-    unsigned index;
+    unsigned index, failures = 0;
     uint32_t reset_cr0;
     if (c_getEDX() != 0xe401 || (c_getEFLAGS() & ac)) {
         fprintf(stderr, "Reset EDX=%08x EFLAGS=%08lx\n", c_getEDX(), c_getEFLAGS());
@@ -160,9 +166,10 @@ static int exercise_cpu(void)
             (c_getEFLAGS() & (ac | arithmetic_flags)) != (ac | item->expected_flags)) {
             fprintf(stderr, "%s: EAX=%08x EBX=%08x memory=%08x flags=%08lx\n",
                 item->name, c_getEAX(), c_getEBX(), actual_data, c_getEFLAGS());
-            return 5;
+            ++failures;
         }
     }
+    if (failures) return 5;
     c_setEAX(0xc900);
     c_setEFLAGS(3);
     cassette_io();

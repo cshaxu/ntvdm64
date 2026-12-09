@@ -47,3 +47,56 @@ interrupt candidate with the current source body and controlled provider
 boundaries. A failure must precede each production fix. Deliver any confirmed
 repairs by the targeted five steps, then finish additional SPC486 unit coverage.
 Windows 98 Setup remains S5.
+
+## P2: XADD aliases and NPX interrupt dispatch
+
+The real CCPU instruction fixture failed with exit 5 on each of byte, word
+and dword XADD with identical source and destination registers. Both operand
+values were correctly staged, but destination-then-source writeback restored
+the old value. Write the source first and destination last; the same 18-case
+fixture then passes. No instruction decoder, arithmetic algorithm or guest
+instruction is replaced. Existing distinct-register and memory cases remain.
+
+The fixed-source projector compiles the actual DoNpxException and
+TakeNpxExceptionInt bodies in both profiles. Controlled dependency boundaries
+observe PIC assertion/acknowledgement, host interception and guest dispatch;
+they do not replace the function under test. Both pre-fix executables failed
+with exit 1: an acknowledgement of -1 still reached guest dispatch and the
+hardware hook was never called. Both post-fix executables pass. IF-clear
+pending IRQ and the SPC486 NE=1 numeric-fault route pass before and after.
+The negative acknowledgement leaves EXT and saved EIP untouched. Each valid
+vector is acknowledged once, offered to the existing host hook once, and
+dispatched to guest exactly once only when that hook declines it.
+
+The production fix uses the existing nt_inthk.h ABI, keeps the acknowledgement
+signed until its failure is checked, and retains the original pending-FPU and
+instruction-pointer semantics. It does not create a new interrupt dispatcher.
+The source-body unit boundary is not evidence of actual external hardware;
+the final product is separately exercised by the published-package gates.
+
+Non-error XP SP1 mirror changes are:
+
+| File | Before points/lines | After points/lines | Delta |
+| --- | --- | --- | --- |
+| c_main.c | 47/195 | 53/201 | +6 points / +6 lines |
+| zfrsrvd.c | 0/0 | 4/11 | +4 points / +11 lines |
+
+The six XADD points are the insertion/deletion pairs for three reordered
+writebacks; no total-source-line growth is claimed. Original c_main logical
+lines are unchanged. zfrsrvd restores original lines 28, 4866 and 4868.
+All changed residual points remain in both live mirror registers.
+The full population has 1418 non-guest files before/after: byte-identical
+885/885, identical after exclusions 1179/1178, differing 239/240,
+points 1764/1774 and lines 32677/32694. No unresolved exclusion masks remain.
+Only two production files change in P2; the cumulative count since S3 Full is
+three, including P1 mov.c.
+
+P2 cached x64 and x86 SPC486 builds passed. Package
+D9C69C54-7F7D-47AA-A2C9-C25812E0435A was published to both destinations;
+all 26 image hashes matched. Worker input SHA256 is
+124008EB8C9921FE8BEB4B0FB0890C522ADD69173F4DAB8B1B564D0748291ED7.
+All 600 maintained unit executions passed in 117.998 seconds. The same
+published package passed DOS4GW/NESticle, WOW SOL Options, Win3.1 desktop/audio
+and Win95 desktop/audio. The targeted runner completed in 419.900 seconds.
+This is the requested small five-step verification, not unfiltered Full.
+Remaining S4 work is additional restored-branch unit coverage.
