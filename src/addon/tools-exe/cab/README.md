@@ -3,6 +3,9 @@
 `CAB.EXE` uses Windows FDI/FCI to read and write Cabinet sets. It has no
 installer, driver-name or INF policy. Build with `tools/build-addon.cmd cab`.
 
+Existing Cabinet chains can contain up to 128 volumes. The pack command
+continues to create at most 64 volumes.
+
 ```text
 cab list FIRST.CAB
 cab extract FIRST.CAB NEW-DIRECTORY

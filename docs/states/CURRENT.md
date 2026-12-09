@@ -2,28 +2,40 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S4 is closed. T495 remains open; awaiting S5 admission.
+**Active: M0 T495 S5** — install Windows 98 with the SPC486 worker on an isolated copy.
 
-## S4 Delivered Packet
+## Active Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
 | Candidate Proposal | [NTVDM 486 profile](../proposals/proposal-ntvdm-486-profile-001.md). |
-| Identifier Mode | M0 T495, Ordinary Mode; S4 closed, S5 not admitted. |
-| Admission And Approval | Owner approved the WP repair and subsequent XADD/NPX candidate verification; fix confirmed defects with before/after units and targeted five-step deliveries, then continue SPC486 coverage. |
-| Objective | Correct stale translations on MOV CR0.WP changes, then exercise the remaining restored XP SP1 SPC486 paths through real CCPU providers. |
-| Non-goals | Unrelated production changes or Windows 98 Setup. |
-| Reference Baseline | T495 S3 a199eb6cd and S1 restored SPC486 branches. |
-| Files And ABI Surface | MOV CR0, CCPU unit fixtures, test build wiring and unit census. |
-| Applicable Rules | Source-owned units, use the existing CCPU profiles and avoid copied implementations. |
-| Verification | Confirm the regression fails before and passes after the fix. Build, publish, run all units and paging-relevant integration, commit and push before additional coverage work. |
-| Expected Markers | Real register, memory, flags, reset and paging assertions with independently selected SPC486 objects. |
-| Asset Needs | Existing MSVC worker builds and native unit infrastructure. |
-| Reporting Requirements | Record covered behavior, any remaining edges and complete execution counts. |
-| Stop Conditions | Unrelated production changes outside the approved WP, XADD and NPX investigations. |
-| Exit Criteria | New assertions and existing units pass, with evidence committed and pushed. |
-| Original Owner Request | 准入并执行完成 S4，完成后跑全量单元测试。 |
-| Similar-Issue Sweep | Audit scalar, read-modify-write, stack/fault, fetch/control and data memory behavior. |
+| Identifier Mode | M0 T495 S5, Ordinary Mode. |
+| Admission And Approval | Owner confirmed S4 closure and admitted S5 for Windows 98 Setup. |
+| Objective | Complete Windows 98 Setup on an isolated installation using the SPC486 worker, then boot that installation to its desktop. |
+| Non-goals | Guest binary changes, rewriting existing installations, changing the default SPC386 profile, or general Windows 98 application certification. |
+| Reference Baseline | S4 final commit 58eaa46ba (601 passing units), SPC486 package D9C69C54-7F7D-47AA-A2C9-C25812E0435A, and S3 Full receipt. |
+| Files And ABI Surface | Setup environment, CAB utility and source-owned unit fixture. The CAB change is confined to the tool; it does not change the host ABI. |
+| Applicable Rules | Execution, architecture, coding and source policy. Preserve original media and guest binaries. |
+| Verification | Record media and worker identity. Use a fresh target under O:/tmp, native probes and the existing isolated runner where applicable. Exercise Setup from launch through required restarts and confirm the installed guest reaches its desktop. Apply the S closure delivery gates. |
+| Expected Markers | Setup phases and restart transitions, installed desktop evidence, and the identity of the tested SPC486 worker and media. |
+| Asset Needs | Owner-selected Chinese Windows 98 First Edition flat media at O:/assets/mswindos/pwin98, with O:/pwin98 as the working media copy. Guest C: maps to the dedicated O:/drivec98 installation target through ntvdm64.ini of the runtime selected by PATH. |
+| Reporting Requirements | Report the media, package, Setup phase reached, first failure with evidence if any, and final installed-system result. Record non-error XP SP1 mirror delta for any production repair. |
+| Stop Conditions | A required original guest change or production change outside the admitted scope. Report the concrete dependency and evidence before expanding scope. |
+| Exit Criteria | Setup completes through required restarts and the newly installed system reaches the desktop using the SPC486 worker. Preserve reproducible evidence and fulfill applicable closure gates. |
+| Original Owner Request | S5 要求跑通 Win98 安装程序。收口 S4，准入 S5，给出任务简报。 |
+| Similar-Issue Sweep | Compare affected Setup paths with SPC386 and existing Windows gates when necessary to distinguish profile regressions from media or environment issues. |
+
+### S5 P1 — long Cabinet chains
+
+The Win98 media requires a 69-volume chain. CAB.EXE now accepts existing
+chains up to 128 volumes and retains the 64-volume pack limit. The synthetic
+69-volume regression fails at list on the old binary and passes list, local
+replacement and extraction on the published binary. All 24 CAB checks pass.
+The original Win95 Cabinet preparation passes with the new tool. On the Win98
+media copy, both replaced mouse members were read back, the catalog size was
+checked and rollback on a separate copy restored the original Cabinet hashes.
+The Windows 98 Setup package and complete installation acceptance are separate
+from this CAB delivery. No original XP SP1 mirror source changed.
 
 ## S4 Closure Record
 
@@ -36,7 +48,7 @@ delivery for these repairs and full units for subsequent test-only coverage.
 The final test-only batch passed 601/601 unit executions in 155.104 seconds.
 All fifteen restored source files have behavioral witnesses; default SPC386
 stack, NPX and TLB controls pass. Non-error mirror delta for S4 totals
-+11 points/+22 lines. S5 remains pending, and T495 stays open.
++11 points/+22 lines. S5 is admitted, and T495 stays open.
 
 ## S3 Closure Record
 

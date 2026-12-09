@@ -12,7 +12,8 @@
 #include <string.h>
 #include <errno.h>
 
-#define MAX_CABS 64
+#define MAX_CABS 128
+#define PACK_CABS 64
 #define MAX_FILES 8192
 typedef struct {
     char name[256], disk[256];
@@ -354,8 +355,8 @@ static BOOL source_directory(SET *s,const char *path,const char *prefix,unsigned
     if(!leaf(prefix) || strlen(prefix)>200)return FALSE;
     length=GetFullPathNameA(path,MAX_PATH,s->files,NULL);
     if(!length || length>=MAX_PATH || !join(pattern,s->files,"*"))return FALSE;
-    s->creating=TRUE;s->cabinet_count=MAX_CABS;
-    for(i=0;i<MAX_CABS;i++) {
+    s->creating=TRUE;s->cabinet_count=PACK_CABS;
+    for(i=0;i<PACK_CABS;i++) {
         CAB *cab=&s->cabinets[i];cab->id=1;cab->index=i;cab->bytes=capacity;
         sprintf_s(cab->name,sizeof(cab->name),"%s%02u.cab",prefix,i+1);
         sprintf_s(cab->disk,sizeof(cab->disk),"Disk %u",i+1);

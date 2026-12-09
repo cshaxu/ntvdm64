@@ -58,6 +58,57 @@ await run('local-extract', ['extract', loc('local-change/data01.cab'), loc('loca
 sameFiles(loc('local-extract'), { 'one.dat': replacement, 'three.dat': replacement, 'two.dat': path.join(small, 'two.dat') });
 await run('local-identity', ['replace', local, loc('local-identity'), '--replace', 'one.dat', path.join(small, 'one.dat')]);
 assert.equal(hashFile(local), hashFile(loc('local-identity/data01.cab')), 'A no-op changed the cabinet');
+
+// A chain longer than pack can create, with one uncompressed file per volume.
+// This keeps the reader boundary test independent of external Setup media.
+const longRoot = loc('long-chain');
+fs.mkdirSync(longRoot);
+const longCount = 69;
+const volumeName = i => `long-${i}.cab`;
+const memberName = i => `file-${i}.txt`;
+const payload = i => Buffer.from(`volume ${i}\n`, 'ascii');
+for (let i = 0; i < longCount; ++i) {
+    const hasPrevious = i > 0;
+    const hasNext = i + 1 < longCount;
+    const links = Buffer.from(
+        (hasPrevious ? volumeName(i - 1) + '\0disk\0' : '') +
+        (hasNext ? volumeName(i + 1) + '\0disk\0' : ''), 'ascii');
+    const name = Buffer.from(memberName(i) + '\0', 'ascii');
+    const data = payload(i);
+    const filesAt = 36 + links.length + 8;
+    const dataAt = filesAt + 16 + name.length;
+    const bytes = Buffer.alloc(dataAt + 8 + data.length);
+    bytes.write('MSCF');
+    bytes.writeUInt32LE(bytes.length, 8);
+    bytes.writeUInt32LE(filesAt, 16);
+    bytes[24] = 3;
+    bytes[25] = 1;
+    bytes.writeUInt16LE(1, 26);
+    bytes.writeUInt16LE(1, 28);
+    bytes.writeUInt16LE(Number(hasPrevious) | (Number(hasNext) << 1), 30);
+    bytes.writeUInt16LE(978, 32);
+    bytes.writeUInt16LE(i, 34);
+    links.copy(bytes, 36);
+    bytes.writeUInt32LE(dataAt, filesAt - 8);
+    bytes.writeUInt16LE(1, filesAt - 4);
+    bytes.writeUInt32LE(data.length, filesAt);
+    name.copy(bytes, filesAt + 16);
+    bytes.writeUInt16LE(data.length, dataAt + 4);
+    bytes.writeUInt16LE(data.length, dataAt + 6);
+    data.copy(bytes, dataAt + 8);
+    fs.writeFileSync(path.join(longRoot, volumeName(i)), bytes);
+}
+const longFirst = path.join(longRoot, volumeName(0));
+const longPatched = loc('long-replaced');
+const lastMember = memberName(longCount - 1);
+await run('long-list', ['list', longFirst]);
+await run('long-replace', ['replace', longFirst, longPatched, '--replace', lastMember, replacement]);
+await run('long-extract', ['extract', path.join(longPatched, volumeName(0)), loc('long-extracted')]);
+for (let i = 0; i < longCount - 1; ++i) {
+    assert.equal(hashFile(path.join(longPatched, volumeName(i))), hashFile(path.join(longRoot, volumeName(i))));
+    assert.deepEqual(fs.readFileSync(loc('long-extracted/files/' + memberName(i))), payload(i));
+}
+sameFiles(loc('long-extracted'), { [lastMember]: replacement });
 fs.writeFileSync(loc('invalid.cab'), Buffer.from([1, 2, 3, 4]));
 fs.mkdirSync(loc('nested/child'), { recursive: true });
 for (const [name, arguments_] of [
@@ -84,5 +135,5 @@ try {
     fs.unlinkSync(oversize);
 }
 sameFiles(loc('extracted'), originals);
-writeJson(loc('result.json'), { passed: true, cabinets, toolSha256: hashFile(cab), steps });
+writeJson(loc('result.json'), { passed: true, cabinets, longChainCabinets: longCount, toolSha256: hashFile(cab), steps });
 console.log('PASS generic cabinet operations (' + steps.length + ' commands)');
