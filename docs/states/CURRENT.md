@@ -3,7 +3,7 @@
 ## Current Work
 
 **No active M/T/S packet.** T494 S2 is closed.
-T494 remains open for the next owner admission.
+T494 remains open.
 T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
