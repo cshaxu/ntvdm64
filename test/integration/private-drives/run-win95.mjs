@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
-import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
-const { PackageRoot, InstallSource = 'O:/WINDOWS', OutputRoot, Observer, Fatadd = '0', NoMapping = '0' } =
+const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, Fatadd = '0', NoMapping = '0' } =
     fixtureOptions(['PackageRoot'], ['InstallSource', 'OutputRoot', 'Observer', 'Fatadd', 'NoMapping']);
 assert(/^[01]$/.test(Fatadd) && /^[01]$/.test(NoMapping) && !(Fatadd === '1' && NoMapping === '1'),
     'FATADD requires directory mappings');

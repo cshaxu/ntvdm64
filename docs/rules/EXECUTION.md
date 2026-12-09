@@ -115,6 +115,21 @@ task's final audit must reconcile source baseline, archive and actual test
 inputs, exposing unresolved older-baseline files instead of claiming XP
 completion from source hashes alone.
 
+## Installed Windows sources for integration tests
+
+Use the [integration test source table](../../test/README.md#installed-windows-sources)
+for the installed Windows inputs. The default roots are `O:/W30` for Windows
+3.0, `O:/W31` for Windows 3.1 and `O:/drivec/WINDOWS` for Windows 95. Treat
+these installations as read-only. The runners prepare and clean up their own
+working copies under `O:/tmp` and use an independent staged product package.
+
+Record the actual source roots and the product package identity in the
+verification evidence. If an expected installation is unavailable, report the
+affected gate as blocked unless an explicitly selected and recorded alternate
+source is available. A previous test copy is never an implicit substitute.
+The installed Windows sources are distinct from the guest payload supplied by
+`assets/winnt.zip` and from the two product publication destinations.
+
 ## Full retry scope
 
 Interactive tests must declare their actual environment capabilities in

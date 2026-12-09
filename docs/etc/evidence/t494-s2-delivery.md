@@ -94,3 +94,24 @@ was published to both destinations with 26 matching image digests.
 Only the unstamped NTVDM and WOW32 inputs changed. Complete units
 passed 597 runs and the real WINMINE, SOL and WRITE frontier gate
 passed. The targeted command exited 0.
+
+## P5 unfiltered Full and closure
+
+The cached x64/x86 build and dual publication produced
+`75A39CBB-4C12-4588-B8CF-F10312CDBB4F`. The 13 unstamped host image
+inputs match P4. The published manifests and all 26 image digests
+match, and the same 13 image digests identify the acceptance source.
+
+The [Full receipt](t494-s2-full-verification.json) records 37 passing
+gates in 559.737 s, including 597 maintained unit executions. Desktop
+and disk gates used `O:/W30`, `O:/W31` and `O:/drivec/WINDOWS` through
+isolated copies. Original installation fingerprints match the gate
+inventories, including both Win95 desktop/audio and FATADD. The Win95
+exit-1 boundary remains accepted. The staged runtime uses the audited
+guest archive.
+
+P5 establishes the [installed Windows source policy](../../rules/EXECUTION.md#installed-windows-sources-for-integration-tests)
+and shares the [documented default roots](../../../test/README.md#installed-windows-sources)
+across the Full and Win95 private-drive entrypoints. The completed Full
+run explicitly selected the same Win95 root. These test and documentation
+edits add no mirror points or lines. S2 closes with T494 open.

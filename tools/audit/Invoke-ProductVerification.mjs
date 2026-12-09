@@ -8,6 +8,7 @@ import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, r
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
+import { defaultGuestInstallRoots } from '../../test/integration/prepare-guest-probe-copy.mjs';
 
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
     'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
@@ -15,7 +16,8 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
     'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole'
 ]);
-const { Suite = 'Full', Win30InstallRoot = 'O:/w30', Win31InstallRoot = 'O:/w31', Win95InstallRoot = 'O:/WINDOWS',
+const { Suite = 'Full', Win30InstallRoot = defaultGuestInstallRoots['30'], Win31InstallRoot = defaultGuestInstallRoots['31'],
+    Win95InstallRoot = defaultGuestInstallRoots['95'],
     Win95ProbeRoot, InputPolicy = 'Observed', Node = process.execPath, Dos4gwFixtureRoot = 'O:/WINNT',
     Dos4gwPif = 'O:/WINNT/DOS4GW.PIF', WindowObserver, TerminalObserver, NativeHook64 } = options;
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');

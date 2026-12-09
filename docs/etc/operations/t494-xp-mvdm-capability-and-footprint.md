@@ -58,8 +58,9 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
    records the compiler include graph, source providers, assembly routes
    and proposed ownership changes. Keep that source graph as the primary
    closure record, with the image/ABI audit as corroboration.
-2. **S2, active.** Implement the confirmed source-boundary repairs with
-   the owner's per-issue delivery cadence and final Full acceptance.
+2. **S2, closed.** The [four source-boundary deliveries](../evidence/t494-s2-delivery.md)
+   and [final Full receipt](../evidence/t494-s2-full-verification.json)
+   record the approved implementation, per-issue checks and final acceptance.
 
 ## S2 delivery sequence
 

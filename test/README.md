@@ -83,6 +83,32 @@ exercise real RPC/worker/frontend/guest behavior and inspect its output or
 completion. Original guest binaries remain immutable. Independent test guests
 and observers are stimulus/measurement dependencies, not substitute providers.
 
+### Installed Windows sources
+
+For the real installed Windows gates in `tools/audit/Invoke-ProductVerification.mjs`,
+use the following prepared installations on the Windows test host.
+
+| Guest | Default source directory | Full runner override | Gates using the source |
+| --- | --- | --- | --- |
+| Windows 3.0 | `O:/W30` | `--win30-install-root` | Enhanced-mode desktop and DOS fullscreen round trip |
+| Windows 3.1 | `O:/W31` | `--win31-install-root` | Standard and enhanced desktops, enhanced-mode audio and DOS fullscreen round trip, Program Manager group relocation |
+| Windows 95 | `O:/drivec/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATADD, registry-hive relocation |
+
+Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
+`SYSTEM.DAT` also required for Windows 95. For a focused desktop, audio or
+private-drive runner, pass the same installation as `--install-source`.
+The runner copies the source into a fresh owned `O:/tmp` directory, rebases
+installed paths and applies the test profile there. Win95 hive relocation
+requires a destination the same length as the path recorded in the hive.
+Keep `--probe-install-root` (or Full's `--win95-probe-root`) unset unless a
+specific fresh destination is needed. Keep source paths and the product
+package identity with the results. If a default is missing, select an approved
+alternate explicitly or record the gate as blocked.
+
+Win1.01 and Win2.03 setup tool tests use the constructed fixtures described
+above. DOS and Win16 media from the audited `assets/winnt.zip` are supplied
+separately through the staged runtime package.
+
 A few examples of the distinction:
 
 - `integration/ntsrv/verify-service-fixtures.mjs`: the 50 unique service scenarios

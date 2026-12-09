@@ -221,9 +221,11 @@ denial is an explicit prerequisite failure (66), not a runtime verdict. Use the
 desktop-capable token. These controlled BIOS inputs do not replace guest tests.
 
 
-`run-win95.mjs --package-root <package> [--no-mapping 1]` uses the real installed
-O:/WINDOWS as read-only input, an equal-length owned copy and the shared Win95
-matrix. Run as an owned background process under the desktop-capable token.
+`run-win95.mjs --package-root <package> [--no-mapping 1]` uses the
+[standard Windows 95 installation](../../README.md#installed-windows-sources)
+at `O:/drivec/WINDOWS` as read-only input. Use `--install-source` for an
+explicit alternate. The runner uses an equal-length owned copy and the shared
+Win95 matrix. Run as an owned background process under the desktop-capable token.
 The mapping case reuses W31MAP.EXE; its WIN31-MAP-OK marker names the authored
 probe, not the guest OS. Results distinguish normalExit from the existing
 Win95 knownExitOne boundary. Original hashes and cleanup are verified; this

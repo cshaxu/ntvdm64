@@ -2,9 +2,8 @@
 
 ## Current Work
 
-**Active: M0 T494 S2** — repair the audited source-component boundaries.
-The owner admits implementation in Ordinary Mode and authorizes S2 closure
-after its final Full delivery.
+**No active M/T/S packet.** T494 S2 is closed.
+T494 remains open for the next owner admission.
 T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
@@ -29,7 +28,7 @@ S1 research is accepted for S2 admission. Its runtime references qualify
 the unchanged baseline package. See the [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence).
 S2 P1 [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion).
 Both destinations and the targeted gates qualify package
-3A6EFE42-C317-4447-90B7-728685872A39. Full is pending S2 closure.
+3A6EFE42-C317-4447-90B7-728685872A39.
 S2 P2 [restores the C1 ANSI USER display owner](../etc/evidence/t494-s2-delivery.md#p2-original-ansi-user-display-owner).
 The two original display symbols and all 49 WOW32 name ordinals
 were checked on package 33C63679-B939-4C7C-9F2A-524335308A0C.
@@ -38,29 +37,16 @@ All units and the real SOL Options gate passed on package
 74E5F2CF-5990-4C3B-9DDC-0DB325DB350E.
 S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
 Both destinations and targeted verification qualify package
-47BE2143-5532-4FD2-A936-594C48204C64. S2 Full closure follows.
+47BE2143-5532-4FD2-A936-594C48204C64.
 
-## Active Packet
+## S2 Closure Record
 
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [XP MVDM capability and footprint proposal](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) and [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md). |
-| Identifier Mode | M0 T494 S2; Ordinary Mode. |
-| Parallel Task Reservation | M0 T493; [prior separate branch admission and actual state](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#admission-and-baseline). |
-| Admission And Approval | Owner admits S2 to repair the confirmed S1 findings and orders one targeted five-step delivery per issue plus Full at closure. |
-| Objective | Remove the accidental A-to-C1 binding and both C2-to-F display links, repair USER shared-data ownership, and put C-specific assembly headers at their actual owning boundary. |
-| Non-goals | Original guest modification, backend replacement, unrelated shell changes, and replacing the 11 original OLE connections with new interfaces. |
-| Reference Baseline | Main 2cb5c4e07, XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, and [S1 source closure](../etc/evidence/t494-s1-source-closure.md). |
-| Files And ABI Surface | A native PE metadata query, the C1 USER ANSI display and shared-data providers, the WOW32 class/build bindings, and the original C-only include assemblies. Preserve named DLL contracts and guest ABI. |
-| Applicable Rules | Original-first evidence, architecture and ABI ownership, mirror point and changed-line accounting, build cleanup at T closure. |
-| Verification | Cached full build, dual publication, complete units and targeted integration per issue, commit and push. At closure run the full sequence with all integration gates against the final published package. |
-| Expected Markers | Real A provider, both display providers, correct USER registration and help state, exact include owners, unchanged original OLE contract. Record source and mirror deltas separately. |
-| Asset Needs | Registered local XP SP1 sources, selected CCPU40 build graphs, approved guest media and current standard regression fixtures. |
-| Reporting Requirements | Before/after source component edges and mirror diff points/lines; package identities, all five steps, fixture outcomes, and open issues. |
-| Stop Conditions | Material mirror delta outside standing approval, changed guest semantics, or a delivery gate without evidence. |
-| Exit Criteria | Each repair has a targeted delivery, all confirmable boundaries reconcile, and the final package passes Full and is pushed with the S2 closure record. |
-| Original Owner Request | 准入 S2 修复上述问题。每项小五件套，全部完成后跑大五件套收口。 |
-| Similar-Issue Sweep | Check regular and force-included C-only headers, same-image interception of public APIs, original OLE and USER connections, and retained BYTE/ANSI and pointer-state contracts. |
+The [four source-boundary deliveries](../etc/evidence/t494-s2-delivery.md)
+completed their targeted verification. The [P5 Full receipt](../etc/evidence/t494-s2-full-verification.json)
+records 37/37 gates in 559.737 seconds and 597 maintained unit executions
+on the final package. Its 13 runtime source hashes match both publication
+destinations. The 11 original OLE connections remain. The non-excluded
+XP SP1 mirror delta is +1 point and +8 lines in `csenda.c`.
 
 ## S1 Closure Record
 
@@ -74,8 +60,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T494 S2 P4 publication package is
-47BE2143-5532-4FD2-A936-594C48204C64. All 13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Current T494 S2 P5 publication package is
+75A39CBB-4C12-4588-B8CF-F10312CDBB4F. All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
@@ -145,5 +131,5 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
-owner-closed. T492 is owner-closed after S1–S13. The first remaining
-candidate is admitted as T494 S1.
+owner-closed. T492 is owner-closed after S1–S13. T494 remains open after
+the S1 audit and S2 source-boundary delivery.
