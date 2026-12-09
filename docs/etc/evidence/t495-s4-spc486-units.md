@@ -99,4 +99,59 @@ All 600 maintained unit executions passed in 117.998 seconds. The same
 published package passed DOS4GW/NESticle, WOW SOL Options, Win3.1 desktop/audio
 and Win95 desktop/audio. The targeted runner completed in 419.900 seconds.
 This is the requested small five-step verification, not unfiltered Full.
-Remaining S4 work is additional restored-branch unit coverage.
+P3 below completes the remaining restored-branch unit coverage.
+
+## P3: restored-branch unit coverage
+
+The existing CALLF/RETF/IRET fixture is now owned by the CCPU unit directory
+and registered in the default unit runner. Its 48 cases cover operand width,
+stack width, TSS width, successful transitions and rejected transitions before
+state commit. New assertions distinguish the restored 486 stack-space error
+code (stack selector) from the 386 result (zero). Both profiles passed.
+This reuses the original providers and existing fixture, not a second CPU.
+
+The complete instruction fixture has 18 scenarios, including all three XADD
+aliases. Additional checks exercise seven register accessor pairs/constraints,
+CR3 reserved-bit masking, AC clearing/setting through actual POPFD/PUSHFD,
+and three ring-3 privileged-instruction rejections at the original exception
+boundary. An expected fault resumes at the fixture stop instruction; it does
+not emulate the tested instruction. Unexpected faults fail the process.
+
+Coverage of the fifteen restored source files is mapped below. This is
+behavioral coverage of restored branches, not a claim of complete x86
+instruction-set or hardware conformance.
+
+| Restored file | Maintained unit witness |
+| --- | --- |
+| bios/tape_io.c | BIOS C9 CPU identity, return flags |
+| ccpu386/bswap.c | 32-bit byte swap and retained 16-bit behavior |
+| ccpu386/c_bsic.c | AC set/clear and POPFD/PUSHFD round trip |
+| ccpu386/c_main.c | Actual instruction decoding, widths, aliases, reset identity and privileged rejections |
+| ccpu386/c_reg.c | AC/ET/NE/WP/AM/NW/CD accessors, ET immutability |
+| ccpu386/c_seg.c | CS/SS/DS accessed-bit setting and reload with the GDT page read-only |
+| ccpu386/c_stack.c | Stack-space fault error code under both profiles; unchanged state on rejection |
+| ccpu386/c_tlb.c | WP permission transitions, read/write ordering and targeted invalidation |
+| ccpu386/cmpxchg.c | Equal/unequal byte, word and dword results, memory and arithmetic flags |
+| ccpu386/invd.c | Successful privileged execution and rejected ring-3 execution |
+| ccpu386/invlpg.c | Selected-page invalidation, neighboring cached page preserved, ring-3 rejection |
+| ccpu386/mov.c | CR0.WP transition regression and CR3 mask |
+| ccpu386/wbinvd.c | Successful privileged execution and rejected ring-3 execution |
+| ccpu386/xadd.c | Byte/word/dword results and flags, distinct and identical registers |
+| ccpu386/zfrsrvd.c | IF-clear pending IRQ, unavailable vector, host/guest dispatch, NE=1 numeric-fault selection |
+
+INVD/WBINVD remain original no-ops for this emulator's unimplemented hardware
+cache. Their tests do not claim physical cache effects. The 16-bit BSWAP case
+preserves the selected original behavior; it is not a portability promise for
+undefined hardware behavior. NPX's source-body test proves dispatch selection,
+not every floating-point instruction. No new production code or mirror diff
+is introduced by P3.
+
+Final complete-unit verification passed 601/601 executions in 155.104 seconds
+(preparation 1.276, aggregate cached build 138.439, aggregate execution 60.877
+seconds; parallel aggregates do not sum to wall time). All component and addon
+coverage checks passed. Default SPC386 stack, NPX and TLB controls also passed.
+The [machine-readable receipt](t495-s4-verification.json) preserves before-fix
+diagnostics, the published-package targeted gates and final unit measurements.
+The owner explicitly directed small-five delivery for the production fixes,
+followed by complete units for additional test-only changes; no new Full
+integration run is claimed. S4 is closed; S5 Windows 98 Setup is not admitted.

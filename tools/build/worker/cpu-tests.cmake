@@ -92,6 +92,7 @@ foreach(profile IN ITEMS 386 486)
     INPUTS "obj/tests/ccpu-npx-${profile}.obj")
 endforeach()
 worker_group(ccpu-npx-dispatch "ccpu-npx-386.exe" "ccpu-npx-486.exe")
+worker_group(ccpu-stack-transition "ccpu-stack-transition-test.exe")
 ntvdm_source_projection(event-halt.inc "${notification_source}"
   "       while ( TRUE )" "\tquick_mode = FALSE;\n\n#endif\t/* PIG */" "" FALSE)
 ntvdm_source_projection(event-reset.inc "${notification_source}"

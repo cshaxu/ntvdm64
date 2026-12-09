@@ -17,5 +17,5 @@ behavior. The default presets set `SPC486=OFF`.
 | S1 | Closed at build-only acceptance. [Restore and build receipt](../etc/evidence/t495-s1-spc486-build.md). |
 | S2 | Closed after all 597 maintained unit executions passed. [Unit receipt](../etc/evidence/t495-s2-spc486-unit-verification.md). |
 | S3 | Closed after dual publication and 36/36 existing Full integration gates. [Delivery](../etc/evidence/t495-s3-spc486-delivery.md). |
-| S4 | Add unit cases for 486 behavior not exercised by the existing set and pass them. |
+| S4 | Closed: restored-branch units and three confirmed repairs; 601/601 units and targeted published-package gates pass. [Receipt](../etc/evidence/t495-s4-spc486-units.md). |
 | S5 | Complete a Windows 98 installation with the 486 worker on an isolated copy. |

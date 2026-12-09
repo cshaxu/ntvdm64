@@ -386,6 +386,13 @@ Object.assign(profiles, {
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
+    'ccpu-stack-transition': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('ccpu-stack-transition-test', ['CCPU_STACK_PROFILE cases=48 failures=0'], {
+            source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_stack_transition_test.c',
+            map: [mapOwner('CALLF', 'call.obj'), mapOwner('RETF', 'ret.obj'), mapOwner('IRET', 'iret.obj')]
+        })]
+    },
     'ccpu-npx-dispatch': {
         worker: true, unitComponent: 'mvdm-host',
         cases: ['386', '486'].map(profile => one('ccpu-npx-' + profile,
@@ -1004,7 +1011,9 @@ Object.assign(profiles, {
 if (spc486) {
     profiles['ccpu-spc486'] = {
         worker: true, unitComponent: 'mvdm-host', timeout: 15000,
-        cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1'], {
+        cases: [one('ccpu-spc486', ['CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1',
+            'CCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3',
+            'CCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3'], {
             source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_spc486_test.c',
             map: [mapOwner('c_cpu_simulate', 'c_main.obj'),
                 mapOwner('BSWAP', 'bswap.obj'), mapOwner('CMPXCHG32', 'cmpxchg.obj'),

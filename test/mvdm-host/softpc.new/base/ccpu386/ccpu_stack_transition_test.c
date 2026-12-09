@@ -23,14 +23,14 @@ extern IU16 c_sas_w_at(IU32 address);
 extern IU32 CCPU_save_EIP;
 
 static jmp_buf fault_boundary;
-static int expect_fault, fault_vector, failures, cases;
+static int expect_fault, fault_vector, fault_error, failures, cases;
 static IU32 fault_sp, fault_cpl, fault_ss, fault_cs, fault_ip;
 
 /* Existing original host fault boundary, before CPU changes mode/delivers an
  * exception. This observes real validation, not a replacement validator. */
 BOOL host_exint_hook(IS32 number, IS32 error)
 {
-    (void)error;
+    fault_error = error;
     fault_vector = number;
     fault_sp = GET_ESP();
     fault_cpl = GET_CPL();
@@ -131,7 +131,11 @@ static void call_case(int operand, int big, int tss32, int bad)
     expect_fault = bad;
     if (!setjmp(fault_boundary)) CALLF(destination);
     if (bad) {
-        check(fault_vector == 12 && fault_cpl == 3 && fault_ss == 35 &&
+        int expected_error = bad == 1 ? 24 : 0;
+#ifdef SPC486
+        expected_error = 24;
+#endif
+        check(fault_vector == 12 && fault_error == expected_error && fault_cpl == 3 && fault_ss == 35 &&
             fault_sp == 0xa5a58000 && fault_cs == 19 && fault_ip == 0x1234,
             "CALL fault-before-commit", operand, big);
         return;

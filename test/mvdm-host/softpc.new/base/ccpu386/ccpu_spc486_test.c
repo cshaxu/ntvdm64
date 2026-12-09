@@ -25,9 +25,16 @@ extern void c_setIP(uint16_t), c_setSP(uint16_t);
 extern uint32_t c_getEAX(void), c_getEBX(void), c_getEDX(void), c_getCR0(void);
 extern void c_setEAX(uint32_t), c_setEBX(uint32_t), c_setCR0(uint32_t);
 extern void c_setCR3(uint32_t);
+extern uint32_t c_getCR3(void);
 extern ULONG c_getEFLAGS(void);
 extern void c_setEFLAGS(ULONG);
 extern void c_setPE(int), c_setGDT_BASE_LIMIT(uint32_t, uint16_t);
+extern void c_setCPL(int), c_setEIP(uint32_t);
+extern uint32_t c_getEIP(void);
+extern int c_getAC(void), c_getET(void), c_getNE(void), c_getWP(void);
+extern int c_getAM(void), c_getNW(void), c_getCD(void);
+extern void c_setAC(int), c_setET(int), c_setNE(int), c_setWP(int);
+extern void c_setAM(int), c_setNW(int), c_setCD(int);
 extern uint32_t c_getECX(void);
 extern void cassette_io(void);
 extern unsigned char *c_GetPhyAdd(uint32_t);
@@ -43,6 +50,88 @@ enum {
 };
 #define CACHE_DISABLE_BITS UINT32_C(0x60000000)
 #define PAGING_PROTECTED_MODE UINT32_C(0x80000001)
+
+static unsigned fault_count, fault_length;
+
+/* Observe the existing CPU fault boundary; the original decoder and privilege
+ * checks run first. Continue at the fixture's stop BOP, without emulating it. */
+BOOL host_exint_hook(IS32 vector, IS32 error)
+{
+    if (!fault_length || fault_count || vector != 13 || error != 0 ||
+        c_getEIP() != instruction_address) {
+        fprintf(stderr, "Unexpected CPU fault %ld/%ld at %08x\n", vector, error, c_getEIP());
+        ExitProcess(20);
+    }
+    ++fault_count;
+    c_setEIP(instruction_address + fault_length);
+    return TRUE;
+}
+
+static int check_register_accessors(void)
+{
+    static const struct { int (*get)(void); void (*set)(int); uint32_t bit; } fields[] = {
+        {c_getNE,c_setNE,0x20}, {c_getWP,c_setWP,wp}, {c_getAM,c_setAM,0x40000},
+        {c_getNW,c_setNW,0x20000000}, {c_getCD,c_setCD,0x40000000}
+    };
+    uint32_t saved = c_getCR0();
+    unsigned i, value;
+    int et = c_getET();
+    for (i = 0; i < ARRAYSIZE(fields); ++i)
+        for (value = 0; value != 2; ++value) {
+            uint32_t before = c_getCR0();
+            fields[i].set(value);
+            if (fields[i].get() != (int)value ||
+                c_getCR0() != ((before & ~fields[i].bit) | (value ? fields[i].bit : 0)))
+                return 0;
+        }
+    c_setCR0(saved);
+    c_setET(!et);
+    if (c_getET() != et) return 0;
+    c_setAC(1);
+    if (!c_getAC() || !(c_getEFLAGS() & ac)) return 0;
+    c_setAC(0);
+    return !c_getAC() && !(c_getEFLAGS() & ac);
+}
+
+static int check_privileged_instructions(void)
+{
+    static const unsigned char gdt[] = {
+        0,0,0,0,0,0,0,0,
+        0xff,0xff,0,0,0x0f,0xfa,0,0, /* Ring 3 code at F0000. */
+        0xff,0xff,0,0,0,0xf2,0,0     /* Ring 3 data/stack. */
+    };
+    static const struct { unsigned char code[5]; unsigned length; } instructions[] = {
+        {{0x0f,0x08},2}, {{0x0f,0x09},2}, {{0x0f,0x01,0x3e,0,0x20},5}
+    };
+    unsigned i;
+    CopyMemory(c_GetPhyAdd(gdt_address), gdt, sizeof(gdt));
+    c_setGDT_BASE_LIMIT(gdt_address, sizeof(gdt) - 1);
+    c_setPE(1);
+    c_setCPL(3);
+    c_setCS(11);
+    c_setSS(19);
+    c_setDS(19);
+    for (i = 0; i < ARRAYSIZE(instructions); ++i) {
+        unsigned char *code = c_GetPhyAdd(0xf0000 + instruction_address);
+        fault_count = 0;
+        fault_length = instructions[i].length;
+        CopyMemory(code, instructions[i].code, fault_length);
+        code[fault_length] = 0xd6;
+        code[fault_length + 1] = 0xfe;
+        c_setEFLAGS(2);
+        c_setEAX(0x12345678);
+        c_setIP(instruction_address);
+        c_cpu_simulate();
+        if (fault_count != 1 || c_getEAX() != 0x12345678) return 0;
+    }
+    fault_length = 0;
+    c_setPE(0);
+    c_setCPL(0);
+    c_setCS(0);
+    c_setSS(0);
+    c_setDS(0);
+    return 1;
+}
 
 typedef struct {
     const char *name;
@@ -124,7 +213,9 @@ static int exercise_cpu(void)
 {
     const unsigned char gdt[] = {
         0,0,0,0,0,0,0,0,           /* Null descriptor. */
-        0xff,0xff,0,0,0,0x92,0,0  /* Present ring-0 data, not accessed. */
+        0xff,0xff,0,0,0,0x92,0,0, /* Present ring-0 data, not accessed. */
+        0xff,0xff,0,0,0,0x9a,0,0, /* Code, not accessed. */
+        0xff,0xff,0,0,0,0x92,0,0  /* Stack, not accessed. */
     };
     unsigned index, failures = 0;
     uint32_t reset_cr0;
@@ -141,6 +232,13 @@ static int exercise_cpu(void)
     c_setCR0(reset_cr0);
     if (c_getCR0() != reset_cr0)
         return 4;
+    c_setCR3(0x12345fff);
+    if (c_getCR3() != 0x12345018) {
+        fprintf(stderr, "CR3 reserved-bit mask: %08x\n", c_getCR3());
+        return 10;
+    }
+    c_setCR3(0);
+    if (!check_register_accessors()) return 12;
 
     c_setCS(0);
     c_setDS(0);
@@ -170,6 +268,22 @@ static int exercise_cpu(void)
         }
     }
     if (failures) return 5;
+    {
+        const unsigned char flags_code[] = {0x66,0x50,0x66,0x9d,0x66,0x9c,0x66,0x58,0xd6,0xfe};
+        unsigned setting;
+        CopyMemory(c_GetPhyAdd(instruction_address), flags_code, sizeof(flags_code));
+        for (setting = 0; setting != 2; ++setting) {
+            uint32_t wanted = 2 | (setting ? ac : 0);
+            c_setEAX(wanted);
+            c_setSP(0x3000);
+            c_setIP(instruction_address);
+            c_cpu_simulate();
+            if (c_getEAX() != wanted || (c_getEFLAGS() & ac) != (wanted & ac)) {
+                fprintf(stderr, "POPFD/PUSHFD AC: %08x/%08lx\n", c_getEAX(), c_getEFLAGS());
+                return 11;
+            }
+        }
+    }
     c_setEAX(0xc900);
     c_setEFLAGS(3);
     cassette_io();
@@ -180,19 +294,53 @@ static int exercise_cpu(void)
     CopyMemory(c_GetPhyAdd(gdt_address), gdt, sizeof(gdt));
     c_setGDT_BASE_LIMIT(gdt_address, sizeof(gdt) - 1);
     c_setPE(1);
+    c_setCS(16);
+    c_setSS(24);
     c_setDS(8);
-    if (*c_GetPhyAdd(gdt_address + 13) != 0x93)
+    if (*c_GetPhyAdd(gdt_address + 13) != 0x93 ||
+        *c_GetPhyAdd(gdt_address + 21) != 0x9b ||
+        *c_GetPhyAdd(gdt_address + 29) != 0x93)
         return 7;
+    c_setCS(16);
+    c_setSS(24);
     c_setDS(8);
-    if (*c_GetPhyAdd(gdt_address + 13) != 0x93)
+    if (*c_GetPhyAdd(gdt_address + 13) != 0x93 ||
+        *c_GetPhyAdd(gdt_address + 21) != 0x9b ||
+        *c_GetPhyAdd(gdt_address + 29) != 0x93)
         return 8;
+    {
+        /* Reloading already-accessed descriptors must not attempt a write.
+         * Make their page read-only with WP enabled, and inspect its dirty bit. */
+        uint32_t directory = 0x5000, table = 0x6000, entry = table | 7;
+        uint32_t saved_cr0 = c_getCR0();
+        unsigned page;
+        ZeroMemory(c_GetPhyAdd(directory), 0x2000);
+        CopyMemory(c_GetPhyAdd(directory), &entry, sizeof(entry));
+        for (page = 0; page < 64; ++page) {
+            entry = (page << 12) | (page == (gdt_address >> 12) ? 5 : 7);
+            CopyMemory(c_GetPhyAdd(table + page * 4), &entry, sizeof(entry));
+        }
+        c_setCR3(directory);
+        c_setCR0(saved_cr0 | PAGING_PROTECTED_MODE | wp);
+        c_setCS(16);
+        c_setSS(24);
+        c_setDS(8);
+        CopyMemory(&entry, c_GetPhyAdd(table + (gdt_address >> 12) * 4), sizeof(entry));
+        c_setCR0(saved_cr0);
+        if (entry & 0x40) return 14;
+    }
     c_setPE(0);
+    c_setCS(0);
+    c_setSS(0);
     c_setDS(0);
     if (!check_write_protection_change()) {
         fprintf(stderr, "Supervisor write translation did not follow MOV CR0.WP\n");
         return 9;
     }
+    if (!check_privileged_instructions()) return 13;
     fprintf(stdout, "CCPU_SPC486_PASS instructions=%u reset=1 cr0=1 bios=1 segment=1 wp_transition=1\n", index);
+    fprintf(stdout, "CCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3\n");
+    fprintf(stdout, "CCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3\n");
     return 0;
 }
 

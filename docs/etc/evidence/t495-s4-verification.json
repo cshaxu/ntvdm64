@@ -1,0 +1,354 @@
+{
+  "task": "T495 S4",
+  "publicationCommit": "2dcbd7b8d9eaf2de6aaff44711eadf8ce20cb147",
+  "packageId": "D9C69C54-7F7D-47AA-A2C9-C25812E0435A",
+  "fixtureSha256": "b2dfddbda3e9ee89d1957fefb34b07009c83a9a5765bee3508e84e0919121319",
+  "beforeFixDiagnostics": [
+    {
+      "path": "build/t495-s4-wp-before/ccpu-spc486.stderr.txt",
+      "text": "Supervisor write translation did not follow MOV CR0.WP\r\nSPC486 fixture returned 9\r\n"
+    },
+    {
+      "path": "build/t495-s4-candidates-before/ccpu-spc486/ccpu-spc486.stderr.txt",
+      "text": "XADD same byte: EAX=12345601 EBX=00000000 memory=00000000 flags=00040002\r\nXADD same word: EAX=12340001 EBX=00000000 memory=00000000 flags=00040002\r\nXADD same dword: EAX=00000001 EBX=00000000 memory=00000000 flags=00040002\r\nSPC486 fixture returned 5\r\n"
+    },
+    {
+      "path": "build/t495-s4-npx-before/ccpu-npx-386.stderr.txt",
+      "text": "line 90: !hooks && !guest_interrupts && CCPU_save_EIP == 0x1111 && EXT == 0\r\nline 92: hooks == 1 && guest_interrupts == (unsigned)!owned\r\nline 93: CCPU_save_EIP == (owned ? 0x2222u : 0x3333u)\r\nline 92: hooks == 1 && guest_interrupts == (unsigned)!owned\r\n"
+    },
+    {
+      "path": "build/t495-s4-npx-before/ccpu-npx-486.stderr.txt",
+      "text": "line 90: !hooks && !guest_interrupts && CCPU_save_EIP == 0x1111 && EXT == 0\r\nline 92: hooks == 1 && guest_interrupts == (unsigned)!owned\r\nline 93: CCPU_save_EIP == (owned ? 0x2222u : 0x3333u)\r\nline 92: hooks == 1 && guest_interrupts == (unsigned)!owned\r\n"
+    }
+  ],
+  "targeted": {
+    "Suite": "Full",
+    "ElapsedMs": 419900,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": false,
+    "RequestedGates": [
+      "dos4gw-nesticle",
+      "win95-desktop-audio",
+      "win31-desktop-audio",
+      "wow-sol-options"
+    ],
+    "UnitsOmitted": false,
+    "PreparationMs": 26949,
+    "Gates": [
+      {
+        "Gate": "unit-tests",
+        "StartMs": 37016,
+        "ElapsedMs": 118329,
+        "CleanupMs": 132,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "StartMs": 155526,
+        "ElapsedMs": 21339,
+        "CleanupMs": 267,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "StartMs": 155502,
+        "ElapsedMs": 28277,
+        "CleanupMs": 0,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-desktop-audio",
+        "StartMs": 155479,
+        "ElapsedMs": 103578,
+        "CleanupMs": 0,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-desktop-audio",
+        "StartMs": 259058,
+        "ElapsedMs": 160402,
+        "CleanupMs": 0,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "finalUnits": {
+    "passed": true,
+    "count": 601,
+    "cpuProfile": "spc486",
+    "elapsedMs": 155104,
+    "preparationMs": 1276,
+    "buildMs": 138439,
+    "executionMs": 60877,
+    "suites": [
+      {
+        "name": "test-support",
+        "status": "passed",
+        "buildMs": 0,
+        "preparationMs": 4,
+        "executionMs": 61,
+        "runs": 32,
+        "elapsedMs": 229
+      },
+      {
+        "name": "ctest",
+        "status": "passed",
+        "buildMs": 9535,
+        "preparationMs": 881,
+        "executionMs": 7431,
+        "runs": 170,
+        "elapsedMs": 18017
+      },
+      {
+        "name": "addon",
+        "status": "passed",
+        "buildMs": 26436,
+        "preparationMs": 1,
+        "executionMs": 19763,
+        "runs": 26,
+        "elapsedMs": 46361
+      },
+      {
+        "name": "native-contracts",
+        "status": "passed",
+        "buildMs": 57483,
+        "preparationMs": 161,
+        "executionMs": 12609,
+        "runs": 103,
+        "elapsedMs": 70400
+      },
+      {
+        "name": "host-objects",
+        "status": "passed",
+        "buildMs": 44985,
+        "preparationMs": 71,
+        "executionMs": 21013,
+        "runs": 270,
+        "elapsedMs": 66242
+      }
+    ],
+    "componentCoverage": {
+      "coverage": [
+        {
+          "name": "addon",
+          "kind": "direct",
+          "runs": 27
+        },
+        {
+          "name": "common",
+          "kind": "direct",
+          "runs": 9
+        },
+        {
+          "name": "compat",
+          "kind": "direct",
+          "runs": 151
+        },
+        {
+          "name": "frontend-base",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "lib-nxvm",
+          "kind": "direct",
+          "runs": 60
+        },
+        {
+          "name": "lib-softpc",
+          "kind": "direct",
+          "runs": 2
+        },
+        {
+          "name": "lib-win32",
+          "kind": "direct",
+          "runs": 49
+        },
+        {
+          "name": "mvdm-guest",
+          "kind": "external-guest",
+          "runs": 0
+        },
+        {
+          "name": "mvdm-host",
+          "kind": "direct",
+          "runs": 153
+        },
+        {
+          "name": "non-mvdm",
+          "kind": "direct",
+          "runs": 18
+        },
+        {
+          "name": "ntcon-exe",
+          "kind": "direct",
+          "runs": 12
+        },
+        {
+          "name": "nthook-dll",
+          "kind": "direct",
+          "runs": 2
+        },
+        {
+          "name": "ntmon-exe",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "ntsrv-exe",
+          "kind": "direct",
+          "runs": 10
+        },
+        {
+          "name": "ntvdm-exe",
+          "kind": "direct",
+          "runs": 35
+        },
+        {
+          "name": "ntvdmd-dll",
+          "kind": "provider",
+          "owner": "mvdm-host",
+          "witness": {
+            "lane": "host-objects",
+            "suite": "debugger-segment-notice",
+            "case": "debugger-segment-notice-test"
+          },
+          "runs": 1
+        },
+        {
+          "name": "ntvwm-exe",
+          "kind": "direct",
+          "runs": 9
+        },
+        {
+          "name": "run16-exe",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "vdmredir-dll",
+          "kind": "direct",
+          "runs": 1
+        },
+        {
+          "name": "vjoy-dll",
+          "kind": "provider",
+          "owner": "mvdm-host",
+          "witness": {
+            "lane": "native-contracts",
+            "profile": "vjoy-gameport",
+            "case": "vjoy-gameport-test"
+          },
+          "runs": 1
+        },
+        {
+          "name": "worker-base",
+          "kind": "direct",
+          "runs": 8
+        },
+        {
+          "name": "wow32-dll",
+          "kind": "direct",
+          "runs": 7
+        }
+      ],
+      "uncovered": [],
+      "unknown": []
+    },
+    "uncoveredAddons": []
+  },
+  "default386Control": {
+    "builds": [
+      {
+        "architecture": "x86",
+        "graph": "worker",
+        "targets": [
+          "ccpu-stack-transition",
+          "ccpu-npx-dispatch",
+          "ccpu-tlb-test"
+        ],
+        "elapsedMs": 38003,
+        "pid": 2144,
+        "exit": 0,
+        "started": "2026-12-09T05:14:40.405Z",
+        "finished": "2026-12-09T05:15:18.406Z"
+      }
+    ],
+    "cases": [
+      {
+        "suite": "ccpu-stack-transition",
+        "case": "ccpu-stack-transition-test",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 233,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      },
+      {
+        "suite": "ccpu-npx-dispatch",
+        "case": "ccpu-npx-386",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 181,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      },
+      {
+        "suite": "ccpu-npx-dispatch",
+        "case": "ccpu-npx-486",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 185,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      },
+      {
+        "suite": "ccpu-tlb-test",
+        "case": "ccpu-tlb-test",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 200,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      }
+    ],
+    "preparationMs": 0,
+    "elapsedMs": 38861
+  }
+}

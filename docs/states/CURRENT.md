@@ -2,14 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T495 S4** — add SPC486 unit coverage.
+**No active M/T/S packet.** T495 S4 is closed. T495 remains open; awaiting S5 admission.
 
-## Active Packet
+## S4 Delivered Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
 | Candidate Proposal | [NTVDM 486 profile](../proposals/proposal-ntvdm-486-profile-001.md). |
-| Identifier Mode | M0 T495 S4, Ordinary Mode. |
+| Identifier Mode | M0 T495, Ordinary Mode; S4 closed, S5 not admitted. |
 | Admission And Approval | Owner approved the WP repair and subsequent XADD/NPX candidate verification; fix confirmed defects with before/after units and targeted five-step deliveries, then continue SPC486 coverage. |
 | Objective | Correct stale translations on MOV CR0.WP changes, then exercise the remaining restored XP SP1 SPC486 paths through real CCPU providers. |
 | Non-goals | Unrelated production changes or Windows 98 Setup. |
@@ -24,6 +24,19 @@
 | Exit Criteria | New assertions and existing units pass, with evidence committed and pushed. |
 | Original Owner Request | 准入并执行完成 S4，完成后跑全量单元测试。 |
 | Similar-Issue Sweep | Audit scalar, read-modify-write, stack/fault, fetch/control and data memory behavior. |
+
+## S4 Closure Record
+
+The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md) records three
+confirmed production repairs with failing-before/passing-after regressions:
+CR0.WP translation invalidation, XADD aliased writeback and NPX dispatch.
+Both production batches completed cached builds, dual publication, all units,
+targeted integration, commit and push. The owner explicitly selected targeted
+delivery for these repairs and full units for subsequent test-only coverage.
+The final test-only batch passed 601/601 unit executions in 155.104 seconds.
+All fifteen restored source files have behavioral witnesses; default SPC386
+stack, NPX and TLB controls pass. Non-error mirror delta for S4 totals
++11 points/+22 lines. S5 remains pending, and T495 stays open.
 
 ## S3 Closure Record
 
