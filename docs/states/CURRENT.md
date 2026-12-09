@@ -2,8 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S2 is closed. T495 remains open.
+**No active M/T/S packet.** T495 S3 is closed. T495 remains open.
 See the [five-stage plan](../proposals/proposal-ntvdm-486-profile-001.md).
+
+## S3 Closure Record
+
+The [SPC486 delivery record](../etc/evidence/t495-s3-spc486-delivery.md)
+and [Full integration receipt](../etc/evidence/t495-s3-spc486-full-verification.json)
+record 36/36 passing integration gates on one dual-published package.
+The owner directed S3 to use the S2 unit result. S4 owns the new 486 cases.
 
 ## S2 Closure Record
 
@@ -88,9 +95,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T494 S3 publication package is
-A64F187C-A326-4982-9BF7-5C346231DA1D. All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
+VCDEX.DLL and VJOY.DLL. Current T495 S3 SPC486 publication package is
+E751AF54-8F88-48A7-A129-3B6FE877CE28. All 13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC386. The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
 also records 14 input cases, four retirement cases and eight editor intervals.

@@ -14,7 +14,7 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
     'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
     'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
-    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole'
+    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests'
 ]);
 const { Suite = 'Full', Win30InstallRoot = defaultGuestInstallRoots['30'], Win31InstallRoot = defaultGuestInstallRoots['31'],
     Win95InstallRoot = defaultGuestInstallRoots['95'],
@@ -22,7 +22,9 @@ const { Suite = 'Full', Win30InstallRoot = defaultGuestInstallRoots['30'], Win31
     Dos4gwPif = 'O:/WINNT/DOS4GW.PIF', WindowObserver, TerminalObserver, NativeHook64 } = options;
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
 assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
-for (const opt of ['XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
+for (const opt of ['XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
+const skipUnits = options.SkipUnitTests === '1';
+assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
@@ -542,7 +544,7 @@ try {
             if (errors.length) throw Error(errors.join('\n'));
         }
 
-        await gate('unit-tests', () => node('test/build/verify-audited-unit-checkpoint.mjs', [
+        if (!skipUnits) await gate('unit-tests', () => node('test/build/verify-audited-unit-checkpoint.mjs', [
             '--output-root', report('unit-tests')
         ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
         async function controls() {
@@ -572,10 +574,12 @@ try {
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(packageBinaryRoot(sourceRuntime)), manifest, 'Published runtime changed');
         assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
-        console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' : Suite + ' selected gates') +
+        console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' :
+            skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +
             '; identical ' + manifest.length + '-file package');
     }, stageOptions);
 } finally {
     writeJson(report('timings.json'), { Suite, ElapsedMs: ms(start), InputPolicy, WindowOwnedConsole: windowOwned === '1',
-        RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [], PreparationMs: preparationMs, Gates: timings });
+        RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [],
+        UnitsOmitted: skipUnits, PreparationMs: preparationMs, Gates: timings });
 }

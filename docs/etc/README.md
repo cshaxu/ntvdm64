@@ -3351,3 +3351,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T494 S3 final Full verification receipt](evidence/t494-s3-full-verification.json).
 - [T495 S1 SPC486 source restoration and build receipt](evidence/t495-s1-spc486-build.md).
 - [T495 S2 SPC486 unit verification receipt](evidence/t495-s2-spc486-unit-verification.md).
+- [T495 S3 SPC486 delivery](evidence/t495-s3-spc486-delivery.md) and [Full integration receipt](evidence/t495-s3-spc486-full-verification.json).
