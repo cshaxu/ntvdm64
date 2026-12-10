@@ -24,7 +24,13 @@ The callback gets the PSP through the saved original DOS AH51 in the same
 nested guest execution context. DS:SI addresses the fixed 1156-byte request.
 No native pointer or native handle crosses the guest ABI. request.h specifies
 version 2, with operation 1 (open), 2 (mkdir), 3 (rmdir), 4 (attributes),
-5 (rename), 6 (volume), 7 (path), 8/9/10 (search first/next/close); path length excludes its required terminator.
+5 (rename), 6 (volume), 7 (path), 8/9/10 (search first/next/close), and
+12 (single-file deletion); path length excludes its required terminator.
+AX7141/SI0 uses operation12; other SI values chain to the original provider.
+Deletion rejects wildcard paths and directories, preserves read-only/sharing
+errors and closes its temporary mapped handle. Reparse points are opened as
+links rather than following them to a target for deletion. No DOS handle is
+allocated for this namespace operation.
 The VDD copies the request for synchronous processing and rejects bad lengths,
 versions, reserved modes/actions and embedded NUL before opening a file.
 

@@ -59,3 +59,10 @@ range on its stack and unlocks after return, preserving predecessor results.
 Zero-length writes chain unchanged. Invalid ranges, failed locks and scratch
 reentry return explicit DOS/TCB errors without invoking the write. No guest
 instructions, filename checks or private page-in/file backend are introduced.
+
+## Single-file deletion
+
+AX7141 with SI=0 follows the existing checked DS:DX path conversion and
+Unicode callback as operation12. SI!=0 chains unchanged to the original
+provider. The DLL owns mapped file deletion and returns real errors through
+the existing AX/CF and TCB_extErr path; no DOS file handle is allocated.

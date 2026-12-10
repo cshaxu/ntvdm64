@@ -134,7 +134,8 @@ function verifyWin95Drivers() {
         assert.deepEqual(fs.readFileSync(path.join(patch, directory, 'witness.bin')), Buffer.from('LFN-data'));
     }
     assert(!fs.existsSync(path.join(patch, '!$LFR$.TMP')));
-    const regressions = { mappedSourceBytes: stat(30), renamedShortPath: true };
+    assert(!fs.existsSync(path.join(patch, 'LFN delete witness.tmp')));
+    const regressions = { mappedSourceBytes: stat(30), renamedShortPath: true, singleFileDelete: true };
     const name = 'Long filename test.tmp';
     assert(fs.readdirSync(patch).includes(name), 'Host did not receive the exact long file name');
     assert.deepEqual(fs.readFileSync(path.join(patch, name)), Buffer.from('LFN-data'), 'Wrong long file contents');

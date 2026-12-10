@@ -30,6 +30,8 @@ static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
         {0x21, 0x714f, 0x4001, 0, 1, 0}, {0x21, 0x714f, 1, 0, 0, 0},
         {0x21, 0x714f, 0x4001, 0, 0, 1}, {0x21, 0x71a1, 1, 0, 0, 0},
         {0x21, 0x71a1, 0x4001, 0, 0, 1},
+        {0x21, 0x7141, 0, 0, 0, 1}, {0x21, 0x7141, 0, 0, 1, 0},
+        {0x21, 0x7141, 0, 0, 0xffff, 0},
         {0x21, 0x6900, 3, 0, 0, 1}, {0x21, 0x6901, 3, 0, 0, 0}
     };
     static const uint8_t prior[] = { 0xb8, 0x7b, 0, 0, 0, 0xc3 }; /* mov eax,123; ret */
@@ -302,7 +304,8 @@ void run_lfncmp(machine_bytes payload)
         { 1, 0xab21, 0x3412 },
         { 4, 0x0021, 0x3412 },
         { 7, 0x0043, 0x3412 },
-        { 8, 0xab21, 1 }
+        { 8, 0xab21, 1 },
+        { 12, 0xab21, 0 }
     };
     uint32_t offsets[SYMBOLS];
     uc_engine *cpu = machine_open(UC_MODE_32, 0x800000);
@@ -312,6 +315,7 @@ void run_lfncmp(machine_bytes payload)
     for (unsigned i = 0; i < SYMBOLS; ++i) CHECK(offsets[i] + 4 <= payload.size);
     UC(uc_mem_write(cpu, 0, payload.data, payload.size));
     machine_put(cpu, offsets[PATH_BUFFER], BUFFER);
+    machine_put_word(cpu, CLIENT + 4, 0);
     machine_put_word(cpu, CLIENT + 0x10, 0xab21);
     machine_put_word(cpu, CLIENT + 0x14, 0x3412);
     machine_put_word(cpu, CLIENT + 0x18, 0xef43);

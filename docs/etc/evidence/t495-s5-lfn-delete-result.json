@@ -1,0 +1,172 @@
+{
+  "scope": "T495 S5 P10 addon-only single-file deletion",
+  "base": "ae89b5222",
+  "at": "2026-12-10T16:53:38.604Z",
+  "passed": true,
+  "originalGuestChanged": false,
+  "hostChanged": false,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "hostPackage": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+  "hostPublicationHashesVerified": 26,
+  "publication": {
+    "at": "2026-12-10T16:47:52.499Z",
+    "addons": [
+      {
+        "name": "lfncmp95.386",
+        "sha256": "E7301641F24C317B8C5B2C230F0DF38F86CE4A3B1A41C227B9D7D463E891A855"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "9D714F7BED114DA253B5FFCAEFCAF6EF789F881B12DE79F3A9C3712500DE875E"
+      }
+    ]
+  },
+  "units": {
+    "passed": true,
+    "count": 601,
+    "preparationMs": 14211,
+    "buildMs": 80424,
+    "executionMs": 76934,
+    "elapsedMs": 140471
+  },
+  "negativeControl": {
+    "oldExit": 1,
+    "newExit": 0,
+    "oldSha256": "F532D823E14B986991D917593E66211AE0BD895B33D8F000512DEA48AAF4DE07",
+    "fixtureSha256": "1A1C8BAC9EEE9B77A94F6878F053C01BB92EF75CEB4B880A6134DF0AC32BB1D7"
+  },
+  "commands": [
+    {
+      "name": "old-dll",
+      "args": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p10\\old-files",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p10\\baseline-lfncmp95.dll"
+      ],
+      "pid": 21624,
+      "exit": 1,
+      "started": "2026-12-10T16:47:00.195Z",
+      "finished": "2026-12-10T16:47:00.324Z"
+    },
+    {
+      "name": "new-dll",
+      "args": [
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p10\\new-files",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\addon\\lfncmp95-vdd\\LFNCMP95.DLL"
+      ],
+      "pid": 18888,
+      "exit": 0,
+      "started": "2026-12-10T16:47:00.326Z",
+      "finished": "2026-12-10T16:47:00.384Z"
+    },
+    {
+      "name": "publish-addons",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "\"\"O:\\repos.hobby\\ntvdm64\\tools\\publish-addons.cmd\"\""
+      ],
+      "pid": 21528,
+      "exit": 0,
+      "started": "2026-12-10T16:47:27.470Z",
+      "finished": "2026-12-10T16:47:52.498Z"
+    },
+    {
+      "name": "units",
+      "args": [
+        "test/support/unit/verify-audited-unit-checkpoint.mjs",
+        "--output-root",
+        "build/t495-s5-p10/units"
+      ],
+      "pid": 27408,
+      "exit": 0,
+      "started": "2026-12-10T16:47:52.504Z",
+      "finished": "2026-12-10T16:50:13.240Z"
+    },
+    {
+      "name": "win95",
+      "args": [
+        "test/integration/verify-guest-windows-audio.mjs",
+        "--version",
+        "95",
+        "--kind",
+        "both",
+        "--package-root",
+        "build/t495-s5-p8/runtime",
+        "--install-source",
+        "O:/drivec/WINDOWS",
+        "--observer",
+        "build/.ninja/fixtures-x64/console-startup-observer.exe",
+        "--output-root",
+        "build/t495-s5-p10/win95",
+        "--fullscreen-roundtrip",
+        "1"
+      ],
+      "pid": 8504,
+      "exit": 0,
+      "started": "2026-12-10T16:50:13.241Z",
+      "finished": "2026-12-10T16:52:34.165Z"
+    }
+  ],
+  "win95": {
+    "version": "95",
+    "guestStarts": 1,
+    "fullscreenRoundtrip": true,
+    "cases": [
+      {
+        "result": "pass",
+        "version": "95",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "8D3143BF8371568D0C7D20FD789E633F9C26D4076E9A78A924EACB36763AC12B",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      {
+        "result": "pass",
+        "version": "95",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "8D3143BF8371568D0C7D20FD789E633F9C26D4076E9A78A924EACB36763AC12B",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      }
+    ]
+  },
+  "lfn": {
+    "name": "Long filename test.tmp",
+    "requests": 2,
+    "successes": 2,
+    "volume": {
+      "passed": true,
+      "serial": 674621743
+    },
+    "regressions": {
+      "mappedSourceBytes": 65566,
+      "renamedShortPath": true,
+      "singleFileDelete": true
+    }
+  },
+  "source": "O:/drivec/WINDOWS (read-only, copied by runner)",
+  "raw": "build/t495-s5-p10/",
+  "limitations": [
+    "Win95 accepted exit1, not normal0",
+    "No fresh Win98 completion claim",
+    "Wildcard deletion remains delegated",
+    "Actual symbolic-link guest case not run",
+    "JFT growth, PIT timing and DOS7.10 excluded"
+  ]
+}

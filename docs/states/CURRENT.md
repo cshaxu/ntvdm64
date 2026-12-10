@@ -25,6 +25,12 @@
 | Original Owner Request | S5 要求跑通 Win98 安装程序。收口 S4，准入 S5，给出任务简报。 |
 | Similar-Issue Sweep | Compare affected Setup paths with SPC386 and existing Windows gates when necessary to distinguish profile regressions from media or environment issues. |
 
+### S5 P10 — single-file LFN deletion
+
+[Receipt](../etc/evidence/t495-s5-lfn-delete.md): published LFNCMP95 pair;
+601 units and isolated Win95 deletion/audio/fullscreen pass. Mirror delta0.
+JFT expansion remains deferred; timer/DOS7.10 experiments are excluded.
+
 ### S5 P1 — long Cabinet chains
 
 CAB.EXE supports 128-volume input chains; packing retains its 64-volume limit.
@@ -81,12 +87,9 @@ targeted integration gates passed. Win98 reached graphical Setup, then the
 
 ### S5 P9 — write paging and destination short names
 
-[Repair and verification](../etc/evidence/t495-s5-lfn-write-rename.md):
-LFNCMP95 source-page locking and destination-derived short aliases, with
-maintained machine/DLL units and real Win95 write/rename assertions. Cached
-builds, addon publication, 601/601 units and Full 36/36 integration gates passed.
-The unchanged P8 host package is reused; mirror increment is zero. S5 remains
-open pending complete Win98 installation and installed desktop acceptance.
+[Receipt](../etc/evidence/t495-s5-lfn-write-rename.md): LFNCMP95 source-page
+locks and destination aliases; published addons,601 units and Full36 passed.
+P8 host reused; mirror delta0. Win98 installation remains unaccepted.
 
 ## S4 Closure Record
 

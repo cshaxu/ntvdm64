@@ -135,3 +135,9 @@ now has 32 DWORDs: fields28/29 are the regression failure stage/error (zero
 on success), field30 is the copied byte count, field31 is short-path success.
 The two binary data files and the guest receipt are retained before owned
 installation cleanup. These cases do not constitute Win98 Setup completion.
+
+The same regression creates a long-name file, verifies read-only deletion
+fails, clears that attribute and deletes it, then checks repeated deletion
+returns file-not-found and directory deletion is denied. The host separately
+checks the deleted name is absent and the directory witness still exists.
+Failure stages8/9 identify these checks; the 32-DWORD receipt stays unchanged.

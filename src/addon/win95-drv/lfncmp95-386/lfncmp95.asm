@@ -102,6 +102,12 @@ exec_pm:
  jnz .chain
  jmp .selected
 .not_path_query:
+ cmp word [ebp+1ch],7141h
+ jne .not_delete
+ cmp word [ebp+4],0           ; Single file; wildcard semantics remain with DOS.
+ jne .chain
+ jmp .selected
+.not_delete:
  cmp word [ebp+1ch],7139h
  je .selected
  cmp word [ebp+1ch],713ah
@@ -177,6 +183,9 @@ exec_pm:
  cmp word [ebp+1ch],7160h
  je .first_path
  mov esi,[ebp+14h]
+ mov dword [operation],12
+ cmp word [ebp+1ch],7141h
+ je .first_path
  mov dword [operation],2
  cmp word [ebp+1ch],7139h
  je .first_path
@@ -846,6 +855,9 @@ prepare_request:
  mov [edi+8],ax
  movzx eax,ax
  mov [volume_capacity],eax
+ mov ax,[ebp+4]
+ cmp dword [operation],12
+ je .action
  mov ax,[ebp+14h]
  cmp dword [operation],8
  jb .action

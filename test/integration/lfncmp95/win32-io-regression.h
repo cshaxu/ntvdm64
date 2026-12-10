@@ -63,6 +63,28 @@ static BOOL io_regression(char *path, char *leaf, DWORD *result)
   if(matched)for(i=0;i<8;i++)if(block[i]!=(BYTE)"LFN-data"[i])matched=FALSE;
   if(!CloseHandle(child)||!matched)goto done;
  }
+ stage=8;
+ lstrcpyA(leaf,"LFN delete witness.tmp");
+ {
+  HANDLE child=CreateFileA(path,GENERIC_WRITE,0,0,CREATE_NEW,0,0);
+  if(child==INVALID_HANDLE_VALUE)goto done;
+  if(!CloseHandle(child))goto done;
+ }
+ if(!SetFileAttributesA(path,FILE_ATTRIBUTE_READONLY))goto done;
+ if(DeleteFileA(path)||GetLastError()!=ERROR_ACCESS_DENIED) {
+  SetLastError(ERROR_INVALID_DATA);goto done;
+ }
+ if(!SetFileAttributesA(path,FILE_ATTRIBUTE_NORMAL)||!DeleteFileA(path))goto done;
+ if(GetFileAttributesA(path)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND) {
+  SetLastError(ERROR_INVALID_DATA);goto done;
+ }
+ stage=9;
+ if(DeleteFileA(path)||GetLastError()!=ERROR_FILE_NOT_FOUND) {
+  SetLastError(ERROR_INVALID_DATA);goto done;
+ }
+ if(DeleteFileA(destination)||GetLastError()!=ERROR_ACCESS_DENIED) {
+  SetLastError(ERROR_INVALID_DATA);goto done;
+ }
  result[3]=1;passed=TRUE;
 done:
  error=passed?0:GetLastError();

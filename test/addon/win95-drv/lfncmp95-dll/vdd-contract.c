@@ -387,6 +387,48 @@ static void time_contract(void)
     CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
 }
 
+/* Single-file deletion uses the same mapped owner, never a native guest path. */
+static void delete_contract(void (WINAPI *dispatch)(void))
+{
+    const WCHAR *name=L"C:\\Delete \x4e2d\x6587 file.tmp";
+    WCHAR path[MAX_PATH], directory[MAX_PATH];
+    HANDLE file;
+    DWORD before,after,n;
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
+    file=test_open(name,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);
+    wire=names(12,name,NULL);dispatch();
+    CHECK(observed_cf && wire.error==ERROR_SHARING_VIOLATION);
+    CHECK(CloseHandle(file));
+    CHECK(SetFileAttributesW(path,FILE_ATTRIBUTE_READONLY));
+    wire=names(12,name,NULL);dispatch();
+    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+    CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+    CHECK(SetFileAttributesW(path,FILE_ATTRIBUTE_NORMAL));
+    wire=names(12,name,NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
+    wire=names(12,L"C:\\Delete *.tmp",NULL);dispatch();
+    CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
+    wire=names(12,L"C:\\Delete ?.tmp",NULL);dispatch();
+    CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
+    CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+    wire=names(12,name,NULL);dispatch();
+    CHECK(!observed_cf && !wire.error && !observed_ax);
+    CHECK(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND);
+    CHECK(swprintf_s(directory,MAX_PATH,L"%s\\Delete directory",root)>0);
+    CHECK(CreateDirectoryW(directory,NULL));
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    for(n=0;n<32;++n) {
+        wire=names(12,name,NULL);dispatch();
+        CHECK(observed_cf && observed_ax==ERROR_FILE_NOT_FOUND && wire.error==ERROR_FILE_NOT_FOUND);
+        wire=names(12,L"C:\\Delete directory",NULL);dispatch();
+        CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+    }
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    CHECK(GetFileAttributesW(directory)&FILE_ATTRIBUTE_DIRECTORY);
+    CHECK(RemoveDirectoryW(directory));
+}
+
 static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
 {
     observed_cf=99;init();CHECK(observed_cf==0);
@@ -395,6 +437,7 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     close_associated();
     wire=request();wire.version++;
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
+    delete_contract(dispatch);
     replacement_contract(dispatch);
     namespace_contract(dispatch);
     rename_alias_contract(dispatch, dispatch == LfnDispatch);

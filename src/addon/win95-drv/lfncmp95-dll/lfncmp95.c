@@ -330,20 +330,29 @@ static DWORD namespace_request(LFN_REQUEST *r)
         }
         goto done;
     }
-    if (r->operation < 3 || r->operation > 6) return ERROR_INVALID_FUNCTION;
+    if (r->operation == 12 && (r->action || wcspbrk(path,L"*?")))
+        return ERROR_INVALID_PARAMETER;
+    if (r->operation != 12 && (r->operation < 3 || r->operation > 6))
+        return ERROR_INVALID_FUNCTION;
     if (r->operation == 4 && (r->mode > 1 ||
         (r->mode == 1 && (r->attributes & ~0x37u)))) return ERROR_INVALID_PARAMETER;
-    file = open_directory(path,FILE_READ_ATTRIBUTES |
-        (r->operation == 3 ? DELETE : 0) |
-        (r->operation == 4 && r->mode == 1 ? FILE_WRITE_ATTRIBUTES : 0));
+    file = open_guest(path,FILE_READ_ATTRIBUTES |
+        ((r->operation == 3 || r->operation == 12) ? DELETE : 0) |
+        (r->operation == 4 && r->mode == 1 ? FILE_WRITE_ATTRIBUTES : 0),
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS |
+        (r->operation == 12 ? FILE_FLAG_OPEN_REPARSE_POINT : 0),NULL);
     if (file == INVALID_HANDLE_VALUE) return GetLastError();
     if (!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic))) {
         error = GetLastError(); goto done;
     }
     switch (r->operation) {
-    case 3: {
+    case 3:
+    case 12: {
         FILE_DISPOSITION_INFO disposition = {TRUE};
-        if (!(basic.FileAttributes&FILE_ATTRIBUTE_DIRECTORY)) error = ERROR_DIRECTORY;
+        BOOL directory = (basic.FileAttributes&FILE_ATTRIBUTE_DIRECTORY) != 0;
+        if (r->operation == 3 && !directory) error = ERROR_DIRECTORY;
+        else if (r->operation == 12 && directory) error = ERROR_ACCESS_DENIED;
         else if (!SetFileInformationByHandle(file,FileDispositionInfo,
                                              &disposition,sizeof(disposition)))
             error = GetLastError();
@@ -567,7 +576,7 @@ void WINAPI LfnDispatch(void)
         memcpy(&request, guest, sizeof(request));
         error = request.operation == 1 ? open_request(&request) :
             request.operation == 7 ? path_request(&request) :
-            request.operation >= 8 ? search_request(&request) : namespace_request(&request);
+            request.operation >= 8 && request.operation <= 10 ? search_request(&request) : namespace_request(&request);
         request.error = (WORD)error;
         memcpy(guest, &request, sizeof(request));
     }
