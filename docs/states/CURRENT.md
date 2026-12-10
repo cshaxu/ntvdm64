@@ -14,7 +14,7 @@
 | Objective | Complete Windows 98 Setup on an isolated installation using the SPC486 worker, then boot that installation to its desktop. |
 | Non-goals | Guest binary changes, rewriting existing installations, changing the default SPC386 profile, or general Windows 98 application certification. |
 | Reference Baseline | S4 final commit 58eaa46ba (601 passing units), SPC486 package D9C69C54-7F7D-47AA-A2C9-C25812E0435A, and S3 Full receipt. |
-| Files And ABI Surface | Setup environment, CAB utility and source-owned unit fixtures; owner-approved Win95/Win98 IOS, PDB and LFN addon compatibility repairs. Original guest binaries and host ABI remain unchanged in this addon delivery. |
+| Files And ABI Surface | Setup environment, CAB utility and source-owned unit fixtures; owner-approved Win95/Win98 IOS, PDB and LFN addon compatibility repairs. Owner-approved P8 also repairs ordinary RAM backing in compat and CCPU quick-event calibration (+3 mirror points/+11 lines). Original guest binaries remain unchanged. |
 | Applicable Rules | Execution, architecture, coding and source policy. Preserve original media and guest binaries. |
 | Verification | Record media and worker identity. Use a fresh target under O:/tmp, native probes and the existing isolated runner where applicable. Exercise Setup from launch through required restarts and confirm the installed guest reaches its desktop. Apply the S closure delivery gates. |
 | Expected Markers | Setup phases and restart transitions, installed desktop evidence, and the identity of the tested SPC486 worker and media. |
@@ -76,39 +76,38 @@ now leaves legal 8.3 targets with their own name. Old-DLL failure/new-DLL
 success, 26 addon groups and Win95 desktop/driver/file/audio/fullscreen/exit
 checks pass. Win98 continues in isolation; its final desktop is not accepted.
 
+### S5 P8 — physical RAM and quick-event timing
+
+[Repair and receipt](../etc/evidence/t495-s5-memory-timing.md): owner-approved
+RAM lifetime repair and elapsed calibration; +3 mirror points/+11 lines.
+Cached builds and dual publication passed (26 hashes), units601/601 and four
+targeted integration gates passed. Win98 reached graphical Setup, then the
+300s observer deadline; full installation remains unproved and S5 stays open.
+
 ## S4 Closure Record
 
-The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md) records three
-confirmed production repairs with failing-before/passing-after regressions:
-CR0.WP translation invalidation, XADD aliased writeback and NPX dispatch.
-Both production batches completed cached builds, dual publication, all units,
-targeted integration, commit and push. The owner explicitly selected targeted
-delivery for these repairs and full units for subsequent test-only coverage.
-The final test-only batch passed 601/601 unit executions in 155.104 seconds.
-All fifteen restored source files have behavioral witnesses; default SPC386
-stack, NPX and TLB controls pass. Non-error mirror delta for S4 totals
-+11 points/+22 lines. S5 is admitted, and T495 stays open.
+[S4](../etc/evidence/t495-s4-spc486-units.md) closed with CR0.WP, XADD
+and NPX repairs, 601/601 units (155.104s), all 15 source witnesses and SPC386
+stack/NPX/TLB controls. Both product batches completed small five-step delivery.
+Mirror increment: +11 points/+22 lines. S5 remains active; T495 is open.
 
 ## S3 Closure Record
 
 The [SPC486 delivery record](../etc/evidence/t495-s3-spc486-delivery.md)
 and [Full integration receipt](../etc/evidence/t495-s3-spc486-full-verification.json)
 record 36/36 passing integration gates on one dual-published package.
-The owner directed S3 to use the S2 unit result. S4 owns the new 486 cases.
+S3 reused S2 units; S4 added 486 cases.
 
 ## S2 Closure Record
 
-The [SPC486 unit receipt](../etc/evidence/t495-s2-spc486-unit-verification.md)
-records all 597 maintained unit executions passing across the five lanes
-in 110.653 seconds. The CCPU TLB fixture linked and ran from the alternate
-graph. The S1 worker hash was unchanged. S3 owns integration qualification.
+[S2 units](../etc/evidence/t495-s2-spc486-unit-verification.md): 597/597
+executions, five lanes, 110.653s; alternate-graph CCPU TLB verified. S1 worker
+unchanged; S3 supplied integration acceptance.
 
 ## S1 Closure Record
 
-The [SPC486 build receipt](../etc/evidence/t495-s1-spc486-build.md)
-records 35 restored XP SP1 branches across 15 source files and the successful
-alternate x86 build. The ordinary presets still select SPC386. S2 owns the
-first runtime gate, the existing unit suite on the alternate profile.
+[S1](../etc/evidence/t495-s1-spc486-build.md): 35 XP branches restored in
+15 files; alternate x86 build passed. Default remains SPC386; S2 tested it.
 
 The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
 records component ownership, the counted RTL retention decision and the

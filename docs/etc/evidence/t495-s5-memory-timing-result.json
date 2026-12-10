@@ -1,0 +1,1028 @@
+{
+  "packet": "T495 S5 P8",
+  "base": "661741139ce3ee04df713e6a868ef95f4bce8afc",
+  "scope": "ordinary physical RAM backing and elapsed quick-event calibration; S5 remains active",
+  "sourceHashes": [
+    {
+      "file": "src/compat/physical_mapping.c",
+      "sha256": "004AAFAC4DEC4230B5C8565FCECD50C5B8F128BD228103DCC7B2169A75229D7B"
+    },
+    {
+      "file": "src/compat/include/physical_mapping_host.h",
+      "sha256": "E386DFDC12B8305C4DECC544BC889FB6CDB52719E2B54D1AEB5C770410058502"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "sha256": "D61FF03187BF44FBF0E69F2FBA0BB6A885BCC3D437A1219289BC91D0269D0F9C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c",
+      "sha256": "ABB877CE0447CFE1851E8CDAC26154EDAB8D61F6319E0899EDC99D3B60FD9DCB"
+    },
+    {
+      "file": "test/compat/physical_mapping_test.c",
+      "sha256": "15A87C06EA1314FFB5D18E4D0EF397645EC38CEDFB3E2F0051474784BBFAE8DC"
+    },
+    {
+      "file": "test/compat/physical_mapping_lifetime_test.c",
+      "sha256": "C987812B1F50E7C20A6865BB8FEE8F0A6B889354F604A64051DB803EA508056E"
+    },
+    {
+      "file": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c",
+      "sha256": "B7C25324AD9FA9245C91A6897AD3EAE84BCE2C25541D2EF00A0FE7F00E4F968D"
+    },
+    {
+      "file": "test/mvdm-host/softpc.new/base/system/qevnt_object_contract_fixture.c",
+      "sha256": "0D4BCC289567897BED6BE077E1199CD11BED37A46A846739A9D11E772B782743"
+    },
+    {
+      "file": "tools/build/worker/cpu-tests.cmake",
+      "sha256": "09FCC55875C6BFF112313ECE901FAD0B56FB5D12AE788D629DD13091B70FD8A4"
+    }
+  ],
+  "commands": [
+    {
+      "name": "build-x64",
+      "file": "C:\\WINDOWS\\system32\\cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "\"\"O:\\repos.hobby\\ntvdm64\\tools\\build.cmd\" \"x64\"\""
+      ],
+      "pid": 20292,
+      "exit": 0,
+      "started": "2026-12-10T05:46:21.563Z",
+      "finished": "2026-12-10T05:46:55.271Z"
+    },
+    {
+      "name": "build-x86",
+      "file": "C:\\WINDOWS\\system32\\cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "\"\"O:\\repos.hobby\\ntvdm64\\tools\\build.cmd\" \"x86\" \"spc486\"\""
+      ],
+      "pid": 20808,
+      "exit": 0,
+      "started": "2026-12-10T05:46:55.273Z",
+      "finished": "2026-12-10T05:47:38.954Z"
+    },
+    {
+      "name": "extract",
+      "file": "tar.exe",
+      "args": [
+        "-xf",
+        "assets/winnt.zip",
+        "-C",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\media"
+      ],
+      "pid": 3740,
+      "exit": 0,
+      "started": "2026-12-10T05:47:38.955Z",
+      "finished": "2026-12-10T05:47:39.052Z"
+    },
+    {
+      "name": "publish-assets",
+      "file": "cmake",
+      "args": [
+        "-DSTAGE:PATH=O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime\\system32",
+        "-DDESTINATION:PATH=O:\\repos.hobby\\ntvdm64\\assets\\release",
+        "-DFILES=NTVDMD.DLL;VJOY.DLL;VCDEX.DLL;run16.exe;ntsrv.exe;ntcon.exe;ntvdm.exe;ntvwm.exe;ntmon.exe;WOW32.DLL;VDMREDIR.DLL;nthook32.dll;nthook64.dll;release-manifest.json",
+        "-P",
+        "tools/build/PublishTransaction.cmake"
+      ],
+      "pid": 19808,
+      "exit": 1,
+      "started": "2026-12-10T05:47:52.086Z",
+      "finished": "2026-12-10T05:47:52.153Z"
+    },
+    {
+      "name": "publish2-assets",
+      "file": "cmake",
+      "args": [
+        "-DSTAGE:PATH=O:/repos.hobby/ntvdm64/build/t495-s5-p8/runtime/SYSTEM32",
+        "-DDESTINATION:PATH=O:/repos.hobby/ntvdm64/assets/release",
+        "-DFILES=NTVDMD.DLL;VJOY.DLL;VCDEX.DLL;run16.exe;ntsrv.exe;ntcon.exe;ntvdm.exe;ntvwm.exe;ntmon.exe;WOW32.DLL;VDMREDIR.DLL;nthook32.dll;nthook64.dll;release-manifest.json",
+        "-P",
+        "tools/build/PublishTransaction.cmake"
+      ],
+      "pid": 20200,
+      "exit": 0,
+      "started": "2026-12-10T05:50:59.565Z",
+      "finished": "2026-12-10T05:51:07.056Z"
+    },
+    {
+      "name": "publish2-winnt",
+      "file": "cmake",
+      "args": [
+        "-DSTAGE:PATH=O:/repos.hobby/ntvdm64/build/t495-s5-p8/runtime/SYSTEM32",
+        "-DDESTINATION:PATH=O:/WINNT/system32",
+        "-DFILES=NTVDMD.DLL;VJOY.DLL;VCDEX.DLL;run16.exe;ntsrv.exe;ntcon.exe;ntvdm.exe;ntvwm.exe;ntmon.exe;WOW32.DLL;VDMREDIR.DLL;nthook32.dll;nthook64.dll;release-manifest.json",
+        "-P",
+        "tools/build/PublishTransaction.cmake"
+      ],
+      "pid": 19604,
+      "exit": 0,
+      "started": "2026-12-10T05:51:07.096Z",
+      "finished": "2026-12-10T05:51:14.485Z"
+    },
+    {
+      "name": "targeted",
+      "file": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "args": [
+        "tools/audit/Invoke-ProductVerification.mjs",
+        "--runtime-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime",
+        "--build-cache",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-spc486-release-ccache\\worker",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--log-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\targeted",
+        "--suite",
+        "Full",
+        "--xp-guest-media",
+        "1",
+        "--only-gates",
+        "dos4gw-nesticle,wow-sol-options,win31-desktop-audio,win95-desktop-audio"
+      ],
+      "pid": 23764,
+      "exit": 1,
+      "started": "2026-12-10T05:51:14.499Z",
+      "finished": "2026-12-10T05:51:36.443Z"
+    },
+    {
+      "name": "targeted2",
+      "file": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "args": [
+        "tools/audit/Invoke-ProductVerification.mjs",
+        "--runtime-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime",
+        "--build-cache",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-spc486-release-ccache\\worker",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--log-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\targeted2",
+        "--window-observer",
+        "build/.ninja/fixtures-x64/worker-window-snapshot.exe",
+        "--suite",
+        "Full",
+        "--xp-guest-media",
+        "1",
+        "--only-gates",
+        "dos4gw-nesticle,wow-sol-options,win31-desktop-audio,win95-desktop-audio"
+      ],
+      "pid": 19240,
+      "exit": 1,
+      "started": "2026-12-10T05:53:26.621Z",
+      "finished": "2026-12-10T05:53:49.602Z"
+    },
+    {
+      "name": "targeted3",
+      "file": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "args": [
+        "tools/audit/Invoke-ProductVerification.mjs",
+        "--runtime-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime",
+        "--build-cache",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--log-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\targeted3",
+        "--native-hook64",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\nthook64.dll",
+        "--window-observer",
+        "build/.ninja/fixtures-x64/worker-window-snapshot.exe",
+        "--suite",
+        "Full",
+        "--xp-guest-media",
+        "1",
+        "--only-gates",
+        "dos4gw-nesticle,wow-sol-options,win31-desktop-audio,win95-desktop-audio"
+      ],
+      "pid": 27480,
+      "exit": 1,
+      "started": "2026-12-10T05:55:30.899Z",
+      "finished": "2026-12-10T05:55:53.809Z"
+    },
+    {
+      "name": "targeted4",
+      "file": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "args": [
+        "tools/audit/Invoke-ProductVerification.mjs",
+        "--runtime-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime",
+        "--build-cache",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--log-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\targeted4",
+        "--native-hook64",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\nthook64.dll",
+        "--native-worker",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntvwm.exe",
+        "--native-frontend",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntcon.exe",
+        "--native-monitor",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntmon.exe",
+        "--native-launcher",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\run16.exe",
+        "--native-service",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntsrv.exe",
+        "--window-observer",
+        "build/.ninja/fixtures-x64/worker-window-snapshot.exe",
+        "--suite",
+        "Full",
+        "--xp-guest-media",
+        "1",
+        "--only-gates",
+        "dos4gw-nesticle,wow-sol-options,win31-desktop-audio,win95-desktop-audio"
+      ],
+      "pid": 19188,
+      "exit": 1,
+      "started": "2026-12-10T05:56:33.354Z",
+      "finished": "2026-12-10T06:00:12.521Z"
+    },
+    {
+      "name": "integration",
+      "file": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1208-852-0_26.1208.852.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+      "args": [
+        "tools/audit/Invoke-ProductVerification.mjs",
+        "--runtime-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\runtime",
+        "--build-cache",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--log-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\integration",
+        "--native-hook64",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\nthook64.dll",
+        "--native-worker",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntvwm.exe",
+        "--native-frontend",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntcon.exe",
+        "--native-monitor",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntmon.exe",
+        "--native-launcher",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\run16.exe",
+        "--native-service",
+        "O:\\repos.hobby\\ntvdm64\\build\\t495-s5-p8\\gate-cache\\ntsrv.exe",
+        "--window-observer",
+        "build/.ninja/fixtures-x64/worker-window-snapshot.exe",
+        "--suite",
+        "Full",
+        "--skip-unit-tests",
+        "1",
+        "--xp-guest-media",
+        "1",
+        "--only-gates",
+        "dos4gw-nesticle,wow-sol-options,win31-desktop-audio,win95-desktop-audio"
+      ],
+      "pid": 29112,
+      "exit": 0,
+      "started": "2026-12-10T06:01:33.507Z",
+      "finished": "2026-12-10T06:06:01.807Z"
+    }
+  ],
+  "publication": {
+    "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+    "verifiedHashes": 26,
+    "manifest": [
+      {
+        "name": "NTVDMD.DLL",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "6C89A7A7B1B919AF579B0506F4FBDD69067E7052B43BDF3A85FC55C50FE38283",
+        "inputSha256": "6B42195C7BE991D755F8CA95DFC2B541D4B6C9491251F0E8BD4C1D4247D12CBA"
+      },
+      {
+        "name": "VJOY.DLL",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "7D17A57CA8DE0820C26C49C66E2F567D8FA664CF64C7019ED09435F3F6EE0671",
+        "inputSha256": "84A909A11909CDAB18A85EB992CAB1F962209A2242F83CB87F472B9C5BA13FF1"
+      },
+      {
+        "name": "VCDEX.DLL",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "883D6724E37D8A12BB5E7FBFC8F9FFE9651EA48E2B8999803610ACEE0BB63725",
+        "inputSha256": "895B009A3D9A7902D04E56EBF1FAD22F4B7885DFC947BF057E6C4C7F571631C3"
+      },
+      {
+        "name": "run16.exe",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "53735FCE18BC0911C1E6F62E6F7693B3777D0ADE446D4321E104A29235D8EC37",
+        "inputSha256": "D0010EACC4DF5FC3B6B0F09D5326DD41FC28CDDA400F934D1C6EDDC72810860E"
+      },
+      {
+        "name": "ntsrv.exe",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "A3A42E399F1E1DEDD4828DAF420B3349849DBC624C2C4E1BCCA8ED54C6185DB4",
+        "inputSha256": "ECAD5514E7FE495C2452A28C55C9D96CCAFE6922120C4D3278D95747D985EFA1"
+      },
+      {
+        "name": "ntcon.exe",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "3AB74143BDF4C39851F1C002446A651D9013C362ED15C67EB9CA241B91DE65DC",
+        "inputSha256": "83613CDE039FCAA7EE24C837B6F9E9F881E710CA173C0911BF179D0D1F94F0A4"
+      },
+      {
+        "name": "ntvdm.exe",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "BF20B2727FE930DC3E0A5622C1909526739601C01F6365A0ECA395A1CE404E75",
+        "inputSha256": "E692D19100801BAFBEAB5E0FE033ACC21401534E34AF97486668FDF10688C9C6"
+      },
+      {
+        "name": "ntvwm.exe",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "3EF293A7D2201F2F462BCAF5F4B535110E478B4FA4E466ADD5DD37FBE0A9BFDE",
+        "inputSha256": "B1BF817A5F511AC04607E70D1A0E7905C87C900C0AE88827DC77E6268F3786C9"
+      },
+      {
+        "name": "ntmon.exe",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "18A2323BDEB6AD7B8C6E0C72DD3EA2593082F74C5132E48AF6367AFF9C54B991",
+        "inputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+      },
+      {
+        "name": "WOW32.DLL",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "C657709AEEAC6F2CD52ECF8FCA06A7D9745B10CC50FA74E437297FA6B3E25DA3",
+        "inputSha256": "EC8ED246D807045F58710C3D2758B5118B8B7AB52C0AF259AF24A0E87060D23D"
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "E866D78E3766B33A169C3F4607371D4EDB945D827D9BE8B7D77BF376E8A38C9B",
+        "inputSha256": "551F37E3F05BA297BC8F9C9D264646DD359EFED52D1E0F3FF3C72B9CE10A3122"
+      },
+      {
+        "name": "nthook32.dll",
+        "machine": 332,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "733BDCB9A2D986B0902C237ED94E808C092A2E5B1A03F552B029FB11BC664162",
+        "inputSha256": "9B0B41180FF3682EB68C5FC03C2AF7E756664B97B6692CC4D8125B1AFCF9A1CC"
+      },
+      {
+        "name": "nthook64.dll",
+        "machine": 34404,
+        "packageId": "5D152A15-CE26-4567-AE1F-AFC3B851D747",
+        "sha256": "1C89043D4EBB527A78BC8D3EBFF2FE9F5C40912101E1E40A82AA4C4E68A63BCB",
+        "inputSha256": "2D8045D7315DDD5E0EFDD8BA3686B9A81BA9E469AA2C82DBDD532C22ABE2AFBD"
+      }
+    ],
+    "publishedAt": "2026-12-10T05:51:14.497Z"
+  },
+  "hostUnits": {
+    "count": 575,
+    "allPassed": true,
+    "lanes": [
+      {
+        "name": "test-support",
+        "status": "passed",
+        "buildMs": 0,
+        "preparationMs": 6,
+        "executionMs": 41,
+        "runs": 32,
+        "elapsedMs": 177
+      },
+      {
+        "name": "ctest",
+        "status": "passed",
+        "buildMs": 7447,
+        "preparationMs": 12508,
+        "executionMs": 5612,
+        "runs": 170,
+        "elapsedMs": 25701
+      },
+      {
+        "name": "addon",
+        "status": "failed",
+        "error": "Unit checkpoint lane failed: addon\n\n1 !== 0\n",
+        "elapsedMs": 18261
+      },
+      {
+        "name": "native-contracts",
+        "status": "passed",
+        "buildMs": 48083,
+        "preparationMs": 99,
+        "executionMs": 17629,
+        "runs": 103,
+        "elapsedMs": 65956
+      },
+      {
+        "name": "host-objects",
+        "status": "passed",
+        "buildMs": 58800,
+        "preparationMs": 45,
+        "executionMs": 38850,
+        "runs": 270,
+        "elapsedMs": 97832
+      }
+    ],
+    "evidence": "build/t495-s5-p8/targeted4/unit-tests/checkpoint.json"
+  },
+  "integration": [
+    {
+      "Gate": "dos4gw-nesticle",
+      "StartMs": 32673,
+      "ElapsedMs": 20206,
+      "CleanupMs": 87,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-sol-options",
+      "StartMs": 32658,
+      "ElapsedMs": 28098,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-desktop-audio",
+      "StartMs": 32647,
+      "ElapsedMs": 89040,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-desktop-audio",
+      "StartMs": 121689,
+      "ElapsedMs": 146124,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "win98": {
+    "result": "bounded-progress-not-installation-complete",
+    "timeoutMs": 300000,
+    "observerTerminationMarker": "0x53504354",
+    "workerAliveAtDeadline": true,
+    "screenshot": "t495-s5-memory-timing-win98.png",
+    "evidence": "build/t495-s5-p8/win98/observer-owner.txt",
+    "ownedCopyRemoved": true
+  },
+  "mirrors": {
+    "files": 1418,
+    "byteIdentical": 885,
+    "identicalAfterExclusions": 1178,
+    "differentAfterExclusions": 240,
+    "pointsBefore": 1774,
+    "pointsAfter": 1777,
+    "linesBefore": 32694,
+    "linesAfter": 32705,
+    "deltaPoints": 3,
+    "deltaLines": 11,
+    "guestFiles": 1746,
+    "guestByteIdentical": 1746
+  },
+  "limitations": [
+    "No full Windows98 installation or desktop acceptance claimed.",
+    "Initial addon unit run overlapped independent LFNCMP95 edits; its failure is retained separately.",
+    "This delivery runs selected integration gates, not an unfiltered Full."
+  ],
+  "addonUnits": {
+    "cases": [
+      {
+        "name": "lfncmp95-vdd-request",
+        "component": "addon",
+        "architecture": "x86",
+        "passed": true,
+        "images": [
+          "LFNCMP95.DLL"
+        ],
+        "elapsedMs": 51,
+        "inputs": [
+          {
+            "id": "lfncmp95-contract",
+            "sha256": "00536D6B98456E2DBD209923C5B8F67E8AFD943DDC9D26C4C0B597685038D2E5"
+          }
+        ]
+      },
+      {
+        "name": "cab",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "cab.exe"
+        ],
+        "elapsedMs": 1679,
+        "inputs": [
+          {
+            "id": "cab",
+            "sha256": "ED4CCB71D76F73458F6BE75DBAA6AF7D1E6F8CBAF60D34C854C6C94E18C6BE40"
+          }
+        ]
+      },
+      {
+        "name": "grp",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "grp.exe"
+        ],
+        "elapsedMs": 1664,
+        "inputs": [
+          {
+            "id": "grp",
+            "sha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292"
+          }
+        ]
+      },
+      {
+        "name": "lnk",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "lnk.exe"
+        ],
+        "elapsedMs": 432,
+        "inputs": [
+          {
+            "id": "lnk",
+            "sha256": "12B676436F8B5ADCD0A7CFFA8B130F856DD63DEE57F11D06B2469540550DE651"
+          }
+        ]
+      },
+      {
+        "name": "pif",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pif.exe"
+        ],
+        "elapsedMs": 703,
+        "inputs": [
+          {
+            "id": "pif",
+            "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+          }
+        ]
+      },
+      {
+        "name": "ini",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "ini.exe"
+        ],
+        "elapsedMs": 3188,
+        "inputs": [
+          {
+            "id": "ini",
+            "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+          }
+        ]
+      },
+      {
+        "name": "reg-shared-values",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "reg.exe"
+        ],
+        "elapsedMs": 1095,
+        "inputs": [
+          {
+            "id": "reg",
+            "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+          }
+        ]
+      },
+      {
+        "name": "reg-creg",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "reg.exe"
+        ],
+        "elapsedMs": 416,
+        "inputs": [
+          {
+            "id": "reg",
+            "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+          }
+        ]
+      },
+      {
+        "name": "pif-hash",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pif.exe",
+          "hash.exe"
+        ],
+        "elapsedMs": 1045,
+        "inputs": [
+          {
+            "id": "pif",
+            "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+          },
+          {
+            "id": "hash",
+            "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"
+          }
+        ]
+      },
+      {
+        "name": "szdd",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "szdd.exe"
+        ],
+        "elapsedMs": 586,
+        "inputs": [
+          {
+            "id": "szdd",
+            "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027"
+          }
+        ]
+      },
+      {
+        "name": "winpath",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "winpath.exe"
+        ],
+        "elapsedMs": 194,
+        "inputs": [
+          {
+            "id": "winpath",
+            "sha256": "94BB3476E09170301CB1C68B73D4A066892BA8DB8A7569D5EC5D0E231D6371CB"
+          }
+        ]
+      },
+      {
+        "name": "compat-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "compat95.sys"
+        ],
+        "elapsedMs": 488,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F"
+          }
+        ]
+      },
+      {
+        "name": "ios-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "ioscmp95.386"
+        ],
+        "elapsedMs": 1825,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "5DC549B7F4FC46B4A33836B762697690C211DA73548241CACD08BFD97A7974D2"
+          }
+        ]
+      },
+      {
+        "name": "mouse-real",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 39,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "8D2BD85BB40B3B0DB464109617EED0316D4C52CBD57D0D70EF828EED8868941E"
+          }
+        ]
+      },
+      {
+        "name": "mouse-reflector",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 34,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "61D3C2E376D856CA740EF0A9759FF50FCEEB2481823D887F4D54F6F927E80AEC"
+          }
+        ]
+      },
+      {
+        "name": "mouse-reentry",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 36,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "E59B962C8727103DAD12A99C746C52182EAD1C2106C18C4B8C533C0E43EFDD8F"
+          }
+        ]
+      },
+      {
+        "name": "mouse-previous-owner",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 35,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "6C8E5E057FDF9F93464E36F013768380E38FD6A3F4D53BCEDA3F99616279E310"
+          }
+        ]
+      },
+      {
+        "name": "fatadd-device-request",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "FATADD.SYS"
+        ],
+        "elapsedMs": 71,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "DFA8198F7032AE271E51F21893442C6197B114092769DCDD2A160011B2B4F448"
+          }
+        ]
+      },
+      {
+        "name": "sftcon-device-request",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "SFTCON.SYS"
+        ],
+        "elapsedMs": 93,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D"
+          }
+        ]
+      },
+      {
+        "name": "pehook-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pehook16.exe"
+        ],
+        "elapsedMs": 159,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "18CC8F31759758491CA046842E854DD93C3D33C20F863F3E537994C928CC25B5"
+          }
+        ]
+      },
+      {
+        "name": "insignia-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "insignia.386"
+        ],
+        "elapsedMs": 101,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "9598D1295AA40B1C16965F618A7629FD06F09CC9C401B18F62698EB287106E24"
+          }
+        ]
+      },
+      {
+        "name": "mltitask-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "mltitask.386"
+        ],
+        "elapsedMs": 101,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "76F1844E8C2D439EF35D0A18A84ADA7B056208371AAD410319EF236AFDF087B5"
+          }
+        ]
+      },
+      {
+        "name": "lfncmp-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "lfncmp95.386"
+        ],
+        "elapsedMs": 386,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "5CFA63D64B24FC0379BF0310F50D0C1CBD8D04FE3FA07D6625F849E01336E1D2"
+          }
+        ]
+      },
+      {
+        "name": "rmm-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "rmmcmp95.386"
+        ],
+        "elapsedMs": 119,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "958561EA0105579E6A3F1AD787C150CBDEBC13EF163870927BF790297664F246"
+          }
+        ]
+      },
+      {
+        "name": "pdb-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pdbcmp95.386"
+        ],
+        "elapsedMs": 25,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "6D60BFA3576FDF3EC131B8DA7470DA87243CAE58CEF8B8984D02F959E3FD40DE"
+          }
+        ]
+      },
+      {
+        "name": "krnl-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "KRNLEXEC.SYS"
+        ],
+        "elapsedMs": 38,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "886E8ED709293203EB476D00B5836DC74F483A336AEDA8789E5EB4F66A04E401"
+          },
+          {
+            "id": "payload",
+            "sha256": "EB3A6125D96717C5816CA94F1C554D77D9B64073747C4A836ACA0BD1A3EA95A0"
+          }
+        ]
+      }
+    ],
+    "preparationMs": 2,
+    "buildMs": 16127,
+    "executionMs": 14811,
+    "elapsedMs": 30940
+  },
+  "governance": {
+    "pid": 12792,
+    "exit": 0,
+    "started": "2026-12-10T06:08:24.750Z",
+    "finished": "2026-12-10T06:08:31.260Z"
+  },
+  "addonRetryExecution": {
+    "pid": 25392,
+    "exit": 0,
+    "started": "2026-12-10T06:06:28.327Z",
+    "finished": "2026-12-10T06:06:59.398Z"
+  },
+  "verificationStatus": "passed"
+}

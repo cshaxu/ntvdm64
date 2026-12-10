@@ -126,9 +126,14 @@ static int ems_lifecycle(void)
     base = mvdm_softpc_physical_arena_allocate(0x200000);
     CHECK(base && mvdm_softpc_physical_arena_initial_commit(base, 0x110000));
     CHECK(mvdm_softpc_ems_pool_create(&pool, 0x8000) == 0);
+    CHECK(!mvdm_softpc_physical_decommit(base+pool-4096,8192));
+    CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
     CHECK(mvdm_softpc_physical_commit(base + 0x120000, 4096) == base + 0x120000);
     base[0x120000] = 0x35;
     CHECK(mvdm_softpc_physical_decommit(base + 0x120000, 4096));
+    CHECK(VirtualQuery(base+0x120000,&info,sizeof info) && info.State==MEM_COMMIT);
+    CHECK(base[0x120000]==0x35);base[0x120001]=0x42;
+    CHECK(base[0x170000]==0);base[0x170000]=0x61;
 
     for (cycle = 0; cycle < 32; ++cycle) {
         CHECK(mvdm_softpc_physical_commit(base + pool, 16384) == base + pool);
@@ -153,6 +158,8 @@ static int ems_lifecycle(void)
     }
 
     mvdm_softpc_ems_pool_destroy(pool);
+    CHECK(VirtualQuery(base+pool,&info,sizeof info) && info.State==MEM_COMMIT);
+    CHECK(base[pool]==0);base[pool]=0x73;
     CHECK(compat_host_context_unbind(&owner));
     compat_host_context_dispose(&owner);
     CHECK(GetProcessHandleCount(GetCurrentProcess(), &after) && before == after);

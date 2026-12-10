@@ -56,7 +56,7 @@ void host_ica_unlock(void)
 }
 void host_TimeStamp(PLARGE_INTEGER value) { value->QuadPart = now; }
 ULONG host_get_jump_restart(void) { return 100; }
-ULONG host_get_q_calib_val(void) { return 0; }
+static ULONG calibration_ticks; ULONG host_get_q_calib_val(void) { ULONG n=calibration_ticks; calibration_ticks=0; return n; }
 void c_cpu_q_ev_set_count(ULONG value) { cpu_count = value; }
 ULONG c_cpu_q_ev_get_count(void) { return cpu_count; }
 
@@ -156,6 +156,20 @@ int main(void)
     dispatch_q_event();
     CHECK(values[calls - 1] == 13 && outstanding == baseline);
     CHECK(lock_depth == 0 && unlock_errors == 0);
+    {
+        extern void quick_tick_recalibrate(void);
+        extern ULONG qevUsecPerIJC;
+        extern ULONG calc_q_inst_for_time(ULONG);
+        unsigned i;
+        ULONG unchanged=qevUsecPerIJC;
+        quick_tick_recalibrate();
+        CHECK(qevUsecPerIJC==unchanged && lock_depth==0);
+        for(i=0;i<64;i++) { now+=10000; calibration_ticks=10000; quick_tick_recalibrate(); }
+        CHECK(calibration_ticks==0 && lock_depth==0);
+        CHECK(qevUsecPerIJC>=100 && qevUsecPerIJC<1000);
+        CHECK(calc_q_inst_for_time(800)>80);
+        printf("CALIBRATION ratio=%lu ticks800us=%lu\n",qevUsecPerIJC,calc_q_inst_for_time(800));
+    }
     printf("QEVNT_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u\n",
            checks, failures, calls);
     return failures ? 1 : 0;

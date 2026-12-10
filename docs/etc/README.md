@@ -3361,3 +3361,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S5 P4 test layout and Full delivery](evidence/t495-s5-test-layout-delivery.md).
 - [T495 S5 partial-drive first-stage result](evidence/t495-s5-partial-first-stage.md).
 - [T495 S5 unified Setup media preparation](evidence/t495-s5-unified-setup.md).
+
+- [T495 S5 P8 RAM ownership and calibration](evidence/t495-s5-memory-timing.md).

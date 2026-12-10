@@ -25,7 +25,12 @@ static void host_sigio_event(void) { ++io_calls; if (io_reassert) { io_reassert=
 static void force_yoda(void) { ++sad; }
 #define GET_IF() interrupt_enabled
 #define SYNCH_TICK() do { if (++steps == 1) c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK); assert(steps < 4); } while (0)
-#define QUICK_EVENT_TICK() ((void)0)
+static BOOL quick_mode;
+static IU32 cpu_heartbeat;
+static unsigned quick_dispatches;
+static void dispatch_q_event(void) { ++quick_dispatches; }
+#include "event-calibration.inc"
+#include "event-quick-tick.inc"
 static unsigned c_cpu_q_ev_get_count(void) { return 0; }
 static void mvdm_softpc_ccpu_wait_for_event(void) { assert(0); }
 static void halt_consumer(void) {
@@ -69,7 +74,6 @@ static void irq_consumer(void) {
  * or the maximum delay before a later quick-event tick. */
 typedef enum { CPU_HW_RESET, CPU_TIMER_TICK, CPU_SIGIO_EVENT,
   CPU_HW_INT, CPU_SAD_INT } CPU_INT_TYPE;
-static BOOL quick_mode;
 static unsigned signals;
 static void mvdm_softpc_ccpu_wait_signal(void) { ++signals; }
 #include "event-producer.inc"
@@ -109,15 +113,11 @@ static void quick_arm_interleaving(void) {
   assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
   puts("QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1");
 }
-/* The actual instruction-side tick, separate from the HALT stub above.
+/* The actual quick-event tick shared with the HALT consumer above.
  * No elapsed-time bound follows from a count of guest instruction ticks. */
-static IU32 cpu_heartbeat;
-static unsigned quick_dispatches;
-static void dispatch_q_event(void) { ++quick_dispatches; }
-#undef QUICK_EVENT_TICK
-#include "event-quick-tick.inc"
 static void quick_escape_contract(void) {
   unsigned i, count;
+  assert(c_cpu_q_ev_get_calibration() == 0);
   for (count = 1; count <= 7; count += 6) {
     cpu_interrupt_map = CPU_SIGALRM_EXCEPTION_MASK;
     quick_mode = TRUE; cpu_heartbeat = count; quick_dispatches = 0;
@@ -127,12 +127,16 @@ static void quick_escape_contract(void) {
     }
     QUICK_EVENT_TICK();
     assert(!quick_mode && quick_dispatches == 1 && cpu_heartbeat == 0);
+    assert(c_cpu_q_ev_get_calibration() == count);
+    assert(c_cpu_q_ev_get_calibration() == 0);
     assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
   }
   cpu_interrupt_map = CPU_SIGALRM_EXCEPTION_MASK;
   quick_mode = TRUE; cpu_heartbeat = 0; quick_dispatches = 0;
   for (i = 0; i < 1000; ++i) { QUICK_EVENT_TICK(); }
   assert(quick_mode && !quick_dispatches && cpu_heartbeat == 0);
+  assert(c_cpu_q_ev_get_calibration() == 1000);
+  assert(c_cpu_q_ev_get_calibration() == 0);
   assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
   /* A subsequent real producer clears the hint even with no quick event. */
   c_cpu_interrupt(CPU_TIMER_TICK, 0);
@@ -144,6 +148,8 @@ int main(void) {
   quick_escape_contract();
   cpu_interrupt_map = 0; steps = 0;
   halt_consumer(); /* first tick raises RESET while halted */
+  assert(c_cpu_q_ev_get_calibration() > 0);
+  assert(c_cpu_q_ev_get_calibration() == 0);
   reset_consumer();
   if (resets != 1 || (c_cpu_event_snapshot() & CPU_RESET_EXCEPTION_MASK)) {
     fputs("FAIL: HALT consumed RESET before normal reset handler\n", stderr); return 1;

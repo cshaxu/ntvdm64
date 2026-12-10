@@ -833,10 +833,11 @@ IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
 
 extern ULONG qevJumpRestart;
 
+extern IU32 c_cpu_q_ev_get_calibration(void);
 IUH mvdm_cvidc_get_jump_calibration(void)
 {
 
-    return 0;
+    return c_cpu_q_ev_get_calibration();
 }
 
 IUH mvdm_cvidc_get_jump_restart(void)

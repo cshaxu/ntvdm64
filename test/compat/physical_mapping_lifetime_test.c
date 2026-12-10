@@ -47,6 +47,8 @@ int main(void)
         CHECK(compat_host_context_bind(&owner));
         base = mvdm_softpc_physical_arena_allocate(0x200000);
         CHECK(base && live_allocations == 2 && owner.cleanup_count == 1);
+        CHECK(mvdm_softpc_physical_arena_initial_commit(base,0x110000)==base);
+        base[0x1fffff]=0x71;
         CHECK(mvdm_softpc_physical_arena_allocate(0x200000) == NULL);
         mvdm_softpc_physical_mapping_release();
         mvdm_softpc_physical_mapping_release();

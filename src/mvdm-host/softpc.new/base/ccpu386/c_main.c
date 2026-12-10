@@ -496,6 +496,14 @@ GLOBAL IU8 pf_table[] =
    timer.
  */
 LOCAL IU32 cpu_heartbeat;
+LOCAL IU32 cpu_calibration_count;
+GLOBAL IU32 c_cpu_q_ev_get_calibration IFN0()
+{
+   IU32 count = cpu_calibration_count;
+   cpu_calibration_count = 0;
+   return count;
+}
+#line 468
 GLOBAL IUH PigSynchCount = 0;
 
 IMPORT VOID dispatch_q_event();
@@ -530,6 +538,7 @@ IMPORT VOID dispatch_q_event();
 
 #define QUICK_EVENT_TICK() 				\
 	{						\
+		++cpu_calibration_count;			\
 		if (cpu_heartbeat != 0)			\
 		{					\
 			if ((--cpu_heartbeat) == 0) {	\
@@ -538,6 +547,7 @@ IMPORT VOID dispatch_q_event();
 			}				\
 		}					\
 	}
+#line 510
 
 #endif /* SYNCH_TIMERS */
 #else	/* SFELLOW */

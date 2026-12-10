@@ -147,7 +147,8 @@ failed:
 void *mvdm_softpc_physical_arena_initial_commit(void *base,uint32_t size) {
     physical_mapping_record *record=owner_mapping(compat_host_context_current());
     if(!record || record->normal_base!=(uintptr_t)base || size<LOW_MEMORY || size>((uint64_t)record->page_count<<12))return NULL;
-    if(size==LOW_MEMORY)return base;
+    /* Installed RAM outlives logical XMS allocations and guest OS handoffs. */
+    size=record->page_count*4096u;
     return VirtualAlloc((uint8_t *)base+LOW_MEMORY,size-LOW_MEMORY,MEM_COMMIT,PAGE_READWRITE)?base:NULL;
 }
 
@@ -172,6 +173,7 @@ int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address,uint32_t size) 
     status=mvdm_cpu_access_current()->allocate_virtual_memory(&guest,size,FALSE);
     if(status<0){CloseHandle(holder);free(pages);return status;}
     view=(uint8_t *)r->normal_base+guest;at=view;end=view+size;
+    if(!decommit_regions(view,size))goto failed;
     while(at<end) { MEMORY_BASIC_INFORMATION q;uint8_t *next;
         if(!VirtualQuery(at,&q,sizeof q))goto failed;
         next=(uint8_t *)q.BaseAddress+q.RegionSize;if(next>end)next=end;
@@ -188,6 +190,7 @@ int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address,uint32_t size) 
     *guest_address=guest;return 0;
 failed:
     if(converted)restore_private(view,converted,parts);
+    if(!commit_regions(view,size))mapping_error(GetLastError());
     if(mvdm_cpu_access_current()->free_virtual_memory(guest)<0)mapping_error(ERROR_INVALID_ADDRESS);
     CloseHandle(holder);free(pages);return (int32_t)0xc0000017u;
 }
@@ -209,7 +212,17 @@ void *mvdm_softpc_physical_commit(void *address,uint32_t size) {
 int mvdm_softpc_physical_decommit(void *address,uint32_t size) {
     physical_mapping_record *r=owner_mapping(compat_host_context_current());
     uintptr_t start=r?r->normal_base+r->pool_guest:0,at=(uintptr_t)address;uint32_t p,f;
-    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes)return decommit_regions(address,size);
+    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes) {
+        if(r && size && at>=r->normal_base &&
+           (uint64_t)(at-r->normal_base)+size<=((uint64_t)r->page_count<<12)) {
+            if(r->pool_view && at<start && (uint64_t)at+size>start) {
+                SetLastError(ERROR_INVALID_PARAMETER);return 0;
+            }
+            /* Release the manager's allocation, not the machine's RAM. */
+            return 1;
+        }
+        return decommit_regions(address,size);
+    }
     if(size!=EMS_WINDOW||((at-start)&(EMS_WINDOW-1))){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
     p=(uint32_t)(at-start)/EMS_WINDOW;if(!r->page_handles[p])return 1;
     for(f=0;f<64;f++)if(r->frame_page[f]==p)if(!r->unmap(GetCurrentProcess(),(uint8_t *)r->normal_base+f*EMS_WINDOW,MEM_PRESERVE_PLACEHOLDER))mapping_error(GetLastError());
@@ -236,12 +249,13 @@ int32_t VdmUnmapDosMemory(uint32_t destination,uint32_t count) {
     return bind_window(r,destination/4,65535);
 }
 void mvdm_softpc_ems_pool_destroy(uint32_t guest_address) {
-    physical_mapping_record *r=owner_mapping(compat_host_context_current());uint32_t f;
+    physical_mapping_record *r=owner_mapping(compat_host_context_current());uint32_t f,bytes;
     if(!r||!r->pool_view)return;
     if(guest_address!=r->pool_guest)mapping_error(ERROR_INVALID_ADDRESS);
     /* Preserve existing live views; fill absent retired views before dropping associations. */
     for(f=0;f<64;f++)if(r->frame_page[f]!=65535&&!r->page_handles[r->frame_page[f]])map_page(r,r->pool_section,(uint8_t *)r->normal_base+f*EMS_WINDOW,0);
-    memset(r->frame_page,0xff,sizeof r->frame_page);release_pool(r);
+    bytes=r->pool_bytes; memset(r->frame_page,0xff,sizeof r->frame_page);release_pool(r);
+    if(!commit_regions((uint8_t *)r->normal_base+guest_address,bytes))mapping_error(GetLastError());
     if(mvdm_cpu_access_current()->free_virtual_memory(guest_address)<0)mapping_error(ERROR_INVALID_ADDRESS);
 }
 

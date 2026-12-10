@@ -21,13 +21,15 @@ int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
     uint8_t **host_byte_out);
 
 
-/* Arena and pool resources belong to the mapping owner. */
+/* Ordinary RAM is backed until owner teardown; EMS pools transfer their
+ * ranges to separately managed section views. */
 void *mvdm_softpc_physical_arena_allocate(uint32_t size);
 void *mvdm_softpc_physical_arena_initial_commit(void *base, uint32_t size);
 int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address, uint32_t size);
 void mvdm_softpc_ems_pool_destroy(uint32_t guest_address);
 
-/* Commit/decommit preserve the native result contract for the original manager. */
+/* Logical ordinary-RAM decommit retains backing. EMS decommit removes its
+ * section views; subsequent EMS commit supplies zero-filled pages. */
 void *mvdm_softpc_physical_commit(void *address, uint32_t size);
 int mvdm_softpc_physical_decommit(void *address, uint32_t size);
 
