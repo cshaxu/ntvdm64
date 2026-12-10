@@ -115,17 +115,19 @@ function verifyWin95Drivers() {
         ios: { publications: dword(24), canariesIntact: dword(36) === 1 },
         pdb: { readiness: dword(44), faults: dword(48), pspCalls: dword(52) } });
     const lfn = fs.readFileSync(path.join(patch, 'LFS.DON'));
-    assert.equal(lfn.length, 100, 'Incomplete Win95 long filename receipt');
+    assert.equal(lfn.length, 112, 'Incomplete Win95 long filename receipt');
     const stat = index => lfn.readUInt32LE(index * 4);
     assert.equal(stat(24) & 0xffff, 4, 'The Win32 fixture did not execute inside Win95');
     assert.deepEqual([stat(0), stat(1), stat(10), stat(11), stat(20)], [0x314e464c, 1, 0x314e464c, 1, 1],
         `LFNCMP95 readiness or file I/O failed, guest error ${stat(21)}, initial query ${stat(22)}, bytes ${stat(23)}`);
     const requests = stat(12) - stat(2), successes = stat(13) - stat(3);
     assert(requests > 0 && successes > 0, 'The representative Win32 operation did not use the LFN driver');
+    assert.equal(stat(25), 1, `Win95 volume query failed: ${stat(26)}`);
+    const volume = { passed: true, serial: stat(27) };
     const name = 'Long filename test.tmp';
     assert(fs.readdirSync(patch).includes(name), 'Host did not receive the exact long file name');
     assert.deepEqual(fs.readFileSync(path.join(patch, name)), Buffer.from('LFN-data'), 'Wrong long file contents');
-    writeJson(path.join(out, 'win95-lfn.json'), { name, requests, successes });
+    writeJson(path.join(out, 'win95-lfn.json'), { name, requests, successes, volume });
 }
 
 const controller = new AbortController();

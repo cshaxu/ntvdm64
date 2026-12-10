@@ -50,7 +50,7 @@ static DWORD open_request(LFN_REQUEST *r)
     r->taken = 0;
     if (r->size != sizeof(*r) || r->version != LFN_VERSION || r->operation != 1 ||
         !r->pdb || (r->pdb & 0xffff) || !r->chars || r->chars >= LFN_PATH_CHARS ||
-        r->path[r->chars] || (r->mode & ~0x67ffu) || (r->attributes & ~0x27u))
+        r->path[r->chars] || (r->mode & ~0xf7ffu) || (r->attributes & ~0x27u))
         return ERROR_INVALID_PARAMETER;
     for (i = 0; i < r->chars; ++i)
         if (!r->path[i]) return ERROR_INVALID_PARAMETER;
@@ -69,13 +69,18 @@ static DWORD open_request(LFN_REQUEST *r)
     case 0x40: share = FILE_SHARE_READ | FILE_SHARE_WRITE; break;
     default: return ERROR_INVALID_PARAMETER;
     }
-    switch (r->mode & 15) {
+    switch (r->mode & 7) {
     case 0: case 4: access = GENERIC_READ; break;
     case 1: access = GENERIC_WRITE; break;
     case 2: access = GENERIC_READ | GENERIC_WRITE; break;
     default: return ERROR_INVALID_PARAMETER;
     }
     flags = r->attributes ? r->attributes : FILE_ATTRIBUTE_NORMAL;
+    /* Win9x DFH modes: bit 3/15 are cache hints, not access rights.
+     * Extended-size bit 12 needs no native open flag: the handle and DOS
+     * offset provider already retain the full unsigned 32-bit file range. */
+    if (r->mode & 0x0008) flags |= FILE_FLAG_RANDOM_ACCESS;
+    if (r->mode & 0x8000) flags |= FILE_FLAG_SEQUENTIAL_SCAN;
     if (r->mode & 0x100) flags |= FILE_FLAG_NO_BUFFERING;
     if (r->mode & 0x4000) flags |= FILE_FLAG_WRITE_THROUGH;
     sa.bInheritHandle = !(r->mode & 0x80);
@@ -101,7 +106,7 @@ static DWORD open_request(LFN_REQUEST *r)
     }
     /* Association cannot fail: its original ABI returns void. This is the
      * ownership transfer; subsequent DOS close/exit owns the native handle. */
-    associate_dos(sft, file, r->mode);
+    associate_dos(sft, file, (WORD)(r->mode & ~0x9008u));
     r->handle = (WORD)handle;
     r->taken = taken;
     return ERROR_SUCCESS;

@@ -258,6 +258,22 @@ static void open_contract(void)
     r=request();r.action=1;CHECK(open_request(&r)==0 && r.taken==1);
     CHECK(ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
     close_associated();
+    /* Win9x loader/codepage opens: extended sizes plus optional cache hints. */
+    {
+        const WORD modes[]={0x10a0,0x10a8,0x90a0};
+        const DWORD hints[]={0,FILE_FLAG_RANDOM_ACCESS,FILE_FLAG_SEQUENTIAL_SCAN};
+        unsigned i;
+        for(i=0;i<sizeof(modes)/sizeof(modes[0]);++i) {
+            r=request();r.action=1;r.mode=modes[i];
+            CHECK(open_request(&r)==0 && r.taken==1);
+            CHECK(access_seen==GENERIC_READ && share_seen==FILE_SHARE_READ);
+            CHECK(flags_seen==(FILE_ATTRIBUTE_NORMAL|hints[i]));
+            CHECK(mode_seen==0xa0);
+            CHECK(ReadFile(associated,data,8,&count,NULL) && count==8 && !memcmp(data,"LFN-data",8));
+            CHECK(GetHandleInformation(associated,&count) && !(count&HANDLE_FLAG_INHERIT));
+            close_associated();
+        }
+    }
     r=request();r.action=0x10;CHECK(open_request(&r)==ERROR_FILE_EXISTS);
     r=request();CHECK(open_request(&r)==0 && r.taken==3);
     CHECK(GetFileSize(associated,NULL)==0);close_associated();

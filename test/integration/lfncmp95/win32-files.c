@@ -169,8 +169,8 @@ record:
 
 static void smoke_file(void)
 {
- static DWORD result[25]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
- char file[MAX_PATH], marker[MAX_PATH], content[8];
+ static DWORD result[28]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
+ char file[MAX_PATH], marker[MAX_PATH], content[8], root[4];
  char *leaf;
  DWORD got=0, length=GetModuleFileNameA(NULL,file,sizeof(file));
  HANDLE dev,h=INVALID_HANDLE_VALUE;
@@ -200,6 +200,11 @@ static void smoke_file(void)
    if(!CloseHandle(h))result[20]=0;
   }
   if(!result[20])result[21]=GetLastError();
+  root[0]=file[0];root[1]=':';root[2]='\\';root[3]=0;
+  SetLastError(0);
+  result[25]=GetVolumeInformationA(root,0,0,result+27,0,0,0,0);
+  result[26]=GetLastError();
+  if(!result[25])result[20]=0;
   if(!DeviceIoControl(dev,1,0,0,result+10,40,&got,0) || got!=40) {
    result[20]=0;
    result[21]=GetLastError();

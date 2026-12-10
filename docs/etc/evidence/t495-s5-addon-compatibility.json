@@ -1,0 +1,143 @@
+{
+  "task": "M0 T495 S5 P6",
+  "baseline": "f25e61a97",
+  "hostPackage": "6A7A8CC5-8844-40BA-9614-47D1CEA60923",
+  "host13HashesUnchanged": true,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "units": {
+    "passed": 26,
+    "total": 26,
+    "preparationMs": 2,
+    "buildMs": 19514,
+    "executionMs": 16688,
+    "totalMs": 36204
+  },
+  "before": [
+    {
+      "mode": "lfncmp",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "verify_media:155: f.calls == calls && f.acquired == 1 && f.released == 1 && f.locks == f.unlocks\r\n"
+    },
+    {
+      "mode": "pdb-unit",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "run_pdb_unit:138: machine_get(cpu, slot) == (uint32_t)DOS + (scenario < 3 ? 0x332u : scenario == 5 ? 0x334u : 0x330u)\r\n"
+    }
+  ],
+  "win95": {
+    "source": "O:/drivec/WINDOWS",
+    "driver": {
+      "images": [
+        {
+          "name": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+        },
+        {
+          "name": "ioscmp95.386",
+          "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+        },
+        {
+          "name": "pdbcmp95.386",
+          "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+        },
+        {
+          "name": "lfncmp95.386",
+          "sha256": "19877C7840CDE8C340D573FC97C69EA10B17643703C315562EFBEC48C39820F7"
+        },
+        {
+          "name": "LFNCMP95.DLL",
+          "sha256": "E5337A1D9375F0D0FF3E84B884B988EF99E6D984A51533A1716F4441FC89AA46"
+        },
+        {
+          "name": "insignia.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+        }
+      ],
+      "mouseInstance": {
+        "registered": true,
+        "callback": true
+      },
+      "rmm": {
+        "ddt": 1,
+        "list": 1
+      },
+      "ios": {
+        "publications": 1,
+        "canariesIntact": true
+      },
+      "pdb": {
+        "readiness": 63,
+        "faults": 0,
+        "pspCalls": 9744
+      }
+    },
+    "lfn": {
+      "name": "Long filename test.tmp",
+      "requests": 2,
+      "successes": 2,
+      "volume": {
+        "passed": true,
+        "serial": 674621743
+      }
+    },
+    "desktop": {
+      "result": "pass",
+      "fullscreenRoundtrip": true,
+      "normalExit": false,
+      "knownExitOne": true
+    },
+    "audio": {
+      "version": "95",
+      "guestStarts": 1,
+      "fullscreenRoundtrip": true,
+      "cases": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "F4A4ACA7FA3C4810E7C3B85BFE2EF0D5E5E5DA8F902F01E33B55FA36CCAA5E15",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "F4A4ACA7FA3C4810E7C3B85BFE2EF0D5E5E5DA8F902F01E33B55FA36CCAA5E15",
+          "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        }
+      ]
+    }
+  },
+  "publishedVddContract": "passed actual assets/release/LFNCMP95.DLL load/register/dispatch plus real temporary files",
+  "win98": {
+    "completed": false,
+    "observed": "volume output now uses CB12:0000; Setup reached control panel and Start Menu; subsequent pause at NTDOS IOCTL",
+    "experimentalRuntime": "O:/tmp/n368",
+    "isolatedInstall": "O:/tmp/w98df/WINDOWS",
+    "worker": 22016
+  },
+  "notRun": [
+    "Full host regression: addon-only delivery",
+    "Win98 final desktop acceptance"
+  ],
+  "rawEvidence": "build/t495-r139/"
+}

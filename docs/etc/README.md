@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 Win95/Win98 addon compatibility](evidence/t495-s5-addon-compatibility.md) records the four addon repairs, final Win95 regression and remaining Win98 installation boundary.
+
 [T493 Win1.01 and Win2.03 GUI launch](evidence/t493-s1-win101-launch.md) records the shared add-on, main integration, and isolated desktop acceptance.
 [T491 current-round handoff](evidence/t491-s1/round-handoff.md) records integration scope, measured tradeoffs and remaining owner decisions.
 [T491 state minimality](evidence/t491-s1/state-minimality-audit.md) distinguishes existing display obligations and excludes additional generation/recovery state machines.

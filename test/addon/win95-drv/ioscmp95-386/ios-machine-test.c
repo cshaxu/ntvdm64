@@ -3,7 +3,8 @@
 enum { ENTRY, CALLS, PREVIOUS, TABLE, DIAGNOSTIC, CONTROL, TABLE_SEEN, CALLER, SYMBOLS };
 enum {
     ARTIFACT = 0x200000, DOS_CACHE = 0x123968, STACK = 0x80000, NESTED_STACK = 0x90000,
-    STOP = 0x300000, RETURN = 0x121a58, HANDLER = 0x122ef9, OLD_HANDLER = 0x210000
+    STOP = 0x300000, RETURN = 0x121a58, HANDLER = 0x122ef9, OLD_HANDLER = 0x210000,
+    RETURN98 = 0x131b00, HANDLER98 = 0x133004, CACHE98 = 0x133a7c
 };
 
 static const int registers[] = {
@@ -33,13 +34,43 @@ typedef struct {
     int failure, called;
 } install_run;
 
+static uint32_t denied_page = UINT32_MAX;
+
+static void page_service(uc_engine *cpu, uint32_t number, void *context)
+{
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP);
+    uint32_t sp = machine_reg(cpu, UC_X86_REG_ESP);
+    (void)context;
+    if (number != 0x20 || machine_get(cpu, ip) != 0x10067) return;
+    CHECK(machine_get(cpu, sp + 4) == 1 && machine_get(cpu, sp + 8) == 0);
+    machine_set(cpu, UC_X86_REG_EAX, machine_get(cpu, sp) == denied_page ? 0 : 1);
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void seed_layout(uc_engine *cpu, uint32_t ret, uint32_t handler, uint32_t cache, int win98)
+{
+    static const uint8_t return95[] = {0xe8,0xd2,0xfe,0xff,0xff,0xe8,0x9a,0x18,0,0,0x66,0xb8,0,0x3d};
+    static const uint8_t return98[] = {0xe8,0xd2,0xfe,0xff,0xff,0xe8,0xfe,0x18,0,0,0x66,0xb8,0,0x3d};
+    static const uint8_t query[] = {0xc6,0x45,0x1d,0x52,0xb8,0x21,0,0,0};
+    static const uint8_t handler_sig[] = {0x66,0x81,0x7d,0x1c,0x00,0x03,0x75,0x24};
+    static const uint8_t store[] = {0x8b,0xbf,0x28,0x13,0,0,0xe8,0,0,0,0,0x89,0x3d};
+    uint32_t q = ret - 0x88b;
+    UC(uc_mem_write(cpu, ret, win98 ? return98 : return95, sizeof(return95)));
+    UC(uc_mem_write(cpu, q, query, sizeof(query)));
+    UC(uc_mem_write(cpu, q + 0x32, store, sizeof(store)));
+    machine_put(cpu, q + 0x3f, cache);
+    UC(uc_mem_write(cpu, handler, handler_sig, sizeof(handler_sig)));
+    machine_put(cpu, cache, 0xdeadbeef);
+    machine_put(cpu, STACK, ret);
+    machine_set(cpu, UC_X86_REG_ESI, handler);
+}
+
 static uc_engine *fresh(machine_bytes payload, const uint32_t symbols[SYMBOLS])
 {
-    static const uint8_t signature[] = {0xe8,0xd2,0xfe,0xff,0xff,0xe8,0x9a,0x18,0,0,0x66,0xb8,0,0x3d};
-    static const uint8_t query[] = {0xc6,0x45,0x1d,0x52,0xb8,0x21,0,0,0};
+    uc_hook interrupt_hook;
     uc_engine *cpu = machine_open(UC_MODE_32, 0x400000);
-    UC(uc_mem_write(cpu, RETURN, signature, sizeof(signature)));
-    UC(uc_mem_write(cpu, 0x1211cd, query, sizeof(query)));
+    seed_layout(cpu, RETURN, HANDLER, DOS_CACHE, 0);
+    UC(uc_hook_add(cpu, &interrupt_hook, UC_HOOK_INTR, (void *)(uintptr_t)page_service, NULL, 1, 0));
     UC(uc_mem_write(cpu, ARTIFACT, payload.data, payload.size));
     machine_put(cpu, symbols[PREVIOUS], OLD_HANDLER);
     machine_put(cpu, DOS_CACHE, 0xdeadbeef);
@@ -134,6 +165,21 @@ void run_ios(machine_bytes payload)
     CHECK(baseline.reached && baseline.count);
     CHECK(machine_get(cpu, symbols[CALLS]) == 1 && machine_get(cpu, DOS_CACHE) == symbols[TABLE]);
     UC(uc_close(cpu));
+
+    cpu = fresh(payload, symbols);
+    seed_layout(cpu, RETURN98, HANDLER98, CACHE98, 1);
+    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 400));
+    CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
+    CHECK(machine_get(cpu, symbols[CALLS]) == 1 && machine_get(cpu, CACHE98) == symbols[TABLE]);
+    UC(uc_close(cpu));
+
+    denied_page = DOS_CACHE >> 12;
+    cpu = fresh(payload, symbols);
+    UC(uc_emu_start(cpu, symbols[ENTRY], OLD_HANDLER, 1000000, 400));
+    CHECK(machine_reg(cpu, UC_X86_REG_EIP) == OLD_HANDLER);
+    CHECK(machine_get(cpu, symbols[CALLS]) == 0 && machine_get(cpu, DOS_CACHE) == 0xdeadbeef);
+    UC(uc_close(cpu));
+    denied_page = UINT32_MAX;
 
     for (index = 0; index < baseline.count; ++index) {
         nested_run run = {0};

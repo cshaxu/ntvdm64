@@ -14,7 +14,7 @@
 | Objective | Complete Windows 98 Setup on an isolated installation using the SPC486 worker, then boot that installation to its desktop. |
 | Non-goals | Guest binary changes, rewriting existing installations, changing the default SPC386 profile, or general Windows 98 application certification. |
 | Reference Baseline | S4 final commit 58eaa46ba (601 passing units), SPC486 package D9C69C54-7F7D-47AA-A2C9-C25812E0435A, and S3 Full receipt. |
-| Files And ABI Surface | Setup environment, CAB utility and source-owned unit fixture. The CAB change is confined to the tool; it does not change the host ABI. |
+| Files And ABI Surface | Setup environment, CAB utility and source-owned unit fixtures; owner-approved Win95/Win98 IOS, PDB and LFN addon compatibility repairs. Original guest binaries and host ABI remain unchanged in this addon delivery. |
 | Applicable Rules | Execution, architecture, coding and source policy. Preserve original media and guest binaries. |
 | Verification | Record media and worker identity. Use a fresh target under O:/tmp, native probes and the existing isolated runner where applicable. Exercise Setup from launch through required restarts and confirm the installed guest reaches its desktop. Apply the S closure delivery gates. |
 | Expected Markers | Setup phases and restart transitions, installed desktop evidence, and the identity of the tested SPC486 worker and media. |
@@ -57,6 +57,16 @@ The [P5 receipt](../etc/evidence/t495-s5-unified-setup.md) records one Setup
 package for both releases, cabinet recovery checks and verified PATCH
 deployment. Win98 ran WININIT in isolation and encountered a host
 environment-setup error before desktop acceptance.
+
+### S5 P6 — Win95/Win98 addon compatibility
+
+The [addon receipt](../etc/evidence/t495-s5-addon-compatibility.md) records
+IOS cache discovery, LFN file flags, protected-mode volume-buffer conversion
+and PDB cache-layout repairs. Final addons are published to assets/release;
+26 addon unit groups and the isolated Win95 desktop/driver/LFN/volume/audio/
+fullscreen/exit gate pass. No mirror delta or host publication is involved.
+Win98 reached control-panel and Start Menu installation after the buffer fix,
+but is not complete; S5 continues at the subsequent DOS IOCTL wait.
 
 ## S4 Closure Record
 

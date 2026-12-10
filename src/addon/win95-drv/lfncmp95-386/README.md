@@ -1,7 +1,7 @@
 # LFNCMP95
 
-Experimental static VxD for protected-mode INT21 AX716C in the NTDOS-backed
-Win95 profile. It is not a complete LFN filesystem or DOS-return implementation.
+Static VxD for selected protected-mode INT21 services in the NTDOS-backed
+Win95/Win98 profile. It is not a complete LFN filesystem or DOS-return implementation.
 No host core, original guest instructions or shared installation are changed.
 
 To capture the original DOS predecessor for query version1, COMPAT95 loads
@@ -35,4 +35,15 @@ busy, lastAX, lastCF, SYS callback entry (original DOS entry in pre-Unicode buil
 not that long-name operations passed. LFNCMP95_TEST_GATE enables diagnostic
 activation/trace/bounds controls; these are absent from the ordinary driver.
 
-Current main-tree acceptance is recorded in the [S17 review](../../../../docs/etc/evidence/t490-s17/review.md). Historical side-run numbers are not acceptance of this build. See the [VDD contract](../lfncmp95-vdd/README.md) and the [test entrypoints](../../../../test/integration/lfncmp95/README.md).
+Current main-tree acceptance is recorded in the [S17 review](../../../../docs/etc/evidence/t490-s17/review.md). Historical side-run numbers are not acceptance of this build. See the [VDD contract](../lfncmp95-dll/README.md) and the [test entrypoints](../../../../test/integration/lfncmp95/README.md).
+
+## Fixed volume-information buffer
+
+AX6900 reuses the existing serialized low-memory transfer area. The caller
+address is resolved from the CS width and DS descriptor, and the 25-byte
+record is copied using the existing page checks and locks. Original NTDOS
+handles drive selection and volume lookup through nested V86 INT21. The
+client frame is restored before copying back the result; DOS failure does
+not copy output. AX6901 and unrelated operations keep their original route.
+This prevents a flat Win32 address from being truncated into real-mode DX.
+No Windows version, installation path or application-name condition is used.

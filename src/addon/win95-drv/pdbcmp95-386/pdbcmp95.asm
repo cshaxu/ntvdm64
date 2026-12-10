@@ -151,12 +151,22 @@ thread_handle:
  test dword [ready],4
  jnz .chain
  mov esi,[esp+36]
- ; Return address 8B9B6h: Register_Win32_Services, after cache initialization.
- cmp dword [esi-45h],03001848dh
- jne .chain
- cmp dword [esi-41h],0a3000003h
- jne .chain
- mov edi,[esi-3dh]
+ ; Register_Win32_Services follows the original cache initialization.
+ ; Both qualified layouts contain the same LEA/A3 store, with up to
+ ; sixteen intervening bytes of additional original initialization.
+ sub esi,55h
+ mov ecx,17
+.locate_cache:
+ cmp dword [esi],03001848dh
+ jne .next_cache
+ cmp dword [esi+4],0a3000003h
+ je .cache_found
+.next_cache:
+ inc esi
+ loop .locate_cache
+ jmp .chain
+.cache_found:
+ mov edi,[esi+8]
  mov eax,[edi]
  movzx ecx,word [703h]
  shl ecx,4

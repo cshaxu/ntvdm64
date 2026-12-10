@@ -27,3 +27,9 @@ fixture builds.
 The driver is bound to the registered original, not arbitrary Win95 builds.
 Static provenance and experiment history are in the
 [research](../../../../docs/etc/evidence/win95-currentpdb-external-study.md).
+
+The VWIN32 cache-store matcher accepts the observed 0x45 and 0x55 return
+distances through one bounded 17-byte search for the same original LEA/store
+sequence. The cached value must still equal the original NTDOS CurrentPDB
+address before adjustment. This accommodates the observed Win98 layout
+without changing original instructions or introducing a version switch.

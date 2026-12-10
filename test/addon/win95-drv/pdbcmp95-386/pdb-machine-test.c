@@ -116,8 +116,33 @@ void run_pdb_unit(machine_bytes payload)
     CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
     CHECK(!machine_get(cpu, fixture.symbols[FAULT]));
     CHECK(machine_get(cpu, fixture.symbols[CALLS]) == 2);
+    /* Same original cache store, at both observed return distances and
+     * an intermediate layout; unrelated or out-of-range stores stay intact. */
+    for (unsigned scenario = 0; scenario < 6; ++scenario) {
+        const unsigned distance[] = {0x45, 0x55, 0x4d, 0x56, 0x45, 0x55};
+        const uint32_t target = 0x1300b6, slot = 0x80020;
+        uint8_t code[0x70] = {0};
+        unsigned at = 0x60 - distance[scenario];
+        memcpy(code + at, "\x8d\x84\x01\x30\x03\x00\x00\xa3", 8);
+        memcpy(code + at + 8, &slot, 4);
+        if (scenario == 4) code[at] ^= 1;
+        UC(uc_mem_write(cpu, target - 0x60, code, sizeof(code)));
+        machine_put(cpu, fixture.symbols[PT], target);
+        machine_put(cpu, fixture.symbols[READY], 0);
+        machine_put(cpu, fixture.symbols[FAULT], 0);
+        machine_put_word(cpu, 0x703, DOS >> 4);
+        machine_put(cpu, VM + 4, 0);
+        machine_put(cpu, slot, DOS + (scenario == 5 ? 0x334 : 0x330));
+        machine_set(cpu, UC_X86_REG_EFLAGS, 0x246);
+        run(&fixture, THREAD, target, VM, 1000);
+        CHECK(machine_get(cpu, slot) == (uint32_t)DOS + (scenario < 3 ? 0x332u : scenario == 5 ? 0x334u : 0x330u));
+        CHECK(machine_get(cpu, fixture.symbols[READY]) == (scenario < 3 ? 4u : 0u));
+        CHECK(machine_get(cpu, fixture.symbols[FAULT]) == (scenario == 5 ? 0x10u : 0u));
+        CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
+        machine_equal(cpu, target - 0x60, code, sizeof(code));
+    }
     UC(uc_close(cpu));
-    puts("PASS PDBCMP95 PSP chain preserves flags and reports readiness");
+    puts("PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation");
 }
 
 void run_pdb(machine_bytes payload, machine_bytes original)

@@ -131,20 +131,20 @@
   "file" : "ioscmp95.386",
   "id" : "ioscmp95",
   "source" : "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
-  "sourceSha256" : "324A077FD86C4507C8EBDEF6C822FD7847057153024B8A14B3D8B9D073BA50F6",
+  "sourceSha256" : "CFCE1E022427B7254C6110319A7D357E82C1E7B10D91863C9D578BE645130543",
   "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
-"sha256":"F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D"}
+"sha256":"F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"}
 ,
 {
   "acceptance" : "candidate",
   "file" : "pdbcmp95.386",
   "id" : "pdbcmp95",
   "source" : "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
-  "sourceSha256" : "19CF9C5E1F188C6277205AF82D9A0340E608044783906B4120154CD0FAE3D2DF",
+  "sourceSha256" : "5621F09A32C9BABEF58917331F3293358A4EA06E61C44F404B27E8ABDE222488",
   "validation" : "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
-"sha256":"A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27"}
+"sha256":"7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"}
 ,
 {
   "acceptance" : "candidate",
@@ -221,10 +221,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "745B91C406AD5DB052A7E35EFBFD4AB504C5E75024BAE5F6B208B9922BAE0888",
+  "sourceSha256" : "5B1F096AF4ED1929314E7A7A310521065A438305FD51D3076E490A6871CF53D1",
   "validation" : "Win95 startup-folder contention, file and directory operations, mapped C/D and lifetime verified with authored COMPAT95 and LFNCMP95 VDD"
 ,
-"sha256":"1B126CFEB41935B3EDD55B1D52EABEBA4FA17E5EB7A87962E6D6237C84B3116F"}
+"sha256":"19877C7840CDE8C340D573FC97C69EA10B17643703C315562EFBEC48C39820F7"}
 ,
 {
   "acceptance" : "candidate",
@@ -232,12 +232,12 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "806565FA3E2A69A4E3188D798218EF03F07B1387DFC65D3E9A4385F57F0072AC",
+  "sourceSha256" : "12A6719F7DEAADA6FFA52B6DDBFBA1B5792C68C6366A87D4BE0A58B7E184E9B0",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "806565fa3e2a69a4e3188d798218ef03f07b1387dfc65d3e9a4385f57f0072ac"
+      "sha256" : "12a6719f7deaada6ffa52b6ddbfba1b5792c68c6366a87d4be0a58b7e184e9b0"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
@@ -269,7 +269,7 @@
   ],
   "validation" : "Initialization load-rejection native tests passed; final guest verification pending"
 ,
-"sha256":"7AABF5C45742634579543458A43B5AA53FF4562A25257E27691E53917D4E19A0"}
+"sha256":"E5337A1D9375F0D0FF3E84B884B988EF99E6D984A51533A1716F4441FC89AA46"}
 ,
 {
   "acceptance" : "candidate",

@@ -1,6 +1,6 @@
 #include "machine.h"
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -29,7 +29,8 @@ static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
         {0x21, 0x714e, 0, 0x06, 0, 0}, {0x21, 0x714e, 0, 0x16, 0, 1},
         {0x21, 0x714f, 0x4001, 0, 1, 0}, {0x21, 0x714f, 1, 0, 0, 0},
         {0x21, 0x714f, 0x4001, 0, 0, 1}, {0x21, 0x71a1, 1, 0, 0, 0},
-        {0x21, 0x71a1, 0x4001, 0, 0, 1}
+        {0x21, 0x71a1, 0x4001, 0, 0, 1},
+        {0x21, 0x6900, 3, 0, 0, 1}, {0x21, 0x6901, 3, 0, 0, 0}
     };
     static const uint8_t prior[] = { 0xb8, 0x7b, 0, 0, 0, 0xc3 }; /* mov eax,123; ret */
     unsigned calls = 0;
@@ -53,6 +54,115 @@ static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
         CHECK(machine_get(cpu, CLIENT + 0x2c) == (cases[i].selected ? 0x203u : 0x202u));
         CHECK(machine_word(cpu, OWNER_THREAD + 0x34) == (cases[i].selected ? 5 : 0x9876));
     }
+    UC(uc_hook_del(cpu, hook));
+}
+
+typedef struct {
+    unsigned scenario, calls, acquired, released, locks, unlocks;
+    uint8_t saved[108];
+} media_fixture;
+
+static void media_services(uc_engine *cpu, uint32_t vector, void *context)
+{
+    media_fixture *f = context;
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP), sp = machine_reg(cpu, UC_X86_REG_ESP);
+    uint32_t service = machine_get(cpu, ip), selector, pointer;
+    CHECK(vector == 0x20);
+    switch (service) {
+    case 0x10103: machine_set(cpu, UC_X86_REG_EAX, 0); break;
+    case 0x1012e: ++f->acquired; break;
+    case 0x1012f: ++f->released; break;
+    case 0x10108: machine_set(cpu, UC_X86_REG_EDI, OWNER_THREAD); break;
+    case 0x10001: machine_set(cpu, UC_X86_REG_EBX, 0x45000); break;
+    case 0x1007b:
+        selector = machine_get(cpu, sp);
+        CHECK(selector == 0x1b || selector == 0x23);
+        machine_set(cpu, UC_X86_REG_EAX, f->scenario == 2 && selector == 0x23 ? 0x1210 : 0xffff);
+        machine_set(cpu, UC_X86_REG_EDX, selector == 0x1b ? (f->scenario == 5 ? 0x00bffb00 : 0x00cffb00) :
+            f->scenario == 2 ? 0x0040f300 : 0x00cff300);
+        break;
+    case 0x1006e: machine_set(cpu, UC_X86_REG_EAX, 0); break;
+    case 0x10134:
+        pointer = machine_get(cpu, sp + 4);
+        machine_put(cpu, pointer + 16, 0x1000);
+        machine_put(cpu, pointer + 20, f->scenario == 3 || (f->scenario == 6 && f->calls) ? 1 : 4);
+        machine_set(cpu, UC_X86_REG_EAX, 28);
+        break;
+    case 0x10067: machine_set(cpu, UC_X86_REG_EAX, 1); break;
+    case 0x10063: ++f->locks; machine_set(cpu, UC_X86_REG_EAX, 1); break;
+    case 0x10064: ++f->unlocks; break;
+    case 0x1008d:
+        UC(uc_mem_read(cpu, CLIENT, f->saved, sizeof(f->saved)));
+        UC(uc_mem_write(cpu, machine_reg(cpu, UC_X86_REG_EDI), f->saved, sizeof(f->saved)));
+        break;
+    case 0x1008e:
+        machine_equal(cpu, machine_reg(cpu, UC_X86_REG_ESI), f->saved, sizeof(f->saved));
+        UC(uc_mem_write(cpu, CLIENT, f->saved, sizeof(f->saved)));
+        break;
+    case 0x10082: case 0x10086: break;
+    case 0x10084:
+        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+        CHECK(machine_word(cpu, CLIENT + 0x1c) == 0x6900);
+        CHECK(machine_word(cpu, CLIENT + 0x10) == 3);
+        CHECK(machine_word(cpu, CLIENT + 0x3c) * 16u + machine_get(cpu, CLIENT + 0x14) == BUFFER);
+        CHECK(machine_word(cpu, BUFFER) == 0);
+        ++f->calls;
+        machine_put_word(cpu, CLIENT + 0x1c, f->scenario == 1 ? 15 : 0);
+        machine_put(cpu, CLIENT + 0x2c, f->scenario == 1 ? 1 : 0);
+        if (f->scenario != 1) {
+            uint8_t output[25] = {0};
+            for (unsigned i = 2; i < sizeof(output); ++i) output[i] = (uint8_t)(0x40 + i);
+            UC(uc_mem_write(cpu, BUFFER, output, sizeof(output)));
+        }
+        break;
+    default:
+        fprintf(stderr, "Unexpected media service %08x\n", service);
+        exit(1);
+    }
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void verify_media(uc_engine *cpu, const uint32_t *offsets)
+{
+    media_fixture f;
+    uc_hook hook;
+    static const uint8_t prior[] = {0xb8, 0x7b, 0, 0, 0, 0xc3};
+    UC(uc_mem_write(cpu, PRIOR_HANDLER, prior, sizeof(prior)));
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)media_services, &f, 1, 0));
+    for (unsigned scenario = 0; scenario < 7; ++scenario) {
+        uint8_t before[27], expected[27], untouched[32];
+        const uint32_t full = scenario == 2 ? 0x1200 : 0x63fff0;
+        const uint32_t address = scenario == 5 ? full & 0xffff : full;
+        const unsigned success = scenario == 0 || scenario == 5;
+        const unsigned calls = success || scenario == 1 || scenario == 6;
+        memset(&f, 0, sizeof(f)); f.scenario = scenario;
+        memset(before, 0xa5, sizeof(before)); before[1] = scenario == 4 ? 1 : 0; before[2] = 0;
+        memcpy(expected, before, sizeof(expected));
+        if (success) for (unsigned i = 2; i < 25; ++i) expected[i + 1] = (uint8_t)(0x40 + i);
+        memset(untouched, 0x5a, sizeof(untouched));
+        UC(uc_mem_write(cpu, 0xf200, untouched, sizeof(untouched)));
+        UC(uc_mem_write(cpu, address - 1, before, sizeof(before)));
+        machine_put(cpu, offsets[PREVIOUS_PM], PRIOR_HANDLER);
+        machine_set(cpu, UC_X86_REG_EBP, CLIENT);
+        machine_set(cpu, UC_X86_REG_EAX, 0x21);
+        machine_put_word(cpu, CLIENT + 0x28, 0x1b);
+        machine_put_word(cpu, CLIENT + 0x3c, 0x23);
+        machine_put(cpu, CLIENT + 0x14, full);
+        machine_put_word(cpu, CLIENT + 0x10, 3);
+        machine_put_word(cpu, CLIENT + 0x1c, 0x6900);
+        machine_put(cpu, CLIENT + 0x2c, 0x202);
+        machine_call32(cpu, offsets[EXEC_PM]);
+        CHECK(f.calls == calls && f.acquired == 1 && f.released == 1 && f.locks == f.unlocks);
+        CHECK(machine_word(cpu, CLIENT + 0x1c) == (success ? 0 : scenario == 1 ? 15 : 87));
+        CHECK(machine_get(cpu, CLIENT + 0x2c) == (success ? 0x202u : 0x203u));
+        CHECK(machine_word(cpu, offsets[LAST_AX]) == machine_word(cpu, CLIENT + 0x1c));
+        CHECK(machine_get(cpu, offsets[LAST_CF]) == (success ? 0u : 1u));
+        CHECK(machine_get(cpu, CLIENT + 0x14) == full && machine_word(cpu, CLIENT + 0x3c) == 0x23);
+        CHECK(machine_word(cpu, CLIENT + 0x10) == 3);
+        machine_equal(cpu, address - 1, expected, sizeof(expected));
+        machine_equal(cpu, 0xf200, untouched, sizeof(untouched));
+    }
+    UC(uc_hook_del(cpu, hook));
 }
 
 void run_lfncmp(machine_bytes payload)
@@ -64,7 +174,7 @@ void run_lfncmp(machine_bytes payload)
         { 8, 0xab21, 1 }
     };
     uint32_t offsets[SYMBOLS];
-    uc_engine *cpu = machine_open(UC_MODE_32, 0x100000);
+    uc_engine *cpu = machine_open(UC_MODE_32, 0x800000);
     uint8_t input[REQUEST_SIZE + 1], expected[REQUEST_SIZE + 1];
     memcpy(offsets, machine_slice(payload, payload.size - sizeof(offsets), sizeof(offsets)), sizeof(offsets));
     CHECK(payload.size < CLIENT);
@@ -88,7 +198,8 @@ void run_lfncmp(machine_bytes payload)
         expected[REQUEST_SIZE] = 0xa5;
         machine_equal(cpu, REQUEST, expected, sizeof(expected));
     }
+    verify_media(cpu, offsets);
     verify_routes(cpu, offsets);
     UC(uc_close(cpu));
-    puts("PASS LFNCMP95 request ABI, operation fields and INT 21 routing");
+    puts("PASS LFNCMP95 request ABI, INT 21 routing and fixed volume-buffer transfer");
 }

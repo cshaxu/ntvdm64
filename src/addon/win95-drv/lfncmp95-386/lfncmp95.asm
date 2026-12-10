@@ -88,6 +88,8 @@ exec_pm:
 %endif
  cmp eax,21h
  jne .chain
+ cmp word [ebp+1ch],6900h
+ je media_query
  cmp word [ebp+1ch],716ch
  je .selected
  cmp word [ebp+1ch],7160h
@@ -448,6 +450,95 @@ exec_pm:
 .plain_chain:
 %endif
  jmp [previous_pm]
+
+
+; Win32 DOS 6900 uses a selector and a full-width offset. NTDOS consumes
+; a real-mode DS:DX. Reuse the serialized transfer area, retaining original
+; DOS drive resolution and volume lookup; never truncate the client address.
+media_query:
+ pushfd
+ pushad
+ call acquire_request
+ jc .recursive
+ inc dword [requests]
+ vmm_call 1
+ mov ax,[ebp+3ch]
+ mov [client_selector],ax
+ mov eax,[ebp+14h]
+ mov [client_offset],eax
+ mov dword [client_extent],25
+ mov dword [client_binary],1
+ mov dword [client_write],0
+ call map_client_path
+ jc .invalid
+ cmp ecx,25
+ jne .invalid
+ mov edi,[path_buffer]
+ call copy_path
+ jc .invalid
+ mov edi,[path_buffer]
+ cmp word [edi],0
+ jne .invalid
+ sub esp,116
+ mov edi,esp
+ vmm_call 8dh
+ vmm_call 82h
+ mov eax,[path_buffer]
+ shr eax,4
+ mov [ebp+3ch],ax
+ mov dword [ebp+14h],0
+ mov word [ebp+1ch],6900h
+ mov eax,21h
+ vmm_call 84h
+ mov ax,[ebp+1ch]
+ mov [esp+108],ax
+ mov eax,[ebp+2ch]
+ mov [esp+112],eax
+ vmm_call 86h
+ mov esi,esp
+ vmm_call 8eh
+ mov ax,[esp+108]
+ mov [ebp+1ch],ax
+ mov eax,[esp+112]
+ and eax,1
+ and dword [ebp+2ch],0fffffffeh
+ or [ebp+2ch],eax
+ add esp,116
+ test eax,eax
+ jnz .failed
+ mov dword [client_write],1
+ call map_client_path
+ jc .invalid
+ cmp ecx,25
+ jne .invalid
+ mov edi,[path_buffer]
+ call copy_path
+ jc .invalid
+ inc dword [successes]
+ jmp .done
+.invalid:
+ mov word [ebp+1ch],87
+ or dword [ebp+2ch],1
+.failed:
+ call publish_error
+ inc dword [failures]
+.done:
+ mov ax,[ebp+1ch]
+ mov [last_ax],ax
+ mov eax,[ebp+2ch]
+ and eax,1
+ mov [last_cf],eax
+ call release_request
+ popad
+ popfd
+ ret
+.recursive:
+ mov word [ebp+1ch],5
+ or dword [ebp+2ch],1
+ call publish_error
+ popad
+ popfd
+ ret
 
 ; Only the owner can touch the DOS transfer buffer and conversion scratch.
 ; A Win95 thread may be rescheduled during nested DOS execution. Let VMM

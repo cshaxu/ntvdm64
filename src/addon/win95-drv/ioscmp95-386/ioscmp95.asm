@@ -36,9 +36,31 @@ observe:
  cmp eax,2ah
  jne .chain
  mov eax,[esp+36]
+ ; Qualify the observed IOS handler without version-specific offsets.
  mov edx,esi
  sub edx,eax
- cmp edx,14a1h
+ cmp edx,1000h
+ jb .chain
+ cmp edx,2000h
+ jae .chain
+ mov edx,esi
+ and edx,0fffh
+ cmp edx,0ff8h
+ ja .chain
+ pushad
+ mov eax,esi
+ shr eax,12
+ push dword 0
+ push dword 1
+ push eax
+ vmm_call 67h
+ add esp,12
+ cmp eax,1
+ popad
+ jne .chain
+ cmp dword [esi],1c7d8166h
+ jne .chain
+ cmp dword [esi+4],24750300h
  jne .chain
  mov edx,eax
  and edx,0fffh
@@ -46,21 +68,66 @@ observe:
  ja .chain
  cmp dword [eax],0fffed2e8h
  jne .chain
- cmp dword [eax+4],0189ae8ffh
+ cmp word [eax+4],0e8ffh
  jne .chain
  cmp dword [eax+8],0b8660000h
  jne .chain
  cmp word [eax+12],03d00h
  jne .chain
- ; Prove the loaded query is original, not the retired offline replacement call.
- cmp dword [eax-88bh],0521d45c6h
- jne .chain
- cmp dword [eax-887h],000021b8h
- jne .chain
- cmp byte [eax-883h],0
- jne .chain
+ ; Derive the cache location only after validating the query page.
  test eax,3
  jnz .chain
+ cmp eax,88bh
+ jb .chain
+ lea ebx,[eax-88bh]
+ mov edx,ebx
+ and edx,0fffh
+ cmp edx,0fbch
+ ja .chain
+ pushad
+ mov eax,ebx
+ shr eax,12
+ push dword 0
+ push dword 1
+ push eax
+ vmm_call 67h
+ add esp,12
+ cmp eax,1
+ popad
+ jne .chain
+ ; Qualify the original DOS query and reject offline replacement code.
+ cmp dword [ebx],0521d45c6h
+ jne .chain
+ cmp dword [ebx+4],000021b8h
+ jne .chain
+ cmp byte [ebx+8],0
+ jne .chain
+ cmp dword [ebx+32h],1328bf8bh
+ jne .chain
+ cmp word [ebx+36h],0
+ jne .chain
+ cmp byte [ebx+38h],0e8h
+ jne .chain
+ cmp word [ebx+3dh],03d89h
+ jne .chain
+ mov edi,[ebx+3fh]
+ test edi,3
+ jnz .chain
+ mov edx,edi
+ and edx,0fffh
+ cmp edx,0ffch
+ ja .chain
+ pushad
+ mov eax,edi
+ shr eax,12
+ push dword 0
+ push dword 1
+ push eax
+ vmm_call 67h
+ add esp,12
+ cmp eax,1
+ popad
+ jne .chain
  ; Uniprocessor VMM: no interrupt may observe publication in progress.
  ; No service calls or allocations inside this critical section.
  cli
@@ -69,9 +136,9 @@ observe:
  inc dword [calls]
  mov [caller],eax
  mov [handler],esi
- mov edx,[eax+1f10h]
+ mov edx,[edi]
  mov [table_seen],edx
- mov dword [eax+1f10h],owned_table
+ mov dword [edi],owned_table
 .chain:
  popad
  popfd
