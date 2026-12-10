@@ -87,3 +87,21 @@ Complete Win98 Setup and installed-desktop acceptance remains open. Version/NLS
 work stays deferred. Do not reinterpret an installed-profile JFT stress pass as
 Setup completion. Delivery commit/push and broader acceptance are separate from
 the build/publication/targeted verification recorded here.
+
+## Formal Win98 startup boundary
+
+After JFT delivery470365455, the same isolated installed-profile runner was
+executed with both published binaries and unchanged formal startup policy.
+The [boundary receipt](t495-s5-jft/win98-formal-boundary.json) records original
+WIN.COM printing: `This version of Windows does not run on MS-DOS 7.00 or earlier.`
+The observer recorded no graphics handshake, process exit255 and no JFT receipt.
+The runner therefore failed, rather than counting process completion as success.
+Source hives/INIs were unchanged and the owned stage was removed. The separately
+running O:/WINNT instance was neither used nor stopped.
+
+Formal startup.asm registers WIN.COM as7.00; the frozen research prerequisite
+registers7.10. This establishes the current official-package startup barrier,
+not correctness or sufficiency of simply changing that version. Under the
+owner's version/NLS deferral, this work does not promote the old experiment or
+modify the original WIN.COM. Complete formal Win98 installation acceptance
+remains unavailable until that prerequisite is admitted and verified.

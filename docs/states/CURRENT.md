@@ -36,7 +36,8 @@ mirror delta0. Win98 was optional for that LFN delivery; JFT continues below.
 
 [Receipt](../etc/evidence/t495-s5-jft.md): affected addons published;605 units,
 real-DOS migration and Win95 80-child/2240-open lifecycle pass. Mirror delta0.
-Win98 full installation remains unaccepted; version/NLS work is deferred.
+Formal Win98 stops before graphics: original WIN.COM rejects DOS7.00.
+Version/NLS work stays deferred; full installation remains unaccepted.
 
 ### Earlier S5 deliveries
 

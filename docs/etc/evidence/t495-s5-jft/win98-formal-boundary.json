@@ -1,0 +1,165 @@
+{
+  "scope": "Formal published JFT addons on private Win98 installed-profile copy",
+  "passed": false,
+  "reason": "Original Windows rejects MS-DOS 7.00 before graphics or JFT witness",
+  "notJftFailure": true,
+  "ownerConstraint": "DOS version reporting and NLS remain deferred",
+  "records": {
+    "inputs.json": {
+      "sha256": "a58afc0784678c065c2a34d6be9a0eaae5068481405eb1663c852f2e565aeb76",
+      "content": {
+        "source": "O:\\tmp\\w98jft2",
+        "dependencies": [
+          {
+            "name": "compat95.sys",
+            "sha256": "805BCAE4E806276B2712F29EC7610FFFF055C0175E4674BFFF4E3FADB7A6540F"
+          },
+          {
+            "name": "DRVCFG.CMD",
+            "sha256": "72986A1330C6C2B0C88CB9915F536C7FCA9A6FF745A5FA756C9521E2B922E087"
+          },
+          {
+            "name": "FATADD.DLL",
+            "sha256": "E6F7DC043001EC686F8177DF1A010A414EC6C46ED4A439E580CC1E47A7238705"
+          },
+          {
+            "name": "FATADD.SYS",
+            "sha256": "DFA8198F7032AE271E51F21893442C6197B114092769DCDD2A160011B2B4F448"
+          },
+          {
+            "name": "FATCMP95.DLL",
+            "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+          },
+          {
+            "name": "FATCMP95.SYS",
+            "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+          },
+          {
+            "name": "INI.EXE",
+            "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+          },
+          {
+            "name": "INSIGNIA.386",
+            "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+          },
+          {
+            "name": "ioscmp95.386",
+            "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+          },
+          {
+            "name": "KRNLEXEC.SYS",
+            "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+          },
+          {
+            "name": "lfncmp95.386",
+            "sha256": "E6CDD5ECE8B49A80F8D197164C4EC0D8811D2A143ECAA0B81D06C0D09509CE40"
+          },
+          {
+            "name": "LFNCMP95.DLL",
+            "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+          },
+          {
+            "name": "MLTITASK.386",
+            "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+          },
+          {
+            "name": "NLSFUNC.EXE",
+            "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+          },
+          {
+            "name": "NLSSET.COM",
+            "sha256": "E19BE3397565668EC1E26D7ED00A486FC5A361469DBC2BE37F91C15612030510"
+          },
+          {
+            "name": "pdbcmp95.386",
+            "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+          },
+          {
+            "name": "PIF.EXE",
+            "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+          },
+          {
+            "name": "rmmcmp95.386",
+            "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+          },
+          {
+            "name": "tmrcmp98.386",
+            "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+          },
+          {
+            "name": "TMRCMP98.DLL",
+            "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+          },
+          {
+            "name": "WIN.CMD",
+            "sha256": "BE90AFB006FA46484C6C43F3D819F8303B8490EEC23E4DFDA433234EDB8F3044"
+          }
+        ],
+        "compatSha256": "70092B1F53B0E5D4E2E0F4C4FA54B87561FD2D177A485642035C966A5DD692A4",
+        "lfn": [
+          {
+            "name": "lfncmp95.386",
+            "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+          },
+          {
+            "name": "LFNCMP95.DLL",
+            "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+          }
+        ],
+        "witness": "C2B052C5B500989DB9D47897B78AB4595F4C47A470BF674D7430E4FF43266724",
+        "stage": "O:\\tmp\\n7B6",
+        "win": "O:\\tmp\\n7B6\\drivec\\WINDOWS"
+      }
+    },
+    "observation.json": {
+      "sha256": "a85d1988ae97b19f6660c7a36596320e4d721f0896fc426ec94f55dda2bc8627",
+      "content": {
+        "observed": false,
+        "interruptedAfterReceipt": false,
+        "result": {
+          "pid": 3652,
+          "exit": 0,
+          "started": "2026-12-10T23:33:35.273Z",
+          "finished": "2026-12-10T23:33:57.564Z"
+        }
+      }
+    },
+    "cleanup.json": {
+      "sha256": "e5930af1f7726d63fd65cdb2d7ae2178cfa437c1d5fd220f7930ccf16bc58986",
+      "content": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    "source-unchanged.json": {
+      "sha256": "d081c472598b36ec678f01f14c17e7b5414bbe1aad1098a080c8702f672e0f7b",
+      "content": [
+        {
+          "name": "WINDOWS/SYSTEM.DAT",
+          "sha256": "C370ACB2E897DFA1E0B3294A1DF6C139AEA2BFBEC0EF5C5DE50FE738A1AC2D0C"
+        },
+        {
+          "name": "WINDOWS/USER.DAT",
+          "sha256": "993CEF411D54975B533B69697528B48124182BD37601216C8B6E9FFF819F5892"
+        },
+        {
+          "name": "WINDOWS/SYSTEM.INI",
+          "sha256": "673E84D9BA6D7DE5F1C3BFEEADB95B2E79528C80FD211A8E0A3F611F4B9C4A10"
+        },
+        {
+          "name": "WINDOWS/WIN.INI",
+          "sha256": "AAD65254FE05878BFCFB9A6D0994EC72EE2593C08D1B81A8801AF7AB1F6DB8CF"
+        }
+      ]
+    },
+    "observer.txt": {
+      "sha256": "afe45f6287c013bd62934d53219d7ba4e4c303ba8dcde314a7c4e52c8a29662f",
+      "content": "container=console-owning-nondebug\npid=28720\nresult=exited\nexit=0x000000ff\ngraphics-handshake=none\npost-exit-observation-ms=0\nconsole-owner-observer=28476\nconsole-members-after-wait=2\nconsole-member=30240\nconsole-member=28476\ntimeout-ms=180000\nmilestone-input=0 milestone-waits=0 milestone-wait-ms=0\nwindow-key-message-count=0 window-enter-count=0\nwindow-key-failure=none error=0 message=0 key=0\nscripted-console-input=failed\nconsole-mouse-mode-observed=no\nconsole-mouse-input=none\nscripted-console-input-trigger=DOSONLY [0=host commands, 1=guest DOS] (default 0):\nscripted-console-input-next-trigger=Registry Repair Results\nscripted-console-input-sequence=explicit-observer-escaped-text\nscripted-console-input-ready=yes\nscripted-console-input-next-ready=no\nscripted-console-input-remaining=0\nfixed-system-root=O:\\tmp\\n7B6\\drivec\\WINDOWS\nfixed-system-root-chars=26\nfixed-system-root-short-chars=26\nfixed-system-root-short=O:\\tmp\\n7B6\\drivec\\WINDOWS\nimage-identity=unavailable\n"
+    },
+    "observer.txt.console.txt": {
+      "sha256": "3984679625e0b9eab8841ca9968f8e5c748a72f41ce480cec07f7e40ea1954b4",
+      "content": "# buffer=120,9001 viewport=0,0,119,29\r\n[0] DOSONLY [0=host commands, 1=guest DOS] (default 0):\r\n[2] This version of Windows does not run on MS-DOS 7.00 or earlier.\r\n"
+    }
+  }
+}
