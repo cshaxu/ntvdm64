@@ -144,7 +144,7 @@ assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, 
 
 await command('apply', 'APPLY.CMD', [media, payload]);
 const patch = file('PATCH');
-for (const name of ['FATADD.SYS', 'FATADD.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'PIF.EXE', 'INI.EXE', 'MOUSE.DRV']) {
+for (const name of ['FATADD.SYS', 'FATADD.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE', 'MOUSE.DRV']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(payloadFile(name)), 'Deployed payload mismatch: ' + name);
 }
 assert.equal(hashFile(path.join(patch, 'SETUP.CMD')), hashFile(scriptFile('SETUP.CMD')));

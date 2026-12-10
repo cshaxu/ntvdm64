@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-10",
+  "scope": "TMRCMP98 addon and Setup deployment; not whole Win98 Setup acceptance",
+  "base": "22d95e28b",
+  "mirrorDiff": {
+    "points": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  "artifacts": [
+    {
+      "file": "tmrcmp98.386",
+      "sha256": "5a8c5c26552cdfb3b083835b004a54a8de1e2d823344520b23afdc5221a30cfe"
+    },
+    {
+      "file": "TMRCMP98.DLL",
+      "sha256": "f8422e4f2530c96eb8810a94c93caf72aa6a9424d61005ce9a327038dc634a93"
+    }
+  ],
+  "host": {
+    "path": "build/t495-s5-p8/runtime/system32/ntvdm.exe",
+    "sha256": "bf20b2727fe930dc3e0a5622c1909526739601c01f6365a0eca395a1ce404e75",
+    "timerModified": false
+  },
+  "runtime": [
+    {
+      "system": "Win98 FE",
+      "root": "O:/tmp/tmr98f",
+      "package": "n97F",
+      "phase": 4,
+      "samples": 40,
+      "positive": 40,
+      "queryFailures": 0,
+      "guestExit": 255,
+      "observerExit": 0
+    },
+    {
+      "system": "Win95",
+      "root": "O:/tmp/tmr98e",
+      "package": "nA2D",
+      "phase": 4,
+      "samples": 40,
+      "positive": 40,
+      "queryFailures": 0,
+      "guestExit": 255,
+      "observerExit": 0
+    }
+  ],
+  "tests": [
+    "TMRCMP98 counter and real VDD ABI",
+    "TMRCMP98 assembled initialization/rollback/hook/shutdown/diagnostic buffers",
+    "Win95 Setup profile, FATCMP95 and recovery",
+    "Setup handoff CMD: four mocked launcher-return cases"
+  ],
+  "fullSuiteRun": false
+}

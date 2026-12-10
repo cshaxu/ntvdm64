@@ -124,9 +124,9 @@ addon_binary(sftcon SFTCON.SYS "${NTVDM_REPO}/src/addon/win3x-drv/sftcon-sys/sft
 addon_binary(mouse MOUSE.DRV "${NTVDM_REPO}/src/addon/mouse-drv/mouse.asm")
 set(addon_dependencies)
 
-foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95)
+foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp98)
   set(source "${NTVDM_REPO}/src/addon/win3x-win95-drv/${id}-386/${id}.asm")
-  if(id MATCHES "^(rmmcmp95|ioscmp95|pdbcmp95|lfncmp95)$")
+  if(id MATCHES "^(rmmcmp95|ioscmp95|pdbcmp95|lfncmp95|tmrcmp98)$")
     set(source "${NTVDM_REPO}/src/addon/win95-drv/${id}-386/${id}.asm")
   endif()
   set(directory "${CMAKE_BINARY_DIR}/${id}")
@@ -184,6 +184,18 @@ add_custom_target(lfncmp95-tests
   COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/lfncmp95/build.cmd" lfncmp95-contract
   DEPENDS lfncmp95-vdd VERBATIM)
 
+set(tmr_vdd_inputs src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c
+  tools/build/addon/tmrcmp98/CMakeLists.txt tools/build/addon/tmrcmp98/build.cmd tools/build/BuildTree.cmake)
+set(tmr_vdd_dependencies)
+foreach(input IN LISTS tmr_vdd_inputs)
+  addon_source("${NTVDM_REPO}/${input}")
+  list(APPEND tmr_vdd_dependencies "${NTVDM_REPO}/${input}")
+endforeach()
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/tmrcmp98-vdd/TMRCMP98.DLL"
+  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/tmrcmp98/build.cmd" tmrcmp98-vdd
+  DEPENDS ${tmr_vdd_dependencies} VERBATIM)
+add_custom_target(tmrcmp98-vdd ALL DEPENDS "${CMAKE_BINARY_DIR}/tmrcmp98-vdd/TMRCMP98.DLL")
+
 # Bind driver publication to the sources and tools actually built. HASH is
 # the existing native utility; no interpreted post-build metadata producer.
 function(driver_receipt id filename)
@@ -195,11 +207,11 @@ function(driver_receipt id filename)
   list(JOIN rows "," rows)
   set(tool_rows)
   set(driver_tools "${NTVDM_NASM}")
-  if(id MATCHES "^(fatadd|lfncmp95)-vdd$")
+  if(id MATCHES "^(fatadd|lfncmp95|tmrcmp98)-vdd$")
     get_filename_component(compiler_directory "${CMAKE_C_COMPILER}" DIRECTORY)
     set(driver_tools "${compiler_directory}/../x86/cl.exe" "${compiler_directory}/../x86/link.exe")
   endif()
-  if(id MATCHES "^(insignia|mltitask|rmmcmp95|ioscmp95|pdbcmp95|lfncmp95)$")
+  if(id MATCHES "^(insignia|mltitask|rmmcmp95|ioscmp95|pdbcmp95|lfncmp95|tmrcmp98)$")
     list(APPEND driver_tools ${wlink_dependencies})
   endif()
   foreach(tool IN LISTS driver_tools)
@@ -244,6 +256,8 @@ driver_receipt(mltitask mltitask.386 src/addon/win3x-win95-drv/mltitask-386/mlti
 driver_receipt(fatadd FATADD.SYS src/addon/win95-drv/fatadd/fatadd.asm tools/build/addon/CMakeLists.txt)
 driver_receipt(fatadd-vdd FATADD.DLL ${fatadd_inputs})
 driver_receipt(lfncmp95-vdd LFNCMP95.DLL ${lfn_vdd_inputs})
+driver_receipt(tmrcmp98 tmrcmp98.386 src/addon/win95-drv/tmrcmp98-386/tmrcmp98.asm)
+driver_receipt(tmrcmp98-vdd TMRCMP98.DLL ${tmr_vdd_inputs})
 
 # Authored observation programs are separate, opt-in test targets. They are
 # never release inputs and do not rebuild any original guest component.
@@ -292,8 +306,8 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/source-manifest.json" CONTENT
 file(READ "${NTVDM_REPO}/assets/release/addon-manifest.json" release_manifest)
 string(JSON release_schema GET "${release_manifest}" schema)
 string(JSON driver_count LENGTH "${release_manifest}" drivers)
-if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 14)
-  message(FATAL_ERROR "Expected schema1 fourteen-image addon manifest")
+if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 16)
+  message(FATAL_ERROR "Expected schema1 sixteen-image addon manifest")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${NTVDM_REPO}/assets/release/addon-manifest.json")
@@ -301,10 +315,10 @@ file(TO_NATIVE_PATH "${NTVDM_REPO}" publish_repo)
 file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" publish_build)
 set(driver_calls "")
 set(publish_files "")
-set(driver_targets mouse compat95 mltitask insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16)
-set(driver_ids mouse win95-compat mltitask insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16)
-set(driver_files MOUSE.DRV compat95.sys mltitask.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL lfncmp95.386 LFNCMP95.DLL pehook16.exe)
-foreach(index RANGE 13)
+set(driver_targets mouse compat95 mltitask insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
+set(driver_ids mouse win95-compat mltitask insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
+set(driver_files MOUSE.DRV compat95.sys mltitask.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL lfncmp95.386 LFNCMP95.DLL pehook16.exe tmrcmp98.386 TMRCMP98.DLL)
+foreach(index RANGE 15)
   list(GET driver_targets ${index} target)
   list(GET driver_ids ${index} expected_id)
   list(GET driver_files ${index} filename)
@@ -348,7 +362,7 @@ foreach(index RANGE 13)
         "{\"name\":\"${name}\",\"sha256\":\"${hash}\"}")
     endforeach()
   endif()
-  if(target MATCHES "^fatadd" OR target STREQUAL "lfncmp95-vdd")
+  if(target MATCHES "^fatadd" OR target MATCHES "^(lfncmp95|tmrcmp98)-vdd$")
     file(READ "${CMAKE_BINARY_DIR}/${target}/source-inputs.json" inputs)
     foreach(field IN ITEMS sources tools)
       string(JSON current GET "${inputs}" ${field})

@@ -85,7 +85,7 @@ if not "%~4"=="" exit /b 64
 set "SYSTEM=%TARGET%\SYSTEM"
 set "PATCH=%TARGET%\PATCH"
 for %%F in ("%TARGET%\WIN.COM" "%TARGET%\SYSTEM.INI") do if not exist "%%~F" (echo Missing %%~F.& exit /b 2)
-for %%F in (rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE MOUSE.DRV INSIGNIA.386 MLTITASK.386) do if not exist "%RELEASE%\%%F" (echo Missing released %%F.& exit /b 3)
+for %%F in (rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE MOUSE.DRV INSIGNIA.386 MLTITASK.386) do if not exist "%RELEASE%\%%F" (echo Missing released %%F.& exit /b 3)
 if not exist "%~dp0WIN.CMD" exit /b 3
 if not exist "%DRVCFG%" exit /b 3
 call :find_active_mouse || exit /b 5
@@ -101,7 +101,7 @@ if not exist "%PATCH%\MOUSE.REF" (
   >"%PATCH%\MOUSE.REF" echo %MOUSE_REF%
   if errorlevel 1 goto fail
 )
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL KRNLEXEC.SYS compat95.sys MOUSE.DRV) do copy /b /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL KRNLEXEC.SYS compat95.sys MOUSE.DRV) do copy /b /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 copy /b /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b /y "%DRVCFG%" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 move /y "%WORK%\SYSTEM.INI" "%TARGET%\SYSTEM.INI" >nul || goto fail

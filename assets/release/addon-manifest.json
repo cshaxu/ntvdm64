@@ -280,6 +280,54 @@
   "sourceSha256" : "5F9E885D659FCBE9F34CD754239C02CB5703BB079332CFDC123D99D4331111B5"
 ,
 "sha256":"D2FD2F7E1EE892B14F9D7FD3C910EBA180D7F13CDECD8AE943066550F9CA403A"}
+,
+{
+  "acceptance": "candidate",
+  "architecture": "i386-protected-mode",
+  "file": "tmrcmp98.386",
+  "id": "tmrcmp98",
+  "kind": "static-vxd",
+  "source": "src/addon/win95-drv/tmrcmp98-386/tmrcmp98.asm",
+  "sourceSha256": "39A451BD75AF2A06BB1A5BF9201A36A17F5F177691AA202754200D9FFAD02E3F",
+  "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+},
+{
+  "acceptance": "candidate",
+  "architecture": "x86",
+  "file": "TMRCMP98.DLL",
+  "id": "tmrcmp98-vdd",
+  "source": "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
+  "sourceSha256": "BD6E0561CEEDA73C61DF07F09E3214A4F7820E39FBD7B92118824F21E4326625",
+  "sources": [
+    {
+      "path": "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
+      "sha256": "bd6e0561ceeda73c61df07f09e3214a4f7820e39fbd7b92118824f21e4326625"
+    },
+    {
+      "path": "tools/build/addon/tmrcmp98/CMakeLists.txt",
+      "sha256": "f4f9587cad53781f53900640ee2d3a1925a503ce48858c72669dc9bd26e9047f"
+    },
+    {
+      "path": "tools/build/addon/tmrcmp98/build.cmd",
+      "sha256": "dacc2f6280114125f92323edde9c41cd63798cb870ce7d7346971aa15e5db52b"
+    },
+    {
+      "path": "tools/build/BuildTree.cmake",
+      "sha256": "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
+    }
+  ],
+  "tools": [
+    {
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
+      "sha256": "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
+    },
+    {
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
+      "sha256": "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
+    }
+  ],
+  "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"9c51794a0e45f2e36ba99497f96fad7321a72a33c65dc5d51a927d35684c09bd"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"f3083032da8b5bcd51ebf16670648912377dd396ac4cca629275203520336fbb"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"}

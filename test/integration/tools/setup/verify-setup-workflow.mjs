@@ -18,7 +18,7 @@ const results = await withShortSetupStage(async stage => {
     fs.mkdirSync(bin);
     fs.cpSync(path.join(installed, 'WINDOWS'), target, { recursive: true });
     for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'FATADD.SYS', 'FATADD.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
-        'MOUSE.DRV', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL']) {
+        'MOUSE.DRV', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
         fs.copyFileSync(path.join(repo, 'assets/release', name), path.join(patch, name));
     }
     for (const [source, name] of [['win95-setup/SETUP.CMD', 'SETUP.CMD'], ['win95-setup/WIN.CMD', 'WIN.CMD'],
@@ -69,7 +69,7 @@ const results = await withShortSetupStage(async stage => {
     await run('complete-host-target', target, 0);
     const installedPatch = path.join(target, 'PATCH');
     assert.equal(fs.readFileSync(path.join(installedPatch, 'ROOT.DOS'), 'utf8').trim().toLowerCase(), target.toLowerCase());
-    for (const name of ['FATADD.SYS', 'FATADD.DLL', 'WIN.CMD', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL']) {
+    for (const name of ['FATADD.SYS', 'FATADD.DLL', 'WIN.CMD', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
         assert.equal(hashFile(path.join(installedPatch, name)), hashFile(path.join(patch, name)), 'Target payload differs: ' + name);
     }
     assert(!fs.existsSync(path.join(patch, 'TEMP/setup-before-C.txt')), 'Obsolete automatic drive scan ran');

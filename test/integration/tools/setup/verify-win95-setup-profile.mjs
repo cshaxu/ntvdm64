@@ -41,8 +41,8 @@ assert.equal(hashFile(path.join(patch, 'MOUSE.DRV')), hashFile(path.join(release
 if (GuestRoot) fs.writeFileSync(path.join(patch, 'ROOT.DOS'), guest + '\r\n');
 assertAbsent(patch, ['WIN.PIF']);
 
-const drivers = ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386'];
-for (const name of [...drivers, 'KRNLEXEC.SYS', 'compat95.sys', 'LFNCMP95.DLL']) {
+const drivers = ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'tmrcmp98.386'];
+for (const name of [...drivers, 'KRNLEXEC.SYS', 'compat95.sys', 'LFNCMP95.DLL', 'TMRCMP98.DLL']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)));
 }
 const win = path.join(patch, 'WIN.CMD');
@@ -71,7 +71,7 @@ for (const [index, dos] of profiles.entries()) {
     for (const name of drivers) {
         assert.deepEqual(actual.split('\n').filter(line => line.includes(name)), ['device=' + dosPatch + name]);
     }
-    assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|MLTITASK|ioscmp95|rmmcmp95|pdbcmp95|lfncmp95)\.386\n/gim, ''),
+    assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|MLTITASK|ioscmp95|rmmcmp95|pdbcmp95|lfncmp95|tmrcmp98)\.386\n/gim, ''),
         normalizeIni(mouseIni));
     assertAbsent(patch, ['WINCFG']);
 }

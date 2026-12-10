@@ -94,7 +94,7 @@ int wmain(int argc, wchar_t **argv)
         (argc == 3 && (!wcscmp(argv[1], L"ios") || !wcscmp(argv[1], L"mouse") ||
             !wcscmp(argv[1], L"fatadd") || !wcscmp(argv[1], L"sftcon") ||
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
-            !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") ||
+            !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") ||
             !wcscmp(argv[1], L"krnl-unit"))) ||
         (argc >= 15 && !wcscmp(argv[1], L"krnl")));
@@ -110,6 +110,7 @@ int wmain(int argc, wchar_t **argv)
         run_dos_device(payload, !wcscmp(argv[1], L"fatadd"));
     else if (!wcscmp(argv[1], L"insignia")) run_insignia(payload);
     else if (!wcscmp(argv[1], L"mltitask")) run_mltitask(payload);
+    else if (!wcscmp(argv[1], L"tmrcmp")) run_tmrcmp(payload);
     else if (!wcscmp(argv[1], L"lfncmp")) run_lfncmp(payload);
     else if (!wcscmp(argv[1], L"pehook")) run_pehook(payload);
     else if (!wcscmp(argv[1], L"rmm-unit")) run_rmm_unit(payload);

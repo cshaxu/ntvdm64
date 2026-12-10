@@ -38,6 +38,7 @@ void run_dos_device(machine_bytes payload, int fatadd);
 void machine_call32(uc_engine *cpu, uint32_t entry);
 void run_insignia(machine_bytes payload);
 void run_mltitask(machine_bytes payload);
+void run_tmrcmp(machine_bytes payload);
 void run_lfncmp(machine_bytes payload);
 void run_pehook(machine_bytes payload);
 void run_rmm_unit(machine_bytes payload);

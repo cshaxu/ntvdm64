@@ -38,7 +38,8 @@ add_executable(win95-machine-tests
   "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
   "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/krnlexec-sys/krnl-machine-test.c"
-  "${repo}/test/addon/win95-drv/pdbcmp95-386/pdb-machine-test.c")
+  "${repo}/test/addon/win95-drv/pdbcmp95-386/pdb-machine-test.c"
+  "${repo}/test/addon/win95-drv/tmrcmp98-386/timer-machine-test.c")
 target_include_directories(win95-machine-tests PRIVATE "${repo}/test/integration/support/win95-machine" "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
 target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")
@@ -86,3 +87,5 @@ addon_fixture(insignia win3x-win95-drv/insignia-386 insignia.asm)
 addon_fixture(mltitask win3x-win95-drv/mltitask-386 mltitask.asm)
 addon_fixture(lfncmp win95-drv/lfncmp95-386 lfncmp95.asm)
 addon_fixture(krnl win3x-win95-drv/krnlexec-sys krnlexec.asm)
+
+addon_fixture(tmrcmp win95-drv/tmrcmp98-386 tmrcmp98.asm)

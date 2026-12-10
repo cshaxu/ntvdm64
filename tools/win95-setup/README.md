@@ -109,3 +109,7 @@ There is no installed-Windows patch removal entrypoint. UNAPPLY restores
 installation media only, including the originally replaced cabinets.
 Original Windows core binaries are not replaced by these LFN adapters.
 No LFN files are inserted into the original cabinets, O:/WINNT or winnt.zip.
+
+The installed PATCH includes TMRCMP98.386 and TMRCMP98.DLL for both Win95 and
+Win98. WIN.CMD enables the VTD high-resolution clock adapter; its DLL stays in
+PATCH and uses the existing VDD loader. Host PIT/IRQ0 scheduling is unchanged.
