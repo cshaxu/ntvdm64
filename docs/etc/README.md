@@ -3363,3 +3363,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S5 unified Setup media preparation](evidence/t495-s5-unified-setup.md).
 
 - [T495 S5 P8 RAM ownership and calibration](evidence/t495-s5-memory-timing.md).
+
+- [T495 S5 P9 LFN write paging and rename coverage](evidence/t495-s5-lfn-write-rename.md).

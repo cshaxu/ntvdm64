@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256": "806565FA3E2A69A4E3188D798218EF03F07B1387DFC65D3E9A4385F57F0072AC"
+      "sha256": "3E49D06D3D07728FCC5E596CD017D83E339EABF1D6204ECAAB63E4C17B8AC9AD"
     },
     {
       "path": "src/addon/win95-drv/lfncmp95-dll/request.h",

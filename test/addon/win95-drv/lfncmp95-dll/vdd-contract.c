@@ -2,7 +2,21 @@
  * This is not evidence of guest PSP ownership or real worker routing. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <windows.h>
+static BOOL fail_alias;
+static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name);
+#define SetFileShortNameW test_short_name
 #include "../../../../src/addon/win95-drv/lfncmp95-dll/lfncmp95.c"
+#undef SetFileShortNameW
+static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name)
+{
+    if (fail_alias) {
+        fail_alias = FALSE;
+        SetLastError(ERROR_ACCESS_DENIED);
+        return FALSE;
+    }
+    return SetFileShortNameW(file, name);
+}
 /* Exact original source is projected by CMake; initialize its DOS epoch as
  * DemInit does. These macros reproduce demlfn.h's status representation. */
 #define dtfDos 1
@@ -150,6 +164,47 @@ static void replacement_contract(void (WINAPI *dispatch)(void))
       CHECK(swprintf_s(path,MAX_PATH,L"%s\\DEFAULT.SF0",root)>0);CHECK(DeleteFileW(path));
       CHECK(swprintf_s(path,MAX_PATH,L"%s\\DEFAULT.SFC",root)>0);CHECK(DeleteFileW(path)); }
 }
+
+/* Installer-style two-step rename, collision, short target and alias rollback.
+ * Names exercise ordinary namespace semantics, not filename-specific routing. */
+static void rename_alias_contract(void (WINAPI *dispatch)(void), BOOL inject_failure)
+{
+    LFN_REQUEST request;
+    WCHAR path[MAX_PATH];
+    DWORD before, after;
+    CHECK(GetProcessHandleCount(GetCurrentProcess(), &before));
+    request = names(2,L"C:\\PROGRA~1",NULL);
+    CHECK(!namespace_request(&request));
+    wire = names(5,L"C:\\PROGRA~1",L"C:\\!$!$!$!$.pfr");
+    dispatch(); CHECK(!observed_cf && !wire.error);
+    wire = names(5,L"C:\\!$!$!$!$.pfr",L"C:\\Program Files");
+    dispatch(); CHECK(!observed_cf && !wire.error);
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\PROGRA~1",root)>0);
+    CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+    request = names(2,L"C:\\TEMP2",NULL); CHECK(!namespace_request(&request));
+    wire = names(5,L"C:\\TEMP2",L"C:\\Program Files Extra");
+    dispatch(); CHECK(!observed_cf && !wire.error);
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\PROGRA~2",root)>0);
+    CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+    wire = names(5,L"C:\\Program Files Extra",L"C:\\SHORT");
+    dispatch(); CHECK(!observed_cf && !wire.error);
+    CHECK(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES);
+    if (inject_failure) {
+        fail_alias = TRUE;
+        wire = names(5,L"C:\\PROGRA~1",L"C:\\Another long name");
+        dispatch(); CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED && !fail_alias);
+        CHECK(swprintf_s(path,MAX_PATH,L"%s\\Program Files",root)>0);
+        CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+        CHECK(swprintf_s(path,MAX_PATH,L"%s\\PROGRA~1",root)>0);
+        CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+        CHECK(swprintf_s(path,MAX_PATH,L"%s\\Another long name",root)>0);
+        CHECK(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES);
+    }
+    request = names(3,L"C:\\Program Files",NULL); CHECK(!namespace_request(&request));
+    request = names(3,L"C:\\SHORT",NULL); CHECK(!namespace_request(&request));
+    CHECK(GetProcessHandleCount(GetCurrentProcess(), &after) && before==after);
+}
+
 static void namespace_contract(void (WINAPI *dispatch)(void))
 {
     const WCHAR *old=L"C:\\ABCDEF~1";
@@ -168,7 +223,9 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     wire=names(5,old,long_name);dispatch();
     if(observed_cf) fprintf(stderr,"rename error %u\n",wire.error);
     CHECK(!observed_cf && !wire.error);
-    /* The prior DOS name must still reach the same child after Unicode rename. */
+    /* The new alias must reach the same child; the obsolete alias is released. */
+    CHECK(GetFileAttributesW(child) == INVALID_FILE_ATTRIBUTES);
+    CHECK(swprintf_s(child,MAX_PATH,L"%s\\RENAME~1\\data.tmp",root)>0);
     file=CreateFileW(child,GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);
     CHECK(ReadFile(file,bytes,8,&n,NULL) && n==8 && !memcmp(bytes,"LFN-data",8));
@@ -193,7 +250,7 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     wire=names(8,long_name,NULL);wire.attributes=0x16;
     dispatch();CHECK(!observed_cf && wire.handle==0x4001);
     CHECK(!wcscmp((LPCWSTR)wire.path,long_name+3));
-    CHECK(!wcscmp((LPCWSTR)wire.second_path,L"ABCDEF~1"));
+    CHECK(!wcscmp((LPCWSTR)wire.second_path,L"RENAME~1"));
     {
         DWORD native_times[6];
         FILETIME expected;
@@ -230,13 +287,13 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
 
     wire=names(7,long_name,L"");wire.mode=1;wire.action=3;
-    dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,old));
-    wire=names(7,old,L"");wire.mode=2;wire.action=3;
+    dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\RENAME~1"));
+    wire=names(7,L"C:\\RENAME~1",L"");wire.mode=2;wire.action=3;
     dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,long_name));
-    wire=names(7,L"..\\ABCDEF~1",L"unrelated");wire.mode=2;wire.action=3;
+    wire=names(7,L"..\\RENAME~1",L"unrelated");wire.mode=2;wire.action=3;
     dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,long_name));
-    wire=names(7,L"C:ABCDEF~1",L"");wire.mode=1;wire.action=3;
-    dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,old));
+    wire=names(7,L"C:RENAME~1",L"");wire.mode=1;wire.action=3;
+    dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\RENAME~1"));
     wire=names(7,L"C:\\missing",L"");wire.mode=2;wire.action=3;
     dispatch();CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND);
     CHECK(DeleteFileW(child));
@@ -340,6 +397,7 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
     replacement_contract(dispatch);
     namespace_contract(dispatch);
+    rename_alias_contract(dispatch, dispatch == LfnDispatch);
 }
 
 int wmain(int argc,WCHAR **argv)

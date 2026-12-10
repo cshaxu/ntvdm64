@@ -195,61 +195,79 @@ static DWORD relative_rename(HANDLE source, HANDLE parent, LPCWSTR leaf)
         (FILE_INFORMATION_CLASS)10));
 }
 
-/* Query the opened object, not a second pathname lookup. A genuine existing
- * alternate name wins; an 8.3 primary name also needs preserving on rename. */
-static DWORD retained_alias(HANDLE file, WCHAR alias[14])
+/* Capture the actual names of the opened object. The input path may itself
+ * use an alias, so it is not a sufficient rollback name. */
+static DWORD original_names(HANDLE file, WCHAR leaf[LFN_PATH_CHARS], WCHAR alias[14])
 {
-    struct { ULONG bytes; WCHAR name[14]; } alternate = {0};
+    struct { ULONG bytes; WCHAR name[14]; } alternate={0};
     IO_STATUS_BLOCK io;
+    NTINFO query=(NTINFO)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"NtQueryInformationFile");
+    DWORD length,error=0;
+    WCHAR *name;
     NTSTATUS status;
-    NTINFO query = (NTINFO)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),
-                                         "NtQueryInformationFile");
-    FILE_NAME_INFO *name;
-    DWORD bytes = sizeof(FILE_NAME_INFO) + 32768*sizeof(WCHAR), error = 0;
-    BOOL spaces, legal;
-    WCHAR *leaf;
-    alias[0] = 0;
-    if (!query) return ERROR_PROC_NOT_FOUND;
-    status = query(file,&io,&alternate,sizeof(alternate),(FILE_INFORMATION_CLASS)21);
-    if (status >= 0 && alternate.bytes) {
-        if (alternate.bytes > 12*sizeof(WCHAR) || (alternate.bytes&1))
-            return ERROR_INVALID_DATA;
-        memcpy(alias,alternate.name,alternate.bytes);
-        alias[alternate.bytes/sizeof(WCHAR)] = 0;
-        return 0;
-    }
-    /* STATUS_OBJECT_NAME_NOT_FOUND means no alternate name on NTFS. Other
-     * errors cannot be silently turned into a promise of short compatibility. */
-    if (status < 0 && (ULONG)status != 0xc0000034u)
-        return native_error(status);
-    name = HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,bytes);
-    if (!name) return ERROR_NOT_ENOUGH_MEMORY;
-    if (!GetFileInformationByHandleEx(file,FileNameInfo,name,bytes))
-        error = GetLastError();
-    else if (name->FileNameLength >= bytes-sizeof(FILE_NAME_INFO) ||
-             (name->FileNameLength&1))
-        error = ERROR_INVALID_DATA;
+    WCHAR *base;
+    alias[0]=0;
+    if(!query)return ERROR_PROC_NOT_FOUND;
+    name=HeapAlloc(GetProcessHeap(),0,32768*sizeof(WCHAR));
+    if(!name)return ERROR_NOT_ENOUGH_MEMORY;
+    length=GetFinalPathNameByHandleW(file,name,32768,FILE_NAME_NORMALIZED|VOLUME_NAME_NONE);
+    if(!length)error=GetLastError();
+    else if(length>=32768)error=ERROR_FILENAME_EXCED_RANGE;
     else {
-        name->FileName[name->FileNameLength/sizeof(WCHAR)] = 0;
-        leaf = wcsrchr(name->FileName,L'\\');
-        leaf = leaf ? leaf+1 : name->FileName;
-        if (!CheckNameLegalDOS8Dot3W(leaf,NULL,0,&spaces,&legal))
-            error = GetLastError();
-        else if (legal && !spaces && wcslen(leaf)<14)
-            wcscpy_s(alias,14,leaf);
+        base=wcsrchr(name,L'\\');base=base?base+1:name;
+        if(wcslen(base)>=LFN_PATH_CHARS)error=ERROR_FILENAME_EXCED_RANGE;
+        else wcscpy_s(leaf,LFN_PATH_CHARS,base);
     }
     HeapFree(GetProcessHeap(),0,name);
-    return error;
+    if(error)return error;
+    status=query(file,&io,&alternate,sizeof(alternate),(FILE_INFORMATION_CLASS)21);
+    if(status<0)return (ULONG)status==0xc0000034u?0:native_error(status);
+    if(alternate.bytes>12*sizeof(WCHAR)||(alternate.bytes&1))return ERROR_INVALID_DATA;
+    memcpy(alias,alternate.name,alternate.bytes);
+    alias[alternate.bytes/sizeof(WCHAR)]=0;
+    return 0;
 }
-
+/* Generate the destination alias with the native filesystem naming policy.
+ * SetFileShortNameW resolves collisions against the actual parent directory. */
+typedef struct {
+    USHORT checksum;
+    BOOLEAN checksum_inserted;
+    UCHAR name_length;
+    WCHAR name[8];
+    ULONG extension_length;
+    WCHAR extension[4];
+    ULONG last_index;
+} SHORT_CONTEXT;
+static DWORD generated_alias(HANDLE file, LPCWSTR leaf)
+{
+    typedef VOID (NTAPI *GENERATE)(PUNICODE_STRING,BOOLEAN,SHORT_CONTEXT *,PUNICODE_STRING);
+    GENERATE generate=(GENERATE)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"RtlGenerate8dot3Name");
+    SHORT_CONTEXT context={0};
+    WCHAR name[14];
+    UNICODE_STRING source={(USHORT)(wcslen(leaf)*2),(USHORT)(wcslen(leaf)*2),(PWSTR)leaf};
+    UNICODE_STRING target={0,sizeof(name)-sizeof(WCHAR),name};
+    DWORD error,attempt;
+    if(!generate)return ERROR_PROC_NOT_FOUND;
+    for(attempt=0;attempt<1024;++attempt) {
+        target.Length=0;
+        generate(&source,FALSE,&context,&target);
+        if(!target.Length || target.Length>sizeof(name)-sizeof(WCHAR) || (target.Length&1))return ERROR_INVALID_DATA;
+        name[target.Length/sizeof(WCHAR)]=0;
+        if(SetFileShortNameW(file,name))return 0;
+        error=GetLastError();
+        if(error!=ERROR_ALREADY_EXISTS && error!=ERROR_FILE_EXISTS)return error;
+    }
+    return ERROR_FILE_EXISTS;
+}
 static DWORD namespace_request(LFN_REQUEST *r)
 {
     LPCWSTR path = (LPCWSTR)r->path, leaf, old_leaf;
-    WCHAR parent_path[LFN_PATH_CHARS], old_parent_path[LFN_PATH_CHARS], alias[14];
+    WCHAR parent_path[LFN_PATH_CHARS], old_parent_path[LFN_PATH_CHARS], alias[14], original_leaf[LFN_PATH_CHARS];
     HANDLE file = INVALID_HANDLE_VALUE, parent = INVALID_HANDLE_VALUE;
     HANDLE old_parent = INVALID_HANDLE_VALUE;
     DWORD error = 0;
     FILE_BASIC_INFO basic;
+    BOOL long_target=FALSE;
     r->handle = 0; r->taken = 0;
     if (r->size != sizeof(*r) || r->version != LFN_VERSION || r->reserved ||
         !valid_path(r->path,r->chars)) return ERROR_INVALID_PARAMETER;
@@ -295,17 +313,19 @@ static DWORD namespace_request(LFN_REQUEST *r)
             /* A short destination is its own DOS name. Keeping the old name
              * would reserve it on the backup and prevent file replacement. */
             alias[0] = 0;
-            if (!legal || spaces) {
-                error = retained_alias(file,alias);
+            long_target = !legal || spaces;
+            if (long_target) {
+                error = original_names(file,original_leaf,alias);
                 if (error) goto done;
             }
         }
         error = relative_rename(file,parent,leaf);
-        if (error || !alias[0]) goto done;
-        if (!SetFileShortNameW(file,alias)) {
+        if (error || !long_target) goto done;
+        error = generated_alias(file,leaf);
+        if (error) {
             DWORD rollback;
-            error = GetLastError();
-            rollback = relative_rename(file,old_parent,old_leaf);
+            rollback = relative_rename(file,old_parent,original_leaf);
+            if (!rollback && !SetFileShortNameW(file,alias)) rollback = GetLastError();
             if (rollback) error = rollback;
         }
         goto done;

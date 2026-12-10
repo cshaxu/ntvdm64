@@ -167,14 +167,16 @@ record:
  if(concurrent_report[1]!=WAIT_OBJECT_0)ExitProcess(98);
 }
 
+#include "win32-io-regression.h"
+
 static void smoke_file(void)
 {
- static DWORD result[28]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
+ static DWORD result[32]; /* before and after statistics, I/O result, error, initial query, returned bytes, Windows version */
  char file[MAX_PATH], marker[MAX_PATH], content[8], root[4];
  char *leaf;
  DWORD got=0, length=GetModuleFileNameA(NULL,file,sizeof(file));
  HANDLE dev,h=INVALID_HANDLE_VALUE;
- if(!length || length>=sizeof(file)-32)ExitProcess(90);
+ if(!length || length>=sizeof(file)-64)ExitProcess(90);
  leaf=file+length;
  while(leaf>file && leaf[-1]!='\\')--leaf;
  if(leaf==file)ExitProcess(90);
@@ -211,6 +213,7 @@ static void smoke_file(void)
   }
  }
  if(dev!=INVALID_HANDLE_VALUE)CloseHandle(dev);
+ if(result[20] && !io_regression(file,leaf,result+28))result[20]=0;
  lstrcpyA(leaf,"LFS.TMP");
  h=CreateFileA(file,GENERIC_WRITE,0,0,CREATE_NEW,0,0);
  if(h==INVALID_HANDLE_VALUE)ExitProcess(91);

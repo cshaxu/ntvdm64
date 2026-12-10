@@ -68,6 +68,8 @@ function files() {
 
 function directories() {
     const rows = words(read('LFNDIR.BIN', 128), 32);
+    const shortName = fs.readFileSync(path.join(root, 'LFNDIRSN.BIN'), 'ascii');
+    const validShortName = /^C:\\[A-Z0-9_$~.-]{1,12}$/i.test(shortName);
     const expected = { 0:1, 1:0, 2:1, 3:1, 4:1, 5:0, 6:1, 7:0, 8:1, 9:1, 10:1, 11:16, 12:1, 13:18,
         14:0, 15:145, 16:1, 17:1, 19:1, 20:1, 21:0, 23:1, 24:1, 25:0, 26:1, 27:0, 28:0, 30:3, 31:1 };
     const checks = Object.fromEntries(Object.entries(expected).map(([index, value]) => [index, rows[index] === value]));
@@ -83,7 +85,8 @@ function directories() {
         exactChildren: (fs.statSync(name, { throwIfNoEntry: false })?.isDirectory() ?? false) &&
             equal(fs.readdirSync(name).sort(), ['Relative long child', 'data.tmp']),
         payload: dataMatches(path.join(name, 'data.tmp')),
-        shortAliasPayload: dataMatches(path.join(root, 'DIRTST~1', 'data.tmp')),
+        shortAliasPayload: validShortName && dataMatches(path.join(root, shortName.slice(3), 'data.tmp')),
+        obsoleteAliasAbsent: !fs.existsSync(path.join(root, 'DIRTST~1')),
         intermediateAbsent: !fs.existsSync(path.join(root, 'Temporary long directory'))
     });
     return { rows, checks, passed: Object.values(checks).every(Boolean) };

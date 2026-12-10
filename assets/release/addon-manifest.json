@@ -221,10 +221,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "5B1F096AF4ED1929314E7A7A310521065A438305FD51D3076E490A6871CF53D1",
+  "sourceSha256" : "414BCF97C66A0F1B47ED254D0A061F47D4775AE944119416D65892C6D94FF1DC",
   "validation" : "Win95 startup-folder contention, file and directory operations, mapped C/D and lifetime verified with authored COMPAT95 and LFNCMP95 VDD"
 ,
-"sha256":"19877C7840CDE8C340D573FC97C69EA10B17643703C315562EFBEC48C39820F7"}
+"sha256":"FC2622718E4691EF1221F919CC566238BAB945638295FFF0F754DEC3C74B921C"}
 ,
 {
   "acceptance" : "candidate",
@@ -232,12 +232,12 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "D1E09AC7549AC7517FEBB0FF59B961D428BA4632773A606A869AB0B860D60850",
+  "sourceSha256" : "3E49D06D3D07728FCC5E596CD017D83E339EABF1D6204ECAAB63E4C17B8AC9AD",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "d1e09ac7549ac7517febb0ff59b961d428ba4632773a606a869ab0b860d60850"
+      "sha256" : "3e49d06d3d07728fcc5e596cd017d83e339eabf1d6204ecaab63e4c17b8ac9ad"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
@@ -269,7 +269,7 @@
   ],
   "validation" : "Initialization load-rejection native tests passed; final guest verification pending"
 ,
-"sha256":"B3D289DCCF6EAA57EA4C286C57827CEE5AE2F0BAC07942BFA3174AA77E441E98"}
+"sha256":"F532D823E14B986991D917593E66211AE0BD895B33D8F000512DEA48AAF4DE07"}
 ,
 {
   "acceptance" : "candidate",

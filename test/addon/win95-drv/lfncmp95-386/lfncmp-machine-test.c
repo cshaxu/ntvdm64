@@ -165,6 +165,137 @@ static void verify_media(uc_engine *cpu, const uint32_t *offsets)
     UC(uc_hook_del(cpu, hook));
 }
 
+enum write_case {
+    WRITE_OK, WRITE_LOCK_FAILURE, WRITE_EMPTY, WRITE_EMPTY_REENTRY, WRITE_16BIT, WRITE_NOACCESS,
+    WRITE_BAD_DESCRIPTOR, WRITE_REENTRY, WRITE_BAD_RANGE, WRITE_NESTED, WRITE_CASES
+};
+static unsigned locks, unlocks, entered, left, scenario, lock_depth;
+static uint32_t lock_pages[2], lock_counts[2];
+
+static void write_services(uc_engine *cpu, uint32_t vector, void *context)
+{
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP);
+    uint32_t sp = machine_reg(cpu, UC_X86_REG_ESP);
+    uint32_t service = machine_get(cpu, ip);
+    (void)context;
+    CHECK(vector == 0x20);
+    switch (service) {
+    case 0x10001: machine_set(cpu, UC_X86_REG_EBX, 0x45000); break;
+    case 0x10103:
+        machine_set(cpu, UC_X86_REG_EAX, scenario == WRITE_REENTRY || scenario == WRITE_EMPTY_REENTRY ? OWNER_THREAD : 0);
+        break;
+    case 0x10108: machine_set(cpu, UC_X86_REG_EDI, OWNER_THREAD); break;
+    case 0x1012e: ++entered; break;
+    case 0x1012f: ++left; break;
+    case 0x1007b: {
+        uint32_t descriptor = machine_get(cpu, sp) == 0x1b ? 0x00cffb00 : 0x00cff300;
+        if (scenario == WRITE_16BIT) descriptor &= ~0x400000u;
+        if (scenario == WRITE_BAD_DESCRIPTOR) descriptor = 0;
+        machine_set(cpu, UC_X86_REG_EAX, 0xffff);
+        machine_set(cpu, UC_X86_REG_EDX, descriptor);
+        break;
+    }
+    case 0x1006e:
+        machine_set(cpu, UC_X86_REG_EAX, scenario == WRITE_16BIT ? 0x50000 : 0);
+        break;
+    case 0x10134: {
+        uint32_t info = machine_get(cpu, sp + 4);
+        machine_put(cpu, info + 16, 0x1000);
+        machine_put(cpu, info + 20, scenario == WRITE_NOACCESS ? 1 : 4);
+        machine_set(cpu, UC_X86_REG_EAX, 28);
+        break;
+    }
+    case 0x10067:
+        machine_set(cpu, UC_X86_REG_EAX, scenario == WRITE_BAD_RANGE ? 0 : machine_get(cpu, sp + 4));
+        break;
+    case 0x10063:
+        CHECK(left == entered); /* Paging may reenter after scratch is released. */
+        CHECK(machine_get(cpu, sp) == (lock_depth ? 0x61u : 0x51u));
+        CHECK(machine_get(cpu, sp + 4) == (lock_depth ? 3u : 2u));
+        CHECK(machine_get(cpu, sp + 8) == 0 && lock_depth < 2);
+        if (scenario != WRITE_LOCK_FAILURE) {
+            lock_pages[lock_depth] = machine_get(cpu, sp);
+            lock_counts[lock_depth++] = machine_get(cpu, sp + 4);
+        }
+        ++locks;
+        machine_set(cpu, UC_X86_REG_EAX, scenario != WRITE_LOCK_FAILURE);
+        break;
+    case 0x10064:
+        CHECK(lock_depth > 0);
+        --lock_depth;
+        CHECK(machine_get(cpu, sp) == lock_pages[lock_depth]);
+        CHECK(machine_get(cpu, sp + 4) == lock_counts[lock_depth]);
+        CHECK(machine_get(cpu, sp + 8) == 0);
+        ++unlocks;
+        machine_set(cpu, UC_X86_REG_EAX, 1);
+        break;
+    default: fprintf(stderr, "unexpected write service %x\n", service); exit(1);
+    }
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void verify_write_pages(uc_engine *cpu, const uint32_t *offsets)
+{
+    const uint32_t entry = offsets[EXEC_PM];
+    const uint8_t prior[] = { 0xb8, 0x7b, 0, 0, 0, 0xf9, 0xc3 }; /* eax=123, CF=1 */
+    uc_hook hook;
+    machine_put(cpu, offsets[PREVIOUS_PM], PRIOR_HANDLER);
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)write_services, NULL, 1, 0));
+    for (scenario = 0; scenario < WRITE_CASES; ++scenario) {
+        locks = unlocks = entered = left = lock_depth = 0;
+        UC(uc_mem_write(cpu, PRIOR_HANDLER, prior, sizeof(prior)));
+        UC(uc_ctl_remove_cache(cpu, PRIOR_HANDLER, PRIOR_HANDLER + 256));
+        machine_put(cpu, 0x46000, 0);
+        machine_put(cpu, 0x45000, 0x1842); /* Observed enhanced-mode VM flags. */
+        machine_set(cpu, UC_X86_REG_EBP, CLIENT);
+        machine_set(cpu, UC_X86_REG_EAX, 0x21);
+        machine_put_word(cpu, CLIENT + 0x28, 0x1b);
+        machine_put_word(cpu, CLIENT + 0x3c, 0x23);
+        machine_put(cpu, CLIENT + 0x14, scenario == WRITE_16BIT ? 0xabcd1ff0 : 0x51ff0);
+        machine_put(cpu, CLIENT + 0x18, scenario == WRITE_EMPTY || scenario == WRITE_EMPTY_REENTRY ? 0 :
+            scenario == WRITE_16BIT ? 0xffff0020 : 32);
+        machine_put_word(cpu, CLIENT + 0x1c, 0x4000);
+        machine_put(cpu, CLIENT + 0x2c, 0);
+        if (scenario == WRITE_NESTED) {
+            /* The previous handler recursively calls the real entry once with
+             * a separate client frame, then returns its own EAX and flags. */
+            uint8_t nested[] = {
+                0x83,0x3d,0,0x60,4,0,0, 0x75,0x1d,
+                0xc7,5,0,0x60,4,0,1,0,0,0, 0x55,0xbd,0,0x70,4,0,
+                0xb8,0x21,0,0,0, 0xba,0,0,0,0, 0xff,0xd2,0x5d,
+                0xb8,0x7b,0,0,0, 0xf9,0xc3
+            };
+            uint8_t frame[0x50];
+            memcpy(nested + 31, &entry, sizeof(entry));
+            UC(uc_mem_write(cpu, PRIOR_HANDLER, nested, sizeof(nested)));
+            UC(uc_ctl_remove_cache(cpu, PRIOR_HANDLER, PRIOR_HANDLER + 256));
+            UC(uc_mem_read(cpu, CLIENT, frame, sizeof(frame)));
+            UC(uc_mem_write(cpu, 0x47000, frame, sizeof(frame)));
+            machine_put(cpu, 0x47014, 0x61ff0);
+            machine_put(cpu, 0x47018, 0x1020);
+        }
+        machine_call32(cpu, entry);
+        CHECK(entered == left && lock_depth == 0);
+        if (scenario == WRITE_EMPTY || scenario == WRITE_EMPTY_REENTRY) CHECK(entered == 0);
+        if (scenario == WRITE_OK || scenario == WRITE_EMPTY || scenario == WRITE_EMPTY_REENTRY ||
+            scenario == WRITE_16BIT || scenario == WRITE_NESTED) {
+            CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 123);
+            CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) & 1);
+            CHECK(locks == (scenario == WRITE_EMPTY || scenario == WRITE_EMPTY_REENTRY ? 0u : scenario == WRITE_NESTED ? 2u : 1u));
+            CHECK(unlocks == locks);
+            CHECK(machine_word(cpu, CLIENT + 0x1c) == 0x4000);
+        } else {
+            unsigned error = scenario == WRITE_LOCK_FAILURE ? 8 : scenario == WRITE_REENTRY ? 5 : 87;
+            CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+            CHECK(machine_word(cpu, CLIENT + 0x1c) == error);
+            CHECK(machine_get(cpu, CLIENT + 0x2c) & 1);
+            CHECK(machine_word(cpu, OWNER_THREAD + 0x34) == error);
+            CHECK(!unlocks && locks == (scenario == WRITE_LOCK_FAILURE ? 1u : 0u));
+        }
+    }
+    UC(uc_hook_del(cpu, hook));
+}
+
 void run_lfncmp(machine_bytes payload)
 {
     static const struct { uint16_t operation, mode, action; } cases[] = {
@@ -200,6 +331,7 @@ void run_lfncmp(machine_bytes payload)
     }
     verify_media(cpu, offsets);
     verify_routes(cpu, offsets);
+    verify_write_pages(cpu, offsets);
     UC(uc_close(cpu));
-    puts("PASS LFNCMP95 request ABI, INT 21 routing and fixed volume-buffer transfer");
+    puts("PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages");
 }

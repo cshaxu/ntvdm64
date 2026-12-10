@@ -27,15 +27,10 @@
 
 ### S5 P1 — long Cabinet chains
 
-The Win98 media requires a 69-volume chain. CAB.EXE now accepts existing
-chains up to 128 volumes and retains the 64-volume pack limit. The synthetic
-69-volume regression fails at list on the old binary and passes list, local
-replacement and extraction on the published binary. All 24 CAB checks pass.
-The original Win95 Cabinet preparation passes with the new tool. On the Win98
-media copy, both replaced mouse members were read back, the catalog size was
-checked and rollback on a separate copy restored the original Cabinet hashes.
-The Windows 98 Setup package and complete installation acceptance are separate
-from this CAB delivery. No original XP SP1 mirror source changed.
+CAB.EXE supports 128-volume input chains; packing retains its 64-volume limit.
+The Win98 69-volume control, all 24 CAB checks, Win95 preparation and isolated
+rollback passed. This tool delivery does not establish Win98 installation.
+No original XP SP1 mirror source changed.
 
 ### S5 partial-drive first-stage result
 
@@ -83,6 +78,15 @@ RAM lifetime repair and elapsed calibration; +3 mirror points/+11 lines.
 Cached builds and dual publication passed (26 hashes), units601/601 and four
 targeted integration gates passed. Win98 reached graphical Setup, then the
 300s observer deadline; full installation remains unproved and S5 stays open.
+
+### S5 P9 — write paging and destination short names
+
+[Repair and verification](../etc/evidence/t495-s5-lfn-write-rename.md):
+LFNCMP95 source-page locking and destination-derived short aliases, with
+maintained machine/DLL units and real Win95 write/rename assertions. Cached
+builds, addon publication, 601/601 units and Full 36/36 integration gates passed.
+The unchanged P8 host package is reused; mirror increment is zero. S5 remains
+open pending complete Win98 installation and installed desktop acceptance.
 
 ## S4 Closure Record
 

@@ -71,11 +71,14 @@ The original Win95 witness checks guest NLS, exact names/data, relative paths,
 short aliases, enumeration and child normal/forced exit on an isolated copy.
 
 Namespace operations use mapped source/parent handles and a validated leaf.
-Rename to a long target retains the existing DOS alias. A legal 8.3 target
-uses its own name, releasing the old name for replacement. Failure to restore
-a required alias attempts rollback
-and reports failure. Concurrent namespace changes can also prevent rollback;
-this is not an atomic multi-operation transaction. Path conversion obtains
+Rename to a long target generates a destination-based DOS alias through
+RtlGenerate8dot3Name and SetFileShortNameW, retrying actual name collisions
+up to 1024 candidates. A legal 8.3 target is its own DOS name. The source's
+obsolete or temporary alias is not reinstated. Before a long-target rename,
+the opened object's normalized primary name and actual alias are captured;
+an alias assignment failure attempts to restore both names, even when the
+caller opened the source by its short alias. Concurrent namespace changes
+can also prevent rollback; this is not an atomic multi-operation transaction. Path conversion obtains
 DOS current-directory state through the SYS callback, then uses mapped wide
 FindFirst for each component, never host cwd or a second INI parser.
 

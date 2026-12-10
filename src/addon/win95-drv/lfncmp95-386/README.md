@@ -47,3 +47,15 @@ client frame is restored before copying back the result; DOS failure does
 not copy output. AX6901 and unrelated operations keep their original route.
 This prevents a flat Win32 address from being truncated into real-mode DX.
 No Windows version, installation path or application-name condition is used.
+
+## DOS write source-page ownership
+
+AH40 validates the caller CS width, DS descriptor and complete source range,
+then uses VMM LinPageLock before entering the original DOS converter. This
+allows file-backed source pages to be read before the converter reserves its
+shared transfer buffer. The existing request mutex is released before paging
+or calling the predecessor. Each synchronous invocation retains its own page
+range on its stack and unlocks after return, preserving predecessor results.
+Zero-length writes chain unchanged. Invalid ranges, failed locks and scratch
+reentry return explicit DOS/TCB errors without invoking the write. No guest
+instructions, filename checks or private page-in/file backend are introduced.

@@ -115,7 +115,7 @@ function verifyWin95Drivers() {
         ios: { publications: dword(24), canariesIntact: dword(36) === 1 },
         pdb: { readiness: dword(44), faults: dword(48), pspCalls: dword(52) } });
     const lfn = fs.readFileSync(path.join(patch, 'LFS.DON'));
-    assert.equal(lfn.length, 112, 'Incomplete Win95 long filename receipt');
+    assert.equal(lfn.length, 128, 'Incomplete Win95 long filename receipt');
     const stat = index => lfn.readUInt32LE(index * 4);
     assert.equal(stat(24) & 0xffff, 4, 'The Win32 fixture did not execute inside Win95');
     assert.deepEqual([stat(0), stat(1), stat(10), stat(11), stat(20)], [0x314e464c, 1, 0x314e464c, 1, 1],
@@ -124,10 +124,21 @@ function verifyWin95Drivers() {
     assert(requests > 0 && successes > 0, 'The representative Win32 operation did not use the LFN driver');
     assert.equal(stat(25), 1, `Win95 volume query failed: ${stat(26)}`);
     const volume = { passed: true, serial: stat(27) };
+    assert.deepEqual([stat(28), stat(29), stat(30), stat(31)], [0, 0, 65566, 1],
+        `Guest LFN regression failed at stage ${stat(28)}, error ${stat(29)}`);
+    const expected = Buffer.from(Array.from({ length: 65573 }, (_, i) => (i * 31 + 7) & 255));
+    assert.deepEqual(fs.readFileSync(path.join(patch, 'LFRSRC.BIN')), expected);
+    assert.deepEqual(fs.readFileSync(path.join(patch, 'LFRCOPY.BIN')), expected.subarray(3, -4));
+    assert(fs.readdirSync(patch).includes('Sample directory'));
+    for (const directory of ['Sample directory', 'SAMPLE~1']) {
+        assert.deepEqual(fs.readFileSync(path.join(patch, directory, 'witness.bin')), Buffer.from('LFN-data'));
+    }
+    assert(!fs.existsSync(path.join(patch, '!$LFR$.TMP')));
+    const regressions = { mappedSourceBytes: stat(30), renamedShortPath: true };
     const name = 'Long filename test.tmp';
     assert(fs.readdirSync(patch).includes(name), 'Host did not receive the exact long file name');
     assert.deepEqual(fs.readFileSync(path.join(patch, name)), Buffer.from('LFN-data'), 'Wrong long file contents');
-    writeJson(path.join(out, 'win95-lfn.json'), { name, requests, successes, volume });
+    writeJson(path.join(out, 'win95-lfn.json'), { name, requests, successes, volume, regressions });
 }
 
 const controller = new AbortController();
@@ -227,7 +238,7 @@ try {
     await audio;
     try {
         if (roundtrip) captureDosFullscreenRoundtrip(destination, out, false);
-        if (driverWitness) for (const name of ['W95DRV.BIN', 'LFS.DON', 'INSTANCE.BIN']) {
+        if (driverWitness) for (const name of ['W95DRV.BIN', 'LFS.DON', 'INSTANCE.BIN', 'LFRSRC.BIN', 'LFRCOPY.BIN']) {
             const file = path.join(destination, 'PATCH', name);
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
         }

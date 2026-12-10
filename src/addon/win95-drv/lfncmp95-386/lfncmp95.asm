@@ -88,6 +88,8 @@ exec_pm:
 %endif
  cmp eax,21h
  jne .chain
+ cmp byte [ebp+1dh],40h
+ je write_source_pages
  cmp word [ebp+1ch],6900h
  je media_query
  cmp word [ebp+1ch],716ch
@@ -452,9 +454,116 @@ exec_pm:
  jmp [previous_pm]
 
 
+; Fault in and lock the source before the original DOS converter reserves its
+; transfer buffer. Otherwise a nested file page-in can find no free buffer.
+; Lock ownership lives on this synchronous invocation stack, not in globals.
+write_source_pages:
+ push dword 0                 ; byte count, then page count
+ push dword 0                 ; linear page
+ pushfd
+ pushad
+ vmm_call 1
+ push dword 0
+ push ebx
+ movzx eax,word [ebp+28h]
+ push eax
+ vmm_call 7bh
+ add esp,12
+ mov ecx,[ebp+18h]
+ test edx,00400000h
+ jnz .count_ready
+ movzx ecx,cx
+.count_ready:
+ test ecx,ecx
+ jz .empty
+ push ecx
+ call acquire_request
+ pop ecx
+ jc .recursive
+ mov [esp+40],ecx
+ mov [client_extent],ecx
+ mov eax,[ebp+14h]
+ mov [client_offset],eax
+ mov ax,[ebp+3ch]
+ mov [client_selector],ax
+ mov dword [client_write],0
+ call map_client_path
+ jc .map_failed
+ cmp ecx,[esp+40]
+ jne .map_failed
+ mov eax,esi
+ add eax,ecx
+ jc .map_failed
+ dec eax
+ shr eax,12
+ shr esi,12
+ sub eax,esi
+ inc eax
+ mov [esp+36],esi
+ mov [esp+40],eax
+ mov edi,eax
+ shl esi,12
+.validate:
+ push edi
+ call readable_page
+ pop edi
+ jc .map_failed
+ add esi,4096
+ dec edi
+ jnz .validate
+ push dword 0
+ push dword [esp+44]
+ push dword [esp+44]
+ vmm_call 67h
+ add esp,12
+ cmp eax,[esp+40]
+ jne .map_failed
+ call release_request
+ push dword 0
+ push dword [esp+44]
+ push dword [esp+44]
+ vmm_call 63h
+ add esp,12
+ test eax,eax
+ jz .lock_failed
+ popad
+ popfd
+ call [previous_pm]
+ pushfd
+ pushad
+ push dword 0
+ push dword [esp+44]
+ push dword [esp+44]
+ vmm_call 64h
+ add esp,12
+ popad
+ popfd
+ lea esp,[esp+8]
+ ret
+.empty:
+ popad
+ popfd
+ lea esp,[esp+8]
+ jmp [previous_pm]
+.map_failed:
+ call release_request
+ mov eax,87
+ jmp .error
+.lock_failed:
+ mov eax,8
+ jmp .error
+.recursive:
+ mov eax,5
+.error:
+ mov [ebp+1ch],ax
+ or dword [ebp+2ch],1
+ call publish_error
+ popad
+ popfd
+ lea esp,[esp+8]
+ ret
 ; Win32 DOS 6900 uses a selector and a full-width offset. NTDOS consumes
-; a real-mode DS:DX. Reuse the serialized transfer area, retaining original
-; DOS drive resolution and volume lookup; never truncate the client address.
+; a real-mode DS:DX. Reuse the serialized transfer area and DOS volume lookup.
 media_query:
  pushfd
  pushad

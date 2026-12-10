@@ -5,17 +5,23 @@ static void directory_paths(void)
  static const char *first="C:\\DIRTST~1";
  static const char *middle="C:\\Temporary long directory";
  static const char *last="C:\\\xd6\xd0\xce\xc4 long directory";
- static const char *child="C:\\DIRTST~1\\data.tmp";
+ char child[260];
  char bytes[8],short_name[260],cwd[260],previous[260];
  WIN32_FIND_DATAA found;
  HANDLE file,search,log;
  DWORD n,i,got;
+ lstrcpyA(child,"C:\\DIRTST~1\\data.tmp");
  r[0]=CreateDirectoryA(first,0);r[1]=r[0]?0:GetLastError();
  file=CreateFileA(child,GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_NEW,0,0);
  r[2]=file!=INVALID_HANDLE_VALUE;
  if(r[2]) {r[3]=WriteFile(file,payload,8,&n,0)&&n==8;CloseHandle(file);}
  r[4]=MoveFileA(first,middle);r[5]=r[4]?0:GetLastError();
  r[6]=MoveFileA(middle,last);r[7]=r[6]?0:GetLastError();
+ r[18]=GetShortPathNameA(last,short_name,sizeof(short_name));r[28]=r[18]?0:GetLastError();
+ if(r[18]&&r[18]<sizeof(short_name)) {
+  r[19]=lstrcmpiA(short_name,first)!=0 && GetFileAttributesA(first)==INVALID_FILE_ATTRIBUTES;
+  lstrcpyA(child,short_name);lstrcatA(child,"\\data.tmp");
+ }
  file=CreateFileA(child,GENERIC_READ,FILE_SHARE_READ,0,OPEN_EXISTING,0,0);
  r[8]=file!=INVALID_HANDLE_VALUE;
  if(r[8]){
@@ -30,8 +36,7 @@ static void directory_paths(void)
  search=FindFirstFileA(last,&found);
  r[16]=search!=INVALID_HANDLE_VALUE;r[27]=r[16]?0:GetLastError();
  if(r[16]){r[17]=!lstrcmpA(found.cFileName,last+3);FindClose(search);}
- r[18]=GetShortPathNameA(last,short_name,sizeof(short_name));r[28]=r[18]?0:GetLastError();
- if(r[18]&&r[18]<sizeof(short_name))r[19]=!lstrcmpiA(short_name,first);
+
  n=GetCurrentDirectoryA(sizeof(previous),previous);
  if(n&&n<sizeof(previous)){
   r[20]=SetCurrentDirectoryA(last);r[21]=r[20]?0:GetLastError();
@@ -61,6 +66,10 @@ static void directory_paths(void)
  }
  /* Retain successful long directory and payload for independent exact-name
   * and byte verification, not only an API success report. */
+ log=CreateFileA("C:\\LFNDIRSN.BIN",GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_ALWAYS,0,0);
+ if(log==INVALID_HANDLE_VALUE)ExitProcess(96);
+ if(r[18]&&r[18]<sizeof(short_name))WriteFile(log,short_name,r[18],&got,0);
+ CloseHandle(log);
  log=CreateFileA("C:\\LFNDIR.BIN",GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_ALWAYS,0,0);
  if(log==INVALID_HANDLE_VALUE)ExitProcess(96);
  WriteFile(log,r,sizeof(r),&got,0);CloseHandle(log);
