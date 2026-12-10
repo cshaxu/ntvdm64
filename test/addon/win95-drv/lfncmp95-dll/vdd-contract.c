@@ -131,6 +131,25 @@ static LFN_REQUEST names(WORD operation,LPCWSTR first,LPCWSTR second)
     }
     return r;
 }
+/* A short-name backup must release the original name for its replacement. */
+static void replacement_contract(void (WINAPI *dispatch)(void))
+{
+    HANDLE file;
+    LFN_REQUEST r;
+    file=test_open(L"C:\\DEFAULT.SFC",GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);CHECK(CloseHandle(file));
+    file=test_open(L"C:\\SFC1234.TMP",GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);CHECK(CloseHandle(file));
+    wire=names(5,L"C:\\DEFAULT.SFC",L"C:\\DEFAULT.SF0");dispatch();
+    CHECK(!observed_cf && !wire.error);
+    wire=names(5,L"C:\\SFC1234.TMP",L"C:\\DEFAULT.SFC");dispatch();
+    CHECK(!observed_cf && !wire.error);
+    r=names(4,L"C:\\DEFAULT.SF0",NULL);CHECK(!namespace_request(&r));
+    r=names(4,L"C:\\DEFAULT.SFC",NULL);CHECK(!namespace_request(&r));
+    { WCHAR path[MAX_PATH];
+      CHECK(swprintf_s(path,MAX_PATH,L"%s\\DEFAULT.SF0",root)>0);CHECK(DeleteFileW(path));
+      CHECK(swprintf_s(path,MAX_PATH,L"%s\\DEFAULT.SFC",root)>0);CHECK(DeleteFileW(path)); }
+}
 static void namespace_contract(void (WINAPI *dispatch)(void))
 {
     const WCHAR *old=L"C:\\ABCDEF~1";
@@ -319,6 +338,7 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     close_associated();
     wire=request();wire.version++;
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
+    replacement_contract(dispatch);
     namespace_contract(dispatch);
 }
 

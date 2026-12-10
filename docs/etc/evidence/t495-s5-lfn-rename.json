@@ -1,0 +1,125 @@
+{
+  "task": "M0 T495 S5 P7",
+  "baseline": "1a3c3b993",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "regression": {
+    "after": 0,
+    "newHash": "B3D289DCCF6EAA57EA4C286C57827CEE5AE2F0BAC07942BFA3174AA77E441E98",
+    "before": 1,
+    "oldHash": "E5337A1D9375F0D0FF3E84B884B988EF99E6D984A51533A1716F4441FC89AA46"
+  },
+  "units": {
+    "passed": 26,
+    "totalMs": 32115
+  },
+  "win95": {
+    "drivers": {
+      "images": [
+        {
+          "name": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+        },
+        {
+          "name": "ioscmp95.386",
+          "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+        },
+        {
+          "name": "pdbcmp95.386",
+          "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+        },
+        {
+          "name": "lfncmp95.386",
+          "sha256": "19877C7840CDE8C340D573FC97C69EA10B17643703C315562EFBEC48C39820F7"
+        },
+        {
+          "name": "LFNCMP95.DLL",
+          "sha256": "B3D289DCCF6EAA57EA4C286C57827CEE5AE2F0BAC07942BFA3174AA77E441E98"
+        },
+        {
+          "name": "insignia.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+        }
+      ],
+      "mouseInstance": {
+        "registered": true,
+        "callback": true
+      },
+      "rmm": {
+        "ddt": 1,
+        "list": 1
+      },
+      "ios": {
+        "publications": 1,
+        "canariesIntact": true
+      },
+      "pdb": {
+        "readiness": 63,
+        "faults": 0,
+        "pspCalls": 10315
+      }
+    },
+    "lfn": {
+      "name": "Long filename test.tmp",
+      "requests": 2,
+      "successes": 2,
+      "volume": {
+        "passed": true,
+        "serial": 674621743
+      }
+    },
+    "desktop": {
+      "result": "pass",
+      "fullscreenRoundtrip": true,
+      "normalExit": false,
+      "knownExitOne": true
+    },
+    "audio": {
+      "version": "95",
+      "guestStarts": 1,
+      "fullscreenRoundtrip": true,
+      "cases": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "904388D04967567372B19F108B5FFFA50F8F96D65FCFCFB51819138AB124CE00",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "904388D04967567372B19F108B5FFFA50F8F96D65FCFCFB51819138AB124CE00",
+          "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        }
+      ]
+    }
+  },
+  "win98": {
+    "complete": false,
+    "observation": "Default.sf0 retained DEFAULT.SFC alias and blocked replacement.",
+    "retry": "O:/tmp/w98di: released DLL saved 70668-byte Default.sfc; system configuration continues. Experimental host, not final acceptance."
+  },
+  "notRun": [
+    "Full host regression: addon-only repair",
+    "Win98 final installation acceptance"
+  ],
+  "rawEvidence": "build/t495-r142/"
+}

@@ -68,6 +68,14 @@ fullscreen/exit gate pass. No mirror delta or host publication is involved.
 Win98 reached control-panel and Start Menu installation after the buffer fix,
 but is not complete; S5 continues at the subsequent DOS IOCTL wait.
 
+### S5 P7 — short-name file replacement
+
+The [rename receipt](../etc/evidence/t495-s5-lfn-rename.md) records the addon
+error retaining Default.sfc as an alias on its backup. Released LFNCMP95.DLL
+now leaves legal 8.3 targets with their own name. Old-DLL failure/new-DLL
+success, 26 addon groups and Win95 desktop/driver/file/audio/fullscreen/exit
+checks pass. Win98 continues in isolation; its final desktop is not accepted.
+
 ## S4 Closure Record
 
 The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md) records three

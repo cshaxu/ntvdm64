@@ -232,12 +232,12 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "12A6719F7DEAADA6FFA52B6DDBFBA1B5792C68C6366A87D4BE0A58B7E184E9B0",
+  "sourceSha256" : "D1E09AC7549AC7517FEBB0FF59B961D428BA4632773A606A869AB0B860D60850",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "12a6719f7deaada6ffa52b6ddbfba1b5792c68c6366a87d4be0a58b7e184e9b0"
+      "sha256" : "d1e09ac7549ac7517febb0ff59b961d428ba4632773a606a869ab0b860d60850"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
@@ -269,7 +269,7 @@
   ],
   "validation" : "Initialization load-rejection native tests passed; final guest verification pending"
 ,
-"sha256":"E5337A1D9375F0D0FF3E84B884B988EF99E6D984A51533A1716F4441FC89AA46"}
+"sha256":"B3D289DCCF6EAA57EA4C286C57827CEE5AE2F0BAC07942BFA3174AA77E441E98"}
 ,
 {
   "acceptance" : "candidate",

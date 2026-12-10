@@ -71,7 +71,9 @@ The original Win95 witness checks guest NLS, exact names/data, relative paths,
 short aliases, enumeration and child normal/forced exit on an isolated copy.
 
 Namespace operations use mapped source/parent handles and a validated leaf.
-Rename retains the existing DOS alias; failure to restore it attempts rollback
+Rename to a long target retains the existing DOS alias. A legal 8.3 target
+uses its own name, releasing the old name for replacement. Failure to restore
+a required alias attempts rollback
 and reports failure. Concurrent namespace changes can also prevent rollback;
 this is not an atomic multi-operation transaction. Path conversion obtains
 DOS current-directory state through the SYS callback, then uses mapped wide

@@ -287,8 +287,19 @@ static DWORD namespace_request(LFN_REQUEST *r)
         if (old_parent == INVALID_HANDLE_VALUE) { error = GetLastError(); goto done; }
         file = open_directory(path,DELETE|FILE_READ_ATTRIBUTES);
         if (file == INVALID_HANDLE_VALUE) { error = GetLastError(); goto done; }
-        error = retained_alias(file,alias);
-        if (error) goto done;
+        {
+            BOOL spaces, legal;
+            if (!CheckNameLegalDOS8Dot3W(leaf,NULL,0,&spaces,&legal)) {
+                error = GetLastError(); goto done;
+            }
+            /* A short destination is its own DOS name. Keeping the old name
+             * would reserve it on the backup and prevent file replacement. */
+            alias[0] = 0;
+            if (!legal || spaces) {
+                error = retained_alias(file,alias);
+                if (error) goto done;
+            }
+        }
         error = relative_rename(file,parent,leaf);
         if (error || !alias[0]) goto done;
         if (!SetFileShortNameW(file,alias)) {

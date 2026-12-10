@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 short-name replacement](evidence/t495-s5-lfn-rename.md) records the installer rename failure, addon repair and Win95 regression.
+
 [T495 Win95/Win98 addon compatibility](evidence/t495-s5-addon-compatibility.md) records the four addon repairs, final Win95 regression and remaining Win98 installation boundary.
 
 [T493 Win1.01 and Win2.03 GUI launch](evidence/t493-s1-win101-launch.md) records the shared add-on, main integration, and isolated desktop acceptance.
