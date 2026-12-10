@@ -2,7 +2,8 @@
 
 Static VxD for selected protected-mode INT21 services in the NTDOS-backed
 Win95/Win98 profile. It is not a complete LFN filesystem or DOS-return implementation.
-No host core, original guest instructions or shared installation are changed.
+Original guest instructions and shared installations are unchanged. The current
+LFN candidate also requires its matching worker VDD exports.
 
 To capture the original DOS predecessor for query version1, COMPAT95 loads
 before IFSHLP. Its lfn.asm exposes the existing saved INT21
@@ -60,9 +61,20 @@ Zero-length writes chain unchanged. Invalid ranges, failed locks and scratch
 reentry return explicit DOS/TCB errors without invoking the write. No guest
 instructions, filename checks or private page-in/file backend are introduced.
 
-## Single-file deletion
+## File deletion
 
-AX7141 with SI=0 follows the existing checked DS:DX path conversion and
-Unicode callback as operation12. SI!=0 chains unchanged to the original
-provider. The DLL owns mapped file deletion and returns real errors through
-the existing AX/CF and TCB_extErr path; no DOS file handle is allocated.
+AX7141 follows the existing checked DS:DX path conversion and Unicode callback
+as operation12. SI is preserved: zero selects one file, any nonzero value
+permits wildcard expansion. CX preserves the DOS search/must-have attributes.
+The DLL uses one mapped deletion backend for both modes and returns errors
+through the existing AX/CF and TCB_extErr path. Wildcard enumeration borrows
+and closes an original DEM search handle; no DOS file handle is allocated.
+
+## Additional namespace routing
+
+714E volume-label searches use the normal checked search-result path. 713B/7147
+route through the original DOS directory owner; 7147 writes DS:SI. 71AA queries
+write DS:DX while original providers retain SUBST state. 71A8 honors DX's
+explicit format and charset fields, including bounded UTF16 input and output;
+its generator remains the original DEM provider. Other path results continue
+to use ES:DI. This is protected-mode routing, not bare-DOS LFN support.

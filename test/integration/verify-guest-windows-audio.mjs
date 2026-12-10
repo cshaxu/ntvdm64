@@ -9,9 +9,9 @@ import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windo
 import { captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
 
 const { Version, Kind, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot, SurfaceObserver,
-    MidiPort = '-1', FullscreenRoundtrip = '0' } =
+    LfnAddonRoot, MidiPort = '-1', FullscreenRoundtrip = '0' } =
     fixtureOptions(['Version', 'Kind', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'],
-        ['ProbeInstallRoot', 'SurfaceObserver', 'MidiPort', 'FullscreenRoundtrip']);
+        ['ProbeInstallRoot', 'SurfaceObserver', 'MidiPort', 'FullscreenRoundtrip', 'LfnAddonRoot']);
 assert(['31', '95'].includes(Version) && ['wav', 'midi', 'both'].includes(Kind), 'Unknown Windows audio case');
 assert(FullscreenRoundtrip === '0' || (FullscreenRoundtrip === '1' && Kind === 'both'), 'Fullscreen roundtrip requires paired audio');
 const roundtrip = FullscreenRoundtrip === '1';
@@ -107,7 +107,8 @@ function verifyWin95Drivers() {
     assert(dword(52) > 0, 'PDB PSP service calls not witnessed');
     const images = ['rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'insignia.386'].map(name => {
         const sha256 = hashFile(path.join(patch, name));
-        assert.equal(sha256, hashFile(path.join(release, name)), 'Wrong staged driver: ' + name);
+        const expectedRoot = LfnAddonRoot && ['lfncmp95.386', 'LFNCMP95.DLL'].includes(name) ? LfnAddonRoot : release;
+        assert.equal(sha256, hashFile(path.join(expectedRoot, name)), 'Wrong staged driver: ' + name);
         return { name, sha256 };
     });
     writeJson(path.join(out, 'win95-drivers.json'), { images, mouseInstance: { registered: true, callback: true },
@@ -158,6 +159,18 @@ try {
     const selection = [destination, copy.Task, Version, '0', '0', 'install'];
     if (!windows95) selection.push('2');
     await runGuestCommand('select-guest-launch', selection, out, 'select.txt');
+    if (LfnAddonRoot) {
+        assert(windows95, 'LFN candidate input is only valid for the Windows 95 gate');
+        const lfnRoot = fs.realpathSync(LfnAddonRoot);
+        const files = ['lfncmp95.386', 'LFNCMP95.DLL'];
+        await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task,
+            ...files.flatMap(name => [path.join(lfnRoot, name), name])], out, 'lfn-candidate-staging.txt');
+        writeJson(path.join(out, 'lfn-candidate-inputs.json'), files.map(name => {
+            const sha256 = hashFile(path.join(lfnRoot, name));
+            assert.equal(hashFile(path.join(destination, 'PATCH', name)), sha256);
+            return { name, source: path.join(lfnRoot, name), sha256 };
+        }));
+    }
     const profileLog = path.join(out, 'profile-build.txt');
     const profile = await buildFixture(['x86', 'win31-profile', destination], { stdout: profileLog });
     assert.equal(profile.exit, 0, 'MCI witnesses did not build');

@@ -20,20 +20,50 @@ static SETCF set_cf;
 static SETAX set_ax;
 static MAP map_guest;
 static OPEN open_guest;
+typedef BOOL (WINAPI *DELETE_FILE)(LPCWSTR);
+static DELETE_FILE delete_guest;
 static ALLOCATE allocate_dos;
 static ASSOCIATE associate_dos;
 typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
 typedef ULONG (__cdecl *SEARCH_ALLOCATE)(HANDLE);
-typedef HANDLE (__cdecl *SEARCH_GET)(USHORT);
 typedef BOOL (__cdecl *SEARCH_CLOSE)(USHORT);
 static FIND find_guest;
 static SEARCH_ALLOCATE allocate_search;
-static SEARCH_GET get_search;
 static SEARCH_CLOSE close_search;
+typedef DWORD (__cdecl *SEARCH_RESULT)(USHORT, USHORT, BOOL, PWIN32_FIND_DATAW);
+static SEARCH_RESULT search_result;
 typedef DWORD (__cdecl *CONVERT_TIME)(FILETIME *, FILETIME *, UINT);
 static CONVERT_TIME convert_time;
+typedef struct { WORD uDosDate, uDosTime, uMilliseconds; } DOS_TIME_INFO;
+typedef DWORD (__cdecl *TIME_CONTROL)(UINT, FILETIME *, DOS_TIME_INFO *);
+typedef BOOL (__cdecl *USE_UTC)(HANDLE);
+static TIME_CONTROL time_control;
+static USE_UTC use_utc;
+typedef DWORD (__cdecl *QUERY_PATH)(LPCWSTR,LPWSTR,USHORT,USHORT);
+static QUERY_PATH query_path;
+typedef DWORD (__cdecl *DIRECTORY)(USHORT,LPCWSTR,LPWSTR,USHORT);
+static DIRECTORY directory_guest;
+typedef DWORD (__cdecl *SUBST)(USHORT,USHORT,LPWSTR,USHORT);
+static SUBST subst_guest;
+typedef DWORD (__cdecl *SHORT_NAME)(LPWSTR,LPCWSTR,USHORT);
+static SHORT_NAME generate_short;
 static BOOL ready;
+__declspec(dllimport) BOOLEAN NTAPI RtlIsNameInExpression(PUNICODE_STRING,PUNICODE_STRING,BOOLEAN,PWCH);
+__declspec(dllimport) WCHAR NTAPI RtlUpcaseUnicodeChar(WCHAR);
 typedef char request_size_is_1156[sizeof(LFN_REQUEST) == 1156 ? 1 : -1];
+
+static BOOL valid_request(const LFN_REQUEST *r)
+{
+    return r->size == sizeof(*r) && r->version == LFN_VERSION && !r->reserved;
+}
+
+static BOOL valid_path(const uint16_t *path, WORD chars)
+{
+    unsigned i;
+    if (!chars || chars >= LFN_PATH_CHARS || path[chars]) return FALSE;
+    for (i = 0; i < chars; ++i) if (!path[i]) return FALSE;
+    return TRUE;
+}
 
 /* Interpret the original 716C action/access/share fields. The byte-to-Unicode
  * conversion belongs to IFSMGR in the guest, before this boundary. */
@@ -44,16 +74,12 @@ static DWORD open_request(LFN_REQUEST *r)
     HANDLE file;
     PVOID sft;
     SHORT handle;
-    unsigned i;
     SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, FALSE};
     r->handle = 0xffff;
     r->taken = 0;
-    if (r->size != sizeof(*r) || r->version != LFN_VERSION || r->operation != 1 ||
-        !r->pdb || (r->pdb & 0xffff) || !r->chars || r->chars >= LFN_PATH_CHARS ||
-        r->path[r->chars] || (r->mode & ~0xf7ffu) || (r->attributes & ~0x27u))
+    if (!valid_request(r) || r->operation != 1 ||
+        !r->pdb || (r->pdb & 0xffff) || !valid_path(r->path,r->chars) || (r->mode & ~0xf7ffu) || (r->attributes & ~0x27u))
         return ERROR_INVALID_PARAMETER;
-    for (i = 0; i < r->chars; ++i)
-        if (!r->path[i]) return ERROR_INVALID_PARAMETER;
     switch (r->action) {
     case 1: disposition = OPEN_EXISTING; break;
     case 2: disposition = TRUNCATE_EXISTING; break;
@@ -128,13 +154,6 @@ static DWORD native_error(NTSTATUS status)
     return status >= 0 ? 0 : convert ? convert(status) : ERROR_GEN_FAILURE;
 }
 
-static BOOL valid_path(const uint16_t *path, WORD chars)
-{
-    unsigned i;
-    if (!chars || chars >= LFN_PATH_CHARS || path[chars]) return FALSE;
-    for (i = 0; i < chars; ++i) if (!path[i]) return FALSE;
-    return TRUE;
-}
 
 static DWORD split_parent(LPCWSTR path, WCHAR parent[LFN_PATH_CHARS],
                           LPCWSTR *leaf)
@@ -259,6 +278,95 @@ static DWORD generated_alias(HANDLE file, LPCWSTR leaf)
     }
     return ERROR_FILE_EXISTS;
 }
+/* Original DOS owns date packing, rounding and volume time policy. Native
+ * handle APIs own storage; Unicode paths have already crossed the map once. */
+static DWORD attribute_time(LFN_REQUEST *r, HANDLE file)
+{
+    DOS_TIME_INFO *info=(DOS_TIME_INFO *)r->find_metadata;
+    FILETIME times[3];
+    unsigned index=r->mode>=7?0:r->mode>=5?1:2;
+    DWORD status;
+    r->taken=r->attributes;
+    if(r->mode&1) {
+        status=time_control(1,&times[index],info);
+        if(status)return native_error((NTSTATUS)status);
+        if(!SetFileTime(file,index==0?&times[0]:NULL,
+            index==1?&times[1]:NULL,index==2?&times[2]:NULL))return GetLastError();
+    } else {
+        if(!GetFileTime(file,&times[0],&times[1],&times[2]))return GetLastError();
+        status=time_control(use_utc(file)?0x10:0,&times[index],info);
+        /* Original DEM permits its clamped last-write date on invalid data. */
+        if(status && !(r->mode==4 && native_error((NTSTATUS)status)==ERROR_INVALID_DATA))
+            return native_error((NTSTATUS)status);
+    }
+    return 0;
+}
+
+static DWORD compressed_size(LFN_REQUEST *r,HANDLE file)
+{
+    FILE_COMPRESSION_INFO info;
+    if(!GetFileInformationByHandleEx(file,FileCompressionInfo,&info,sizeof(info)))
+        return GetLastError();
+    r->find_metadata[0]=info.CompressedFileSize.LowPart;
+    r->handle=(WORD)info.CompressedFileSize.LowPart;
+    return 0;
+}
+
+/* Both enumeration and wildcard deletion borrow the original DOS search owner. */
+static DWORD open_search(LPCWSTR path,WORD attributes,WIN32_FIND_DATAW *found,WORD *handle)
+{
+    HANDLE native=find_guest(path,found);
+    ULONG dos;
+    DWORD status;
+    *handle=0;
+    if(native==INVALID_HANDLE_VALUE)return GetLastError();
+    dos=allocate_search(native);
+    if(dos==(ULONG)-1) {FindClose(native);return ERROR_NOT_ENOUGH_MEMORY;}
+    status=search_result((WORD)dos,attributes,TRUE,found);
+    if(status) {close_search((WORD)dos);return native_error((NTSTATUS)status);}
+    *handle=(WORD)dos;
+    return 0;
+}
+
+/* DOS SI!=0 enables wildcard expansion. Both routes delete through the same
+ * mapped Win32 facade; no separate matcher, mapping or handle registry. */
+static DWORD delete_request(LFN_REQUEST *r)
+{
+    WCHAR path[LFN_PATH_CHARS],*leaf,*part;
+    WIN32_FIND_DATAW found;
+    WORD search;
+    DWORD error,status;
+    size_t prefix,length;
+    BOOL deleted=FALSE;
+    r->handle=0;r->taken=0;
+    if(!valid_request(r) || !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
+    if(!r->action) {
+        if(wcspbrk((LPCWSTR)r->path,L"*?"))return ERROR_INVALID_PARAMETER;
+        return delete_guest((LPCWSTR)r->path)?0:GetLastError();
+    }
+    if(!r->pdb || (r->pdb&0xffff))return ERROR_INVALID_PARAMETER;
+    wcscpy_s(path,LFN_PATH_CHARS,(LPCWSTR)r->path);
+    for(part=path;*part;++part)if(*part==L'/')*part=L'\\';
+    leaf=wcsrchr(path,L'\\');
+    leaf=leaf?leaf+1:path+(path[1]==L':'?2:0);
+    prefix=(size_t)(leaf-path);
+    error=open_search(path,r->attributes,&found,&search);
+    if(error)return error;
+    for(;;) {
+        length=wcslen(found.cFileName);
+        if(prefix+length>=LFN_PATH_CHARS) {error=ERROR_FILENAME_EXCED_RANGE;break;}
+        memcpy(leaf,found.cFileName,(length+1)*sizeof(WCHAR));
+        if(!delete_guest(path)) {error=GetLastError();break;}
+        deleted=TRUE;
+        status=search_result(search,0,FALSE,&found);
+        if(status) {error=native_error((NTSTATUS)status);break;}
+    }
+    close_search(search);
+    /* Retain original DOS behavior: stop at the first failure, but report
+     * success if at least one matching file was deleted before that failure. */
+    return deleted?0:error;
+}
+
 static DWORD namespace_request(LFN_REQUEST *r)
 {
     LPCWSTR path = (LPCWSTR)r->path, leaf, old_leaf;
@@ -269,7 +377,7 @@ static DWORD namespace_request(LFN_REQUEST *r)
     FILE_BASIC_INFO basic;
     BOOL long_target=FALSE;
     r->handle = 0; r->taken = 0;
-    if (r->size != sizeof(*r) || r->version != LFN_VERSION || r->reserved ||
+    if (!valid_request(r) ||
         !valid_path(r->path,r->chars)) return ERROR_INVALID_PARAMETER;
     if (r->operation == 2 || r->operation == 5) {
         LPCWSTR destination = r->operation == 5 ? (LPCWSTR)r->second_path : path;
@@ -330,36 +438,42 @@ static DWORD namespace_request(LFN_REQUEST *r)
         }
         goto done;
     }
-    if (r->operation == 12 && (r->action || wcspbrk(path,L"*?")))
-        return ERROR_INVALID_PARAMETER;
-    if (r->operation != 12 && (r->operation < 3 || r->operation > 6))
+    if (r->operation < 3 || r->operation > 6)
         return ERROR_INVALID_FUNCTION;
-    if (r->operation == 4 && (r->mode > 1 ||
-        (r->mode == 1 && (r->attributes & ~0x37u)))) return ERROR_INVALID_PARAMETER;
-    file = open_guest(path,FILE_READ_ATTRIBUTES |
-        ((r->operation == 3 || r->operation == 12) ? DELETE : 0) |
-        (r->operation == 4 && r->mode == 1 ? FILE_WRITE_ATTRIBUTES : 0),
-        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS |
-        (r->operation == 12 ? FILE_FLAG_OPEN_REPARSE_POINT : 0),NULL);
-    if (file == INVALID_HANDLE_VALUE) return GetLastError();
-    if (!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic))) {
-        error = GetLastError(); goto done;
+    if (r->operation == 4) {
+        if (r->mode > 8) return ERROR_INVALID_PARAMETER;
+        /* Original DOS ignores volume-id, rejects other non-settable bits. */
+        if (r->mode == 1 && (r->attributes & ~0x2fu)) return ERROR_ACCESS_DENIED;
     }
+    file = open_guest(path,
+        (r->operation == 4 && (r->mode & 1) ? FILE_WRITE_ATTRIBUTES : FILE_READ_ATTRIBUTES) |
+        (r->operation == 3 ? DELETE : 0),
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS,NULL);
+    if (file == INVALID_HANDLE_VALUE) return GetLastError();
     switch (r->operation) {
-    case 3:
-    case 12: {
+    case 3: {
         FILE_DISPOSITION_INFO disposition = {TRUE};
-        BOOL directory = (basic.FileAttributes&FILE_ATTRIBUTE_DIRECTORY) != 0;
-        if (r->operation == 3 && !directory) error = ERROR_DIRECTORY;
-        else if (r->operation == 12 && directory) error = ERROR_ACCESS_DENIED;
+        BOOL directory;
+        if (!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic))) {
+            error=GetLastError();break;
+        }
+        directory = (basic.FileAttributes&FILE_ATTRIBUTE_DIRECTORY) != 0;
+        if (!directory) error = ERROR_DIRECTORY;
         else if (!SetFileInformationByHandle(file,FileDispositionInfo,
                                              &disposition,sizeof(disposition)))
             error = GetLastError();
         break;
     }
     case 4:
-        if (!r->mode) r->taken = (WORD)(basic.FileAttributes&0x37);
+        r->handle=0x7143;r->taken=r->attributes;
+        if(r->mode==2) {error=compressed_size(r,file);break;}
+        if(r->mode>=3) {error=attribute_time(r,file);break;}
+        if (!r->mode) {
+            if(!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic)))
+                error=GetLastError();
+            else r->handle = r->taken = (WORD)(basic.FileAttributes&0x37);
+        }
         else {
             memset(&basic,0,sizeof(basic));
             basic.FileAttributes = (r->attributes & 0x27) ? (r->attributes & 0x27) : FILE_ATTRIBUTE_NORMAL;
@@ -376,7 +490,7 @@ static DWORD namespace_request(LFN_REQUEST *r)
         else {
             unsigned i;
             /* Only the original DOS-visible capability bits cross this ABI. */
-            r->volume_flags = flags & 0x8007;
+            r->volume_flags = (flags & 0x8007) | 0x4000;
             r->maximum_component = min(maximum,LFN_PATH_CHARS-1);
             r->maximum_path = LFN_PATH_CHARS;
             for (i=0; i<32; ++i) {
@@ -384,8 +498,6 @@ static DWORD namespace_request(LFN_REQUEST *r)
                 r->filesystem[i] = (char)filesystem[i];
                 if (!filesystem[i]) break;
             }
-            /* LFN capability is intentionally withheld until guest routing
-             * and the required namespace services pass integration. */
         }
         break;
     }
@@ -402,110 +514,182 @@ done:
 
 /* DOS supplies the selected drive and its current directory through the SYS
  * callback. Normalize a fully qualified guest string (no host cwd lookup),
- * then query each component through the existing mapped wide find facade. */
+ * then call original DEM Unicode path providers, including their SUBST policy. */
 static DWORD path_request(LFN_REQUEST *r)
 {
-    WCHAR joined[LFN_PATH_CHARS], full[LFN_PATH_CHARS], output[LFN_PATH_CHARS];
-    LPCWSTR input=(LPCWSTR)r->path, tail, cwd=(LPCWSTR)r->second_path;
-    WCHAR *part,*end;
-    size_t used=3, count;
-    DWORD n;
-    BOOL absolute;
-    if(r->size!=sizeof(*r) || r->version!=LFN_VERSION || r->reserved ||
-       r->mode>2 || r->action<1 || r->action>26 ||
-       !valid_path(r->path,r->chars) || r->second_chars>=LFN_PATH_CHARS ||
-       r->second_path[r->second_chars]) return ERROR_INVALID_PARAMETER;
-    for(n=0;n<r->second_chars;++n)if(!r->second_path[n])return ERROR_INVALID_PARAMETER;
-    tail=input;
-    if(input[1]==L':'){
-        WCHAR drive=input[0];
-        if(drive>=L'a' && drive<=L'z')drive-=L'a'-L'A';
-        if(drive!=L'A'+r->action-1)return ERROR_INVALID_DRIVE;
-        tail+=2;
-    }
-    absolute=tail[0]==L'\\' || tail[0]==L'/';
-    joined[0]=(WCHAR)(L'A'+r->action-1);joined[1]=L':';joined[2]=L'\\';joined[3]=0;
-    if(!absolute && r->second_chars){
-        count=r->second_chars;
-        if(used+count+1>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-        memcpy(joined+used,cwd,count*sizeof(WCHAR));used+=count;
-        joined[used++]=L'\\';
-    }
-    if(absolute)++tail;
-    count=wcslen(tail);
-    if(used+count>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-    memcpy(joined+used,tail,(count+1)*sizeof(WCHAR));
-    n=GetFullPathNameW(joined,LFN_PATH_CHARS,full,NULL);
-    if(!n)return GetLastError();
-    if(n>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-    if(!r->mode)wcscpy_s(output,LFN_PATH_CHARS,full);
+    WCHAR joined[LFN_PATH_CHARS];
+    LPCWSTR input=(LPCWSTR)r->path,tail,cwd=(LPCWSTR)r->second_path;
+    size_t used=3,count;
+    DWORD n,status;
+    BOOL absolute,unc;
+    if(!valid_request(r) || (r->mode&~0x8003) || (r->mode&0xff)>2 ||
+       !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
+    unc=input[0]==L'\\' && input[1]==L'\\';
+    if(unc)wcscpy_s(joined,LFN_PATH_CHARS,input);
     else {
-        memcpy(output,full,3*sizeof(WCHAR));output[3]=0;used=3;
-        part=full+3;
-        while(*part){
-            WIN32_FIND_DATAW found;
-            HANDLE search;
-            LPCWSTR name;
-            WCHAR saved;
-            end=wcschr(part,L'\\');
-            if(!end)end=part+wcslen(part);
-            saved=*end;*end=0;
-            search=find_guest(full,&found);
-            *end=saved;
-            if(search==INVALID_HANDLE_VALUE)return GetLastError();
-            FindClose(search);
-            name=r->mode==1 && found.cAlternateFileName[0] ?
-                found.cAlternateFileName : found.cFileName;
-            count=wcslen(name);
-            if(used+count+(saved?1:0)>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-            memcpy(output+used,name,count*sizeof(WCHAR));used+=count;
-            if(saved)output[used++]=L'\\';
-            output[used]=0;
-            if(!saved)break;
-            part=end+1;
+        if(r->action<1 || r->action>26 || r->second_chars>=LFN_PATH_CHARS ||
+           r->second_path[r->second_chars])return ERROR_INVALID_PARAMETER;
+        for(n=0;n<r->second_chars;++n)if(!cwd[n])return ERROR_INVALID_PARAMETER;
+        tail=input;
+        if(input[1]==L':') {
+            WCHAR drive=input[0];
+            if(drive>=L'a' && drive<=L'z')drive-=L'a'-L'A';
+            if(drive!=L'A'+r->action-1)return ERROR_INVALID_DRIVE;
+            tail+=2;
         }
+        absolute=tail[0]==L'\\' || tail[0]==L'/';
+        joined[0]=(WCHAR)(L'A'+r->action-1);joined[1]=L':';joined[2]=L'\\';joined[3]=0;
+        if(!absolute && r->second_chars) {
+            count=r->second_chars;
+            if(used+count+1>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
+            memcpy(joined+used,cwd,count*sizeof(WCHAR));used+=count;
+            joined[used++]=L'\\';
+        }
+        if(absolute)++tail;
+        count=wcslen(tail);
+        if(used+count>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
+        memcpy(joined+used,tail,(count+1)*sizeof(WCHAR));
     }
-    r->second_chars=(WORD)wcslen(output);
-    memcpy(r->second_path,output,(r->second_chars+1)*sizeof(WCHAR));
+    status=query_path(joined,(LPWSTR)r->second_path,LFN_PATH_CHARS,r->mode);
+    if(status)return native_error((NTSTATUS)status);
+    r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
     r->handle=0;r->taken=0;
     return 0;
 }
 
+static DWORD short_name_request(LFN_REQUEST *r)
+{
+    DWORD status;
+    if(!valid_request(r) || !valid_path(r->path,r->chars) || r->mode>1)
+        return ERROR_INVALID_PARAMETER;
+    if(wcspbrk((LPCWSTR)r->path,L"\\/:"))return ERROR_INVALID_NAME;
+    memset(r->second_path,0,sizeof(r->second_path));
+    status=generate_short((LPWSTR)r->second_path,(LPCWSTR)r->path,r->mode);
+    if(status)return native_error((NTSTATUS)status);
+    r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
+    r->handle=0;r->taken=0;
+    return 0;
+}
+
+static DWORD subst_request(LFN_REQUEST *r)
+{
+    DWORD status;
+    if(!valid_request(r))return ERROR_INVALID_PARAMETER;
+    if(r->mode>2)return ERROR_INVALID_FUNCTION;
+    if(!r->action || r->action>26)return ERROR_INVALID_DRIVE;
+    if(!r->mode && !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
+    r->handle=0;r->taken=0;
+    status=subst_guest(r->mode,r->action,(LPWSTR)(r->mode==2?r->second_path:r->path),LFN_PATH_CHARS);
+    if(!status && r->mode==2)r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
+    return status?native_error((NTSTATUS)status):0;
+}
+
+static DWORD directory_request(LFN_REQUEST *r)
+{
+    DWORD status;
+    size_t length;
+    if(!valid_request(r))return ERROR_INVALID_PARAMETER;
+    r->handle=0;r->taken=0;
+    if(r->operation==13) {
+        if(!valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
+        status=directory_guest(0,(LPCWSTR)r->path,NULL,0);
+    } else {
+        if(r->mode>26)return ERROR_INVALID_DRIVE;
+        status=directory_guest(r->mode,NULL,(LPWSTR)r->second_path,LFN_PATH_CHARS);
+        if(!status) {
+            length=wcslen((LPCWSTR)r->second_path);
+            if(length<3 || r->second_path[1]!=L':' || r->second_path[2]!=92)
+                return ERROR_INVALID_DATA;
+            length-=3;
+            memmove(r->second_path,r->second_path+3,(length+1)*sizeof(WCHAR));
+            r->second_chars=(WORD)length;
+        }
+    }
+    return status?native_error((NTSTATUS)status):0;
+}
+
 /* Reuse the original DEM search table, including its PSP checks and DOS_Abort
  * cleanup. No addon search-handle registry or native handles in guest memory.
- * The Win32 unfiltered/date-format0 contract is the selected boundary; other
- * DOS attribute filters remain with the original guest provider. */
+ * The worker binding retains original DEM attribute filters for both native
+ * and original-DOS-created searches. Label-only entries share that same owner. */
+/* Only the volume label is synthesized: query the existing mapped directory
+ * handle, use the native wildcard matcher, and borrow the original DEM table. */
+static DWORD volume_search(LPCWSTR input,WIN32_FIND_DATAW *found,WORD *handle)
+{
+    WCHAR parent[LFN_PATH_CHARS],pattern[LFN_PATH_CHARS],*leaf,*p;
+    UNICODE_STRING expression,name;
+    HANDLE directory;
+    DWORD error=0,status;
+    ULONG allocated;
+    BOOL matches;
+    wcscpy_s(parent,LFN_PATH_CHARS,input);
+    for(p=parent;*p;++p)if(*p==L'/')*p=L'\\';
+    leaf=wcsrchr(parent,L'\\');
+    leaf=leaf?leaf+1:parent+(parent[1]==L':'?2:0);
+    if(!*leaf)return ERROR_FILE_NOT_FOUND;
+    wcscpy_s(pattern,LFN_PATH_CHARS,leaf);
+    if(leaf==parent || leaf[-1]==L':')wcscpy_s(leaf,LFN_PATH_CHARS-(leaf-parent),L".");
+    else *leaf=0;
+    directory=open_guest(parent,FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS,NULL);
+    if(directory==INVALID_HANDLE_VALUE)return GetLastError();
+    memset(found,0,sizeof(*found));
+    if(!GetVolumeInformationByHandleW(directory,found->cFileName,LFN_PATH_CHARS,
+                                      NULL,NULL,NULL,NULL,0))error=GetLastError();
+    CloseHandle(directory);
+    if(error)return error;
+    if(!found->cFileName[0])return ERROR_FILE_NOT_FOUND;
+    /* Win32 wildcard spelling to native DOS expression; native RTL owns matching. */
+    if(!wcscmp(pattern,L"*.*"))wcscpy_s(pattern,LFN_PATH_CHARS,L"*");
+    for(p=pattern;*p;++p) {
+        if(*p==L'?')*p=L'>';
+        else if(*p==L'*' && p[1]==L'.')*p=L'<';
+        else if(*p==L'.' && (!p[1] || p[1]==L'?' || p[1]==L'*'))*p=L'"';
+        else *p=RtlUpcaseUnicodeChar(*p);
+    }
+    expression.Buffer=pattern;expression.Length=(USHORT)(wcslen(pattern)*sizeof(WCHAR));
+    expression.MaximumLength=expression.Length;
+    name.Buffer=found->cFileName;name.Length=(USHORT)(wcslen(found->cFileName)*sizeof(WCHAR));
+    name.MaximumLength=name.Length;
+    __try {matches=RtlIsNameInExpression(&expression,&name,TRUE,NULL);}
+    __except(GetExceptionCode()==0xc0000017?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH) {
+        return ERROR_NOT_ENOUGH_MEMORY;
+    }
+    if(!matches)return ERROR_FILE_NOT_FOUND;
+    found->dwFileAttributes=8;
+    allocated=allocate_search(INVALID_HANDLE_VALUE);
+    if(allocated==(ULONG)-1)return ERROR_NOT_ENOUGH_MEMORY;
+    *handle=(WORD)allocated;
+    status=search_result(*handle,0x0808,TRUE,found);
+    if(status) {close_search(*handle);*handle=0;return native_error((NTSTATUS)status);}
+    return 0;
+}
+
 static DWORD search_request(LFN_REQUEST *r)
 {
     WIN32_FIND_DATAW found;
-    HANDLE search;
-    ULONG dos;
-    if (r->size != sizeof(*r) || r->version != LFN_VERSION || r->reserved ||
+    DWORD status,error;
+    if (!valid_request(r) ||
         !r->pdb || (r->pdb&0xffff)) return ERROR_INVALID_PARAMETER;
     r->taken = 0; r->handle = 0;
     if (r->operation == 10)
         return close_search(r->mode) ? 0 : ERROR_INVALID_HANDLE;
     if (r->action > 1) return ERROR_INVALID_PARAMETER;
     if (r->operation == 8) {
-        if (!valid_path(r->path,r->chars) || (r->attributes&0xff00) ||
-            (r->attributes&0x16)!=0x16) return ERROR_INVALID_PARAMETER;
-        search = find_guest((LPCWSTR)r->path,&found);
-        if (search == INVALID_HANDLE_VALUE) return GetLastError();
-        dos = allocate_search(search);
-        if (dos == (ULONG)-1) {
-            FindClose(search);
-            return ERROR_NOT_ENOUGH_MEMORY;
-        }
-        r->handle = (WORD)dos;
+        if (!valid_path(r->path,r->chars))
+            return ERROR_INVALID_PARAMETER;
+        error=r->attributes==0x0808?volume_search((LPCWSTR)r->path,&found,&r->handle):
+            open_search((LPCWSTR)r->path,r->attributes,&found,&r->handle);
+        if(error)return error;
     } else if (r->operation == 9) {
-        search = get_search(r->mode);
-        if (search == INVALID_HANDLE_VALUE) return ERROR_INVALID_HANDLE;
-        if (!FindNextFileW(search,&found)) return GetLastError();
+        status = search_result(r->mode,0,FALSE,&found);
+        if (status) return native_error((NTSTATUS)status);
         r->handle = 0;
     } else return ERROR_INVALID_FUNCTION;
     if (r->action == 1) {
         FILETIME times[3];
-        DWORD status = convert_time(&times[0], &found.ftCreationTime, 1);
+        status = convert_time(&times[0], &found.ftCreationTime, 1);
         if (!status) status = convert_time(&times[1], &found.ftLastAccessTime, 1);
         if (!status) status = convert_time(&times[2], &found.ftLastWriteTime, 1);
         if (status) {
@@ -535,14 +719,21 @@ static BOOL bind_worker(void)
     set_ax = (SETAX)GetProcAddress(worker, "setAX");
     map_guest = (MAP)GetProcAddress(worker, "MGetVdmPointer");
     open_guest = (OPEN)GetProcAddress(worker, "compat_fs_CreateFileW");
+    delete_guest = (DELETE_FILE)GetProcAddress(worker, "compat_fs_DeleteFileW");
     allocate_dos = (ALLOCATE)GetProcAddress(worker, "VDDAllocateDosHandle");
     associate_dos = (ASSOCIATE)GetProcAddress(worker, "VDDAssociateNtHandle");
     find_guest = (FIND)GetProcAddress(worker, "compat_fs_FindFirstFileW");
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
-    get_search = (SEARCH_GET)GetProcAddress(worker, "demWOWLFNGetSearchHandle");
-    close_search = (SEARCH_CLOSE)GetProcAddress(worker, "demWOWLFNCloseSearchHandle");
+    close_search = (SEARCH_CLOSE)GetProcAddress(worker, "ntvdm_lfn_search_close");
     convert_time = (CONVERT_TIME)GetProcAddress(worker, "dempLFNConvertFileTime");
-    ready = convert_time && find_guest && allocate_search && get_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
+    search_result = (SEARCH_RESULT)GetProcAddress(worker, "ntvdm_lfn_search_result");
+    time_control = (TIME_CONTROL)GetProcAddress(worker, "demLFNFileTimeControl");
+    use_utc = (USE_UTC)GetProcAddress(worker, "dempUseUTCTimeByHandle");
+    query_path = (QUERY_PATH)GetProcAddress(worker, "ntvdm_lfn_path");
+    directory_guest = (DIRECTORY)GetProcAddress(worker, "ntvdm_lfn_directory");
+    subst_guest = (SUBST)GetProcAddress(worker, "ntvdm_lfn_subst");
+    generate_short = (SHORT_NAME)GetProcAddress(worker, "ntvdm_lfn_short_name");
+    ready = generate_short && subst_guest && directory_guest && delete_guest && query_path && time_control && use_utc && search_result && convert_time && find_guest && allocate_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
             allocate_dos && associate_dos;
     return ready;
 }
@@ -574,9 +765,16 @@ void WINAPI LfnDispatch(void)
         map_guest(((ULONG)get_ds() << 16) | offset, sizeof(request), FALSE) : NULL;
     if (guest) {
         memcpy(&request, guest, sizeof(request));
-        error = request.operation == 1 ? open_request(&request) :
-            request.operation == 7 ? path_request(&request) :
-            request.operation >= 8 && request.operation <= 10 ? search_request(&request) : namespace_request(&request);
+        switch(request.operation) {
+        case 1:error=open_request(&request);break;
+        case 7:error=path_request(&request);break;
+        case 8:case 9:case 10:error=search_request(&request);break;
+        case 12:error=delete_request(&request);break;
+        case 13:case 14:error=directory_request(&request);break;
+        case 16:error=subst_request(&request);break;
+        case 15:error=short_name_request(&request);break;
+        default:error=namespace_request(&request);break;
+        }
         request.error = (WORD)error;
         memcpy(guest, &request, sizeof(request));
     }

@@ -1,0 +1,375 @@
+{
+  "task": "T495 S5 LFN API completion",
+  "base": "6b0a13a52",
+  "scope": "Protected-mode LFN; Win95 is the required guest integration target",
+  "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+  "publication": {
+    "hostHashes": 26,
+    "addonHashes": 2,
+    "at": "2026-12-10T19:12:52.954Z",
+    "experimentalCompat95Published": false
+  },
+  "package": {
+    "manifest": [
+      {
+        "name": "NTVDMD.DLL",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "F87CA0D371A9F4E4606133D6F7BAA68FD1B968E28BA9D660D9FE3B5B7F8FB3D3",
+        "inputSha256": "532FCC09B846657DFBF3750806B76229C16E33FAB6CD23F60610F860CC7FFE2A"
+      },
+      {
+        "name": "VJOY.DLL",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "CC32E7D0EB7010167DB438966AC129B67349F2152CB8A6F07F77691F23E7ECBD",
+        "inputSha256": "95DE893084AB0CF5D02FEED2D4CB70FE53453CCF57F6E5BEAE29CE318BFC8A8F"
+      },
+      {
+        "name": "VCDEX.DLL",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "7B87BAD5FB0C10080D31C887BC14F260F9033C911A3CD9327506CB48D11D9E8A",
+        "inputSha256": "1956A7F257A201E5C5D9B06D41DF3F0B165BC007F34CBA261C44C0C9F3FC761B"
+      },
+      {
+        "name": "run16.exe",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "F03AB8DB61DC491FE9AECDD0F51B3A8EE77A25830A6052A1514F118B470D7CC6",
+        "inputSha256": "D0010EACC4DF5FC3B6B0F09D5326DD41FC28CDDA400F934D1C6EDDC72810860E"
+      },
+      {
+        "name": "ntsrv.exe",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "C555448ED4BF0631BEAE0DEDA255CD374DD106C0CC4D67EE3267B0B5FEF5D213",
+        "inputSha256": "ECAD5514E7FE495C2452A28C55C9D96CCAFE6922120C4D3278D95747D985EFA1"
+      },
+      {
+        "name": "ntcon.exe",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "3A37ABF9CB2D5E68DED07A34376F539929899617AE8EDBDFAD34266BF1EDE9DC",
+        "inputSha256": "83613CDE039FCAA7EE24C837B6F9E9F881E710CA173C0911BF179D0D1F94F0A4"
+      },
+      {
+        "name": "ntvdm.exe",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "0E3C5BFF72446461A72392BE607D8017B607737C7E39281A0FEB8E4F6A1BE449",
+        "inputSha256": "EB52514B18FFE4F609E99231ED4A402B513F4EDB2313FF50F83EF01ED1749013"
+      },
+      {
+        "name": "ntvwm.exe",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "C62E38A235F460A11BE690A6815F2935CF73D51E98E7830D51AD776B3969524B",
+        "inputSha256": "B1BF817A5F511AC04607E70D1A0E7905C87C900C0AE88827DC77E6268F3786C9"
+      },
+      {
+        "name": "ntmon.exe",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "40C98C6E69D0F66C496A790C2B21FFB206FC69A440FCA07F30DA24431659C8C4",
+        "inputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+      },
+      {
+        "name": "WOW32.DLL",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "722439025827CD8BF09BFAF6676E4572DB27FBA74030A10FCA33CA651939D3A3",
+        "inputSha256": "AC7496710E554068F792451D9BFCE9BD987662BE3A726603AA27A0F6D1A9BE9C"
+      },
+      {
+        "name": "VDMREDIR.DLL",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "EDA5194AB19F5B4805CCD96E5350DA0B75AB657A9D3EE4E483742054D28E1596",
+        "inputSha256": "D3B6BA2DBFD9AD9A5C641F4D4966A25940F13142180E4F467A8A1637A8FE66CA"
+      },
+      {
+        "name": "nthook32.dll",
+        "machine": 332,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "55EA732FE921564A0A85DE02C13E843D805819ABC86A702D9953FB131AAFFD24",
+        "inputSha256": "9B0B41180FF3682EB68C5FC03C2AF7E756664B97B6692CC4D8125B1AFCF9A1CC"
+      },
+      {
+        "name": "nthook64.dll",
+        "machine": 34404,
+        "packageId": "9A29D63A-DC01-4A6A-9F69-26174BBA640D",
+        "sha256": "2F9A577D3ECB4383C1A2485A533778DE91A159E231325CBE2454FD018B837F3E",
+        "inputSha256": "2D8045D7315DDD5E0EFDD8BA3686B9A81BA9E469AA2C82DBDD532C22ABE2AFBD"
+      }
+    ],
+    "addons": [
+      {
+        "name": "lfncmp95.386",
+        "sha256": "7168A8A9372AB069FF0EB882FE8FFBE88D494288979CE62EFAE98D18E5EFD8CF"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
+      "sha256": "F8384C272C50BD282C3C17189E775929BFB318A4D4ED6C2F434BC9B7A9A85090"
+    },
+    {
+      "path": "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
+      "sha256": "02F5566BF4D7F19DC2E57D2B770DD4D8312CA6DFF0B522C031EDDEDC1A454DE0"
+    },
+    {
+      "path": "src/addon/win95-drv/lfncmp95-dll/request.h",
+      "sha256": "918C981B91AF8E7738280C788D29B440168474BF7E263E7F303FC88A5EA3F742"
+    },
+    {
+      "path": "src/ntvdm-exe/vdd/lfn.c",
+      "sha256": "1561C5522878916CBEC45FCDC78F71A1D8141A2D4AABD660C073FF7A3C075C4F"
+    },
+    {
+      "path": "tools/build/worker/private-exports.def",
+      "sha256": "8F75CE772F055E28E05B51537D2936B61AB74B43FE98CCD22F32189CCEF673F2"
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "sha256": "3385D0616146C12461040D2AA6FC2F4E3D194DD052DC4DDB74EBDD10CE120B99"
+    },
+    {
+      "path": "tools/build/addon/lfncmp95/CMakeLists.txt",
+      "sha256": "B0EEBBA7D50A64658F9A573F241C29CEA72B4D2B6E55B0F0C02737BF1B7E88E4"
+    },
+    {
+      "path": "test/addon/win95-drv/lfncmp95-386/lfncmp-machine-test.c",
+      "sha256": "25F128AB41B45EB88651894DBB098529F607B9DF4E916DAE8CE6D61CFC971756"
+    },
+    {
+      "path": "test/addon/win95-drv/lfncmp95-386/machine-payload.asm",
+      "sha256": "D118831F38D5E5128212D86BDC2249434F987F132F688C961ACF62EA12831687"
+    },
+    {
+      "path": "test/addon/win95-drv/lfncmp95-dll/vdd-contract.c",
+      "sha256": "00E59D3EC8D820B7E4206C3A052374740BFCA7378A25826AE563FD344FBD274F"
+    }
+  ],
+  "verification": {
+    "unitCount": 603,
+    "allUnitsPassed": true,
+    "gates": [
+      {
+        "gate": "unit-tests",
+        "passed": true,
+        "elapsedMs": 95941
+      },
+      {
+        "gate": "dos4gw-nesticle",
+        "passed": true,
+        "elapsedMs": 19794
+      },
+      {
+        "gate": "wow-sol-options",
+        "passed": true,
+        "elapsedMs": 25175
+      },
+      {
+        "gate": "win31-desktop-audio",
+        "passed": true,
+        "elapsedMs": 83695
+      },
+      {
+        "gate": "win95-desktop-audio",
+        "passed": true,
+        "elapsedMs": 139466
+      }
+    ],
+    "completeFull": false,
+    "win95": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 0
+      },
+      "receiptSha256": "F3646A46090F7093D826E1F958B97AEA72CED8816156DF72BE188F5086EC93F9",
+      "requests": 23,
+      "successes": 19,
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Guest public APIs with independent retained-directory verification; not installation acceptance"
+    }
+  },
+  "supplementaryWin98": {
+    "required": false,
+    "result": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 10
+      },
+      "requests": 21,
+      "successes": 18,
+      "receiptSha256": "D213DFAE392758C51A1C9331F2D24CCF1DF32079AD78C92861C1DF213F758B60",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+    },
+    "compatSha256": "66EB6E456121A2F5F0ADB50CAE79C3A31FFB7919B3AAA8B431C2782260AF1900",
+    "profile": "Stopped w98t194 with experimental DOS7.1 and existing NLSFUNC/NLSSET; copied only",
+    "sourceUnchanged": [
+      {
+        "name": "WINDOWS/SYSTEM.DAT",
+        "sha256": "9E4E6CB437B00DACA14A77DAE541ADA56C0EF3B959F18BD579B74E3584B3FA4D"
+      },
+      {
+        "name": "WINDOWS/USER.DAT",
+        "sha256": "2F41904576CF3158D9BD03C2326C9A2C4531E8219E66C528378349474126BDCB"
+      },
+      {
+        "name": "WINDOWS/SYSTEM.INI",
+        "sha256": "673E84D9BA6D7DE5F1C3BFEEADB95B2E79528C80FD211A8E0A3F611F4B9C4A10"
+      },
+      {
+        "name": "WINDOWS/WIN.INI",
+        "sha256": "AAD65254FE05878BFCFB9A6D0994EC72EE2593C08D1B81A8801AF7AB1F6DB8CF"
+      }
+    ]
+  },
+  "isolationIncident": {
+    "rejectedRun": "win95-api",
+    "reason": "Preserved source ROOT.DOS used host-absolute O:/drivec/WINDOWS",
+    "recovery": {
+      "restored": [
+        {
+          "file": "WINDOWS/IOS.LOG",
+          "afterAttemptSha256": "5761fded2af3cb537d84822bd829ae4f21f264ccd791e0af3e2d619a398d850c",
+          "restoredSha256": "8c1c024b0cc91c81b7cd08a6fc48c7eef0d4e9794619438ae2ffea50eda6efc3",
+          "restoredTimes": [
+            [
+              3621402264,
+              31295692
+            ],
+            [
+              3160370086,
+              31295701
+            ],
+            [
+              4031814624,
+              31295692
+            ]
+          ]
+        },
+        {
+          "file": "WINDOWS/SYSTEM.DA0",
+          "afterAttemptSha256": "72f30113a1f804d471213ce667c12b8a3f083095a26e7a02984db1b66e262141",
+          "restoredSha256": "a1f113019bcfe664f3105daa92e00c6f76d909d7b308593641b04852de9d88a8",
+          "restoredTimes": [
+            [
+              4094351435,
+              31295692
+            ],
+            [
+              3161185288,
+              31295701
+            ],
+            [
+              4095614864,
+              31295692
+            ]
+          ]
+        },
+        {
+          "file": "WINDOWS/SYSTEM.DAT",
+          "afterAttemptSha256": "7a4965c64078a36619ec9d3975f98ee0bb1e46d78f44e6ab01d9f39694c4053c",
+          "restoredSha256": "72f30113a1f804d471213ce667c12b8a3f083095a26e7a02984db1b66e262141",
+          "restoredTimes": [
+            [
+              1693941969,
+              31294749
+            ],
+            [
+              3044645221,
+              31295701
+            ],
+            [
+              4098484359,
+              31295692
+            ]
+          ]
+        },
+        {
+          "file": "WINDOWS/USER.DA0",
+          "afterAttemptSha256": "02d79dfe6365ff6821fd8f47d556c259fac85f1b499abaef5738c1378248508d",
+          "restoredSha256": "e2eeb24c6ffdf2a8af98f5f536ba01df81e3567190cff9ba5f7791089526eecd",
+          "restoredTimes": [
+            [
+              4093825474,
+              31295692
+            ],
+            [
+              3161333213,
+              31295701
+            ],
+            [
+              4094013704,
+              31295692
+            ]
+          ]
+        },
+        {
+          "file": "WINDOWS/USER.DAT",
+          "afterAttemptSha256": "b17bc7d0845b3a22f0f844368119f6fca009d9a2cc3e0f18e0b9d60089361b23",
+          "restoredSha256": "02d79dfe6365ff6821fd8f47d556c259fac85f1b499abaef5738c1378248508d",
+          "restoredTimes": [
+            [
+              2039812535,
+              31294745
+            ],
+            [
+              3161355283,
+              31295701
+            ],
+            [
+              670227693,
+              31295693
+            ]
+          ]
+        },
+        {
+          "file": "WINDOWS/WIN386.SWP",
+          "afterAttemptSha256": "7971f869259aee9bd631bba70e10a49cf66fea3ac7fd16126a064111f87da460",
+          "restoredSha256": "7971f869259aee9bd631bba70e10a49cf66fea3ac7fd16126a064111f87da460",
+          "restoredTimes": [
+            [
+              1646101366,
+              31294748
+            ],
+            [
+              3161488225,
+              31295701
+            ],
+            [
+              4115515716,
+              31295692
+            ]
+          ]
+        }
+      ],
+      "newSourceFiles": [],
+      "basis": "Metadata-preserving copy made before this run; no active ntvdm processes at restoration"
+    },
+    "fix": "Prelaunch C-root/pristine-witness checks; all26 private mappings; source hash checks",
+    "negative": "rejected-host-root.err; no output stage created"
+  },
+  "mirrorDelta": {
+    "points": 0,
+    "addedLines": 0,
+    "deletedLines": 0
+  },
+  "excluded": "Unrelated FATCMP95 source/test/asset rename remains in the shared worktree and is excluded from this commit; the603-case shared-tree checkpoint includes those independently pending tests. Experimental DOS version/JFT and NLS configuration are not published.",
+  "rawEvidence": "build/t495-lfn-final"
+}

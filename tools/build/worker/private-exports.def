@@ -146,3 +146,13 @@ compat_fs_FindFirstFileW=_compat_fs_FindFirstFileW@8
 compat_fs_CreateFileW=_compat_fs_CreateFileW@28
 
 dempLFNConvertFileTime
+
+ntvdm_lfn_search_result
+demLFNFileTimeControl
+dempUseUTCTimeByHandle
+ntvdm_lfn_path
+compat_fs_DeleteFileW=_compat_fs_DeleteFileW@4
+ntvdm_lfn_search_close
+ntvdm_lfn_directory
+ntvdm_lfn_subst
+ntvdm_lfn_short_name

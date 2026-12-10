@@ -221,10 +221,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "236AAF154F49885F1EBF6D7B7D65DAFA78E7046E4DB6627A44B8AEB0F2421153",
-  "validation" : "Win95 startup-folder contention, file and directory operations, mapped C/D and lifetime verified with authored COMPAT95 and LFNCMP95 VDD"
+  "sourceSha256" : "F8384C272C50BD282C3C17189E775929BFB318A4D4ED6C2F434BC9B7A9A85090",
+  "validation" : "Win95 protected-mode LFN namespace and Unicode ABI verified with matching worker; see t495-s5-lfn-api-audit.md"
 ,
-"sha256":"E7301641F24C317B8C5B2C230F0DF38F86CE4A3B1A41C227B9D7D463E891A855"}
+"sha256":"7168A8A9372AB069FF0EB882FE8FFBE88D494288979CE62EFAE98D18E5EFD8CF"}
 ,
 {
   "acceptance" : "candidate",
@@ -232,20 +232,20 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "003B5F34E757456669A46CA6CD2399DAF914B5ACA12D7364F9193AC93ACFE991",
+  "sourceSha256" : "02F5566BF4D7F19DC2E57D2B770DD4D8312CA6DFF0B522C031EDDEDC1A454DE0",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "003b5f34e757456669a46ca6cd2399daf914b5aca12d7364f9193ac93acfe991"
+      "sha256" : "02f5566bf4d7f19dc2e57d2b770dd4d8312ca6dff0b522c031eddedc1a454de0"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
-      "sha256" : "202f62d11458f6cc567fe264db73be45ec186aebba112b68d59f26146afbb961"
+      "sha256" : "918c981b91af8e7738280c788d29b440168474bf7e263e7f303fc88a5ea3f742"
     },
     {
       "path" : "tools/build/addon/lfncmp95/CMakeLists.txt",
-      "sha256" : "2a8bcee1f3955d316269e8baba61a66964208bfca57647b2522853ea39435485"
+      "sha256" : "b0eebba7d50a64658f9a573f241c29cea72b4d2b6e55b0f0c02737bf1b7e88e4"
     },
     {
       "path" : "tools/build/addon/lfncmp95/build.cmd",
@@ -267,9 +267,9 @@
       "sha256" : "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
     }
   ],
-  "validation" : "Initialization load-rejection native tests passed; final guest verification pending"
+  "validation" : "Matching-worker Win95 API and desktop regressions passed;603 maintained units; Win98 is not a required gate"
 ,
-"sha256":"9D714F7BED114DA253B5FFCAEFCAF6EF789F881B12DE79F3A9C3712500DE875E"}
+"sha256":"D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"}
 ,
 {
   "acceptance" : "candidate",

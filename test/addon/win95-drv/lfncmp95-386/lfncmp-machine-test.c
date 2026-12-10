@@ -1,6 +1,6 @@
 #include "machine.h"
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -25,13 +25,20 @@ static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
     } cases[] = {
         {0x20, 0x716c, 0, 0, 0, 0}, {0x21, 0x7100, 0, 0, 0, 0},
         {0x21, 0x716c, 0, 0, 0, 1}, {0x21, 0x7160, 0, 3, 0, 0},
-        {0x21, 0x7160, 0, 0x8002, 0, 1}, {0x21, 0x714e, 0, 0x16, 1, 0},
-        {0x21, 0x714e, 0, 0x06, 0, 0}, {0x21, 0x714e, 0, 0x16, 0, 1},
-        {0x21, 0x714f, 0x4001, 0, 1, 0}, {0x21, 0x714f, 1, 0, 0, 0},
+        {0x21, 0x7160, 0, 0x8002, 0, 1}, {0x21, 0x714e, 0, 0x16, 1, 1}, {0x21, 0x714e, 0, 0x16, 2, 0},
+        {0x21, 0x714e, 0, 0x06, 0, 1}, {0x21, 0x714e, 0, 0x0808, 0, 1}, {0x21, 0x714e, 0, 0x16, 0, 1},
+        {0x21, 0x714f, 0x4001, 0, 1, 1}, {0x21, 0x714f, 0x4001, 0, 2, 0}, {0x21, 0x714f, 1, 0, 0, 0},
         {0x21, 0x714f, 0x4001, 0, 0, 1}, {0x21, 0x71a1, 1, 0, 0, 0},
         {0x21, 0x71a1, 0x4001, 0, 0, 1},
-        {0x21, 0x7141, 0, 0, 0, 1}, {0x21, 0x7141, 0, 0, 1, 0},
-        {0x21, 0x7141, 0, 0, 0xffff, 0},
+        {0x21, 0x7143, 0, 0, 0, 1}, {0x21, 0x7143, 1, 0, 0, 1},
+        {0x21, 0x7143, 2, 0, 0, 1}, {0x21, 0x7143, 3, 0, 0, 1},
+        {0x21, 0x7143, 4, 0, 0, 1}, {0x21, 0x7143, 5, 0, 0, 1},
+        {0x21, 0x7143, 6, 0, 0, 1}, {0x21, 0x7143, 7, 0, 0, 1},
+        {0x21, 0x7143, 8, 0, 0, 1}, {0x21, 0x7143, 0xffff, 0, 0, 0},
+        {0x21, 0x71a8, 0, 0, 0, 1}, {0x21, 0x71aa, 0, 0, 0, 1},
+        {0x21, 0x713b, 0, 0, 0, 1}, {0x21, 0x7147, 0, 0, 0, 1},
+        {0x21, 0x7141, 0, 0, 0, 1}, {0x21, 0x7141, 0, 0, 1, 1},
+        {0x21, 0x7141, 0, 0, 0xffff, 1},
         {0x21, 0x6900, 3, 0, 0, 1}, {0x21, 0x6901, 3, 0, 0, 0}
     };
     static const uint8_t prior[] = { 0xb8, 0x7b, 0, 0, 0, 0xc3 }; /* mov eax,123; ret */
@@ -298,14 +305,112 @@ static void verify_write_pages(uc_engine *cpu, const uint32_t *offsets)
     UC(uc_hook_del(cpu, hook));
 }
 
+/* SI=1 must retain the original DEM packed dates byte for byte and must
+ * not enter the guest FILETIME conversion service. */
+static void verify_packed_find_times(uc_engine *cpu, const uint32_t *offsets)
+{
+    uint8_t frame[108], data[318];
+    for (unsigned i=0; i<sizeof(data); ++i) data[i]=(uint8_t)(i*31+7);
+    memset(frame,0xa5,sizeof(frame));
+    frame[4]=1;frame[5]=0;
+    UC(uc_mem_write(cpu,CLIENT,frame,sizeof(frame)));
+    UC(uc_mem_write(cpu,BUFFER,data,sizeof(data)));
+    machine_set(cpu,UC_X86_REG_EBP,CLIENT);
+    machine_set(cpu,UC_X86_REG_EFLAGS,0x203);
+    machine_call32(cpu,offsets[CONVERT_TIMES]);
+    CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1));
+    machine_equal(cpu,CLIENT,frame,sizeof(frame));
+    machine_equal(cpu,BUFFER,data,sizeof(data));
+}
+
+static void verify_attribute_output(uc_engine *cpu, const uint32_t *offsets)
+{
+    uint8_t frame[108],expected[108];
+    const uint16_t date=0x1f88,time=0x4e41,hundredths=123;
+    for(unsigned mode=0;mode<=8;++mode) {
+        memset(frame,0xa5,sizeof(frame));memcpy(expected,frame,sizeof(frame));
+        machine_put_word(cpu,REQUEST+6,(uint16_t)mode);
+        machine_put_word(cpu,REQUEST+1112,date);
+        machine_put_word(cpu,REQUEST+1114,time);
+        machine_put_word(cpu,REQUEST+1116,hundredths);
+        if(mode==2)memcpy(expected+0x14,&time,2);
+        if(mode>=4 && !(mode&1)) {
+            memcpy(expected,&date,2);memcpy(expected+0x18,&time,2);
+            memcpy(expected+4,&hundredths,2);
+        }
+        UC(uc_mem_write(cpu,CLIENT,frame,sizeof(frame)));
+        machine_set(cpu,UC_X86_REG_EBP,CLIENT);
+        machine_call32(cpu,offsets[ATTRIBUTE_OUTPUT]);
+        machine_equal(cpu,CLIENT,expected,sizeof(frame));
+    }
+}
+
+static void copy_services(uc_engine *cpu,uint32_t vector,void *context)
+{
+    unsigned *counts=context;
+    uint32_t ip=machine_reg(cpu,UC_X86_REG_EIP),sp=machine_reg(cpu,UC_X86_REG_ESP);
+    CHECK(vector==0x20);
+    switch(machine_get(cpu,ip)) {
+    case 0x10134:
+        machine_put(cpu,machine_get(cpu,sp+4)+16,0x1000);
+        machine_put(cpu,machine_get(cpu,sp+4)+20,4);
+        machine_set(cpu,UC_X86_REG_EAX,28);break;
+    case 0x10067: machine_set(cpu,UC_X86_REG_EAX,1);break;
+    case 0x10063: ++counts[0];machine_set(cpu,UC_X86_REG_EAX,1);break;
+    case 0x10064: ++counts[1];break;
+    default: CHECK(0);
+    }
+    machine_set(cpu,UC_X86_REG_EIP,ip+4);
+}
+static void verify_unicode_short_input(uc_engine *cpu,const uint32_t *offsets)
+{
+    const uint8_t input[]={0x41,0,0x2d,0x4e,0,0};
+    uint8_t before[16];
+    unsigned counts[2]={0};
+    uc_hook hook;
+    UC(uc_hook_add(cpu,&hook,UC_HOOK_INTR,(void *)(uintptr_t)copy_services,counts,1,0));
+    for(unsigned i=0;i<2;++i) {
+        const uint32_t source=i?0x50fff:0x50000;
+        memset(before,0xa5,sizeof(before));
+        UC(uc_mem_write(cpu,source,input,sizeof(input)));
+        UC(uc_mem_write(cpu,BUFFER,before,sizeof(before)));
+        machine_put(cpu,offsets[CLIENT_UNICODE],1);
+        machine_put(cpu,offsets[CLIENT_WRITE],0);
+        machine_put(cpu,offsets[CLIENT_BINARY],0);
+        machine_set(cpu,UC_X86_REG_ESI,source);
+        machine_set(cpu,UC_X86_REG_EDI,BUFFER);
+        machine_set(cpu,UC_X86_REG_ECX,520);
+        machine_call32(cpu,offsets[COPY_PATH]);
+        CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1) && counts[0]==counts[1]);
+        machine_equal(cpu,BUFFER,input,sizeof(input));
+        machine_equal(cpu,BUFFER+sizeof(input),before,sizeof(before)-sizeof(input));
+        machine_put(cpu,offsets[OPERATION],15);
+        machine_put_word(cpu,CLIENT+0x14,0x22);
+        machine_set(cpu,UC_X86_REG_EBP,CLIENT);
+        machine_call32(cpu,offsets[ENCODE_PATH]);
+        CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1));
+        CHECK(machine_word(cpu,BUFFER+1040)==2);
+        machine_equal(cpu,BUFFER+1048,input,sizeof(input));
+    }
+    /* A descriptor ending inside the UTF16 terminator must fail, not overread. */
+    machine_set(cpu,UC_X86_REG_ESI,0x50000);
+    machine_set(cpu,UC_X86_REG_EDI,BUFFER);
+    machine_set(cpu,UC_X86_REG_ECX,5);
+    machine_call32(cpu,offsets[COPY_PATH]);
+    CHECK((machine_reg(cpu,UC_X86_REG_EFLAGS)&1) && counts[0]==counts[1]);
+    machine_put(cpu,offsets[CLIENT_UNICODE],0);
+    UC(uc_hook_del(cpu,hook));
+}
+
 void run_lfncmp(machine_bytes payload)
 {
     static const struct { uint16_t operation, mode, action; } cases[] = {
         { 1, 0xab21, 0x3412 },
         { 4, 0x0021, 0x3412 },
-        { 7, 0x0043, 0x3412 },
+        { 7, 0x8003, 0x3412 },
         { 8, 0xab21, 1 },
-        { 12, 0xab21, 0 }
+        { 15, 0x34, 1 }, { 16, 0xab, 0x21 }, { 13, 0xab21, 1 }, { 14, 0x12, 1 },
+        { 12, 0xab21, 0 }, { 12, 0xab21, 1 }, { 12, 0xab21, 0xffff }
     };
     uint32_t offsets[SYMBOLS];
     uc_engine *cpu = machine_open(UC_MODE_32, 0x800000);
@@ -325,17 +430,22 @@ void run_lfncmp(machine_bytes payload)
         const uint16_t header[] = { REQUEST_SIZE, 2, cases[i].operation, cases[i].mode, 0xef43, cases[i].action };
         UC(uc_mem_write(cpu, REQUEST, input, sizeof(input)));
         machine_put(cpu, offsets[OPERATION], cases[i].operation);
+        machine_put_word(cpu, CLIENT + 4, cases[i].operation == 12 ? cases[i].action : 0);
         machine_call32(cpu, offsets[PREPARE]);
         CHECK(machine_reg(cpu, UC_X86_REG_EDI) == REQUEST);
         CHECK(machine_get(cpu, offsets[VOLUME_CAPACITY]) == 0xef43);
         memset(expected, 0, sizeof(expected));
         memcpy(expected, header, sizeof(header));
+        if(cases[i].operation==4)memcpy(expected+1114,&header[4],2);
         expected[REQUEST_SIZE] = 0xa5;
         machine_equal(cpu, REQUEST, expected, sizeof(expected));
     }
     verify_media(cpu, offsets);
     verify_routes(cpu, offsets);
     verify_write_pages(cpu, offsets);
+    verify_packed_find_times(cpu, offsets);
+    verify_attribute_output(cpu, offsets);
+    verify_unicode_short_input(cpu, offsets);
     UC(uc_close(cpu));
     puts("PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages");
 }

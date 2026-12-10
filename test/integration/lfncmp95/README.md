@@ -141,3 +141,27 @@ fails, clears that attribute and deletes it, then checks repeated deletion
 returns file-not-found and directory deletion is denied. The host separately
 checks the deleted name is absent and the directory witness still exists.
 Failure stages8/9 identify these checks; the 32-DWORD receipt stays unchanged.
+
+## Public API and preserved-profile witness
+
+`tools/build-fixtures.cmd x86 win95-lfnapi` builds LFNAPI.EXE using public
+Win95 APIs without version-specific Shell ordinals. It covers current-directory
+round trips, relative Unicode-directory file I/O, short-path reopen, enumeration
+EOF, attributes, readonly deletion failure and successful deletion. The ordinary
+Win95 mapped runner accepts it as `--witness-exe`; verify LFNAPI.BIN stage/error0
+and the retained exact Unicode directory and witness bytes. Do not infer success
+from the observation runner's exit code.
+
+`verify-win9x-api.mjs` additionally supports an already prepared, stopped
+installation profile. Required options are `--installed-root`, `--package-root`,
+`--lfn-addon-root` and fresh build-owned `--output-root`; `--compat-driver` is an
+explicit optional test input. ROOT.DOS must already equal C:\WINDOWS. Host-absolute
+profiles and existing LFNAPI receipts/names are rejected before staging. All26
+letters map to owned directories; the runtime drive exposes only its staged
+runtime copy. Source hive/INI hashes are checked after cleanup. No original
+Windows file is patched. A receipt-driven scope stop is not normal Windows exit.
+
+This optional probe preserves the existing NLS and DOS launch profile; it does
+not provision DOS7.1 or make experimental COMPAT95/NLS part of publication.
+Owner2026-12-10 explicitly removes Win98 from LFN's required integration gates.
+Win95 remains the acceptance target; any Win98 run is supplementary research.

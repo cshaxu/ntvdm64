@@ -34,7 +34,7 @@ if "%~3"=="30" set "LAUNCHER=win30-setup"
 if "%~3"=="95" set "LAUNCHER=win95-setup"
 if "%~6"=="install" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\tools\%LAUNCHER%\WIN.CMD" WIN.CMD "%~dp0..\..\..\tools\common\drvcfg.cmd" DRVCFG.CMD "%~dp0..\..\..\assets\release\PIF.EXE" PIF.EXE "%~dp0..\..\..\assets\release\INI.EXE" INI.EXE "%~dp0..\..\..\assets\release\KRNLEXEC.SYS" KRNLEXEC.SYS
 if errorlevel 1 exit /b 1
-if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\rmmcmp95.386" rmmcmp95.386 "%~dp0..\..\..\assets\release\compat95.sys" compat95.sys "%~dp0..\..\..\assets\release\ioscmp95.386" ioscmp95.386 "%~dp0..\..\..\assets\release\pdbcmp95.386" pdbcmp95.386 "%~dp0..\..\..\assets\release\lfncmp95.386" lfncmp95.386 "%~dp0..\..\..\assets\release\LFNCMP95.DLL" LFNCMP95.DLL
+if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\rmmcmp95.386" rmmcmp95.386 "%~dp0..\..\..\assets\release\compat95.sys" compat95.sys "%~dp0..\..\..\assets\release\ioscmp95.386" ioscmp95.386 "%~dp0..\..\..\assets\release\pdbcmp95.386" pdbcmp95.386 "%~dp0..\..\..\assets\release\lfncmp95.386" lfncmp95.386 "%~dp0..\..\..\assets\release\LFNCMP95.DLL" LFNCMP95.DLL "%~dp0..\..\..\assets\release\tmrcmp98.386" tmrcmp98.386 "%~dp0..\..\..\assets\release\TMRCMP98.DLL" TMRCMP98.DLL
 if errorlevel 1 exit /b 1
 if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\SFTCON.SYS" SFTCON.SYS
 if errorlevel 1 exit /b 1

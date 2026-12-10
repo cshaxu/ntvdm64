@@ -106,7 +106,7 @@ export async function runSetupStage2(input, { signal } = {}) {
             signal?.throwIfAborted();
             fs.mkdirSync(path.join(patch, 'TEMP'), { recursive: true });
             let names = ['KRNLEXEC.SYS', 'SETVER.EXE', 'compat95.sys', 'INSIGNIA.386', 'MLTITASK.386',
-                'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'MOUSE.DRV'];
+                'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'MOUSE.DRV', 'tmrcmp98.386', 'TMRCMP98.DLL'];
             if (PackageProfile && !SourcePackage) names.push('lfncmp95.386', 'LFNCMP95.DLL');
             if (SourcePackage) {
                 assertFiles(patch, ['WIN.CMD', 'ROOT.DOS', 'FATADD.SYS', 'FATADD.DLL', 'INI.EXE', 'PIF.EXE', 'DRVCFG.CMD', 'compat95.sys']);

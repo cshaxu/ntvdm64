@@ -25,12 +25,15 @@ nested guest execution context. DS:SI addresses the fixed 1156-byte request.
 No native pointer or native handle crosses the guest ABI. request.h specifies
 version 2, with operation 1 (open), 2 (mkdir), 3 (rmdir), 4 (attributes),
 5 (rename), 6 (volume), 7 (path), 8/9/10 (search first/next/close), and
-12 (single-file deletion); path length excludes its required terminator.
-AX7141/SI0 uses operation12; other SI values chain to the original provider.
-Deletion rejects wildcard paths and directories, preserves read-only/sharing
-errors and closes its temporary mapped handle. Reparse points are opened as
-links rather than following them to a target for deletion. No DOS handle is
-allocated for this namespace operation.
+12 (file deletion), 13/14 (DOS cwd), 15 (short name), and 16 (SUBST);
+path length excludes its required terminator.
+AX7141 uses operation12 for both SI=0 and nonzero SI. Single-file mode rejects
+wildcards; wildcard mode borrows the original DEM search handle and attribute
+filters, closes it on every exit, and never recurses into directories. Both
+modes call the existing compat_fs_DeleteFileW mapped backend. Read-only and
+sharing errors are preserved. As in original DOS, wildcard deletion stops at
+the first error but reports success if any prior file was deleted. No second
+matcher, path mapper or search-handle registry is introduced.
 The VDD copies the request for synchronous processing and rejects bad lengths,
 versions, reserved modes/actions and embedded NUL before opening a file.
 
@@ -50,8 +53,8 @@ no Unicode-input variant. Linking that translation unit into an addon would
 pull in private DEM state and reproduce DOS ownership. The approved narrow
 adapter instead reuses its exported JFT/SFT APIs and the existing wide-path
 provider. Action/access/share mappings were checked against demlfn.c and
-its dem lfn header; no original body is copied or modified. FATADD's VDD
-registration/export binding is the existing same-owner pattern. FATADD code,
+its dem lfn header; no original body is copied or modified. FATCMP95's VDD
+registration/export binding is the existing same-owner pattern. FATCMP95 code,
 volume state and file semantics are not extended with unrelated LFN behavior.
 
 The protocol and adapter are newly authored. The guest conversion ABI is
@@ -85,21 +88,21 @@ the opened object's normalized primary name and actual alias are captured;
 an alias assignment failure attempts to restore both names, even when the
 caller opened the source by its short alias. Concurrent namespace changes
 can also prevent rollback; this is not an atomic multi-operation transaction. Path conversion obtains
-DOS current-directory state through the SYS callback, then uses mapped wide
-FindFirst for each component, never host cwd or a second INI parser.
+DOS current-directory state through the SYS callback, then calls original DEM
+Unicode path services, never host cwd or a second INI parser.
 
 Searches reuse the original DEM search table and its current-PDB ownership.
-Win32 FILETIME/unfiltered searches are selected; other filter/time contracts
-chain to the original guest provider. Failed initial result delivery closes
+Searches accept FILETIME (SI=0), DOS-packed dates (SI=1) and original DEM
+attribute filters. Volume-label-only queries and invalid formats remain chained. Failed initial result delivery closes
 the allocated search. Task cleanup is checked separately from explicit close.
 The bounded protocol does not claim complete DOS7 LFN coverage, concurrent
 reentry, all DOS VMs, fresh Setup acceptance or shutdown-to-DOS support.
 
 ## Enumeration time ownership
 
-The public search selection remains Win32 FILETIME (SI=0). Private action1
+The public search selection accepts SI=0 and SI=1. Private action1
 requests the worker's original dempLFNConvertFileTime(dtfDos); the VDD owns
-no alternative date clamp, rounding or hundredths algorithm. The VxD then
+no alternative date clamp, rounding or hundredths algorithm. For SI0 the VxD then
 uses the original guest AX71A7 DOS-to-FILETIME conversion, preserving the
 guest timezone policy. This follows original DOS enumeration precision,
 including its two-second rounding and minimum-date handling, rather than
@@ -107,3 +110,53 @@ promising host filesystem precision that the original path does not retain.
 All three fields use the same provider. First-result conversion failure
 closes its allocated search; subsequent failure retains the caller's search.
 The DLL refuses loading against an older worker without that export.
+
+## Attribute and request contracts
+
+AX7143 selects BL0..8. Attribute reads return the same mask in AX and CX;
+writes ignore volume-id and reject non-settable bits with DOS access denied.
+Compressed size uses GetFileInformationByHandleEx on the mapped handle.
+Timestamp storage uses GetFileTime/SetFileTime; packing, rounding and volume
+UTC policy use original demLFNFileTimeControl/dempUseUTCTimeByHandle.
+The original last-write clamp exception is retained. All VDD operations share
+request-header validation; opens also use the common counted-path check.
+
+The worker's ntvdm_lfn_search_result retains filters in the original DEM table,
+including searches created through the original DOS route. ntvdm_lfn_path
+passes Unicode to the original full/short/long path providers, honoring the
+SUBST flag. The SYS callback still supplies DOS cwd for drive-relative input;
+UNC input does not request a drive cwd. There is no addon component-walking
+path algorithm. These additions require the corresponding worker exports.
+
+For SI=1 enumeration the original DEM-packed bytes are returned unchanged;
+only SI=0 invokes the original guest DOS-to-FILETIME conversion. No new time
+algorithm, handle registry or mapping implementation is introduced.
+
+## Remaining namespace API boundaries
+
+Volume-label-only searches (CX=0808) query the mapped directory handle and use
+native RtlIsNameInExpression matching. Their original DEM entry has no native
+cursor; FindNext reports EOF and close/PSP cleanup releases the ordinary entry.
+No label state or second search table is allocated. Labels follow the existing
+mapped filesystem's volume-information policy; no private FAT label is invented.
+
+713B/7147 retain original LCDS/CDS/TDB ownership. The worker binding converts a
+Unicode directory to its existing short path before the original OEM setter;
+queries expand the original short cwd to Unicode. A DOS-representable path or
+existing short alias is still required by the original directory state. The
+adapter does not manufacture aliases or maintain another cwd table.
+
+71AA forwards Unicode to original SUBST create/query/remove providers, which
+already use the worker's compat mapping bindings. No native host-wide SUBST is
+introduced. 71A8 uses the original short-name generator through its Unicode
+entry; its temporary TEB string descriptor is restored on every exit. The VxD
+handles explicit ANSI/OEM/Unicode input/output encodings, including UTF16 page
+boundaries. No short-name generation algorithm was duplicated.
+
+71A6/A7 and ordinary AH57 retain original handle/time services: these operate on
+DOS-owned handles or numeric time values rather than pathname encodings. 71A9
+real-mode server/global handles remain outside this protected-mode adapter.
+AX71A0 advertises bit4000 for this protected-mode LFN namespace. The matching
+worker exports are required. Win98 runtime qualification uses its separately
+tracked DOS7.1 experimental COMPAT95 and existing NLS launch configuration;
+this does not certify that experimental driver's lifecycle or Win98 Setup.

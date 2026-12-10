@@ -25,11 +25,10 @@
 | Original Owner Request | S5 要求跑通 Win98 安装程序。收口 S4，准入 S5，给出任务简报。 |
 | Similar-Issue Sweep | Compare affected Setup paths with SPC386 and existing Windows gates when necessary to distinguish profile regressions from media or environment issues. |
 
-### S5 P10 — single-file LFN deletion
+### S5 LFN API completion
 
-[Receipt](../etc/evidence/t495-s5-lfn-delete.md): published LFNCMP95 pair;
-601 units and isolated Win95 deletion/audio/fullscreen pass. Mirror delta0.
-JFT expansion remains deferred; timer/DOS7.10 experiments are excluded.
+[Receipt](../etc/evidence/t495-s5-lfn-api-audit.md):603 units and Win95 gates pass;
+mirror delta0. Win98 is optional; JFT remains deferred.
 
 ### S5 P1 — long Cabinet chains
 

@@ -4,9 +4,13 @@
 #include <stdlib.h>
 #include <windows.h>
 static BOOL fail_alias;
+static LPCWSTR test_label;
+static BOOL WINAPI test_volume(HANDLE,LPWSTR,DWORD,LPDWORD,LPDWORD,LPDWORD,LPWSTR,DWORD);
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name);
 #define SetFileShortNameW test_short_name
+#define GetVolumeInformationByHandleW test_volume
 #include "../../../../src/addon/win95-drv/lfncmp95-dll/lfncmp95.c"
+#undef GetVolumeInformationByHandleW
 #undef SetFileShortNameW
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name)
 {
@@ -16,6 +20,13 @@ static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name)
         return FALSE;
     }
     return SetFileShortNameW(file, name);
+}
+static BOOL WINAPI test_volume(HANDLE file,LPWSTR label,DWORD count,LPDWORD serial,
+                               LPDWORD maximum,LPDWORD flags,LPWSTR fs,DWORD fs_count)
+{
+    if(test_label && label) {if(wcslen(test_label)>=count) {SetLastError(ERROR_MORE_DATA);return FALSE;}
+        wcscpy_s(label,count,test_label);return TRUE;}
+    return GetVolumeInformationByHandleW(file,label,count,serial,maximum,flags,fs,fs_count);
 }
 /* Exact original source is projected by CMake; initialize its DOS epoch as
  * DemInit does. These macros reproduce demlfn.h's status representation. */
@@ -71,13 +82,23 @@ BYTE *__cdecl MGetVdmPointer(ULONG address,ULONG bytes,BYTE mode)
 HANDLE WINAPI compat_fs_CreateFileW(LPCWSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
 {return test_open(name,access,share,sa,disposition,flags,templ);}
+static DWORD delete_calls,fail_delete_call;
+BOOL WINAPI compat_fs_DeleteFileW(LPCWSTR name)
+{
+    WCHAR path[MAX_PATH];
+    CHECK(!wcsncmp(name,L"C:\\",3));
+    ++delete_calls;
+    if(fail_delete_call==delete_calls) {SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
+    return DeleteFileW(path);
+}
 SHORT __cdecl VDDAllocateDosHandle(ULONG pdb,PVOID *sft,PVOID *jft)
 {return test_allocate(pdb,sft,jft);}
 VOID __cdecl VDDAssociateNtHandle(PVOID sft,HANDLE file,WORD mode)
 {test_associate(sft,file,mode);}
 
 static HANDLE search_associated=INVALID_HANDLE_VALUE;
-static BOOL search_exhausted, invalid_search_time;
+static BOOL search_exhausted, invalid_search_time, search_owned;
 HANDLE WINAPI compat_fs_FindFirstFileW(LPCWSTR name,LPWIN32_FIND_DATAW found)
 {
     WCHAR path[MAX_PATH];
@@ -95,8 +116,8 @@ HANDLE WINAPI compat_fs_FindFirstFileW(LPCWSTR name,LPWIN32_FIND_DATAW found)
 ULONG __cdecl demWOWLFNAllocateSearchHandle(HANDLE search)
 {
     if(search_exhausted)return (ULONG)-1;
-    CHECK(search_associated==INVALID_HANDLE_VALUE);
-    search_associated=search;return 0x4001;
+    CHECK(!search_owned);
+    search_owned=TRUE;search_associated=search;return 0x4001;
 }
 HANDLE __cdecl demWOWLFNGetSearchHandle(USHORT handle)
 {return handle==0x4001?search_associated:INVALID_HANDLE_VALUE;}
@@ -104,9 +125,132 @@ BOOL __cdecl demWOWLFNCloseSearchHandle(USHORT handle)
 {
     HANDLE search=demWOWLFNGetSearchHandle(handle);
     if(search==INVALID_HANDLE_VALUE)return FALSE;
-    search_associated=INVALID_HANDLE_VALUE;
+    search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;
     return FindClose(search);
 }
+/* Actual DEM entry shape and original filter providers, plus the production
+ * VDD binding. Only table storage/PSP selection are test-owned here. */
+#pragma warning(push)
+#pragma warning(disable:4201) /* Original anonymous entry union. */
+#include "dem-search-entry.inc"
+#pragma warning(pop)
+static LFN_SEARCH_HANDLE_ENTRY search_entry;
+static BOOL wrong_search_owner;
+static PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT handle)
+{
+    if (wrong_search_owner || handle!=0x4001 || !search_owned)
+        return NULL;
+    search_entry.hFindHandle=search_associated;
+    return &search_entry;
+}
+#define DEM_FILE_ATTRIBUTE_VOLUME_ID 8
+#include "dempLFNMatchFile.inc"
+#include "dempLFNFindNextFile.inc"
+static VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY entry)
+{CHECK(entry==&search_entry && search_owned);search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;}
+#include "lfn-search-binding.inc"
+
+typedef DOS_TIME_INFO LFNFILETIMEINFO, *PLFNFILETIMEINFO;
+#define CSHORT SHORT
+#include "rtl-time-fields.inc"
+#undef CSHORT
+__declspec(dllimport) VOID NTAPI RtlTimeToTimeFields(PLARGE_INTEGER, TIME_FIELDS *);
+__declspec(dllimport) BOOLEAN NTAPI RtlTimeFieldsToTime(TIME_FIELDS *, PLARGE_INTEGER);
+#define AlmostTwoSeconds (2*1000*1000*10 - 1)
+#define FTCTL_CODEMASK 15
+#define FTCTL_UTCTIME 16
+#define fnFileTimeToDosDateTime 0
+#define fnDosDateTimeToFileTime 1
+#pragma warning(push)
+#pragma warning(disable:4101) /* Retain original unused local. */
+#include "demLFNFileTimeControl.inc"
+#pragma warning(pop)
+BOOL __cdecl dempUseUTCTimeByHandle(HANDLE file)
+{ CHECK(file!=INVALID_HANDLE_VALUE);return FALSE; }
+
+/* Worker path-service stand-in: native APIs test marshaling and mapped names.
+ * Original DEM path/SUBST behavior is exercised by the real guest gate. */
+static WORD path_mode;
+DWORD __cdecl ntvdm_lfn_path(LPCWSTR input,LPWSTR output,USHORT capacity,USHORT mode)
+{
+    WCHAR physical[32768],result[32768],prefix[32768];
+    DWORD n,m;
+    path_mode=mode;
+    if(input[0]==L'\\' && input[1]==L'\\') {
+        CHECK(!(mode&0xff));
+        n=GetFullPathNameW(input,capacity,output,NULL);
+        return n && n<capacity?0:NT_STATUS_FROM_WIN32(GetLastError());
+    }
+    CHECK(!wcsncmp(input,L"C:\\",3));
+    CHECK(swprintf_s(physical,32768,L"%s\\%s",root,input+3)>0);
+    n=GetFullPathNameW(physical,32768,result,NULL);
+    if(!n || n>=32768)return NT_STATUS_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
+    wcscpy_s(physical,32768,result);
+    switch(mode&0xff) {
+    case 0:n=GetFullPathNameW(physical,32768,result,NULL);m=GetFullPathNameW(root,32768,prefix,NULL);break;
+    case 1:n=GetShortPathNameW(physical,result,32768);if(!n)return NT_STATUS_FROM_WIN32(GetLastError());m=GetShortPathNameW(root,prefix,32768);break;
+    case 2:n=GetLongPathNameW(physical,result,32768);if(!n)return NT_STATUS_FROM_WIN32(GetLastError());m=GetLongPathNameW(root,prefix,32768);break;
+    default:return NT_STATUS_FROM_WIN32(ERROR_INVALID_PARAMETER);
+    }
+    if(!n || !m)return NT_STATUS_FROM_WIN32(GetLastError());
+    CHECK(n>=m && !_wcsnicmp(result,prefix,m));
+    if(n-m+3>capacity)return NT_STATUS_FROM_WIN32(ERROR_FILENAME_EXCED_RANGE);
+    output[0]=L'C';output[1]=L':';wcscpy_s(output+2,capacity-2,result+m);
+    return 0;
+}
+
+/* Test-owned DOS directory storage; run the production Unicode boundary against
+ * native short/long path providers. No host process cwd changes. */
+static CHAR dos_directory[MAX_PATH]="C:\\";
+static UCHAR dos_drive=2;
+static BOOL gfInitCDSPtr;
+static VOID demInitCDSPtr(VOID) {gfInitCDSPtr=TRUE;}
+static struct {UCHAR *lpCurDrv;} DosWowData={&dos_drive};
+static NTSTATUS demGetCurrentDirectoryLong(UCHAR drive,LPSTR output,DWORD kind)
+{CHECK(kind==1);if(drive!=2)return (NTSTATUS)NT_STATUS_FROM_WIN32(ERROR_INVALID_DRIVE);
+ strcpy_s(output,MAX_PATH,dos_directory);return 0;}
+static NTSTATUS dempGetShortPathName(PUNICODE_STRING input,PUNICODE_STRING output,BOOL expand)
+{DWORD status;CHECK(!expand);status=ntvdm_lfn_path(input->Buffer,output->Buffer,output->MaximumLength/2,1);
+ if(!status)output->Length=(USHORT)(wcslen(output->Buffer)*2);return (NTSTATUS)status;}
+static NTSTATUS dempGetLongPathName(PUNICODE_STRING input,PUNICODE_STRING output,BOOL expand)
+{DWORD status;CHECK(!expand);status=ntvdm_lfn_path(input->Buffer,output->Buffer,output->MaximumLength/2,2);
+ if(!status)output->Length=(USHORT)(wcslen(output->Buffer)*2);return (NTSTATUS)status;}
+static NTSTATUS dempLFNSetCurrentDirectory(PUNICODE_STRING input,PUINT drive)
+{CHECK(!drive);CHECK(WideCharToMultiByte(CP_OEMCP,0,input->Buffer,-1,dos_directory,MAX_PATH,NULL,NULL));return 0;}
+#define OEM_STRING ANSI_STRING
+#define RtlInitOemString RtlInitAnsiString
+__declspec(dllimport) NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING,const ANSI_STRING *,BOOLEAN);
+/* Isolated SUBST provider state: never invoke host DefineDosDevice in tests. */
+static WCHAR subst_target[MAX_PATH];
+static DWORD dempLFNCreateSubst(UINT drive,PUNICODE_STRING path)
+{CHECK(drive==26);if(subst_target[0])return NT_STATUS_FROM_WIN32(ERROR_ACCESS_DENIED);
+ wcscpy_s(subst_target,MAX_PATH,path->Buffer);return 0;}
+static DWORD dempLFNRemoveSubst(UINT drive)
+{CHECK(drive==26);if(!subst_target[0])return NT_STATUS_FROM_WIN32(ERROR_INVALID_DRIVE);
+ subst_target[0]=0;return 0;}
+static DWORD dempLFNQuerySubst(UINT drive,PUNICODE_STRING path)
+{CHECK(drive==26);if(!subst_target[0])return NT_STATUS_FROM_WIN32(ERROR_INVALID_DRIVE);
+ wcscpy_s(path->Buffer,path->MaximumLength/2,subst_target);return 0;}
+#include "rtl-name-context.inc"
+__declspec(dllimport) VOID NTAPI RtlGenerate8dot3Name(PUNICODE_STRING,BOOLEAN,GENERATE_NAME_CONTEXT *,PUNICODE_STRING);
+static WCHAR name_scratch[MAX_PATH];
+static UNICODE_STRING scratch_string={0,sizeof(name_scratch),name_scratch};
+#define GET_STATIC_UNICODE_STRING_PTR() (&scratch_string)
+#define UNICODESTRLENGTH(s) ((s)->Length/sizeof(WCHAR))
+#define BCS_SRC_WANSI 0
+#define BCS_SRC_OEM 1
+#define BCS_SRC_UNICODE 2
+#define BCS_DST_WANSI 0
+#define BCS_DST_OEM 0x10
+#define BCS_DST_UNICODE 0x20
+#include "dempStringInitZeroUnicode.inc"
+#include "dempStringDeleteCharsUnicode.inc"
+#include "dempStringFindLastChar.inc"
+#include "demLFNGenerateShortFileName.inc"
+#include "lfn-directory-binding.inc"
+#undef RtlInitOemString
+#undef OEM_STRING
+
 static LFN_REQUEST request(void)
 {
     LFN_REQUEST r={0};
@@ -231,12 +375,13 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     CHECK(ReadFile(file,bytes,8,&n,NULL) && n==8 && !memcmp(bytes,"LFN-data",8));
     CHECK(CloseHandle(file));
     r=names(4,long_name,NULL);CHECK(!namespace_request(&r) && (r.taken&0x10));
-    r.mode=1;r.attributes=0x12;CHECK(!namespace_request(&r));
-    r.mode=0;CHECK(!namespace_request(&r) && (r.taken&0x12)==0x12);
+    r.mode=1;r.attributes=0x12;CHECK(namespace_request(&r)==ERROR_ACCESS_DENIED);
+    r.attributes=0x0a;CHECK(!namespace_request(&r));
+    r.mode=0;CHECK(!namespace_request(&r) && (r.taken&0x12)==0x12 && r.handle==r.taken);
     r=names(3,long_name,NULL);CHECK(namespace_request(&r)==ERROR_DIR_NOT_EMPTY);
     r=names(6,L"C:\\",NULL);CHECK(!namespace_request(&r));
     CHECK(r.maximum_component==255 && r.maximum_path==260 && r.filesystem[0]);
-    CHECK(!(r.volume_flags&0x4000)); /* Not advertised before guest integration. */
+    CHECK(r.volume_flags&0x4000); /* Protected-mode LFN namespace is available. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     for(n=0;n<32;++n) {
         r=names(5,long_name,L"C:\\missing\\destination");
@@ -264,7 +409,10 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
             CHECK(!memcmp(wire.find_metadata+1+2*i,&expected,sizeof(expected)));
         }
     }
+    wrong_search_owner=TRUE;
     wire=names(9,L"C:\\",NULL);wire.mode=0x4001;
+    dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_HANDLE);
+    wrong_search_owner=FALSE;
     dispatch();CHECK(observed_cf && wire.error==ERROR_NO_MORE_FILES);
     wire=names(10,L"C:\\",NULL);wire.mode=0x4001;
     dispatch();CHECK(!observed_cf);
@@ -296,6 +444,10 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\RENAME~1"));
     wire=names(7,L"C:\\missing",L"");wire.mode=2;wire.action=3;
     dispatch();CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND);
+    wire=names(7,long_name,L"");wire.mode=0x8002;wire.action=3;
+    dispatch();CHECK(!observed_cf && path_mode==0x8002);
+    wire=names(7,L"\\\\server\\share\\dir\\..\\file",NULL);wire.mode=0;
+    dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"\\\\server\\share\\file"));
     CHECK(DeleteFileW(child));
     wire=names(3,long_name,NULL);dispatch();CHECK(!observed_cf && !wire.error);
     CHECK(GetFileAttributesW(child)==INVALID_FILE_ATTRIBUTES);
@@ -366,6 +518,7 @@ static void open_contract(void)
     for(count=0;count<32;count++){r=request();r.action=1;CHECK(open_request(&r)==ERROR_TOO_MANY_OPEN_FILES);}
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     exhausted=FALSE;
+    r=request();r.reserved=1;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
     request_validation();
 }
 
@@ -405,7 +558,7 @@ static void delete_contract(void (WINAPI *dispatch)(void))
     CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
     CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
     CHECK(SetFileAttributesW(path,FILE_ATTRIBUTE_NORMAL));
-    wire=names(12,name,NULL);wire.action=1;dispatch();
+    wire=names(12,name,NULL);wire.action=1;wire.pdb=0;dispatch();
     CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
     wire=names(12,L"C:\\Delete *.tmp",NULL);dispatch();
     CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
@@ -429,6 +582,294 @@ static void delete_contract(void (WINAPI *dispatch)(void))
     CHECK(RemoveDirectoryW(directory));
 }
 
+static void wildcard_delete_contract(void (WINAPI *dispatch)(void))
+{
+    const WCHAR *folder=L"Delete \x4e2d\x6587";
+    static const WCHAR *leaves[]={L"normal.tmp",L"hidden.tmp",L"system.tmp",L"keep.txt"};
+    static const DWORD attrs[]={0,FILE_ATTRIBUTE_HIDDEN,FILE_ATTRIBUTE_SYSTEM,0};
+    WCHAR directory[MAX_PATH],physical[MAX_PATH],guest[MAX_PATH];
+    HANDLE file;
+    DWORD before,after,i,remaining;
+    CHECK(swprintf_s(directory,MAX_PATH,L"%s\\%s",root,folder)>0);
+    CHECK(CreateDirectoryW(directory,NULL));
+    for(i=0;i<4;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\%s",directory,leaves[i])>0);
+        file=CreateFileW(physical,GENERIC_WRITE,0,NULL,CREATE_NEW,attrs[i],NULL);
+        CHECK(file!=INVALID_HANDLE_VALUE && CloseHandle(file));
+    }
+    CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s\\*.tmp",folder)>0);
+    wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
+    for(i=0;i<4;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\%s",directory,leaves[i])>0);
+        CHECK((GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES)==(i!=0));
+    }
+    wire=names(12,guest,NULL);wire.action=1;wire.attributes=0x0216;dispatch();CHECK(!observed_cf);
+    CHECK(swprintf_s(physical,MAX_PATH,L"%s\\hidden.tmp",directory)>0);
+    CHECK(GetFileAttributesW(physical)==INVALID_FILE_ATTRIBUTES);
+    CHECK(swprintf_s(physical,MAX_PATH,L"%s\\system.tmp",directory)>0);
+    CHECK(GetFileAttributesW(physical)&FILE_ATTRIBUTE_SYSTEM);
+    wire=names(12,guest,NULL);wire.action=0xffff;wire.attributes=0x0416;dispatch();CHECK(!observed_cf);
+    wire=names(12,guest,NULL);wire.action=1;wire.attributes=0x16;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND);
+
+    /* An error after one deletion stops immediately; DOS reports partial success. */
+    for(i=0;i<3;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
+        file=CreateFileW(physical,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+        CHECK(file!=INVALID_HANDLE_VALUE && CloseHandle(file));
+    }
+    CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s\\Partial*.tmp",folder)>0);
+    fail_delete_call=delete_calls+2;
+    wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
+    CHECK(delete_calls==fail_delete_call && search_associated==INVALID_HANDLE_VALUE);
+    fail_delete_call=0;remaining=0;
+    for(i=0;i<3;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
+        remaining+=GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES;
+    }
+    CHECK(remaining==2);
+    fail_delete_call=delete_calls+1;
+    wire=names(12,guest,NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+    CHECK(delete_calls==fail_delete_call && search_associated==INVALID_HANDLE_VALUE);
+    remaining=0;
+    for(i=0;i<3;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
+        remaining+=GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES;
+    }
+    CHECK(remaining==2); /* First failure must not remove any remaining file. */
+    fail_delete_call=0;
+    wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
+    for(i=0;i<3;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
+        CHECK(GetFileAttributesW(physical)==INVALID_FILE_ATTRIBUTES);
+    }
+
+    /* Unicode '?' matching is supplied by native enumeration, not a new matcher. */
+    for(i=0;i<2;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\\x5220\x9664%c.tmp",directory,(int)(0x7532+i))>0);
+        file=CreateFileW(physical,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+        CHECK(file!=INVALID_HANDLE_VALUE && CloseHandle(file));
+    }
+    CHECK(swprintf_s(guest,MAX_PATH,L"C:/%s/\x5220\x9664?.tmp",folder)>0);
+    wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
+    for(i=0;i<2;++i) {
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\\x5220\x9664%c.tmp",directory,(int)(0x7532+i))>0);
+        CHECK(GetFileAttributesW(physical)==INVALID_FILE_ATTRIBUTES);
+    }
+
+    CHECK(swprintf_s(physical,MAX_PATH,L"%s\\keep.txt",directory)>0);
+    CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s\\keep.*",folder)>0);
+    CHECK(SetFileAttributesW(physical,FILE_ATTRIBUTE_READONLY));
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    for(i=0;i<32;++i) {
+        wire=names(12,guest,NULL);wire.action=1;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+        CHECK(search_associated==INVALID_HANDLE_VALUE);
+    }
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    CHECK(SetFileAttributesW(physical,FILE_ATTRIBUTE_NORMAL));
+    file=CreateFileW(physical,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);
+    wire=names(12,guest,NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_SHARING_VIOLATION);
+    CHECK(CloseHandle(file));
+    search_exhausted=TRUE;
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    wire=names(12,guest,NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_NOT_ENOUGH_MEMORY);
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    search_exhausted=FALSE;
+    CHECK(search_associated==INVALID_HANDLE_VALUE && GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES);
+    CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s",folder)>0);
+    wire=names(12,guest,NULL);wire.action=1;wire.attributes=0x1016;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+    CHECK(GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES); /* No recursion. */
+    CHECK(DeleteFileW(physical));
+    CHECK(RemoveDirectoryW(directory));
+}
+
+static void attribute_contract(void (WINAPI *dispatch)(void))
+{
+    const WCHAR *name=L"C:\\Time \x4e2d\x6587.tmp";
+    WCHAR path[MAX_PATH];
+    HANDLE file;
+    DWORD n,mode,size;
+    FILETIME actual[3],expected;
+    DOS_TIME_INFO input={0x1f88,0x4e41,23}, output;
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
+    file=test_open(name,GENERIC_WRITE|FILE_WRITE_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+                   NULL,CREATE_NEW,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);
+    CHECK(WriteFile(file,"time-data",9,&n,NULL) && n==9);
+    CHECK(CloseHandle(file));
+    wire=names(4,name,NULL);wire.mode=2;dispatch();
+    size=GetCompressedFileSizeW(path,NULL);
+    CHECK(!observed_cf && wire.find_metadata[0]==size && wire.handle==(WORD)size);
+    for(mode=3;mode<=7;mode+=2) {
+        unsigned index=mode==7?0:mode==5?1:2;
+        input.uMilliseconds=mode==7?23:0;
+        wire=names(4,name,NULL);wire.mode=(WORD)mode;wire.attributes=input.uDosTime;
+        memcpy(wire.find_metadata,&input,sizeof(input));dispatch();CHECK(!observed_cf);
+        CHECK(!demLFNFileTimeControl(1,&expected,&input));
+        file=test_open(name,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+                       NULL,OPEN_EXISTING,0,NULL);
+        CHECK(file!=INVALID_HANDLE_VALUE && GetFileTime(file,&actual[0],&actual[1],&actual[2]));
+        CHECK(CloseHandle(file) && !memcmp(&actual[index],&expected,sizeof(expected)));
+        CHECK(!demLFNFileTimeControl(0,&expected,&output));
+        wire=names(4,name,NULL);wire.mode=(WORD)(mode+1);dispatch();CHECK(!observed_cf);
+        CHECK(!memcmp(wire.find_metadata,&output,sizeof(output)));
+    }
+    wire=names(4,name,NULL);wire.mode=3;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_INVALID_DATA);
+    wire=names(4,name,NULL);wire.mode=9;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
+    wire=names(12,name,NULL);dispatch();CHECK(!observed_cf);
+}
+
+static void short_name_contract(void (WINAPI *dispatch)(void))
+{
+    const WCHAR *inputs[]={L"Long file name.txt",L"\x4e2d\x6587 report.doc",L"abc"};
+    unsigned i,format;
+    for(i=0;i<sizeof(inputs)/sizeof(inputs[0]);++i)for(format=0;format<2;++format) {
+        WCHAR expected[32]={0};
+        UNICODE_STRING saved=scratch_string;
+        CHECK(!demLFNGenerateShortFileName((LPSTR)expected,(LPSTR)inputs[i],(USHORT)format,0x22));
+        scratch_string=saved;
+        wire=names(15,inputs[i],NULL);wire.mode=(WORD)format;dispatch();
+        CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,expected));
+        CHECK(!memcmp(&scratch_string,&saved,sizeof(saved)));
+        CHECK(!wcschr((LPCWSTR)wire.second_path,L'~'));
+    }
+    wire=names(15,L"C:\\file.txt",NULL);dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_NAME);
+    wire=names(15,L"file.txt",NULL);wire.mode=2;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_PARAMETER);
+}
+
+static void subst_contract(void (WINAPI *dispatch)(void))
+{
+    LPCWSTR target=L"C:\\Target \x4e2d\x6587";
+    wire=names(16,target,NULL);wire.action=26;dispatch();CHECK(!observed_cf);
+    wire=names(16,L"",NULL);wire.action=26;wire.mode=2;dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,target));
+    wire=names(16,target,NULL);wire.action=26;dispatch();CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
+    wire=names(16,L"",NULL);wire.action=26;wire.mode=1;dispatch();CHECK(!observed_cf);
+    wire=names(16,L"",NULL);wire.action=26;wire.mode=2;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_DRIVE);
+    wire=names(16,target,NULL);wire.action=27;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_DRIVE);
+    wire=names(16,target,NULL);wire.action=26;wire.mode=3;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_FUNCTION);
+    CHECK(!subst_target[0]);
+}
+
+static void directory_contract(void (WINAPI *dispatch)(void))
+{
+    LPCWSTR directory=L"C:\\Current \x4e2d\x6587";
+    wire=names(2,directory,NULL);dispatch();CHECK(!observed_cf);
+    { HANDLE native=test_open(directory,DELETE|FILE_WRITE_ATTRIBUTES,
+          FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+          FILE_FLAG_BACKUP_SEMANTICS,NULL);
+      CHECK(native!=INVALID_HANDLE_VALUE && SetFileShortNameW(native,L"CWDUNI~1") && CloseHandle(native)); }
+    wire=names(13,directory,NULL);dispatch();CHECK(!observed_cf && dos_drive==2);
+    CHECK(!strchr(dos_directory,' ')); /* Original owner receives the short spelling. */
+    wire=names(14,L"",NULL);dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,directory+3));
+    wire=names(14,L"",NULL);wire.mode=3;dispatch();CHECK(!observed_cf);
+    wire=names(14,L"",NULL);wire.mode=27;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_DRIVE);
+    wire=names(14,L"",NULL);wire.mode=4;dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_DRIVE);
+    wire=names(13,L"C:\\does-not-exist",NULL);dispatch();CHECK(observed_cf);
+    wire=names(14,L"",NULL);dispatch();CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,directory+3));
+    wire=names(13,L"C:\\",NULL);dispatch();CHECK(!observed_cf);
+    wire=names(14,L"",NULL);dispatch();CHECK(!observed_cf && !wire.second_chars && !wire.second_path[0]);
+    wire=names(3,directory,NULL);dispatch();CHECK(!observed_cf);
+}
+
+static void volume_search_contract(void (WINAPI *dispatch)(void))
+{
+    WCHAR label[MAX_PATH],pattern[MAX_PATH];
+    HANDLE directory=CreateFileW(root,FILE_READ_ATTRIBUTES,
+        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS,NULL);
+    DWORD before,after,i;
+    CHECK(directory!=INVALID_HANDLE_VALUE);
+    CHECK(GetVolumeInformationByHandleW(directory,label,MAX_PATH,NULL,NULL,NULL,NULL,0));
+    CHECK(CloseHandle(directory));
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    for(i=0;i<32;++i) {
+        wire=names(8,i&1?L"C:\\*.*":L"C:\\*",NULL);wire.attributes=0x0808;wire.action=(WORD)(i&1);
+        dispatch();
+        if(!label[0]) {CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);continue;}
+        CHECK(!observed_cf && wire.handle==0x4001 && wire.find_metadata[0]==8);
+        CHECK(!wcscmp((LPCWSTR)wire.path,label) && !wire.second_chars);
+        CHECK(search_owned && search_associated==INVALID_HANDLE_VALUE);
+        wrong_search_owner=TRUE;
+        wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_INVALID_HANDLE && search_owned);
+        wire=names(9,L"C:\\",NULL);wire.mode=0x4001;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_INVALID_HANDLE);
+        wrong_search_owner=FALSE;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_NO_MORE_FILES);
+        wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf && !search_owned);
+        dispatch();CHECK(observed_cf && wire.error==ERROR_INVALID_HANDLE);
+    }
+    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    if(label[0]) {
+        CHECK(swprintf_s(pattern,MAX_PATH,L"C:\\%s",label)>0);
+        wire=names(8,pattern,NULL);wire.attributes=0x0808;dispatch();CHECK(!observed_cf);
+        wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf);
+        search_exhausted=TRUE;
+        wire=names(8,L"C:\\*",NULL);wire.attributes=0x0808;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_NOT_ENOUGH_MEMORY && !search_owned);
+        search_exhausted=FALSE;
+    }
+    wire=names(8,L"C:\\NO_MATCH_1A5711_LABEL",NULL);wire.attributes=0x0808;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);
+    wire=names(8,L"C:\\missing-volume-parent\\*",NULL);wire.attributes=0x0808;dispatch();
+    CHECK(observed_cf && (wire.error==ERROR_FILE_NOT_FOUND || wire.error==ERROR_PATH_NOT_FOUND));
+}
+
+static void filtered_search_contract(void (WINAPI *dispatch)(void))
+{
+    static const WCHAR *leaves[]={L"Filter normal",L"Filter hidden",L"Filter system",L"Filter directory"};
+    static const WORD attributes[]={0,2,4,0x10};
+    static const struct { WORD attributes; unsigned mask; } cases[]={
+        {0,1},{2,3},{4,5},{0x16,15},{0x1016,8},{0x0216,2},{0x0616,0}
+    };
+    WCHAR path[MAX_PATH], guest[MAX_PATH];
+    unsigned i,j;
+    for(i=0;i<4;++i) {
+        HANDLE file;
+        CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,leaves[i])>0);
+        if(i==3) CHECK(CreateDirectoryW(path,NULL));
+        else {
+            file=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_NEW,attributes[i],NULL);
+            CHECK(file!=INVALID_HANDLE_VALUE && CloseHandle(file));
+        }
+    }
+    for(i=0;i<sizeof(cases)/sizeof(cases[0]);++i) {
+        unsigned seen=0,count=0;
+        wire=names(8,L"C:\\Filter *",NULL);wire.attributes=cases[i].attributes;
+        dispatch();
+        if(!cases[i].mask) {
+            CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND);
+            CHECK(search_associated==INVALID_HANDLE_VALUE);continue;
+        }
+        CHECK(!observed_cf && wire.handle==0x4001);
+        do {
+            unsigned bit=0;
+            for(j=0;j<4;++j)if(!wcscmp((LPCWSTR)wire.path,leaves[j]))bit=1u<<j;
+            CHECK(bit && (cases[i].mask&bit) && !(seen&bit));
+            seen|=bit;CHECK(++count<=4);
+            wire=names(9,L"C:\\",NULL);wire.mode=0x4001;dispatch();
+        } while(!observed_cf);
+        CHECK(wire.error==ERROR_NO_MORE_FILES && seen==cases[i].mask);
+        wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf);
+    }
+    for(i=0;i<4;++i) {
+        CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,leaves[i])>0);
+        CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s",leaves[i])>0);
+        wire=names(i==3?3:12,guest,NULL);dispatch();CHECK(!observed_cf);
+        CHECK(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES);
+    }
+}
+
 static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
 {
     observed_cf=99;init();CHECK(observed_cf==0);
@@ -437,6 +878,27 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     close_associated();
     wire=request();wire.version++;
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
+    wildcard_delete_contract(dispatch);
+    attribute_contract(dispatch);
+    filtered_search_contract(dispatch);
+    volume_search_contract(dispatch);
+    directory_contract(dispatch);
+    subst_contract(dispatch);
+    short_name_contract(dispatch);
+    if(dispatch==LfnDispatch) {
+        static const WCHAR *labels[]={L"",L"ABC",L"中文",L"ABC.DEF"};
+        unsigned i;
+        for(i=0;i<sizeof(labels)/sizeof(labels[0]);++i) {
+            test_label=labels[i];
+            wire=names(8,L"C:\\*.*",NULL);wire.attributes=0x0808;dispatch();
+            if(!test_label[0])CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);
+            else {
+                CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.path,test_label));
+                wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf);
+            }
+        }
+        test_label=NULL;
+    }
     delete_contract(dispatch);
     replacement_contract(dispatch);
     namespace_contract(dispatch);

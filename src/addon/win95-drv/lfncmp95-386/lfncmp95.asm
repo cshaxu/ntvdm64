@@ -92,6 +92,14 @@ exec_pm:
  je write_source_pages
  cmp word [ebp+1ch],6900h
  je media_query
+ cmp word [ebp+1ch],71a8h
+ je .selected
+ cmp word [ebp+1ch],71aah
+ je .selected
+ cmp word [ebp+1ch],713bh
+ je .selected
+ cmp word [ebp+1ch],7147h
+ je .selected
  cmp word [ebp+1ch],716ch
  je .selected
  cmp word [ebp+1ch],7160h
@@ -103,39 +111,31 @@ exec_pm:
  jmp .selected
 .not_path_query:
  cmp word [ebp+1ch],7141h
- jne .not_delete
- cmp word [ebp+4],0           ; Single file; wildcard semantics remain with DOS.
- jne .chain
- jmp .selected
-.not_delete:
+ je .selected
  cmp word [ebp+1ch],7139h
  je .selected
  cmp word [ebp+1ch],713ah
  je .selected
  cmp word [ebp+1ch],7143h
- je .selected
+ jne .not_attributes
+ cmp byte [ebp+10h],8         ; Unknown subfunctions retain the original provider.
+ ja .chain
+ jmp .selected
+.not_attributes:
  cmp word [ebp+1ch],7156h
  je .selected
  cmp word [ebp+1ch],71a0h
  je .selected
  cmp word [ebp+1ch],714eh
  jne .search_next
- cmp word [ebp+4],0           ; Win32 FILETIME, no DOS-time conversion here.
- jne .chain
- test word [ebp+18h],0ff00h
- jnz .chain
- test word [ebp+18h],2
- jz .chain
- test word [ebp+18h],4
- jz .chain
- test word [ebp+18h],10h
- jz .chain
+ cmp word [ebp+4],1           ; FILETIME or original DOS-packed timestamps.
+ ja .chain
  jmp .selected
 .search_next:
  cmp word [ebp+1ch],714fh
  jne .search_close
- cmp word [ebp+4],0
- jne .chain
+ cmp word [ebp+4],1
+ ja .chain
  jmp .search_handle
 .search_close:
  cmp word [ebp+1ch],71a1h
@@ -150,6 +150,7 @@ exec_pm:
  jc .recursive
  mov dword [search_created],0
  mov dword [client_binary],0
+ mov dword [client_unicode],0
  mov dword [force_oem],0
  inc dword [requests]
 %ifdef LFNCMP95_TEST_GATE
@@ -179,10 +180,26 @@ exec_pm:
  mov esi,[ebp+4]
  cmp word [ebp+1ch],716ch
  je .first_path
+ mov dword [operation],15
+ cmp word [ebp+1ch],71a8h
+ je .first_path
  mov dword [operation],7
  cmp word [ebp+1ch],7160h
  je .first_path
  mov esi,[ebp+14h]
+ mov dword [operation],16
+ cmp word [ebp+1ch],71aah
+ jne .not_subst
+ cmp byte [ebp+11h],0
+ jne .no_path
+ jmp .first_path
+.not_subst:
+ mov dword [operation],13
+ cmp word [ebp+1ch],713bh
+ je .first_path
+ mov dword [operation],14
+ cmp word [ebp+1ch],7147h
+ je .no_path
  mov dword [operation],12
  cmp word [ebp+1ch],7141h
  je .first_path
@@ -216,6 +233,23 @@ exec_pm:
  mov ax,[ebp+3ch]
  mov [client_selector],ax
  mov dword [client_extent],260
+ cmp dword [operation],15
+ jne .input_extent_ready
+ movzx eax,byte [ebp+14h]
+ mov edx,eax
+ and eax,0fh
+ shr edx,4
+ cmp eax,2
+ ja .bad_pointer
+ cmp edx,2
+ ja .bad_pointer
+ cmp byte [ebp+15h],1
+ ja .bad_pointer
+ cmp eax,2
+ jne .input_extent_ready
+ mov dword [client_unicode],1
+ mov dword [client_extent],520
+.input_extent_ready:
  mov dword [client_write],0
  mov dword [path_index],0
  ; Descriptor lookup must name the guest VM, not use the VxD's LDTR.
@@ -263,6 +297,8 @@ exec_pm:
  cmp dword [operation],7
  jne .dispatch
  mov edi,[path_buffer]
+ cmp dword [edi+1048],005c005ch ; UNC does not consume a drive cwd.
+ je .dispatch
  mov word [edi+1028],11
  call dispatch_request
  test eax,eax
@@ -294,7 +330,19 @@ exec_pm:
  call dispatch_request
  test eax,eax
  jnz .failed
+ cmp dword [operation],16
+ jne .not_subst_output
+ cmp byte [ebp+11h],2
+ je .path_output
+ jmp .success
+.not_subst_output:
+ cmp dword [operation],4
+ je .attribute_output
  cmp dword [operation],7
+ je .path_output
+ cmp dword [operation],14
+ je .path_output
+ cmp dword [operation],15
  je .path_output
  cmp dword [operation],8
  jne .not_first_search
@@ -334,11 +382,36 @@ exec_pm:
  mov ax,[edi+2100]
  mov [ebp+14h],ax
  jmp .success
+.attribute_output:
+ call attribute_output
+ jmp .success
 .path_output:
+ mov dword [output_extent],260
+ mov dword [client_unicode],0
+ cmp dword [operation],15
+ jne .thread_charset
+ mov dword [output_extent],13
+ movzx eax,byte [ebp+14h]
+ shr eax,4
+ cmp eax,2
+ jne .output_charset_ready
+ mov esi,[path_buffer]
+ movzx ecx,word [esi+1568]
+ inc ecx
+ lea eax,[ecx*2]
+ mov [output_extent],eax
+ mov edi,esi
+ add esi,1572
+ cld
+ rep movsw
+ mov dword [client_binary],1
+ jmp .result_destination
+.thread_charset:
  vmm_call 108h
  mov eax,[edi]
  shr eax,16
  and eax,3
+.output_charset_ready:
  cmp eax,1
  ja .bad_pointer
  mov [output_charset],eax
@@ -352,11 +425,24 @@ exec_pm:
  jc .error
  test edx,1
  jnz .bad_pointer
+.result_destination:
  mov ax,[ebp+38h]
+ mov edx,[ebp]
+ cmp dword [operation],16
+ jne .not_subst_destination
+ mov ax,[ebp+3ch]
+ mov edx,[ebp+14h]            ; 71AA query writes DS:DX.
+ jmp .path_destination
+.not_subst_destination:
+ cmp dword [operation],14
+ jne .path_destination
+ mov ax,[ebp+3ch]             ; 7147 writes DS:SI, unlike 7160 ES:DI.
+ mov edx,[ebp+4]
+.path_destination:
  mov [client_selector],ax
- mov eax,[ebp]
- mov [client_offset],eax
- mov dword [client_extent],260
+ mov [client_offset],edx
+ mov eax,[output_extent]
+ mov [client_extent],eax
  mov dword [client_write],1
  call map_client_path
  jc .bad_pointer
@@ -828,6 +914,28 @@ map_client_path:
 
  ; Preserve the caller charset; IFSMGR owns guest code-page tables.
 ; Scratch: byte string at +0, fixed VDD request at +1024, UTF16 at +1048.
+attribute_output:
+ mov edi,[path_buffer]
+ cmp word [edi+1030],2
+ jne .time
+ mov ax,[edi+2138]           ; High word of compressed size, low word is AX.
+ mov [ebp+14h],ax
+ ret
+.time:
+ cmp word [edi+1030],4
+ jb .done
+ test word [edi+1030],1
+ jnz .done
+ mov ax,[edi+2136]           ; Original DOS date/time/hundredths result.
+ mov [ebp],ax
+ mov ax,[edi+2138]
+ mov [ebp+18h],ax
+ mov ax,[edi+2140]
+ mov [ebp+4],ax
+ ret
+.done:
+ ret
+
 prepare_request:
  mov edi,[path_buffer]
  add edi,1024
@@ -844,12 +952,25 @@ prepare_request:
  mov ax,[ebp+10h]
  cmp dword [operation],7
  jne .not_path_mode
- movzx ax,byte [ebp+18h]
+ mov ax,[ebp+18h]
+ and ax,8003h
 .not_path_mode:
  cmp dword [operation],4
  jne .mode
  movzx ax,al                  ; 7143 subfunction is BL, not the full BX.
 .mode:
+ cmp dword [operation],14
+ jne .mode_ready
+ movzx eax,byte [ebp+14h]     ; 7147 drive comes from DL, zero means current.
+.mode_ready:
+ cmp dword [operation],15
+ jne .not_short_mode
+ movzx eax,byte [ebp+15h]
+.not_short_mode:
+ cmp dword [operation],16
+ jne .save_mode
+ movzx eax,byte [ebp+11h]
+.save_mode:
  mov [edi+6],ax
  mov ax,[ebp+18h]
  mov [edi+8],ax
@@ -863,10 +984,51 @@ prepare_request:
  jb .action
  mov ax,1                    ; Original DEM DOS-date representation.
 .action:
+ cmp dword [operation],16
+ jne .save_action
+ movzx eax,byte [ebp+10h]
+.save_action:
  mov [edi+10],ax
+ cmp dword [operation],4
+ jne .prepared
+ cmp word [edi+6],3
+ jb .prepared
+ mov ax,[ebp]
+ mov [edi+1112],ax           ; DOS date from DI.
+ mov ax,[ebp+18h]
+ mov [edi+1114],ax           ; DOS time from CX.
+ cmp word [edi+6],7
+ jne .prepared
+ mov ax,[ebp+4]
+ mov [edi+1116],ax           ; Creation time hundredths only.
+.prepared:
  ret
 
 encode_path:
+ cmp dword [operation],15
+ jne .thread_input_charset
+ movzx eax,byte [ebp+14h]
+ and eax,0fh
+ cmp eax,2
+ jne .charset_ready
+ mov esi,[path_buffer]
+ lea edi,[esi+1048]
+ xor ecx,ecx
+.copy_unicode:
+ lodsw
+ stosw
+ test ax,ax
+ jz .unicode_copied
+ inc ecx
+ cmp ecx,260
+ jb .copy_unicode
+ jmp .lossy
+.unicode_copied:
+ mov edi,[path_buffer]
+ mov [edi+1040],cx
+ clc
+ ret
+.thread_input_charset:
  vmm_call 108h
  mov eax,[edi]
  shr eax,16
@@ -940,6 +1102,8 @@ encode_path:
 ; The entire 318-byte output was checked and copied before these three calls.
 ; Restore the original client frame (including search handle/flags) afterwards.
 convert_find_times:
+ cmp word [ebp+4],1          ; DOS format already came from the original DEM provider.
+ je .ok
  pushad
  sub esp,116
  mov edi,esp
@@ -1112,6 +1276,16 @@ copy_path:
 .copied:
  cmp dword [client_binary],0
  jne .counted
+ cmp dword [client_unicode],0
+ je .byte_termination
+ mov eax,[esp]
+ sub eax,ebx                 ; Terminate only after a complete UTF16 code unit.
+ test eax,1
+ jz .counted
+ cmp word [edi-2],0
+ je .terminated
+ jmp .counted
+.byte_termination:
  test al,al
  jz .terminated
 .counted:
@@ -1327,6 +1501,8 @@ client_selector dw 0
 align 4
 volume_capacity dd 0
 client_binary dd 0
+client_unicode dd 0
+output_extent dd 260
 output_charset dd 0
 conversion_flags dd 0
 search_created dd 0

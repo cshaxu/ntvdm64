@@ -14,8 +14,10 @@ typedef struct lfn_request {
     uint16_t second_path[LFN_PATH_CHARS];
     uint32_t volume_flags, maximum_component, maximum_path;
     char filesystem[32]; /* ASCII filesystem type, not a guest filename. */
-    /* Operation12 deletes one file; action0 only, wildcard paths rejected. */
+    /* Operations13/14: set/get DOS cwd; 15: short-name format; 16: SUBST mode/drive. */
+    /* Operation12: action0 single file; nonzero expands wildcard with attributes. */
     /* Search action0: native FILETIME; action1: original DEM DOS date fields. */
+    /* Attributes: mode2 size DWORD; modes3..8 date/time/hundredths WORDs. */
     uint32_t find_metadata[11]; /* WIN32_FIND_DATA prefix, no pointers. */
 } LFN_REQUEST;
 #pragma pack(pop)

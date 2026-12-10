@@ -732,8 +732,9 @@ worker_archive("original-opennt-base-vdm.lib"
   "obj/opennt-base-vdm/vdm.obj")
 worker_archive("original-opennt-rtl-x86.lib"
   "obj/opennt-rtl/environ.obj" "obj/opennt-rtl/error.obj")
+worker_unit("obj/worker/lfn_search.obj" "${NTVDM_REPO}/src/ntvdm-exe/vdd/lfn.c" "${profile_8}")
 worker_archive("worker-shell.lib"
-  "obj/worker/package_layout.obj")
+  "obj/worker/package_layout.obj" "obj/worker/lfn_search.obj")
 worker_archive("session.lib"
   "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj" "obj/compat/wow_worker_state.obj" "obj/compat/guest_memory_lease.obj" "obj/compat/wow_user_runtime.obj" "obj/compat/mvdm_softpc_observation.obj" "obj/compat/wow_shared_clock.obj" "obj/compat/wow_window_graph.obj")
 worker_archive("wow-worker-bindings.lib"
