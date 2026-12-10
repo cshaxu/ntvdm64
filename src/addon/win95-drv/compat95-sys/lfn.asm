@@ -9,6 +9,8 @@ lfn_query:
  jne multiplex_services
  cmp byte [cs:initialized],1
  jne .unavailable
+ cmp cx,3
+ je .jft
  cmp cx,2
  je .unicode
  cmp cx,1
@@ -16,6 +18,14 @@ lfn_query:
  mov bx,[cs:a_old_21]
  mov dx,[cs:a_old_21+2]
  mov ax,4c46h
+ iret
+.jft:
+ mov ax,4c46h
+ mov bx,jft_control
+ mov dx,cs
+ mov si,jft_instance_start
+ mov di,jft_instance_end-jft_instance_start
+ mov cx,1
  iret
 .unicode:
  cmp word [cs:lfn_handle],0ffffh
@@ -68,6 +78,11 @@ lfn_open:
  pop ds
  mov word [si+12],0
  mov [si+14],bx
+ cmp word [si+4],1
+ jne .capacity_ready
+ call jft_ensure_open
+ jc .capacity_error
+.capacity_ready:
  cmp word [si+4],11
  je .cwd
  mov ax,[cs:lfn_handle]
@@ -121,6 +136,9 @@ lfn_open:
  xor cx,cx
  and word [ss:bp+6],0fffeh
  jmp .done
+.capacity_error:
+ mov [si+18],ax
+ jmp .error
 .invalid_drive:
  mov ax,15
 .cwd_error:

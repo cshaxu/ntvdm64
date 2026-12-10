@@ -86,7 +86,7 @@ static void media_services(uc_engine *cpu, uint32_t vector, void *context)
     case 0x1007b:
         selector = machine_get(cpu, sp);
         CHECK(selector == 0x1b || selector == 0x23);
-        machine_set(cpu, UC_X86_REG_EAX, f->scenario == 2 && selector == 0x23 ? 0x1210 : 0xffff);
+        machine_set(cpu, UC_X86_REG_EAX, f->scenario == 2 && selector == 0x23 ? 0x7210 : 0xffff);
         machine_set(cpu, UC_X86_REG_EDX, selector == 0x1b ? (f->scenario == 5 ? 0x00bffb00 : 0x00cffb00) :
             f->scenario == 2 ? 0x0040f300 : 0x00cff300);
         break;
@@ -140,7 +140,7 @@ static void verify_media(uc_engine *cpu, const uint32_t *offsets)
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)media_services, &f, 1, 0));
     for (unsigned scenario = 0; scenario < 7; ++scenario) {
         uint8_t before[27], expected[27], untouched[32];
-        const uint32_t full = scenario == 2 ? 0x1200 : 0x63fff0;
+        const uint32_t full = scenario == 2 ? 0x7200 : 0x63fff0;
         const uint32_t address = scenario == 5 ? full & 0xffff : full;
         const unsigned success = scenario == 0 || scenario == 5;
         const unsigned calls = success || scenario == 1 || scenario == 6;
@@ -416,7 +416,7 @@ void run_lfncmp(machine_bytes payload)
     uc_engine *cpu = machine_open(UC_MODE_32, 0x800000);
     uint8_t input[REQUEST_SIZE + 1], expected[REQUEST_SIZE + 1];
     memcpy(offsets, machine_slice(payload, payload.size - sizeof(offsets), sizeof(offsets)), sizeof(offsets));
-    CHECK(payload.size < CLIENT);
+    CHECK(payload.size < 0x71ff); /* The 16-bit boundary fixture must not overwrite code. */
     for (unsigned i = 0; i < SYMBOLS; ++i) CHECK(offsets[i] + 4 <= payload.size);
     UC(uc_mem_write(cpu, 0, payload.data, payload.size));
     machine_put(cpu, offsets[PATH_BUFFER], BUFFER);

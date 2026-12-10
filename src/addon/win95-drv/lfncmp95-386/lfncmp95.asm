@@ -41,6 +41,26 @@ initialize:
  mov [dos_entry],ax
  mov ax,[ebp+14h]
  mov [dos_entry+2],ax
+ mov word [ebp+1ch],0e7a5h
+ mov word [ebp+10h],4c46h
+ mov word [ebp+18h],3
+ mov eax,2fh
+ vmm_call 84h
+ cmp word [ebp+1ch],4c46h
+ jne .restore
+ cmp word [ebp+18h],1
+ jne .restore
+ mov ax,[ebp+10h]
+ mov [jft_entry],ax
+ mov ax,[ebp+14h]
+ mov [jft_entry+2],ax
+ movzx eax,ax
+ shl eax,4
+ movzx edx,word [ebp+4]
+ add eax,edx
+ mov [jft_instance+8],eax
+ movzx eax,word [ebp]
+ mov [jft_instance+12],eax
 .restore:
  vmm_call 86h
  mov esi,esp
@@ -48,6 +68,9 @@ initialize:
  add esp,108
  cmp word [dos_entry+2],0
  je .fail
+ cmp word [jft_entry+2],0
+ je .fail
+
  push dword 4
  push dword 4096
  vmm_call 0a8h
@@ -69,7 +92,42 @@ initialize:
  vmm_call 90h
  jc .unhooked
  mov [previous_pm],esi
+ mov eax,10084h
+ mov esi,jft_dos_exit
+ vmm_call 90h
+ jc .rollback_pm
+ mov [jft_previous_int],esi
+ ; VMM retains this descriptor until initialization completes.
+ ; Register only after fallible hook installation; success stays resident.
+ push dword 0
+ push dword jft_instance
+ vmm_call 0a6h
+ add esp,8
+ test eax,eax
+ jz .rollback_int
+ sub esp,16
+ mov esi,esp
+ mov dword [esi],0
+ mov dword [esi+4],0
+ mov eax,2
+ call jft_call
+ add esp,16
  mov dword [ready],1
+ popad
+ clc
+ ret
+.rollback_int:
+ mov eax,10084h
+ mov esi,jft_dos_exit
+ vmm_call 11ch
+ jc .keep_resident
+.rollback_pm:
+ mov eax,10154h
+ mov esi,exec_pm
+ vmm_call 11ch
+ jc .keep_resident
+ jmp .unhooked
+.keep_resident:
  popad
  clc
  ret
@@ -82,6 +140,9 @@ initialize:
  stc
  ret
 exec_pm:
+ jmp short .body
+ jmp [previous_pm]
+.body:
 %ifdef LFNCMP95_TEST_GATE
  cmp dword [test_armed],0
  je .chain
@@ -1469,6 +1530,91 @@ ioctl:
  mov eax,87
  clc
  ret
+; Internal bridge, EAX=operation, ESI=16-byte token/result on ring0 stack.
+; The SYS callback owns PSP/table interpretation and all storage mutation.
+jft_call:
+ pushad
+ sub esp,108
+ mov edi,esp
+ vmm_call 8dh
+ vmm_call 1
+ vmm_call 82h
+ mov esi,[esp+112]
+ mov ax,[esp+136]
+ mov [ebp+1ch],ax
+ mov ax,[esi]
+ mov [ebp+10h],ax
+ mov ax,[esi+2]
+ mov [ebp+18h],ax
+ mov eax,[esi+4]
+ mov [ebp+14h],eax
+ movzx ecx,word [jft_entry+2]
+ movzx edx,word [jft_entry]
+ vmm_call 4ch
+ vmm_call 85h
+ mov esi,[esp+112]
+ mov ax,[ebp+10h]
+ mov [esi],ax
+ mov ax,[ebp+18h]
+ mov [esi+2],ax
+ mov eax,[ebp+14h]
+ mov [esi+4],eax
+ movzx eax,word [ebp+1ch]
+ mov [esi+8],eax
+ mov eax,[ebp+2ch]
+ mov [esi+12],eax
+ vmm_call 86h
+ mov esi,esp
+ vmm_call 8eh
+ add esp,108
+ popad
+ ret
+
+jft_dos_exit:
+ jmp short .body
+ jmp [jft_previous_int]
+.body:
+ pushfd
+ cmp eax,21h
+ jne .chain
+ cmp byte [ebp+1dh],4ch
+ jne .chain
+ popfd
+ lea esp,[esp-20]
+ pushfd
+ pushad
+ lea esi,[esp+36]
+ vmm_call 1
+ mov [esi+16],ebx
+ mov dword [esi],0
+ mov dword [esi+4],0
+ xor eax,eax
+ call jft_call
+ popad
+ popfd
+ call [jft_previous_int]
+ pushfd
+ pushad
+ lea esi,[esp+36]
+ cmp dword [esi+8],0
+ jne .done
+ test byte [esi+12],1
+ jnz .done
+ vmm_call 1
+ cmp ebx,[esi+16]
+ jne .done
+ mov eax,1
+ call jft_call
+.done:
+ popad
+ popfd
+ lea esp,[esp+20]
+ ret
+.chain:
+ popfd
+ jmp [jft_previous_int]
+
+
 segment _LDATA public align=16 class=DATA use32
 global lfncmp95_ddb
 lfncmp95_ddb:
@@ -1517,3 +1663,7 @@ chain_count dd 0
 chain_codes times 128 dd 0
 error_frame times 80 db 0
 %endif
+
+jft_entry dd 0
+jft_previous_int dd 0
+jft_instance dd 0,0,0,0,200h

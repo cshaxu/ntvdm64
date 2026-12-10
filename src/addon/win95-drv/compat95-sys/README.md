@@ -33,7 +33,34 @@ nasm -f bin -I ./ compat95.asm -o <build-output>/compat95.sys -l <build-output>/
 
 `tools\build-addon.cmd compat95-control` defines `COMPAT95_NO_LOGO=1`.
 Both profiles contain the same real-mode services; only artwork is optional.
-Build receipts include all eleven assembly source files.
+Build receipts enumerate every assembly source, including the resident JFT manager.
+
+## Resident JFT storage
+
+`jft.asm` owns a 4KiB coalescing pool in guest resident memory, its allocation
+generations and PSP table updates. It does not allocate host memory or replace
+SFT references. Before an LFN open it reserves two free JFT slots for the
+observed open/duplicate path. Original DOS allocation is tried first; only
+error8 falls back to the resident pool. Unknown storage layouts are rejected.
+
+Managed AH67 requests use this same allocator. A verified PSP-owned DOS MCB
+can migrate after its entries are copied; original AH49 releases that block.
+Release failure rolls back the new allocation without changing the PSP.
+Shrinking rejects live truncated entries and can restore the embedded20-entry
+table. Pool exhaustion is a real allocation failure, not a fixed handle limit.
+
+The matching LFNCMP95 VxD requests INT2F E7A5/BX4C46/CX3 (private ABI version1)
+for the interrupt-style callback and complete mutable instance region.
+AX0 captures the current PSP/table/generation token; AX1 retires a captured
+token only after the original process-exit path and empty-table verification;
+AX2/3 enable/disable automatic growth; AX4 resizes the current PSP table.
+Windows exit broadcast1606 disables new automatic growth without invalidating
+resident tables. DOSX exit notifications are passed through unchanged.
+
+This implementation targets the qualified Windows LFN/Win32 path. It is not
+a general replacement for DOS or Win16 process management. Published-addon
+verification is recorded in the [JFT receipt](../../../../docs/etc/evidence/t495-s5-jft.md);
+complete Win98 Setup acceptance remains pending.
 
 ## Source ownership
 

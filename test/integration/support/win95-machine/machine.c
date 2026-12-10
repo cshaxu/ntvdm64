@@ -96,7 +96,7 @@ int wmain(int argc, wchar_t **argv)
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") ||
-            !wcscmp(argv[1], L"krnl-unit"))) ||
+            !wcscmp(argv[1], L"krnl-unit") || !wcscmp(argv[1], L"jft") || !wcscmp(argv[1], L"lfnjft"))) ||
         (argc >= 15 && !wcscmp(argv[1], L"krnl")));
     payload = machine_read(argv[2]);
     if (!wcscmp(argv[1], L"krnl")) run_krnl(payload, argc - 3, argv + 3);
@@ -112,6 +112,8 @@ int wmain(int argc, wchar_t **argv)
     else if (!wcscmp(argv[1], L"mltitask")) run_mltitask(payload);
     else if (!wcscmp(argv[1], L"tmrcmp")) run_tmrcmp(payload);
     else if (!wcscmp(argv[1], L"lfncmp")) run_lfncmp(payload);
+    else if (!wcscmp(argv[1], L"jft")) run_jft(payload);
+    else if (!wcscmp(argv[1], L"lfnjft")) run_jft_vxd(payload);
     else if (!wcscmp(argv[1], L"pehook")) run_pehook(payload);
     else if (!wcscmp(argv[1], L"rmm-unit")) run_rmm_unit(payload);
     else if (!wcscmp(argv[1], L"pdb-unit")) run_pdb_unit(payload);

@@ -43,7 +43,7 @@ init:
  pop es
  mov eax,[es:21h*4]
  mov [a_old_21],eax
- mov word [es:21h*4],a_version
+ mov word [es:21h*4],jft_int21
  mov [es:21h*4+2],cs
  mov eax,[es:13h*4]
  mov [d_old13],eax

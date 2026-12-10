@@ -37,6 +37,8 @@ add_executable(win95-machine-tests
   "${repo}/test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c"
   "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
   "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"
+  "${repo}/test/addon/win95-drv/compat95-sys/jft-machine-test.c"
+  "${repo}/test/addon/win95-drv/lfncmp95-386/jft-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/krnlexec-sys/krnl-machine-test.c"
   "${repo}/test/addon/win95-drv/pdbcmp95-386/pdb-machine-test.c"
   "${repo}/test/addon/win95-drv/tmrcmp98-386/timer-machine-test.c")
@@ -75,6 +77,9 @@ mouse_payload(mouse-previous-owner win31 -DMOUSE31_TEST_PRIOR_PM)
 function(addon_fixture name owner source)
   set(driver "${repo}/src/addon/${owner}")
   set(fixture "${repo}/test/addon/${owner}/machine-payload.asm")
+  if(ARGC GREATER 3)
+    set(fixture "${repo}/test/addon/${owner}/${ARGV3}")
+  endif()
   set(payload "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin")
   add_custom_command(OUTPUT "${payload}"
     COMMAND "${nasm}" -w-other -f bin -I "${driver}/" "${fixture}" -o "${payload}"
@@ -86,6 +91,8 @@ addon_fixture(pehook win1x-win2x-drv/pehook16-exe pehook16.asm)
 addon_fixture(insignia win3x-win95-drv/insignia-386 insignia.asm)
 addon_fixture(mltitask win3x-win95-drv/mltitask-386 mltitask.asm)
 addon_fixture(lfncmp win95-drv/lfncmp95-386 lfncmp95.asm)
+addon_fixture(jft win95-drv/compat95-sys jft.asm)
+addon_fixture(lfnjft win95-drv/lfncmp95-386 lfncmp95.asm jft-payload.asm)
 addon_fixture(krnl win3x-win95-drv/krnlexec-sys krnlexec.asm)
 
 addon_fixture(tmrcmp win95-drv/tmrcmp98-386 tmrcmp98.asm)

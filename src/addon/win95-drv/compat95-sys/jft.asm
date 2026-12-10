@@ -1,0 +1,607 @@
+; Resident JFT storage owned by COMPAT95; original SFT references are unchanged.
+; BX=PSP, CX=requested length. AX=0/ DOS error; CF indicates failure.
+; Embedded PSP tables, verified DOS blocks and this manager's tables.
+bits 16
+jft_resize:
+ pushf
+ cli
+ pushad
+ push ds
+ push es
+ push fs
+ push cs
+ pop ds
+ cmp byte [jft_busy],0
+ jne .busy
+ mov byte [jft_busy],1
+ mov es,bx
+ cmp cx,0ffffh
+ je .invalid
+ cmp cx,20
+ jae .normalized
+ mov cx,20
+.normalized:
+ mov [jft_want],cx
+ mov dx,[es:32h]
+ mov [jft_old_len],dx
+ mov word [jft_old_block],0
+ mov word [jft_old_dos],0
+ cmp dx,20
+ jb .foreign
+ mov ax,[es:36h]
+ mov si,[es:34h]
+ cmp ax,bx
+ jne .owned
+ cmp si,18h
+ jne .foreign
+ cmp dx,20
+ jne .foreign
+ jmp .identified
+.owned:
+ push cs
+ pop di
+ cmp ax,di
+ jne .dos_block
+ cmp si,jft_pool+16
+ jb .foreign
+ cmp si,jft_pool_end
+ jae .foreign
+ sub si,16
+ call jft_find_block
+ jc .foreign
+ cmp [si+2],bx
+ jne .foreign
+ cmp [si+8],dx
+ jne .foreign
+ mov [jft_old_block],si
+ jmp .identified
+.dos_block:
+ ; Original AH67 allocates a paragraph-aligned, PSP-owned MCB block.
+ ; Unknown layouts retain their existing provider; never free by offset alone.
+ test si,si
+ jnz .foreign
+ test ax,ax
+ jz .foreign
+ cmp cx,dx
+ jbe .foreign
+ mov di,ax
+ dec ax
+ mov fs,ax
+ cmp byte [fs:0],'M'
+ je .dos_signature
+ cmp byte [fs:0],'Z'
+ jne .foreign
+.dos_signature:
+ cmp [fs:1],bx
+ jne .foreign
+ mov ax,dx
+ add ax,15
+ jc .foreign
+ shr ax,4
+ cmp [fs:3],ax
+ jb .foreign
+ mov ax,di
+ add ax,[fs:3]
+ jc .foreign
+ mov [jft_old_dos],di
+.identified:
+ cmp cx,dx
+ je .success
+ ja .grow
+ ; A truncated live entry must fail without changing either table.
+ push ds
+ lds si,[es:34h]
+ add si,cx
+ mov di,dx
+ sub di,cx
+.tail:
+ cmp byte [si],0ffh
+ jne .tail_live
+ inc si
+ dec di
+ jnz .tail
+ pop ds
+ cmp cx,20
+ je .embedded
+ mov si,[jft_old_block]
+ mov [si+8],cx
+ mov [es:32h],cx
+ jmp .success
+.tail_live:
+ pop ds
+ mov ax,4
+ jmp .finish
+.embedded:
+ push ds
+ lds si,[es:34h]
+ mov di,18h
+ mov cx,20
+ cld
+ rep movsb
+ pop ds
+ mov word [es:34h],18h
+ mov ax,es
+ mov [es:36h],ax
+ mov word [es:32h],20
+ mov si,[jft_old_block]
+ call jft_free_block
+ jmp .success
+.grow:
+ ; Reuse capacity retained by a previous shrink before allocating.
+ mov si,[jft_old_block]
+ test si,si
+ jz .allocate
+ mov ax,[si]
+ sub ax,16
+ cmp ax,cx
+ jb .allocate
+ push es
+ push cs
+ pop es
+ lea di,[si+16]
+ add di,dx
+ sub cx,dx
+ mov al,0ffh
+ cld
+ rep stosb
+ pop es
+ mov cx,[jft_want]
+ mov [si+8],cx
+ mov [es:32h],cx
+ jmp .success
+.allocate:
+ call jft_allocate
+ jc .finish
+ mov [jft_new_block],di
+ ; Fill first, then preserve exactly the existing JFT bytes (not SFT refs).
+ push es
+ push cs
+ pop es
+ push di
+ add di,16
+ mov cx,[jft_want]
+ mov al,0ffh
+ cld
+ rep stosb
+ pop di
+ pop es
+ push ds
+ push es
+ lds si,[es:34h]
+ push cs
+ pop es
+ add di,16
+ mov cx,[cs:jft_old_len]
+ rep movsb
+ pop es
+ pop ds
+ mov ax,[jft_old_dos]
+ test ax,ax
+ jz .publish
+ ; No PSP change until the old DOS block was successfully released.
+ call jft_release_dos
+ jnc .publish
+ push ax
+ mov si,[jft_new_block]
+ call jft_free_block
+ pop ax
+ jmp .finish
+.publish:
+ mov di,[jft_new_block]
+ add di,16
+ mov [es:34h],di
+ mov ax,cs
+ mov [es:36h],ax
+ mov ax,[jft_want]
+ mov [es:32h],ax
+ mov si,[jft_old_block]
+ test si,si
+ jz .success
+ call jft_free_block
+.success:
+ xor ax,ax
+ jmp .finish
+.invalid:
+ mov ax,1
+ jmp .finish
+.foreign:
+ mov ax,8
+.finish:
+ mov byte [jft_busy],0
+ jmp .return
+.busy:
+ mov ax,5
+.return:
+ pop fs
+ pop es
+ pop ds
+ mov bp,sp
+ mov [ss:bp+28],ax
+ popad
+ popf
+ test ax,ax
+ jz .ok
+ stc
+ ret
+.ok:
+ clc
+ ret
+
+; SI must be an actual block start, not merely a pointer inside the arena.
+jft_find_block:
+ push di
+ mov di,jft_pool
+.next:
+ cmp di,si
+ je .found
+ ja .bad
+ add di,[cs:di]
+ cmp di,jft_pool_end
+ jb .next
+.bad:
+ pop di
+ stc
+ ret
+.found:
+ pop di
+ clc
+ ret
+
+; CX length, BX owner. DI block on success; AX error on failure.
+jft_allocate:
+ mov ax,cx
+ add ax,31
+ jc .full
+ and ax,0fff0h
+ cmp ax,JFT_POOL_BYTES
+ ja .full
+ mov di,jft_pool
+.scan:
+ cmp word [di+2],0
+ jne .next
+ cmp [di],ax
+ jae .found
+.next:
+ add di,[di]
+ cmp di,jft_pool_end
+ jb .scan
+.full:
+ mov ax,8
+ stc
+ ret
+.found:
+ cmp dword [jft_generation],0ffffffffh
+ je .full
+ mov dx,[di]
+ sub dx,ax
+ cmp dx,32
+ jb .whole
+ mov si,di
+ add si,ax
+ mov [si],dx
+ mov word [si+2],0
+ mov [di],ax
+.whole:
+ mov [di+2],bx
+ inc dword [jft_generation]
+ mov eax,[jft_generation]
+ mov [di+4],eax
+ mov [di+8],cx
+ xor ax,ax
+ clc
+ ret
+
+; No DOS deallocation: these bytes belong to the resident driver.
+jft_free_block:
+ mov word [cs:si+2],0
+ mov di,jft_pool
+.coalesce:
+ mov si,di
+ add si,[cs:di]
+ cmp si,jft_pool_end
+ jae .done
+ cmp word [cs:di+2],0
+ jne .advance
+ cmp word [cs:si+2],0
+ jne .advance
+ mov ax,[cs:si]
+ add [cs:di],ax
+ jmp .coalesce
+.advance:
+ mov di,si
+ jmp .coalesce
+.done:
+ ret
+
+; Retire only an already-terminated owner's captured token.
+; BX=PSP, SI=data offset, EDX=generation. No PSP is read or written here.
+jft_retire:
+ pushf
+ cli
+ pushad
+ push ds
+ push es
+ push cs
+ pop ds
+ mov ax,5
+ cmp byte [jft_busy],0
+ jne .return
+ mov byte [jft_busy],1
+ mov ax,6
+ cmp si,jft_pool+16
+ jb .finish
+ cmp si,jft_pool_end
+ jae .finish
+ sub si,16
+ call jft_find_block
+ jc .finish
+ cmp [si+2],bx
+ jne .finish
+ cmp [si+4],edx
+ jne .finish
+ mov cx,[si+8]
+ lea di,[si+16]
+.empty:
+ cmp byte [di],0ffh
+ jne .finish
+ inc di
+ loop .empty
+ call jft_free_block
+ xor ax,ax
+.finish:
+ mov byte [jft_busy],0
+.return:
+ pop es
+ pop ds
+ mov bp,sp
+ mov [ss:bp+28],ax
+ popad
+ popf
+ test ax,ax
+ jz .ok
+ stc
+ ret
+.ok:
+ clc
+ ret
+
+JFT_POOL_BYTES equ 4096
+; All mutable state must be instanced together while Windows manages VMs.
+align 16
+jft_instance_start:
+jft_generation dd 0
+jft_busy db 0
+jft_active db 0
+align 2
+jft_old_dos dw 0
+jft_want dw 0
+jft_old_len dw 0
+jft_old_block dw 0
+jft_new_block dw 0
+align 16
+jft_pool:
+ dw JFT_POOL_BYTES,0
+ dd 0
+ dw 0
+ times 6 db 0
+ times JFT_POOL_BYTES-16 db 0
+jft_pool_end:
+jft_instance_end:
+
+; SYS/VxD private version1 callback. Lifecycle entry is interrupt-style.
+; AX0 query current token; AX1 retire BX/CX/EDX; AX2 enable; AX3 disable.
+; AX4 resize the current PSP table to CX. CF/AX return DOS status.
+jft_release_dos:
+ pushad
+ push ds
+ push es
+ push fs
+ mov es,ax
+ mov ax,4900h
+ pushf
+ call far [cs:a_old_21]
+ pop fs
+ pop es
+ pop ds
+ mov bp,sp
+ mov [ss:bp+28],ax
+ popad
+ ret
+
+jft_multiplex:
+ pushf
+ cmp ax,1606h
+ jne .chain
+ test dl,1                     ; A 286 DOS extender exit is not Windows exit.
+ jnz .chain
+ mov byte [cs:jft_active],0     ; Resident tables remain valid for surviving DOS.
+.chain:
+ popf
+ jmp lfn_query
+
+jft_control:
+ cmp ax,0
+ je .query
+ cmp ax,1
+ je .retire
+ cmp ax,2
+ je .enable
+ cmp ax,3
+ je .disable
+ cmp ax,4
+ je .resize
+ mov ax,1
+ stc
+ jmp .result
+.query:
+ call jft_current_token
+ jmp .result
+.retire:
+ push si
+ mov si,cx
+ call jft_retire
+ pop si
+ jmp .result
+.enable:
+ mov byte [cs:jft_active],1
+ xor ax,ax
+ jmp .result
+.disable:
+ mov byte [cs:jft_active],0
+ xor ax,ax
+ jmp .result
+.resize:
+ push cx
+ mov ax,5100h
+ pushf
+ call far [cs:a_old_21]
+ pop cx
+ call jft_resize
+.result:
+ push bp
+ mov bp,sp
+ jc .carry
+ and word [ss:bp+6],0fffeh
+ jmp .done
+.carry:
+ or word [ss:bp+6],1
+.done:
+ pop bp
+ iret
+
+; Return BX PSP, CX data offset, EDX generation, AX0/6. Does not change tables.
+jft_current_token:
+ push si
+ push di
+ push es
+ mov ax,5100h
+ pushf
+ call far [cs:a_old_21]
+ mov es,bx
+ mov ax,cs
+ cmp [es:36h],ax
+ jne .foreign
+ mov si,[es:34h]
+ cmp si,jft_pool+16
+ jb .foreign
+ cmp si,jft_pool_end
+ jae .foreign
+ mov cx,si
+ sub si,16
+ call jft_find_block
+ jc .foreign
+ cmp [cs:si+2],bx
+ jne .foreign
+ mov ax,[es:32h]
+ cmp [cs:si+8],ax
+ jne .foreign
+ mov edx,[cs:si+4]
+ xor ax,ax
+ jmp .done
+.foreign:
+ mov ax,6
+ stc
+.done:
+ pop es
+ pop di
+ pop si
+ ret
+
+jft_ensure_open:
+ cmp byte [cs:jft_active],1
+ je .enabled
+ clc
+ ret
+.enabled:
+ push cx
+ push edx
+ push si
+ push es
+ mov es,bx
+ mov cx,[es:32h]
+ mov dx,cx
+ les si,[es:34h]
+ mov ax,2
+ test cx,cx
+ jz .full
+.scan:
+ cmp byte [es:si],0ffh
+ jne .next
+ dec ax
+ jz .ready
+.next:
+ inc si
+ loop .scan
+.full:
+ mov cx,dx
+ add cx,16
+ jc .invalid
+ cmp cx,0ffffh
+ je .invalid
+ ; Preserve original DOS allocation whenever it can satisfy an unowned table.
+ ; Owned resident tables must never reach DOS's offset-zero/free assumption.
+ push cx
+ call jft_current_token
+ pop cx
+ jnc .resident
+ push bx
+ push cx
+ mov bx,cx
+ mov ax,6700h
+ pushf
+ call far [cs:a_old_21]
+ pop cx
+ pop bx
+ jnc .done
+ cmp ax,8
+ jne .dos_error
+.resident:
+ call jft_resize
+ jmp .done
+.dos_error:
+ stc
+ jmp .done
+.invalid:
+ mov ax,8
+ stc
+ jmp .done
+.ready:
+ xor ax,ax
+.done:
+ pop es
+ pop si
+ pop edx
+ pop cx
+ ret
+
+; Managed AH67 only. Everything else retains the original dispatch.
+jft_int21:
+ cmp ah,67h
+ jne a_version
+ push bp
+ mov bp,sp
+ pushad
+ push ds
+ push es
+ call jft_current_token
+ jc .chain
+ mov cx,[ss:bp-16]
+ call jft_resize
+ mov [ss:bp-4],ax
+ jc .error
+ and word [ss:bp+6],0fffeh
+ jmp .handled
+.error:
+ or word [ss:bp+6],1
+.handled:
+ pop es
+ pop ds
+ popad
+ pop bp
+ iret
+.chain:
+ pop es
+ pop ds
+ popad
+ pop bp
+ jmp a_version

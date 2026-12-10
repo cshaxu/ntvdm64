@@ -14,6 +14,18 @@ The old byte-path implementation failed with late ordering. The current
 Unicode callback passes both early run45 and normal-order run46; that old
 failure is not a current version2 ordering restriction.
 
+The paired COMPAT95 JFT manager is queried with CX3. This VxD registers its
+entire mutable region with VMM and enables automatic capacity growth only
+after both service hooks and instance registration succeed. Registration is
+last because VMM retains the descriptor during initialization. Earlier
+failures undo installed hooks; if unlinking fails the provider remains resident.
+
+At Exec_Int INT21/AH4C, the VxD captures the actual VM and SYS-owned token,
+calls the predecessor, verifies the same VM, then asks SYS to retire that
+captured table. It does not use the post-exit current PSP or close file handles
+itself. Ordinary DOS/Win16 paths are not claimed as new expansion support.
+Production builds contain no JFT snapshot or arbitrary-resize IOCTLs.
+
 The bridge validates VM-owned CS/DS descriptors and the supplied offset/extent,
 then asks SelectorMapFlat for the base. It copies at most260 bytes, validating
 and locking only the currently read page. Win32 committed allocations retain

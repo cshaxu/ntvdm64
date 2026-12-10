@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 resident JFT verification](evidence/t495-s5-jft.md) records addon ownership,605 units, published Win95 lifecycle tests and remaining Win98 acceptance.
+
 [T495 interactive Setup audit](evidence/t495-s5-interactive-setup.md) records FATCMP95 integration, twenty no-argument entrypoints and targeted verification.
 
 [FATCMP95 component split](evidence/fatcmp95-component-split.md) records the SYS/DLL ownership, renamed release pair and bounded setup verification.

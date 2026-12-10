@@ -125,6 +125,8 @@ for (const [id, mode, image, marker] of [
     ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation, waits and notification status'],
     ['tmrcmp', 'tmrcmp', 'tmrcmp98.386', 'PASS TMRCMP98 initialization, rollback, epoch and register preservation'],
     ['lfncmp', 'lfncmp', 'lfncmp95.386', 'PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages'],
+    ['jft', 'jft', 'compat95.sys', 'PASS COMPAT95 JFT allocation, DOS migration, rollback, lifecycle tokens and dispatch'],
+    ['lfnjft', 'lfnjft', 'lfncmp95.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration'],
     ['rmm', 'rmm-unit', 'rmmcmp95.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
     ['pdb', 'pdb-unit', 'pdbcmp95.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
     ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']

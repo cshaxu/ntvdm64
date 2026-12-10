@@ -1,5 +1,5 @@
 multiplex:
- jmp lfn_query
+ jmp jft_multiplex
 multiplex_services:
  cmp ax,0e7a3h
  jne .not_ios_query

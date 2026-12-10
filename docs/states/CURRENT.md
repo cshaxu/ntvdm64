@@ -30,35 +30,22 @@
 ### S5 LFN API completion
 
 [Receipt](../etc/evidence/t495-s5-lfn-api-audit.md):603 units and Win95 gates pass;
-mirror delta0. Win98 is optional; JFT remains deferred.
+mirror delta0. Win98 was optional for that LFN delivery; JFT continues below.
 
-### S5 P1 — long Cabinet chains
+### S5 resident JFT verification
 
-CAB.EXE supports 128-volume input chains; packing retains its 64-volume limit.
-The Win98 69-volume control, all 24 CAB checks, Win95 preparation and isolated
-rollback passed. This tool delivery does not establish Win98 installation.
-No original XP SP1 mirror source changed.
+[Receipt](../etc/evidence/t495-s5-jft.md): affected addons published;605 units,
+real-DOS migration and Win95 80-child/2240-open lifecycle pass. Mirror delta0.
+Win98 full installation remains unaccepted; version/NLS work is deferred.
 
-### S5 partial-drive first-stage result
+### Earlier S5 deliveries
 
-The [first-stage receipt](../etc/evidence/t495-s5-partial-first-stage.md)
-records the default disk check passing on an isolated incomplete C drive and
-Setup reaching its restart prompt. The isolated drive was cleaned at exit;
-this does not establish a subsequent Win98 desktop.
-
-### S5 P4 — test layout and Full delivery
-
-The [P4 receipt](../etc/evidence/t495-s5-test-layout-delivery.md) records
-the coordinated test and addon layout changes, 601/601 units, 36/36 Full
-integration gates, and the verified dual publication. Windows 98 Setup
-remains the active objective.
-
-### S5 P5 — unified Setup media preparation
-
-The [P5 receipt](../etc/evidence/t495-s5-unified-setup.md) records one Setup
-package for both releases, cabinet recovery checks and verified PATCH
-deployment. Win98 ran WININIT in isolation and encountered a host
-environment-setup error before desktop acceptance.
+P1 added long-CAB input support. The [first-stage receipt](../etc/evidence/t495-s5-partial-first-stage.md)
+records Setup reaching its restart prompt, not a subsequent desktop.
+[P4](../etc/evidence/t495-s5-test-layout-delivery.md) records601 units and Full36;
+[P5](../etc/evidence/t495-s5-unified-setup.md) records unified media preparation
+and isolated WININIT progress. These earlier packages do not qualify current
+Win98 installation completion.
 
 ### S5 P6 — Win95/Win98 addon compatibility
 

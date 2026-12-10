@@ -1,5 +1,26 @@
 # LFNCMP95 Win95 witness
 
+## JFT lifecycle and DOS migration
+
+Build `tools/build-fixtures.cmd x86 win95-jft` and
+`tools/build-addon.cmd compat95-jft-tests`. The lifecycle witness uses public
+Win32 file/process APIs only; no diagnostic VxD IOCTL is required. Eighty child
+processes each open and write28 files, close14, then leave the remainder to
+normal or forced process exit. The parent records every child result, and the
+host runner checks the resulting file bytes independently.
+
+`verify-jft-lifecycle.mjs` takes `--installed-root`, `--package-root`,
+`--lfn-addon-root`, `--compat-driver` and `--output-root`. It copies a preserved
+C:\\WINDOWS profile into an isolated runtime, maps all drives privately and
+retains results before retiring that runtime. Its result proves process/file
+lifecycle, not complete Setup or normal Windows shutdown. Any experimental
+startup prerequisites in the input profile remain explicit input dependencies.
+
+`verify-jft-migration.mjs` takes `--package-root`, `--driver` and `--output-root`.
+It runs the real DOS AH67/AH49 migration fixture with a private C drive, verifies
+25 duplicated handles close and the table returns to its embedded form, then
+checks the owned stage was removed. Neither runner alters the source installation.
+
 Build the authored Win32 witness with `tools/build-fixtures.cmd x86 win95-lfncmp95`.
 Its output is `build/.ninja/fixtures-x86/win95-lfncmp95/LFNTEST.EXE`.
 The existing Win95 fixture linker flow sets OS/subsystem4.0; no original
