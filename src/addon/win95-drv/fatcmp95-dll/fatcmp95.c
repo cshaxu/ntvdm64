@@ -500,7 +500,7 @@ static BOOL initialize_volumes(void)
         v->vbr[0] = 0xeb;
         v->vbr[1] = 0x3c;
         v->vbr[2] = 0x90;
-        memcpy(v->vbr + 3, "FATADD  ", 8);
+        memcpy(v->vbr + 3, "FATCMP95", 8);
         word(v->vbr + 11, 512);
         v->vbr[13] = SPC;
         word(v->vbr + 14, 1);
@@ -515,7 +515,7 @@ static BOOL initialize_volumes(void)
         v->vbr[36] = (BYTE)v->bios;
         v->vbr[38] = 0x29;
         dword(v->vbr + 39, 0x13a10000 + v->letter);
-        memcpy(v->vbr + 43, "FATADD     ", 11);
+        memcpy(v->vbr + 43, "FATCMP95   ", 11);
         memcpy(v->vbr + 54, "FAT16   ", 8);
         word(v->vbr + 510, 0xaa55);
     }

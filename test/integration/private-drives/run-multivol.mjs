@@ -25,8 +25,8 @@ const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');
 const probeName = missingDll ? 'MULTINOD.COM' : 'MULTIDOS.COM';
 const probe = path.join(fixtureRoot, 'setup-addon', probeName);
-const driver = path.join(repo, 'assets/release/FATADD.SYS');
-const provider = path.join(repo, 'assets/release/FATADD.DLL');
+const driver = path.join(repo, 'assets/release/FATCMP95.SYS');
+const provider = path.join(repo, 'assets/release/FATCMP95.DLL');
 writeJson(path.join(out, 'inputs.json'), [driver, provider, probe].map(file => ({ path: file, sha256: hashFile(file) })));
 
 await stageDos(PackageRoot, [probe], async (stage, binary) => {
@@ -50,14 +50,14 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
     fs.writeFileSync(path.join(out, 'ntvdm64.ini'), ini, 'ascii');
     fs.writeFileSync(path.join(c, 'MARKER.TXT'), 'C', 'ascii');
     fs.writeFileSync(path.join(d, 'MARKER.TXT'), 'D', 'ascii');
-    fs.copyFileSync(driver, path.join(c, 'FATADD.SYS'));
+    fs.copyFileSync(driver, path.join(c, 'FATCMP95.SYS'));
     const config = path.join(binary, 'CONFIG.NT');
-    const device = 'device=C:\\FATADD.SYS\r\n';
+    const device = 'device=C:\\FATCMP95.SYS\r\n';
     for (const file of [config, path.join(guestRoot, 'system32', 'CONFIG.NT')]) {
         fs.appendFileSync(file, '\r\n' + device.repeat(duplicateDriver ? 2 : 1), 'ascii');
     }
     fs.copyFileSync(config, path.join(out, 'CONFIG.NT'));
-    const installedProvider = path.join(binary, 'FATADD.DLL');
+    const installedProvider = path.join(binary, 'FATCMP95.DLL');
     if (missingDll) {
         if (fs.existsSync(installedProvider)) fs.unlinkSync(installedProvider);
     } else fs.copyFileSync(provider, installedProvider);

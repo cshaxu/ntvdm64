@@ -2,7 +2,7 @@
 setlocal
 if not exist build\private-drives\setup-addon mkdir build\private-drives\setup-addon
 if errorlevel 1 exit /b %errorlevel%
-call tools\build-addon.cmd fatadd-tests
+call tools\build-addon.cmd fatcmp95-tests
 if errorlevel 1 exit /b %errorlevel%
 nasm -f bin test\integration\private-drives\multivol-dos.asm -o build\private-drives\setup-addon\MULTIDOS.COM
 if errorlevel 1 exit /b %errorlevel%

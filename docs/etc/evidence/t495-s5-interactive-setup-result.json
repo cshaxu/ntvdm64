@@ -1,0 +1,355 @@
+{
+  "base": "bb4e5a9ec1e5fd7df2db644f184bab494a8f571f",
+  "scope": "FATCMP95 reorganization and no-argument interactive Windows setup tools",
+  "hostSourceChanges": 0,
+  "mirrorDiffPoints": 0,
+  "mirrorDiffLines": 0,
+  "unit": {
+    "passed": true,
+    "cases": 603,
+    "preparationMs": 13780,
+    "buildMs": 83086,
+    "executionMs": 81453,
+    "elapsedMs": 136903
+  },
+  "reports": [
+    {
+      "name": "noArgs",
+      "path": "build/t495-local-audit/no-args/result.json",
+      "sha256": "B3AEE6AE84545C8304A2F9C9390EE03EC342E6F6AB7A45315CFE27BA016F22C7",
+      "passed": true,
+      "refusals": 100
+    },
+    {
+      "name": "win101",
+      "path": "build/q1/result.json",
+      "sha256": "F57D77680C56B8DE2D060875F9010A726180D89513C870B1403C08F6FD73BCF2",
+      "passed": true,
+      "cases": 23
+    },
+    {
+      "name": "win203",
+      "path": "build/q2/result.json",
+      "sha256": "CBDD4FB9770C9F3F56845E9E6542780707EE1D6087B83B8CFA91918F6DBDD6D2",
+      "passed": true,
+      "cases": 23
+    },
+    {
+      "name": "win3x",
+      "path": "build/q3/result.json",
+      "sha256": "66AD7C7631D3DB1BBA22655049303968EF3845A289F44D8644D8F441FDE23F52",
+      "passed": true
+    },
+    {
+      "name": "win95Profile",
+      "path": "build/qa2/result.json",
+      "sha256": "E9701B625919D5228D0772A0FCD5A45401606611F700DF79B848B7B70F9447C5",
+      "passed": true,
+      "cases": 18
+    },
+    {
+      "name": "workflow",
+      "path": "build/t495-local-audit/workflow/result.json",
+      "sha256": "444AD6A2EF9C3ECF34E06CA0D45102896D37CA7B420A329D3DB1D713423FED2C",
+      "passed": true
+    },
+    {
+      "name": "lfn",
+      "path": "build/t495-local-audit/lfn/result.json",
+      "sha256": "F1457D8054212ABAD88059150D67997BE92451E676790049F44D2B63C3215EB2",
+      "passed": true
+    },
+    {
+      "name": "initializer",
+      "path": "build/t495-local-audit/initializer/result.json",
+      "sha256": "C056D1673B2FAFF7D8F61A30AC84F068952B14C6AF034696D74030EB4EE32E82",
+      "passed": true
+    },
+    {
+      "name": "launch",
+      "path": "build/t495-local-audit/launch/result.json",
+      "sha256": "FE40DE77E000578DEF358145F367500019AD4FDFF094EED38BA601A2B8FC6EB4",
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "path": "build/qd2/result.json",
+      "sha256": "232B6351B3C2B397BEC6057CA69D14DF3568C8AAB34796CEB7733E6430795F88",
+      "passed": true,
+      "cases": 7
+    },
+    {
+      "name": "media95",
+      "path": "build/t495-local-audit/media95/result.json",
+      "sha256": "64D4D3EF633F8462487B5129461AFD196CE38BEC5B5356C0D6A8C861F0CC8B80",
+      "passed": true,
+      "members": 1968
+    },
+    {
+      "name": "media98",
+      "path": "build/t495-local-audit/media98/result.json",
+      "sha256": "0810347E402CBADC7002A5AFBD10E633C430E2DA7DE7B2F1AA039A9F5F1E2DAE",
+      "passed": true,
+      "members": 5584
+    },
+    {
+      "name": "win95Fat",
+      "path": "build/t495-local-audit/win95-fat/result.json",
+      "sha256": "1A6F4B17FAF634A22201B3EBD1BB4C48F28C87BDABE0D61CC4AE541EB7D0899D",
+      "passed": true
+    }
+  ],
+  "fatImages": [
+    {
+      "acceptance": "candidate",
+      "architecture": "i386-real-mode",
+      "file": "FATCMP95.SYS",
+      "id": "fatcmp95-sys",
+      "source": "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
+      "sourceSha256": "AC0C8E950CB7FDFA1B225A864D5BB1577F0BDABDD0A95477262B0722A92A31CD",
+      "sources": [
+        {
+          "path": "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
+          "sha256": "ac0c8e950cb7fdfa1b225a864d5bb1577f0bdabdd0a95477262b0722a92a31cd"
+        },
+        {
+          "path": "tools/build/addon/CMakeLists.txt",
+          "sha256": "3ee557380d8e4296135c05b2f70df8c041a329ad1ecca3292b43480269b6e8be"
+        }
+      ],
+      "tools": [
+        {
+          "path": "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+          "sha256": "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+        }
+      ],
+      "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+    },
+    {
+      "acceptance": "candidate",
+      "architecture": "i386",
+      "file": "FATCMP95.DLL",
+      "id": "fatcmp95-dll",
+      "source": "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
+      "sourceSha256": "2D13C2ACEA45146DA0E17EF8F524F43D90205B398CDC658E6E20C3FE2B772140",
+      "sources": [
+        {
+          "path": "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
+          "sha256": "2d13c2acea45146da0e17ef8f524f43d90205b398cdc658e6e20c3fe2b772140"
+        },
+        {
+          "path": "tools/build/addon/fatcmp95-dll/CMakeLists.txt",
+          "sha256": "d8d61d9e02c67a0cb2c66ff0f851d6c0cd0d68f379a961938932b98f912a4af0"
+        },
+        {
+          "path": "tools/build/addon/fatcmp95-dll/build.cmd",
+          "sha256": "f0db581a67f3c05d88d135498c224af78f2db178da2308ef1138090bc1019dd8"
+        },
+        {
+          "path": "tools/build/BuildTree.cmake",
+          "sha256": "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
+        }
+      ],
+      "tools": [
+        {
+          "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
+          "sha256": "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
+        },
+        {
+          "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
+          "sha256": "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
+        }
+      ],
+      "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+    }
+  ],
+  "entrypoints": [
+    {
+      "path": "tools/win101-setup/APPLY.CMD",
+      "sha256": "ABB7ECB55623A082E54ABF8668F4B26C942A54FCA297E984B114E5E4C72C7FDC"
+    },
+    {
+      "path": "tools/win101-setup/SETUP.CMD",
+      "sha256": "20D9B47343CBD9DE7E8199EB787D8CF3653A216EDE3C758F1CA7D8DDB1E89613"
+    },
+    {
+      "path": "tools/win101-setup/WIN.CMD",
+      "sha256": "248284ABE72520DD7DE9959C5B43448E9DE747917D2403113498D3B442266FFD"
+    },
+    {
+      "path": "tools/win101-setup/UNAPPLY.CMD",
+      "sha256": "70D8CE97A2E637239EDA4D0F46D2E38511DED971993093EDB29B06FAE9B40081"
+    },
+    {
+      "path": "tools/win203-setup/APPLY.CMD",
+      "sha256": "B3EB5A25F60D8FCBF7EF118DE7AA6DBB34917ACCAEC635E3A00EDEAB1E0FD90D"
+    },
+    {
+      "path": "tools/win203-setup/SETUP.CMD",
+      "sha256": "57CAEE2798060E338A13BB5241A2E89C629F5EBC0A2D065E375FDD543E3F0132"
+    },
+    {
+      "path": "tools/win203-setup/WIN.CMD",
+      "sha256": "BD5DFD7592E5ADAC45FFE724761DEBBCD5B95C03F57D4D79C1E5727EFDE81878"
+    },
+    {
+      "path": "tools/win203-setup/UNAPPLY.CMD",
+      "sha256": "054A32657A3914D105FF6F020F87EAE34FD62FBBB1C5127D37A34363B3DF81B9"
+    },
+    {
+      "path": "tools/win30-setup/APPLY.CMD",
+      "sha256": "0E1122F4E5E6EF88BACDD127C08BC956942F839D2E258F8C71BD7EB94EC57E90"
+    },
+    {
+      "path": "tools/win30-setup/SETUP.CMD",
+      "sha256": "6319B511B1179E0F7B3D34F69B794E219A6D98D2F82A3C3B651F6C26A0DE8EB2"
+    },
+    {
+      "path": "tools/win30-setup/WIN.CMD",
+      "sha256": "F2F054588BB8CC12096800EF7FCA8D6CF14726B93AD1DFB36ACECBA2976B46C7"
+    },
+    {
+      "path": "tools/win30-setup/UNAPPLY.CMD",
+      "sha256": "2602DD52BC68BAE9514D3D98359391C43E48774587DCD74D3037DBC76B22B01E"
+    },
+    {
+      "path": "tools/win31-setup/APPLY.CMD",
+      "sha256": "B6AF8305EE6020EE3792FEEAB61E214C58B5E62D49BB1E3C3EAAD82B7990B891"
+    },
+    {
+      "path": "tools/win31-setup/SETUP.CMD",
+      "sha256": "B9D0A6263F0D82C922A1E73DE5030FD33A0B92294BE14A005F455F24DDA6F845"
+    },
+    {
+      "path": "tools/win31-setup/WIN.CMD",
+      "sha256": "B8F76333E23D63846E24CA472D7F69F4D3A9FDCD49B125765877D6D5EDFA78C1"
+    },
+    {
+      "path": "tools/win31-setup/UNAPPLY.CMD",
+      "sha256": "1879494FC8C095E09A1850A77EB53AA2471829B2DDFCCB0E2C1D36018009C682"
+    },
+    {
+      "path": "tools/win95-setup/APPLY.CMD",
+      "sha256": "259552D2569303C1602CD22B28C0C9A5E5A3BE6281FFCD9350BF35D69DFAFD92"
+    },
+    {
+      "path": "tools/win95-setup/SETUP.CMD",
+      "sha256": "23851EB6AD1E9278679DDB12ED5530A0933EF04EACE99B8B62CB0F8F8F797B3D"
+    },
+    {
+      "path": "tools/win95-setup/WIN.CMD",
+      "sha256": "BE90AFB006FA46484C6C43F3D819F8303B8490EEC23E4DFDA433234EDB8F3044"
+    },
+    {
+      "path": "tools/win95-setup/UNAPPLY.CMD",
+      "sha256": "DF5ADF26F5BA762CE69FB9EC79362D1CB688D7F2BFE8158D4178CB25476B7612"
+    }
+  ],
+  "limitations": [
+    "Not full Win98 installation acceptance",
+    "Win95 accepted existing exit=1 boundary",
+    "No JFT, DOS7.10 or NLS experiments included"
+  ],
+  "dosCases": [
+    {
+      "name": "dos-fat",
+      "files": [
+        {
+          "path": "build/t495-local-audit/dos-fat/cleanup.json",
+          "sha256": "13A4F4F1018B5D252A984BEFB74B865FBA2D8B98CE08C0F472C7BD85155B98EB"
+        },
+        {
+          "path": "build/t495-local-audit/dos-fat/components.json",
+          "sha256": "C8254F8B62E4117058E91AAC1B9B1F5DD7083A585489AAB12D6CA08127A02F33"
+        },
+        {
+          "path": "build/t495-local-audit/dos-fat/inputs.json",
+          "sha256": "01CA1246BD344D5D9991F51B0B6A8C583C6CAB1D250E332F0204D76DE6B8D42E"
+        },
+        {
+          "path": "build/t495-local-audit/dos-fat/result.json",
+          "sha256": "87C547BBE14B4C26A15571218360652C64C2F683F1238EC374BA84C92CF6CFCD"
+        },
+        {
+          "path": "build/t495-local-audit/dos-fat/run.json",
+          "sha256": "8C9F18762A3166E18CF36AEFC71A143FB4C19BF7156B70AA6643955B8139140E"
+        }
+      ]
+    },
+    {
+      "name": "dos-missing",
+      "files": [
+        {
+          "path": "build/t495-local-audit/dos-missing/cleanup.json",
+          "sha256": "13A4F4F1018B5D252A984BEFB74B865FBA2D8B98CE08C0F472C7BD85155B98EB"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing/components.json",
+          "sha256": "6FAB43193136F290DE6556545D47D0878C19B3F11A5703FC9809E1681B1C63B8"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing/inputs.json",
+          "sha256": "FB290FE924CAAB49BD8C2D3B2FD498A8B88D1F5FD48BCD2A218E9AB55AFB962B"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing/result.json",
+          "sha256": "1E85D0AD7ED17CD5E3BBF09D123385FBEC5112FE82A7B87BA80AFFD6927FC221"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing/run.json",
+          "sha256": "37A625AAA60819AF81979A7B37671D138ABC6DF16C49B57A6ABE85711D9EF8EF"
+        }
+      ]
+    },
+    {
+      "name": "dos-duplicate",
+      "files": [
+        {
+          "path": "build/t495-local-audit/dos-duplicate/cleanup.json",
+          "sha256": "13A4F4F1018B5D252A984BEFB74B865FBA2D8B98CE08C0F472C7BD85155B98EB"
+        },
+        {
+          "path": "build/t495-local-audit/dos-duplicate/components.json",
+          "sha256": "63C28930C28A4D370051D36C1E810873BF8B32AD3747D6C7BCE1E7E6DCF9CF4B"
+        },
+        {
+          "path": "build/t495-local-audit/dos-duplicate/inputs.json",
+          "sha256": "01CA1246BD344D5D9991F51B0B6A8C583C6CAB1D250E332F0204D76DE6B8D42E"
+        },
+        {
+          "path": "build/t495-local-audit/dos-duplicate/result.json",
+          "sha256": "15C3AE042520D50AB35F08FBCE1AE176F65F35CBBBEFE4617778712F81A33F71"
+        },
+        {
+          "path": "build/t495-local-audit/dos-duplicate/run.json",
+          "sha256": "7CD6099C530DBA809FB1CDDA361A905D581F380209E3E3652220F81C7EC4DF25"
+        }
+      ]
+    },
+    {
+      "name": "dos-missing-duplicate",
+      "files": [
+        {
+          "path": "build/t495-local-audit/dos-missing-duplicate/cleanup.json",
+          "sha256": "13A4F4F1018B5D252A984BEFB74B865FBA2D8B98CE08C0F472C7BD85155B98EB"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing-duplicate/components.json",
+          "sha256": "D1C62C3CA489C7C634D135FDE59EE46C49C0800F75A7E47635AF6646FD5D3C12"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing-duplicate/inputs.json",
+          "sha256": "FB290FE924CAAB49BD8C2D3B2FD498A8B88D1F5FD48BCD2A218E9AB55AFB962B"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing-duplicate/result.json",
+          "sha256": "D349944D01AEEB260F14701F4B9044E774DBF20FBCA844CB14929679415C2808"
+        },
+        {
+          "path": "build/t495-local-audit/dos-missing-duplicate/run.json",
+          "sha256": "9AC4F01E16D55F61CF59A5B0F1DA1606182DADDF3CBD1BBD3DE2749514682F39"
+        }
+      ]
+    }
+  ]
+}

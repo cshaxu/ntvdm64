@@ -1,5 +1,8 @@
 # Windows 3.1 Setup
 
+APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
+Use their interactive prompts; arguments are rejected before file operations.
+
 Standard and enhanced modes use the shared `assets/release/MOUSE.DRV`,
 also used by Win3.0 and Win95. Its installed filename remains `MOUSE.DRV`.
 

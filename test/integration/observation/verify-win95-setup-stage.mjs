@@ -43,11 +43,14 @@ function verifyStageOne() {
         const host = path.join(root, 'setup-host-drive.txt');
         const expected = (fs.existsSync(host) ? text(host).trim() : 'C:') + '\\WINDOWS';
         assert.equal(text(artifact('WINDOWS/PATCH/ROOT.DOS')).trim(), expected, 'Target guest root mismatch');
-        for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'MOUSE.DRV', 'KRNLEXEC.SYS',
+        for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'KRNLEXEC.SYS',
             'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386',
-            'ioscmp95.386', 'pdbcmp95.386', 'FATADD.SYS', 'FATADD.DLL']) {
+            'ioscmp95.386', 'pdbcmp95.386', 'tmrcmp98.386', 'TMRCMP98.DLL', 'FATCMP95.SYS', 'FATCMP95.DLL']) {
             assert.equal(hashFile(artifact('WINDOWS/PATCH/' + name)), hashFile(artifact('SETUPIN/PATCH/' + name)),
                 'Automatic deployment differs: ' + name);
+        }
+        for (const folder of ['SETUPIN/PATCH', 'WINDOWS/PATCH']) {
+            assert(!fs.existsSync(artifact(folder + '/MOUSE.DRV')), 'Mouse must come from installation CABs');
         }
         assert(!fs.existsSync(artifact('SETUPIN/PATCH/FINISH.CMD')), 'Unexpected separate FINISH entry');
     }

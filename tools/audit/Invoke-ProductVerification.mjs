@@ -229,40 +229,40 @@ async function runDesktopAndStorageGates(gate, failures) {
         await node(integration + 'private-drives/run-dos-version.mjs', ['--package-root', sourceRuntime,
             '--driver', path.join(release, 'compat95.sys'), '--output-root', report('compat95-version')], { stdout: report('compat95-version.txt') });
     });
-    await gate('fatadd', async () => {
-        for (const id of ['fatadd', 'fatadd-vdd']) verifyAddon(id);
-        await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatadd-build.txt') });
-        await run(path.join(build, '.ninja/addon-x86/fatadd-contract.exe'),
-            ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('fatadd-native.txt') });
+    await gate('fatcmp95', async () => {
+        for (const id of ['fatcmp95-sys', 'fatcmp95-dll']) verifyAddon(id);
+        await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatcmp95-build.txt') });
+        await run(path.join(build, '.ninja/addon-fatcmp95-x86/fatcmp95-contract.exe'),
+            ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('fatcmp95-native.txt') });
         // All profiles own their runtime, desktop and drives. Only Win95 uses
         // the installed guest copy and host audio, so it can overlap DOS.
         const dosCases = [['dos', []], ['missing', ['--missing-dll']],
             ['missing-duplicate', ['--missing-dll', '--duplicate-driver']], ['duplicate', ['--duplicate-driver']]];
         const cases = dosCases.map(([suffix, flags]) => ({
             name: suffix, script: 'run-multivol.mjs', args: [
-                '--package-root', sourceRuntime, '--output-root', report('fatadd-' + suffix), ...flags
+                '--package-root', sourceRuntime, '--output-root', report('fatcmp95-' + suffix), ...flags
             ]
         }));
         cases.push({name: 'win95', script: 'run-win95.mjs', timeout: 480000, args: [
-            ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatadd-win95'), '--fatadd', '1'
+            ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatcmp95-win95'), '--fatcmp95', '1'
         ]});
         const results = await Promise.allSettled(cases.map(({name, script, args, timeout}) =>
-            node(integration + 'private-drives/' + script, args, {stdout: report('fatadd-' + name + '.txt'), timeout})));
+            node(integration + 'private-drives/' + script, args, {stdout: report('fatcmp95-' + name + '.txt'), timeout})));
         const errors = results.flatMap((result, index) => result.status === 'rejected' ?
             [new Error(cases[index].name + ': ' + result.reason.message, {cause: result.reason})] : []);
         if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
         const dosJobs = dosCases.map(([suffix]) => {
-            const folder = name => report(path.join('fatadd-' + suffix, name));
+            const folder = name => report(path.join('fatcmp95-' + suffix, name));
             const [{PackageId: packageId}] = JSON.parse(text(folder('components.json')));
             const {stageRemoved, scopeStopped} = JSON.parse(text(folder('cleanup.json')));
-            assert(stageRemoved && scopeStopped, 'Incomplete FATADD DOS cleanup: ' + suffix);
+            assert(stageRemoved && scopeStopped, 'Incomplete FATCMP95 DOS cleanup: ' + suffix);
             const {started, finished} = JSON.parse(text(folder('run.json')));
             return {case: suffix, packageId, started, finished};
         });
-        const {packageId: win95PackageId} = JSON.parse(text(report('fatadd-win95/matrix/386-dosonly0.inputs.json')));
+        const {packageId: win95PackageId} = JSON.parse(text(report('fatcmp95-win95/matrix/386-dosonly0.inputs.json')));
         assert.equal(new Set([...dosJobs.map(job => job.packageId), win95PackageId]).size, cases.length,
-            'FATADD DOS and Win95 sessions must use distinct packages');
-        writeJson(report('fatadd-dos-jobs.json'), dosJobs);
+            'FATCMP95 DOS and Win95 sessions must use distinct packages');
+        writeJson(report('fatcmp95-dos-jobs.json'), dosJobs);
     });
     await gate('guest-lfn', async () => {
         await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);

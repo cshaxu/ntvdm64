@@ -57,12 +57,19 @@ verification to a later S; previously recorded closures remain historical facts.
 
 ## Addon-only delivery override
 
-Owner clarification2026-12-04: addon-only work, including FATADD, does not
+Owner clarification2026-12-04: addon-only work, including FATCMP95, does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then
 commit/push. If the work changes any of the thirteen host product components,
 apply the host delivery and Full rules above. Addon acceptance must still
 identify the actual published binaries and preserve original guest inputs.
+
+FAT compatibility is owned by two addon components: `fatcmp95-sys` produces
+FATCMP95.SYS and `fatcmp95-dll` produces the x86 FATCMP95.DLL. Publish separate
+source/tool receipts for both in `assets/release/addon-manifest.json`; retire
+FATADD.SYS/FATADD.DLL from that output. Neither belongs to the thirteen host
+components, the shared host installation, or assets/winnt.zip. The win95-setup tools consume the
+paired images from assets/release.
 
 ## S26 owner override: targeted batches
 

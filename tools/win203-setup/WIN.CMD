@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 for %%F in (WIN.COM WIN200.BIN WIN200.OVL) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)

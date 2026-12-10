@@ -1,5 +1,8 @@
 # Windows 3.0 Setup — manual-test candidate
 
+APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
+Use their interactive prompts; arguments are rejected before file operations.
+
 This package follows win31-setup's interactive CMD workflow. Run APPLY.CMD
 without arguments and enter a copy of the installation-media directory, such
 as O:\ewin30. All native helpers and drivers come from assets/release.

@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 set "RESULT=1"
 set "TARGET="
 for %%I in ("%~dp0..\..\assets\release") do set "RELEASE=%%~fI"

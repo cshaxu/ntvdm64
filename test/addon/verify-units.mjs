@@ -113,9 +113,9 @@ for (const [name, marker] of [
 ]) {
     await verifyMachinePayload(name, 'mouse', 'MOUSE.DRV', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
 }
-for (const id of ['fatadd', 'sftcon']) {
+for (const [id, target] of [['fatcmp95', 'fatcmp95-sys'], ['sftcon', 'sftcon']]) {
     const name = id.toUpperCase();
-    const payload = path.join(repo, 'build/.ninja/addon', id, name + '.SYS');
+    const payload = path.join(repo, 'build/.ninja/addon', target, name + '.SYS');
     await verifyMachinePayload(id + '-device-request', id, name + '.SYS', payload,
         'PASS ' + name + ' DOS request, duplicate refusal and initialization');
 }

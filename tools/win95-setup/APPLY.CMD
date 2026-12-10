@@ -1,16 +1,15 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-set "TARGET=%~1"
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
+set "TARGET="
 if not defined TARGET set /p "TARGET=Target Windows Setup media copy: "
 if not defined TARGET exit /b 64
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
-set "PAYLOAD=%~2"
-if not defined PAYLOAD set "PAYLOAD=%~dp0..\..\assets\release"
+set "PAYLOAD=%~dp0..\..\assets\release"
 for %%I in ("%PAYLOAD%") do set "PAYLOAD=%%~fI"
-if not "%~3"=="" exit /b 64
 for %%F in (SETUP.EXE) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
-set "FILES=HASH.EXE MOUSE.DRV PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL FATADD.SYS FATADD.DLL"
-for %%F in (CAB.EXE COMMAND.COM %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
+set "FILES=HASH.EXE PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL FATCMP95.SYS FATCMP95.DLL"
+for %%F in (CAB.EXE COMMAND.COM MOUSE.DRV %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
 for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
 for %%F in ("%~dp0WIN.CMD" "%~dp0..\common\DRVCFG.CMD") do if not exist "%%~F" exit /b 2
 set "PATCH=%TARGET%\PATCH"

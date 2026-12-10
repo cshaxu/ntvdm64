@@ -1,5 +1,9 @@
 # Supporting Material
 
+[T495 interactive Setup audit](evidence/t495-s5-interactive-setup.md) records FATCMP95 integration, twenty no-argument entrypoints and targeted verification.
+
+[FATCMP95 component split](evidence/fatcmp95-component-split.md) records the SYS/DLL ownership, renamed release pair and bounded setup verification.
+
 [T495 short-name replacement](evidence/t495-s5-lfn-rename.md) records the installer rename failure, addon repair and Win95 regression.
 
 [T495 Win95/Win98 addon compatibility](evidence/t495-s5-addon-compatibility.md) records the four addon repairs, final Win95 regression and remaining Win98 installation boundary.

@@ -3,7 +3,7 @@
 static BOOL fail_enumeration;
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data);
 #define FindNextFileW checked_find_next
-#include "../../../../src/addon/win95-drv/fatadd/fatadd.c"
+#include "../../../../src/addon/win95-drv/fatcmp95-dll/fatcmp95.c"
 #undef FindNextFileW
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data)
 {

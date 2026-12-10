@@ -92,7 +92,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(argc >= 3);
     CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"compat") || !wcscmp(argv[1], L"pdb"))) ||
         (argc == 3 && (!wcscmp(argv[1], L"ios") || !wcscmp(argv[1], L"mouse") ||
-            !wcscmp(argv[1], L"fatadd") || !wcscmp(argv[1], L"sftcon") ||
+            !wcscmp(argv[1], L"fatcmp95") || !wcscmp(argv[1], L"sftcon") ||
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") ||
@@ -106,8 +106,8 @@ int wmain(int argc, wchar_t **argv)
         else if (!wcscmp(argv[1], L"pdb")) run_pdb(payload, original);
         else run_compat(payload, original);
     } else if (!wcscmp(argv[1], L"mouse")) run_mouse(payload);
-    else if (!wcscmp(argv[1], L"fatadd") || !wcscmp(argv[1], L"sftcon"))
-        run_dos_device(payload, !wcscmp(argv[1], L"fatadd"));
+    else if (!wcscmp(argv[1], L"fatcmp95") || !wcscmp(argv[1], L"sftcon"))
+        run_dos_device(payload, !wcscmp(argv[1], L"fatcmp95"));
     else if (!wcscmp(argv[1], L"insignia")) run_insignia(payload);
     else if (!wcscmp(argv[1], L"mltitask")) run_mltitask(payload);
     else if (!wcscmp(argv[1], L"tmrcmp")) run_tmrcmp(payload);

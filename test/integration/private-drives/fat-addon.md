@@ -1,7 +1,7 @@
-# FATADD contracts and integration tests
+# FATCMP95 contracts and integration tests
 
 Production source and configuration are owned by
-[src/addon/win95-drv/fatadd](../../../src/addon/win95-drv/fatadd/README.md). T490 S2 replaces the
+[src/addon/win95-drv/fatcmp95-dll](../../../src/addon/win95-drv/fatcmp95-dll/README.md). T490 S2 replaces the
 experimental producer and fixed runtime6 dependency. Earlier installer evidence
 remains in the [research record](../../../docs/etc/evidence/private-drives/win95-setup-disk-observation-zh.md);
 it does not establish acceptance of a later package or complete disk emulation.
@@ -13,11 +13,11 @@ test\integration\private-drives\build-fat-addon.cmd
 ```
 
 The SYS/DLL come from the canonical addon producer. Native contracts are built
-in `build/.ninja/addon-x86`; the small guest probes remain in
+in `build/.ninja/addon-fatcmp95-x86`; the small guest probes remain in
 `build/private-drives/setup-addon`. No original guest component is rebuilt.
 
 ```cmd
-build\.ninja\addon-x86\fatadd-contract.exe build\private-drives\fat-check-unique
+build\.ninja\addon-fatcmp95-x86\fatcmp95-contract.exe build\private-drives\fat-check-unique
 ```
 
 Use a new directory name; the fixture retains its files below build. Its
@@ -32,7 +32,7 @@ After publication, use the actual delivered package:
 ```powershell
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime --missing-dll
-node test/integration/private-drives/run-win95.mjs --package-root build/t490-s2/runtime --fatadd 1
+node test/integration/private-drives/run-win95.mjs --package-root build/t490-s2/runtime --fatcmp95 1
 ```
 
 The DOS test compares C/D ordinary-file bytes with FAT reads, checks INT25/26
@@ -50,7 +50,7 @@ the ready record, file/sector witness and accepted Windows exit separately.
 The known Win95 return-code-one boundary is not described as normal exit zero.
 
 Tests use isolated packages and owned installation copies; shared installed
-systems are not modified. Published FATADD files are the only addon inputs.
+systems are not modified. Published FATCMP95 files are the only addon inputs.
 Unsupported FAT allocation, directory mutation, EDD and BIOS boot remain
 explicit limitations. Passing these cases is not a fresh Win95 Setup test,
 native IOS disk-path verification or proof of arbitrary 26-letter installation.

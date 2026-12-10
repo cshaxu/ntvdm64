@@ -96,7 +96,7 @@ use the following prepared installations on the Windows test host.
 | --- | --- | --- | --- |
 | Windows 3.0 | `O:/W30` | `--win30-install-root` | Enhanced-mode desktop and DOS fullscreen round trip |
 | Windows 3.1 | `O:/W31` | `--win31-install-root` | Standard and enhanced desktops, enhanced-mode audio and DOS fullscreen round trip, Program Manager group relocation |
-| Windows 95 | `O:/drivec/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATADD, registry-hive relocation |
+| Windows 95 | `O:/drivec/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATCMP95, registry-hive relocation |
 
 Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
 `SYSTEM.DAT` also required for Windows 95. For a focused desktop, audio or

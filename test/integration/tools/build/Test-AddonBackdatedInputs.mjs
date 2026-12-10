@@ -4,12 +4,12 @@ import path from 'node:path';
 import { cmdLine, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
 const out = freshEvidence('RunRoot');
-const marker = 'FATADD_BACKDATED_REBUILD';
-const sourceDirectory = path.join(repo, 'src/addon/win95-drv/fatadd');
+const marker = 'FATCMP95_BACKDATED_REBUILD';
+const sourceDirectory = path.join(repo, 'src/addon/win95-drv');
 const builder = path.join(repo, 'tools/build-addon.cmd');
-const listing = path.join(repo, 'build/.ninja/addon/fatadd/fatadd.lst');
+const listing = path.join(repo, 'build/.ninja/addon/fatcmp95-sys/fatcmp95-sys.lst');
 const timestamp = new Date('2000-01-01T00:00:00Z');
-const sources = [['fatadd.asm', '\n; ' + marker + '\n'], ['fatadd.c', '\n/* ' + marker + ' */\n']]
+const sources = [['fatcmp95-sys/fatcmp95.asm', '\n; ' + marker + '\n'], ['fatcmp95-dll/fatcmp95.c', '\n/* ' + marker + ' */\n']]
     .map(([name, addition]) => {
         const input = path.join(sourceDirectory, name);
         const bytes = fs.readFileSync(input);
@@ -23,9 +23,9 @@ const touched = [];
 async function build(name) {
     const stdout = path.join(out, name + '-build.log');
     const result = await runOwned(process.env.ComSpec || 'cmd.exe',
-        ['/d', '/v:off', '/s', '/c', cmdLine(builder, ['fatadd'])],
+        ['/d', '/v:off', '/s', '/c', cmdLine(builder, ['fatcmp95'])],
         { timeout: 300000, stdout, windowsVerbatimArguments: true });
-    assert.equal(result.exit, 0, 'FATADD producer failed: ' + stdout);
+    assert.equal(result.exit, 0, 'FATCMP95 producer failed: ' + stdout);
     return fs.readFileSync(stdout, 'utf8');
 }
 
@@ -39,7 +39,7 @@ try {
     }
     const log = await build('backdated');
     assert(fs.readFileSync(listing).includes(marker), 'NASM did not read the backdated source');
-    assert.match(log, /Building C object.*fatadd-vdd/i);
+    assert.match(log, /Building C object.*fatcmp95-dll/i);
 } finally {
     for (const source of touched) {
         const current = fs.readFileSync(source.input);

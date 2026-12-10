@@ -1,5 +1,8 @@
 # Windows 2.03 Setup patch
 
+APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
+Use their interactive prompts; arguments are rejected before file operations.
+
 Use a copy of the original installation media in a short DOS directory, for
 example `O:\ewin203`. Run these commands from a native CMD prompt:
 

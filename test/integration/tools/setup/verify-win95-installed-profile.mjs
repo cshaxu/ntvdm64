@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
-import { runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
+import { createSetupMedia, runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
 
 const [mode, ...args] = process.argv.slice(2);
 assert(['lfn', 'initializer'].includes(mode), 'Use lfn or initializer');
@@ -10,10 +10,9 @@ const options = fixtureOptions(mode === 'initializer' ? ['InstalledRoot', 'Outpu
 const scripts = fs.realpathSync(options.Scripts ?? path.join(repo, 'tools/win95-setup'));
 const payload = fs.realpathSync(options.Payload ?? path.join(repo, 'assets/release'));
 const setup = path.join(scripts, 'SETUP.CMD');
-const driverConfig = path.join(repo, 'tools/common/DRVCFG.CMD');
 const out = freshEvidence('Output', ['--output', options.Output]);
 const lfn = ['compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL'];
-const fat = ['FATADD.SYS', 'FATADD.DLL'];
+const fat = ['FATCMP95.SYS', 'FATCMP95.DLL'];
 
 const results = await withShortSetupStage(async stage => {
     const target = path.join(stage, 'WINDOWS');
@@ -37,8 +36,14 @@ const results = await withShortSetupStage(async stage => {
         assert.equal(outcome.exit, expected, 'Wrong setup or launch result: ' + name);
         cases.push({ name, exit: outcome.exit });
     }
-    const install = (name, directory = payload, expected = 0) =>
-        run(name, setup, ['--install', target, directory, driverConfig], expected);
+    async function install(name, directory = payload, expected = 0) {
+        const fixture = await createSetupMedia(stage, out, directory, scripts);
+        const stdin = path.join(out, name + '.input.txt');
+        fs.writeFileSync(stdin, target + '\r\n' + target + '\r\n');
+        const result = await runSetupCommand(fixture.setup, [], {out, name, cwd: stage, env: fixture.env, stdin});
+        assert.equal(result.exit, expected, 'Wrong setup result: ' + name);
+        cases.push({name, exit: result.exit});
+    }
     const launch = (name, choices, expected = 0) => run(name, path.join(patch, 'WIN.CMD'), [], expected, choices);
     function verifyPayload(names) {
         for (const name of names) assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(payload, name)),
@@ -58,7 +63,8 @@ const results = await withShortSetupStage(async stage => {
                 fs.copyFileSync(path.join(payload, entry.name), path.join(incomplete, entry.name));
             }
         }
-        await install('missing-member', incomplete, 3);
+        for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(target, name), 'fixture');
+        await install('missing-member', incomplete, 4);
         assert(!fs.existsSync(patch) && hashFile(ini) === originalIni, 'Partial install on missing payload');
         await install('install');
         await install('reinstall');
@@ -70,7 +76,7 @@ const results = await withShortSetupStage(async stage => {
         const rows = after.toLowerCase();
         assert(rows.includes('\\insignia.386') && rows.indexOf('\\lfncmp95.386') < rows.indexOf('\\insignia.386'),
             'Qualified driver order changed');
-        assert(!fs.existsSync(path.join(patch, 'FATADD.SYS')), 'LFN control depends on FATADD');
+        verifyPayload(fat);
 
         for (const dos of [0, 1]) {
             const name = 'launch-' + dos;
@@ -90,6 +96,9 @@ const results = await withShortSetupStage(async stage => {
         await launch('missing-launch', undefined, 2);
         assert.equal(hashFile(profile), before, 'Missing payload changed the last profile');
         assert.equal(hashFile(mouse), originalMouse, 'Original mouse changed');
+        assert.match(text(), /^mouse\.drv=mouse\.drv\s*$/im);
+        assert(!fs.existsSync(path.join(patch, 'MOUSE.DRV')));
+        assert(!fs.existsSync(path.join(patch, 'MOUSE.REF')));
         assert(text().includes('device=USERKEEP.386'), 'User driver changed');
     } else {
         const source = fs.realpathSync(options.InstalledRoot);
@@ -106,7 +115,7 @@ const results = await withShortSetupStage(async stage => {
         assert.equal(fs.readFileSync(path.join(patch, 'ROOT.DOS'), 'utf8').trim().toLowerCase(), target.toLowerCase());
         await launch('pending-initializer', '0\r\n');
         const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
-        assert(config.includes('device=' + path.join(patch, 'FATADD.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
+        assert(config.includes('device=' + path.join(patch, 'FATCMP95.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
         const autoexec = () => fs.readFileSync(path.join(patch, 'AUTOEXEC.NT'), 'utf8');
         assert(autoexec().includes(path.join(target, 'WININIT.EXE')), 'Original initializer was not scheduled');
         for (const [name, digest] of identities) {

@@ -34,7 +34,7 @@ void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_
 void run_rmm(machine_bytes payload, machine_bytes original);
 void run_ios(machine_bytes payload);
 void run_mouse(machine_bytes payload);
-void run_dos_device(machine_bytes payload, int fatadd);
+void run_dos_device(machine_bytes payload, int fatcmp95);
 void machine_call32(uc_engine *cpu, uint32_t entry);
 void run_insignia(machine_bytes payload);
 void run_mltitask(machine_bytes payload);

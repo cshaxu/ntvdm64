@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 set "TARGET="
 set /p "TARGET=Target prepared Windows 3.0 installation-media copy: "
 if not defined TARGET exit /b 64

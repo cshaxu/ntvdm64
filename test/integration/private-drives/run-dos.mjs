@@ -123,9 +123,9 @@ export async function runPrivateDos(input) {
     function digest(file) {
         return { Path: file, Hash: hashFile(file), Algorithm: 'SHA256' };
     }
-    async function cmdScript(script, args, label, timeout = 30000) {
+    async function cmdScript(script, args, label, timeout = 30000, stdin) {
         const receipt = await runOwned(command, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), args)], {
-            stdout: out(label + '.log'), stderr: out(label + '.err'), timeout, windowsVerbatimArguments: true
+            stdout: out(label + '.log'), stderr: out(label + '.err'), timeout, windowsVerbatimArguments: true, stdin
         });
         record(label + '-run.json', { ...receipt, script, args });
         assert.equal(receipt.exit, 0, 'Fixture command failed: ' + script);
@@ -212,17 +212,17 @@ export async function runPrivateDos(input) {
                         .map(row => ({ relative: row.path, sha256: hashFile(row.full), bytes: row.bytes })));
                 }
                 if (SetupVdd) {
-                    fs.copyFileSync(SetupVdd, path.join(binary, 'FATADD.DLL'));
-                    fs.copyFileSync(SetupVdd, out('FATADD.DLL'));
+                    fs.copyFileSync(SetupVdd, path.join(binary, 'FATCMP95.DLL'));
+                    fs.copyFileSync(SetupVdd, out('FATCMP95.DLL'));
                 }
                 if (SetupAddon) {
-                    assert.equal(path.extname(SetupAddon).toLowerCase(), '.sys', 'Setup addon must be FATADD.SYS');
-                    fs.copyFileSync(SetupAddon, driveFile('FATADD.SYS'));
-                    copy('FATADD.SYS');
+                    assert.equal(path.extname(SetupAddon).toLowerCase(), '.sys', 'Setup addon must be FATCMP95.SYS');
+                    fs.copyFileSync(SetupAddon, driveFile('FATCMP95.SYS'));
+                    copy('FATCMP95.SYS');
                     for (const dir of [binary, path.join(otherRoot, 'system32')]) {
-                        fs.appendFileSync(path.join(dir, 'CONFIG.NT'), '\r\ndevice=C:\\FATADD.SYS\r\n', 'ascii');
+                        fs.appendFileSync(path.join(dir, 'CONFIG.NT'), '\r\ndevice=C:\\FATCMP95.SYS\r\n', 'ascii');
                     }
-                    record('addon-input.json', digest(out('FATADD.SYS')));
+                    record('addon-input.json', digest(out('FATCMP95.SYS')));
                 }
                 if (SetupMedia) {
                     fs.copyFileSync(probeFile, out(probe));
@@ -251,7 +251,9 @@ export async function runPrivateDos(input) {
                 let sourcePatch;
                 if (SetupPayload) {
                     env.MVDM_OBSERVER_OWN_JOB = '1';
-                    await cmdScript('tools/win95-setup/APPLY.CMD', [driveFile('SETUPIN'), fs.realpathSync(SetupPayload)], 'apply', 120000);
+                    assert.equal(fs.realpathSync(SetupPayload).toLowerCase(), fs.realpathSync(path.join(repo, 'assets/release')).toLowerCase(), 'APPLY uses assets/release');
+                    fs.writeFileSync(out('apply.input.txt'), driveFile('SETUPIN') + '\r\n');
+                    await cmdScript('tools/win95-setup/APPLY.CMD', [], 'apply', 120000, out('apply.input.txt'));
                     hostLetter = [...'ZYXWVUTSRQPONMLKJIHGFED'].find(letter => !hostDrive(letter) &&
                         !currentSubst().has(letter));
                     assert(hostLetter, 'No unused host letter for owned Setup drive');
@@ -279,7 +281,7 @@ export async function runPrivateDos(input) {
                 const forcedos = path.join(binary, 'FORCEDOS.EXE');
                 const timeoutMs = SetupMedia ? setupTimeout : 30000;
                 const args = sourcePatch
-                    ? [command, stage, report, '/d', '/c', path.join(sourcePatch, 'SETUP.CMD'), ...(SetupSkipScan ? ['--skip-scandisk'] : [])]
+                    ? [command, stage, report, '/d', '/c', path.join(sourcePatch, 'SETUP.CMD')]
                     : [run16, stage, report, '--wait', ...(SetupForceDos ? [forcedos] : []), guest];
                 if (SetupForceDos) record('forcedos-input.json', digest(forcedos));
                 args.push('--observation-timeout-ms', String(timeoutMs));

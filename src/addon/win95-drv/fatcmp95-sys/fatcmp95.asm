@@ -1,11 +1,11 @@
-; Independent FATADD CONFIG.NT character device and BOP58 VDD bridge.
-; Disk state belongs to FATADD.DLL. Unknown disks never chain to host handlers.
+; Independent FATCMP95 CONFIG.NT character device and BOP58 VDD bridge.
+; Disk state belongs to FATCMP95.DLL. Unknown disks never chain to host handlers.
 bits 16
 org 0
     dd 0ffffffffh
     dw 8000h                    ; character device, no DOS drive allocation
     dw strategy,device_interrupt
-    db 'FATADD  '
+    db 'FATCMP95'
 request_pointer dd 0
 strategy:
     mov [cs:request_pointer],bx
@@ -43,7 +43,7 @@ old21 dd 0
 old2f dd 0
 vdd_handle dw 0ffffh
 vdd_request times 8 dw 0
-vdd_name db 'FATADD.DLL',0
+vdd_name db 'FATCMP95.DLL',0
 vdd_init db 'FatInit',0
 vdd_dispatch db 'FatDispatch',0
 log_data db 'I13A'

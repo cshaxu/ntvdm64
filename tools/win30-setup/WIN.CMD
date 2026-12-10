@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
@@ -7,24 +8,20 @@ for %%F in (WIN.COM SYSTEM.INI SYSTEM\MOUSE.DRV) do if not exist "%ROOT%\%%F" (e
 for %%F in (PIF.EXE INI.EXE DRVCFG.CMD INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
-if /i "%~1"=="--install" goto configure
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
 set /p "MODE=Windows mode [0=386 Enhanced, 1=Standard, 2=Real] (default 0): "
 if not "%MODE%"=="0" if not "%MODE%"=="1" if not "%MODE%"=="2" (echo Choose 0, 1 or 2.& exit /b 4)
 if not "%MODE%"=="0" echo Standard and real modes do not load enhanced-mode drivers.
-:configure
 rem One short-lived staging directory also rejects overlapping reconfiguration.
 set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
 set "RESULT=5"
 set "INI_ACTION=select"
 set "ENHANCED_DRIVERS=on"
-if /i "%~1"=="--install" set "INI_ACTION=install"
 if not "%MODE%"=="0" set "ENHANCED_DRIVERS=off"
 call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "%ENHANCED_DRIVERS%=INSIGNIA.386;%ENHANCED_DRIVERS%=MLTITASK.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
-if /i "%~1"=="--install" goto install_ini
 set "ARG=/S"
 set "TITLE=Windows 3.0 Standard"
 if "%MODE%"=="0" set "ARG=/3"
@@ -45,14 +42,12 @@ if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >>"%WORK%\AUTOEXEC.NT" echo SET PATH=%ROOT%;%ROOT%\SYSTEM;%%SystemRoot%%\system32
 "%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "%TITLE%" --program "%ROOT%\WIN.COM" --directory "%ROOT%" --arguments "%ARG%" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
-:install_ini
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup
 set "RESULT=0"
 :cleanup
 for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT WIN.PIF) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
-if /i "%~1"=="--install" exit /b 0
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4

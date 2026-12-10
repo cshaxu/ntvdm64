@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../../support/fixture-process.mjs';
-import { runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
+import { createSetupMedia, runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
 
 const { BuildRoot, Win95Source } = fixtureOptions(['BuildRoot', 'Win95Source']);
 const source = fs.realpathSync(Win95Source);
@@ -22,10 +22,11 @@ function line(input, expected) {
 }
 
 await withShortSetupStage(async stage => {
+    const fixture = await createSetupMedia(stage, out);
     const bin = path.join(stage, 'bin');
     fs.mkdirSync(bin);
     fs.writeFileSync(path.join(bin, 'run16.cmd'), '@echo off\r\nexit /b 0\r\n', 'ascii');
-    const env = { ...process.env, PATH: release + ';' + process.env.PATH };
+    const env = fixture.env;
     const testEnv = { ...env, PATH: bin + ';' + env.PATH };
     for (const [index, name] of labels.entries()) {
         const target = path.join(stage, 'W95P' + index);
@@ -54,6 +55,7 @@ await withShortSetupStage(async stage => {
             : name === 'multiple-active' ? 'mouse.drv=MOUSE.DRV\r\nmouse.drv=MOUSE.DRV'
                 : [ignoredMouseLines[0], 'mouse.drv=MOUSE.DRV', ignoredMouseLines[1]].join('\r\n');
         fs.writeFileSync(config, '[boot]\r\n' + active + '\r\n[386Enh]\r\n', 'ascii');
+        for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(target, name), 'fixture');
         const before = hashFile(config);
         const privateSetver = path.join(patch, 'SETVER.EXE');
         const ownerImage = path.join(patch, 'WIN.CMD');
@@ -73,19 +75,17 @@ await withShortSetupStage(async stage => {
             const outcome = await runSetupCommand(script, args, { out, name: stem, cwd: stage, env: launchEnv, stdin });
             assert.equal(outcome.exit, expected, 'Unexpected Win95 profile exit: ' + stem);
         }
-        const expected = missing ? 2 : invalid || existing ? 5 : 0;
-        await invoke(setup, ['--install'], 'apply', target + '\r\n', expected);
+        const expected = missing || existing ? 4 : 0;
+        await invoke(fixture.setup, [], 'apply', target + '\r\nC:\\WINDOWS\r\n', expected);
         if (expected) {
             assert.equal(hashFile(config), before, 'Rejected setup wrote SYSTEM.INI: ' + name);
-            if (invalid) assert(!fs.existsSync(patch), 'Invalid mouse selection created PATCH');
-            else assert.equal(fs.readFileSync(ownerImage, 'utf8'), 'owner data', 'Existing launcher overwritten');
+            assert.equal(fs.readFileSync(ownerImage, 'utf8'), 'owner data', 'Existing launcher overwritten');
             results.push({ name, exit: expected, configurationUnchanged: true });
             continue;
         }
         assert(!fs.existsSync(privateSetver), 'Obsolete private SETVER retained');
-        assert(line(system(), 'mouse.drv=' + path.join(patch, 'MOUSE.DRV')), 'Wrong active mouse selection');
-        for (const comment of ignoredMouseLines) assert(line(system(), comment), 'Mouse comment changed');
-        if (repeated) await invoke(setup, ['--install'], 'reapply', target + '\r\n', 0);
+        assert.equal(system().split(/\[386Enh\]/i)[0], '[boot]\r\n' + active + '\r\n', 'Mouse configuration changed');
+        if (repeated) await invoke(fixture.setup, [], 'reapply', target + '\r\nC:\\WINDOWS\r\n', 0);
         for (const [relative, digest] of Object.entries(sourceHashes)) {
             assert.equal(hashFile(path.join(target, relative)), digest, 'Original input changed by apply or reapply: ' + relative);
         }
@@ -95,20 +95,20 @@ await withShortSetupStage(async stage => {
         assert.deepEqual(actualBackups, [...existingBackups.keys()].sort(), 'Installed backup inventory changed');
         for (const [relative, digest] of existingBackups) assert.equal(hashFile(path.join(target, relative)), digest, 'Existing backup changed');
         assert(!fs.existsSync(rmm + '.BAK'), 'Unexpected RMM backup');
-        const dosOnly = Number(name[3]);
+        const dosOnly = name === 'dos1' ? 1 : 0;
         await invoke(path.join(patch, 'WIN.CMD'), [], 'select', dosOnly + '\r\nunexpected-extra-prompt\r\n', 0, testEnv);
         const nt = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(!/SETVER\.EXE/i.test(nt), 'Obsolete SETVER configuration');
         assert.equal(/^dosonly\s*$/im.test(nt), dosOnly === 1, 'Wrong DOSONLY value');
-        for (const name of ['PDBCMP95.386', 'KRNLEXEC.SYS', 'ioscmp95.386', 'MOUSE.DRV']) {
+        for (const name of ['PDBCMP95.386', 'KRNLEXEC.SYS', 'ioscmp95.386']) {
             assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)), 'Released payload differs: ' + name);
         }
         for (const driver of ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386']) {
             const installed = path.join(patch, driver);
             assert.equal(hashFile(installed), hashFile(path.join(release, driver)), 'Released driver differs: ' + driver);
-            assert(line(system(), 'device=' + installed), 'Wrong selected driver state: ' + driver);
+            assert(line(system(), 'device=C:\\WINDOWS\\PATCH\\' + driver), 'Wrong selected driver state: ' + driver);
         }
-        assert.equal(fs.readFileSync(path.join(patch, 'MOUSE.REF'), 'utf8').trim().toUpperCase(), 'MOUSE.DRV', 'Original mouse reference lost');
+        assert(!fs.existsSync(path.join(patch, 'MOUSE.REF')) && !fs.existsSync(path.join(patch, 'MOUSE.DRV')), 'Unneeded mouse copy/reference');
         for (const [relative, digest] of Object.entries(sourceHashes)) {
             assert.equal(hashFile(path.join(target, relative)), digest, 'Original input changed by launch selection: ' + relative);
         }
@@ -118,4 +118,4 @@ await withShortSetupStage(async stage => {
 });
 for (const [name, digest] of Object.entries(sourceHashes)) assert.equal(hashFile(path.join(source, name)), digest, 'Original input changed');
 writeJson(at('result.json'), { passed: true, cases: results, sourceHashes, guestExecution: false });
-console.log('PASS two Win95 launch profiles and four no-write controls');
+console.log('PASS preserved mouse bindings, DOS launch choices and preparation refusal controls');

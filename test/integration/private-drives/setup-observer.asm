@@ -36,7 +36,7 @@ org 100h
     int 21h
 %endif
 %ifdef ENABLE_INT13_ADDON
-    ; FATADD.SYS must have initialized during CONFIG.NT processing.
+    ; FATCMP95.SYS must have initialized during CONFIG.NT processing.
     mov ax,0d7a1h
     mov bx,134dh
     int 2fh

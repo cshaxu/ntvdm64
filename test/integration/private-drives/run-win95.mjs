@@ -7,11 +7,11 @@ import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from
 import { defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
-const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, Fatadd = '0', NoMapping = '0' } =
-    fixtureOptions(['PackageRoot'], ['InstallSource', 'OutputRoot', 'Observer', 'Fatadd', 'NoMapping']);
-assert(/^[01]$/.test(Fatadd) && /^[01]$/.test(NoMapping) && !(Fatadd === '1' && NoMapping === '1'),
-    'FATADD requires directory mappings');
-const fatadd = Fatadd === '1';
+const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, Fatcmp95 = '0', NoMapping = '0' } =
+    fixtureOptions(['PackageRoot'], ['InstallSource', 'OutputRoot', 'Observer', 'Fatcmp95', 'NoMapping']);
+assert(/^[01]$/.test(Fatcmp95) && /^[01]$/.test(NoMapping) && !(Fatcmp95 === '1' && NoMapping === '1'),
+    'FATCMP95 requires directory mappings');
+const fatcmp95 = Fatcmp95 === '1';
 const noMapping = NoMapping === '1';
 const fixtureRoot = path.join(repo, 'build/private-drives');
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
@@ -19,7 +19,7 @@ const source = fs.realpathSync(InstallSource);
 const packageRoot = fs.realpathSync(PackageRoot);
 const destination = freshGuestProbePath('95', source);
 const release = path.join(repo, 'assets/release');
-const image = noMapping ? undefined : fs.realpathSync(path.join(fixtureRoot, fatadd ? 'setup-addon/MULTIPM.EXE' : 'W31MAP.EXE'));
+const image = noMapping ? undefined : fs.realpathSync(path.join(fixtureRoot, fatcmp95 ? 'setup-addon/MULTIPM.EXE' : 'W31MAP.EXE'));
 assert(fs.existsSync(path.join(process.env.SystemRoot, 'win.ini')), 'Hidden-host-file control is absent');
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot ?? path.join(fixtureRoot, 'win95-' + randomUUID())]);
 const copyRoot = path.join(out, 'install');
@@ -44,18 +44,18 @@ try {
 
     const c = path.join(destination, 'drivec');
     fs.mkdirSync(c);
-    fs.writeFileSync(path.join(c, 'MARKER.TXT'), fatadd ? 'C' : 'MAPPED', 'ascii');
+    fs.writeFileSync(path.join(c, 'MARKER.TXT'), fatcmp95 ? 'C' : 'MAPPED', 'ascii');
     const ini = path.join(stage, 'ntvdm64.ini');
     if (!noMapping) {
         fs.writeFileSync(ini, '[Drives]\r\nC=' + c + '\r\n', 'ascii');
-        if (fatadd) {
+        if (fatcmp95) {
             const d = path.join(destination, 'drived');
             fs.mkdirSync(d);
             fs.writeFileSync(path.join(d, 'MARKER.TXT'), 'D', 'ascii');
             fs.appendFileSync(ini, 'D=' + d + '\r\n', 'ascii');
-            fs.copyFileSync(path.join(release, 'FATADD.DLL'), path.join(packageBinaryRoot(stage), 'FATADD.DLL'));
-            fs.copyFileSync(path.join(release, 'FATADD.SYS'), path.join(c, 'FATADD.SYS'));
-            fs.appendFileSync(path.join(destination, 'PATCH/CONFIG.NT'), '\r\ndevice=C:\\FATADD.SYS\r\n', 'ascii');
+            fs.copyFileSync(path.join(release, 'FATCMP95.DLL'), path.join(packageBinaryRoot(stage), 'FATCMP95.DLL'));
+            fs.copyFileSync(path.join(release, 'FATCMP95.SYS'), path.join(c, 'FATCMP95.SYS'));
+            fs.appendFileSync(path.join(destination, 'PATCH/CONFIG.NT'), '\r\ndevice=C:\\FATCMP95.SYS\r\n', 'ascii');
         }
         fs.copyFileSync(ini, path.join(out, 'ntvdm64.ini'));
     }
@@ -64,12 +64,12 @@ try {
     const matrix = await runPreparedWindowsDesktop({
         PackageRoot: stage, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'matrix'),
         Case: '386-dosonly0', Windows95: true, WindowsProbeImage: image, TimeoutMs: 90000,
-        FatLog: fatadd ? path.join(out, 'fatadd.log') : undefined
+        FatLog: fatcmp95 ? path.join(out, 'fatcmp95.log') : undefined
     });
-    const witness = path.join(c, fatadd ? 'MULTIPM.TXT' : 'W31MAP.TXT');
+    const witness = path.join(c, fatcmp95 ? 'MULTIPM.TXT' : 'W31MAP.TXT');
     const guestFile = fs.existsSync(witness);
     if (guestFile) fs.copyFileSync(witness, path.join(out, 'guest-result.txt'));
-    const mapped = noMapping ? !guestFile : guestFile && (fatadd || fs.readFileSync(witness, 'ascii') === 'WIN31-MAP-OK\r\n');
+    const mapped = noMapping ? !guestFile : guestFile && (fatcmp95 || fs.readFileSync(witness, 'ascii') === 'WIN31-MAP-OK\r\n');
     assert(!fs.readdirSync(out).some(name => /\.boot$/i.test(name)), 'Unexpected persistent boot state');
     writeJson(path.join(out, 'result.json'), {
         passed: mapped, noMapping, guestFile, normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne, matrixExit: 0

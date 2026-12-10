@@ -106,10 +106,10 @@ export async function runSetupStage2(input, { signal } = {}) {
             signal?.throwIfAborted();
             fs.mkdirSync(path.join(patch, 'TEMP'), { recursive: true });
             let names = ['KRNLEXEC.SYS', 'SETVER.EXE', 'compat95.sys', 'INSIGNIA.386', 'MLTITASK.386',
-                'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'MOUSE.DRV', 'tmrcmp98.386', 'TMRCMP98.DLL'];
+                'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'tmrcmp98.386', 'TMRCMP98.DLL'];
             if (PackageProfile && !SourcePackage) names.push('lfncmp95.386', 'LFNCMP95.DLL');
             if (SourcePackage) {
-                assertFiles(patch, ['WIN.CMD', 'ROOT.DOS', 'FATADD.SYS', 'FATADD.DLL', 'INI.EXE', 'PIF.EXE', 'DRVCFG.CMD', 'compat95.sys']);
+                assertFiles(patch, ['WIN.CMD', 'ROOT.DOS', 'FATCMP95.SYS', 'FATCMP95.DLL', 'INI.EXE', 'PIF.EXE', 'DRVCFG.CMD', 'compat95.sys']);
                 json('first-stage-patch.json', digests(patch));
             } else for (const name of names) copyTo(assets, name, patch);
 
@@ -165,7 +165,7 @@ export async function runSetupStage2(input, { signal } = {}) {
 
             const config = ['dos=high, umb', 'device=%SystemRoot%\\system32\\himem.sys', 'device=C:\\WINDOWS\\PATCH\\KRNLEXEC.SYS'];
             if (!CompatDriver) config.push('device=C:\\WINDOWS\\PATCH\\SETVER.EXE');
-            config.push('files=128', 'device=C:\\WINDOWS\\IFSHLP.SYS', 'device=C:\\WINDOWS\\PATCH\\compat95.sys /ROOT=C:\\WINDOWS', 'device=C:\\FATADD.SYS');
+            config.push('files=128', 'device=C:\\WINDOWS\\IFSHLP.SYS', 'device=C:\\WINDOWS\\PATCH\\compat95.sys /ROOT=C:\\WINDOWS', 'device=C:\\FATCMP95.SYS');
             if (DosMode === '1') config.push('dosonly');
             const preserved = new Set(['COMSPEC', 'SYSTEMROOT', 'BLASTER', 'SOUND']);
             const auto = Object.keys(process.env).filter(name => /^[a-z_][a-z_0-9()]*$/i.test(name) && !preserved.has(name.toUpperCase()))
@@ -175,31 +175,32 @@ export async function runSetupStage2(input, { signal } = {}) {
                 'SET winbootdir=C:\\WINDOWS', 'SET TEMP=C:\\WINDOWS\\PATCH\\TEMP', 'SET TMP=C:\\WINDOWS\\PATCH\\TEMP',
                 'SET PATH=C:\\WINDOWS;C:\\WINDOWS\\SYSTEM;%SystemRoot%\\system32']);
             for (const name of ['CONFIG.NT', 'AUTOEXEC.NT']) copyTo(bin, name, output);
-            copyTo(assets, 'FATADD.SYS', drive);
-            if (!PackageProfile) copyTo(assets, 'FATADD.DLL', bin);
-            json('extra-inputs.json', ['FATADD.SYS', 'FATADD.DLL'].map(name => digest(path.join(assets, name))).concat(digest(path.join(drive, 'DESKTOP.EXE'))));
+            copyTo(assets, 'FATCMP95.SYS', drive);
+            if (!PackageProfile) copyTo(assets, 'FATCMP95.DLL', bin);
+            json('extra-inputs.json', ['FATCMP95.SYS', 'FATCMP95.DLL'].map(name => digest(path.join(assets, name))).concat(digest(path.join(drive, 'DESKTOP.EXE'))));
 
             if (PackageProfile) {
                 if (SourcePackage) {
                     const payload = path.join(drive, 'SETUPIN/PATCH');
-                    assertFiles(payload, ['SETUP.CMD', 'WIN.CMD', 'DRVCFG.CMD', 'FATADD.SYS', 'FATADD.DLL', 'compat95.sys']);
+                    assertFiles(payload, ['SETUP.CMD', 'WIN.CMD', 'DRVCFG.CMD', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys']);
                     json('source-package-inputs.json', digests(payload));
                 } else {
                     const payload = path.join(stage, 'setup-package');
                     fs.mkdirSync(payload);
                     for (const name of names) copyTo(patch, name, payload);
-                    for (const name of ['PIF.EXE', 'INI.EXE', 'FATADD.SYS', 'FATADD.DLL']) copyTo(assets, name, payload);
+                    for (const name of ['PIF.EXE', 'INI.EXE', 'FATCMP95.SYS', 'FATCMP95.DLL']) copyTo(assets, name, payload);
                     for (const name of ['SETUP.CMD', 'WIN.CMD']) copyTo(path.join(tools, 'win95-setup'), name, payload);
                     fs.copyFileSync(path.join(tools, 'common/DRVCFG.CMD'), path.join(payload, 'DRVCFG.CMD'));
-                    await native('prepare-mouse', 'INI.EXE', [systemIni, out('mouse.ini'), 'set', 'boot', 'mouse.drv', 'mouse.drv']);
-                    fs.copyFileSync(out('mouse.ini'), systemIni);
-                    await cmd('install', path.join(payload, 'SETUP.CMD'),
-                        ['--install', windows, payload, path.join(payload, 'DRVCFG.CMD')]);
-                    for (const name of ['FATADD.SYS', 'FATADD.DLL']) copyTo(payload, name, patch);
-                    await native('map-system', 'WINPATH.EXE',
-                        ['replace-text', systemIni, out('mapped-system.ini'), windows, rootDos]);
-                    fs.copyFileSync(out('mapped-system.ini'), systemIni);
+                    // This is an installed-system fixture; only SourcePackage qualifies Setup handoff.
+                    for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE']) copyTo(payload, name, patch);
+                    await cmd('install-drivers', path.join(patch, 'DRVCFG.CMD'),
+                        [systemIni, out('installed-system.ini'), path.join(patch, 'INI.EXE'), 'install', rootDos,
+                            'on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386']);
+                    fs.copyFileSync(out('installed-system.ini'), systemIni);
                     ascii(path.join(patch, 'ROOT.DOS'), [rootDos]);
+                    for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) copyTo(payload, name, patch);
+                    assert.equal(fs.readFileSync(path.join(patch, 'ROOT.DOS'), 'ascii').trim(), rootDos);
+                    assert(!fs.existsSync(path.join(patch, 'MOUSE.DRV')), 'Unexpected PATCH mouse copy');
                 }
             }
 

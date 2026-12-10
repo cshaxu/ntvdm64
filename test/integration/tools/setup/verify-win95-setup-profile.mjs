@@ -2,23 +2,27 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../../support/fixture-process.mjs';
+import { createSetupMedia, withShortSetupStage } from './win95-setup-fixture.mjs';
 import { assertAbsent, normalizeIni, profileFixture, profileIni, readText } from './setup-profile-fixture.mjs';
 
 const { BuildRoot, AddonRoot, GuestRoot } = fixtureOptions(['BuildRoot'], ['AddonRoot', 'GuestRoot']);
-const output = path.resolve(repo, BuildRoot);
+const evidence = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+await withShortSetupStage(async root => {
+const output = root;
 const install = path.join(output, 'W');
 const patch = path.join(install, 'PATCH');
 const guest = GuestRoot || install;
 assert(/^[A-Z]:\\[^ \r\n%"]+$/i.test(guest) && path.join(patch, 'AUTOEXEC.NT').length < 63,
     'Use a short build root and a short absolute DOS guest path');
-const root = freshEvidence('BuildRoot', ['--build-root', output]);
 const release = fs.realpathSync(path.resolve(repo, AddonRoot ?? 'assets/release'));
 const tool = path.join(repo, 'tools/win95-setup');
 const bin = path.join(root, 'bin');
 for (const dir of [bin, path.join(install, 'SYSTEM', 'IOSUBSYS'), path.join(install, 'Start Menu')]) {
     fs.mkdirSync(dir, { recursive: true });
 }
-const { run, shim, count, launches, results } = profileFixture(root, bin, { PROMPT: '$P$G custom' });
+const fixture = await createSetupMedia(root, root, release);
+const setup = fixture.setup;
+const { run, shim, count, launches, results } = profileFixture(root, bin, { PROMPT: '$P$G custom', PATH: bin + ';' + fixture.bin + ';' + process.env.PATH });
 const systemIni = path.join(install, 'SYSTEM.INI');
 const guestFiles = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/MOUSE.DRV', 'DOSPRMPT.PIF',
     'Start Menu/MS-DOS Prompt.PIF', 'SYSTEM/IOSUBSYS/RMM.PDR', 'SYSTEM/IOSUBSYS/RMM.PDR.BAK',
@@ -29,16 +33,17 @@ const frozen = guestFiles.map(name => {
     return file;
 });
 fs.writeFileSync(systemIni, profileIni);
-await run('install-missing-win', path.join(tool, 'SETUP.CMD'), ['--install', install, release], '', 2);
+for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(install, name), 'fixture');
+await run('install-missing-win', setup, [], install + '\r\n' + guest + '\r\n', 4);
 assert.equal(readText(systemIni), profileIni);
 assertAbsent(install, ['PATCH']);
 fs.writeFileSync(frozen[0], 'fixture WIN.COM');
 const before = frozen.map(file => [file, hashFile(file)]);
 fs.writeFileSync(systemIni, profileIni.replace('[386Enh]', '[386Enh]\r\ndevice=OLD\\PATCH\\NTVDM64.386\r\n;device=OLD\\PATCH\\MULTITSK.386'));
-await run('install', path.join(tool, 'SETUP.CMD'), ['--install', install, release]);
-assert.equal(readText(path.join(patch, 'MOUSE.REF')).trim(), 'mouse.drv');
-assert.equal(hashFile(path.join(patch, 'MOUSE.DRV')), hashFile(path.join(release, 'MOUSE.DRV')));
-if (GuestRoot) fs.writeFileSync(path.join(patch, 'ROOT.DOS'), guest + '\r\n');
+await run('install', setup, [], install + '\r\n' + guest + '\r\n');
+for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) fs.unlinkSync(path.join(patch, name));
+assertAbsent(patch, ['MOUSE.REF', 'MOUSE.DRV']);
+assert.equal(readText(path.join(patch, 'ROOT.DOS')).trim(), guest);
 assertAbsent(patch, ['WIN.PIF']);
 
 const drivers = ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'tmrcmp98.386'];
@@ -48,7 +53,7 @@ for (const name of [...drivers, 'KRNLEXEC.SYS', 'compat95.sys', 'LFNCMP95.DLL', 
 const win = path.join(patch, 'WIN.CMD');
 const dosPatch = guest + '\\PATCH\\';
 const configPath = path.join(patch, 'CONFIG.NT');
-const mouseIni = profileIni.replace('mouse.drv=mouse.drv', 'mouse.drv=' + install + '\\PATCH\\MOUSE.DRV');
+const mouseIni = profileIni;
 shim(0);
 const profiles = [0, 1, 0];
 for (const [index, dos] of profiles.entries()) {
@@ -76,16 +81,16 @@ for (const [index, dos] of profiles.entries()) {
     assertAbsent(patch, ['WINCFG']);
 }
 let launched = count();
-fs.copyFileSync(path.join(release, 'FATADD.SYS'), path.join(patch, 'FATADD.SYS'));
-await run('fatadd-incomplete', win, [], '1\r\n', 5);
+fs.copyFileSync(path.join(release, 'FATCMP95.SYS'), path.join(patch, 'FATCMP95.SYS'));
+await run('fatcmp95-incomplete', win, [], '1\r\n', 5);
 assert.equal(count(), launched);
-fs.copyFileSync(path.join(release, 'FATADD.DLL'), path.join(patch, 'FATADD.DLL'));
-await run('fatadd-complete', win, [], '1\r\n');
+fs.copyFileSync(path.join(release, 'FATCMP95.DLL'), path.join(patch, 'FATCMP95.DLL'));
+await run('fatcmp95-complete', win, [], '1\r\n');
 assert.equal(count(), launched + 1);
-assertAbsent(patch, ['FATADD.INI']);
+assertAbsent(patch, ['FATCMP95.INI']);
 const lastPath = readText(path.join(bin, 'path.txt')).split(/\r?\n/).filter(line => /^path=/i.test(line)).at(-1);
-assert(lastPath.toLowerCase().startsWith(('PATH=' + patch + '\\;').toLowerCase()), 'Child PATH omits FATADD DLL directory');
-assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'FATADD.SYS'));
+assert(lastPath.toLowerCase().startsWith(('PATH=' + patch + '\\;').toLowerCase()), 'Child PATH omits FATCMP95 DLL directory');
+assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'FATCMP95.SYS'));
 shim(37);
 await run('child-error', win, [], '1\r\n', 37);
 shim(0);
@@ -101,11 +106,11 @@ assertAbsent(patch, ['WINSTD.CMD', 'WIN386.CMD', 'WINSTD.PIF', 'WIN386.PIF', 'MU
 const media = path.join(root, 'M');
 const mediaPatch = path.join(media, 'PATCH');
 fs.mkdirSync(media);
-await run('apply-missing-media', path.join(tool, 'APPLY.CMD'), [media, release], '', 2);
+await run('apply-missing-media', path.join(tool, 'APPLY.CMD'), [], media + '\r\n', 2);
 assert.deepEqual(fs.readdirSync(media), []);
 fs.mkdirSync(path.join(mediaPatch, 'TEMP'), { recursive: true });
 const unapply = path.join(tool, 'UNAPPLY.CMD');
-await run('unapply-missing-metadata', unapply, [media], '', 2);
+await run('unapply-missing-metadata', unapply, [], media + '\r\n', 2);
 fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(mediaPatch, 'HASH.EXE'));
 const cabinet = path.join(media, 'MINI.CAB');
 const backup = cabinet + '.BAK';
@@ -117,21 +122,23 @@ fs.writeFileSync(path.join(mediaPatch, 'CABORIG.TXT'), originalHash + '|MINI.CAB
 fs.writeFileSync(path.join(mediaPatch, 'CABNEW.TXT'), adaptedHash + '|MINI.CAB\r\n');
 fs.writeFileSync(path.join(mediaPatch, 'KEEP.TXT'), 'owner content');
 fs.writeFileSync(path.join(mediaPatch, 'TEMP/KEEP.TXT'), 'nested owner');
-fs.writeFileSync(path.join(mediaPatch, 'MOUSE.DRV'), 'patch payload');
+fs.writeFileSync(path.join(mediaPatch, 'PIF.EXE'), 'patch payload');
 fs.writeFileSync(cabinet, 'unexpected cabinet bytes');
 const changed = hashFile(cabinet);
-await run('unapply-mismatch', unapply, [media], '', 4);
+await run('unapply-mismatch', unapply, [], media + '\r\n', 4);
 assert.equal(hashFile(cabinet), changed);
 assert.equal(hashFile(backup), originalHash);
 fs.writeFileSync(cabinet, 'adapted cabinet bytes');
-await run('unapply', unapply, [media]);
+await run('unapply', unapply, [], media + '\r\n');
 assert.equal(hashFile(cabinet), originalHash);
 assertAbsent(media, ['MINI.CAB.BAK']);
-assertAbsent(mediaPatch, ['HASH.EXE', 'CABORIG.TXT', 'CABNEW.TXT', 'MOUSE.DRV', 'RESTORE']);
+assertAbsent(mediaPatch, ['HASH.EXE', 'CABORIG.TXT', 'CABNEW.TXT', 'PIF.EXE', 'RESTORE']);
 assert.equal(readText(path.join(mediaPatch, 'KEEP.TXT')), 'owner content');
 assert.equal(readText(path.join(mediaPatch, 'TEMP/KEEP.TXT')), 'nested owner');
-await run('unapply-repeated', unapply, [media], '', 2);
+await run('unapply-repeated', unapply, [], media + '\r\n', 2);
 for (const [file, sha256] of before) assert.equal(hashFile(file), sha256, 'Recovery changed installed files: ' + file);
-writeJson(path.join(root, 'result.json'), { profiles: profiles.length, results, preservedGuestInputs: before.length,
-    scope: 'Launch profiles, FATADD, and cabinet recovery with synthetic media and stubbed run16' });
-console.log('PASS Win95 launch profiles, FATADD and media recovery checks');
+writeJson(path.join(evidence, 'result.json'), { profiles: profiles.length, results, preservedGuestInputs: before.length,
+    scope: 'Launch profiles, FATCMP95, and cabinet recovery with synthetic media and stubbed run16' });
+for (const name of fs.readdirSync(root).filter(name => /\.(in|out|err)$/.test(name))) fs.copyFileSync(path.join(root, name), path.join(evidence, name));
+});
+console.log('PASS Win95 launch profiles, FATCMP95 and media recovery checks');

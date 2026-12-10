@@ -1,14 +1,16 @@
-# FATADD directory-backed FAT16 view
+# FATCMP95 directory-backed FAT16 view
 
-FATADD.SYS is an independently authored CONFIG.NT character device. FATADD.DLL
+FATCMP95.SYS is an independently authored CONFIG.NT character device. FATCMP95.DLL
 is its x86 VDD, loaded by the existing BOP58 interface into NTVDM. Neither is
 linked into host production components or an original guest binary. The DLL
 uses the worker's CPU/request exports and existing compat_fs filesystem exports.
 
-Build with `tools\build-addon.cmd fatadd`; publish with the existing
+The [guest bridge](../fatcmp95-sys/README.md) is a separate component.
+Build this DLL with `tools\build-addon.cmd fatcmp95-dll`, or build both with
+`tools\build-addon.cmd fatcmp95`; publish with the existing
 `tools\publish-addons.cmd`. Both images and their source/tool identities are
 recorded in `assets/release/addon-manifest.json`. Test sources are not release
-inputs. `fatadd-tests` builds the native contract test in the x86 addon cache.
+inputs. `fatcmp95-tests` builds the native contract test in the x86 addon cache.
 `test/integration/tools/build/Test-AddonBackdatedInputs.mjs` checks the actual NASM and x86 C
 producer with comment-only backdated inputs, restores the source in `finally`,
 and rebuilds it. Run it with exclusive addon-cache access before publication;
@@ -16,9 +18,9 @@ it deliberately never publishes its temporary candidates.
 
 ## Configuration
 
-Make FATADD.SYS accessible to guest CONFIG.NT and add its DEVICE entry.
-Place FATADD.DLL beside NTVDM.EXE or on its DLL search path.
-There is no FATADD configuration. The worker's existing filesystem provider
+Make FATCMP95.SYS accessible to guest CONFIG.NT and add its DEVICE entry.
+Place FATCMP95.DLL beside NTVDM.EXE or on its DLL search path.
+There is no FATCMP95 configuration. The worker's existing filesystem provider
 enumerates drives and performs file lookup/open, using ntvdm64.ini mappings
 when configured and normal host filesystem access otherwise.
 

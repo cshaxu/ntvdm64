@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { freshEvidence, repo, writeJson } from '../../support/fixture-process.mjs';
-import { invokeRuntimeCmd } from '../observation/runtime-package.mjs';
+import { runSetupCommand } from '../tools/setup/win95-setup-fixture.mjs';
 import { disableSetupVxds } from '../private-drives/disable-setup-vxds.mjs';
 
 const out = freshEvidence('Output');
 const results = [];
+let sequence = 0;
 for (const name of ['direct', 'profile', 'multiple', 'missing-setting', 'duplicate-setting', 'invalid-name', 'duplicate-device']) {
-    const task = path.join(out, name);
-    const install = path.join(task, 'WINDOWS');
+    const task = path.join(out, String(sequence++));
+    const install = path.join(task, 'W');
     const patch = path.join(install, 'PATCH');
     const file = path.join(patch, 'WIN.CMD');
     const sys = path.join(install, 'SYSTEM.INI');
@@ -18,12 +19,13 @@ for (const name of ['direct', 'profile', 'multiple', 'missing-setting', 'duplica
     fs.copyFileSync(path.join(repo, 'assets/release/INI.EXE'), path.join(patch, 'INI.EXE'));
     fs.writeFileSync(path.join(patch, 'ROOT.DOS'), 'C:\\WINDOWS');
     for (const input of ['PIF.EXE', 'KRNLEXEC.SYS', 'compat95.sys', 'INSIGNIA.386', 'MLTITASK.386',
-        'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL']) {
-        fs.writeFileSync(path.join(patch, input), 'presence-only fixture');
+        'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
+        fs.copyFileSync(path.join(repo, 'assets/release', input), path.join(patch, input));
     }
     fs.writeFileSync(path.join(install, 'WIN.COM'), 'presence-only fixture');
     const lfn = 'device=C:\\WINDOWS\\PATCH\\lfncmp95.386\r\n';
-    const source = '[386Enh]\r\n' + lfn + (name === 'duplicate-device' ? lfn : '') +
+    const source = '[386Enh]\r\n' + ['INSIGNIA', 'MLTITASK', 'rmmcmp95', 'pdbcmp95', 'tmrcmp98']
+        .map(name => 'device=C:\\WINDOWS\\PATCH\\' + name + '.386\r\n').join('') + lfn + (name === 'duplicate-device' ? lfn : '') +
         'device=C:\\WINDOWS\\PATCH\\ioscmp95.386\r\ndevice=KEEP.386\r\n';
     fs.writeFileSync(sys, source, 'latin1');
     let original = fs.readFileSync(path.join(repo, 'tools/win95-setup/WIN.CMD'), 'latin1');
@@ -47,9 +49,12 @@ for (const name of ['direct', 'profile', 'multiple', 'missing-setting', 'duplica
     } else {
         run();
         if (packageProfile) {
-            const result = invokeRuntimeCmd(path.relative(repo, file), ['--install']);
-            fs.writeFileSync(path.join(task, 'launch.log'), result.stdout + result.stderr);
-            assert.equal(result.status, 0, 'Actual launcher regeneration failed');
+            const bin = path.join(task, 'bin'); fs.mkdirSync(bin);
+            fs.writeFileSync(path.join(bin, 'run16.cmd'), '@echo off\r\nexit /b 0\r\n');
+            const stdin = path.join(task, 'choice.txt'); fs.writeFileSync(stdin, '0\r\n');
+            const result = await runSetupCommand(file, [], {out: task, name: 'launch', cwd: task, stdin,
+                env: {...process.env, PATH: bin + ';' + process.env.PATH}});
+            assert.equal(result.exit, 0, 'Actual launcher regeneration failed');
         } else assert.equal(fs.readFileSync(file, 'latin1'), original, 'Direct mode changed launcher');
         const loaded = fs.readFileSync(sys, 'latin1').split(/\r?\n/).filter(line => /^device\s*=/i.test(line))
             .map(line => path.win32.basename(line.split('=')[1].trim()).toLowerCase());

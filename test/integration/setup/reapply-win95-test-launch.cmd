@@ -16,7 +16,7 @@ if not exist "%TASK%\" exit /b 2
 if not exist "%PACKAGE%\system32\run16.exe" exit /b 2
 if exist "%TASK%\launch-apply.log" exit /b 2
 set "PATH=%PACKAGE%\system32;%PATH%"
-call "%~dp0..\..\..\tools\win95-setup\SETUP.CMD" --install "%DEST%" >"%TASK%\launch-apply.log" 2>&1
+call "%~dp0prepare-win95-patch.cmd" "%DEST%" "%TASK%" "%PACKAGE%" >"%TASK%\launch-apply.log" 2>&1
 if errorlevel 1 exit /b 1
 call "%~dp0select-guest-launch.cmd" "%DEST%" "%TASK%" 95 %4 %5 select
 exit /b %errorlevel%

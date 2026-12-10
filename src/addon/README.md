@@ -8,7 +8,8 @@ Microsoft guest sources, installed systems and media are not build targets.
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
-| [fatadd](win95-drv/fatadd/) | fatadd.asm + fatadd.c -> FATADD.SYS + x86 FATADD.DLL | tools/build-addon.cmd fatadd |
+| [fatcmp95-sys](win95-drv/fatcmp95-sys/) | fatcmp95.asm -> FATCMP95.SYS (guest DOS device) | tools/build-addon.cmd fatcmp95-sys |
+| [fatcmp95-dll](win95-drv/fatcmp95-dll/) | fatcmp95.c -> x86 FATCMP95.DLL (host VDD) | tools/build-addon.cmd fatcmp95-dll |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm and functional ASM modules → compat95.sys (includes IOS real-mode layout) | tools/build-addon.cmd compat95 |
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
@@ -48,13 +49,13 @@ resolved from PATH or `build/.tools/openwatcom/binnt64`; the linker DLL and
 configuration beside it are tracked inputs. No tools are downloaded.
 The Win95 driver sources and their host DLLs live under `win95-drv`;
 matching native fixtures live under `test/addon/win95-drv`. The existing
-`fatadd-vdd` and `lfncmp95-vdd` build target IDs still describe the VDD ABI;
-the LFNCMP95 source directory is named `lfncmp95-dll`. Installation scripts
-consume the unchanged output filenames from `assets/release`.
+`fatcmp95-sys` and `fatcmp95-dll` targets build independently; `fatcmp95`
+builds both. LFNCMP95 retains its `lfncmp95-vdd` target ID. Installation
+scripts consume the paired FATCMP95.SYS/FATCMP95.DLL from `assets/release`.
 
-FATADD's x86 VDD uses `build/.ninja/addon-x86` through the same producer;
+FATCMP95's x86 VDD uses `build/.ninja/addon-fatcmp95-x86` through the same producer;
 the native utilities remain AMD64. Its [configuration and supported disk
-operations](win95-drv/fatadd/README.md) are separate from ordinary DOS drive mapping.
+operations](win95-drv/fatcmp95-dll/README.md) are separate from ordinary DOS drive mapping.
 
 The native `BUILD.CMD output-exe` entries delegate to this producer and
 copy the selected result; objects stay in the stable cache. Driver outputs

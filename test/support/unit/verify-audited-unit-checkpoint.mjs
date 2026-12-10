@@ -97,7 +97,7 @@ async function runLane(lane) {
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
         cases.push(...report.cases.map(item => ({
             lane: lane.name,
-            ...(lane.name === 'host-objects' && item.suite === 'fatadd-provider-unit' ? {images: ['FATADD.DLL']} : {}),
+            ...(lane.name === 'host-objects' && item.suite === 'fatcmp95-provider-unit' ? {images: ['FATCMP95.DLL']} : {}),
             ...item
         })));
         outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));

@@ -695,12 +695,12 @@ Object.assign(profiles, {
         })],
         after: ['src/vdmredir-dll/source/mvdm_redirector_dll_entry.c']
     },
-    'fatadd-provider-unit': {
+    'fatcmp95-provider-unit': {
         unitComponent: 'addon',
-        cases: [one('fatadd-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
-            args: () => ['--unit'], source: 'test/addon/win95-drv/fatadd/fat-addon-contract.c'
+        cases: [one('fatcmp95-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
+            args: () => ['--unit'], source: 'test/addon/win95-drv/fatcmp95-dll/fat-addon-contract.c'
         })],
-        after: ['src/addon/win95-drv/fatadd/fatadd.c']
+        after: ['src/addon/win95-drv/fatcmp95-dll/fatcmp95.c']
     },
     'softpc-pcm-stream': {
         worker: true, unitComponent: 'lib-softpc', target: 'softpc-pcm-stream-test.exe',

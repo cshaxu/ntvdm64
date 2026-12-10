@@ -1,5 +1,8 @@
 # Windows 1.01 Setup additions
 
+APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
+Use their interactive prompts; arguments are rejected before file operations.
+
 Open `APPLY.CMD`, enter the original Windows 1.01 media directory once, then
 run that media directory's `PATCH\SETUP.CMD` from CMD. `APPLY.CMD` renames
 the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs

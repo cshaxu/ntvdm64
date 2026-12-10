@@ -25,6 +25,8 @@
 | Original Owner Request | S5 要求跑通 Win98 安装程序。收口 S4，准入 S5，给出任务简报。 |
 | Similar-Issue Sweep | Compare affected Setup paths with SPC386 and existing Windows gates when necessary to distinguish profile regressions from media or environment issues. |
 
+[Setup/FATCMP95 receipt](../etc/evidence/t495-s5-interactive-setup.md):603 units and targeted checks pass; Win98 remains open.
+
 ### S5 LFN API completion
 
 [Receipt](../etc/evidence/t495-s5-lfn-api-audit.md):603 units and Win95 gates pass;

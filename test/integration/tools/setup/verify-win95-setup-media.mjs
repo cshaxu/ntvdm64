@@ -37,9 +37,16 @@ const preparedCabinets = [];
 const steps = [];
 
 async function command(name, script, args, expectedSuccess = true) {
+    let stdin;
+    if (script === 'APPLY.CMD' || script === 'UNAPPLY.CMD') {
+        assert.equal(payload.toLowerCase(), fs.realpathSync(path.join(repo, 'assets/release')).toLowerCase());
+        stdin = path.join(output, name + '.input.txt');
+        fs.writeFileSync(stdin, args[0] + '\r\n');
+        args = [];
+    }
     const cmd = cmdLine(scriptFile(script), args);
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmd], {
-        timeout: 180000, windowsVerbatimArguments: true,
+        timeout: 180000, windowsVerbatimArguments: true, stdin,
         stdout: path.join(output, name + '.log'), stderr: path.join(output, name + '.err')
     });
     steps.push({ name, exit: result.exit, expectedSuccess });
@@ -144,9 +151,10 @@ assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, 
 
 await command('apply', 'APPLY.CMD', [media, payload]);
 const patch = file('PATCH');
-for (const name of ['FATADD.SYS', 'FATADD.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE', 'MOUSE.DRV']) {
+for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(payloadFile(name)), 'Deployed payload mismatch: ' + name);
 }
+assert(!fs.existsSync(path.join(patch, 'MOUSE.DRV')), 'Mouse belongs only in installation cabinets');
 assert.equal(hashFile(path.join(patch, 'SETUP.CMD')), hashFile(scriptFile('SETUP.CMD')));
 for (const name of ['FINISH.CMD', 'INSTALL.CMD', 'DATA', 'CABWORK']) {
     assert(!fs.existsSync(path.join(patch, name)), 'Unexpected setup entry or stage: ' + name);

@@ -38,7 +38,14 @@ if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPat
 if errorlevel 1 exit /b 1
 if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\SFTCON.SYS" SFTCON.SYS
 if errorlevel 1 exit /b 1
-if "%~6"=="install" call "%DEST%\PATCH\WIN.CMD" --install >"%TASK%\install.log" 2>&1
+set "INSTALL_DRIVERS=on=INSIGNIA.386;on=MLTITASK.386"
+set "INSTALL_GUEST=%DEST%"
+if "%~3"=="95" set "INSTALL_DRIVERS=on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386"
+if "%~3"=="95" if exist "%DEST%\PATCH\ROOT.DOS" set /p "INSTALL_GUEST="<"%DEST%\PATCH\ROOT.DOS"
+if "%~6"=="install" (
+  call "%DEST%\PATCH\DRVCFG.CMD" "%DEST%\SYSTEM.INI" "%TASK%\install-system.ini" "%DEST%\PATCH\INI.EXE" install "%INSTALL_GUEST%" "%INSTALL_DRIVERS%" || exit /b 1
+  move /y "%TASK%\install-system.ini" "%DEST%\SYSTEM.INI" >nul || exit /b 1
+)
 if errorlevel 1 exit /b 1
 mkdir "%SELECTOR%" || exit /b 1
 (

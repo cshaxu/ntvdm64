@@ -147,72 +147,68 @@
 "sha256":"7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"}
 ,
 {
-  "acceptance" : "candidate",
-  "architecture" : "i386-real-mode",
-  "file" : "FATADD.SYS",
-  "id" : "fatadd",
-  "source" : "src/addon/win95-drv/fatadd/fatadd.asm",
-  "sourceSha256" : "AC7BA97B0DB13D1209A6A4DF407FF6456DDAF8B27F82DEBD4C7F4CB564D28D1D",
-  "sources" :
-  [
+  "acceptance": "candidate",
+  "architecture": "i386-real-mode",
+  "file": "FATCMP95.SYS",
+  "id": "fatcmp95-sys",
+  "source": "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
+  "sourceSha256": "AC0C8E950CB7FDFA1B225A864D5BB1577F0BDABDD0A95477262B0722A92A31CD",
+  "sources": [
     {
-      "path" : "src/addon/win95-drv/fatadd/fatadd.asm",
-      "sha256" : "ac7ba97b0db13d1209a6a4df407ff6456ddaf8b27f82debd4c7f4cb564d28d1d"
+      "path": "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
+      "sha256": "ac0c8e950cb7fdfa1b225a864d5bb1577f0bdabdd0a95477262b0722a92a31cd"
     },
     {
-      "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "9c51794a0e45f2e36ba99497f96fad7321a72a33c65dc5d51a927d35684c09bd"
+      "path": "tools/build/addon/CMakeLists.txt",
+      "sha256": "3ee557380d8e4296135c05b2f70df8c041a329ad1ecca3292b43480269b6e8be"
     }
   ],
-  "tools" :
-  [
+  "tools": [
     {
-      "path" : "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
-      "sha256" : "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+      "path": "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+      "sha256": "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
     }
-  ]
-,
-"sha256":"DFA8198F7032AE271E51F21893442C6197B114092769DCDD2A160011B2B4F448"}
+  ],
+  "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+}
 ,
 {
-  "acceptance" : "candidate",
-  "architecture" : "i386",
-  "file" : "FATADD.DLL",
-  "id" : "fatadd-vdd",
-  "source" : "src/addon/win95-drv/fatadd/fatadd.c",
-  "sourceSha256" : "EC7116E54B7F5AE5D879623F833621EC750FE675916D16B6B46125C985D12A13",
-  "sources" :
-  [
+  "acceptance": "candidate",
+  "architecture": "i386",
+  "file": "FATCMP95.DLL",
+  "id": "fatcmp95-dll",
+  "source": "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
+  "sourceSha256": "2D13C2ACEA45146DA0E17EF8F524F43D90205B398CDC658E6E20C3FE2B772140",
+  "sources": [
     {
-      "path" : "src/addon/win95-drv/fatadd/fatadd.c",
-      "sha256" : "ec7116e54b7f5ae5d879623f833621ec750fe675916d16b6b46125c985d12a13"
+      "path": "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
+      "sha256": "2d13c2acea45146da0e17ef8f524f43d90205b398cdc658e6e20c3fe2b772140"
     },
     {
-      "path" : "tools/build/addon/fatadd/CMakeLists.txt",
-      "sha256" : "db99bdd602abdb57711825dc902cbd488605e71a8010b9f9cd8cf6c33d260274"
+      "path": "tools/build/addon/fatcmp95-dll/CMakeLists.txt",
+      "sha256": "d8d61d9e02c67a0cb2c66ff0f851d6c0cd0d68f379a961938932b98f912a4af0"
     },
     {
-      "path" : "tools/build/addon/fatadd/build.cmd",
-      "sha256" : "a0264b78141e68a0cb2cac1029849602d209e027a67e34b8217dc03ddb6f9bc7"
+      "path": "tools/build/addon/fatcmp95-dll/build.cmd",
+      "sha256": "f0db581a67f3c05d88d135498c224af78f2db178da2308ef1138090bc1019dd8"
     },
     {
-      "path" : "tools/build/BuildTree.cmake",
-      "sha256" : "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
+      "path": "tools/build/BuildTree.cmake",
+      "sha256": "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
     }
   ],
-  "tools" :
-  [
+  "tools": [
     {
-      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
-      "sha256" : "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
+      "sha256": "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
     },
     {
-      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
-      "sha256" : "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
+      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
+      "sha256": "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
     }
-  ]
-,
-"sha256":"E6F7DC043001EC686F8177DF1A010A414EC6C46ED4A439E580CC1E47A7238705"}
+  ],
+  "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+}
 ,
 {
   "acceptance" : "candidate",
@@ -282,52 +278,54 @@
 "sha256":"D2FD2F7E1EE892B14F9D7FD3C910EBA180D7F13CDECD8AE943066550F9CA403A"}
 ,
 {
-  "acceptance": "candidate",
-  "architecture": "i386-protected-mode",
-  "file": "tmrcmp98.386",
-  "id": "tmrcmp98",
-  "kind": "static-vxd",
-  "source": "src/addon/win95-drv/tmrcmp98-386/tmrcmp98.asm",
-  "sourceSha256": "39A451BD75AF2A06BB1A5BF9201A36A17F5F177691AA202754200D9FFAD02E3F",
-  "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
-},
+  "acceptance" : "candidate",
+  "architecture" : "i386-protected-mode",
+  "file" : "tmrcmp98.386",
+  "id" : "tmrcmp98",
+  "kind" : "static-vxd",
+  "source" : "src/addon/win95-drv/tmrcmp98-386/tmrcmp98.asm",
+  "sourceSha256" : "39A451BD75AF2A06BB1A5BF9201A36A17F5F177691AA202754200D9FFAD02E3F"
+,
+"sha256":"5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"},
 {
-  "acceptance": "candidate",
-  "architecture": "x86",
-  "file": "TMRCMP98.DLL",
-  "id": "tmrcmp98-vdd",
-  "source": "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
-  "sourceSha256": "BD6E0561CEEDA73C61DF07F09E3214A4F7820E39FBD7B92118824F21E4326625",
-  "sources": [
+  "acceptance" : "candidate",
+  "architecture" : "x86",
+  "file" : "TMRCMP98.DLL",
+  "id" : "tmrcmp98-vdd",
+  "source" : "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
+  "sourceSha256" : "BD6E0561CEEDA73C61DF07F09E3214A4F7820E39FBD7B92118824F21E4326625",
+  "sources" :
+  [
     {
-      "path": "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
-      "sha256": "bd6e0561ceeda73c61df07f09e3214a4f7820e39fbd7b92118824f21e4326625"
+      "path" : "src/addon/win95-drv/tmrcmp98-dll/tmrcmp98.c",
+      "sha256" : "bd6e0561ceeda73c61df07f09e3214a4f7820e39fbd7b92118824f21e4326625"
     },
     {
-      "path": "tools/build/addon/tmrcmp98/CMakeLists.txt",
-      "sha256": "f4f9587cad53781f53900640ee2d3a1925a503ce48858c72669dc9bd26e9047f"
+      "path" : "tools/build/addon/tmrcmp98/CMakeLists.txt",
+      "sha256" : "f4f9587cad53781f53900640ee2d3a1925a503ce48858c72669dc9bd26e9047f"
     },
     {
-      "path": "tools/build/addon/tmrcmp98/build.cmd",
-      "sha256": "dacc2f6280114125f92323edde9c41cd63798cb870ce7d7346971aa15e5db52b"
+      "path" : "tools/build/addon/tmrcmp98/build.cmd",
+      "sha256" : "dacc2f6280114125f92323edde9c41cd63798cb870ce7d7346971aa15e5db52b"
     },
     {
-      "path": "tools/build/BuildTree.cmake",
-      "sha256": "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
+      "path" : "tools/build/BuildTree.cmake",
+      "sha256" : "47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"
     }
   ],
-  "tools": [
+  "tools" :
+  [
     {
-      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
-      "sha256": "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
+      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/cl.exe",
+      "sha256" : "b3a86db7bed77ac6ff03775381156bf5a7a8e1c5c0d700582f831b064e33b7cf"
     },
     {
-      "path": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
-      "sha256": "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
+      "path" : "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x64/../x86/link.exe",
+      "sha256" : "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244"
     }
-  ],
-  "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
-}
+  ]
+,
+"sha256":"F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"9c51794a0e45f2e36ba99497f96fad7321a72a33c65dc5d51a927d35684c09bd"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"f3083032da8b5bcd51ebf16670648912377dd396ac4cca629275203520336fbb"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"}

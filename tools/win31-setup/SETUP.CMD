@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 set "TEMP=%~dp0TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || (
@@ -68,8 +69,13 @@ for %%F in (SYSTEM\DOSX.EXE SYSTEM\KRNL386.EXE SYSTEM\WIN386.EXE SYSTEM.INI) do 
 for %%F in (WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%~dp0%%F" (echo Missing setup component: %%F& exit /b 3)
 if not exist "%DEST%\" mkdir "%DEST%" || exit /b 4
 for %%F in (WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y "%~dp0%%F" "%DEST%\%%F" >nul || exit /b 5
-call "%DEST%\WIN.CMD" --install
+set "WORK=%DEST%\PREPARE"
+mkdir "%WORK%" 2>nul || exit /b 5
+call "%DEST%\DRVCFG.CMD" "%INSTALLROOT%\SYSTEM.INI" "%WORK%\SYSTEM.INI" "%DEST%\INI.EXE" install "%INSTALLROOT%" "on=INSIGNIA.386;on=MLTITASK.386"
 set "patch_result=%errorlevel%"
+if "%patch_result%"=="0" move /y "%WORK%\SYSTEM.INI" "%INSTALLROOT%\SYSTEM.INI" >nul || set "patch_result=5"
+if exist "%WORK%\SYSTEM.INI" del /q "%WORK%\SYSTEM.INI"
+rmdir "%WORK%" 2>nul
 if "%patch_result%"=="0" for %%F in (WINSTD.CMD WIN386.CMD WINSTD.PIF WIN386.PIF) do if exist "%DEST%\%%F" del /q "%DEST%\%%F" || exit /b 5
 if "%patch_result%"=="0" echo Prepared %DEST%\WIN.CMD. Choose Windows mode and DOSONLY each time you launch.
 rmdir "%TEMP%" 2>nul

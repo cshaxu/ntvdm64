@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="" (echo This script does not accept arguments.& exit /b 64)
 set "PATCH=%~dp0"
 set "PATCH=%PATCH:~0,-1%"
 for %%I in ("%PATCH%\..") do set "MEDIA=%%~fI"

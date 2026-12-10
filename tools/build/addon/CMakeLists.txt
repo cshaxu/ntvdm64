@@ -150,22 +150,22 @@ foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp
 endforeach()
 
 # The VDD is loaded in the x86 worker; native addon tools remain AMD64.
-set(fatadd_inputs src/addon/win95-drv/fatadd/fatadd.c tools/build/addon/fatadd/CMakeLists.txt
-  tools/build/addon/fatadd/build.cmd tools/build/BuildTree.cmake)
-set(fatadd_dependencies)
-foreach(input IN LISTS fatadd_inputs)
+set(fatcmp95_inputs src/addon/win95-drv/fatcmp95-dll/fatcmp95.c tools/build/addon/fatcmp95-dll/CMakeLists.txt
+  tools/build/addon/fatcmp95-dll/build.cmd tools/build/BuildTree.cmake)
+set(fatcmp95_dependencies)
+foreach(input IN LISTS fatcmp95_inputs)
   addon_source("${NTVDM_REPO}/${input}")
-  list(APPEND fatadd_dependencies "${NTVDM_REPO}/${input}")
+  list(APPEND fatcmp95_dependencies "${NTVDM_REPO}/${input}")
 endforeach()
-add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL"
-  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-vdd
-  DEPENDS ${fatadd_dependencies} VERBATIM)
-add_custom_target(fatadd-vdd ALL DEPENDS "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL")
-addon_binary(fatadd FATADD.SYS "${NTVDM_REPO}/src/addon/win95-drv/fatadd/fatadd.asm")
-add_dependencies(fatadd fatadd-vdd)
-add_custom_target(fatadd-tests
-  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-contract
-  DEPENDS fatadd VERBATIM)
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/fatcmp95-dll/FATCMP95.DLL"
+  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatcmp95-dll/build.cmd" fatcmp95-dll
+  DEPENDS ${fatcmp95_dependencies} VERBATIM)
+add_custom_target(fatcmp95-dll ALL DEPENDS "${CMAKE_BINARY_DIR}/fatcmp95-dll/FATCMP95.DLL")
+addon_binary(fatcmp95-sys FATCMP95.SYS "${NTVDM_REPO}/src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm")
+add_custom_target(fatcmp95 DEPENDS fatcmp95-sys fatcmp95-dll)
+add_custom_target(fatcmp95-tests
+  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatcmp95-dll/build.cmd" fatcmp95-contract
+  DEPENDS fatcmp95 VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
 set(lfn_vdd_inputs src/addon/win95-drv/lfncmp95-dll/lfncmp95.c src/addon/win95-drv/lfncmp95-dll/request.h
@@ -207,7 +207,7 @@ function(driver_receipt id filename)
   list(JOIN rows "," rows)
   set(tool_rows)
   set(driver_tools "${NTVDM_NASM}")
-  if(id MATCHES "^(fatadd|lfncmp95|tmrcmp98)-vdd$")
+  if(id MATCHES "^(fatcmp95-dll|lfncmp95-vdd)$" OR id STREQUAL "tmrcmp98-vdd")
     get_filename_component(compiler_directory "${CMAKE_C_COMPILER}" DIRECTORY)
     set(driver_tools "${compiler_directory}/../x86/cl.exe" "${compiler_directory}/../x86/link.exe")
   endif()
@@ -253,8 +253,8 @@ driver_receipt(pdbcmp95 pdbcmp95.386 src/addon/win95-drv/pdbcmp95-386/pdbcmp95.a
 driver_receipt(lfncmp95 lfncmp95.386 src/addon/win95-drv/lfncmp95-386/lfncmp95.asm)
 driver_receipt(insignia insignia.386 src/addon/win3x-win95-drv/insignia-386/insignia.asm)
 driver_receipt(mltitask mltitask.386 src/addon/win3x-win95-drv/mltitask-386/mltitask.asm)
-driver_receipt(fatadd FATADD.SYS src/addon/win95-drv/fatadd/fatadd.asm tools/build/addon/CMakeLists.txt)
-driver_receipt(fatadd-vdd FATADD.DLL ${fatadd_inputs})
+driver_receipt(fatcmp95-sys FATCMP95.SYS src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm tools/build/addon/CMakeLists.txt)
+driver_receipt(fatcmp95-dll FATCMP95.DLL ${fatcmp95_inputs})
 driver_receipt(lfncmp95-vdd LFNCMP95.DLL ${lfn_vdd_inputs})
 driver_receipt(tmrcmp98 tmrcmp98.386 src/addon/win95-drv/tmrcmp98-386/tmrcmp98.asm)
 driver_receipt(tmrcmp98-vdd TMRCMP98.DLL ${tmr_vdd_inputs})
@@ -315,9 +315,9 @@ file(TO_NATIVE_PATH "${NTVDM_REPO}" publish_repo)
 file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" publish_build)
 set(driver_calls "")
 set(publish_files "")
-set(driver_targets mouse compat95 mltitask insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
-set(driver_ids mouse win95-compat mltitask insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
-set(driver_files MOUSE.DRV compat95.sys mltitask.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL lfncmp95.386 LFNCMP95.DLL pehook16.exe tmrcmp98.386 TMRCMP98.DLL)
+set(driver_targets mouse compat95 mltitask insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatcmp95-sys fatcmp95-dll lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
+set(driver_ids mouse win95-compat mltitask insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatcmp95-sys fatcmp95-dll lfncmp95 lfncmp95-vdd pehook16 tmrcmp98 tmrcmp98-vdd)
+set(driver_files MOUSE.DRV compat95.sys mltitask.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATCMP95.SYS FATCMP95.DLL lfncmp95.386 LFNCMP95.DLL pehook16.exe tmrcmp98.386 TMRCMP98.DLL)
 foreach(index RANGE 15)
   list(GET driver_targets ${index} target)
   list(GET driver_ids ${index} expected_id)
@@ -362,7 +362,7 @@ foreach(index RANGE 15)
         "{\"name\":\"${name}\",\"sha256\":\"${hash}\"}")
     endforeach()
   endif()
-  if(target MATCHES "^fatadd" OR target MATCHES "^(lfncmp95|tmrcmp98)-vdd$")
+  if(target MATCHES "^fatcmp95" OR target MATCHES "^(lfncmp95|tmrcmp98)-vdd$")
     file(READ "${CMAKE_BINARY_DIR}/${target}/source-inputs.json" inputs)
     foreach(field IN ITEMS sources tools)
       string(JSON current GET "${inputs}" ${field})

@@ -54,7 +54,7 @@ export function disableSetupVxds(patch, evidence, packageProfile, disabled) {
     try {
         for (const [index, occurrence] of occurrences.sort((a, b) => b - a).entries()) {
             const next = path.join(work, index + '.ini');
-            execute([current, next, 'delete', '386Enh', 'device', '--occurrence', String(occurrence)]);
+            execute([current, next, packageProfile ? 'comment' : 'delete', '386Enh', 'device', '--occurrence', String(occurrence)]);
             current = next;
         }
         fs.copyFileSync(current, system);
