@@ -26,8 +26,11 @@ VMM's ordinary service-call resolution and hook dispatch remain in use.
 
 The validated original RMM is 13221 bytes, SHA256
 `209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0`.
-APPLY rejects other files before mutation. A direct manual VxD installation
-does not perform that file hash check; it only has the caller signature guard.
+This hash identifies the validated input; the current shared
+tools/win95-setup/APPLY.CMD does not enforce an RMM.PDR hash allowlist.
+WIN.CMD configures this VxD for both Win95 and Win98. At runtime the driver
+uses the caller signature guard described above, not a whole-file hash check.
+Configuration alone does not establish that the adapter matched a Win98 caller.
 Other Win95 revisions, hot reload and raw block devices are outside the contract.
 Allocation or service-hook failure rejects driver initialization.
 
