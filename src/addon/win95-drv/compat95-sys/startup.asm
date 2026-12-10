@@ -9,9 +9,9 @@
 a_old_2f: dd 0
 a_old_21: dd 0
 a_versions:
- db 7,'WIN.COM',7,0
- db 9,'VMM32.VXD',7,0
- db 11,'WININIT.EXE',7,0
+ db 7,'WIN.COM',7,10
+ db 9,'VMM32.VXD',7,10
+ db 11,'WININIT.EXE',7,10
  db 0
 a_exit_record: dw 0,0,0,0       ; count, terminating AX, return IP, return CS
 a_startup_record: times 9 dw 0 ; count, CX in/out, AX out, DI in, BX/ES, SI/DS out
@@ -102,7 +102,7 @@ a_return_observed_flags:
     pop bp
     iret
 ; DOS owns ordinary version selection from a_versions. Extend only its
-; selected 7.0 processes to the actual-version query; COMMAND retains NTDOS.
+; selected 7.10 processes to the actual-version query; COMMAND retains NTDOS.
 a_version:
     pushf
     cmp ax,3306h
@@ -123,10 +123,10 @@ a_version:
     mov ah,30h
     pushf
     call far [cs:a_old_21]
-    cmp ax,0007h
+    cmp ax,0a07h
     pop bx
     jne .native
-    mov bx,0007h
+    mov bx,0a07h
 .native:
     pop dx
     pop cx

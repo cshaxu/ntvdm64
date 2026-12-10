@@ -105,3 +105,7 @@ not correctness or sufficiency of simply changing that version. Under the
 owner's version/NLS deferral, this work does not promote the old experiment or
 modify the original WIN.COM. Complete formal Win98 installation acceptance
 remains unavailable until that prerequisite is admitted and verified.
+
+The owner subsequently admitted a shared7.10 profile. See the
+[version delivery](t495-s5-version710.md); the rejection above remains evidence
+for the preceding7.00 package, not the new version profile.

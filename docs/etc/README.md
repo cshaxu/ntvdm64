@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 unified DOS7.10 profile](evidence/t495-s5-version710.md) records one SYS, version-query tests and Win95 compatibility verification.
+
 [T495 resident JFT verification](evidence/t495-s5-jft.md) records addon ownership,605 units, published Win95 lifecycle tests and remaining Win98 acceptance.
 
 [T495 interactive Setup audit](evidence/t495-s5-interactive-setup.md) records FATCMP95 integration, twenty no-argument entrypoints and targeted verification.

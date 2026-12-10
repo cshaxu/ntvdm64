@@ -63,8 +63,8 @@ for (const row of rows) {
     const ah30 = reference.ah30.slice();
     const ax3306 = reference.ax3306.slice();
     if (row.mode === 'compat' && row.name !== 'CONTROL.COM') {
-        ah30[0] = 7;
-        ax3306[1] = 7;
+        ah30[0] = 0x0a07;
+        ax3306[1] = 0x0a07;
     }
     assert.deepEqual(row.ah30, ah30, 'AH30 version/registers/FLAGS: ' + label);
     assert.deepEqual(row.ax3306, ax3306, 'AX3306 version/registers/FLAGS: ' + label);

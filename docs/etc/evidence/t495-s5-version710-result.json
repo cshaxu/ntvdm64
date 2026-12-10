@@ -1,0 +1,1618 @@
+{
+  "scope": "Single shared COMPAT95 DOS7.10 profile; Win95 qualification, not Win98 full Setup",
+  "publishedDriverSha256": "47f32796f095be5335dad85dbf9cdaa085e5ebf456fa2d5be7eb7deb777d8649",
+  "units": {
+    "scope": "audited-unit-checkpoint",
+    "cpuProfile": "spc486",
+    "profileInputs": {
+      "worker": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-spc486-release-ccache\\worker",
+      "cpuObject": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-spc486-release-ccache\\worker\\obj\\ccpu\\c_main.obj",
+      "cpuObjectSha256": "CF498F1C10FB0F11C088DE310831A0699A141319D4B47872014035F7649C743C"
+    },
+    "passed": true,
+    "addonCoverage": [
+      {
+        "image": "MOUSE.DRV",
+        "units": [
+          "mouse-real",
+          "mouse-reflector",
+          "mouse-reentry",
+          "mouse-previous-owner"
+        ]
+      },
+      {
+        "image": "compat95.sys",
+        "units": [
+          "compat-instructions",
+          "jft-instructions"
+        ]
+      },
+      {
+        "image": "mltitask.386",
+        "units": [
+          "mltitask-instructions"
+        ]
+      },
+      {
+        "image": "insignia.386",
+        "units": [
+          "insignia-instructions"
+        ]
+      },
+      {
+        "image": "SFTCON.SYS",
+        "units": [
+          "sftcon-device-request"
+        ]
+      },
+      {
+        "image": "KRNLEXEC.SYS",
+        "units": [
+          "krnl-instructions"
+        ]
+      },
+      {
+        "image": "rmmcmp95.386",
+        "units": [
+          "rmm-instructions"
+        ]
+      },
+      {
+        "image": "ioscmp95.386",
+        "units": [
+          "ios-instructions"
+        ]
+      },
+      {
+        "image": "pdbcmp95.386",
+        "units": [
+          "pdb-instructions"
+        ]
+      },
+      {
+        "image": "FATCMP95.SYS",
+        "units": [
+          "fatcmp95-device-request"
+        ]
+      },
+      {
+        "image": "FATCMP95.DLL",
+        "units": [
+          "fatcmp95-provider-unit"
+        ]
+      },
+      {
+        "image": "lfncmp95.386",
+        "units": [
+          "lfncmp-instructions",
+          "lfnjft-instructions"
+        ]
+      },
+      {
+        "image": "LFNCMP95.DLL",
+        "units": [
+          "lfncmp95-vdd-request"
+        ]
+      },
+      {
+        "image": "pehook16.exe",
+        "units": [
+          "pehook-instructions"
+        ]
+      },
+      {
+        "image": "tmrcmp98.386",
+        "units": [
+          "tmrcmp-instructions"
+        ]
+      },
+      {
+        "image": "TMRCMP98.DLL",
+        "units": [
+          "tmrcmp98-vdd-clock"
+        ]
+      },
+      {
+        "image": "HASH.EXE",
+        "units": [
+          "pif-hash"
+        ]
+      },
+      {
+        "image": "CAB.EXE",
+        "units": [
+          "cab"
+        ]
+      },
+      {
+        "image": "GRP.EXE",
+        "units": [
+          "grp"
+        ]
+      },
+      {
+        "image": "INI.EXE",
+        "units": [
+          "ini"
+        ]
+      },
+      {
+        "image": "LNK.EXE",
+        "units": [
+          "lnk"
+        ]
+      },
+      {
+        "image": "SZDD.EXE",
+        "units": [
+          "szdd"
+        ]
+      },
+      {
+        "image": "PIF.EXE",
+        "units": [
+          "pif",
+          "pif-hash"
+        ]
+      },
+      {
+        "image": "winpath.exe",
+        "units": [
+          "winpath"
+        ]
+      },
+      {
+        "image": "reg.exe",
+        "units": [
+          "reg-shared-values",
+          "reg-creg"
+        ]
+      }
+    ],
+    "uncoveredAddons": [],
+    "componentCoverage": {
+      "coverage": [
+        {
+          "name": "addon",
+          "kind": "direct",
+          "runs": 31
+        },
+        {
+          "name": "common",
+          "kind": "direct",
+          "runs": 9
+        },
+        {
+          "name": "compat",
+          "kind": "direct",
+          "runs": 151
+        },
+        {
+          "name": "frontend-base",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "lib-nxvm",
+          "kind": "direct",
+          "runs": 60
+        },
+        {
+          "name": "lib-softpc",
+          "kind": "direct",
+          "runs": 2
+        },
+        {
+          "name": "lib-win32",
+          "kind": "direct",
+          "runs": 49
+        },
+        {
+          "name": "mvdm-guest",
+          "kind": "external-guest",
+          "runs": 0
+        },
+        {
+          "name": "mvdm-host",
+          "kind": "direct",
+          "runs": 153
+        },
+        {
+          "name": "non-mvdm",
+          "kind": "direct",
+          "runs": 18
+        },
+        {
+          "name": "ntcon-exe",
+          "kind": "direct",
+          "runs": 12
+        },
+        {
+          "name": "nthook-dll",
+          "kind": "direct",
+          "runs": 2
+        },
+        {
+          "name": "ntmon-exe",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "ntsrv-exe",
+          "kind": "direct",
+          "runs": 10
+        },
+        {
+          "name": "ntvdm-exe",
+          "kind": "direct",
+          "runs": 35
+        },
+        {
+          "name": "ntvdmd-dll",
+          "kind": "provider",
+          "owner": "mvdm-host",
+          "witness": {
+            "lane": "host-objects",
+            "suite": "debugger-segment-notice",
+            "case": "debugger-segment-notice-test"
+          },
+          "runs": 1
+        },
+        {
+          "name": "ntvwm-exe",
+          "kind": "direct",
+          "runs": 9
+        },
+        {
+          "name": "run16-exe",
+          "kind": "direct",
+          "runs": 4
+        },
+        {
+          "name": "vdmredir-dll",
+          "kind": "direct",
+          "runs": 1
+        },
+        {
+          "name": "vjoy-dll",
+          "kind": "provider",
+          "owner": "mvdm-host",
+          "witness": {
+            "lane": "native-contracts",
+            "profile": "vjoy-gameport",
+            "case": "vjoy-gameport-test"
+          },
+          "runs": 1
+        },
+        {
+          "name": "worker-base",
+          "kind": "direct",
+          "runs": 8
+        },
+        {
+          "name": "wow32-dll",
+          "kind": "direct",
+          "runs": 7
+        }
+      ],
+      "uncovered": [],
+      "unknown": []
+    },
+    "suites": [
+      {
+        "name": "test-support",
+        "status": "passed",
+        "buildMs": 0,
+        "preparationMs": 4,
+        "executionMs": 37,
+        "runs": 32,
+        "elapsedMs": 167
+      },
+      {
+        "name": "ctest",
+        "status": "passed",
+        "buildMs": 7468,
+        "preparationMs": 251,
+        "executionMs": 5362,
+        "runs": 170,
+        "elapsedMs": 13209
+      },
+      {
+        "name": "addon",
+        "status": "passed",
+        "buildMs": 25078,
+        "preparationMs": 2,
+        "executionMs": 22648,
+        "runs": 30,
+        "elapsedMs": 47857
+      },
+      {
+        "name": "native-contracts",
+        "status": "passed",
+        "buildMs": 20764,
+        "preparationMs": 90,
+        "executionMs": 10460,
+        "runs": 103,
+        "elapsedMs": 31433
+      },
+      {
+        "name": "host-objects",
+        "status": "passed",
+        "buildMs": 36008,
+        "preparationMs": 57,
+        "executionMs": 20032,
+        "runs": 270,
+        "elapsedMs": 56265
+      }
+    ],
+    "outsideSelection": [
+      {
+        "lane": "native-contracts",
+        "profile": "wow-capture-contracts",
+        "case": "chain",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-capture-contracts",
+        "case": "reacquire",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-callback-abort-ccpu",
+        "case": "verify",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-dispatch-exception",
+        "case": "fixture",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "native-input-contracts",
+        "case": "group",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "native-input-contracts",
+        "case": "focus",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "native-input-contracts",
+        "case": "membership",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "native-input-contracts",
+        "case": "terminal",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-native-queue-order",
+        "case": "body",
+        "kind": "host-reference"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-extension-contracts",
+        "case": "extension",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-extension-contracts",
+        "case": "mm-body",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-resource-calls",
+        "case": "cursor-resource-binding",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-shell-callback",
+        "case": "adapter",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-shell-callback",
+        "case": "adapter-outer",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-shell-callback",
+        "case": "native",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-shell-callback",
+        "case": "native-outer",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-bitmap",
+        "case": "binding-run",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-callback-cost-unit",
+        "case": "fixture",
+        "kind": "diagnostic-control"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-page-cost-unit",
+        "case": "fixture",
+        "kind": "diagnostic-control"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-output-contracts",
+        "case": "embedding_root",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-output-contracts",
+        "case": "font_output",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-font-contracts",
+        "case": "glyph",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-font-contracts",
+        "case": "etm-native",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-font-contracts",
+        "case": "tracking-search",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-metafile-host",
+        "case": "result",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-common-dialog",
+        "case": "native-reference",
+        "kind": "host-reference"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-winsock-provider",
+        "case": "probe",
+        "kind": "host-reference"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-public-memory-abi",
+        "kind": "compile-only"
+      },
+      {
+        "lane": "native-contracts",
+        "profile": "wow-user-declarations",
+        "kind": "compile-only"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ntsrv-abandon-child",
+        "case": "basesrv-reservation-test",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ntsrv-observe-worker-exit",
+        "case": "dos-observation-fixture",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-93",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-94",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-95",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-96",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-97",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-98",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-99",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-100",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-101",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-102",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-103",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-104",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-105",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-106",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-109",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-110",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-111",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-112",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-113",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-114",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-115",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-117",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-148",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-149",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-150",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-151",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-152",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-153",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-154",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-155",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-156",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-160",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-161",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-162",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-163",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-164",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-165",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-166",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-167",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-168",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-169",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-170",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-171",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-172",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-173",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-174",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-175",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-176",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-177",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-178",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-179",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-180",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-181",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-182",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-183",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-185",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-186",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-187",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-monitor-boundary",
+        "case": "case-188",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "ccpu-debug-context",
+        "case": "ccpu-halt-reset-test",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "thread-lifecycle",
+        "case": "thread-start-session-fixture",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "thread-lifecycle",
+        "case": "nt-thread-alert-fixture",
+        "kind": "host-reference"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "dem-directory-reset",
+        "case": "dem-directory-reset-test",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "redirector-providers",
+        "case": "redirector-netapi-provider-test",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "command-redirection",
+        "case": "command-redirection-fixture",
+        "kind": "host-integration"
+      },
+      {
+        "lane": "host-objects",
+        "suite": "rpc-interface-query",
+        "case": "rpc-interface-query-test",
+        "kind": "host-integration"
+      }
+    ],
+    "components": [
+      {
+        "name": "test-support",
+        "x86": 2,
+        "x64": 2,
+        "host": 32,
+        "aggregateCaseMs": 162
+      },
+      {
+        "name": "lib-win32",
+        "x86": 25,
+        "x64": 24,
+        "host": 0,
+        "aggregateCaseMs": 2639
+      },
+      {
+        "name": "lib-nxvm",
+        "x86": 30,
+        "x64": 30,
+        "host": 0,
+        "aggregateCaseMs": 6185
+      },
+      {
+        "name": "mvdm-host",
+        "x86": 144,
+        "x64": 9,
+        "host": 0,
+        "aggregateCaseMs": 11395
+      },
+      {
+        "name": "ntvdm-exe",
+        "x86": 28,
+        "x64": 7,
+        "host": 0,
+        "aggregateCaseMs": 1594
+      },
+      {
+        "name": "compat",
+        "x86": 92,
+        "x64": 59,
+        "host": 0,
+        "aggregateCaseMs": 14335
+      },
+      {
+        "name": "ntmon-exe",
+        "x86": 2,
+        "x64": 2,
+        "host": 0,
+        "aggregateCaseMs": 123
+      },
+      {
+        "name": "run16-exe",
+        "x86": 3,
+        "x64": 1,
+        "host": 0,
+        "aggregateCaseMs": 203
+      },
+      {
+        "name": "addon",
+        "x86": 3,
+        "x64": 28,
+        "host": 0,
+        "aggregateCaseMs": 22437
+      },
+      {
+        "name": "non-mvdm",
+        "x86": 16,
+        "x64": 2,
+        "host": 0,
+        "aggregateCaseMs": 2022
+      },
+      {
+        "name": "wow32-dll",
+        "x86": 7,
+        "x64": 0,
+        "host": 0,
+        "aggregateCaseMs": 1525
+      },
+      {
+        "name": "ntvwm-exe",
+        "x86": 5,
+        "x64": 4,
+        "host": 0,
+        "aggregateCaseMs": 323
+      },
+      {
+        "name": "common",
+        "x86": 7,
+        "x64": 2,
+        "host": 0,
+        "aggregateCaseMs": 397
+      },
+      {
+        "name": "worker-base",
+        "x86": 5,
+        "x64": 3,
+        "host": 0,
+        "aggregateCaseMs": 731
+      },
+      {
+        "name": "ntsrv-exe",
+        "x86": 4,
+        "x64": 6,
+        "host": 0,
+        "aggregateCaseMs": 427
+      },
+      {
+        "name": "frontend-base",
+        "x86": 2,
+        "x64": 2,
+        "host": 0,
+        "aggregateCaseMs": 217
+      },
+      {
+        "name": "nthook-dll",
+        "x86": 2,
+        "x64": 0,
+        "host": 0,
+        "aggregateCaseMs": 93
+      },
+      {
+        "name": "vdmredir-dll",
+        "x86": 1,
+        "x64": 0,
+        "host": 0,
+        "aggregateCaseMs": 35
+      },
+      {
+        "name": "lib-softpc",
+        "x86": 2,
+        "x64": 0,
+        "host": 0,
+        "aggregateCaseMs": 82
+      },
+      {
+        "name": "ntcon-exe",
+        "x86": 6,
+        "x64": 6,
+        "host": 0,
+        "aggregateCaseMs": 666
+      }
+    ],
+    "preparationMs": 506,
+    "buildMs": 89318,
+    "executionMs": 58539,
+    "elapsedMs": 101231,
+    "executions": 605,
+    "allExecutionsPassed": true,
+    "fullCheckpointSha256": "aa290221a8003315c2d38f37b801b10bbccd8bfc55477f6b00aa3856bde68b50"
+  },
+  "dos": {
+    "passed": true,
+    "cases": 12,
+    "sessions": 3,
+    "elapsedMs": 23592,
+    "probe": "1B6C576D1E8056D1C9D66A990EAE86444C3694C10067294A8789C9FDF684EE61",
+    "executor": "C7A4C344E0D87DC6ACD8AB8A2491F8E8A258AC31E534A910EDCE84B02CA08ACA",
+    "driver": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"
+  },
+  "dosObservations": [
+    {
+      "mode": "native",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "WIN.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "VMM32.VXD",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "WININIT.EXE",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "compat",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "WIN.COM",
+      "ah30": [
+        2567,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        2567,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "VMM32.VXD",
+      "ah30": [
+        2567,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        2567,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "WININIT.EXE",
+      "ah30": [
+        2567,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        2567,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "duplicate",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "WIN.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "VMM32.VXD",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "WININIT.EXE",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    }
+  ],
+  "win95Api": {
+    "passed": true,
+    "version": {
+      "major": 4,
+      "minor": 0
+    },
+    "requests": 29,
+    "successes": 22,
+    "receiptSha256": "B8859B0695C1721029AF470F42C09907657F9A8F587F240B9BD7FEDBD4C4BDEB",
+    "unicodeDirectory": "LFN API 中文",
+    "exactBytes": true,
+    "deletedFileAbsent": true,
+    "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+  },
+  "win95ApiInputs": {
+    "source": "O:\\tmp\\w95jft1",
+    "dependencies": [
+      {
+        "name": "compat95.sys",
+        "sha256": "6B06F2EC271A60BBF7F45763B2E29B86B409D624FCB1C9E93629F5186EF24251"
+      },
+      {
+        "name": "DRVCFG.CMD",
+        "sha256": "72986A1330C6C2B0C88CB9915F536C7FCA9A6FF745A5FA756C9521E2B922E087"
+      },
+      {
+        "name": "FATCMP95.DLL",
+        "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+      },
+      {
+        "name": "FATCMP95.SYS",
+        "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+      },
+      {
+        "name": "INI.EXE",
+        "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+      },
+      {
+        "name": "INSIGNIA.386",
+        "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      },
+      {
+        "name": "ioscmp95.386",
+        "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+      },
+      {
+        "name": "lfncmp95.386",
+        "sha256": "E6CDD5ECE8B49A80F8D197164C4EC0D8811D2A143ECAA0B81D06C0D09509CE40"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      },
+      {
+        "name": "LOGO.SYS",
+        "sha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F"
+      },
+      {
+        "name": "MLTITASK.386",
+        "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+      },
+      {
+        "name": "pdbcmp95.386",
+        "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+      },
+      {
+        "name": "PIF.EXE",
+        "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+      },
+      {
+        "name": "rmmcmp95.386",
+        "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+      },
+      {
+        "name": "tmrcmp98.386",
+        "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+      },
+      {
+        "name": "TMRCMP98.DLL",
+        "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+      },
+      {
+        "name": "WIN.CMD",
+        "sha256": "BE90AFB006FA46484C6C43F3D819F8303B8490EEC23E4DFDA433234EDB8F3044"
+      }
+    ],
+    "compatSha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649",
+    "lfn": [
+      {
+        "name": "lfncmp95.386",
+        "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      }
+    ],
+    "witness": "311C0CF56CAEB5FA0082833F5ABEEEA0F2CD4A8E84B79CC12DD0757950724417",
+    "stage": "O:\\tmp\\n7BC",
+    "win": "O:\\tmp\\n7BC\\drivec\\WINDOWS"
+  },
+  "win95LifecycleRepeat": {
+    "passed": true,
+    "children": 80,
+    "opens": 2240,
+    "normalExit": 37,
+    "forcedExit": 42,
+    "childFailures": 0,
+    "exitFailures": 0,
+    "exactFileData": true,
+    "receiptSha256": "EE04B81AABC87D1C668252409E2338828EA173329862520C95297708649724EB",
+    "scope": "Public file/process API lifecycle on isolated installed profile; not Setup or Windows shutdown acceptance"
+  },
+  "win95LifecycleInputs": {
+    "source": "O:\\tmp\\w95jft1",
+    "dependencies": [
+      {
+        "name": "compat95.sys",
+        "sha256": "6B06F2EC271A60BBF7F45763B2E29B86B409D624FCB1C9E93629F5186EF24251"
+      },
+      {
+        "name": "DRVCFG.CMD",
+        "sha256": "72986A1330C6C2B0C88CB9915F536C7FCA9A6FF745A5FA756C9521E2B922E087"
+      },
+      {
+        "name": "FATCMP95.DLL",
+        "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+      },
+      {
+        "name": "FATCMP95.SYS",
+        "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+      },
+      {
+        "name": "INI.EXE",
+        "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+      },
+      {
+        "name": "INSIGNIA.386",
+        "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      },
+      {
+        "name": "ioscmp95.386",
+        "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+      },
+      {
+        "name": "lfncmp95.386",
+        "sha256": "E6CDD5ECE8B49A80F8D197164C4EC0D8811D2A143ECAA0B81D06C0D09509CE40"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      },
+      {
+        "name": "LOGO.SYS",
+        "sha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F"
+      },
+      {
+        "name": "MLTITASK.386",
+        "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+      },
+      {
+        "name": "pdbcmp95.386",
+        "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+      },
+      {
+        "name": "PIF.EXE",
+        "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+      },
+      {
+        "name": "rmmcmp95.386",
+        "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+      },
+      {
+        "name": "tmrcmp98.386",
+        "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+      },
+      {
+        "name": "TMRCMP98.DLL",
+        "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+      },
+      {
+        "name": "WIN.CMD",
+        "sha256": "BE90AFB006FA46484C6C43F3D819F8303B8490EEC23E4DFDA433234EDB8F3044"
+      }
+    ],
+    "compatSha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649",
+    "lfn": [
+      {
+        "name": "lfncmp95.386",
+        "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      }
+    ],
+    "witness": "C2B052C5B500989DB9D47897B78AB4595F4C47A470BF674D7430E4FF43266724",
+    "stage": "O:\\tmp\\n1AB",
+    "win": "O:\\tmp\\n1AB\\drivec\\WINDOWS"
+  },
+  "win95LifecycleCleanup": {
+    "stageRemoved": true,
+    "scopeStopped": true,
+    "completionNotInferred": true
+  },
+  "baseline700Control": {
+    "passed": true,
+    "children": 80,
+    "opens": 2240,
+    "normalExit": 37,
+    "forcedExit": 42,
+    "childFailures": 0,
+    "exitFailures": 0,
+    "exactFileData": true,
+    "receiptSha256": "E8C4C62EE54F388A4672C66E04C1E43FC50D75D7700CC10EE8C8A719C47B35CF",
+    "scope": "Public file/process API lifecycle on isolated installed profile; not Setup or Windows shutdown acceptance"
+  },
+  "firstStressFailure": {
+    "fields": [
+      1246123084,
+      4294937447,
+      0,
+      28,
+      37,
+      0,
+      37,
+      0,
+      0,
+      0,
+      0,
+      784,
+      0,
+      0,
+      2,
+      28
+    ],
+    "interpretation": "CreateProcess error37 at iteration28; retained unresolved, not counted as passed"
+  },
+  "mirrorNonErrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "nlsChanged": false
+}
