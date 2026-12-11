@@ -1,0 +1,37 @@
+{
+  "baseline": "c86e82fbf",
+  "hostPackageUuid": "FC337648-88EB-4E6E-BB0E-A2F6F42BEE00",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "published": {
+    "winlogo.exe": "2C878B6FD2C257F0329778A79E5B8317DFA1C0F1E14AA7CADE8404A5B1BFD013",
+    "compat95.sys": "44DE21034C9D4B6023D8AD657FB64FFE33EC33F11491081B1F6D312D5E9A1AAD"
+  },
+  "artwork": {
+    "95": {
+      "bytes": 129078,
+      "sha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F"
+    },
+    "98": {
+      "bytes": 129080,
+      "sha256": "7F8208C282AD8387AEB699E73589E884EC67495A0B735AC62AFB07253F372409"
+    }
+  },
+  "addonUnitGroups": 33,
+  "dosRuntimeCases": 4,
+  "mediaAndProfilesPassed": true,
+  "win95": {
+    "originalPixels": true,
+    "desktopWitness": true,
+    "restartGuestExit": 255
+  },
+  "win98": {
+    "originalPixels": true,
+    "desktopWitness": true,
+    "normalShutdownScreen": true,
+    "hostTermination": "owned cleanup after safe-power-off screen; not a guest exit code"
+  },
+  "originalOwnerDirectoriesModified": false
+}

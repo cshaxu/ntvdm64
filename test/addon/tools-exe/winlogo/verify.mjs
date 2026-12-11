@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { bitmap, stream } from './fixture.mjs';
+const { Tool, Output } = fixtureOptions(['Tool', 'Output']);
+const out = freshEvidence('Output', ['--output', Output]), rows = [];
+async function check(name, input, expected, existing) {
+    const source = path.join(out, name + '.io'), output = path.join(out, name + '.bmp');
+    fs.writeFileSync(source, input);
+    if (existing) fs.writeFileSync(output, existing);
+    const r = await runOwned(Tool, [source, output], {stdout:path.join(out, name + '.log'), stderr:path.join(out, name + '.err'), timeout:10000});
+    assert.equal(r.exit === 0, Boolean(expected), name);
+    assert.deepEqual(fs.readFileSync(source), input, 'Input changed: ' + name);
+    if (expected || existing) assert.deepEqual(fs.readFileSync(output), expected ?? existing, name);
+    else assert(!fs.existsSync(output), 'Failed extraction left output: ' + name);
+    rows.push({name, exit:r.exit});
+}
+for (const distance of [0, 1, 65, 321]) {
+    const b = bitmap(distance ? 2 : 0);
+    await check('distance-' + distance, stream(b, distance, true), b);
+}
+const good = stream(bitmap()), marker = Buffer.from('keep');
+await check('existing-output', good, null, marker);
+await check('empty', Buffer.alloc(0));
+await check('truncated', good.subarray(0, -1));
+await check('duplicate', Buffer.concat([good, good]));
+for (const [name, offset, value] of [['width',18,321],['compression',30,1],['small-bfsize',2,129077],
+    ['large-bfsize',2,129079],['offset',10,1079],['image-size',34,127999],['colors',46,257]]) {
+    const b = bitmap(); b.writeUInt32LE(value, offset); await check(name, stream(b));
+}
+const bad = Buffer.from(good), ds = bad.indexOf('DS');
+bad[ds + 4] = 0; // A zero-distance backreference cannot precede any output.
+await check('zero-distance', bad);
+const invalidExtent = Buffer.from(good); invalidExtent.writeUInt16LE(0xffff, ds - 4);
+await check('invalid-block-extent', invalidExtent);
+writeJson(path.join(out, 'result.json'), {passed:true, cases:rows});
+console.log('PASS WINLOGO extraction and rejection: ' + rows.length + ' cases');

@@ -1,0 +1,343 @@
+{
+  "passed": true,
+  "files": 100,
+  "cabinets": [
+    {
+      "name": "MINI.CAB",
+      "changed": false
+    },
+    {
+      "name": "MINI1.CAB",
+      "changed": true
+    },
+    {
+      "name": "PRECOPY1.CAB",
+      "changed": false
+    },
+    {
+      "name": "PRECOPY2.CAB",
+      "changed": true
+    },
+    {
+      "name": "PRECOPY3.CAB",
+      "changed": true
+    },
+    {
+      "name": "BASE5.CAB",
+      "changed": true
+    },
+    {
+      "name": "BASE6.CAB",
+      "changed": true
+    },
+    {
+      "name": "CATALOG4.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER11.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER12.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER13.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER14.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER15.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER16.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER17.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER18.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER19.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER20.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER21.CAB",
+      "changed": false
+    },
+    {
+      "name": "DRIVER22.CAB",
+      "changed": false
+    },
+    {
+      "name": "NET10.CAB",
+      "changed": false
+    },
+    {
+      "name": "NET7.CAB",
+      "changed": false
+    },
+    {
+      "name": "NET8.CAB",
+      "changed": false
+    },
+    {
+      "name": "NET9.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_23.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_24.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_25.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_26.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_27.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_28.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_29.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_30.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_31.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_32.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_33.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_34.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_35.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_36.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_37.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_38.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_39.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_40.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_41.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_42.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_43.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_44.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_45.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_46.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_47.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_48.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_49.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_50.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_51.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_52.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_53.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_54.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_55.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_56.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_57.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_58.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_59.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_60.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_61.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_62.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_63.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_64.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_65.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_66.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_67.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_68.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_69.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_70.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_71.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_72.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN98_73.CAB",
+      "changed": false
+    }
+  ],
+  "changedNames": [
+    "BASE5.CAB",
+    "BASE6.CAB",
+    "MINI1.CAB",
+    "PRECOPY2.CAB",
+    "PRECOPY3.CAB"
+  ],
+  "steps": [
+    {
+      "name": "prepare",
+      "exit": 0,
+      "expectedSuccess": true
+    },
+    {
+      "name": "apply",
+      "exit": 0,
+      "expectedSuccess": true
+    },
+    {
+      "name": "reject-backup",
+      "exit": 4,
+      "expectedSuccess": false
+    },
+    {
+      "name": "reject-current",
+      "exit": 4,
+      "expectedSuccess": false
+    },
+    {
+      "name": "unapply",
+      "exit": 0,
+      "expectedSuccess": true
+    }
+  ],
+  "sourceUnchanged": true,
+  "unrelatedPatchPreserved": true,
+  "verifiedMembers": 5584
+}

@@ -1,0 +1,3 @@
+class=Shell_TrayWnd
+class=Progman
+OBSERVE_COMPLETE

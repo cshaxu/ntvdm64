@@ -2,7 +2,19 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S8 is closed; T495 remains open.
+**No active M/T/S packet.** T495 S9 is closed; T495 remains open.
+
+## S9 Closure Record
+
+[Closure](../history/m0-t495-s9-closure.md) and
+[evidence](../etc/evidence/t495-s9-winlogo.md): native WINLOGO extracts original
+media artwork; SETUP deploys LOGO.SYS to the explicit installed PATCH path.
+COMPAT95 accepts legal Win98 BMP padding.33 addon unit groups, four live DOS
+animation/retirement controls, both media roundtrips and setup profiles pass.
+Win95/Win98 show original pixels and reach real Explorer desktops; Win98
+reaches safe power-off, followed by owned host cleanup. Original user roots
+remain unchanged. assets/release contains the new tool and updated SYS;
+mirror delta0, host FC337648 unchanged. No host Full is claimed.
 
 ## S8 Closure Record
 

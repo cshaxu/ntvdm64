@@ -1,13 +1,14 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-if "%~6"=="" exit /b 64
-if not "%~7"=="" exit /b 64
+if "%~7"=="" exit /b 64
+if not "%~8"=="" exit /b 64
 set "MEDIA=%~f1"
 set "WORK=%~f2"
 set "CAB=%~f3"
 set "MOUSE=%~f4"
 set "INI=%~f5"
 set "COMMAND=%~f6"
+set "WINLOGO=%~f7"
 if exist "%WORK%" exit /b 3
 mkdir "%WORK%\sets" "%WORK%\payload" "%WORK%\catalogs" || exit /b 3
 "%CAB%" scan "%MEDIA%" >"%WORK%\scan.tsv" || exit /b 1
@@ -24,6 +25,7 @@ set /a SERIAL=0 >nul
 for /f "usebackq tokens=2,3 delims=	" %%A in ("%WORK%\catalogues.tsv") do call :catalogue "%%A" "%%B" || exit /b 1
 if not defined MOUSE_CONFIGURED exit /b 1
 if not defined COMMAND_CONFIGURED exit /b 1
+if not exist "%WORK%\LOGO.SYS" (echo No boot artwork found in media WINBOOT.SYS.& exit /b 1)
 for /d %%A in ("%WORK%\payload\*") do if not exist "%WORK%\sets\%%~nxA" move "%%~fA" "%WORK%\sets\%%~nxA" >nul || exit /b 1
 exit /b 0
 
@@ -89,6 +91,7 @@ call :head "%~1"
 set "CAT_ROOT=%HEAD%"
 set "CAT_NAME=%~2"
 if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
+if exist "%WORK%\catalogs\%CAT_ROOT%\files\WINBOOT.SYS" call :logo "%WORK%\catalogs\%CAT_ROOT%\files\WINBOOT.SYS" || exit /b 1
 set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
 set "CHANGED="
 "%INI%" list "%INPUT%" --codepage 28591 >"%WORK%\listing.tsv" || exit /b 1
@@ -184,4 +187,14 @@ set /a NUMBER=CAB_INDEX+1 >nul
 if not "%NUMBER%"=="%DISK%" exit /b 0
 set /a MATCHES+=1 >nul
 set "MATCH_CAB=%~1"
+exit /b 0
+
+:logo
+"%WINLOGO%" "%~1" "%WORK%\logo-next.sys" || exit /b 1
+if exist "%WORK%\LOGO.SYS" (
+  fc /b "%WORK%\LOGO.SYS" "%WORK%\logo-next.sys" >nul || (echo Conflicting boot artwork in media.& exit /b 1)
+  del /q "%WORK%\logo-next.sys"
+) else (
+  move "%WORK%\logo-next.sys" "%WORK%\LOGO.SYS" >nul || exit /b 1
+)
 exit /b 0

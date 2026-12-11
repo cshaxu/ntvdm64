@@ -1,0 +1,158 @@
+{
+  "passed": true,
+  "files": 45,
+  "cabinets": [
+    {
+      "name": "MINI.CAB",
+      "changed": false
+    },
+    {
+      "name": "MINI1.CAB",
+      "changed": true
+    },
+    {
+      "name": "PRECOPY1.CAB",
+      "changed": true
+    },
+    {
+      "name": "PRECOPY2.CAB",
+      "changed": true
+    },
+    {
+      "name": "WIN95_03.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_04.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_05.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_06.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_07.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_08.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_09.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_10.CAB",
+      "changed": true
+    },
+    {
+      "name": "WIN95_11.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_12.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_13.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_14.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_15.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_16.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_17.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_18.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_19.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_20.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_21.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_22.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_23.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_24.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_25.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_26.CAB",
+      "changed": false
+    },
+    {
+      "name": "WIN95_27.CAB",
+      "changed": false
+    }
+  ],
+  "changedNames": [
+    "MINI1.CAB",
+    "PRECOPY1.CAB",
+    "PRECOPY2.CAB",
+    "WIN95_10.CAB"
+  ],
+  "steps": [
+    {
+      "name": "prepare",
+      "exit": 0,
+      "expectedSuccess": true
+    },
+    {
+      "name": "apply",
+      "exit": 0,
+      "expectedSuccess": true
+    },
+    {
+      "name": "reject-backup",
+      "exit": 4,
+      "expectedSuccess": false
+    },
+    {
+      "name": "reject-current",
+      "exit": 4,
+      "expectedSuccess": false
+    },
+    {
+      "name": "unapply",
+      "exit": 0,
+      "expectedSuccess": true
+    }
+  ],
+  "sourceUnchanged": true,
+  "unrelatedPatchPreserved": true,
+  "verifiedMembers": 1968
+}

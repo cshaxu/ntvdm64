@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "role": "native offline artwork extractor",
+  "source": "winlogo.c",
+  "sha256": "DE929E07E9EC78C3A0C63624C610DC8DDC0E37DAD49A471CEFF7A5E4FDEDCF28",
+  "license": "MIT; LICENSE.txt",
+  "upstream": "JHRobotics/patcher9x pe/ds_decompress.c",
+  "revision": "b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e",
+  "portedFrom": "c86e82fbf:test/integration/observation/extract-win95-logo.mjs",
+  "externalRuntimeDependency": false,
+  "originalGuestCodeOrArtworkIncluded": false
+}

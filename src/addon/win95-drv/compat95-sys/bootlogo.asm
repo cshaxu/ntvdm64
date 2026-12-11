@@ -44,6 +44,7 @@ logo_error dw 0              ; 1 capability, 2 file/header, 3 read/mode
  dw 2                       ; version; original six words keep their offsets
 logo_frames dw 0
 logo_stopped_frames dw 0
+logo_file_size dd 0
 logo_header times 54 db 0
 logo_buffer times 1024 db 0 ; palette, then one input row
 
@@ -235,10 +236,11 @@ logo_show:
  xor dx,dx
  int 21h
  jc .close_error
- cmp dx,1
- jne .close_error
- cmp ax,0f836h               ; 129078 bytes
- jne .close_error
+ movzx eax,ax
+ movzx edx,dx
+ shl edx,16
+ or eax,edx
+ mov [logo_file_size],eax
  mov ax,4200h
  xor cx,cx
  xor dx,dx
@@ -248,20 +250,9 @@ logo_show:
  mov cx,54
  call logo_read
  jc .close_error
- cmp word [logo_header],4d42h
- jne .close_error
- cmp dword [logo_header+10],1078
- jne .close_error
- cmp dword [logo_header+14],40
- jne .close_error
- cmp dword [logo_header+18],320
- jne .close_error
- cmp dword [logo_header+22],400
- jne .close_error
- cmp dword [logo_header+26],00080001h
- jne .close_error
- cmp dword [logo_header+30],0
- jne .close_error
+ mov eax,[logo_file_size]
+ call logo_validate
+ jc .close_error
  mov dx,logo_buffer
  mov cx,1024
  call logo_read
@@ -360,6 +351,45 @@ logo_show:
  ret
 .capability:
  mov word [logo_error],1
+ ret
+
+; Validate the required BMP extent, not one media release's exact file size.
+; EAX is the actual DOS file length. Tail padding is never read or rendered.
+logo_validate:
+ cmp eax,129078
+ jb .invalid
+ cmp dword [logo_header+2],eax
+ ja .invalid
+ cmp dword [logo_header+2],129078
+ jb .invalid
+ cmp word [logo_header],4d42h
+ jne .invalid
+ cmp dword [logo_header+10],1078
+ jne .invalid
+ cmp dword [logo_header+14],40
+ jne .invalid
+ cmp dword [logo_header+18],320
+ jne .invalid
+ cmp dword [logo_header+22],400
+ jne .invalid
+ cmp dword [logo_header+26],00080001h
+ jne .invalid
+ cmp dword [logo_header+30],0
+ jne .invalid
+ cmp dword [logo_header+34],0
+ je .colors
+ cmp dword [logo_header+34],128000
+ jne .invalid
+.colors:
+ cmp dword [logo_header+46],0
+ je .valid
+ cmp dword [logo_header+46],256
+ jne .invalid
+.valid:
+ clc
+ ret
+.invalid:
+ stc
  ret
 
 logo_save_bda:

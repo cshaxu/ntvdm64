@@ -1,0 +1,5 @@
+-- Configuring done (1.5s)
+-- Generating done (0.7s)
+-- Build files have been written to: O:/repos.hobby/ntvdm64/build/.ninja/addon
+[1/2] Building C object CMakeFiles\winlogo_object.dir\O_\repos.hobby\ntvdm64\src\addon\tools-exe\winlogo\winlogo.c.obj
+[2/2] Generating winlogo/winlogo.exe

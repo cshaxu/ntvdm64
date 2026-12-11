@@ -101,7 +101,7 @@ function verifyOriginalStreams(original, adapted) {
 }
 
 await command('prepare', 'PREPARE-CABS.CMD', [media, work, cabinet, payloadFile('MOUSE.DRV'),
-    payloadFile('INI.EXE'), payloadFile('COMMAND.COM')]);
+    payloadFile('INI.EXE'), payloadFile('COMMAND.COM'), payloadFile('winlogo.exe')]);
 const verifiedCatalogues = {
     95: { 'layout.inf': { 'mouse.drv': ['10'], 'command.com': ['1'] } },
     98: { 'layout1.inf': { 'command.com': ['2', '6'] }, 'layout2.inf': { 'mouse.drv': ['6'] } }
@@ -154,6 +154,7 @@ assert.equal(members.filter(row => row.replaced).length, Object.values(expected.
 assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, expected.count);
 
 await command('apply', 'APPLY.CMD', [media, payload]);
+assert.equal(hashFile(path.join(media, 'PATCH/LOGO.SYS')), hashFile(path.join(work, 'LOGO.SYS')), 'Artwork deployment differs');
 const patch = file('PATCH');
 for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(payloadFile(name)), 'Deployed payload mismatch: ' + name);

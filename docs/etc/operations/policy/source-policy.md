@@ -659,3 +659,14 @@ returns before the text-mode cursor, console window and regen-copy path. The
 combined package was rebuilt and verified after dual publication. The
 [delivery evidence](../../evidence/video-dac-fullscreen-20261206.json) records
 runtime checks and package identity. This delivery is separate from T492.
+
+### Native boot-artwork extraction — T495 S9
+
+Owner2026-12-10 authorizes src/addon/tools-exe/winlogo and its released
+assets/release/winlogo.exe. The native decoder ports the already admitted DS
+algorithm from the c86e82fbf version of
+test/integration/observation/extract-win95-logo.mjs, retaining
+the MIT attribution/license in the component. Original user-provided Win95/
+Win98 WINBOOT.SYS is read-only; decoded artwork exists only in user-selected
+media/installation PATCH directories and isolated test evidence, never in
+release assets. No original guest code is modified or rebuilt.

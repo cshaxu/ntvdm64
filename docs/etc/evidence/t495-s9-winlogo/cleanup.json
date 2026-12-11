@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "build/t495-s9",
+    "Owner": "T495 S9",
+    "Files": 18237,
+    "Bytes": 1325919553,
+    "InventorySha256": "257AD886DD66997A68A08E89613B919CC49A8486F8F9FFB614EB1007CC539492",
+    "Applied": true
+  },
+  {
+    "Path": "build/t495-logo-survey",
+    "Owner": "T495 S9",
+    "Files": 7,
+    "Bytes": 254415,
+    "InventorySha256": "6A3410BEEC4D3B5B26DCE5B331FF83CD92303ECEFA5B256F30ACD17B0B9606BC",
+    "Applied": true
+  }
+]

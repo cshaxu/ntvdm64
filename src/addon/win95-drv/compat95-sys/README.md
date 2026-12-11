@@ -152,7 +152,9 @@ Use one unquoted DOS path without spaces, at most 127 bytes. No `win.cmd`,
 PIF program, autoexec helper or production delay is added. The driver handles
 WIN.COM's existing INT 2F AX=160E/BL=0 query. It validates a complete
 uncompressed 320x400, 8-bit BMP and V7 capability before setting mode 66h,
-then displays the original pixels at the original 640x400 physical aspect
+requires the declared and actual file lengths to contain the full palette and
+pixel array, allowing trailing padding (including the original Win98 bitmap),
+and then displays the original pixels at the original 640x400 physical aspect
 (each source pixel spans two horizontal pixels). V7 packed scanout uses the
 already present video BIOS/memory implementation. No alternate renderer or
 host presentation path is introduced.

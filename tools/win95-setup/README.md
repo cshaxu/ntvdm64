@@ -149,3 +149,16 @@ country/codepage is selected. No authored NLS table or resident driver is added.
 LOCALE.EXE and NLSSET.COM come from assets/release through APPLY/SETUP; original
 NLSFUNC/COUNTRY stay in the selected runtime. The first-stage Setup profile is
 unchanged. Both Win95 and Win98 installed profiles use this same mechanism.
+
+## Original boot artwork
+
+APPLY invokes assets/release/winlogo.exe on original WINBOOT.SYS in the media's
+expanded catalogue CAB chain. Exactly one valid DS-compressed320x400x8 bitmap
+is required per input; multiple media copies must produce identical artwork.
+The decoded bytes are stored as the media's PATCH/LOGO.SYS, then SETUP copies
+them to the explicitly selected installed Windows/PATCH. WIN's existing
+/LOGO option enables COMPAT95 display and handoff. Win95 and first-release
+Win98 artwork is supported, including Win98's two trailing BMP padding bytes.
+No artwork is shipped in assets/release and no installed IO.SYS is changed.
+UNAPPLY removes the media's generated LOGO.SYS along with its owned payloads.
+Missing, invalid or conflicting media artwork fails preparation visibly.

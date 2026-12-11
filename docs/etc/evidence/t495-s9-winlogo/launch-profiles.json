@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "name": "commented-only",
+      "exit": 0,
+      "dosOnly": 0,
+      "originalInputsPreserved": true,
+      "reapplied": false,
+      "backups": 0
+    },
+    {
+      "name": "multiple-active",
+      "exit": 0,
+      "dosOnly": 0,
+      "originalInputsPreserved": true,
+      "reapplied": false,
+      "backups": 0
+    },
+    {
+      "name": "dos0",
+      "exit": 0,
+      "dosOnly": 0,
+      "originalInputsPreserved": true,
+      "reapplied": true,
+      "backups": 2
+    },
+    {
+      "name": "dos1",
+      "exit": 0,
+      "dosOnly": 1,
+      "originalInputsPreserved": true,
+      "reapplied": false,
+      "backups": 0
+    },
+    {
+      "name": "existing-preparation",
+      "exit": 4,
+      "configurationUnchanged": true
+    },
+    {
+      "name": "missing-win",
+      "exit": 4,
+      "configurationUnchanged": true
+    }
+  ],
+  "sourceHashes": {
+    "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+    "SYSTEM/VMM32.VXD": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88",
+    "SYSTEM/KRNL386.EXE": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+    "SYSTEM/IOSUBSYS/RMM.PDR": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+    "SYSTEM/MOUSE.DRV": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+  },
+  "guestExecution": false
+}

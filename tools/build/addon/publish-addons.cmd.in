@@ -28,7 +28,7 @@ if errorlevel 1 goto fail
 for /f "tokens=*" %%I in ("@publish_files@") do set "files=%%I"
 cmake "-DSTAGE:PATH=%stage%" "-DDESTINATION:PATH=%output%" "-DFILES=%files: =;%;addon-manifest.json" "-DRETIRE=FATADD.SYS;FATADD.DLL;MOUSE101.DRV;MOUSE30.DRV;MOUSE31.DRV;MOUSE203.DRV;RMMCOMP.386;PATH31.EXE;PATH95.EXE;IOSCMP95.SYS;NTVDM64.386;MULTITSK.386;PEHKW101.EXE" -P "%repo%\tools\build\PublishTransaction.cmake"
 if errorlevel 1 goto fail
-echo PASS published @driver_count@ driver images and eleven addon utilities
+echo PASS published @driver_count@ driver images and twelve addon utilities
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul

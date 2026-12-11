@@ -1,0 +1,125 @@
+/* DS decoder adapted from Jaroslav Hensl's MIT-licensed patcher9x
+ * pe/ds_decompress.c, b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e,
+ * via the repository's extract-win95-logo.mjs. See LICENSE.txt. */
+#include <windows.h>
+#include <stdio.h>
+#include <string.h>
+#include "../../common/file-helpers.h"
+
+enum { MAX_BITMAP = 1048576, PIXEL_END = 1078 + 320 * 400 };
+typedef struct { const BYTE *data; size_t bits, at; } bits;
+static unsigned word(const BYTE *p) { return p[0] | ((unsigned)p[1] << 8); }
+static DWORD dword(const BYTE *p) { return word(p) | ((DWORD)word(p + 2) << 16); }
+
+static BOOL take(bits *s, unsigned count, unsigned *value)
+{
+    unsigned i;
+    *value = 0;
+    if (count > s->bits - s->at) return FALSE;
+    for (i = 0; i < count; ++i, ++s->at)
+        *value |= ((s->data[s->at / 8] >> (s->at % 8)) & 1u) << i;
+    return TRUE;
+}
+
+static BOOL decode(const BYTE *data, size_t size, BYTE *output, unsigned length)
+{
+    bits s = {data, size * 8, 0};
+    unsigned at = 0, tag, value, distance, zeros, count;
+    while (at < length) {
+        if (!take(&s, 2, &tag)) return FALSE;
+        if (tag == 1 || tag == 2) {
+            if (!take(&s, 7, &value)) return FALSE;
+            output[at++] = (BYTE)(value | (tag == 1 ? 128 : 0));
+            continue;
+        }
+        if (!tag) {
+            if (!take(&s, 6, &distance)) return FALSE;
+        } else {
+            if (!take(&s, 1, &value)) return FALSE;
+            if (!take(&s, value ? 12 : 8, &distance)) return FALSE;
+            distance += value ? 320 : 64;
+        }
+        if (distance == 4415) continue;
+        if (!distance || distance > at) return FALSE;
+        zeros = 0;
+        for (;;) {
+            if (!take(&s, 1, &value)) return FALSE;
+            if (value) break;
+            if (++zeros > 8) return FALSE;
+        }
+        if (!take(&s, zeros, &value)) return FALSE;
+        count = (1u << zeros) + value + 1;
+        if (count > length - at) return FALSE;
+        while (count--) { output[at] = output[at - distance]; ++at; }
+    }
+    return TRUE;
+}
+
+static BOOL bitmap_header(const BYTE *p)
+{
+    return word(p) == 0x4d42 && dword(p + 10) == 1078 &&
+        dword(p + 14) == 40 && dword(p + 18) == 320 && dword(p + 22) == 400 &&
+        word(p + 26) == 1 && word(p + 28) == 8 && !dword(p + 30) &&
+        (!dword(p + 34) || dword(p + 34) == 128000) &&
+        (!dword(p + 46) || dword(p + 46) == 256);
+}
+
+static unsigned extract(const BYTE *input, DWORD size, DWORD at, BYTE *output)
+{
+    unsigned total = 0;
+    for (;;) {
+        unsigned packed, plain;
+        if (size - at < 8) return 0;
+        packed = word(input + at); plain = word(input + at + 2);
+        if (!(packed & 0x8000) || memcmp(input + at + 4, "DS\0\0", 4)) return 0;
+        packed &= 0x7fff;
+        if (packed < 4 || packed > size - at - 4 || !plain || plain > 8192 ||
+            plain > MAX_BITMAP - total) return 0;
+        if (!decode(input + at + 8, packed - 4, output + total, plain)) return 0;
+        total += plain;
+        if (total < 54 || !bitmap_header(output)) return 0;
+        at += packed + 4;
+        if (plain != 8192) break;
+    }
+    if (total < PIXEL_END || dword(output + 2) < PIXEL_END || dword(output + 2) > total) return 0;
+    return total;
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    BYTE *input = NULL, *scratch = NULL, *selected = NULL;
+    DWORD size, at, length = 0, written;
+    unsigned matches = 0;
+    HANDLE file = INVALID_HANDLE_VALUE;
+    int result = 1;
+    if (argc != 3) { fwprintf(stderr, L"Usage: winlogo IO.SYS-or-WINBOOT.SYS NEW-LOGO.SYS\n"); return 64; }
+    if (!read_all(argv[1], &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
+    scratch = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
+    selected = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
+    if (!scratch || !selected) goto done;
+    for (at = 0; size >= 8 && at <= size - 8; ++at) {
+        unsigned found;
+        if (memcmp(input + at + 4, "DS\0\0", 4)) continue;
+        found = extract(input, size, at, scratch);
+        if (!found) continue;
+        if (++matches > 1) break;
+        length = found;
+        memcpy(selected, scratch, length);
+    }
+    if (matches != 1) { fputs("Expected exactly one complete DS-compressed 320x400x8 bitmap.\n", stderr); goto done; }
+    file = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) { fputs("Cannot create new output; existing files are preserved.\n", stderr); goto done; }
+    if (!WriteFile(file, selected, length, &written, NULL) || written != length) {
+        CloseHandle(file); file = INVALID_HANDLE_VALUE; DeleteFileW(argv[2]); goto done;
+    }
+    if (!CloseHandle(file)) { file = INVALID_HANDLE_VALUE; DeleteFileW(argv[2]); goto done; }
+    file = INVALID_HANDLE_VALUE;
+    printf("Extracted %lu bytes; 320x400, 8-bit BMP.\n", length);
+    result = 0;
+done:
+    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
+    if (selected) HeapFree(GetProcessHeap(), 0, selected);
+    if (scratch) HeapFree(GetProcessHeap(), 0, scratch);
+    if (input) HeapFree(GetProcessHeap(), 0, input);
+    return result;
+}

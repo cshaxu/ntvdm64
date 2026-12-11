@@ -1,0 +1,11 @@
+-- Configuring done (0.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: O:/repos.hobby/ntvdm64/build/.ninja/build-tools
+ninja: no work to do.
+-- Configuring done (0.8s)
+-- Generating done (0.4s)
+-- Build files have been written to: O:/repos.hobby/ntvdm64/build/.ninja/addon
+[1/2] Generating fatcmp95-sys/FATCMP95.SYS
+[2/2] Generating fatcmp95-sys/build.sha256, fatcmp95-sys/build.inputs.json
+-- Publication verified
+PASS published 16 driver images and twelve addon utilities

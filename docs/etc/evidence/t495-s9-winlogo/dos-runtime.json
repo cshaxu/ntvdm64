@@ -1,0 +1,151 @@
+{
+  "passed": true,
+  "driver": "44DE21034C9D4B6023D8AD657FB64FFE33EC33F11491081B1F6D312D5E9A1AAD",
+  "probe": "C9DDCEB5AB61B426919FDA7FFCBF1DDEC9FD20FE11EE91B772BA43A9F0517352",
+  "cases": [
+    {
+      "name": "win95",
+      "valid": true,
+      "before": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "after": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        3,
+        0
+      ],
+      "retired": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        3,
+        3
+      ],
+      "animationSteps": 2,
+      "vectorsRestored": true
+    },
+    {
+      "name": "win98",
+      "valid": true,
+      "before": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "after": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        2,
+        3,
+        0
+      ],
+      "retired": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        3,
+        3
+      ],
+      "animationSteps": 2,
+      "vectorsRestored": true
+    },
+    {
+      "name": "truncated",
+      "valid": false,
+      "before": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "retired": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "animationSteps": 0,
+      "vectorsRestored": true
+    },
+    {
+      "name": "invalid",
+      "valid": false,
+      "before": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "after": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "retired": [
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "animationSteps": 0,
+      "vectorsRestored": true
+    }
+  ]
+}

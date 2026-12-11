@@ -1,3 +1,4 @@
+import { bitmap } from '../../../addon/tools-exe/winlogo/fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,7 @@ export async function createSetupMedia(stage, out, payload = path.join(repo, 'as
     const media = fs.mkdtempSync(path.join(stage, 'm'));
     const patch = path.join(media, 'PATCH'), bin = path.join(media, 'bin');
     fs.mkdirSync(patch); fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(patch, 'LOGO.SYS'), bitmap(2));
     for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
         'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
         if (fs.existsSync(path.join(payload, name))) fs.copyFileSync(path.join(payload, name), path.join(patch, name));

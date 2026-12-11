@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "role": "project-owned independently authored Win95 compatibility add-on",
-  "sourceSnapshot": "Owner-approved unified COMPAT95/IOS real-mode modules, 2026-12-03",
+  "sourceSnapshot": "T495 S9 published COMPAT95 sources, 2026-12-10",
   "externalSourceImported": true,
   "runtimeExternalSourceImported": false,
   "runtimeDependency": false,
@@ -17,7 +17,7 @@
     },
     {
       "path": "startup.asm",
-      "sha256": "C16F9DD91370685E04101A0EF57BA9FC22DE26F4BD2E4E3E821F146D1503EED5"
+      "sha256": "23979791AD91C1B3F1EC093D0D0B7E7C709977FCC2B45F4D481BC17C9F3B9405"
     },
     {
       "path": "rmd.asm",
@@ -37,7 +37,7 @@
     },
     {
       "path": "bootlogo.asm",
-      "sha256": "21DB3DB939A0D8FD14939063D70D1AC6089D4F025642740003A07702BB318FD7"
+      "sha256": "7D9D088778E7B0BE79E899DE566194D529D839A2F9DD4564581905D94FCA814F"
     },
     {
       "path": "root.asm",
@@ -63,12 +63,12 @@
   "thirdPartyNotices": [
     {
       "path": "DS-LICENSE.txt",
-      "role": "offline logo extraction helper only",
+      "role": "offline WINLOGO utility only; no driver runtime dependency",
       "source": "JHRobotics/patcher9x pe/ds_decompress.c",
       "revision": "b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e",
       "license": "MIT",
-      "derivedFile": "../../../../test/integration/observation/extract-win95-logo.mjs",
-      "derivedSha256": "22E7491E4820920306CB1D9D1B875AA0C0D543C0E7B3E92DE308CB5D13C68074"
+      "derivedFile": "../../tools-exe/winlogo/winlogo.c",
+      "derivedSha256": "DE929E07E9EC78C3A0C63624C610DC8DDC0E37DAD49A471CEFF7A5E4FDEDCF28"
     }
   ],
   "previousSourceSnapshot": {

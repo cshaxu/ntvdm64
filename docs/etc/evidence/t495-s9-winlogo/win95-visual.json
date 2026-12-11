@@ -1,0 +1,31 @@
+{
+  "version": "95",
+  "logoExact": true,
+  "palettePhases": [
+    15
+  ],
+  "desktop": true,
+  "requestedRestart": true,
+  "controls": [
+    {
+      "name": "start",
+      "status": 0,
+      "stdout": "pid=27408 image=O:\\tmp\\n214\\SYSTEM32\\ntcon.exe desktop=NTVDMConsoleTest-30432 action=ctrlescape\r\ninput-delivered=1 after-frame=1\r\n"
+    },
+    {
+      "name": "shutdown",
+      "status": 0,
+      "stdout": "pid=27408 image=O:\\tmp\\n214\\SYSTEM32\\ntcon.exe desktop=NTVDMConsoleTest-30432 action=U\r\ninput-delivered=1 after-frame=1\r\n"
+    },
+    {
+      "name": "restart",
+      "status": 0,
+      "stdout": "pid=27408 image=O:\\tmp\\n214\\SYSTEM32\\ntcon.exe desktop=NTVDMConsoleTest-30432 action=R\r\ninput-delivered=1 after-frame=1\r\n"
+    },
+    {
+      "name": "confirm",
+      "status": 0,
+      "stdout": "pid=27408 image=O:\\tmp\\n214\\SYSTEM32\\ntcon.exe desktop=NTVDMConsoleTest-30432 action=enter\r\ninput-delivered=1 after-frame=1\r\n"
+    }
+  ]
+}

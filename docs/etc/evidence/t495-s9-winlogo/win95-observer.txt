@@ -1,0 +1,25 @@
+container=console-owning-nondebug
+pid=20792
+result=exited
+exit=0x000000ff
+graphics-handshake=none
+post-exit-observation-ms=0
+console-owner-observer=20668
+console-members-after-wait=1
+console-member=20668
+timeout-ms=600000
+milestone-input=0 milestone-waits=0 milestone-wait-ms=0
+window-key-message-count=0 window-enter-count=0
+window-key-failure=none error=0 message=0 key=0
+scripted-console-input=delivered
+console-mouse-mode-observed=no
+console-mouse-input=none
+scripted-console-input-trigger=DOSONLY [0=host commands, 1=guest DOS] (default 0):
+scripted-console-input-sequence=explicit-observer-escaped-text
+scripted-console-input-ready=yes
+scripted-console-input-remaining=1
+fixed-system-root=O:\tmp\s9logo95\C\WINDOWS
+fixed-system-root-chars=25
+fixed-system-root-short-chars=25
+fixed-system-root-short=O:\tmp\s9logo95\C\WINDOWS
+image-identity=unavailable

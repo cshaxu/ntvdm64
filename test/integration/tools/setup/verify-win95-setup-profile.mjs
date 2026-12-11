@@ -42,6 +42,7 @@ fs.writeFileSync(frozen[0], 'fixture WIN.COM');
 const before = frozen.map(file => [file, hashFile(file)]);
 fs.writeFileSync(systemIni, profileIni.replace('[386Enh]', '[386Enh]\r\ndevice=OLD\\PATCH\\NTVDM64.386\r\n;device=OLD\\PATCH\\MULTITSK.386'));
 await run('install', setup, [], install + '\r\n' + guest + '\r\n');
+assert.equal(hashFile(path.join(patch, 'LOGO.SYS')), hashFile(path.join(fixture.patch, 'LOGO.SYS')), 'Original artwork not deployed');
 for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) fs.unlinkSync(path.join(patch, name));
 assertAbsent(patch, ['MOUSE.REF', 'MOUSE.DRV']);
 assert.equal(readText(path.join(patch, 'ROOT.DOS')).trim(), guest);
@@ -69,7 +70,7 @@ for (const [index, dos] of profiles.entries()) {
     const config = readText(configPath).split(/\r?\n/);
     assert.equal(config.includes('dosonly'), dos === 1);
     const krnl = config.indexOf('device=' + dosPatch + 'KRNLEXEC.SYS');
-    assert(krnl >= 0 && krnl < config.indexOf('device=' + dosPatch + 'compat95.sys /ROOT=' + guest),
+    assert(krnl >= 0 && krnl < config.indexOf('device=' + dosPatch + 'compat95.sys /ROOT=' + guest + ' /LOGO=' + dosPatch + 'LOGO.SYS'),
         'Missing or misordered drivers');
     assert.doesNotMatch(config.join('\n'), /setver|ioscmp95\.sys/i);
     assert.doesNotMatch(readText(path.join(patch, 'AUTOEXEC.NT')), /^SET PROMPT=/im);

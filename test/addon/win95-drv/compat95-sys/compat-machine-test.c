@@ -3,7 +3,7 @@
 enum {
     REQUEST, IOS_PREPARE, K_COUNTER, K_RETURN, MULTIPLEX, READ_VECTOR, SWAP_VECTOR,
     INT19, LPT_STRATEGY, LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD,
-    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, SYMBOLS
+    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, LOGO_VALIDATE, LOGO_HEADER, SYMBOLS
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
@@ -185,6 +185,38 @@ static void verify_startup_version(machine_bytes payload, const uint32_t *offset
     UC(uc_close(cpu));
 }
 
+static void verify_logo(machine_bytes payload, const uint32_t *offset)
+{
+    static const struct { uint32_t actual, declared, field, value; int valid; } cases[] = {
+        {129078,129078,0,0,1}, {129080,129080,0,0,1},
+        {129080,129078,0,0,1}, {129077,129078,0,0,0},
+        {129078,129080,0,0,0}, {129078,129077,0,0,0},
+        {129080,129080,18,321,0}, {129080,129080,22,399,0},
+        {129080,129080,10,1079,0}, {129080,129080,30,1,0},
+        {129080,129080,34,127999,0}, {129080,129080,46,257,0},
+        {129080,129080,34,128000,1}, {129080,129080,46,256,1}
+    };
+    uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+    UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+    for (unsigned i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
+        uint8_t zero[54] = {0};
+        uint32_t h = DRIVER + offset[LOGO_HEADER];
+        UC(uc_mem_write(cpu,h,zero,sizeof(zero)));
+        machine_put_word(cpu,h,0x4d42); machine_put(cpu,h+2,cases[i].declared);
+        machine_put(cpu,h+10,1078); machine_put(cpu,h+14,40);
+        machine_put(cpu,h+18,320); machine_put(cpu,h+22,400);
+        machine_put(cpu,h+26,0x00080001);
+        if(cases[i].field) machine_put(cpu,h+cases[i].field,cases[i].value);
+        machine_set(cpu,UC_X86_REG_CS,0x2000); machine_set(cpu,UC_X86_REG_DS,0x2000);
+        machine_set(cpu,UC_X86_REG_SS,0x5000); machine_set(cpu,UC_X86_REG_SP,0x8000);
+        machine_put_word(cpu,0x58000,0xff0); machine_set(cpu,UC_X86_REG_EAX,cases[i].actual);
+        UC(uc_emu_start(cpu,DRIVER+offset[LOGO_VALIDATE],DRIVER+0xff0,1000000,2000));
+        CHECK(machine_reg(cpu,UC_X86_REG_IP)==0xff0 && machine_reg(cpu,UC_X86_REG_SP)==0x8002);
+        CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==cases[i].valid);
+    }
+    UC(uc_close(cpu));
+}
+
 static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32_t *offset,
     const uint8_t before[512])
 {
@@ -286,6 +318,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets)
     memcpy(offset, offsets.data, sizeof(offset));
     verify_version(payload, offset);
     verify_startup_version(payload, offset);
+    verify_logo(payload, offset);
     for (i = 0; i < SYMBOLS; ++i) CHECK(offset[i] < payload.size);
     fputs("{\"result\":\"pass\",\"scope\":\"real instructions, synthetic DOS data\",\"cases\":[", stdout);
     for (which = 0; which < sizeof(names) / sizeof(names[0]); ++which) {

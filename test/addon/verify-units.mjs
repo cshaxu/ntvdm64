@@ -63,6 +63,7 @@ async function verify(name, providers, script, args, outputOption) {
 }
 
 const root = 'test/addon/tools-exe/';
+await verify('winlogo', ['winlogo'], root + 'winlogo/verify.mjs', ['--tool', exe('winlogo')], '--output');
 await verify('locale', ['locale'], root + 'locale/verify.mjs', ['--tool', exe('locale')], '--output');
 await verify('cab', ['cab'], root + 'cab/verify.mjs', ['--cab', exe('cab')], '--output');
 for (const name of ['grp', 'lnk', 'pif']) {
