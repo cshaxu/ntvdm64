@@ -1,0 +1,16 @@
+{
+  "completed": "2026-12-11T18:34:26.847Z",
+  "manifestSha256": "b92bb7e369d15a7b52e3e359822ce4c41e7147d9cc0a927d74d6c06d5e7701bf",
+  "reviewedFiles": 0,
+  "result": [
+    {
+      "Path": "build/t495-s11-newlines",
+      "Owner": "M0 T495 S11 newline follow-up",
+      "Files": 21,
+      "Bytes": 8756866,
+      "InventorySha256": "7E38E5ADF457F21EA12DA1659AF349F2C1D24C0E4697E8F58529DAD702879B4A",
+      "Applied": true
+    }
+  ],
+  "remaining": false
+}

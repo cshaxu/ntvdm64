@@ -1,0 +1,137 @@
+{
+  "sourceMatchesCommit": "d950e49fbdc8483db96cb5bb374c86c392dfa956",
+  "sourceDeltaAgainstCommit": 0,
+  "originalPin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": 248,
+  "onlyLFtoCRLF": true,
+  "restoredToOriginal": true,
+  "fullPopulationBefore": {
+    "files": 1418,
+    "byte_identical": 609,
+    "nonerror_identical": 902,
+    "nonerror_points": 4183,
+    "nonerror_lines": 67689,
+    "nonerror_different": 516
+  },
+  "fullPopulationAfter": {
+    "files": 1418,
+    "byte_identical": 857,
+    "nonerror_identical": 1150,
+    "nonerror_points": 3935,
+    "nonerror_lines": 35925,
+    "nonerror_different": 268
+  },
+  "unchangedFromAcceptedS11Census": true,
+  "ledgerMatches": {
+    "main": 0,
+    "pending": 0
+  },
+  "packageId": "3A4EC1AC-6984-403B-B4ED-BCD99FF15E20",
+  "publishedComponents": [
+    {
+      "file": "assets/release/NTVDMD.DLL",
+      "sha256": "2254FB0D2F829211B53CBDCB6D6B1816F00C7DEC95D0A59F2C3C86E0F4928E76"
+    },
+    {
+      "file": "O:/WINNT/system32/NTVDMD.DLL",
+      "sha256": "2254FB0D2F829211B53CBDCB6D6B1816F00C7DEC95D0A59F2C3C86E0F4928E76"
+    },
+    {
+      "file": "assets/release/VJOY.DLL",
+      "sha256": "B74252F0BD5205840665C5932626B4FBD3439C9D51EA39F2AD442F61D7AE92ED"
+    },
+    {
+      "file": "O:/WINNT/system32/VJOY.DLL",
+      "sha256": "B74252F0BD5205840665C5932626B4FBD3439C9D51EA39F2AD442F61D7AE92ED"
+    },
+    {
+      "file": "assets/release/VCDEX.DLL",
+      "sha256": "C680F918FEA1A7E987372B10E111CF47F335CAC23EDA9C9B687C26E4CD9F5E61"
+    },
+    {
+      "file": "O:/WINNT/system32/VCDEX.DLL",
+      "sha256": "C680F918FEA1A7E987372B10E111CF47F335CAC23EDA9C9B687C26E4CD9F5E61"
+    },
+    {
+      "file": "assets/release/run16.exe",
+      "sha256": "29FF46E6F8659407D7B418B30292BDB0C7CBD416C1F5E79DEDB30DB073F50B7F"
+    },
+    {
+      "file": "O:/WINNT/system32/run16.exe",
+      "sha256": "29FF46E6F8659407D7B418B30292BDB0C7CBD416C1F5E79DEDB30DB073F50B7F"
+    },
+    {
+      "file": "assets/release/ntsrv.exe",
+      "sha256": "1B7F3398426CEE17CDB0945320A561D77D6E403E116012C04FE7A061813CD02C"
+    },
+    {
+      "file": "O:/WINNT/system32/ntsrv.exe",
+      "sha256": "1B7F3398426CEE17CDB0945320A561D77D6E403E116012C04FE7A061813CD02C"
+    },
+    {
+      "file": "assets/release/ntcon.exe",
+      "sha256": "B23406C7FA8972DEBBC4A8DFC21F3E3E040FE97F7BD7F2FF3ED4F160A70EA3CF"
+    },
+    {
+      "file": "O:/WINNT/system32/ntcon.exe",
+      "sha256": "B23406C7FA8972DEBBC4A8DFC21F3E3E040FE97F7BD7F2FF3ED4F160A70EA3CF"
+    },
+    {
+      "file": "assets/release/ntvdm.exe",
+      "sha256": "6ECC95EFFC565FD3FE41E5EFCE26AFA564F5F9C43A97DA35B820CF48E85E2EE2"
+    },
+    {
+      "file": "O:/WINNT/system32/ntvdm.exe",
+      "sha256": "6ECC95EFFC565FD3FE41E5EFCE26AFA564F5F9C43A97DA35B820CF48E85E2EE2"
+    },
+    {
+      "file": "assets/release/ntvwm.exe",
+      "sha256": "4637423558A9D1B2B827ABD9F5FEEF1D96DDDE1B1E4CC83CD295D514AAEF1F0D"
+    },
+    {
+      "file": "O:/WINNT/system32/ntvwm.exe",
+      "sha256": "4637423558A9D1B2B827ABD9F5FEEF1D96DDDE1B1E4CC83CD295D514AAEF1F0D"
+    },
+    {
+      "file": "assets/release/ntmon.exe",
+      "sha256": "7B7AD75D3E8477F1CE8E32F2CD3212583B46A79A630D07EEBC6180F01A24D1B3"
+    },
+    {
+      "file": "O:/WINNT/system32/ntmon.exe",
+      "sha256": "7B7AD75D3E8477F1CE8E32F2CD3212583B46A79A630D07EEBC6180F01A24D1B3"
+    },
+    {
+      "file": "assets/release/WOW32.DLL",
+      "sha256": "D53CDE535FB2BCDAF8BD2EE4A785FC02E9B14015A4410E777B261E4DF6958F73"
+    },
+    {
+      "file": "O:/WINNT/system32/WOW32.DLL",
+      "sha256": "D53CDE535FB2BCDAF8BD2EE4A785FC02E9B14015A4410E777B261E4DF6958F73"
+    },
+    {
+      "file": "assets/release/VDMREDIR.DLL",
+      "sha256": "7A142B6A0ADB99BCFD64E294C100475FA195816D91786B856C46AB045F667299"
+    },
+    {
+      "file": "O:/WINNT/system32/VDMREDIR.DLL",
+      "sha256": "7A142B6A0ADB99BCFD64E294C100475FA195816D91786B856C46AB045F667299"
+    },
+    {
+      "file": "assets/release/nthook32.dll",
+      "sha256": "C0325BA090E299897D53DF30A6C039BD3FB84D128960A6B77E6E1393988CC3E0"
+    },
+    {
+      "file": "O:/WINNT/system32/nthook32.dll",
+      "sha256": "C0325BA090E299897D53DF30A6C039BD3FB84D128960A6B77E6E1393988CC3E0"
+    },
+    {
+      "file": "assets/release/nthook64.dll",
+      "sha256": "6D67E269A0A6774FD581EB15ACDD7B57AA8FF83BF58CD3FF5FDB67AEEC4DEAFF"
+    },
+    {
+      "file": "O:/WINNT/system32/nthook64.dll",
+      "sha256": "6D67E269A0A6774FD581EB15ACDD7B57AA8FF83BF58CD3FF5FDB67AEEC4DEAFF"
+    }
+  ],
+  "validation": "No new runtime execution or publication: source now byte-identical to validated d950e49fb and all26 published hashes match. Reuse its866 unit executions and36 Full gates. This follow-up commit contains documentation/evidence only."
+}

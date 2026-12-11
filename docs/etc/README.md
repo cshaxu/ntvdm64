@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T495 C-VID local storage](evidence/t495-s11-cvid-local-storage.md) records the34-file ownership change, measured device comparisons and final-package verification state.
+[T495 C-VID local storage](evidence/t495-s11-cvid-local-storage.md) records the34-file ownership change, device/guest comparisons, final verification and the248-file original-newline follow-up.
 
 [T495 native boot artwork](evidence/t495-s9-winlogo.md) records WINLOGO, media deployment, padded BMP validation and Win95/Win98 runtime evidence.
 

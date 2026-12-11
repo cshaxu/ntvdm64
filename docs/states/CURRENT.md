@@ -3,7 +3,7 @@
 ## Current Work
 
 **No active M/T/S packet.** T495 S11 is closed.
-T495 remains open. Later unrelated source newline edits remain outside S11.
+T495 remains open. S11 follow-up audited248 newline edits and restored exact XP bytes.
 
 ## S11 Closure Record
 
@@ -15,7 +15,9 @@ continuations. Package3A4EC1AC is dual published with26 matching hashes.
 Actual Win95 GDI median11.42s to4.04s (256 colours),6.05s to2.58s (16 colours),
 24 samples/eight natural exits. Cursor-masked rendered pixels agree. Device-only
 and application results remain distinct; no host scanout claim. All owned copies
-are removed; unrelated work and persistent caches remain.
+are removed; persistent caches remain. The owner-requested248-file follow-up
+found only LF-to-CRLF drift and restored exact HEAD/upstream bytes; source and
+package identity remain unchanged, with documentation-only supplementary delivery.
 
 ## S10 Closure Record
 
@@ -196,7 +198,7 @@ assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Frozen S11 non-guest census:1418 files,857 byte-identical,1150 identical after
 evidenced #error exclusions,268 different,3935 points/35925 changed lines.
-This excludes later unrelated working-tree newline changes.
+The248 later newline deviations have been audited and restored; these counts again describe the working tree.
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;

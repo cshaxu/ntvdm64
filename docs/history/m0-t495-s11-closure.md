@@ -27,9 +27,12 @@ No product repair or assertion relaxation was used to turn those retries green.
 
 The frozen S11 full census adds2158 non-error mirror points/3220 changed lines,
 with all50 pre-existing points retained. Original guest1746/1746 is unchanged.
-Later248 unrelated source newline changes are preserved and excluded from this
-commit, runtime package and coverage claim. The shared working tree therefore
-need not be clean after this scoped delivery.
+At d950e49fb delivery,248 unrelated source newline changes were preserved and
+excluded from that commit and package. The owner then included their audit in
+S11: all248 were pure LF-to-CRLF deviations from byte-identical XP originals.
+They are restored to exact HEAD/upstream bytes. The supplementary commit records
+the audit, not unnecessary source differences; all26 package hashes still match
+and the accepted source/test baseline is unchanged.
 
 The1120-file permitted source copy inventory remains unchanged. All owned probes,
 short runtime stages and disposable build/t495-s11 copies are removed after

@@ -229,9 +229,9 @@ unit preparation19.669s, build147.394s, execution115.506s, wall238.670s (overlap
 
 The full mirror census describes the frozen S11 source/package. Later248 source
 files acquired unrelated working-tree newline differences; they are excluded from
-this commit, package and validation claim and are preserved, not reverted. The
-34 S11 hashes still match the measured implementation. This delivery does not
-claim the entire shared working tree is clean.
+the d950e49fb commit, package and validation claim. At that delivery they were
+preserved for separate review. The owner subsequently included their review in
+S11; the follow-up below restores exact original bytes.
 
 Whole nested callback stack bounds and arbitrarily deep recursion remain unproven;
 no thread-safety improvement is claimed for the original SAVED pointer. No guest
@@ -240,3 +240,39 @@ source-transform build path, runtime switch, memory pool or fallback is introduc
 Final ownership cleanup is recorded in
 [cleanup](t495-s11-cvid-local-storage/cleanup.json); persistent build caches and
 unrelated work remain. Scoped commit/push completes S11; T495 remains open.
+
+## Owner follow-up: audit of248 newline changes
+
+The owner explicitly requested review and disposition as part of S11. Every one
+of the248 files was byte-identical to the pinned XP SP1 object in d950e49fb.
+The uncommitted edit only converted LF to CRLF; normalized content, EOF presence
+and logical line numbers were unchanged. These were new formatting deviations,
+not original-format restorations or functional fixes. Their origin was not
+established and is not attributed to another session.
+
+The mirror rule requires original bytes, so all248 files were restored to the
+exact HEAD/upstream bytes after checking their incoming hashes for concurrent
+changes. [Per-file proof](t495-s11-cvid-local-storage/newline-audit.json) includes
+original blob/path and before, incoming and restored SHA-256 identities.
+
+| Full non-guest population | Incoming working tree | Restored |
+| --- | ---: | ---: |
+| Files | 1418 | 1418 |
+| Byte-identical | 609 | 857 |
+| Identical after supported #error exclusions | 902 | 1150 |
+| Different after those exclusions | 516 | 268 |
+| Remaining diff points | 4183 | 3935 |
+| Changed lines | 67689 | 35925 |
+
+This removes248 points/31764 changed lines from the uncommitted tree. Relative
+to d950e49fb, source and mirror commit delta are both0: the original accepted
+S11 census is restored exactly. Both existing registers contain0 entries for
+these files, so no valid difference or retained decision is removed. Guest
+1746/1746 remains byte-identical; the census has0 unresolved mappings.
+
+All source now matches d950e49fb and all26 published component hashes still
+match. Its866 unit executions and Full36 results remain the applicable evidence.
+No new runtime test, build, package publication or performance claim is made;
+this follow-up commit contains audit/status evidence only. See the
+[verification](t495-s11-cvid-local-storage/newline-verification.json) and
+[cleanup receipt](t495-s11-cvid-local-storage/newline-cleanup.json).
