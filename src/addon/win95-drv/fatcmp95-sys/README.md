@@ -21,3 +21,10 @@ Existing installed FATADD pairs are not edited by this source reorganization.
 Run `tools\build-addon.cmd fatcmp95-tests` for the DLL contract fixture;
 the maintained addon instruction tests cover SYS initialization, duplicate
 refusal and failure behavior. See the host component for disk limitations.
+
+The INT21 AX=7302h fallback recognizes NTDOS's unsupported-call result
+AX=7300h independently of the caller buffer. Original NTDOS BadCall clears AL
+and preserves the interrupt flags; it does not initialize that buffer.
+A clear-carry unsupported result becomes AX=1/CF=1 so the caller can use the
+standard DPB query. Real predecessor errors and successful results are preserved;
+other INT21 requests still chain unchanged. No DOS or guest Windows bytes change.

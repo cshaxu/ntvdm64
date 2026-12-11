@@ -51,7 +51,7 @@ org 100h
     push cs
     pop es
     mov di,addon_buffer
-    xor ax,ax
+    mov ax,0a5a5h               ; Caller storage need not be zero-initialized.
     mov cx,32
     cld
     rep stosw
@@ -63,6 +63,8 @@ org 100h
     int 21h
     jnc fail
     cmp ax,1
+    jne fail
+    cmp word [addon_buffer],0a5a5h
     jne fail
     mov ah,32h
     mov dl,3

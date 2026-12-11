@@ -2,9 +2,19 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S6 tools dependency repair is complete.
-T495 remains open; complete Win98 installation and desktop acceptance remain
-unproved. No follow-on implementation packet is admitted.
+**No active M/T/S packet.** T495 remains open for owner Win98
+installation acceptance. S7 addon repair is delivered; Win98 testing stopped
+at owner request.
+
+## S7 Closure Record
+
+[Closure](../history/m0-t495-s7-closure.md) and
+[evidence](../etc/evidence/t495-s7-extended-dpb.md): FATCMP95 unsupported extended
+DPB fallback works with nonzero caller buffers. Published SYS and the owner's
+O:/pwin98/PATCH copy match.32 addon groups and targeted DOS/Win95 tests pass;
+the original Win95 exit timeout is retained without an asserted root cause.
+Win98 disk-check return0 is proven; complete installation remains manual.
+Host unchanged; mirror delta zero points/zero lines.
 
 ## S6 Closure Record
 

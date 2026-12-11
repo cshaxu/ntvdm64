@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 extended DPB fallback](evidence/t495-s7-extended-dpb.md) records the Win98 disk-check repair, old/new controls and Win95 targeted retry.
+
 [T495 unified DOS7.10 profile](evidence/t495-s5-version710.md) records one SYS, version-query tests and Win95 compatibility verification.
 
 [T495 resident JFT verification](evidence/t495-s5-jft.md) records addon ownership,605 units, published Win95 lifecycle tests and remaining Win98 acceptance.

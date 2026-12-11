@@ -121,9 +121,9 @@ log_end:
     popa
     popf
 %endmacro
-; DOS versions without extended DPB support may return AX=7300h with an
-; unchanged, zero-length buffer and clear carry. Report this as unsupported
-; so callers can use the standard drive-parameter query.
+; NTDOS BadCall clears AL but leaves the caller buffer untouched. AX=7300h
+; is not a successful extended DPB response, regardless of buffer contents.
+; Report it as unsupported so callers use the standard drive-parameter query.
 int21_handler:
     pushf
     cmp ax,7302h
@@ -137,8 +137,6 @@ int21_handler:
     test word [ss:bp+2],1
     jnz .done
     cmp ax,7300h
-    jne .done
-    cmp word [es:di],0
     jne .done
     mov ax,1
     or word [ss:bp+2],1

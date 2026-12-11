@@ -156,12 +156,12 @@
   "file" : "FATCMP95.SYS",
   "id" : "fatcmp95-sys",
   "source" : "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
-  "sourceSha256" : "AC0C8E950CB7FDFA1B225A864D5BB1577F0BDABDD0A95477262B0722A92A31CD",
+  "sourceSha256" : "91B702CAAD14354C6715B46E2B6075E1DD09B678DB0A38945919AD4299CB4B93",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm",
-      "sha256" : "ac0c8e950cb7fdfa1b225a864d5bb1577f0bdabdd0a95477262b0722a92a31cd"
+      "sha256" : "91b702caad14354c6715b46e2b6075e1dd09b678db0a38945919ad4299cb4b93"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
@@ -176,7 +176,7 @@
     }
   ]
 ,
-"sha256":"CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"}
+"sha256":"F944960D5B2CA60D7AAECA6FB68636E58513C8AD244C0B8932BF92B86AAC829B"}
 ,
 {
   "acceptance" : "candidate",

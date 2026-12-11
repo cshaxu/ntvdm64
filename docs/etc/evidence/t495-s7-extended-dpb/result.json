@@ -1,0 +1,37 @@
+{
+  "scope": "FATCMP95 extended DPB unsupported-call fallback",
+  "baseline": "a49caf98f",
+  "sys": "F944960D5B2CA60D7AAECA6FB68636E58513C8AD244C0B8932BF92B86AAC829B",
+  "userPatchSys": "F944960D5B2CA60D7AAECA6FB68636E58513C8AD244C0B8932BF92B86AAC829B",
+  "dll": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7",
+  "source": "91B702CAAD14354C6715B46E2B6075E1DD09B678DB0A38945919AD4299CB4B93",
+  "hostPackage": "FC337648-88EB-4E6E-BB0E-A2F6F42BEE00",
+  "hostChanged": false,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "addonUnits": {
+    "passed": 32,
+    "log": "build/t495-s7/addon-units.log"
+  },
+  "oldBinaryNegativeControl": "failed nonzero-buffer AX assertion as expected",
+  "integration": {
+    "native": "pass",
+    "dos": "pass",
+    "duplicate": "pass",
+    "missing": "pass",
+    "missingDuplicate": "pass",
+    "win95Initial": "90-second exit observation timeout; cause not established",
+    "win95IsolatedRetry": "pass; known exit 1; natural retirement; source unchanged"
+  },
+  "win98": {
+    "originalUserChkdsk": "80000",
+    "isolatedBaselineChkdsk": "90000",
+    "loggingControlChkdsk": "90000",
+    "geometryControlChkdsk": "90000",
+    "minimalFixChkdsk": "0",
+    "candidateEqualsPublished": true,
+    "installation": "Stopped at owner request; completion and desktop not claimed"
+  }
+}

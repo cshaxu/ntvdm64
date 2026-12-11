@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "noMapping": false,
+  "guestFile": true,
+  "normalExit": false,
+  "knownExitOne": true,
+  "matrixExit": 0
+}

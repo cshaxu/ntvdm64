@@ -1,0 +1,16 @@
+[
+  {
+    "Gate": "fatcmp95",
+    "StartMs": 44292,
+    "ElapsedMs": 170116,
+    "CleanupMs": 0,
+    "Passed": false,
+    "Status": "failed",
+    "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+    ],
+    "Failure": "win95: Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t495-s7\\win95-regression\\fatcmp95-win95.txt)\n\n1 !== 0\n",
+    "EnvironmentFailure": null
+  }
+]

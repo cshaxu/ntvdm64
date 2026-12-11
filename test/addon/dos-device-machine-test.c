@@ -8,7 +8,7 @@ enum {
 };
 typedef struct {
     int fatcmp95, duplicate, vector_sets, sft_calls;
-    uint16_t vector_mask;
+    uint16_t vector_mask, int21_entry;
     int vdd_calls;
 } device_services;
 
@@ -42,7 +42,10 @@ static void service_interrupt(uc_engine *cpu, uint32_t vector, void *context)
         ++services->vector_sets;
         switch (ax & 0xff) {
         case 0x13: services->vector_mask |= 1; break;
-        case 0x21: services->vector_mask |= 2; break;
+        case 0x21:
+            services->vector_mask |= 2;
+            services->int21_entry = (uint16_t)machine_reg(cpu, UC_X86_REG_DX);
+            break;
         case 0x25: services->vector_mask |= 4; break;
         case 0x26: services->vector_mask |= 8; break;
         case 0x2f: services->vector_mask |= 16; break;
@@ -87,6 +90,60 @@ static void driver_call(uc_engine *cpu, uint16_t entry)
     UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
     CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x1000);
     CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
+}
+
+/* Execute the installed hook, including its predecessor and interrupt stack.
+ * The unsupported DOS call does not initialize the caller-owned DPB buffer. */
+static void check_extended_dpb(uc_engine *cpu, uint16_t entry)
+{
+    static const struct {
+        uint16_t input, output, expected;
+        uint8_t carry, fill, expected_carry;
+    } cases[] = {
+        {0x7302, 0x7300, 1, 0, 0, 1},
+        {0x7302, 0x7300, 1, 0, 0xa5, 1},
+        {0x7302, 0x7300, 1, 0, 0x3f, 1},
+        {0x7302, 0, 0, 0, 0x3f, 0},
+        {0x7302, 5, 5, 1, 0xa5, 1},
+        {0x7303, 0x7300, 0x7300, 0, 0xa5, 0}
+    };
+    const uint32_t predecessor = (0x2222u << 4) + 0x1111;
+    uint8_t call[] = {0x9c, 0x9a, (uint8_t)entry, (uint8_t)(entry >> 8), 0, 0x20, 0x90};
+    unsigned index;
+    UC(uc_mem_write(cpu, 0x10000, call, sizeof(call)));
+    UC(uc_ctl_remove_cache(cpu, 0x10000, 0x10007));
+    for (index = 0; index < sizeof(cases) / sizeof(cases[0]); index++) {
+        uint8_t stub[] = {0xb8, (uint8_t)cases[index].output,
+            (uint8_t)(cases[index].output >> 8), cases[index].carry ? 0xf9 : 0xf8, 0xca, 2, 0};
+        uint8_t before[64], after[64];
+        memset(before, cases[index].fill, sizeof(before));
+        UC(uc_mem_write(cpu, REQUEST, before, sizeof(before)));
+        UC(uc_mem_write(cpu, predecessor, stub, sizeof(stub)));
+        UC(uc_ctl_remove_cache(cpu, predecessor, predecessor + sizeof(stub)));
+        machine_set(cpu, UC_X86_REG_CS, 0x1000);
+        machine_set(cpu, UC_X86_REG_SS, STACK_SEGMENT);
+        machine_set(cpu, UC_X86_REG_SP, 0xfffe);
+        machine_set(cpu, UC_X86_REG_AX, cases[index].input);
+        machine_set(cpu, UC_X86_REG_BX, 0x1234);
+        machine_set(cpu, UC_X86_REG_CX, 63);
+        machine_set(cpu, UC_X86_REG_DX, 3);
+        machine_set(cpu, UC_X86_REG_DS, 0x4321);
+        machine_set(cpu, UC_X86_REG_ES, REQUEST_SEGMENT);
+        machine_set(cpu, UC_X86_REG_DI, 0);
+        machine_set(cpu, UC_X86_REG_BP, 0x5678);
+        machine_set(cpu, UC_X86_REG_EFLAGS, 0x602);
+        UC(uc_emu_start(cpu, 0x10000, 0x10007, 2000000, 100000));
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == cases[index].expected);
+        CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == (0x602u | cases[index].expected_carry));
+        CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
+        CHECK(machine_reg(cpu, UC_X86_REG_BP) == 0x5678);
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == 0x1234);
+        CHECK(machine_reg(cpu, UC_X86_REG_CX) == 63 && machine_reg(cpu, UC_X86_REG_DX) == 3);
+        CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4321);
+        CHECK(machine_reg(cpu, UC_X86_REG_ES) == REQUEST_SEGMENT && !machine_reg(cpu, UC_X86_REG_DI));
+        UC(uc_mem_read(cpu, REQUEST, after, sizeof(after)));
+        CHECK(!memcmp(before, after, sizeof(before)));
+    }
 }
 
 static void check_device(machine_bytes image, int fatcmp95, uint8_t command, int duplicate,
@@ -144,6 +201,7 @@ static void check_device(machine_bytes image, int fatcmp95, uint8_t command, int
             CHECK(services.vdd_calls == fatcmp95);
             CHECK(machine_get(cpu, SFT + 0x17) == (fatcmp95 ? 0u : 0x204e4f43));
             CHECK(!machine_get(cpu, SFT + 0x21 + 0x17));
+            if (fatcmp95) check_extended_dpb(cpu, services.int21_entry);
         }
     }
     UC(uc_close(cpu));
