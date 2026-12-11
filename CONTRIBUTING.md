@@ -44,7 +44,7 @@ msvc-x86-spc386-release-ccache presets. The latter two share their own cache,
 separate from the default SPC486 tree. The existing explicit SPC486 preset
 remains usable. No CPU implementation changes are implied by this selection.
 
-Both small and large five-step deliveries use
+Small, medium and large five-step deliveries use
 `node test/support/unit/verify-audited-unit-checkpoint.mjs --output-root <fresh-directory>`.
 This runs the complete unit suite plus the other CPU's CTest and SoftPC/CCPU
 units, with separate results and actual worker compile-profile checks.

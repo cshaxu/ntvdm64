@@ -16,6 +16,10 @@
 
 extern void sas_init(PHY_ADDR size), sas_term(void), c_cpu_init(void);
 extern void phy_w32(IU32 address, IU32 value);
+extern void c_cpu_simulate(void);
+extern void c_sas_store(IU32 address, IU8 value);
+extern ULONG c_getEFLAGS(void);
+extern void c_setEFLAGS(ULONG value);
 extern void CALLF(IU32 *operand), RETF(IU32 adjustment), IRET(void);
 extern void c_sas_storew(IU32 address, IU16 value);
 extern IU32 c_sas_dw_at(IU32 address);
@@ -25,6 +29,13 @@ extern IU32 CCPU_save_EIP;
 static jmp_buf fault_boundary;
 static int expect_fault, fault_vector, fault_error, failures, cases;
 static IU32 fault_sp, fault_cpl, fault_ss, fault_cs, fault_ip;
+
+/* No host interception: software INT must reach the original CPU owner. */
+BOOL host_swint_hook(IS32 number)
+{
+    (void)number;
+    return FALSE;
+}
 
 /* Existing original host fault boundary, before CPU changes mode/delivers an
  * exception. This observes real validation, not a replacement validator. */
@@ -154,6 +165,56 @@ static void call_case(int operand, int big, int tss32, int bad)
         tss32 ? "CALL frame TSS32" : "CALL frame TSS16", operand, big);
 }
 
+static void interrupt_case(int operand, int big, int tss32, int bad)
+{
+    IU32 new_sp = tss32 ? 0x18000 : 0x8000;
+    IU32 step = operand ? 4 : 2;
+    IU32 frame = 0x40000 + (big ? new_sp : new_sp & 0xffffu) - 5 * step;
+    prepare(operand, big, 0);
+    descriptor(24, 0x40000, 0x1ffff, 0x93, big);
+    SET_TR_AR_SUPER(tss32 ? XTND_BUSY_TSS : BUSY_TSS);
+    if (tss32) {
+        phy_w32(0x1804, new_sp); c_sas_storew(0x1808, 24);
+    } else {
+        c_sas_storew(0x1802, (IU16)new_sp); c_sas_storew(0x1804, 24);
+    }
+    SET_IDT_BASE(0x2000); SET_IDT_LIMIT(0x407);
+    phy_w32(0x2400, (8u << 16) | 0x2345);
+    phy_w32(0x2404, (operand ? 0xeeu : 0xe6u) << 8);
+    /* Execute INT 80 through the original decoder; its destination contains
+     * the existing D6 FE stop BOP. Neither instruction is emulated here. */
+    c_sas_store(0x31234, 0xcd); c_sas_store(0x31235, 0x80);
+    c_sas_store(0x22345, 0xd6); c_sas_store(0x22346, 0xfe);
+    SET_CPL(0); c_setEFLAGS(2); SET_CPL(3);
+    if (bad == 1) descriptor(24, 0x40000, 0x1ffff, 0x13, big);
+    if (bad == 2) {
+        if (tss32) phy_w32(0x1804, 4);
+        else c_sas_storew(0x1802, 4);
+    }
+    expect_fault = bad;
+    if (!setjmp(fault_boundary)) c_cpu_simulate();
+    if (bad) {
+        int expected_error = bad == 1 ? 24 : 0;
+#ifdef SPC486
+        expected_error = 24;
+#endif
+        check(fault_vector == 12 && fault_error == expected_error &&
+            fault_cpl == 3 && fault_ss == 35 && fault_sp == 0xa5a58000 &&
+            fault_cs == 19 && fault_ip == 0x1234,
+            "INT fault-before-commit", operand, big);
+        return;
+    }
+    check(!fault_vector && GET_CPL() == 0 && GET_CS_SELECTOR() == 8 &&
+        GET_SS_SELECTOR() == 24 && GET_EIP() == 0x2347 &&
+        GET_ESP() == new_sp - 5 * step && c_getEFLAGS() == 2 &&
+        read_item(operand, frame) == 0x1236 &&
+        c_sas_w_at(frame + step) == 19 &&
+        read_item(operand, frame + 2 * step) == 2 &&
+        read_item(operand, frame + 3 * step) == (operand ? 0xa5a58000 : 0x8000) &&
+        c_sas_w_at(frame + 4 * step) == 35,
+        tss32 ? "INT frame TSS32" : "INT frame TSS16", operand, big);
+}
+
 static void return_case(int operand, int big, int interrupt, int bad)
 {
     IU32 new_sp = operand ? 0x12348000 : 0x8000;
@@ -208,6 +269,8 @@ int main(void)
             for (bad = 0; bad < 3; ++bad) {
                 call_case(operand, big, 0, bad);
                 call_case(operand, big, 1, bad);
+                interrupt_case(operand, big, 0, bad);
+                interrupt_case(operand, big, 1, bad);
                 return_case(operand, big, 0, bad);
                 return_case(operand, big, 1, bad);
             }

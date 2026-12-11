@@ -388,9 +388,9 @@ Object.assign(profiles, {
     },
     'ccpu-stack-transition': {
         worker: true, unitComponent: 'mvdm-host',
-        cases: [one('ccpu-stack-transition-test', ['CCPU_STACK_PROFILE cases=48 failures=0'], {
+        cases: [one('ccpu-stack-transition-test', ['CCPU_STACK_PROFILE cases=72 failures=0'], {
             source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_stack_transition_test.c',
-            map: [mapOwner('CALLF', 'call.obj'), mapOwner('RETF', 'ret.obj'), mapOwner('IRET', 'iret.obj')]
+            map: [mapOwner('CALLF', 'call.obj'), mapOwner('RETF', 'ret.obj'), mapOwner('IRET', 'iret.obj'), mapOwner('do_intrupt', 'c_intr.obj')]
         })]
     },
     'ccpu-npx-dispatch': {

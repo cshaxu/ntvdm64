@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 interrupt TSS stack load](evidence/t495-s12-tss-interrupt.md) records the full-ESP fix, dual-profile real INT controls and owner-selected Small delivery.
+
 [T495 C-VID local storage](evidence/t495-s11-cvid-local-storage.md) records the34-file ownership change, device/guest comparisons, final verification and the248-file original-newline follow-up.
 
 [T495 native boot artwork](evidence/t495-s9-winlogo.md) records WINLOGO, media deployment, padded BMP validation and Win95/Win98 runtime evidence.

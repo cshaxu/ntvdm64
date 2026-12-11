@@ -413,7 +413,7 @@ IFN4(
 	 old_sp = GET_ESP();
 
 	 load_SS_cache(new_ss, ss_descr_addr, &ss_entry);
-	 set_current_SP(new_sp);
+	 SET_ESP(new_sp);
 
 	 /*
 	    FORM NEW STACK, VIZ

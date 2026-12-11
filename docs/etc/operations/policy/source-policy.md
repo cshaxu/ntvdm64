@@ -670,3 +670,13 @@ the MIT attribution/license in the component. Original user-provided Win95/
 Win98 WINBOOT.SYS is read-only; decoded artwork exists only in user-selected
 media/installation PATCH directories and isolated test evidence, never in
 release assets. No original guest code is modified or rebuilt.
+
+### Owner-directed full TSS ESP load — T495 S12
+
+Owner2026-12-11 authorizes the single c_intr.c setter substitution after the
+read-only comparison with SoftPC a79c6ccffda27646a63dc5a8d48444fd205a8d55.
+The original XP interrupt implementation remains the owner; its ordinary
+stack-width helper is inappropriate for loading the full TSS pointer. No
+external source tree is a build/runtime dependency. Tests extend the existing
+NTVDM64 stack fixture independently. Original guest bytes are unchanged.
+See [audit and delivery](../../evidence/t495-s12-tss-interrupt.md).

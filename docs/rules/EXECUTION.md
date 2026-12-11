@@ -1,5 +1,19 @@
 # Execution Rules
 
+## Five-step delivery levels
+
+Owner2026-12-11 defines three levels, superseding older small/targeted terminology:
+
+- Small: full cached build, dual-location publication, complete unit tests, commit, push.
+- Medium: Small plus targeted integration tests before commit/push.
+- Large: Small plus full integration tests before commit/push.
+
+Every level runs all maintained SoftPC/CCPU CPU units under both SPC386 and
+SPC486. Small does not run integration tests. Existing S-closure requirements
+select Large unless the owner explicitly specifies another level; T495 S12
+is explicitly authorized as Small. Publication precedes acceptance tests;
+failed tests prevent claiming delivery complete.
+
 ## Publication destination boundary
 
 Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
@@ -89,13 +103,14 @@ before commit/push. Subsequent ordinary S26 batches retain targeted tests.
 
 The owner's T492 S8 unit-test rule applies to both targeted and Full
 five-step delivery. The test step runs the complete maintained unit suite
-once, then the integration scope appropriate to that delivery. An integration
+once, then targeted integration for Medium or full integration for Large. Small
+runs no integration tests. An integration
 selection does not filter the unit suite. Record the unit run's setup, cached
 build, execution and total elapsed time. A bounded development retry can
 select affected unit cases, with final delivery requiring the complete suite.
 
 Owner update 2026-12-10: SPC486 is the default product CPU configuration.
-Both targeted (small) and Full (large) five-step deliveries must run every
+All Small, Medium and Large five-step deliveries must run every
 maintained SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
 verify-audited-unit-checkpoint entry runs the complete default unit suite,
 then the other CPU's CTest and SoftPC/CCPU unit selections. Record separate

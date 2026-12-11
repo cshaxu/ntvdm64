@@ -2,8 +2,17 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S11 is closed.
-T495 remains open. S11 follow-up audited248 newline edits and restored exact XP bytes.
+**No active M/T/S packet.** T495 S12 is closed by owner-selected Small delivery.
+T495 remains open. No integration tests were run for S12.
+
+## S12 Closure Record
+
+[Closure](../history/m0-t495-s12-closure.md) and
+[evidence](../etc/evidence/t495-s12-tss-interrupt.md): one-line full TSS ESP load
+in c_intr.c; real INT matrix passes72 stack assertions on each CPU profile.
+Complete units866/866; package0E250990 dual published with26 matching hashes.
+Mirror increment+1 point/+2 lines. Owner explicitly selected Small: no integration
+acceptance is claimed for this package. Original guest and installations unchanged.
 
 ## S11 Closure Record
 
@@ -172,7 +181,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-3A4EC1AC-6984-403B-B4ED-BCD99FF15E20 (S11, Full36/36 and866 units). Previous T495 S4 P2
+0E250990-6006-4B9B-93B0-F9C30BA420F5 (S12,866 units; no integration by owner direction).
+Previous S11 package3A4EC1AC had Full36/36; that evidence is not new-package integration acceptance. Previous T495 S4 P2
 SPC486 package was D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
 records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
@@ -196,9 +206,9 @@ The73-member guest archive is unchanged. By publication policy, addons and setup
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Frozen S11 non-guest census:1418 files,857 byte-identical,1150 identical after
-evidenced #error exclusions,268 different,3935 points/35925 changed lines.
-The248 later newline deviations have been audited and restored; these counts again describe the working tree.
+Current S12 non-guest census:1418 files,857 byte-identical,1149 identical after
+evidenced #error exclusions,269 different,3936 points/35927 changed lines.
+S12 adds one point/two lines; the248 S11 newline deviations remain restored.
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
