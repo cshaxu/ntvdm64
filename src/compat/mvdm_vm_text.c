@@ -101,9 +101,10 @@ DWORD ntvdm_vm_text_create(const void *bytes, uint32_t count, ntvdm_vm_text **ou
         count != sizeof(h) + h.columns * h.rows * 2)
         return ERROR_INVALID_DATA;
     if (!GetCPInfo(h.codepage, &cp)) return GetLastError();
-    /* Multi-byte cell pairing needs its guest DBCS provider, not independent
-     * byte conversion. Do not silently substitute the host OEM page. */
-    if (cp.MaxCharSize != 1) return ERROR_NOT_SUPPORTED;
+    /* This BIOS contract carries SBCS/DBCS byte cells, not a variable-width
+     * Unicode terminal. Keep the actual page; determine each character from
+     * its bytes below, never from MaxCharSize alone. */
+    if (cp.MaxCharSize > 2) return ERROR_NOT_SUPPORTED;
     text = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*text));
     if (!text) return ERROR_NOT_ENOUGH_MEMORY;
     text->committed = HeapAlloc(GetProcessHeap(), 0, count);
@@ -125,6 +126,76 @@ void ntvdm_vm_text_destroy(ntvdm_vm_text *text)
     HeapFree(GetProcessHeap(), 0, text);
 }
 
+/* Decode from the start of the physical row, so a clipped read beginning on
+ * a trail cell does not reinterpret that byte as an independent character. */
+static DWORD read_wide_cell(UINT page, const BYTE *row, unsigned columns,
+    unsigned wanted, unsigned *position, console_io_cell *out)
+{
+    unsigned x = *position;
+    while (x <= wanted) {
+        char bytes[2]; WCHAR character; unsigned length = 1;
+        bytes[0] = (char)row[x * 2];
+        if (IsDBCSLeadByteEx(page, (BYTE)bytes[0])) {
+            if (x + 1 >= columns) return ERROR_NO_UNICODE_TRANSLATION;
+            bytes[1] = (char)row[(x + 1) * 2]; length = 2;
+        }
+        if (MultiByteToWideChar(page, MB_ERR_INVALID_CHARS, bytes, length,
+                &character, 1) != 1) return ERROR_NO_UNICODE_TRANSLATION;
+        if (wanted < x + length) {
+            *position = x;
+            out->character = character;
+            out->attribute = row[wanted * 2 + 1];
+            if (length == 2) out->attribute |= wanted == x ?
+                COMMON_LVB_LEADING_BYTE : COMMON_LVB_TRAILING_BYTE;
+            return ERROR_SUCCESS;
+        }
+        x += length;
+    }
+    return ERROR_INVALID_DATA;
+}
+
+/* One Unicode cell may occupy one or two OEM cells. Console lead/trail flags
+ * describe occupancy; the conversion API determines the actual encoded length.
+ * Validate the whole request before modifying the staged snapshot. */
+static DWORD write_row(UINT page, const console_io_cell *source, unsigned count,
+    BOOL wide, BYTE *destination)
+{
+    unsigned i;
+    for (i = 0; i < count; ++i) {
+        console_io_cell wire = source[i];
+        char bytes[2]; WCHAR character = wire.character;
+        BOOL substituted = FALSE; int length = 1;
+        if (!wide) {
+            if (wire.attribute > 255 || wire.character > 255) return ERROR_INVALID_DATA;
+            bytes[0] = (char)wire.character;
+        } else {
+            if (wire.attribute & ~(255 | COMMON_LVB_LEADING_BYTE | COMMON_LVB_TRAILING_BYTE))
+                return ERROR_INVALID_DATA;
+            if (wire.attribute & COMMON_LVB_TRAILING_BYTE) return ERROR_NO_UNICODE_TRANSLATION;
+            length = WideCharToMultiByte(page, WC_NO_BEST_FIT_CHARS, &character, 1,
+                bytes, sizeof(bytes), NULL, &substituted);
+            if (!length || substituted) return ERROR_NO_UNICODE_TRANSLATION;
+            if (length == 2) {
+                if (i + 1 >= count || !(wire.attribute & COMMON_LVB_LEADING_BYTE) ||
+                    source[i + 1].character != wire.character ||
+                    (source[i + 1].attribute & ~255) != COMMON_LVB_TRAILING_BYTE)
+                    return ERROR_NO_UNICODE_TRANSLATION;
+            } else if (wire.attribute & COMMON_LVB_LEADING_BYTE)
+                return ERROR_NO_UNICODE_TRANSLATION;
+        }
+        if (destination) {
+            destination[i * 2] = (BYTE)bytes[0];
+            destination[i * 2 + 1] = (BYTE)wire.attribute;
+            if (length == 2) {
+                destination[(i + 1) * 2] = (BYTE)bytes[1];
+                destination[(i + 1) * 2 + 1] = (BYTE)source[i + 1].attribute;
+            }
+        }
+        i += (unsigned)length - 1;
+    }
+    return ERROR_SUCCESS;
+}
+
 static DWORD cells(ntvdm_vm_text *text, const console_io_request *request, console_io_reply *reply)
 {
     ntvdm_vm_text_header *h = header(text);
@@ -132,7 +203,9 @@ static DWORD cells(ntvdm_vm_text *text, const console_io_request *request, conso
     BOOL write = request->operation == CONSOLE_IO_WRITE_CELLS_W || request->operation == CONSOLE_IO_WRITE_CELLS_A;
     BOOL wide = request->operation == CONSOLE_IO_WRITE_CELLS_W || request->operation == CONSOLE_IO_READ_CELLS_W;
     uint32_t count, row, column, index = 0;
+    unsigned position = 0;
     uint8_t *data = (uint8_t *)(h + 1);
+    DWORD error;
     if (s->left < 0 || s->top < 0 || s->right < s->left || s->bottom < s->top ||
         (uint32_t)s->right >= h->columns || (uint32_t)s->bottom >= h->rows ||
         s->width != s->right - s->left + 1 || s->height != s->bottom - s->top + 1)
@@ -142,28 +215,31 @@ static DWORD cells(ntvdm_vm_text *text, const console_io_request *request, conso
     if (write && (!text->staged || request->bytes != count * sizeof(console_io_cell) || !request->data))
         return ERROR_INVALID_STATE;
     if (!write && !reply->data) return ERROR_INVALID_PARAMETER;
-    for (row = (uint32_t)s->top; row <= (uint32_t)s->bottom; ++row)
+    if (write) {
+        for (row = 0; row < (uint32_t)s->height; ++row) {
+            error = write_row(h->codepage, (const console_io_cell *)request->data + row * s->width,
+                s->width, wide, NULL);
+            if (error) return error;
+        }
+        for (row = (uint32_t)s->top; row <= (uint32_t)s->bottom; ++row) {
+            error = write_row(h->codepage, (const console_io_cell *)request->data + index,
+                s->width, wide, data + 2 * (row * h->columns + s->left));
+            if (error) return error;
+            index += s->width;
+        }
+    } else for (row = (uint32_t)s->top; row <= (uint32_t)s->bottom; ++row)
         for (column = (uint32_t)s->left; column <= (uint32_t)s->right; ++column, ++index) {
-            uint8_t *cell = data + 2 * (row * h->columns + column);
             console_io_cell wire;
-            WCHAR character;
-            if (write) {
-                BOOL substituted = FALSE;
-                memcpy(&wire, request->data + index * sizeof(wire), sizeof(wire));
-                if (wire.attribute > 255) return ERROR_INVALID_DATA;
-                character = (WCHAR)wire.character;
-                if (!wide) cell[0] = (BYTE)wire.character;
-                else if (WideCharToMultiByte(h->codepage, WC_NO_BEST_FIT_CHARS,
-                        &character, 1, (char *)cell, 1, NULL, &substituted) != 1 || substituted)
-                    return ERROR_NO_UNICODE_TRANSLATION;
-                cell[1] = (uint8_t)wire.attribute;
+            if (column == (uint32_t)s->left) position = 0;
+            if (wide) {
+                error = read_wide_cell(h->codepage, data + 2 * row * h->columns,
+                    h->columns, column, &position, &wire);
+                if (error) return error;
             } else {
-                character = *cell;
-                if (wide && MultiByteToWideChar(h->codepage, 0, (const char *)cell, 1, &character, 1) != 1)
-                    return ERROR_NO_UNICODE_TRANSLATION;
-                wire.character = (uint16_t)character; wire.attribute = cell[1];
-                memcpy(reply->data + index * sizeof(wire), &wire, sizeof(wire));
+                wire.character = data[2 * (row * h->columns + column)];
+                wire.attribute = data[2 * (row * h->columns + column) + 1];
             }
+            memcpy(reply->data + index * sizeof(wire), &wire, sizeof(wire));
         }
     reply->state = request->state;
     reply->bytes = write ? 0 : count * sizeof(console_io_cell);

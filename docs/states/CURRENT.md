@@ -2,8 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S12 is closed by owner-selected Small delivery.
-T495 remains open. No integration tests were run for S12.
+**No active M/T/S packet.** T495 S13 is closed. T495 remains open.
+S13 completed under the owner's Medium
+delivery override. [S13 closure](../history/m0-t495-s13-closure.md) and
+[evidence](../etc/evidence/t495-s13-guest-codepage.md) record the codepage fix.
+Package5FBE4894 dual published26 hashes; units866/866 (both CPU profiles),
+presentation656 assertions, Win95/Win31 DIR/VER/EDIT return verified.
+Mirror delta0/0; original installations unchanged; owned copies cleaned.
+Commit/push completes this verified batch; no next S is admitted here.
 
 ## S12 Closure Record
 
@@ -30,124 +36,43 @@ package identity remain unchanged, with documentation-only supplementary deliver
 
 ## S10 Closure Record
 
-[Closure](../history/m0-t495-s10-closure.md) and [evidence](../etc/evidence/t495-s10-default-cpu.md): default SPC486, dual-profile CPU
-units,864/864 units and36/36 Full. Package B19F8871 dual published; original
-Win95 MPU-401 Mapper verified. Mirror delta0. Owned copies removed.
+Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s10-closure.md); [evidence](../etc/evidence/t495-s10-default-cpu.md).
 
 ## S9 Closure Record
 
-[Closure](../history/m0-t495-s9-closure.md) and
-[evidence](../etc/evidence/t495-s9-winlogo.md): native WINLOGO extracts original
-media artwork; SETUP deploys LOGO.SYS to the explicit installed PATCH path.
-COMPAT95 accepts legal Win98 BMP padding.33 addon unit groups, four live DOS
-animation/retirement controls, both media roundtrips and setup profiles pass.
-Win95/Win98 show original pixels and reach real Explorer desktops; Win98
-reaches safe power-off, followed by owned host cleanup. Original user roots
-remain unchanged. assets/release contains the new tool and updated SYS;
-mirror delta0, host FC337648 unchanged. No host Full is claimed.
+Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s9-closure.md); [evidence](../etc/evidence/t495-s9-winlogo.md).
 
 ## S8 Closure Record
 
-[Closure](../history/m0-t495-s8-closure.md) and
-[evidence](../etc/evidence/t495-s8-conagent.md): COMPAT95 selects the original
-CONAGENT DOS version from Windows startup notification. Published addon passes
-32 unit groups,15 DOS query controls and Win95 desktop/virtual-disk/exit
-regression. An isolated copy of the owner's Win98 completes IE4 Personal
-Settings, reaches an interactive desktop, exits via Restart255, and reaches
-another interactive desktop in a fresh worker. Original installation/media
-remain unchanged. Host package FC337648 is unchanged from621c9fe3a's verified
-restoration; mirror delta0. No host Full or fresh first-stage run is claimed.
+Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s8-closure.md); [evidence](../etc/evidence/t495-s8-conagent.md).
 
 ## S7 Closure Record
 
-[Closure](../history/m0-t495-s7-closure.md) and
-[evidence](../etc/evidence/t495-s7-extended-dpb.md): FATCMP95 unsupported extended
-DPB fallback works with nonzero caller buffers. Published SYS and the owner's
-O:/pwin98/PATCH copy match.32 addon groups and targeted DOS/Win95 tests pass;
-the original Win95 exit timeout is retained without an asserted root cause.
-Win98 disk-check return0 is proven; complete installation remains manual.
-Host unchanged; mirror delta zero points/zero lines.
+Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s7-closure.md); [evidence](../etc/evidence/t495-s7-extended-dpb.md).
 
 ## S6 Closure Record
 
-[Closure](../history/m0-t495-s6-closure.md) and
-[delivery evidence](../etc/evidence/t495-s6-cmd-dependencies.md): patch packages
-use CMD/native tools without Node or CMake. Build and generated staging CMDs use
-CMD/CMake. Cached builds and targeted regressions pass, including Win95/Win98
-media preparation and rollback without either interpreter. Existing host
-publication is unchanged. Mirror delta zero points/zero lines.
+Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s6-closure.md); [delivery evidence](../etc/evidence/t495-s6-cmd-dependencies.md).
 
 ## S5 Closure Record
 
-[Owner-scoped closure](../history/m0-t495-s5-closure.md) and
-[NLS delivery](../etc/evidence/t495-s5-nls.md): final package
-FC337648-88EB-4E6E-BB0E-A2F6F42BEE00,26 publication hashes,607 units and36
-integration gates with explicit equivalent-input/retry accounting. Win95 desktop,
-WAV/MIDI, LFN and fullscreen checks pass. Win98 reaches second-stage hardware
-initialization; complete installation is not claimed. Mirror delta0 points/0 lines.
+Closed; original scope, validation limits and delivery are retained in [Owner-scoped closure](../history/m0-t495-s5-closure.md); [NLS delivery](../etc/evidence/t495-s5-nls.md).
 
 ## S4 Closure Record
 
-[S4](../etc/evidence/t495-s4-spc486-units.md) closed with CR0.WP, XADD
-and NPX repairs, 601/601 units (155.104s), all 15 source witnesses and SPC386
-stack/NPX/TLB controls. Both product batches completed small five-step delivery.
-Mirror increment: +11 points/+22 lines. S5 remains active; T495 is open.
+Closed; original scope, validation limits and delivery are retained in [S4](../etc/evidence/t495-s4-spc486-units.md).
 
 ## S3 Closure Record
 
-The [SPC486 delivery record](../etc/evidence/t495-s3-spc486-delivery.md)
-and [Full integration receipt](../etc/evidence/t495-s3-spc486-full-verification.json)
-record 36/36 passing integration gates on one dual-published package.
-S3 reused S2 units; S4 added 486 cases.
+Closed; original scope, validation limits and delivery are retained in [SPC486 delivery record](../etc/evidence/t495-s3-spc486-delivery.md); [Full integration receipt](../etc/evidence/t495-s3-spc486-full-verification.json).
 
 ## S2 Closure Record
 
-[S2 units](../etc/evidence/t495-s2-spc486-unit-verification.md): 597/597
-executions, five lanes, 110.653s; alternate-graph CCPU TLB verified. S1 worker
-unchanged; S3 supplied integration acceptance.
+Closed; original scope, validation limits and delivery are retained in [S2 units](../etc/evidence/t495-s2-spc486-unit-verification.md).
 
 ## S1 Closure Record
 
-[S1](../etc/evidence/t495-s1-spc486-build.md): 35 XP branches restored in
-15 files; alternate x86 build passed. Default remains SPC386; S2 tested it.
-
-The [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md)
-records component ownership, the counted RTL retention decision and the
-host display-mode limit.
-T493 retains the number assigned to its separate launch effort.
-The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
-links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
-is an input to the new capability and footprint inventory.
-S1 P1 records the [XP capability matrix and production footprint](../etc/evidence/t494-s1-inventory.md)
-for 13 release images and 799 outer-layer paths. The owner clarified that the
-next audit starts from original `mvdm-host` entrypoints and follows the
-complete production path through any external provider.
-S1 P2 records the [original host closure and exposed interfaces](../etc/evidence/t494-s1-core-closure.md).
-S1 P3 records the [completed research audit and candidate evidence](../etc/evidence/t494-s1-closure-audit.md)
-for all 671 sampled same-image references and 170 additional exports.
-Isolated links verified candidate removals of two NTVDM exports and
-20 compiler-generated WOW32 exports with surviving ordinals preserved.
-S1 P4 records the [source-component closure](../etc/evidence/t494-s1-source-closure.md).
-It reconciles 823 C compiler traces against the selected production graph
-and separates direct include, linked source provider and runtime assembly.
-The two C2-to-F display binds and one A-to-C1 shadowed system API
-are implementation candidates. The C1-to-C2 USER shared-data case
-has its own ownership disposition.
-P4 left the production sources and published package unchanged.
-S1 research is accepted for S2 admission. Its runtime references qualify
-the unchanged baseline package. See the [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence).
-S2 P1 [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion).
-Both destinations and the targeted gates qualify package
-3A6EFE42-C317-4447-90B7-728685872A39.
-S2 P2 [restores the C1 ANSI USER display owner](../etc/evidence/t494-s2-delivery.md#p2-original-ansi-user-display-owner).
-The two original display symbols and all 49 WOW32 name ordinals
-were checked on package 33C63679-B939-4C7C-9F2A-524335308A0C.
-S2 P3 [gives the USER helper its C1 data symbol](../etc/evidence/t494-s2-delivery.md#p3-c1-user-shared-data-namespace).
-All units and the real SOL Options gate passed on package
-74E5F2CF-5990-4C3B-9DDC-0DB325DB350E.
-S2 P4 [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
-Both destinations and targeted verification qualify package
-47BE2143-5532-4FD2-A936-594C48204C64.
+Closed; original scope, validation limits and delivery are retained in [S1](../etc/evidence/t495-s1-spc486-build.md); [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md); [T492 closure](../history/m0-t492-closure.md); [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit); [XP capability matrix and production footprint](../etc/evidence/t494-s1-inventory.md); [original host closure and exposed interfaces](../etc/evidence/t494-s1-core-closure.md); [completed research audit and candidate evidence](../etc/evidence/t494-s1-closure-audit.md); [source-component closure](../etc/evidence/t494-s1-source-closure.md); [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence); [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion); [restores the C1 ANSI USER display owner](../etc/evidence/t494-s2-delivery.md#p2-original-ansi-user-display-owner); [gives the USER helper its C1 data symbol](../etc/evidence/t494-s2-delivery.md#p3-c1-user-shared-data-namespace); [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
 
 ## T494 S3 Closure Record
 

@@ -49,14 +49,29 @@ static DWORD publish_visible_cells(ntvwm_presentation *client,
     codepage=reply.state.count;
     if(codepage<=CP_THREAD_ACP)return ERROR_INVALID_DATA;
     if(!GetCPInfo(codepage,&cp))return GetLastError();
-    if(cp.MaxCharSize!=1)return ERROR_NOT_SUPPORTED;
+    if(cp.MaxCharSize>2)return ERROR_NOT_SUPPORTED;
     for(y=0;y<d->height;++y) {
         for(x=0;x<d->width;++x) {
 
             const BYTE *p=packed+y*d->stride+x*step;
             if(step==3 && p[2])return ERROR_NOT_SUPPORTED;
             row[x].character=p[0];row[x].attribute=p[1];
-            if(codepage!=437) {
+            if(cp.MaxCharSize==2) {
+                const CHAR_INFO *source=cells+(y+snapshot->info.srWindow.Top)*snapshot->info.dwSize.X+
+                    snapshot->info.srWindow.Left+x;
+                row[x].character=source->Char.UnicodeChar;
+                row[x].attribute|=source->Attributes&(COMMON_LVB_LEADING_BYTE|COMMON_LVB_TRAILING_BYTE);
+                if(!(source->Attributes&(COMMON_LVB_LEADING_BYTE|COMMON_LVB_TRAILING_BYTE))) {
+                    char byte=(char)ntvwm_text_glyph(codepage,source->Char.UnicodeChar);
+                    WCHAR character;
+                    /* Preserve the existing one-cell replacement policy. A
+                     * host single-cell glyph must not consume its neighbour
+                     * merely because its OEM encoding needs two bytes. */
+                    if(MultiByteToWideChar(codepage,MB_ERR_INVALID_CHARS,&byte,1,&character,1)!=1)
+                        return ERROR_NO_UNICODE_TRANSLATION;
+                    row[x].character=character;
+                }
+            } else if(codepage!=437) {
                 const CHAR_INFO *source=cells+(y+snapshot->info.srWindow.Top)*snapshot->info.dwSize.X+
                     snapshot->info.srWindow.Left+x;
                 /* Keep the packer's trailing/wide-cell blank, but map actual
@@ -68,7 +83,7 @@ static DWORD publish_visible_cells(ntvwm_presentation *client,
                     row[x].character=ntvwm_text_glyph(codepage,source->Char.UnicodeChar);
             }
         }
-        ZeroMemory(&q,sizeof(q));q.operation=CONSOLE_IO_WRITE_CELLS_A;
+        ZeroMemory(&q,sizeof(q));q.operation=cp.MaxCharSize==2 ? CONSOLE_IO_WRITE_CELLS_W : CONSOLE_IO_WRITE_CELLS_A;
         q.state.width=d->width;q.state.height=1;q.state.right=d->width-1;
         q.state.top=q.state.bottom=y;q.bytes=d->width*sizeof(*row);q.data=(BYTE *)row;
         error=ntvwm_presentation_exchange(client,&q,&reply);if(error)return error;

@@ -323,6 +323,60 @@ static int region_transaction(void)
     return 0;
 }
 
+static int multibyte_pages(void)
+{
+    const struct { UINT page; BYTE first, second; WCHAR character; } cases[] = {
+        {932, 0x82, 0xa0, 0x3042}, {936, 0xd6, 0xd0, 0x4e2d},
+        {949, 0xb0, 0xa1, 0xac00}, {950, 0xa4, 0xa4, 0x4e2d}
+    };
+    unsigned i;
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        struct { ntvdm_vm_text_header h; BYTE cells[8]; } initial = {
+            {4, 1, 0, 0, 0x0607, 3, 0, 437, 16}, {'A',7,0,2,0,3,'B',4}
+        };
+        ntvdm_vm_text *text = NULL;
+        console_io_request q = {0}; console_io_reply r = {0};
+        console_io_cell cells[4], raw[4], clipped;
+        initial.h.codepage = cases[i].page;
+        initial.cells[2] = cases[i].first; initial.cells[4] = cases[i].second;
+        CHECK(!ntvdm_vm_text_create(&initial, sizeof(initial), &text));
+        q.operation = CONSOLE_IO_READ_CELLS_W;
+        q.state.width = 4; q.state.height = 1; q.state.right = 3; r.data = (BYTE *)cells;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(cells[0].character == 'A' && cells[0].attribute == 7);
+        CHECK(cells[1].character == cases[i].character && cells[1].attribute == (2|COMMON_LVB_LEADING_BYTE));
+        CHECK(cells[2].character == cases[i].character && cells[2].attribute == (3|COMMON_LVB_TRAILING_BYTE));
+        CHECK(cells[3].character == 'B' && cells[3].attribute == 4);
+        q.state.width = 1; q.state.left = q.state.right = 2; r.data = (BYTE *)&clipped;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(clipped.character == cases[i].character && (clipped.attribute & COMMON_LVB_TRAILING_BYTE));
+        q.operation = CONSOLE_IO_PUBLICATION_BEGIN;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        q.operation = CONSOLE_IO_WRITE_CELLS_W;
+        q.state.width = 4; q.state.left = 0; q.state.right = 3;
+        q.data = (BYTE *)cells; q.bytes = sizeof(cells);
+        cells[0].character = 'Z'; cells[2].attribute = COMMON_LVB_LEADING_BYTE | 3;
+        CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_NO_UNICODE_TRANSLATION);
+        q.operation = CONSOLE_IO_READ_CELLS_A; r.data = (BYTE *)raw;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(raw[0].character == 'A' && raw[1].character == cases[i].first && raw[2].character == cases[i].second);
+        cells[2].attribute = COMMON_LVB_TRAILING_BYTE | 3;
+        q.operation = CONSOLE_IO_WRITE_CELLS_W;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(!ntvdm_vm_text_finish(text, ERROR_SUCCESS));
+        q.operation = CONSOLE_IO_READ_CELLS_A;
+        CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+        CHECK(raw[0].character == 'Z' && raw[1].character == cases[i].first && raw[2].character == cases[i].second);
+        ntvdm_vm_text_destroy(text);
+        initial.cells[6] = cases[i].first;
+        CHECK(!ntvdm_vm_text_create(&initial, sizeof(initial), &text));
+        q.operation = CONSOLE_IO_READ_CELLS_W;
+        CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_NO_UNICODE_TRANSLATION);
+        ntvdm_vm_text_destroy(text);
+    }
+    return 0;
+}
+
 int main(void)
 {
     struct { ntvdm_vm_text_header h; uint8_t cells[8]; } frame = {
@@ -337,6 +391,7 @@ int main(void)
     void *application;
     uint32_t application_bytes;
     CHECK(!codepage_isolation());
+    CHECK(!multibyte_pages());
     CHECK(!region_transaction());
     CHECK(!publication_video());
     CHECK(!fill_transaction());
@@ -497,7 +552,7 @@ int main(void)
     frame.h.codepage = CP_OEMCP;
     CHECK(ntvdm_vm_text_create(&frame, sizeof(frame), &text) == ERROR_INVALID_DATA);
     CHECK(!text);
-    frame.h.codepage = 932;
+    frame.h.codepage = CP_UTF8;
     CHECK(ntvdm_vm_text_create(&frame, sizeof(frame), &text) == ERROR_NOT_SUPPORTED);
     CHECK(!text);
     printf("PASS %u VM text ownership/publication assertions\n", checks);

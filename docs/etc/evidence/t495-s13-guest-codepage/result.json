@@ -1,0 +1,76 @@
+{
+  "baseline": "21c171e43",
+  "package": "5FBE4894-5958-43D8-8446-6F360DCEF901",
+  "delivery": "Medium",
+  "cachedBuildExit": 0,
+  "publishedHashes": 26,
+  "units": 866,
+  "unitCpuProfiles": [
+    "spc386",
+    "spc486"
+  ],
+  "presentationAssertions": 656,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "guestChanged": false,
+  "fullRun": false,
+  "installedCopies": [
+    {
+      "source": "O:/drivec95",
+      "stage": "O:/tmp/nE99",
+      "dir": true,
+      "ver": true,
+      "editDisplay": true,
+      "editInput": true,
+      "editReturned": true
+    },
+    {
+      "source": "O:/w31",
+      "stage": "O:/tmp/n1C2",
+      "dir": true,
+      "ver": true,
+      "editDisplay": true,
+      "editReturned": true
+    }
+  ],
+  "cleanup": [
+    {
+      "path": "O:/tmp/nF65",
+      "absent": true
+    },
+    {
+      "path": "O:/tmp/nE99",
+      "absent": true
+    },
+    {
+      "path": "O:/tmp/n1C2",
+      "absent": true
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/compat/mvdm_vm_text.c",
+      "sha256": "3444004ae0c5861a13813b7c3610ac34a208055a0796269758509e96ed858dfa"
+    },
+    {
+      "path": "src/compat/native_console_publication.c",
+      "sha256": "fdcf9411b04c5a902f7434d8e822ed47f1ba50dcd9d188dbe794f05fd2b70881"
+    },
+    {
+      "path": "test/compat/vm_text_test.c",
+      "sha256": "a6e168e01fbfb0cd1308cacce0a598df0c4c12dae65712634bd6ba1ef1b9713b"
+    },
+    {
+      "path": "test/integration/native-console/ntvwm_presentation_test.c",
+      "sha256": "cb78082af0ed6435c135bcdbb3483443d7c0e27ef52e86481852d089b96d538d"
+    }
+  ],
+  "limits": [
+    "BIOS byte-cell contract supports legacy SBCS/DBCS, not UTF-8 guest snapshots.",
+    "Unrepresentable single-cell host glyphs retain existing question-mark projection; no adjacent cell expansion.",
+    "No claim of complete Chinese IME/font coverage from ASCII native command acceptance.",
+    "Desktop test completion used owned runtime retirement; not a new Windows shutdown acceptance."
+  ]
+}

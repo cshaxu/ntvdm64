@@ -1,0 +1,8 @@
+[
+  {
+    "name": "ntvwm-presentation-test",
+    "expected": "00000000",
+    "observerExit": 0,
+    "result": "pass"
+  }
+]

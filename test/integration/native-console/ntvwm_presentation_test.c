@@ -73,7 +73,7 @@ static DWORD WINAPI peer(void *context)
             video_final=TRUE;
         ++state->calls;
         if(state->physical && (request.operation==CONSOLE_IO_VIDEO_BEGIN ||
-            request.operation==CONSOLE_IO_PRESENT_BARRIER || request.operation==CONSOLE_IO_WRITE_CELLS_W))return ERROR_INVALID_FUNCTION;
+            request.operation==CONSOLE_IO_PRESENT_BARRIER || (request.operation==CONSOLE_IO_WRITE_CELLS_W && state->codepage!=936)))return ERROR_INVALID_FUNCTION;
         if(state->mode==0) {
             /* This case calls the generic barrier explicitly below; the
              * sequence-specific final barrier belongs to presentation_end. */
@@ -199,7 +199,7 @@ static DWORD WINAPI peer(void *context)
                 }
             } else if(request.operation==CONSOLE_IO_CODE_PAGE) {
                 reply.state.count=state->codepage;
-            } else if(request.operation==CONSOLE_IO_WRITE_CELLS_A) {
+            } else if(request.operation==CONSOLE_IO_WRITE_CELLS_A || request.operation==CONSOLE_IO_WRITE_CELLS_W) {
                 if(state->physical && (!state->region_prepared || request.state.left<0 ||
                     request.state.top<0 || request.state.right>=state->region_width ||
                     request.state.bottom>=state->region_height))return ERROR_INVALID_DATA;
@@ -266,8 +266,8 @@ static void run_case(unsigned mode)
     WCHAR name[120];HANDLE pipe=NULL,client=INVALID_HANDLE_VALUE,thread=NULL,stop=NULL,process=NULL;
     ntvwm_presentation *endpoint=NULL;peer_state state={0};DWORD error,exit_code=0;
     console_io_request request={0};console_io_reply reply;
-    UINT codepage=mode==23 ? 850 : 437;
-    BOOL physical=mode==22 || mode==23;
+    UINT codepage=mode==24 ? 936 : mode==23 ? 850 : 437;
+    BOOL physical=mode==22 || mode==23 || mode==24;
     if(physical)mode=11;
     swprintf_s(name,120,L"\\\\.\\pipe\\ntvwm-presentation-test-%lu-%u",GetCurrentProcessId(),mode);
     pipe=CreateNamedPipeW(name,PIPE_ACCESS_DUPLEX|FILE_FLAG_FIRST_PIPE_INSTANCE,
@@ -428,11 +428,13 @@ static void run_case(unsigned mode)
                         CHECK(SetConsoleScreenBufferSize(buffer,(COORD){20,16}));
                         CHECK(SetConsoleWindowInfo(buffer,TRUE,&viewport));
                         if(codepage==850)CHECK(WriteConsoleOutputCharacterW(buffer,L"\x00f8",1,(COORD){0,8},&count) && count==1);
+                        if(codepage==936)CHECK(WriteConsoleOutputCharacterW(buffer,L"\x2502",1,(COORD){0,8},&count) && count==1);
                         CHECK(!ntvwm_presentation_flush(endpoint,&font));
                         if(codepage==850) {
                             fprintf(log_file,"CP850 o-slash glyph=%04x expected=009b\n",state.first_glyph);
                             CHECK(state.first_glyph==0x9b);
                         }
+                        if(codepage==936)CHECK(state.first_glyph==L'?');
                         CHECK(!state.screen.cursor_visible && state.cell_writes>0);
                         CHECK(GetConsoleScreenBufferInfo(buffer,&after));
                         CHECK(after.dwCursorPosition.X==5 && after.dwCursorPosition.Y==2);
@@ -759,7 +761,7 @@ int wmain(int argc,WCHAR **argv)
          * Verify exact injected-input order before changing Console geometry;
          * do not weaken the queue-count assertions or wait out the event. */
         run_case(7);run_case(8);run_case(19);
-        for(mode=0;mode<=23;++mode)
+        for(mode=0;mode<=24;++mode)
             if(mode!=7 && mode!=8 && mode!=16 && mode!=19)run_case(mode);
     }
     fprintf(log_file,"NTVWM-PRESENTATION checks=%u failures=%u named-pipe=yes production-activation=no\n",checks,failures);

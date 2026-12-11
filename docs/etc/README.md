@@ -3395,3 +3395,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [T495 S6 tools CMD dependencies](evidence/t495-s6-cmd-dependencies.md).
 
 - [T495 S10 default CPU and matrix](evidence/t495-s10-default-cpu.md).
+
+- [T495 S13 guest-codepage command text](evidence/t495-s13-guest-codepage.md).

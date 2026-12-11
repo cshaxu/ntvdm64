@@ -1,0 +1,20 @@
+{
+  "publishedPackage": "B19F8871-AC65-40FA-BA03-AA3F4458D875",
+  "installationSource": "O:/drivec95",
+  "productionChanged": false,
+  "originalGuestChanged": false,
+  "codepageBefore": 936,
+  "systemCodepage": 437,
+  "commandBeforeAL": 50,
+  "changeResult": 0,
+  "changeCarry": false,
+  "codepageControl": 437,
+  "commandControlAL": 0,
+  "restoreResult": 0,
+  "restoreCarry": false,
+  "command": "ver",
+  "observedOutput": "Microsoft Windows [Version 10.0.26300.10251]",
+  "sourceBlock": "src/compat/mvdm_vm_text.c:106",
+  "otherBoundary": "src/compat/native_console_publication.c rejects MaxCharSize != 1; full DBCS implementation not yet done",
+  "status": "root cause diagnosed; not repaired"
+}

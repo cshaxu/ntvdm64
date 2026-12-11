@@ -1,0 +1,17 @@
+[
+  {
+    "name": "final-win95",
+    "path": "O:\\tmp\\nF65",
+    "alreadyRemoved": true
+  },
+  {
+    "name": "final2-win95",
+    "path": "O:\\tmp\\nE99",
+    "retired": "2548\tO:\\tmp\\nE99\\system32\\run16.exe\r\n26224\tO:\\tmp\\nE99\\system32\\ntsrv.exe\r\n26304\tO:\\tmp\\nE99\\system32\\ntcon.exe\r\n25700\tO:\\tmp\\nE99\\system32\\ntvdm.exe"
+  },
+  {
+    "name": "final-win31",
+    "path": "O:\\tmp\\n1C2",
+    "retired": "6776\tO:\\tmp\\n1C2\\system32\\run16.exe\r\n27100\tO:\\tmp\\n1C2\\system32\\ntsrv.exe\r\n1384\tO:\\tmp\\n1C2\\system32\\ntcon.exe\r\n26888\tO:\\tmp\\n1C2\\system32\\ntvdm.exe"
+  }
+]
