@@ -1,0 +1,117 @@
+[
+  {
+    "name": "AUTOEXEC.NT",
+    "sha256": "85d7827664239f0dcbdcb8a002f341aa14af08214c27bcde5877239c268750fa",
+    "release": null
+  },
+  {
+    "name": "compat95.sys",
+    "sha256": "622da300a1cb7549b1fb6334a9a1bb832cd182d577f71bd4784edcda28a7e5cc",
+    "release": "622da300a1cb7549b1fb6334a9a1bb832cd182d577f71bd4784edcda28a7e5cc"
+  },
+  {
+    "name": "CONFIG.NT",
+    "sha256": "f650104e60ee64ec3f4f52c84ff2a770bf4f266e64b40bcbbe2d6b1bbc49711d",
+    "release": null
+  },
+  {
+    "name": "DRVCFG.CMD",
+    "sha256": "72986a1330c6c2b0c88cb9915f536c7fca9a6ff745a5fa756c9521e2b922e087",
+    "release": null
+  },
+  {
+    "name": "FATCMP95.DLL",
+    "sha256": "d8ad8dc17400d0fa0d8f2f3fd0f69c966a152dcb970abe3143094cbcb76821c7",
+    "release": "d8ad8dc17400d0fa0d8f2f3fd0f69c966a152dcb970abe3143094cbcb76821c7"
+  },
+  {
+    "name": "FATCMP95.SYS",
+    "sha256": "f944960d5b2ca60d7aaeca6fb68636e58513c8ad244c0b8932bf92b86aac829b",
+    "release": "f944960d5b2ca60d7aaeca6fb68636e58513c8ad244c0b8932bf92b86aac829b"
+  },
+  {
+    "name": "INI.EXE",
+    "sha256": "cd255d90ba8b8b9d016f4ca37636812420c1b110ac839cc16a3e514b7944b805",
+    "release": "cd255d90ba8b8b9d016f4ca37636812420c1b110ac839cc16a3e514b7944b805"
+  },
+  {
+    "name": "INSIGNIA.386",
+    "sha256": "bb964d70fc5ffbe65466e597d0180c614b75fa7a604523cf5f8bc60cb3c3613b",
+    "release": "bb964d70fc5ffbe65466e597d0180c614b75fa7a604523cf5f8bc60cb3c3613b"
+  },
+  {
+    "name": "ioscmp95.386",
+    "sha256": "f68907351cdb2b04d300ab62addcdf7553afc8b4d185d819c11e65e54b78b1a4",
+    "release": "f68907351cdb2b04d300ab62addcdf7553afc8b4d185d819c11e65e54b78b1a4"
+  },
+  {
+    "name": "KRNLEXEC.SYS",
+    "sha256": "1aab3245fdfb6af9c9bb1ca8b7b89bde3ab7d8ed08eadc49bf0c4763f2dd2bc9",
+    "release": "1aab3245fdfb6af9c9bb1ca8b7b89bde3ab7d8ed08eadc49bf0c4763f2dd2bc9"
+  },
+  {
+    "name": "lfncmp95.386",
+    "sha256": "0f26bb921f5c5f1256bec1eca09846cc5eb57f505c96e7988130da6e9c79ee46",
+    "release": "0f26bb921f5c5f1256bec1eca09846cc5eb57f505c96e7988130da6e9c79ee46"
+  },
+  {
+    "name": "LFNCMP95.DLL",
+    "sha256": "d9cf075aa8e83f68104f90530b9b6de76859733d20484e79d2292e4c321926ea",
+    "release": "d9cf075aa8e83f68104f90530b9b6de76859733d20484e79d2292e4c321926ea"
+  },
+  {
+    "name": "LOCALE.EXE",
+    "sha256": "5e6395d0ba1aec5e073b5e0c992f3af08d901f36439618d9204d42f676af281d",
+    "release": "5e6395d0ba1aec5e073b5e0c992f3af08d901f36439618d9204d42f676af281d"
+  },
+  {
+    "name": "MLTITASK.386",
+    "sha256": "8e6e82aeb5e68aea63243ebc4f050afd4df8081b6439650ec9f611c9888c5480",
+    "release": "8e6e82aeb5e68aea63243ebc4f050afd4df8081b6439650ec9f611c9888c5480"
+  },
+  {
+    "name": "NLSSET.COM",
+    "sha256": "9bf41157cbb6b85d40ff1327d9086395fa8c744856f8e1b09895be3fcb5b486f",
+    "release": "9bf41157cbb6b85d40ff1327d9086395fa8c744856f8e1b09895be3fcb5b486f"
+  },
+  {
+    "name": "pdbcmp95.386",
+    "sha256": "7eb6d7c41553ccdadaf96c1b41732948711b182e28ad6a5ab104071a9c7480d4",
+    "release": "7eb6d7c41553ccdadaf96c1b41732948711b182e28ad6a5ab104071a9c7480d4"
+  },
+  {
+    "name": "PIF.EXE",
+    "sha256": "31f2793179a96aa36ca8419ea9053b8df59a5c0aa47c77067e39771f3fdee13a",
+    "release": "31f2793179a96aa36ca8419ea9053b8df59a5c0aa47c77067e39771f3fdee13a"
+  },
+  {
+    "name": "rmmcmp95.386",
+    "sha256": "ccc8d6f93ff6e4a29938567c800d328cdde8097f5e1a3e99c44a2d4352d17663",
+    "release": "ccc8d6f93ff6e4a29938567c800d328cdde8097f5e1a3e99c44a2d4352d17663"
+  },
+  {
+    "name": "ROOT.DOS",
+    "sha256": "23b73cc0b5ee11728b2aac7716cc2cd1d0bc177855733b7c9964bdd989019074",
+    "release": null
+  },
+  {
+    "name": "tmrcmp98.386",
+    "sha256": "5a8c5c26552cdfb3b083835b004a54a8de1e2d823344520b23afdc5221a30cfe",
+    "release": "5a8c5c26552cdfb3b083835b004a54a8de1e2d823344520b23afdc5221a30cfe"
+  },
+  {
+    "name": "TMRCMP98.DLL",
+    "sha256": "f8422e4f2530c96eb8810a94c93caf72aa6a9424d61005ce9a327038dc634a93",
+    "release": "f8422e4f2530c96eb8810a94c93caf72aa6a9424d61005ce9a327038dc634a93"
+  },
+  {
+    "name": "WIN.CMD",
+    "sha256": "7973056d3c94549f14540dcd39b5430feaaa8d67d9f848350ed7554080f30cac",
+    "release": null
+  },
+  {
+    "name": "WIN.PIF",
+    "sha256": "dc4b72d133775a8c4b94fc2501e88dcea7d871d5ec3574570c4ea151d60b0a4e",
+    "release": null
+  }
+]

@@ -28,7 +28,7 @@
     },
     {
       "name" : "startup.asm",
-      "sha256" : "C16F9DD91370685E04101A0EF57BA9FC22DE26F4BD2E4E3E821F146D1503EED5"
+      "sha256" : "23979791AD91C1B3F1EC093D0D0B7E7C709977FCC2B45F4D481BC17C9F3B9405"
     },
     {
       "name" : "rmd.asm",
@@ -73,7 +73,7 @@
   ],
   "validation" : "Unused offline RMM provider removed; real Win95 default-profile startup and DOS prompt inheritance passed; no original guest instructions changed; known exit 1 retained"
 ,
-"sha256":"47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"}
+"sha256":"622DA300A1CB7549B1FB6334A9A1BB832CD182D577F71BD4784EDCDA28A7E5CC"}
 ,
 {
   "acceptance" : "candidate",

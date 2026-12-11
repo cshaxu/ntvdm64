@@ -3,7 +3,7 @@
 enum {
     REQUEST, IOS_PREPARE, K_COUNTER, K_RETURN, MULTIPLEX, READ_VECTOR, SWAP_VECTOR,
     INT19, LPT_STRATEGY, LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD,
-    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, SYMBOLS
+    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, SYMBOLS
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
@@ -88,16 +88,16 @@ static void version_dos(uc_engine *cpu, uint32_t number, void *context)
 }
 static void verify_version(machine_bytes payload, const uint32_t *offset)
 {
-    static const char *names[] = {"WIN.COM", "VMM32.VXD", "WININIT.EXE"};
+    static const char *names[] = {"WIN.COM", "VMM32.VXD", "WININIT.EXE", "CONAGENT.EXE"};
     static const uint16_t selections[] = {0x0a07, 0x0007, 0x3205};
     static const uint8_t predecessor[] = {0xcd, 0xfe, 0xcf};
     uint32_t at = offset[VERSIONS];
-    for (unsigned i = 0; i < 3; ++i) {
+    for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         size_t n = strlen(names[i]);
         CHECK(*machine_slice(payload, at++, 1) == n);
         CHECK(!memcmp(machine_slice(payload, at, n), names[i], n)); at += (uint32_t)n;
         CHECK(*machine_slice(payload, at++, 1) == 7);
-        CHECK(*machine_slice(payload, at++, 1) == 10);
+        CHECK(*machine_slice(payload, at++, 1) == (i == 3 ? 0 : 10));
     }
     CHECK(*machine_slice(payload, at, 1) == 0);
     for (unsigned i = 0; i < 4; ++i) {
@@ -119,7 +119,7 @@ static void verify_version(machine_bytes payload, const uint32_t *offset)
         invoke(cpu, offset[VERSION_ENTRY], RETURN_IP, 1);
         CHECK(f.calls == (i == 3 ? 1u : 2u));
         CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x1234);
-        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (i == 0 ? 0x0a07u : 0x3205u));
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (i < 2 ? selections[i] : 0x3205u));
         CHECK(machine_reg(cpu, UC_X86_REG_CX) == 0x4567);
         CHECK(machine_reg(cpu, UC_X86_REG_DX) == 0x89ab);
         CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4444);
@@ -130,6 +130,59 @@ static void verify_version(machine_bytes payload, const uint32_t *offset)
         CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 0xffff) == 0x203);
         UC(uc_close(cpu));
     }
+}
+
+static void startup_predecessor(uc_engine *cpu, uint32_t number, void *context)
+{
+    unsigned *calls = context;
+    uint32_t stack = 16 * machine_reg(cpu, UC_X86_REG_SS) + machine_reg(cpu, UC_X86_REG_SP);
+    CHECK(number == 0xfd);
+    ++*calls;
+    /* Existing 1605 observer calls its predecessor with live interrupt FLAGS;
+     * other notifications tail-chain the original interrupt frame. */
+    CHECK(machine_word(cpu, stack + 4) == (machine_reg(cpu, UC_X86_REG_AX) == 0x1605 ? 2 : 0x202));
+    machine_set(cpu, UC_X86_REG_AX, 0xbeef);
+    machine_set(cpu, UC_X86_REG_CX, 0x2468);
+    machine_put_word(cpu, stack + 4, 0x203);
+}
+
+static void verify_startup_version(machine_bytes payload, const uint32_t *offset)
+{
+    static const struct { uint16_t function, windows; uint8_t minor; } cases[] = {
+        {0x1605, 0x0400, 0}, {0x1605, 0x040a, 10}, {0x1605, 0x0400, 0},
+        {0x1605, 0x030a, 0}, {0x1605, 0x040a, 10}, {0x1604, 0, 10},
+        {0x1606, 0x040a, 0}, {0x1605, 0x0400, 0}
+    };
+    static const uint8_t predecessor[] = {0xcd, 0xfd, 0xcf};
+    unsigned calls = 0;
+    uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+    uc_hook hook;
+    UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+    UC(uc_mem_write(cpu, 0x31100, predecessor, sizeof(predecessor)));
+    machine_put(cpu, DRIVER + offset[OLD2F], 0x31000100);
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)startup_predecessor, &calls, 1, 0));
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        machine_set(cpu, UC_X86_REG_SS, 0x5000);
+        machine_set(cpu, UC_X86_REG_AX, cases[i].function);
+        machine_set(cpu, UC_X86_REG_DI, cases[i].windows);
+        machine_set(cpu, UC_X86_REG_BX, 0x1234);
+        machine_set(cpu, UC_X86_REG_CX, 0);
+        machine_set(cpu, UC_X86_REG_DX, 0);
+        machine_set(cpu, UC_X86_REG_DS, 0x4444);
+        machine_set(cpu, UC_X86_REG_ES, 0x5555);
+        machine_set(cpu, UC_X86_REG_SI, 0x6666);
+        machine_set(cpu, UC_X86_REG_BP, 0x7777);
+        machine_set(cpu, UC_X86_REG_EFLAGS, 2);
+        invoke(cpu, offset[STARTUP_ENTRY], RETURN_IP, 1);
+        CHECK(calls == i + 1);
+        CHECK(machine_word(cpu, DRIVER + offset[AGENT_VERSION]) == (7u | (cases[i].minor << 8)));
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0xbeef && machine_reg(cpu, UC_X86_REG_CX) == 0x2468);
+        CHECK(machine_reg(cpu, UC_X86_REG_DI) == cases[i].windows && machine_reg(cpu, UC_X86_REG_BX) == 0x1234);
+        CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4444 && machine_reg(cpu, UC_X86_REG_ES) == 0x5555);
+        CHECK(machine_reg(cpu, UC_X86_REG_SI) == 0x6666 && machine_reg(cpu, UC_X86_REG_BP) == 0x7777);
+        CHECK(machine_reg(cpu, UC_X86_REG_DX) == 0 && (machine_reg(cpu, UC_X86_REG_EFLAGS) & 0xffff) == 0x203);
+    }
+    UC(uc_close(cpu));
 }
 
 static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32_t *offset,
@@ -232,6 +285,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets)
     CHECK(offsets.size == sizeof(offset) && payload.size < 65536);
     memcpy(offset, offsets.data, sizeof(offset));
     verify_version(payload, offset);
+    verify_startup_version(payload, offset);
     for (i = 0; i < SYMBOLS; ++i) CHECK(offset[i] < payload.size);
     fputs("{\"result\":\"pass\",\"scope\":\"real instructions, synthetic DOS data\",\"cases\":[", stdout);
     for (which = 0; which < sizeof(names) / sizeof(names[0]); ++which) {

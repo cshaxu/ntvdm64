@@ -2,44 +2,19 @@
 
 ## Current Work
 
-**Active: M0 T495 S8** — Win98 installed startup crash.
+**No active M/T/S packet.** T495 S8 is closed; T495 remains open.
 
-## Active Packet
+## S8 Closure Record
 
-| Packet field | Admitted scope |
-| --- | --- |
-| Identifier Mode | M0 T495 S8, Ordinary Mode. |
-| Candidate Proposal | [Inherited T495 scope](../proposals/proposal-ntvdm-486-profile-001.md). |
-| Admission And Approval | Owner reports third-stage crash and subsequent O:/drivec98/WINDOWS/PATCH/WIN.CMD immediate failure. |
-| Objective | Reproduce in an isolated copy, identify and repair the actual startup failure, preserve Win95 compatibility. |
-| Reference Baseline | b954ea93c; released host FC337648; owner's installed Win98 copy read-only. |
-| Files And ABI Surface | Addons and setup launch configuration as supported by evidence; no planned host ABI change. |
-| Non-goals | Original guest/NTDOS mutation, reinstalling the owner's system, raw host disk writes. |
-| Applicable Rules | Addon-first repair; CMD/native tools entrypoints; independent O:/tmp runtime and installation; no Computer Use. |
-| Verification | Exact input identities, native private-desktop observation, targeted controls and relevant Win95 regressions. |
-| Similar-Issue Sweep | Check both publication destinations, all thirteen host component hashes/UUIDs, and installed addon identities; preserve the earlier crash as unproven. |
-| Expected Markers | Actual failure and corrected original Windows startup/desktop, not process survival. |
-| Asset Needs | Existing formal runtime and owner installation copied into isolation; original source remains unchanged. |
-| Reporting Requirements | Root cause, candidate versus proven results, source/binary hashes, screenshots where useful, mirror delta. |
-| Stop Conditions | Unapproved original guest/host changes or risk to owner installation. |
-| Exit Criteria | Repair validated, applicable publication/tests/commit/push; explicitly record any remaining installation gap. |
-| Original Owner Request | 第三阶段安装没有进入桌面而是崩溃，后续 WIN.CMD 闪退无法启动。 |
-
-## S8 Current Evidence
-
-The installed PATCH payloads all match assets/release. Host Defender events1116/
-1117 record O:/WINNT/system32/ntvdm.exe detection and quarantine at2026-12-11
-04:26 UTC, including a running process. The file was absent before restoration. The isolated
-runtime copy was quarantined at04:30 UTC during hash verification (error225),
-before guest execution. This establishes the subsequent launch blocker, not
-the cause of the earlier third-stage failure. No security settings, original
-installation or production code were changed. Evidence and isolated runner:
-build/t495-s8/defender-events.json and reproduce.mjs. Owner then requested recompilation and dual-location restoration. The rebuilt
-EXE differs from the prior publication only in PE timestamps; all26 component
-hashes and package UUIDs pass after transactional restoration to assets/release
-and O:/WINNT/system32, with updated matching manifests. Evidence:
-build/t495-s8/restore-result.json. No Defender settings changed, and Win98 was
-not started; owner manual testing is next. S8 is not closed.
+[Closure](../history/m0-t495-s8-closure.md) and
+[evidence](../etc/evidence/t495-s8-conagent.md): COMPAT95 selects the original
+CONAGENT DOS version from Windows startup notification. Published addon passes
+32 unit groups,15 DOS query controls and Win95 desktop/virtual-disk/exit
+regression. An isolated copy of the owner's Win98 completes IE4 Personal
+Settings, reaches an interactive desktop, exits via Restart255, and reaches
+another interactive desktop in a fresh worker. Original installation/media
+remain unchanged. Host package FC337648 is unchanged from621c9fe3a's verified
+restoration; mirror delta0. No host Full or fresh first-stage run is claimed.
 
 ## S7 Closure Record
 
@@ -163,8 +138,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T495 S4 P2 SPC486 publication package is
-D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
+VCDEX.DLL and VJOY.DLL. Current host package is
+FC337648-88EB-4E6E-BB0E-A2F6F42BEE00 (restored621c9fe3a). Previous T495 S4 P2
+SPC486 package was D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
 records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC386. The previous S7 package

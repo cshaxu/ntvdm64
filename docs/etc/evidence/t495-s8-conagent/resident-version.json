@@ -1,0 +1,8 @@
+{
+  "scope": "read-only resident SETVER table, not a PSP",
+  "physicalOffset": "0x630d",
+  "version": [
+    7,
+    10
+  ]
+}

@@ -20,6 +20,12 @@
    and later ordinary launches. There is no FINISH.CMD step.
 
 Setup always supplies `/IS`, at the owner's request, to skip ScanDisk.
+The installed COMPAT95.SYS selects the original console agent's DOS version
+from Windows' startup notification (Win95 7.00, Win98 7.10). This lets IE4's
+first-login console helper start without adding a version-selection prompt or
+skipping Active Setup. The scripts consume the current assets/release driver;
+no separate Win98 driver or bundled payload directory is needed.
+
 ## Cabinet preparation
 
 The preparation script scans every CAB file in the media directory read-only.

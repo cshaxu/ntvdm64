@@ -1,0 +1,601 @@
+{
+  "cases": [
+    {
+      "name": "lfncmp95-vdd-request",
+      "component": "addon",
+      "architecture": "x86",
+      "passed": true,
+      "images": [
+        "LFNCMP95.DLL"
+      ],
+      "elapsedMs": 64,
+      "inputs": [
+        {
+          "id": "lfncmp95-contract",
+          "sha256": "66DD67E1C13A0B779612B02EADCD214E4BDF39F214B84A693BAE13A29A89B871"
+        }
+      ]
+    },
+    {
+      "name": "tmrcmp98-vdd-clock",
+      "component": "addon",
+      "architecture": "x86",
+      "passed": true,
+      "images": [
+        "TMRCMP98.DLL"
+      ],
+      "elapsedMs": 64,
+      "inputs": [
+        {
+          "id": "tmrcmp98-contract",
+          "sha256": "E19482B40D872681DF4057D532F8A437C8D9BABA73B29AFD4E19E1A73180336F"
+        }
+      ]
+    },
+    {
+      "name": "locale",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "locale.exe"
+      ],
+      "elapsedMs": 383,
+      "inputs": [
+        {
+          "id": "locale",
+          "sha256": "5E6395D0BA1AEC5E073B5E0C992F3AF08D901F36439618D9204D42F676AF281D"
+        }
+      ]
+    },
+    {
+      "name": "cab",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "cab.exe"
+      ],
+      "elapsedMs": 1558,
+      "inputs": [
+        {
+          "id": "cab",
+          "sha256": "ED4CCB71D76F73458F6BE75DBAA6AF7D1E6F8CBAF60D34C854C6C94E18C6BE40"
+        }
+      ]
+    },
+    {
+      "name": "grp",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "grp.exe"
+      ],
+      "elapsedMs": 1856,
+      "inputs": [
+        {
+          "id": "grp",
+          "sha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292"
+        }
+      ]
+    },
+    {
+      "name": "lnk",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "lnk.exe"
+      ],
+      "elapsedMs": 437,
+      "inputs": [
+        {
+          "id": "lnk",
+          "sha256": "12B676436F8B5ADCD0A7CFFA8B130F856DD63DEE57F11D06B2469540550DE651"
+        }
+      ]
+    },
+    {
+      "name": "pif",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "pif.exe"
+      ],
+      "elapsedMs": 699,
+      "inputs": [
+        {
+          "id": "pif",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+        }
+      ]
+    },
+    {
+      "name": "ini",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "ini.exe"
+      ],
+      "elapsedMs": 3382,
+      "inputs": [
+        {
+          "id": "ini",
+          "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+        }
+      ]
+    },
+    {
+      "name": "reg-shared-values",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "reg.exe"
+      ],
+      "elapsedMs": 1130,
+      "inputs": [
+        {
+          "id": "reg",
+          "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+        }
+      ]
+    },
+    {
+      "name": "reg-creg",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "reg.exe"
+      ],
+      "elapsedMs": 472,
+      "inputs": [
+        {
+          "id": "reg",
+          "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+        }
+      ]
+    },
+    {
+      "name": "pif-hash",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "pif.exe",
+        "hash.exe"
+      ],
+      "elapsedMs": 1040,
+      "inputs": [
+        {
+          "id": "pif",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+        },
+        {
+          "id": "hash",
+          "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"
+        }
+      ]
+    },
+    {
+      "name": "szdd",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "szdd.exe"
+      ],
+      "elapsedMs": 611,
+      "inputs": [
+        {
+          "id": "szdd",
+          "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027"
+        }
+      ]
+    },
+    {
+      "name": "winpath",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "winpath.exe"
+      ],
+      "elapsedMs": 211,
+      "inputs": [
+        {
+          "id": "winpath",
+          "sha256": "94BB3476E09170301CB1C68B73D4A066892BA8DB8A7569D5EC5D0E231D6371CB"
+        }
+      ]
+    },
+    {
+      "name": "compat-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "compat95.sys"
+      ],
+      "elapsedMs": 732,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "622DA300A1CB7549B1FB6334A9A1BB832CD182D577F71BD4784EDCDA28A7E5CC"
+        }
+      ]
+    },
+    {
+      "name": "ios-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "ioscmp95.386"
+      ],
+      "elapsedMs": 1881,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "5DC549B7F4FC46B4A33836B762697690C211DA73548241CACD08BFD97A7974D2"
+        }
+      ]
+    },
+    {
+      "name": "mouse-real",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "MOUSE.DRV"
+      ],
+      "elapsedMs": 50,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "8D2BD85BB40B3B0DB464109617EED0316D4C52CBD57D0D70EF828EED8868941E"
+        }
+      ]
+    },
+    {
+      "name": "mouse-reflector",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "MOUSE.DRV"
+      ],
+      "elapsedMs": 67,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "61D3C2E376D856CA740EF0A9759FF50FCEEB2481823D887F4D54F6F927E80AEC"
+        }
+      ]
+    },
+    {
+      "name": "mouse-reentry",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "MOUSE.DRV"
+      ],
+      "elapsedMs": 61,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "E59B962C8727103DAD12A99C746C52182EAD1C2106C18C4B8C533C0E43EFDD8F"
+        }
+      ]
+    },
+    {
+      "name": "mouse-previous-owner",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "MOUSE.DRV"
+      ],
+      "elapsedMs": 64,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "6C8E5E057FDF9F93464E36F013768380E38FD6A3F4D53BCEDA3F99616279E310"
+        }
+      ]
+    },
+    {
+      "name": "fatcmp95-device-request",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "FATCMP95.SYS"
+      ],
+      "elapsedMs": 206,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "F944960D5B2CA60D7AAECA6FB68636E58513C8AD244C0B8932BF92B86AAC829B"
+        }
+      ]
+    },
+    {
+      "name": "sftcon-device-request",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "SFTCON.SYS"
+      ],
+      "elapsedMs": 104,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D"
+        }
+      ]
+    },
+    {
+      "name": "pehook-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "pehook16.exe"
+      ],
+      "elapsedMs": 171,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "18CC8F31759758491CA046842E854DD93C3D33C20F863F3E537994C928CC25B5"
+        }
+      ]
+    },
+    {
+      "name": "insignia-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "insignia.386"
+      ],
+      "elapsedMs": 99,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "9598D1295AA40B1C16965F618A7629FD06F09CC9C401B18F62698EB287106E24"
+        }
+      ]
+    },
+    {
+      "name": "mltitask-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "mltitask.386"
+      ],
+      "elapsedMs": 149,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "76F1844E8C2D439EF35D0A18A84ADA7B056208371AAD410319EF236AFDF087B5"
+        }
+      ]
+    },
+    {
+      "name": "tmrcmp-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "tmrcmp98.386"
+      ],
+      "elapsedMs": 218,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "E854D28AFEA2D407512346EC2226B1966787D1C6803AB56BB356F759781D11C8"
+        }
+      ]
+    },
+    {
+      "name": "lfncmp-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "lfncmp95.386"
+      ],
+      "elapsedMs": 1254,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "00E1A2113C6D0A5D7183B21A2AD205579984FA0401A9093E3CBE5C891EE3CDBF"
+        }
+      ]
+    },
+    {
+      "name": "jft-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "compat95.sys"
+      ],
+      "elapsedMs": 3265,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "C105170CC585C2C62733A84C6EEBD9F0E7043099F05DBDACEB46CBA05850658A"
+        }
+      ]
+    },
+    {
+      "name": "lfnjft-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "lfncmp95.386"
+      ],
+      "elapsedMs": 267,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "B4688A7E9B10466F6F554BBA8ECB5BA035D434CA836665588E37D534EAD644DB"
+        }
+      ]
+    },
+    {
+      "name": "rmm-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "rmmcmp95.386"
+      ],
+      "elapsedMs": 168,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "958561EA0105579E6A3F1AD787C150CBDEBC13EF163870927BF790297664F246"
+        }
+      ]
+    },
+    {
+      "name": "pdb-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "pdbcmp95.386"
+      ],
+      "elapsedMs": 49,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "6D60BFA3576FDF3EC131B8DA7470DA87243CAE58CEF8B8984D02F959E3FD40DE"
+        }
+      ]
+    },
+    {
+      "name": "krnl-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "KRNLEXEC.SYS"
+      ],
+      "elapsedMs": 63,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "EB3A6125D96717C5816CA94F1C554D77D9B64073747C4A836ACA0BD1A3EA95A0"
+        }
+      ]
+    },
+    {
+      "name": "nlsset-instructions",
+      "component": "addon",
+      "architecture": "x64",
+      "passed": true,
+      "images": [
+        "NLSSET.COM"
+      ],
+      "elapsedMs": 330,
+      "inputs": [
+        {
+          "id": "machine-fixture",
+          "sha256": "FDDEBCDB5486871A4760D59CEE70B7ADC7DD27DA82BE416F83FA5695E09E1030"
+        },
+        {
+          "id": "payload",
+          "sha256": "9BF41157CBB6B85D40FF1327D9086395FA8C744856F8E1B09895BE3FCB5B486F"
+        }
+      ]
+    }
+  ],
+  "preparationMs": 2,
+  "buildMs": 21192,
+  "executionMs": 21383,
+  "elapsedMs": 42577
+}

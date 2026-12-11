@@ -12,6 +12,18 @@ host components or original NTIO/NTDOS to build/use it.
 Original VMM32 runs with the separate IOSCMP95, PDBCMP95 and RMMCMP95
 external adapters. This driver is not a complete DOS 7 implementation.
 
+## DOS version selection
+
+The original NTDOS SETVER table supplies WIN.COM, VMM32.VXD and WININIT.EXE
+with DOS7.10. This is per executable, not a global DOS version override.
+CONAGENT.EXE defaults to7.00. The existing INT2F/1605 Windows startup
+notification supplies DI: Win95 0400h selects7.00 and Win98 040Ah selects7.10
+for subsequent console agents. INT2F/1606 restores the default; each new
+startup selects again. AX3306 follows either selected7.00 or7.10 value while
+unlisted programs retain NTDOS behavior. No installed executable is patched.
+This is verified for the supplied original Win95 and Win98 initial-release
+media; other Windows editions are not claimed as tested.
+
 ## Build
 
 Requires NASM with 386 real-mode instruction support (verified producer:
@@ -102,7 +114,7 @@ The owner-requested shared Win95/Win98 profile registers WIN.COM, VMM32.VXD and 
 as DOS 7.10 in NTDOS's original version table (DOSDATA:005D, the original
 SETVER registration boundary). DOS retains executable matching and PSP
 version assignment; COMPAT95 extends AX3306 only when the original AH30
-result for the current process is 7.10. COMMAND and unlisted applications
+result for the current process is 7.00 or 7.10. COMMAND and unlisted applications
 retain their native versions. No SETVER executable or separate version wrapper
 is required. OEM/serial information, flags and other DOS services retain the
 underlying result. The table and hook are published in the same atomic commit

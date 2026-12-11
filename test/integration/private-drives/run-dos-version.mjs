@@ -13,7 +13,7 @@ const exec = path.join(repo, 'build/.ninja/addon/compat95-exec-test/DOSEXEC.COM'
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const rows = [];
 const baseline = new Map();
-const names = ['CONTROL.COM', 'WIN.COM', 'VMM32.VXD', 'WININIT.EXE'];
+const names = ['CONTROL.COM', 'WIN.COM', 'VMM32.VXD', 'WININIT.EXE', 'CONAGENT.EXE'];
 for (const mode of ['native', 'compat', 'duplicate']) {
     const log = path.join(out, mode);
     fs.mkdirSync(log);
@@ -37,7 +37,7 @@ for (const mode of ['native', 'compat', 'duplicate']) {
         }
         fs.copyFileSync(config, path.join(log, 'CONFIG.NT'));
         saveRuntimeManifest(stage, path.join(log, 'components.json'));
-        await observeDos(stage, binary, log, 'DOSEXEC.COM', { args: [path.join(stage, 'tests'), ...names] });
+        await observeDos(stage, binary, log, 'DOSEXEC.COM', { args: ['tests', ...names] });
         assert.match(fs.readFileSync(path.join(log, 'observer.txt'), 'utf8'), /^exit=0x00000000\r?$/m,
             'DOS version executor failed: ' + mode);
 
@@ -63,8 +63,8 @@ for (const row of rows) {
     const ah30 = reference.ah30.slice();
     const ax3306 = reference.ax3306.slice();
     if (row.mode === 'compat' && row.name !== 'CONTROL.COM') {
-        ah30[0] = 0x0a07;
-        ax3306[1] = 0x0a07;
+        ah30[0] = row.name === 'CONAGENT.EXE' ? 0x0007 : 0x0a07;
+        ax3306[1] = ah30[0];
     }
     assert.deepEqual(row.ah30, ah30, 'AH30 version/registers/FLAGS: ' + label);
     assert.deepEqual(row.ax3306, ax3306, 'AX3306 version/registers/FLAGS: ' + label);

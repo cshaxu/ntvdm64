@@ -1,0 +1,32 @@
+{
+  "hostBaseline": "621c9fe3a",
+  "hostPackageUuid": "FC337648-88EB-4E6E-BB0E-A2F6F42BEE00",
+  "driverSha256": "622da300a1cb7549b1fb6334a9a1bb832cd182d577f71bd4784edcda28a7e5cc",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "sourceScope": [
+    "src/addon/win95-drv/compat95-sys/startup.asm"
+  ],
+  "win98FirstLogin": {
+    "ie4Completed": true,
+    "desktopInteraction": "Start menu opened by Ctrl+Esc",
+    "restartGuestExit": 255,
+    "originalInstallationModified": false
+  },
+  "win98Reboot": {
+    "desktopInteraction": "Start menu opened by Ctrl+Esc",
+    "restartGuestExit": 255,
+    "freshWorker": true
+  },
+  "win95": {
+    "passed": true,
+    "noMapping": false,
+    "guestFile": true,
+    "normalExit": false,
+    "knownExitOne": true,
+    "matrixExit": 0
+  },
+  "passed": true
+}
