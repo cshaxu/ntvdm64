@@ -1,0 +1,5 @@
+RUN win95-desktop-audio
+RUN fatcmp95
+PASS fatcmp95
+RUN guest-lfn
+PASS guest-lfn

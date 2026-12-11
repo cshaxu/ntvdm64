@@ -1,0 +1,32 @@
+container=console-owning-nondebug
+pid=14744
+result=exited
+exit=0x000000ff
+graphics-handshake=none
+post-exit-observation-ms=0
+console-owner-observer=29120
+console-members-after-wait=1
+console-member=29120
+timeout-ms=210000
+milestone-input=0 milestone-waits=0 milestone-wait-ms=0
+window-key-message-count=18 window-enter-count=3
+window-key-failure=none error=0 message=257 key=75
+performance-samples=6 overflow=0
+performance phase=roundtrip-start elapsed-ms=22344 wait-ms=22344 observed=1 detail=guest-window
+performance phase=roundtrip-start elapsed-ms=22344 wait-ms=0 observed=1 detail=graphics-surface
+performance phase=roundtrip-start elapsed-ms=22344 wait-ms=0 observed=1 detail=window-key-w
+performance phase=startup-ready elapsed-ms=22781 wait-ms=22781 observed=1 detail=S14_DOS_FULLSCREEN_READY
+performance phase=route-ready elapsed-ms=22813 wait-ms=0 observed=1 detail=Window
+performance phase=direct-completion elapsed-ms=32516 wait-ms=0 observed=1 detail=run16 receipt/exit
+scripted-console-input=delivered
+console-mouse-mode-observed=no
+console-mouse-input=none
+scripted-console-input-trigger=S14_DOS_FULLSCREEN_READY
+scripted-console-input-sequence=explicit-observer-escaped-text
+scripted-console-input-ready=yes
+scripted-console-input-remaining=1
+fixed-system-root=O:\tmp\qcb
+fixed-system-root-chars=10
+fixed-system-root-short-chars=10
+fixed-system-root-short=O:\tmp\qcb
+image-identity=unavailable

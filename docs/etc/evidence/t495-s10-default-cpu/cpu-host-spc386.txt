@@ -1,0 +1,239 @@
+PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved
+PASS: original callback bodies preserve independent nested guest frames
+PASS mouse-callback-reentry x86
+wow=0 focus=1 calls=10 trace=GSIQCLFDTP priority=999
+wow=0 focus=1 calls=11 trace=GSIWQCLFDTP priority=25
+wow=0 focus=0 calls=11 trace=GSIWQCLFDTP priority=40
+wow=0 focus=0 calls=10 trace=GSIQCLFDTP priority=999
+wow=1 focus=1 calls=7 trace=QCLFDTP priority=999
+wow=1 focus=0 calls=7 trace=QCLFDTP priority=999
+TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1
+PASS timer-service-order x86
+wow=0 focus=1 calls=10 trace=GSIQCLFDTP priority=999
+wow=0 focus=1 calls=11 trace=GSIWQCLFDTP priority=25
+wow=0 focus=0 calls=11 trace=GSIWQCLFDTP priority=40
+wow=0 focus=0 calls=10 trace=GSIQCLFDTP priority=999
+wow=1 focus=1 calls=7 trace=QCLFDTP priority=999
+wow=1 focus=0 calls=7 trace=QCLFDTP priority=999
+TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1
+PASS timer-service-order x64
+PASS font restoration and same-height downloaded glyph preservation
+PASS presentation-contract-font x86
+PASS native Window, frame-only VM, disabled option and startup errors
+PASS presentation-contract-startup x86
+STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry guest-fs-rejection
+PASS standalone-cleanup x86
+STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry guest-fs-rejection
+PASS standalone-cleanup x64
+PASS original V7 pointer ABI, plane boundary and callback binding
+PASS v7-pointer-binding x86
+PASS 8 mode cases and bidirectional VDD transitions without INT33
+PASS EGA cursor temporary geometry restored: off-screen, excluded, drawn, mode change, non-virtual
+PASS original software text cursor: masks, saved-position restore, page offset, conditional exclusion, off-screen exclusion; memory/geometry mocked
+PASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained
+PASS reset-center: 319,99
+PASS relative-motion: 328,95
+PASS guest-position: 80,40
+PASS motion-after-guest-position: 83,42
+PASS button-only-no-motion: 83,42
+PASS negative-limit: 0,0
+PASS text-row-limit: 639,199
+PASS text-row-limit: 639,343
+PASS text-row-limit: 639,399
+PASS mode13-virtual-width-not-raster-width: 639,199
+PASS mode12-limit: 639,479
+PASS guest-text-range: 20,90
+PASS guest-graphics-range: 120,10
+PASS pending-position-consumes-this-sample: 100,50
+PASS sync-then-motion-preserves-first-delta: 107,59
+PASS reset-sync-then-motion: 326,108
+PASS signed-short-wrap-before-clamp: 0,50
+PASS original-coordinate-contract checks=17; no guest/IRQ claim
+PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested
+PASS original-mouse-units x86
+PASS product FM: unavailable service, absent/failed/open MIDI, timer writes and repeated cleanup
+PASS fm-service-unit x86
+PASS x87-layout-unit x86
+GFI_OBJECT_CONTRACT checks=433 failures=0 callbacks=8
+IOS_OBJECT_CONTRACT checks=70 failures=0 callbacks=78
+KEYCODE_OBJECT_CONTRACT checks=268322 failures=0 callbacks=1184
+NIDDB_OBJECT_CONTRACT checks=15 failures=0 callbacks=3
+NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1
+NLS_OBJECT_CONTRACT checks=3645 failures=0 callbacks=0
+CALIBRATION ratio=338 ticks800us=236
+QEVNT_OBJECT_CONTRACT checks=41 failures=0 callbacks=8
+UMB_OBJECT_CONTRACT checks=4244 failures=0 callbacks=6 notifies=2 boundary=0
+VDD_OBJECT_CONTRACT checks=303 failures=0 callbacks=82 locks=27 dma_accesses=16 mode=controls
+PASS softpc-provider-units x86
+S37_DBCS_FULLPATH actual_length=11 expected_length=11 part=6 expected_part=6 terminator=0
+S37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK
+S37_DBCS_CURRENT_SEARCH_CAPACITY_OK
+S37_VOLUME_BOUNDARY side=0 result=0 error=234 canary=90 outstanding=0
+S37_VOLUME_BOUNDARY side=1 result=0 error=234 canary=90 outstanding=0
+S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK
+S37_SIZE_MATRIX api=current cap=0 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=1 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=10 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=11 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=12 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=65536 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=0 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=1 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=10 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=11 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=12 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX_ALL_12_PASS
+S37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK
+S37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK
+S37_ENV_DBCS cap=0 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=1 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=2 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=3 actual=2 expected=2 failures=0
+S37_ENV_DBCS cap=65536 actual=2 expected=2 failures=0
+S37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK
+S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK
+MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS
+S37_EXPAND_FAILURE stage=1 result=0 error=8 borrowed_frees=0
+S37_EXPAND_FAILURE stage=2 result=0 error=8 borrowed_frees=0
+S37_EXPAND_CONVERSION_FAILURE_ZERO_AND_SAFE_CLEANUP_OK
+S37_ENV_FAILURE stage=1 result=0 error=8 oem_calls=0
+S37_ENV_FAILURE stage=2 result=0 error=8 oem_calls=1
+S37_ENV_CONVERSION_FAILURE_ORDER_OK
+S37_FONT_ORIGINAL_OEM_CONVERSION_RESULT_FAILURE_TEB_REUSE_OK
+S37_DEM_FONT_RETRY scenario=1 creates=2 removes=1 posts=1 errors=0 PASS
+S37_DEM_FONT_RETRY scenario=2 creates=2 removes=2 posts=1 errors=0 PASS
+S37_DEM_FONT_RETRY scenario=3 creates=2 removes=1 posts=1 errors=1 PASS
+S37_DEM_FONT_RETRY scenario=4 creates=1 removes=2 posts=0 errors=1 PASS
+S37_DEM_FONT_RETRY scenario=5 creates=1 removes=0 posts=0 errors=1 PASS
+S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK
+PIF_ORIGINAL_9_IO_FAILURES_CLOSE_PARTIAL_STATE_RETRY_IGNORE_OK
+PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK
+PIF_ORIGINAL_PARSER_8_ROWS_OK
+PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK
+PASS oem-bounded-units x86
+T420_S30_NT_COM_MOCK_OPEN_WRITE_READ_CLOSE_OK
+PASS baud forwarding, failure ordering and unchanged cached state: 12 cases
+PASS serial-provider-units x86
+complete note-on: count=1 message=644790
+PASS complete MIDI messages are forwarded without a later command
+PASS sound-midi x86
+PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened
+PASS raw-disk-boundary x86
+PASS ccpu-stack-transition x86
+IF clear leaves IRQ pending: PASS ack=0 hook=0 guest=0 fault=0
+masked IRQ has no vector: PASS ack=1 hook=0 guest=0 fault=0
+host owns acknowledged IRQ: PASS ack=1 hook=1 guest=0 fault=0
+guest owns acknowledged IRQ: PASS ack=1 hook=1 guest=1 fault=0
+CCPU_NPX_DISPATCH failures=0
+IF clear leaves IRQ pending: PASS ack=0 hook=0 guest=0 fault=0
+masked IRQ has no vector: PASS ack=1 hook=0 guest=0 fault=0
+host owns acknowledged IRQ: PASS ack=1 hook=1 guest=0 fault=0
+guest owns acknowledged IRQ: PASS ack=1 hook=1 guest=1 fault=0
+NE selects numeric fault: PASS ack=0 hook=0 guest=0 fault=1
+CCPU_NPX_DISPATCH failures=0
+PASS ccpu-npx-dispatch x86
+CCPU_TLB_DUPLICATE_MAPPING_PASS
+CCPU_TLB_MONITOR_CACHE_PASS
+CCPU_TLB_PAGE_FLAGS_PASS
+PASS ccpu-tlb-test x86
+PASS CCPU NEG64 cases=631410 pointer_orders=2 unsigned_mod64=1 guards=1 involution=1
+PASS ccpu-neg64 x86
+CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096
+CCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)
+PASS ccpu-notification x86
+S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK
+NTVDM_DPMI_BINDING_PASS
+PASS ccpu-debug-context x86
+PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes
+PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation
+PASS blocked-video-tick x86
+PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes
+PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation
+PASS blocked-video-tick x64
+VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1
+PASS vga-mode-contract x86
+VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1
+PASS vga-mode-contract x64
+THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1
+EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1
+EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1
+PASS thread-lifecycle x86
+THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1
+EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1
+EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1
+PASS thread-lifecycle x64
+NIDDB_NO_RETRY mode=0 ordinal=0 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=1 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=2 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=3 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=4 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=0 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=1 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=2 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=3 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=4 active_after_failure=1 active_after_exit=0 live=0
+PASS niddb-no-retry x86
+PASS actual packed painter: 640x480, pitched rows, clipped damage, source end, invalid input, guards
+PASS video7-packed-painter x86
+PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114
+PASS planar-painter x86
+PCM_STREAM_OWNER_PASS
+PASS softpc-pcm-stream x86
+PASS SoftPC event reset modes, wait order and task cancellation
+PASS softpc-sync x86
+PASS absent firmware and invalid names preserve the output
+PASS softpc-firmware-resource-fixture x86
+PASS absent firmware and invalid names preserve the output
+PASS softpc-firmware-resource-fixture x64
+WOW-BOOT-ENVIRONMENT-PASS
+PASS softpc-wow-boot-environment-fixture x86
+WOW-BOOT-ENVIRONMENT-PASS
+PASS softpc-wow-boot-environment-fixture x64
+PASS host-cpu-endian-default x86
+PASS host-cpu-endian-default x64
+PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1
+PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1
+PASS different-key records=3 expected=3 E-make/up=1/1 drained=1
+PASS different-scan records=3 expected=3 E-make/up=1/2 drained=1
+PASS different-extended records=3 expected=3 E-make/up=1/2 drained=1
+PASS hardware-make records=3 expected=3 E-make/up=2/1 drained=1
+PASS failed-prepend records=2 expected=2 E-make/up=1/1 drained=1
+PASS zero-written-prepend records=2 expected=2 E-make/up=1/1 drained=1
+PASS physical-release-modifiers records=2 expected=2 E-make/up=1/1 drained=1
+PASS wrapped-bios records=2 expected=2 E-make/up=1/1 drained=1
+PASS only-newest-overlaps records=4 expected=4 E-make/up=2/2 drained=1
+PASS odd-batch-flush records=40 expected=40 E-make/up=20/20 drained=1
+PASS untranslated-newest records=3 expected=3 E-make/up=1/2 drained=1
+PASS subsequent-empty-hardware records=2 expected=2 E-make/up=1/1 drained=1
+PASS actual enqueue/remove/output/EOI preserves then retires origin; ignored release has none
+PASS actual wrapped two-byte translation preserves one raw release
+PASS actual held admission/replay transfers identity once and ignores inactive held storage
+PASS actual split-prefix translation keeps pending origin until output retirement
+PASS actual internal response has no raw origin and buffer clear discards pending metadata
+PASS original full hardware reset clears device provenance but preserves captured return selection
+PASS original suspend reset erases host held-key state before later release-all
+PASS requested=2 present=2 count/order/type/cleanup
+PASS requested=1 present=3 count/order/type/cleanup
+PASS requested=0 present=0 count/order/type/cleanup
+PASS requested=3 present=2 count/order/type/cleanup
+PASS requested=2 present=0 count/order/type/cleanup
+PASS requested=100 present=100 count/order/type/cleanup
+PASS ignored release after unread make does not displace it
+PASS ignored release before unread make retains original order
+PASS Ctrl-Break/PrintScreen expansion returns its one raw record, never consumed M
+PASS synthetic data and unattributed output do not replay consumed M
+PASS unread output returns once; consumed output awaiting EOI is not replayed
+PASS captured-history shape preserves first M despite ignored duplicate release
+PASS wrapped device metadata retains paired original order
+PASS held/output/prefix duplicate identity survives hardware reset once
+PASS original history ring wrap rejects overwritten identities without aliasing
+PASS excess device history selects only the latest 100 returnable records
+PASS failed Console prepend keeps original cleanup and no fabricated BIOS join
+PASS keyboard-contracts x86
+PASS production copy/fonts/split cursor and local flush, mode-settle, block/resume, Console/Window/graphics routes
+PASS softpc-text-video x86
+LEASE_BOUNDARY_PASS checks=58
+PASS guest-memory x86
+LEASE_BOUNDARY_PASS checks=58
+PASS guest-memory x64

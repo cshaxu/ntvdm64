@@ -4,11 +4,12 @@ for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
 if not "%~3"=="" exit /b 2
 if "%~1"=="x86" if "%~2"=="spc486" goto architecture
+if "%~1"=="x86" if "%~2"=="spc386" goto architecture
 if not "%~2"=="" exit /b 2
 if "%~1"=="x64" goto architecture
 if "%~1"=="x86" goto architecture
 if not "%~1"=="" (
-  echo Usage: build.cmd [x64^|x86 [spc486]] 1>&2
+  echo Usage: build.cmd [x64^|x86 [spc386^|spc486]] 1>&2
   exit /b 2
 )
 call "%~f0" x64
@@ -18,6 +19,7 @@ exit /b %errorlevel%
 :architecture
 set "preset=msvc-%~1-release-ccache"
 if "%~2"=="spc486" set "preset=msvc-x86-spc486-release-ccache"
+if "%~2"=="spc386" set "preset=msvc-x86-spc386-release-ccache"
 call "%NTVDM_VSDEVCMD%" -arch=%~1 -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 pushd "%NTVDM_ROOT%"

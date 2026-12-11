@@ -1,0 +1,33 @@
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+OBSERVER_LAST_ERROR checks=3 result=0
+PASS softpc-observer-error
+WOW_PUBLIC_CALLBACK_REJECTION errors=0 dword_zero=1 bool_false=1 original_store=1 invalid_size_untouched=1 no_guest_entry=1
+WOW_ORIGINAL_FLUSH_OK argument_evaluation=1 provider_calls=1
+ORIGINAL_CALLBACK_FRAME phase=0 resolve=3 simulate=1 output=1234abcd exception=00000000
+ORIGINAL_CALLBACK_FRAME phase=1 resolve=1 simulate=0 output=deadbeef exception=e4470002
+ORIGINAL_CALLBACK_FRAME phase=2 resolve=2 simulate=0 output=deadbeef exception=e4470002
+ORIGINAL_CALLBACK_FRAME phase=3 resolve=3 simulate=1 output=deadbeef exception=e4470002
+PASS selected CallBack16 frame/re-resolution/exception propagation/output preservation
+CALLBACK_ABORT_OK name=first-init resolve=1 simulate=0
+CALLBACK_ABORT_OK name=first-reserved resolve=1 simulate=0
+CALLBACK_ABORT_OK name=prep-init resolve=2 simulate=0
+CALLBACK_ABORT_OK name=prep-reserved resolve=2 simulate=0
+CALLBACK_ABORT_OK name=return-init resolve=3 simulate=1
+CALLBACK_ABORT_OK name=return-reserved resolve=3 simulate=1
+CALLBACK_ABORT_OK name=live-init resolve=2 simulate=1
+CALLBACK_ABORT_OK name=live-reserved resolve=2 simulate=1
+CALLBACK_ABORT_OK name=teardown resolve=2 simulate=1
+CALLBACK_ABORT_OK name=terminal resolve=2 simulate=1
+CALLBACK_ABORT_OK name=selector resolve=2 simulate=1
+PASS wow-extension-contracts
+QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1
+QUICK_ESCAPE counts=1,7 dispatches=2 zero_ticks=1000 zero_dispatches=0 later_producer_exits=1
+PASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution
+PASS ccpu-event-consumers
+PASS 11 audited native unit runs; 27 other cases listed in timings.json

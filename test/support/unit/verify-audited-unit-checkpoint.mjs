@@ -2,26 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { unitComponentCoverage } from './unit-component-coverage.mjs';
-import { unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+import { unitCpuProfile } from './unit-targets.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const cpuProfile = unitCpuProfile();
-const worker = path.join(repo, unitProductRoot('x86'), 'worker');
-const cpuObject = path.join(worker, 'obj/ccpu/c_main.obj');
-const profileInputs = cpuProfile === 'spc486' ? {
-    worker,
-    cpuObject,
-    cpuObjectSha256: hashFile(cpuObject)
-} : undefined;
-if (profileInputs) {
-    const ninja = fs.readFileSync(path.join(worker, 'build.ninja'), 'utf8');
-    const owner = /^build [^\r\n]*c_main\.c\.obj:[^\r\n]*\r?\n(?:  [^\r\n]*\r?\n)*?  FLAGS = ([^\r\n]+)/m.exec(ninja);
-    assert.match(owner?.[1] ?? '', /(?:^| )\/DSPC486(?: |$)/, 'Worker CCPU must be built with SPC486');
-}
+const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
 const lanes = [
     { name: 'test-support', script: 'test/support/unit/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [] },
@@ -29,7 +18,10 @@ const lanes = [
     { name: 'native-contracts', script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json',
         args: ['--suite', 'audited-units'] },
     { name: 'host-objects', script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json',
-        args: ['--suite', 'audited-units'] }
+        args: ['--suite', 'audited-units'] },
+    { name: 'cpu-ctest-' + otherCpu, script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [], cpuProfile: otherCpu },
+    { name: 'cpu-native-' + otherCpu, script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu },
+    { name: 'cpu-host-' + otherCpu, script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
 ];
 const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
 const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
@@ -60,7 +52,7 @@ function save() {
     const componentCoverage = unitComponentCoverage(trackedPaths, cases);
     const checkpoint = {
         scope: 'audited-unit-checkpoint',
-        cpuProfile, profileInputs,
+        cpuProfile, cpuProfiles: [cpuProfile, otherCpu],
         passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
             !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
         addonCoverage, uncoveredAddons,
@@ -87,6 +79,7 @@ async function runLane(lane) {
     try {
         const processResult = await runOwned(executable, args, {
             stdout: root + '.stdout', stderr: root + '.stderr', timeout: 600000,
+            env: {...process.env, NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
             onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
         });
         assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
@@ -96,7 +89,7 @@ async function runLane(lane) {
             architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
         cases.push(...report.cases.map(item => ({
-            lane: lane.name,
+            lane: lane.name, cpuProfile: lane.cpuProfile ?? cpuProfile,
             ...(lane.name === 'host-objects' && item.suite === 'fatcmp95-provider-unit' ? {images: ['FATCMP95.DLL']} : {}),
             ...item
         })));
@@ -108,6 +101,8 @@ async function runLane(lane) {
         status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
         status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
         status.runs = report.cases.length;
+        status.cpuProfile = lane.cpuProfile ?? cpuProfile;
+        if (report.cpuInputs) status.cpuInputs = report.cpuInputs;
         status.status = 'passed';
         console.log('PASS ' + lane.name + ' ' + status.runs + ' runs');
     } catch (error) {

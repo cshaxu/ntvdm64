@@ -1,0 +1,90 @@
+file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:576
+        if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
+                                   ^
+
+AggregateError: win95: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\fatcmp95-win95.txt)
+
+1 !== 0
+
+95/desktop: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\commands\027-node.exe.txt)
+
+1 !== 0
+
+Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\commands\005-node.exe.txt)
+
+1 !== 0
+
+    at file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:576:36
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+    at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:496:5 {
+  [errors]: [
+    AggregateError: win95: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\fatcmp95-win95.txt)
+
+    1 !== 0
+
+    95/desktop: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\commands\027-node.exe.txt)
+
+    1 !== 0
+
+        at runSetupGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:205:30)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Promise.allSettled (index 0)
+        at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:573:23
+        at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+        at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:496:5 {
+      [errors]: [
+        AggregateError: win95: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\fatcmp95-win95.txt)
+
+        1 !== 0
+
+            at file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:253:34
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async gate (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:514:17)
+            at async runDesktopAndStorageGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:232:5)
+            at async Promise.allSettled (index 0)
+            at async runSetupGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:203:18)
+            at async Promise.allSettled (index 0)
+            at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:573:23
+            at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+            at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:496:5 {
+          [errors]: [ [Error] ]
+        },
+        Error: 95/desktop: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\commands\027-node.exe.txt)
+
+        1 !== 0
+
+            at group (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:547:38)
+            at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+            at async runAudioGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:284:5)
+            at async Promise.allSettled (index 1)
+            at async runSetupGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:203:18)
+            at async Promise.allSettled (index 0)
+            at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:573:23
+            at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+            at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:496:5
+      ]
+    },
+    AssertionError [ERR_ASSERTION]: Command failed: node.exe (see O:\repos.hobby\ntvdm64\build\t495-s10-publish\full\commands\005-node.exe.txt)
+
+    1 !== 0
+
+        at run (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:79:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async gate (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:514:17)
+        at async runIndependentControlGates (file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:381:5)
+        at async Promise.allSettled (index 3)
+        at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:573:23
+        at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+        at async file:///O:/repos.hobby/ntvdm64/tools/audit/Invoke-ProductVerification.mjs:496:5 {
+      generatedMessage: false,
+      code: 'ERR_ASSERTION',
+      actual: 1,
+      expected: 0,
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  ]
+}
+
+Node.js v24.22.3

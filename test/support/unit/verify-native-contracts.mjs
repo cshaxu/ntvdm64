@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { buildUnitGroups, unitProductRoot } from './unit-targets.mjs';
+import { buildUnitGroups, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
 import { verifyWowRegistration } from '../../integration/observation/verify-wow32-registration-surface.mjs';
 
@@ -719,8 +719,11 @@ const { Suite, OutputRoot, Architecture, Only, Object: ObjectPath } =
     fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'Object']);
 assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
 const caseKind = (profile, item) => item.testKind ?? profile.testKind;
-const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit');
-const auditedUnits = Suite === 'audited-units';
+const cpuUnits = Suite === 'cpu-units';
+const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
+    (!cpuUnits || /ccpu|softpc|x87/.test(item.image) ||
+        (profile.frozenInputs ?? []).some(file => /softpc[.\/]/.test(file))));
+const auditedUnits = Suite === 'audited-units' || cpuUnits;
 assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
 const selected = Suite === 'all' ? names : auditedUnits
     ? Object.keys(profiles).filter(name => unitCases(profiles[name]).length)
@@ -735,7 +738,7 @@ if (only) {
 }
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const start = performance.now();
-const timings = { builds: [], cases: [] };
+const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
 if (auditedUnits) {
     timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
         .filter(item => caseKind(definition, item) !== 'unit')

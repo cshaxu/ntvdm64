@@ -1,0 +1,434 @@
+[
+  {
+    "input": "O:/drivec95/WINDOWS/SYSTEM.DAT",
+    "hash": "28d154b1bc8455ee24b9761403c0047940e8c48fd06ce50600ba67a6db839a08",
+    "rows": [
+      {
+        "id": "115249",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi",
+        "name": "",
+        "data": "MIDI"
+      },
+      {
+        "id": "115265",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi",
+        "name": "Installer",
+        "data": "C:\\WINDOWS\\SYSTEM\\mmsys.cpl"
+      },
+      {
+        "id": "116009",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\newdrivers\\midi",
+        "name": "",
+        "data": ""
+      },
+      {
+        "id": "116610",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\MediaExtensions\\shellx\\AdvancedProperties\\midi",
+        "name": "",
+        "data": ""
+      },
+      {
+        "id": "116622",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\MediaExtensions\\shellx\\AdvancedProperties\\midi",
+        "name": "ShellName",
+        "data": "MIDI 设备及仪器"
+      },
+      {
+        "id": "116658",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\MediaExtensions\\shellx\\AdvancedProperties\\midi",
+        "name": "icon",
+        "data": "120"
+      },
+      {
+        "id": "117496",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\MediaExtensions\\shellx\\SimpleProperties\\MIDI",
+        "name": "",
+        "data": ""
+      },
+      {
+        "id": "117508",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\MediaExtensions\\shellx\\SimpleProperties\\MIDI",
+        "name": "ShellName",
+        "data": "MIDI"
+      },
+      {
+        "id": "117722",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\mapper\\midimapper",
+        "name": "Description",
+        "data": "MIDI 映射程序"
+      },
+      {
+        "id": "117758",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\mapper\\midimapper",
+        "name": "Driver",
+        "data": "midimap.drv"
+      },
+      {
+        "id": "118769",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "gsopl2.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "118819",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "sapipss.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "118870",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "sapipss2.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "118922",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "sapi!opl.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "118974",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "es488win.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "119026",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\NonGeneralMIDIDriverList",
+        "name": "sg16.drv",
+        "data": "general.idf<16 频道的打击乐>"
+      },
+      {
+        "id": "262599",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0002\\Drivers\\midi",
+        "name": "",
+        "data": ""
+      },
+      {
+        "id": "262656",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi",
+        "name": "",
+        "data": ""
+      },
+      {
+        "id": "264928",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\mssblst.drv",
+        "name": "Description",
+        "data": "Creative Labs Sound Blaster"
+      },
+      {
+        "id": "264978",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\mssblst.drv",
+        "name": "Driver",
+        "data": "mssblst.drv"
+      },
+      {
+        "id": "265007",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\mssblst.drv",
+        "name": "External",
+        "data": "01000000"
+      },
+      {
+        "id": "265790",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0002\\Drivers\\midi\\msmpu401.drv",
+        "name": "Driver",
+        "data": "msmpu401.drv"
+      },
+      {
+        "id": "265820",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0002\\Drivers\\midi\\msmpu401.drv",
+        "name": "External",
+        "data": "01000000"
+      },
+      {
+        "id": "265844",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0002\\Drivers\\midi\\msmpu401.drv",
+        "name": "Description",
+        "data": "MPU-401 Compatible"
+      },
+      {
+        "id": "276415",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\msopl.drv",
+        "name": "Description",
+        "data": "内部 OPL2/OPL3 FM 合成器"
+      },
+      {
+        "id": "276462",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\msopl.drv",
+        "name": "Driver",
+        "data": "msopl.drv"
+      },
+      {
+        "id": "276489",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000\\Drivers\\midi\\msopl.drv",
+        "name": "NotPresent",
+        "data": "0"
+      },
+      {
+        "id": "287921",
+        "type": "1",
+        "key": "SOFTWARE\\Classes\\midfile\\shellex\\PropertySheetHandlers\\MidiPage",
+        "name": "",
+        "data": "{00022613-0000-0000-C000-000000000046}"
+      },
+      {
+        "id": "307447",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaProperties\\PrivateProperties\\MIDI\\Schemes\\默认值\\00",
+        "name": "",
+        "data": "msmpu401.drv<0002>"
+      },
+      {
+        "id": "307477",
+        "type": "4",
+        "key": "System\\CurrentControlSet\\control\\MediaProperties\\PrivateProperties\\MIDI\\Schemes\\默认值\\00",
+        "name": "Channels",
+        "data": "ffff0000"
+      },
+      {
+        "id": "310534",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "SOFTWAREKEY",
+        "data": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0002"
+      },
+      {
+        "id": "310607",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "DeviceID",
+        "data": "ROOT\\*PNPB006\\0000"
+      },
+      {
+        "id": "310645",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "DevNode",
+        "data": "182c10c1"
+      },
+      {
+        "id": "310668",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "Driver",
+        "data": "msmpu401.drv"
+      },
+      {
+        "id": "310698",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "External",
+        "data": "01000000"
+      },
+      {
+        "id": "310722",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "Description",
+        "data": "MPU-401 Compatible"
+      },
+      {
+        "id": "310763",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "Active",
+        "data": "1"
+      },
+      {
+        "id": "310782",
+        "type": "4",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msmpu401.drv<0002>",
+        "name": "MapperConfig",
+        "data": "01000000"
+      },
+      {
+        "id": "317283",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "SOFTWAREKEY",
+        "data": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000"
+      },
+      {
+        "id": "317356",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "DeviceID",
+        "data": "ROOT\\*PNPB001\\0000"
+      },
+      {
+        "id": "317394",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "DevNode",
+        "data": "8c2710c1"
+      },
+      {
+        "id": "317417",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "Description",
+        "data": "Creative Labs Sound Blaster"
+      },
+      {
+        "id": "317467",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "Driver",
+        "data": "mssblst.drv"
+      },
+      {
+        "id": "317496",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "External",
+        "data": "01000000"
+      },
+      {
+        "id": "317520",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "Active",
+        "data": "1"
+      },
+      {
+        "id": "317539",
+        "type": "4",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\mssblst.drv<0000>",
+        "name": "MapperConfig",
+        "data": "01000000"
+      },
+      {
+        "id": "317602",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "SOFTWAREKEY",
+        "data": "System\\CurrentControlSet\\Services\\Class\\MEDIA\\0000"
+      },
+      {
+        "id": "317675",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "DeviceID",
+        "data": "ROOT\\*PNPB001\\0000"
+      },
+      {
+        "id": "317713",
+        "type": "3",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "DevNode",
+        "data": "8c2710c1"
+      },
+      {
+        "id": "317736",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "Description",
+        "data": "内部 OPL2/OPL3 FM 合成器"
+      },
+      {
+        "id": "317783",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "Driver",
+        "data": "msopl.drv"
+      },
+      {
+        "id": "317810",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "NotPresent",
+        "data": "0"
+      },
+      {
+        "id": "317833",
+        "type": "1",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "Active",
+        "data": "1"
+      },
+      {
+        "id": "317852",
+        "type": "4",
+        "key": "System\\CurrentControlSet\\control\\MediaResources\\midi\\msopl.drv<0000>",
+        "name": "MapperConfig",
+        "data": "01000000"
+      }
+    ]
+  },
+  {
+    "input": "O:/drivec95/WINDOWS/USER.DAT",
+    "hash": "746eb489a0da25ab8426672a51b8f2dfce3c13b35b0e34e65423a145ca59a398",
+    "rows": [
+      {
+        "id": "39636",
+        "type": "1",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "CurrentScheme",
+        "data": "默认值"
+      },
+      {
+        "id": "39667",
+        "type": "1",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "CurrentInstrument",
+        "data": "msopl.drv<0000>"
+      },
+      {
+        "id": "39711",
+        "type": "4",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "UseScheme",
+        "data": "00000000"
+      },
+      {
+        "id": "39736",
+        "type": "4",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "AutoScheme",
+        "data": "01000000"
+      },
+      {
+        "id": "39762",
+        "type": "4",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "ConfigureCount",
+        "data": "03000000"
+      },
+      {
+        "id": "39792",
+        "type": "1",
+        "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+        "name": "DriverList",
+        "data": "22:53:14, 3, msmpu401.drv<0002>:Disabled, msopl.drv<0000>:Active, mssblst.drv<0000>:Active, "
+      }
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "Gate": "win95-desktop-audio",
+    "StartMs": 30883,
+    "ElapsedMs": 154375,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  }
+]

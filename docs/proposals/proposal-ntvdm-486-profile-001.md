@@ -1,16 +1,19 @@
 # NTVDM selectable 486 CPU profile
 
-The owner admitted T495 with the existing CCPU worker as the owner of both profiles.
-Keep the existing SPC386 build by default and enable the original SPC486
-extensions only when selected. Use the pinned XP SP1 source for the existing
-excluded branches. The 486 build uses a separate tree and can be explicitly
-selected for publication. The normal build command selects SPC386.
+The original T495 admission kept SPC386 as default while recovering the
+selectable SPC486 extensions from pinned XP SP1 source. The owner superseded
+that default on 2026-12-10: ordinary builds now select SPC486, while SPC386
+remains an explicit control in a separate cache. CPU implementation ownership
+and the earlier verification records are unchanged.
 
-Build the regular x86 profile with `tools\build.cmd x86` or the 486 profile
-with `tools\build.cmd x86 spc486`. The latter selects the cached CMake
-preset `msvc-x86-spc486-release-ccache`. It adds `SPC486` to the existing
-`SPC386` worker compile profiles, which also select shared PC platform
-behavior. The default presets set `SPC486=OFF`.
+Use `tools\build.cmd x86` for the default SPC486 build and
+`tools\build.cmd x86 spc386` for the SPC386 control. The explicit
+`tools\build.cmd x86 spc486` entry remains supported. SPC486 adds its extension
+macro to the existing SPC386 platform declarations; it does not remove the
+base macro. Both delivery sizes must execute both CPU unit profiles through
+the common checkpoint; [execution policy](../rules/EXECUTION.md) and
+[contribution instructions](../../CONTRIBUTING.md#cpu-configurations) describe
+the current contract. The following table records the original admission.
 
 | Subtask | Exit criterion |
 | --- | --- |

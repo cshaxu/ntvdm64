@@ -1,0 +1,117 @@
+[
+  {
+    "Gate": "native-monitor",
+    "StartMs": 38195,
+    "ElapsedMs": 8381,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "ntvdmd-live",
+    "StartMs": 46577,
+    "ElapsedMs": 20205,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "dos-install-drivers",
+    "StartMs": 66783,
+    "ElapsedMs": 51232,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "dos-redirector-netapi",
+    "StartMs": 118017,
+    "ElapsedMs": 30564,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "dos-vdd-devices",
+    "StartMs": 148581,
+    "ElapsedMs": 34298,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "patch-relocation",
+    "StartMs": 182881,
+    "ElapsedMs": 9277,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "mixed-batch-hooks",
+    "StartMs": 192159,
+    "ElapsedMs": 38137,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "wow-native-launch",
+    "StartMs": 230297,
+    "ElapsedMs": 26650,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "wow-sol-options",
+    "StartMs": 256947,
+    "ElapsedMs": 45975,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  }
+]

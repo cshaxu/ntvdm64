@@ -1,0 +1,24 @@
+{
+  "args": [
+    "--tray=false",
+    "--timeout",
+    "480000ms",
+    "--",
+    "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe",
+    "test/integration/verify-guest-windows-audio.mjs",
+    "--version",
+    "95",
+    "--kind",
+    "midi",
+    "--midi-port",
+    "0",
+    "--package-root",
+    "O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\runtime",
+    "--install-source",
+    "O:/drivec95/WINDOWS",
+    "--observer",
+    "build/.ninja/fixtures-x64/console-startup-observer.exe",
+    "--output-root",
+    "O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\midi-port0"
+  ]
+}

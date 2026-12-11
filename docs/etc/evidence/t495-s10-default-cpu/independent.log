@@ -1,0 +1,19 @@
+RUN native-monitor
+PASS native-monitor
+RUN ntvdmd-live
+PASS ntvdmd-live
+RUN dos-install-drivers
+PASS dos-install-drivers
+RUN dos-redirector-netapi
+PASS dos-redirector-netapi
+RUN dos-vdd-devices
+PASS dos-vdd-devices
+RUN patch-relocation
+PASS patch-relocation
+RUN mixed-batch-hooks
+PASS mixed-batch-hooks
+RUN wow-native-launch
+PASS wow-native-launch
+RUN wow-sol-options
+PASS wow-sol-options
+PASS targeted gates only (not complete Full); identical 13-file package

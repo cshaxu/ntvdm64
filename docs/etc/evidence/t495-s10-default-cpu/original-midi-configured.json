@@ -1,0 +1,8 @@
+{
+  "input": "O:/drivec95/WINDOWS/USER.DAT",
+  "before": "746EB489A0DA25AB8426672A51B8F2DFCE3C13B35B0E34E65423A145CA59A398",
+  "after": "71B2B1F0993C21C8CB5D3E900C98D8C3B5F44E79FE38403F4E1FA163344BA6D0",
+  "CurrentInstrument": "msmpu401.drv<0002>",
+  "UseScheme": 0,
+  "scope": "Owner explicitly requested original O:/drivec95; only CurrentInstrument changed; original file attributes restored."
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "Gate": "win95-desktop-audio",
+    "StartMs": 38064,
+    "ElapsedMs": 207369,
+    "CleanupMs": 0,
+    "Passed": false,
+    "Status": "failed",
+    "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+    ],
+    "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\audio-retry-owner\\commands\\004-node.exe.txt)\n\n1 !== 0\n",
+    "EnvironmentFailure": null
+  }
+]

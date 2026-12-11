@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Unexpected Windows launcher exit
+    at file:///O:/repos.hobby/ntvdm64/test/integration/run-prepared-windows-desktop.mjs:181:17
+    at async withPhysicalRuntimeStage (file:///O:/repos.hobby/ntvdm64/test/integration/observation/runtime-package.mjs:187:16)
+    at async runPreparedWindowsDesktop (file:///O:/repos.hobby/ntvdm64/test/integration/run-prepared-windows-desktop.mjs:86:9)
+    at async file:///O:/repos.hobby/ntvdm64/test/integration/verify-guest-windows-audio.mjs:213:20 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

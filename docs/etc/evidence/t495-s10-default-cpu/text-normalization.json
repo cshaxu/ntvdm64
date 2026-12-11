@@ -1,0 +1,176 @@
+[
+  {
+    "name": "audio-control.err",
+    "rawSha256": "E25359FC2770969AB217488C92720C2DA63D651F8084097DC58ABF568D3F3452",
+    "storedSha256": "E95AF754764047F0BAB0D8EFDE0A8FB0C896B6D70F922267C9677CD927F5A9F1",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-desktop-retry.err",
+    "rawSha256": "433CAEE5EFE9122F820D80B857F67B30CDB9A3599B89608A85E3BE1A17B9AB19",
+    "storedSha256": "F6724E76852B934381FAD169F7C3F152D8B38E9593AC85234751E094C004DF66",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-final-environment.txt",
+    "rawSha256": "F34E492E131BA3DEEE4725476D537DFB3668973FB5D9328B6B11005B953749F0",
+    "storedSha256": "B54DB936072B383F6B94DC34A921BECC9DA5A52BCC05619FAF6E3901F37CE597",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-final-midi-audio-output.txt",
+    "rawSha256": "D3E94FF855583E5EBCFD035A4400989F50B9024B9D875378391B624CF833B8F5",
+    "storedSha256": "AD7B9EB099AF6803D16E4F2852A7FE36FF7F9AD8B2314957CF87E47B20B2E9CC",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-final-wav-audio-output.txt",
+    "rawSha256": "8263869E9F1750A312C86AF12238DF590EE369E71FF90E6ECCD11DCE4F01D21F",
+    "storedSha256": "510E92C2D3D46F0247ACCD1615949B3C0FA3A28B398E056F4088FDEC80A654F1",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-final.err",
+    "rawSha256": "07E1E63B5951828064CAF48717A9E9F821449D06AE3B17800CA8F32065C95930",
+    "storedSha256": "5EC3DB1C7D26F096C8D3B5B80245438ECE83CFC7D175E997FE04032F518C45E5",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-scheme-environment.txt",
+    "rawSha256": "F34E492E131BA3DEEE4725476D537DFB3668973FB5D9328B6B11005B953749F0",
+    "storedSha256": "B54DB936072B383F6B94DC34A921BECC9DA5A52BCC05619FAF6E3901F37CE597",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-scheme-midi-audio-output.txt",
+    "rawSha256": "69B124A55E8DF4B13FE7696FA8B5FACD0E471C37E25353CACB538DFD89F2FF9C",
+    "storedSha256": "81344D4C89E8D0CBBF8EF536976A2956A45481B95BC9FE3BCBE2813D6CAD1E40",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-mapper-scheme-wav-audio-output.txt",
+    "rawSha256": "FC6B2C47365F075A1906EDF80087093E9CE82BA487C4F8A0AEE2DD7022717EBB",
+    "storedSha256": "C80AA2B2B29B141C5F537FB3B6356CC2EACAED70DF674A232BD24FF98EAEA7EE",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-rdp-retry.err",
+    "rawSha256": "F3D5BC01299346CE3EE5129AEA53BE20C68AF1F33DBBFCF64547ACD1151E9769",
+    "storedSha256": "1B9FC1B6EC772744BD17BB971D33B8B50DCC3835441F42AB6388516336CBABE1",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "audio-retry-owner.err",
+    "rawSha256": "6259304289A5BFDCB70A2537D37849DDE6E5EDC94E55D1CAC097C42395AE909B",
+    "storedSha256": "48D6DA648BA1D73D096FC3162C735612B12565D9524626C409EFCBCC49C89094",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "cpu-host-spc386.txt",
+    "rawSha256": "9BF5433878F606165D239DB09B46B7FB0D1ED8DB2CC5A3D5F88ADDC5294A23FB",
+    "storedSha256": "9B4F155970F2B9B93B1CA03138C50AD5F037D2E44EB7B1BA9956B30000BAE38B",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "cpu-native-spc386.txt",
+    "rawSha256": "EFBBB320D8D6732C4F4C5254B78E4B9A94092025DD43945C2C412938E2193F22",
+    "storedSha256": "2A122A471F81C5F7509A0C181B4074198B645AA69F54EBC818ABF71DAB455F1F",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "desktop-connected-environment.txt",
+    "rawSha256": "F34E492E131BA3DEEE4725476D537DFB3668973FB5D9328B6B11005B953749F0",
+    "storedSha256": "B54DB936072B383F6B94DC34A921BECC9DA5A52BCC05619FAF6E3901F37CE597",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "desktop-connected-session.txt",
+    "rawSha256": "FAA62E2C73E332BF6C1541E9BB54F28DCE6FA5630BE5B3C280E2C5375E459B7C",
+    "storedSha256": "05D522D74D1724CB8E495433A88642A3BFAB2E94732FDCBD605A4006C276330D",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "desktop-retry-environment.txt",
+    "rawSha256": "F34E492E131BA3DEEE4725476D537DFB3668973FB5D9328B6B11005B953749F0",
+    "storedSha256": "B54DB936072B383F6B94DC34A921BECC9DA5A52BCC05619FAF6E3901F37CE597",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "desktop-retry-midi-audio-output.txt",
+    "rawSha256": "07328080BDA866909D501C5FCE439DCFA7AD984BD595791FDF5FA3C23FC16D8C",
+    "storedSha256": "14E88EF8692E91B3894E9F27690BD92F0BDE972845A4C7B77AF5053FB2F0B78C",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "desktop-retry-wav-audio-output.txt",
+    "rawSha256": "77B9022D832C898E7CF7260AD1682D1C869E156CD4E86ED079E50493D89730F4",
+    "storedSha256": "C3DB362228DDAFC4C2309B1A041039CEB2C8C814B21ACEC9958AEA730CF142AC",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "full.err",
+    "rawSha256": "F7386B817DF2049EA1F6824C1A506F747E7042CB7926C04F2A3ADC8A75A29145",
+    "storedSha256": "010FD639F651E8E6F8F4C389734F5A897CC19F75EF57CA222261A9A60BF17687",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "host-objects.txt",
+    "rawSha256": "94A3273ACED8E539D8D476FBF2A35FB5AD9541DF6F3A1226C88A274EE4576C36",
+    "storedSha256": "E0C0410F39E79009D1403F17181FC5418B2D2983024B713AAE23D716C1F1ED53",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "initial-005-node.exe.txt",
+    "rawSha256": "32E6E190B80BEB074084B9D6C5B7E9840CC600DF2F237A0A78196AD6A1D0367D",
+    "storedSha256": "ECE0163B280E0660C27CC8E593D3FBA364CC556200FC45A5C9C98644E18FDA1A",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "initial-027-node.exe.txt",
+    "rawSha256": "ECBB5AC1E0FEA9FB6F88EEDFA5A40728D31F3D0424FA152DABB97297A675BF1E",
+    "storedSha256": "3D078FCD21909509B30F1BA54CBBC9C75C986E8769C2742988F2B04C2A41FE16",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "initial-fatcmp95-win95.txt",
+    "rawSha256": "34F40DA687E635958CEE01BC3E88DCAC914B5C65AA704572419D3B12B630AC65",
+    "storedSha256": "4AD700B2D791607EEFABF5B20ADD0C8FED969B57FA219DA182720F39C1EB9417",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "native-midi-calibration.log",
+    "rawSha256": "BDFED43D9CCC133B63A185CAF3AC5B17905C3D8CA2732CDF92BDD33E49F8738C",
+    "storedSha256": "2F838F1A72E6D8FA586B0A7C4823B6C73FC255B7CC50D376F2BD3E8A1C81957A",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "owner-retry-midi-audio-output.txt",
+    "rawSha256": "E497AD63F9EB9D03B65DAABDAAC9F9E4265583FA302F1C17E9BF2C9AFF9C3309",
+    "storedSha256": "C047020E84C8136CB7143741F1ABF08FF11017E33973D6094EC4690DF1C600A9",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "owner-retry-wav-audio-output.txt",
+    "rawSha256": "476117CA7F20C8797E73B35122C9F4ECC75D988D9ADF760546EEB718E24E260E",
+    "storedSha256": "F5CBE67DA245A17D3F927D4F5AC2454FD0FE31F69C0BAFD316240829C4B9173C",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "previous-audio.err",
+    "rawSha256": "5E90A1C07703C6507F1A08A4FEC359CE755865AED7D1397955818F0CDAFA07FD",
+    "storedSha256": "7B06AD4B12238B1D0261A16678B2D007EC1F5527511A538D9FFB3AD6FA1F27ED",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "units.log",
+    "rawSha256": "19D7CE857B93401719E26BD761EE9A8042A7B5F64740C854A70C25F184642193",
+    "storedSha256": "E69F1369F240F0D1A06CFD0708A7971397D9B462E6FCB1530A417F8891F0AFDA",
+    "normalization": "LF and trailing whitespace only"
+  },
+  {
+    "name": "win95-retry.err",
+    "rawSha256": "99700FDF63069411CF76205CBE75EA1762E213404C608C508B3C3CBFA213A3AE",
+    "storedSha256": "9FAB677C243A2ED1D2B84E891C94E1F0C58386FC983FB720D3E3451643E301BA",
+    "normalization": "LF and trailing whitespace only"
+  }
+]

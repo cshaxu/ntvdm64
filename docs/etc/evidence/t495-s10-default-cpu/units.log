@@ -1,0 +1,9 @@
+PASS test-support 34 runs
+PASS ctest 170 runs
+PASS addon 33 runs
+PASS native-contracts 103 runs
+PASS host-objects 270 runs
+PASS cpu-ctest-spc386 170 runs
+PASS cpu-native-spc386 11 runs
+PASS cpu-host-spc386 73 runs
+PASS audited unit checkpoint: 864 runs; 194 cases outside this selection are recorded in checkpoint.json

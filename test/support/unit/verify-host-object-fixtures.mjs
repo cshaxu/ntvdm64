@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../../integration/observation/guest-archive.mjs';
-import { buildUnitGroups, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
+import { buildUnitGroups, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
 
 const worker = unitProductRoot('x86') + '/worker';
@@ -1027,7 +1027,8 @@ const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptio
     ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild']);
 const requested = [...new Set(Suite.split(',').map(name =>
     name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
-const auditedUnits = Suite === 'audited-units';
+const cpuUnits = Suite === 'cpu-units';
+const auditedUnits = Suite === 'audited-units' || cpuUnits;
 assert(auditedUnits || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
     'Unknown fixture suite: ' + Suite);
 assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
@@ -1039,11 +1040,15 @@ const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-c
 assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
-const names = auditedUnits ? Object.keys(profiles).filter(name => profiles[name].cases.some(item => component(profiles[name], item)))
+// Include every maintained SoftPC unit, not a hand-picked list of CPU opcodes.
+const selectedUnit = (name, profile, item) => component(profile, item) && (!cpuUnits ||
+    /ccpu|softpc|x87/.test(name) || [item.source, ...(profile.after ?? []),
+        ...(profile.before?.('x86') ?? [])].some(file => /softpc[.\/]/.test(file ?? '')));
+const names = auditedUnits ? Object.keys(profiles).filter(name => profiles[name].cases.some(item => selectedUnit(name, profiles[name], item)))
     : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
 const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
 const rows = [];
-const timings = { builds: [], cases: [] };
+const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
 const start = performance.now();
 const duration = tick => Math.round(performance.now() - tick);
 
@@ -1058,7 +1063,7 @@ function checkFrozen(files) {
 }
 const selections = names.flatMap(name => {
     const entireProfile = profiles[name];
-    const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item)) : entireProfile.cases;
+    const cases = auditedUnits ? entireProfile.cases.filter(item => selectedUnit(name, entireProfile, item)) : entireProfile.cases;
     const profile = {...entireProfile, cases};
     const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
         : cases.map(item => item.image + (profile.worker ? '.exe' : ''));
@@ -1154,6 +1159,11 @@ try {
     if (!WorkerBuild) await buildUnitGroups(selections.flatMap(({targets, profile, arch}) =>
         targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target}))),
         destination, timings.builds);
+    if (auditedUnits) {
+        const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'), 'utf8');
+        timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja, unitCpuProfile()),
+            ninjaSha256: hashFile(path.join(repo, worker, 'build.ninja'))};
+    }
     for (const run of selections) {
         const root = names.length > 1 ? path.join(destination, run.name) : destination;
         if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);

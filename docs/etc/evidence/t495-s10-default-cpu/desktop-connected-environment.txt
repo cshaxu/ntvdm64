@@ -1,0 +1,5 @@
+session=2 remote-session=0 required=25
+private-desktop=1 error=0
+wave-devices=2 compatible-wave-devices=2
+midi-devices=1
+missing=0 result=ready

@@ -1,0 +1,14 @@
+{
+  "result": "pass",
+  "version": "95",
+  "kind": "midi",
+  "mciOperations": 10,
+  "midiPort": 0,
+  "reopenRounds": 2,
+  "endpoint": "500Hz then1000Hz",
+  "probeSha256": "D0EBD534C35F9B53FA2C5CC931DA6973C5743DA0BB3C1BDB13FF1C4176F29C74",
+  "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+  "normalExit": false,
+  "knownExitOne": true,
+  "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+}

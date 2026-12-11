@@ -1,0 +1,33 @@
+container=console-owning-nondebug
+pid=4268
+result=exited
+exit=0x00000001
+graphics-handshake=none
+post-exit-observation-ms=0
+console-owner-observer=2376
+console-members-after-wait=2
+console-member=20636
+console-member=2376
+timeout-ms=210000
+milestone-input=0 milestone-waits=0 milestone-wait-ms=0
+window-key-message-count=18 window-enter-count=3
+window-key-failure=none error=0 message=257 key=75
+performance-samples=6 overflow=0
+performance phase=roundtrip-start elapsed-ms=18391 wait-ms=18391 observed=1 detail=guest-window
+performance phase=roundtrip-start elapsed-ms=18391 wait-ms=0 observed=1 detail=graphics-surface
+performance phase=roundtrip-start elapsed-ms=18391 wait-ms=0 observed=1 detail=window-key-w
+performance phase=startup-ready elapsed-ms=18781 wait-ms=18781 observed=1 detail=S14_DOS_FULLSCREEN_READY
+performance phase=route-ready elapsed-ms=18812 wait-ms=0 observed=1 detail=Window
+performance phase=direct-completion elapsed-ms=46516 wait-ms=0 observed=1 detail=run16 receipt/exit
+scripted-console-input=delivered
+console-mouse-mode-observed=no
+console-mouse-input=none
+scripted-console-input-trigger=S14_DOS_FULLSCREEN_READY
+scripted-console-input-sequence=explicit-observer-escaped-text
+scripted-console-input-ready=yes
+scripted-console-input-remaining=1
+fixed-system-root=O:\tmp\q4e
+fixed-system-root-chars=10
+fixed-system-root-short-chars=10
+fixed-system-root-short=O:\tmp\q4e
+image-identity=unavailable

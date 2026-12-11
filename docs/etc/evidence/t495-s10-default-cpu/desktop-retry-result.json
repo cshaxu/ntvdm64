@@ -1,0 +1,25 @@
+{
+  "version": "95",
+  "desktopAttempted": true,
+  "cases": [
+    {
+      "result": "pass",
+      "version": "95",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "92CE3E22B0B719D012759E1A9F36109AFEFFEFF9B3E63B6A48A68683E97753D1",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+    },
+    {
+      "result": "fail",
+      "kind": "midi",
+      "error": "Expected rendered 500Hz/1000Hz sequence was not observed\n\n1 !== 0\n"
+    }
+  ]
+}

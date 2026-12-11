@@ -36,6 +36,21 @@ cmake --build --preset msvc-x86-release --target wow32
 # native-worker/frontend/monitor/launcher/service, hook64 (x64).
 ```
 
+## CPU configurations
+
+Default CMake presets and tools/build.cmd use SPC486. For an explicit SPC386
+control use tools/build.cmd x86 spc386, or the msvc-x86-spc386-release and
+msvc-x86-spc386-release-ccache presets. The latter two share their own cache,
+separate from the default SPC486 tree. The existing explicit SPC486 preset
+remains usable. No CPU implementation changes are implied by this selection.
+
+Both small and large five-step deliveries use
+`node test/support/unit/verify-audited-unit-checkpoint.mjs --output-root <fresh-directory>`.
+This runs the complete unit suite plus the other CPU's CTest and SoftPC/CCPU
+units, with separate results and actual worker compile-profile checks.
+`NTVDM_UNIT_CPU_PROFILE` chooses which profile runs the complete suite; it
+does not disable the other CPU's mandatory units.
+
 ## Incremental developer builds
 
 Reconfigure the same architecture tree with the ccache preset to opt in;

@@ -1,0 +1,42 @@
+[
+  {
+    "round": 1,
+    "phase": 1,
+    "guestElapsedMs": 69
+  },
+  {
+    "round": 1,
+    "phase": 2,
+    "guestElapsedMs": 0
+  },
+  {
+    "round": 1,
+    "phase": 3,
+    "guestElapsedMs": 2267
+  },
+  {
+    "round": 1,
+    "phase": 4,
+    "guestElapsedMs": 0
+  },
+  {
+    "round": 2,
+    "phase": 1,
+    "guestElapsedMs": 55
+  },
+  {
+    "round": 2,
+    "phase": 2,
+    "guestElapsedMs": 0
+  },
+  {
+    "round": 2,
+    "phase": 3,
+    "guestElapsedMs": 2207
+  },
+  {
+    "round": 2,
+    "phase": 4,
+    "guestElapsedMs": 0
+  }
+]

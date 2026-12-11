@@ -3,14 +3,14 @@ import path from 'node:path';
 import { cmdLine, repo, runOwned, writeJson } from '../fixture-process.mjs';
 
 export function unitCpuProfile() {
-    const profile = process.env.NTVDM_UNIT_CPU_PROFILE ?? 'spc386';
+    const profile = process.env.NTVDM_UNIT_CPU_PROFILE ?? 'spc486';
     assert(['spc386', 'spc486'].includes(profile), 'Expected unit CPU profile spc386 or spc486');
     return profile;
 }
 
 export function unitProductRoot(architecture) {
-    return architecture === 'x86' && unitCpuProfile() === 'spc486'
-        ? 'build/.ninja/msvc-x86-spc486-release-ccache'
+    return architecture === 'x86' && unitCpuProfile() === 'spc386'
+        ? 'build/.ninja/msvc-x86-spc386-release'
         : 'build/.ninja/msvc-' + architecture + '-release';
 }
 
@@ -41,4 +41,13 @@ export async function buildUnitGroups(selections, output, receipts) {
             elapsedMs: Math.round(performance.now() - started), ...result});
         assert.equal(result.exit, 0, 'Fixture build failed: ' + key);
     }
+}
+
+export function verifyCpuCompileProfile(ninja, profile) {
+    assert(['spc386', 'spc486'].includes(profile), 'Unknown CPU profile');
+    const owner = /^build [^\r\n]*c_main\.c\.obj:[^\r\n]*\r?\n(?:  [^\r\n]*\r?\n)*?  FLAGS = ([^\r\n]+)/m.exec(ninja);
+    assert(owner, 'Missing original CCPU compile rule');
+    assert.match(owner[1], /(?:^| )\/DSPC386(?: |$)/, 'Missing base CCPU profile');
+    assert.equal(/(?:^| )\/DSPC486(?: |$)/.test(owner[1]), profile === 'spc486', 'Wrong actual CPU compile profile');
+    return owner[1];
 }

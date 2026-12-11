@@ -1,0 +1,3 @@
+RUN win95-desktop-audio
+PASS win95-desktop-audio
+PASS targeted gates only (not complete Full); identical 13-file package

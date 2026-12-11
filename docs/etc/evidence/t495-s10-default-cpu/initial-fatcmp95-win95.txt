@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Source AUTOEXEC.NT points at another installation
++ actual - expected
+
++ 'c:\\windows'
+- 'o:\\drivec95\\windows'
+
+    at prepareGuestProbeCopy (file:///O:/repos.hobby/ntvdm64/test/integration/prepare-guest-probe-copy.mjs:136:24)
+    at file:///O:/repos.hobby/ntvdm64/test/integration/private-drives/run-win95.mjs:32:18
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'c:\\windows',
+  expected: 'o:\\drivec95\\windows',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

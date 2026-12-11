@@ -2,7 +2,20 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S9 is closed; T495 remains open.
+**No active M/T/S packet.** T495 S10 is closed.
+T495 remains open.
+
+## S10 Closure Record
+
+[Closure](../history/m0-t495-s10-closure.md) and
+[evidence](../etc/evidence/t495-s10-default-cpu.md): default SPC486, mandatory
+dual CPU units,864/864 unit executions and36/36 final-package Full gates across
+recorded continuations. Package B19F8871-AC65-40FA-BA03-AA3F4458D875 is dual
+published with26 matching hashes/UUIDs. The owner-authorized original Win95
+Mapper configuration selects its existing MPU-401 scheme; default MIDI/WAV,
+desktop/fullscreen return and natural exit1 pass. Earlier failed attempts and
+unimplemented FM remain explicit. No implementation/addon/mirror changes;
+non-error mirror delta0. Temporary copies are removed, caches retained.
 
 ## S9 Closure Record
 
@@ -151,11 +164,12 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-FC337648-88EB-4E6E-BB0E-A2F6F42BEE00 (restored621c9fe3a). Previous T495 S4 P2
+B19F8871-AC65-40FA-BA03-AA3F4458D875 (S10 default build). Previous T495 S4 P2
 SPC486 package was D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
 records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC386. The previous S7 package
+and O:/WINNT/SYSTEM32 (26 hashes). Normal builds select SPC486; every delivery
+runs the maintained CPU units under both SPC386 and SPC486. The previous S7 package
 EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
 also records 14 input cases, four retirement cases and eight editor intervals.

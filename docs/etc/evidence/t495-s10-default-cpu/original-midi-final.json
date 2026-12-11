@@ -1,0 +1,43 @@
+{
+  "input": "O:/drivec95/WINDOWS/USER.DAT",
+  "before": "746eb489a0da25ab8426672a51b8f2dfce3c13b35b0e34e65423a145ca59a398",
+  "after": "879B96C27AB01666DDDB925643B1D84D406646B5C84C3E6E1588E228C242C32F",
+  "systemHiveUnchanged": true,
+  "changedNames": [
+    "CurrentInstrument",
+    "UseScheme",
+    "AutoScheme"
+  ],
+  "rows": [
+    {
+      "name": "CurrentScheme",
+      "type": "1",
+      "data": "默认值"
+    },
+    {
+      "name": "CurrentInstrument",
+      "type": "1",
+      "data": "msmpu401.drv<0002>"
+    },
+    {
+      "name": "UseScheme",
+      "type": "4",
+      "data": "01000000"
+    },
+    {
+      "name": "AutoScheme",
+      "type": "4",
+      "data": "00000000"
+    },
+    {
+      "name": "ConfigureCount",
+      "type": "4",
+      "data": "03000000"
+    },
+    {
+      "name": "DriverList",
+      "type": "1",
+      "data": "22:53:14, 3, msmpu401.drv<0002>:Disabled, msopl.drv<0000>:Active, mssblst.drv<0000>:Active, "
+    }
+  ]
+}

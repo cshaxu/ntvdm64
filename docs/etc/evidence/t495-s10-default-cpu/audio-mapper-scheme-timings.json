@@ -1,0 +1,28 @@
+{
+  "Suite": "Full",
+  "ElapsedMs": 185539,
+  "InputPolicy": "Observed",
+  "WindowOwnedConsole": false,
+  "RequestedGates": [
+    "win95-desktop-audio"
+  ],
+  "UnitsOmitted": true,
+  "PreparationMs": 24279,
+  "Gates": [
+    {
+      "Gate": "win95-desktop-audio",
+      "StartMs": 30883,
+      "ElapsedMs": 154375,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ]
+}

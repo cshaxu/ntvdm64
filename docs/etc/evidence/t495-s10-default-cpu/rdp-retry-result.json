@@ -1,0 +1,16 @@
+{
+  "version": "95",
+  "desktopAttempted": true,
+  "cases": [
+    {
+      "kind": "wav",
+      "result": "incomplete",
+      "error": "Unexpected Windows launcher exit"
+    },
+    {
+      "kind": "midi",
+      "result": "not-run",
+      "error": "Unexpected Windows launcher exit"
+    }
+  ]
+}

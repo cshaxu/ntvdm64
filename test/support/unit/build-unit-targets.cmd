@@ -5,10 +5,11 @@ set "arch=%~1"
 set "graph=%~2"
 set "product=msvc-%arch%-release"
 set "preset=%product%-ccache"
+if not defined NTVDM_UNIT_CPU_PROFILE set "NTVDM_UNIT_CPU_PROFILE=spc486"
 if defined NTVDM_UNIT_CPU_PROFILE if not "%NTVDM_UNIT_CPU_PROFILE%"=="spc386" if not "%NTVDM_UNIT_CPU_PROFILE%"=="spc486" exit /b 2
-if "%arch%"=="x86" if "%NTVDM_UNIT_CPU_PROFILE%"=="spc486" (
-  set "product=msvc-x86-spc486-release-ccache"
-  set "preset=msvc-x86-spc486-release-ccache"
+if "%arch%"=="x86" if "%NTVDM_UNIT_CPU_PROFILE%"=="spc386" (
+  set "product=msvc-x86-spc386-release"
+  set "preset=msvc-x86-spc386-release-ccache"
 )
 set "cache="
 if "%graph%"=="ctest" set "cache=build\.ninja\%product%"
@@ -36,18 +37,32 @@ if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microso
 call "%NTVDM_VSDEVCMD%" -arch=%arch% -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0..\..\.." || exit /b 2
-if exist "%cache%\build.ninja" goto build
+if exist "%cache%\build.ninja" (
+  if "%arch%"=="x64" goto build
+  if "%graph%"=="fixtures" goto build
+  if "%graph%"=="controls" goto build
+  if "%NTVDM_UNIT_CPU_PROFILE%"=="spc386" (set "cpu_option=OFF") else (set "cpu_option=ON")
+  goto check_profile
+)
+goto configure_graph
+:check_profile
+findstr /x /c:"SPC486:BOOL=%cpu_option%" "build\.ninja\%product%\CMakeCache.txt" >nul 2>nul
+if not errorlevel 1 goto build
+:configure_graph
 if "%graph%"=="ctest" goto configure_product
 if "%graph%"=="worker" goto configure_product
 if "%graph%"=="frontend" goto configure_product
 if "%graph%"=="monitor" goto configure_product
 if "%graph%"=="launcher" goto configure_product
 if "%graph%"=="service" goto configure_product
-if "%arch%"=="x86" if "%graph%"=="wow32" if "%NTVDM_UNIT_CPU_PROFILE%"=="spc486" (
-  call tools\build.cmd x86 spc486
+if "%arch%"=="x86" if "%graph%"=="wow32" (
+  cmake --preset %preset%
+  if errorlevel 1 exit /b 1
+  cmake --build --preset %preset% --target wow32
   if errorlevel 1 exit /b 1
   goto build
 )
+if exist "%cache%\build.ninja" goto build
 call tools\build-fixtures.cmd %arch% %first%
 if errorlevel 1 exit /b 1
 goto build

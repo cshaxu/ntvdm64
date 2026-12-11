@@ -1,0 +1,28 @@
+audio-spectrum peak-hz=650
+audio-window index=1 rms=0.033280 ratio-500=0.001752 ratio-1000=0.003834
+audio-spectrum peak-hz=1530
+audio-window index=2 rms=0.024086 ratio-500=0.001143 ratio-1000=0.002004
+audio-spectrum peak-hz=660
+audio-window index=3 rms=0.041814 ratio-500=0.000001 ratio-1000=0.000600
+audio-spectrum peak-hz=660
+audio-window index=4 rms=0.039034 ratio-500=0.000005 ratio-1000=0.002549
+audio-spectrum peak-hz=660
+audio-window index=5 rms=0.030274 ratio-500=0.000875 ratio-1000=0.000173
+audio-spectrum peak-hz=780
+audio-window index=6 rms=0.027421 ratio-500=0.000839 ratio-1000=0.000709
+audio-spectrum peak-hz=1050
+audio-window index=7 rms=0.025325 ratio-500=0.001217 ratio-1000=0.000861
+audio-spectrum peak-hz=1050
+audio-window index=8 rms=0.026909 ratio-500=0.001258 ratio-1000=0.000105
+audio-spectrum peak-hz=520
+audio-window index=9 rms=0.025095 ratio-500=0.002286 ratio-1000=0.000147
+audio-spectrum peak-hz=1050
+audio-window index=10 rms=0.023390 ratio-500=0.000725 ratio-1000=0.000200
+audio-spectrum peak-hz=1050
+audio-window index=11 rms=0.020436 ratio-500=0.000000 ratio-1000=0.000180
+audio-spectrum peak-hz=660
+audio-window index=12 rms=0.016092 ratio-500=0.000199 ratio-1000=0.000052
+audio-spectrum peak-hz=520
+audio-window index=13 rms=0.001636 ratio-500=0.017283 ratio-1000=0.000251
+audio-output metrics peak-rms=0.041814 audible-windows=13 peak-ratio-500=0.017283 peak-ratio-1000=0.003834
+audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0

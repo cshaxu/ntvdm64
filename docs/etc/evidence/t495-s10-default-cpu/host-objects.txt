@@ -1,0 +1,742 @@
+BASE_RESOURCE errors=0 duplicates=1 closes=1
+PASS base-resource x86
+BASE_RESOURCE errors=0 duplicates=1 closes=1
+PASS base-resource x64
+CLASSIFIER_PATH failures=0 layout=12 cases=3 successes=2 rejected=1
+PASS base-classifier-path x86
+CLASSIFIER_PATH failures=0 layout=24 cases=3 successes=2 rejected=1
+PASS base-classifier-path x64
+BASE_VDM_CONFIG failures=0
+PASS base-vdm-config x86
+BASE_VDM_CONFIG failures=0
+PASS base-vdm-config x64
+COMBO_DIR modes=4 errors=0 exact_functions=2 guest_proof=0
+HOOK_COMPLETION family=0 mode=0 trapped=0 restored=0
+HOOK_COMPLETION family=0 mode=1 trapped=0 restored=1
+HOOK_COMPLETION family=0 mode=2 trapped=1 restored=1
+HOOK_COMPLETION family=0 mode=3 trapped=1 restored=1
+HOOK_COMPLETION family=1 mode=0 trapped=0 restored=0
+HOOK_COMPLETION family=1 mode=1 trapped=0 restored=1
+HOOK_COMPLETION family=1 mode=2 trapped=1 restored=1
+HOOK_COMPLETION family=1 mode=3 trapped=1 restored=1
+TRANSACTION_FAMILY index=0 message=000D modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=1 message=0087 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=2 message=030C modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=3 message=022B modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=4 message=00B2 modes=5 errors=0 copy_fault=0
+TRANSACTION_FAMILY index=5 message=00B3 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=6 message=00C2 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=7 message=00C4 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=8 message=00CB modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=9 message=0143 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=10 message=0148 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=11 message=0152 modes=5 errors=0 copy_fault=0
+TRANSACTION_FAMILY index=12 message=0189 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=13 message=018D modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=14 message=0191 modes=5 errors=0 copy_fault=0
+TRANSACTION_FAMILY index=15 message=0192 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=16 message=0198 modes=5 errors=0 copy_fault=0
+TRANSACTION_FAMILY index=17 message=0180 modes=5 errors=0 copy_fault=1
+TRANSACTION_FAMILY index=18 message=C001 modes=5 errors=0 copy_fault=1
+TRANSACTION_GROUP errors=0 heap_families=19 nested=1 global_locks=1 stack=1 cbt=1 guest_proof=0
+DIALOG_ENTRY original=0 mode=0 trapped=0 live=0 restored=1
+DIALOG_ENTRY original=0 mode=1 trapped=1 live=0 restored=1
+DIALOG_ENTRY original=0 mode=2 trapped=0 live=0 restored=0
+DIALOG_ENTRY original=0 mode=3 trapped=1 live=0 restored=1
+DIALOG_ENTRY original=0 mode=4 trapped=0 live=0 restored=1
+ISDIALOG_ENTRY original=0 mode=0 trapped=0 live=0 calls=1
+ISDIALOG_ENTRY original=0 mode=1 trapped=1 live=0 calls=1
+ISDIALOG_ENTRY original=0 mode=2 trapped=0 live=0 calls=0
+DIALOG_GROUP errors=0 original_control=0 guest_proof=0
+MESSAGE_CONSTRUCTION failures=0 scenarios=191 abi=72 scratch_offset=56 scratch_slots=4 parm=16
+PASS wow-message-transaction x86
+PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved
+PASS: original callback bodies preserve independent nested guest frames
+PASS mouse-callback-reentry x86
+wow=0 focus=1 calls=10 trace=GSIQCLFDTP priority=999
+wow=0 focus=1 calls=11 trace=GSIWQCLFDTP priority=25
+wow=0 focus=0 calls=11 trace=GSIWQCLFDTP priority=40
+wow=0 focus=0 calls=10 trace=GSIQCLFDTP priority=999
+wow=1 focus=1 calls=7 trace=QCLFDTP priority=999
+wow=1 focus=0 calls=7 trace=QCLFDTP priority=999
+TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1
+PASS timer-service-order x86
+wow=0 focus=1 calls=10 trace=GSIQCLFDTP priority=999
+wow=0 focus=1 calls=11 trace=GSIWQCLFDTP priority=25
+wow=0 focus=0 calls=11 trace=GSIWQCLFDTP priority=40
+wow=0 focus=0 calls=10 trace=GSIQCLFDTP priority=999
+wow=1 focus=1 calls=7 trace=QCLFDTP priority=999
+wow=1 focus=0 calls=7 trace=QCLFDTP priority=999
+TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1
+PASS timer-service-order x64
+PASS fresh echo, partial input, stale prompt, cursor/tail and Window PID negatives
+PASS input-milestone-test x86
+PASS fresh echo, partial input, stale prompt, cursor/tail and Window PID negatives
+PASS input-milestone-test x64
+PASS console snapshot: nine stable, retry, failed and invalid geometry cases
+PASS console-snapshot-test x86
+PASS console snapshot: nine stable, retry, failed and invalid geometry cases
+PASS console-snapshot-test x64
+NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership membership
+PASS input-watch join ownership
+PASS publication join ownership
+PASS thread-join-units x86
+NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership membership
+PASS input-watch join ownership
+PASS publication join ownership
+PASS thread-join-units x64
+PASS 8 final-I/O/hide/release/error cases; stop-before-close preserves result
+PASS ntvwm-carrier-order x86
+PASS 8 final-I/O/hide/release/error cases; stop-before-close preserves result
+PASS ntvwm-carrier-order x64
+NTVWM-CLOSE-EVENTS PASS cases=11 failure-cleanup unrelated-event quit-preserved tls-restored
+PASS ntvwm-close-events x86
+PASS input failure remains ordinary until authenticated service death
+PASS Console-group request is synchronous, preserves the broker result and never grants local cleanup
+PASS synchronous COMMAND callbacks stay on each caller thread; concurrent caller is not serialized; unbind rejects
+PASS same-thread WOW callbacks carry start/retry and explicit ticket bind
+PASS whole-WOW authorization preserves exit status and uses no character frontend
+PASS whole-WOW authorization preserves exit status and uses no character frontend
+PASS authenticated root death dispatches original-shape close callback
+PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once
+PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once
+PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once
+PASS independent lifecycle reception without character resources
+PASS authenticated root death dispatches original-shape close callback
+PASS independent lifecycle reception without character resources
+PASS independent lifecycle reception without character resources
+PASS service loss reaches original worker cleanup entry with disconnected-port result
+PASS independent lifecycle reception without character resources
+PASS authenticated root death dispatches original-shape close callback
+PASS worker-lifecycle x86
+PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; first painted DIB publishes after selection and palette setup
+PASS console-graphics-publication x86
+PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; first painted DIB publishes after selection and palette setup
+PASS console-graphics-publication x64
+PASS production text packer: original backing stride, visible extent, dual/tall fonts, split cursor, resolved/startup palette, refusal, transport errors and frontend demand
+PASS console-text-producer x86
+PASS font restoration and same-height downloaded glyph preservation
+PASS presentation-contract-font x86
+PASS native Window, frame-only VM, disabled option and startup errors
+PASS presentation-contract-startup x86
+STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry guest-fs-rejection
+PASS standalone-cleanup x86
+STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry guest-fs-rejection
+PASS standalone-cleanup x64
+PASS original V7 pointer ABI, plane boundary and callback binding
+PASS v7-pointer-binding x86
+PASS package-layout-fixture x86
+PASS package-layout-fixture x64
+PASS 233 registry/active-I/O assertions; actual RPC remains an integration gate
+PASS ntvdm-vm-frontend x86
+PASS ntvdm-session-lifecycle x86
+PASS idle: exact 5s, no renewal, before/at expiry, Connect cancellation, rearm, occupied service, stopping and overflow
+PASS: DOS/WOW/native worker reservation, authenticated claim, generation, native/VDM isolation, abandonment and release
+PASS DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty and scope/quota
+PASS 32-bit native CSR layouts; fixed wire=36/16/32; high numeric PID/TID/receipt and parent tag identities
+PASS ntsrv-state-units x86
+PASS idle: exact 5s, no renewal, before/at expiry, Connect cancellation, rearm, occupied service, stopping and overflow
+PASS: DOS/WOW/native worker reservation, authenticated claim, generation, native/VDM isolation, abandonment and release
+PASS DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty and scope/quota
+PASS 64-bit native CSR layouts; fixed wire=36/16/32; high numeric PID/TID/receipt and parent tag identities
+PASS ntsrv-state-units x64
+GET-CLEANUP-PASS export-cases=18 service-alias=1 pipe-eof=19
+CONNECT-CLEANUP-PASS cases=5 labels=10 owned-events=9
+PASS ntsrv-cleanup-units x64
+WOW_ENVIRONMENT checks=16 failures=0
+PASS wow-environment-clone x86
+native capture bits=32 checks=451 failures=0; original allocation/table/cleanup
+PASS native-capture-unit x86
+native capture bits=64 checks=451 failures=0; original allocation/table/cleanup
+PASS native-capture-unit x64
+RAP product objects: 11 checks, 0 failures
+PASS rap-conversion-unit x86
+PASS 8 mode cases and bidirectional VDD transitions without INT33
+PASS EGA cursor temporary geometry restored: off-screen, excluded, drawn, mode change, non-virtual
+PASS original software text cursor: masks, saved-position restore, page offset, conditional exclusion, off-screen exclusion; memory/geometry mocked
+PASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained
+PASS reset-center: 319,99
+PASS relative-motion: 328,95
+PASS guest-position: 80,40
+PASS motion-after-guest-position: 83,42
+PASS button-only-no-motion: 83,42
+PASS negative-limit: 0,0
+PASS text-row-limit: 639,199
+PASS text-row-limit: 639,343
+PASS text-row-limit: 639,399
+PASS mode13-virtual-width-not-raster-width: 639,199
+PASS mode12-limit: 639,479
+PASS guest-text-range: 20,90
+PASS guest-graphics-range: 120,10
+PASS pending-position-consumes-this-sample: 100,50
+PASS sync-then-motion-preserves-first-delta: 107,59
+PASS reset-sync-then-motion: 326,108
+PASS signed-short-wrap-before-clamp: 0,50
+PASS original-coordinate-contract checks=17; no guest/IRQ claim
+PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested
+PASS original-mouse-units x86
+PASS product FM: unavailable service, absent/failed/open MIDI, timer writes and repeated cleanup
+PASS fm-service-unit x86
+count=0 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=0 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=0 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=0 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678
+count=0 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=0 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=0 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=0 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678
+count=1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678
+count=1 heap=1 result=0 free=1 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=1 heap=1 result=0 free=1 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=1 heap=1 result=1 free=1 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=1 heap=1 result=1 free=1 callbacks=0 ret=1 proc=11112222 word16=12345678
+count=-1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=-1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=-1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=-1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678
+count=-1 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000
+count=-1 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678
+count=-1 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000
+count=-1 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678
+zero ret=00000000 word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0
+guest-ldt ret=00070077 word16=00000000 word32=11112222 callbacks=0 reason=0 ordinal=0
+guest-high ret=80070077 word16=00000000 word32=11112222 callbacks=0 reason=0 ordinal=0
+native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537
+native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537
+native-cached ret=56789abc word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0
+PASS wow-edit-contracts x86
+PASS x87-layout-unit x86
+PASS dos-find-layout-unit x86
+COMMAND_ORIGINAL_OBJECT_17_ROUTES_OK
+COMMAND_XP_UNIMPLEMENTED_ROUTES_SET_CARRY_OK
+CMD_ORIGINAL_TAIL_5_CASES_EMPTY_SPACES_127_GUARDS_OK
+CMD_ORIGINAL_TEMP_CREATOR_INJECTED_DIRECTORY_INHERIT_SHARED_RW_CLEANUP_OK
+PASS command-dos-units x86
+PASS: original COMMAND initialization composition
+PASS command-initialization x86
+GFI_OBJECT_CONTRACT checks=433 failures=0 callbacks=8
+IOS_OBJECT_CONTRACT checks=70 failures=0 callbacks=78
+KEYCODE_OBJECT_CONTRACT checks=268322 failures=0 callbacks=1184
+NIDDB_OBJECT_CONTRACT checks=15 failures=0 callbacks=3
+NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1
+NLS_OBJECT_CONTRACT checks=3645 failures=0 callbacks=0
+CALIBRATION ratio=338 ticks800us=236
+QEVNT_OBJECT_CONTRACT checks=41 failures=0 callbacks=8
+UMB_OBJECT_CONTRACT checks=4244 failures=0 callbacks=6 notifies=2 boundary=0
+VDD_OBJECT_CONTRACT checks=303 failures=0 callbacks=82 locks=27 dma_accesses=16 mode=controls
+PASS softpc-provider-units x86
+S37_DBCS_FULLPATH actual_length=11 expected_length=11 part=6 expected_part=6 terminator=0
+S37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK
+S37_DBCS_CURRENT_SEARCH_CAPACITY_OK
+S37_VOLUME_BOUNDARY side=0 result=0 error=234 canary=90 outstanding=0
+S37_VOLUME_BOUNDARY side=1 result=0 error=234 canary=90 outstanding=0
+S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK
+S37_SIZE_MATRIX api=current cap=0 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=1 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=10 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=11 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=12 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=current cap=65536 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=0 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=1 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=10 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=11 actual=12 expected=12 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=12 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS
+S37_SIZE_MATRIX_ALL_12_PASS
+S37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK
+S37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK
+S37_ENV_DBCS cap=0 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=1 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=2 actual=3 expected=3 failures=0
+S37_ENV_DBCS cap=3 actual=2 expected=2 failures=0
+S37_ENV_DBCS cap=65536 actual=2 expected=2 failures=0
+S37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK
+S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK
+MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS
+S37_EXPAND_FAILURE stage=1 result=0 error=8 borrowed_frees=0
+S37_EXPAND_FAILURE stage=2 result=0 error=8 borrowed_frees=0
+S37_EXPAND_CONVERSION_FAILURE_ZERO_AND_SAFE_CLEANUP_OK
+S37_ENV_FAILURE stage=1 result=0 error=8 oem_calls=0
+S37_ENV_FAILURE stage=2 result=0 error=8 oem_calls=1
+S37_ENV_CONVERSION_FAILURE_ORDER_OK
+S37_FONT_ORIGINAL_OEM_CONVERSION_RESULT_FAILURE_TEB_REUSE_OK
+S37_DEM_FONT_RETRY scenario=1 creates=2 removes=1 posts=1 errors=0 PASS
+S37_DEM_FONT_RETRY scenario=2 creates=2 removes=2 posts=1 errors=0 PASS
+S37_DEM_FONT_RETRY scenario=3 creates=2 removes=1 posts=1 errors=1 PASS
+S37_DEM_FONT_RETRY scenario=4 creates=1 removes=2 posts=0 errors=1 PASS
+S37_DEM_FONT_RETRY scenario=5 creates=1 removes=0 posts=0 errors=1 PASS
+S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK
+PIF_ORIGINAL_9_IO_FAILURES_CLOSE_PARTIAL_STATE_RETRY_IGNORE_OK
+PIF_DUPLICATE_WNT_REPLACEMENT_CONSUMPTION_DIRECTORY_FAILURE_OK
+PIF_ORIGINAL_PARSER_8_ROWS_OK
+PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK
+PASS oem-bounded-units x86
+T420_S30_NT_COM_MOCK_OPEN_WRITE_READ_CLOSE_OK
+PASS baud forwarding, failure ordering and unchanged cached state: 12 cases
+PASS serial-provider-units x86
+PASS actual RAP provider objects: expected status and unchanged outputs
+PASS remote-provider-unit x86
+complete note-on: count=1 message=644790
+PASS complete MIDI messages are forwarded without a later command
+PASS sound-midi x86
+S45_CMDKEYB_UNAVAILABLE_NO_INSTALL_OK
+S45_CMDKEYB_CONFIGURED_OK
+S45_CMDKEYB_MALFORMED_OK
+S45_CMDKEYB_ABSENT_OK
+KDF_DEFAULT found=1 actual=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\command-keyboard-shadow\system32\KEYBOARD.SYS expected=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\command-keyboard-shadow\system32\KEYBOARD.SYS
+S45_CMDKEYB_DEFAULT_KDF_PACKAGE_AND_CAPACITY_OK
+PASS command-keyboard-shadow x86
+PASS: original OEM environment/current-directory helpers
+PASS oem-support-unit x86
+PASS original NtVdmControl ABI, unavailable services and untouched data
+PASS vdm-control-unit x86
+PASS original NtVdmControl ABI, unavailable services and untouched data
+PASS vdm-control-unit x64
+SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK
+SUBALLOC_PRECEDING_OVERLAP_DATA_OK
+SUBALLOC_ELSEWHERE_DATA_OK
+SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK
+SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK
+PASS suballoc-lifecycle x86
+PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened
+PASS raw-disk-boundary x86
+PASS ccpu-stack-transition x86
+IF clear leaves IRQ pending: PASS ack=0 hook=0 guest=0 fault=0
+masked IRQ has no vector: PASS ack=1 hook=0 guest=0 fault=0
+host owns acknowledged IRQ: PASS ack=1 hook=1 guest=0 fault=0
+guest owns acknowledged IRQ: PASS ack=1 hook=1 guest=1 fault=0
+CCPU_NPX_DISPATCH failures=0
+IF clear leaves IRQ pending: PASS ack=0 hook=0 guest=0 fault=0
+masked IRQ has no vector: PASS ack=1 hook=0 guest=0 fault=0
+host owns acknowledged IRQ: PASS ack=1 hook=1 guest=0 fault=0
+guest owns acknowledged IRQ: PASS ack=1 hook=1 guest=1 fault=0
+NE selects numeric fault: PASS ack=0 hook=0 guest=0 fault=1
+CCPU_NPX_DISPATCH failures=0
+PASS ccpu-npx-dispatch x86
+CCPU_TLB_DUPLICATE_MAPPING_PASS
+CCPU_TLB_MONITOR_CACHE_PASS
+CCPU_TLB_PAGE_FLAGS_PASS
+CCPU_SPC486_WRITE_PROTECT_PASS
+CCPU_SPC486_INVLPG_PASS
+PASS ccpu-tlb-test x86
+PASS CCPU NEG64 cases=631410 pointer_orders=2 unsigned_mod64=1 guards=1 involution=1
+PASS ccpu-neg64 x86
+CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096
+CCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)
+PASS ccpu-notification x86
+PASS NTVDMD original debugger segment-notice routing and bounded payload
+PASS debugger-segment-notice x86
+S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK
+NTVDM_DPMI_BINDING_PASS
+PASS ccpu-debug-context x86
+PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes
+PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation
+PASS blocked-video-tick x86
+PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes
+PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation
+PASS blocked-video-tick x64
+VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1
+PASS vga-mode-contract x86
+VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1
+PASS vga-mode-contract x64
+PASS original and host RTL scalar behavior
+PASS rtl-original-x86 x86
+PASS vdm-environment-projection x86
+RUN16-LAUNCH-OPTIONS-PASS cases=23
+PASS run16-launch-options x86
+PASS 273 launcher bootstrap assertions
+PASS run16-broker-bootstrap x86
+THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1
+EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1
+EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1
+PASS thread-lifecycle x86
+THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1
+EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1
+EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1
+PASS thread-lifecycle x64
+PASS: ICA lock and 8 delayed IRQ release cases
+PASS host-thread-boundaries x86
+DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=2 owner_isolation=1 epoch_retry=1
+PASS command-directory x86
+DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1
+DPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2
+DPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2
+DPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK
+DPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full
+DPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full
+DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined
+DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0
+DPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1
+DPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0
+DPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1
+DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1
+DPMI_PM_VECTOR14_FRAME_OK
+DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1
+DPMI_MONITOR_TIB_LAYOUT_OK
+PASS dpmi-swint-selected x86
+PM_ENTRY_CONTRACT cases=131074 failed=0 (mock-boundary, not CPU execution)
+PASS pm-entry-contract x86
+PASS 133 controlled original buffer/state checks; exhaustion sentinel retained
+PASS dpmi-buffer-state x86
+NIDDB_NO_RETRY mode=0 ordinal=0 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=1 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=2 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=3 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=0 ordinal=4 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=0 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=1 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=2 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=3 active_after_failure=1 active_after_exit=0 live=0
+NIDDB_NO_RETRY mode=1 ordinal=4 active_after_failure=1 active_after_exit=0 live=0
+PASS niddb-no-retry x86
+ACP=1252 OEM=437 CNLEN=15
+case=0 result=120 reached=1 freed=1 name_match=1 ok=1
+case=1 result=120 reached=1 freed=1 name_match=1 ok=1
+case=2 result=13 reached=0 freed=1 name_match=0 ok=1
+case=3 result=5 reached=0 freed=0 name_match=0 ok=1
+cases=4 failures=0; long-name rejection is retained boundary, not fixed
+PASS redirector-remote-name x86
+COMPAT_REDIRECTOR_GUEST_COPY_PASS
+PASS redirector-guest-copy x86
+COMPAT_REDIRECTOR_GUEST_COPY_PASS
+PASS redirector-guest-copy x64
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original version fields
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS native error with allocated buffer cleaned
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS invalid level skips provider
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS short buffer returns zero entries
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS XP exception converted and allocated buffer cleaned
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS empty enumeration
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS private browser remains unavailable
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original version fields
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS native error with allocated buffer cleaned
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS invalid level skips provider
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS short buffer returns zero entries
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS converted count and continuation status
+PASS original native-to-RAP name conversion
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS XP exception converted and allocated buffer cleaned
+PASS original handler NTSTATUS completion
+PASS output capacity canaries
+PASS public provider and exactly-once buffer retirement
+PASS empty enumeration
+PASS original handler NTSTATUS completion
+PASS early-failure unused converter preserved
+PASS output capacity canaries
+PASS private browser remains unavailable
+SERVER_ENUM checks=84 failures=0
+PASS redirector-server-enum x86
+REDIRECTOR_INIT_FAILURE_PASS
+REDIRECTOR_DOS_CLEANUP_PASS
+PASS redirector-lifecycle x86
+REDIRECTOR_INIT_FAILURE_PASS
+REDIRECTOR_DOS_CLEANUP_PASS
+PASS redirector-lifecycle x64
+PASS WOW ThunkNLS: six original-source controls
+PASS wow-thunk-nls x86
+XMS_STARTUP_CALLBACKS_PASS reserved=1 fallback=1
+PASS xms-startup x86
+XMS_MAPPED_CONTENTS_RETAINED
+XMS_MAPPED_OVERLAP_AND_NOTIFY_PASS
+PASS xms-mapped x86
+XMS boundary assertions=48 failures=0
+PASS xms-allocation x86
+XMS leaf assertions=8 failures=0 terminated=2
+PASS xms-move x86
+PASS actual packed painter: 640x480, pitched rows, clipped damage, source end, invalid input, guards
+PASS video7-packed-painter x86
+PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114
+PASS planar-painter x86
+WOW_CONTROL_DRAW_SETUP dc_failures=2 bitmap_failure=1 handles_balanced=1
+PASS wow-control-draw-resources x86
+WOW_CONTROL_DRAW_SETUP dc_failures=2 bitmap_failure=1 handles_balanced=1
+PASS wow-control-draw-resources x64
+clipboard-open assertions=56 failures=0 clears=6
+PASS clipboard-epoch x86
+clipboard-open assertions=56 failures=0 clears=6
+PASS clipboard-epoch x64
+PASS frontend-base channel isolation framing cancellation rollback and reply ordering
+PASS frontend-base service isolation release ordering fault authority and retained failed join
+PASS frontend-base x86
+PASS frontend-base channel isolation framing cancellation rollback and reply ordering
+PASS frontend-base service isolation release ordering fault authority and retained failed join
+PASS frontend-base x64
+NTHOOK_CLASSIFICATION_PASS
+PASS nthook-classification x86
+PASS NTHOOK entry decisions and passive helper admission
+PASS nthook-entry x86
+VDMREDIR_DLL_ENTRY_PASS
+PASS vdmredir-dll-entry x86
+PASS: provider drive enumeration, in-memory boot read/write, session reset and release
+PASS fatcmp95-provider-unit x86
+PCM_STREAM_OWNER_PASS
+PASS softpc-pcm-stream x86
+PASS SoftPC event reset modes, wait order and task cancellation
+PASS softpc-sync x86
+PASS shared input watcher: 137 assertions; event/callback, rearm, source replacement, close priority, 8 ownership cycles
+PASS worker-input-watch x86
+PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join
+PASS worker-task-observation x86
+PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join
+PASS worker-task-observation x64
+session arguments: 52 checks, 0 failures, pointer bits=32
+PASS DOS mouse converter: copied relative records, atomic enter/move, reset/release, retire/re-entry, source and shape rejection; no guest execution
+PASS ntcon-local-input x86
+session arguments: 52 checks, 0 failures, pointer bits=64
+PASS DOS mouse converter: copied relative records, atomic enter/move, reset/release, retire/re-entry, source and shape rejection; no guest execution
+PASS ntcon-local-input x64
+PASS native Unicode carrier: ASCII has ink within 1 cells; source unchanged
+PASS native Unicode carrier: CJK replacement has ink within 2 cells; source unchanged
+PASS native Unicode carrier: surrogate replacement has ink within 2 cells; source unchanged
+PASS native Unicode carrier: PC line glyph has ink within 1 cells; source unchanged
+PASS exact original V7VGA bitmap pixels, PC line mapping and explicit '?' fallback; wide trailing cell blank, Unicode input unchanged
+PASS shared style byte: underline is independent of foreground intensity
+PASS copied DOS text: complete-frame publication, 80x50 dual font, tall glyph text and malformed frame retention
+PASS native 160-column text; oversized protocol view rejected without font shrinking
+PASS frontend frames: partial/complete/TEXT, monochrome/top-down/padding, native viewport/scrollback/underline/cursor
+PASS input reset: source isolation, rejected sink, idempotence and live-source reuse
+PASS recovered Window physical keys, modifier sides, text rejection, source retirement and ordered release
+PASS failed sink does not commit press/release; successful retirement sends one matching break
+PASS unified text dispatch: surrogate pair, stale source and invalid scalar rejection; worker policy remains local
+PASS ntcon-window-units x86
+PASS native Unicode carrier: ASCII has ink within 1 cells; source unchanged
+PASS native Unicode carrier: CJK replacement has ink within 2 cells; source unchanged
+PASS native Unicode carrier: surrogate replacement has ink within 2 cells; source unchanged
+PASS native Unicode carrier: PC line glyph has ink within 1 cells; source unchanged
+PASS exact original V7VGA bitmap pixels, PC line mapping and explicit '?' fallback; wide trailing cell blank, Unicode input unchanged
+PASS shared style byte: underline is independent of foreground intensity
+PASS copied DOS text: complete-frame publication, 80x50 dual font, tall glyph text and malformed frame retention
+PASS native 160-column text; oversized protocol view rejected without font shrinking
+PASS frontend frames: partial/complete/TEXT, monochrome/top-down/padding, native viewport/scrollback/underline/cursor
+PASS input reset: source isolation, rejected sink, idempotence and live-source reuse
+PASS recovered Window physical keys, modifier sides, text rejection, source retirement and ordered release
+PASS failed sink does not commit press/release; successful retirement sends one matching break
+PASS unified text dispatch: surrogate pair, stale source and invalid scalar rejection; worker policy remains local
+PASS ntcon-window-units x64
+PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds, identity and teardown; no Window rendering claim
+PASS: production pointer/layout dispatch, signed LONG, null release, native errors (mock host only)
+PASS ntcon-dispatch x86
+PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds, identity and teardown; no Window rendering claim
+PASS: production pointer/layout dispatch, signed LONG, null release, native errors (mock host only)
+PASS ntcon-dispatch x64
+PASS monitor logic: formatting, selection, trace and management actions
+PASS ntmon-layout-logic x86
+PASS monitor logic: formatting, selection, trace and management actions
+PASS ntmon-layout-logic x64
+PASS ntvwm get-next command ownership, failure disposal and completion
+PASS ntvwm-next-command x86
+PASS ntvwm get-next command ownership, failure disposal and completion
+PASS ntvwm-next-command x64
+WOW_SHARED_CLOCK_PASS checks=23
+WOW_WINDOW_GRAPH checks=11 errors=0
+PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked
+PASS 140 assertions
+PASS wow-compat-worker-contracts x86
+PASS absent firmware and invalid names preserve the output
+PASS softpc-firmware-resource-fixture x86
+PASS absent firmware and invalid names preserve the output
+PASS softpc-firmware-resource-fixture x64
+WOW-BOOT-ENVIRONMENT-PASS
+PASS softpc-wow-boot-environment-fixture x86
+WOW-BOOT-ENVIRONMENT-PASS
+PASS softpc-wow-boot-environment-fixture x64
+PASS production publisher: latest of200, >=20ms, no-submit idle, explicit repeat, palette-only change, deferred source capture, forced final drain, resume, sticky failed send, 50 stop/join cycles without handle leaks
+PASS dirty epoch: 32 signals, one wake, explicit frame and dirty capture delivered
+PASS software-video-publisher x86
+PASS production publisher: latest of200, >=20ms, no-submit idle, explicit repeat, palette-only change, deferred source capture, forced final drain, resume, sticky failed send, 50 stop/join cycles without handle leaks
+PASS dirty epoch: 32 signals, one wake, explicit frame and dirty capture delivered
+PASS software-video-publisher x64
+NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS
+NATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS
+EMS lifecycle: cycles=32 zero_bytes=524288 retained_alias=1 redirect=1 handle_balance=1 PASS
+NATIVE_MAPPING_LIFETIME allocation_failures=2 registry_full=1 reuse=3 release_twice=1 leaked_blocks=0 handles_balanced=1 PASS
+PASS physical-mapping-units x86
+NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS
+NATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS
+EMS lifecycle: cycles=32 zero_bytes=524288 retained_alias=1 redirect=1 handle_balance=1 PASS
+NATIVE_MAPPING_LIFETIME allocation_failures=2 registry_full=1 reuse=3 release_twice=1 leaked_blocks=0 handles_balanced=1 PASS
+PASS physical-mapping-units x64
+PASS XP NULL/empty/nonempty counted-string initialization and equality
+environment lifetime: 32 thread exits, refresh and replacement passed
+PASS counted OEM bytes, exact fit, overflow, allocation, empty input, terminator distinction and conversion errors
+PASS rtl-counted-oem x86
+PASS XP NULL/empty/nonempty counted-string initialization and equality
+environment lifetime: 32 thread exits, refresh and replacement passed
+PASS counted OEM bytes, exact fit, overflow, allocation, empty input, terminator distinction and conversion errors
+PASS rtl-counted-oem x64
+PASS: XP console mask, native console, pipe/file and LastError
+PASS base-console-handle-contract x86
+PASS: XP console mask, native console, pipe/file and LastError
+PASS base-console-handle-contract x64
+PASS Compat translates FALSE and nonzero BOOL to NTSTATUS
+PASS base_sound_sentry_fixture x86
+PASS Compat translates FALSE and nonzero BOOL to NTSTATUS
+PASS base_sound_sentry_fixture x64
+PASS original SoundSentry caller translates success and failure
+PASS original_sound_sentry_fixture x86
+PASS original SoundSentry caller translates success and failure
+PASS original_sound_sentry_fixture x64
+PASS local packed bitmap/palette, bounds, busy/abandoned and independent mutex lifetime; no IPC or rendering acceptance
+GUEST-ENVIRONMENT-ROOT-PASS
+PASS zero/many device expansion, deduplication and original history order
+PASS modeled slot movement and unattributed output never select consumed history
+PASS actual pending-slot selector, wrapped ring, held/prefix/output gates and reset-before-return
+PASS history wrap expires old origins instead of aliasing overwritten records
+PASS distinct receipts survive selection and device reset; wrap rejects overwritten origins
+PASS ordered per-batch receipt staging and unfinished-batch rejection
+PASS serial overflow refusal and empty reset
+ntioapi completion: 4 checks, 0 failures
+COMMON-SYSTEM-ROOT-PASS
+PASS V7 AND/XOR, clipping, movement, restore, damage and invalid inputs
+PASS compat-worker-units x86
+PASS ntioapi_native_fixture x86
+PASS ntioapi_native_fixture x64
+APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity
+PASS application-search-test x86
+APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity
+PASS application-search-test x64
+PASS: eleven operation envelopes, version/length/direction/generation negatives and explicit reply status
+PASS: all eight copied VDM fields, independent presence/capacity, short-output nonmutation, truncation/overlap/overflow rejection
+PASS broker-protocol x86
+PASS common frontend-control RPC 208 checks 0 failures; handle delta=0
+common-management: 128 checks, 0 failures, 0 allocations
+COMMON-NATIVE-RPC checks=142 failures=0 handle-delta=0
+PASS common worker-control RPC 126 checks 0 failures; handle delta=0
+PASS common-rpc-unit-fixtures x86
+PASS host-cpu-endian-default x86
+PASS host-cpu-endian-default x64
+PASS image=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\original-classifier\MEM.EXE type=1
+PASS image=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\original-classifier\COMMAND.COM type=1
+PASS image=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\original-classifier\EDIT.COM type=1
+PASS image=O:\repos.hobby\ntvdm64\build\t495-s10\units\host-objects\original-classifier\WRITE.EXE type=2
+missing result=0 error=2 type=4294967295 native=c0000034
+PASS: original classifier guest formats, absolute/relative PE, DLL rejection, suffix policy, missing-file failure
+PASS original-classifier x86
+PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1
+PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1
+PASS different-key records=3 expected=3 E-make/up=1/1 drained=1
+PASS different-scan records=3 expected=3 E-make/up=1/2 drained=1
+PASS different-extended records=3 expected=3 E-make/up=1/2 drained=1
+PASS hardware-make records=3 expected=3 E-make/up=2/1 drained=1
+PASS failed-prepend records=2 expected=2 E-make/up=1/1 drained=1
+PASS zero-written-prepend records=2 expected=2 E-make/up=1/1 drained=1
+PASS physical-release-modifiers records=2 expected=2 E-make/up=1/1 drained=1
+PASS wrapped-bios records=2 expected=2 E-make/up=1/1 drained=1
+PASS only-newest-overlaps records=4 expected=4 E-make/up=2/2 drained=1
+PASS odd-batch-flush records=40 expected=40 E-make/up=20/20 drained=1
+PASS untranslated-newest records=3 expected=3 E-make/up=1/2 drained=1
+PASS subsequent-empty-hardware records=2 expected=2 E-make/up=1/1 drained=1
+PASS actual enqueue/remove/output/EOI preserves then retires origin; ignored release has none
+PASS actual wrapped two-byte translation preserves one raw release
+PASS actual held admission/replay transfers identity once and ignores inactive held storage
+PASS actual split-prefix translation keeps pending origin until output retirement
+PASS actual internal response has no raw origin and buffer clear discards pending metadata
+PASS original full hardware reset clears device provenance but preserves captured return selection
+PASS original suspend reset erases host held-key state before later release-all
+PASS requested=2 present=2 count/order/type/cleanup
+PASS requested=1 present=3 count/order/type/cleanup
+PASS requested=0 present=0 count/order/type/cleanup
+PASS requested=3 present=2 count/order/type/cleanup
+PASS requested=2 present=0 count/order/type/cleanup
+PASS requested=100 present=100 count/order/type/cleanup
+PASS ignored release after unread make does not displace it
+PASS ignored release before unread make retains original order
+PASS Ctrl-Break/PrintScreen expansion returns its one raw record, never consumed M
+PASS synthetic data and unattributed output do not replay consumed M
+PASS unread output returns once; consumed output awaiting EOI is not replayed
+PASS captured-history shape preserves first M despite ignored duplicate release
+PASS wrapped device metadata retains paired original order
+PASS held/output/prefix duplicate identity survives hardware reset once
+PASS original history ring wrap rejects overwritten identities without aliasing
+PASS excess device history selects only the latest 100 returnable records
+PASS failed Console prepend keeps original cleanup and no fabricated BIOS join
+PASS keyboard-contracts x86
+PASS production copy/fonts/split cursor and local flush, mode-settle, block/resume, Console/Window/graphics routes
+PASS softpc-text-video x86
+PASS Video7 surface readiness, restoration and batched publication
+PASS v7-graphics x86
+handle-count before=86 after=86
+PASS worker shutdown: 37 assertions, 0 failures
+PASS worker-shutdown x86
+stack_delta=0 address=3 acquire=2 release=1 errors=0
+WOW_STDCALL_TO_CDECL_WORKER_LEASE_ABI_OK
+WOW_TASK_PARENT_TDB_OK acquire=6 release=5
+PASS wow-callback-frame-abi x86
+WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0
+PASS wow-callback-frame x86
+WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0
+PASS wow-callback-frame x64
+LEASE_RESOURCE_PASS checks=49
+LEASE_BOUNDARY_PASS checks=58
+PASS guest-memory x86
+LEASE_RESOURCE_PASS checks=49
+LEASE_BOUNDARY_PASS checks=58
+PASS guest-memory x64
+CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1
+CCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3
+CCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3
+PASS ccpu-spc486 x86

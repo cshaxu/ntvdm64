@@ -1,0 +1,14 @@
+{
+  "name": "Long filename test.tmp",
+  "requests": 2,
+  "successes": 2,
+  "volume": {
+    "passed": true,
+    "serial": 674621743
+  },
+  "regressions": {
+    "mappedSourceBytes": 65566,
+    "renamedShortPath": true,
+    "singleFileDelete": true
+  }
+}

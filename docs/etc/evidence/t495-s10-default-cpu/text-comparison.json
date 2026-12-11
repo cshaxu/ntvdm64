@@ -1,0 +1,54 @@
+[
+  {
+    "name": "NTVDMD.DLL",
+    "sameText": true
+  },
+  {
+    "name": "VJOY.DLL",
+    "sameText": true
+  },
+  {
+    "name": "VCDEX.DLL",
+    "sameText": true
+  },
+  {
+    "name": "run16.exe",
+    "sameText": true
+  },
+  {
+    "name": "ntsrv.exe",
+    "sameText": true
+  },
+  {
+    "name": "ntcon.exe",
+    "sameText": true
+  },
+  {
+    "name": "ntvdm.exe",
+    "sameText": true
+  },
+  {
+    "name": "ntvwm.exe",
+    "sameText": true
+  },
+  {
+    "name": "ntmon.exe",
+    "sameText": true
+  },
+  {
+    "name": "WOW32.DLL",
+    "sameText": true
+  },
+  {
+    "name": "VDMREDIR.DLL",
+    "sameText": true
+  },
+  {
+    "name": "nthook32.dll",
+    "sameText": true
+  },
+  {
+    "name": "nthook64.dll",
+    "sameText": true
+  }
+]

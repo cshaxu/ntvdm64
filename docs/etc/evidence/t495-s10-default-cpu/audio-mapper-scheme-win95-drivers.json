@@ -1,0 +1,45 @@
+{
+  "images": [
+    {
+      "name": "rmmcmp95.386",
+      "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+    },
+    {
+      "name": "ioscmp95.386",
+      "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+    },
+    {
+      "name": "pdbcmp95.386",
+      "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+    },
+    {
+      "name": "lfncmp95.386",
+      "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+    },
+    {
+      "name": "LFNCMP95.DLL",
+      "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+    },
+    {
+      "name": "insignia.386",
+      "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+    }
+  ],
+  "mouseInstance": {
+    "registered": true,
+    "callback": true
+  },
+  "rmm": {
+    "ddt": 1,
+    "list": 1
+  },
+  "ios": {
+    "publications": 1,
+    "canariesIntact": true
+  },
+  "pdb": {
+    "readiness": 63,
+    "faults": 0,
+    "pspCalls": 11510
+  }
+}

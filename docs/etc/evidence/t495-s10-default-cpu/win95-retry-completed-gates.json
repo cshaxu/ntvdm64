@@ -1,0 +1,44 @@
+[
+  {
+    "Gate": "fatcmp95",
+    "StartMs": 34209,
+    "ElapsedMs": 131121,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "win95-desktop-audio",
+    "StartMs": 34196,
+    "ElapsedMs": 147964,
+    "CleanupMs": 0,
+    "Passed": false,
+    "Status": "failed",
+    "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+    ],
+    "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\win95-retry\\commands\\004-node.exe.txt)\n\n1 !== 0\n",
+    "EnvironmentFailure": null
+  },
+  {
+    "Gate": "guest-lfn",
+    "StartMs": 165331,
+    "ElapsedMs": 29796,
+    "CleanupMs": 0,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  }
+]

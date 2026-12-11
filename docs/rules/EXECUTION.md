@@ -94,6 +94,17 @@ selection does not filter the unit suite. Record the unit run's setup, cached
 build, execution and total elapsed time. A bounded development retry can
 select affected unit cases, with final delivery requiring the complete suite.
 
+Owner update 2026-12-10: SPC486 is the default product CPU configuration.
+Both targeted (small) and Full (large) five-step deliveries must run every
+maintained SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
+verify-audited-unit-checkpoint entry runs the complete default unit suite,
+then the other CPU's CTest and SoftPC/CCPU unit selections. Record separate
+profile receipts and actual worker compile flags; either missing/failed
+profile fails the checkpoint. An environment override cannot omit a profile.
+Keep an explicit SPC386 preset in a separate cache; do not relabel an existing
+SPC486 object as a SPC386 test. Profile-independent fixture bodies remain
+identified as such; the original worker CPU objects use the selected profile.
+
 Run Full after changes to ten distinct production code files have accumulated
 since the last Full, and at S closure. Complete the current file before
 starting the checkpoint. A production file counts once per checkpoint.

@@ -1,0 +1,17 @@
+[
+  {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\audio-desktop-retry\\win95-desktop-audio\\runtime\\386-dosonly0.observer.txt",
+    "normalExit": false,
+    "knownExitOne": true,
+    "exitAccepted": true,
+    "probeStarted": true,
+    "observedDosOnly": 0,
+    "flags": 6185,
+    "hwnd": 168,
+    "progmanAndMode": true,
+    "passed": true
+  }
+]

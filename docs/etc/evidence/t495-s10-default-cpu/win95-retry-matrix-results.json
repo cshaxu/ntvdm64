@@ -1,0 +1,13 @@
+[
+  {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "observer": "O:\\repos.hobby\\ntvdm64\\build\\t495-s10-publish\\win95-retry\\win95-desktop-audio\\runtime\\386-dosonly0.observer.txt",
+    "normalExit": false,
+    "knownExitOne": false,
+    "exitAccepted": false,
+    "passed": false,
+    "error": "Unexpected Windows launcher exit"
+  }
+]

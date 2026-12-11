@@ -133,7 +133,7 @@ export async function prepareGuestProbeCopy(options) {
         const autoexec = path.join(source, 'PATCH/AUTOEXEC.NT');
         if (fs.existsSync(autoexec)) {
             for (const [, root] of fs.readFileSync(autoexec, 'latin1').matchAll(/^\s*set\s+(?:windir|winbootdir)\s*=\s*([a-z]:\\[^\r\n]*)$/gim)) {
-                assert.equal(root.trimEnd().toLowerCase(), source.toLowerCase(), 'Source AUTOEXEC.NT points at another installation');
+                assert.equal(root.trimEnd().toLowerCase(), registered.toLowerCase(), 'Source AUTOEXEC.NT points at another installation');
             }
         }
     }

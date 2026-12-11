@@ -25,7 +25,7 @@ for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
         Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_OBSERVER_BUFFER_COLUMNS: '120' });
         if (mode === 'window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
         const args = [path.join(binary, 'run16.exe'), root, report, '--observation-timeout-ms', '15000',
-            '--observe-console-input-marker', 'CONSOLE', '--observe-console-input-text', '\x1b', monitor];
+            '--observe-console-input-marker', ExpectedKind, '--observe-console-input-text', '\x1b', monitor];
         const result = await runOwned(observer, args, {
             cwd: root, env, timeout: 25000, stdout: report + '.stdout', stderr: report + '.stderr'
         });
