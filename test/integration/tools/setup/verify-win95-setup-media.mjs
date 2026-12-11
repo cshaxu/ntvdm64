@@ -8,7 +8,11 @@ const source = fs.realpathSync(Source);
 const payload = fs.realpathSync(Payload);
 const scripts = fs.realpathSync(Scripts ?? path.join(repo, 'tools/win95-setup'));
 const output = freshEvidence('Output', ['--output', Output]);
-const media = path.join(output, 'media');
+const media = path.join(output, 'media with spaces');
+const commandEnvironment = { ...process.env, PATH: process.env.SystemRoot + '\\System32;' + process.env.SystemRoot };
+for (const name of Object.keys(commandEnvironment)) {
+    if (name.toLowerCase() === 'path' && name !== 'PATH') delete commandEnvironment[name];
+}
 const work = path.join(output, 'cabinet-preparation');
 fs.mkdirSync(media);
 const originals = new Map();
@@ -46,7 +50,7 @@ async function command(name, script, args, expectedSuccess = true) {
     }
     const cmd = cmdLine(scriptFile(script), args);
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmd], {
-        timeout: 180000, windowsVerbatimArguments: true, stdin,
+        timeout: 180000, windowsVerbatimArguments: true, stdin, env: commandEnvironment,
         stdout: path.join(output, name + '.log'), stderr: path.join(output, name + '.err')
     });
     steps.push({ name, exit: result.exit, expectedSuccess });

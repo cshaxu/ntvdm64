@@ -1,0 +1,22 @@
+{
+  "identicalExceptLinkTimestamps": true,
+  "before": "367537d3b1f339ccc2362a250dcd8366a0b19ff9a1c6a39f41bab8b5d75b2fa6",
+  "after": "79e6cdcfb2bb6774fa2261c368516c02f196a9e7ce05078886a86c068bb54d28",
+  "fields": [
+    [
+      280,
+      4,
+      "COFF timestamp"
+    ],
+    [
+      1976612,
+      4,
+      "export timestamp"
+    ],
+    [
+      1838988,
+      4,
+      "debug timestamp"
+    ]
+  ]
+}

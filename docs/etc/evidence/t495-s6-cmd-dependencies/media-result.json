@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "target": "O:/tmp/t495 s6 media",
+  "files": 100,
+  "changedCabinets": 5,
+  "noNode": true,
+  "noCMake": true,
+  "sourceUnchanged": true,
+  "restored": true
+}

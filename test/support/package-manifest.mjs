@@ -1,6 +1,4 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 export const packageComponents = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe',
     'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll',
@@ -83,17 +81,4 @@ export function readPackageManifest(file) {
         throw Error('Invalid manifest component set or trailing input');
     }
     return rows;
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    try {
-        const [file, ...extra] = process.argv.slice(2);
-        if (!file || extra.length) throw Error('Usage: package-manifest.mjs manifest.json');
-        const rows = readPackageManifest(file);
-        process.stdout.write(rows.map(row =>
-            [row.Name, row.Machine, row.PackageId, row.Sha256, row.InputSha256].join(' ')).join('\r\n') + '\r\n');
-    } catch (error) {
-        console.error(error.message);
-        process.exitCode = 13;
-    }
 }

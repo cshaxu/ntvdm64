@@ -37,7 +37,7 @@ if not exist "%diagnostic%.map" exit /b 2
 mkdir "%output%" || exit /b 1
 set "identity=%repo%\build\.ninja\build-tools\ntvdm-package-id.exe"
 set "hash=%repo%\assets\release\HASH.EXE"
-node "%repo%\tools\build\native\package-manifest.mjs" "%images%\release-manifest.json" >"%output%\images.rows"
+cmake "-DINPUT=%images%\release-manifest.json" "-DOUTPUT=%output%\images.rows" -P "%repo%\tools\build\native\package-manifest.cmake"
 if errorlevel 1 goto fail
 for /f "usebackq tokens=1-5" %%A in ("%output%\images.rows") do (
  set "uuid=%%C"

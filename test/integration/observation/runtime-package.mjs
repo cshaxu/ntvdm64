@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
-import { packageComponents as components, readPackageManifest } from '../../../tools/build/native/package-manifest.mjs';
+import { packageComponents as components, readPackageManifest } from '../../support/package-manifest.mjs';
 
 export function packageBinaryRoot(root) {
     const system = path.join(root, 'system32');

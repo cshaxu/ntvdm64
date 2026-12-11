@@ -94,9 +94,9 @@ function(worker_link output before after)
   endif()
   set(check)
   if(link_TIB_CHECK)
-    set(tib_check "${NTVDM_REPO}/tools/build/native/verify-vdm-tib.mjs")
-    set(check COMMAND "${NTVDM_NODE}" "${tib_check}"
-      "${output}.map" obj/dpmi/dpmiint.obj)
+    set(tib_check "${NTVDM_REPO}/tools/build/native/verify-vdm-tib.cmake")
+    set(check COMMAND "${CMAKE_COMMAND}" "-DMAP=${output}.map"
+      "-DOBJECT=obj/dpmi/dpmiint.obj" -P "${tib_check}")
     list(APPEND dependencies "${tib_check}")
   endif()
   set(inputs "${link_INPUTS}")

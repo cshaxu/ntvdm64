@@ -9,10 +9,9 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/netapi32-extra.lib"
     "/out:${CMAKE_BINARY_DIR}/netapi32-extra.lib"
   DEPENDS "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def" VERBATIM)
 set(base "${NTVDM_REPO}/src/mvdm-host/softpc.new/base")
-find_program(NTVDM_NODE NAMES node.exe node REQUIRED)
-set(cvidc_tool "${NTVDM_REPO}/tools/build/native/cvidc.mjs")
-execute_process(COMMAND "${NTVDM_NODE}" "${cvidc_tool}" "${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc"
-  "${base}" COMMAND_ERROR_IS_FATAL ANY)
+set(cvidc_tool "${NTVDM_REPO}/tools/build/native/cvidc.cmake")
+execute_process(COMMAND "${CMAKE_COMMAND}" "-DOUTPUT=${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc"
+  "-DBASE=${base}" -P "${cvidc_tool}" COMMAND_ERROR_IS_FATAL ANY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${cvidc_tool}")
 foreach(file IN ITEMS cvidc/c2cpusad.h cvidc/cpu4gen.h inc/sas.h cvidc/evidgen.h
     cpu/src/evid/vglob.c cvidc/sinit011.c cvidc/sinit012.c cvidc/sinit013.c inc/egaports.h)

@@ -31,7 +31,7 @@ set "manifest=%package%\product-system32-manifest.json"
 set "rows=%package%\package-identity.rows"
 set "pending=%package%\package-identity.pending"
 set "started="
-node "%repo%\tools\build\native\package-manifest.mjs" "%manifest%" >"%rows%"
+cmake "-DINPUT=%manifest%" "-DOUTPUT=%rows%" -P "%repo%\tools\build\native\package-manifest.cmake"
 if errorlevel 1 goto fail
 for /f "usebackq tokens=1-5" %%A in ("%rows%") do (
   call :check "%%A" "%%D"

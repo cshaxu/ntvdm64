@@ -2,9 +2,18 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S5 is closed at the owner's bounded addon/setup/NLS scope.
-T495 remains open. Complete Win98 installation and installed-desktop acceptance
-remain unproved; no follow-on implementation packet is admitted.
+**No active M/T/S packet.** T495 S6 tools dependency repair is complete.
+T495 remains open; complete Win98 installation and desktop acceptance remain
+unproved. No follow-on implementation packet is admitted.
+
+## S6 Closure Record
+
+[Closure](../history/m0-t495-s6-closure.md) and
+[delivery evidence](../etc/evidence/t495-s6-cmd-dependencies.md): patch packages
+use CMD/native tools without Node or CMake. Build and generated staging CMDs use
+CMD/CMake. Cached builds and targeted regressions pass, including Win95/Win98
+media preparation and rollback without either interpreter. Existing host
+publication is unchanged. Mirror delta zero points/zero lines.
 
 ## S5 Closure Record
 

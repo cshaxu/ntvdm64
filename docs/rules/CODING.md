@@ -27,6 +27,19 @@ Record its scope, necessity and measured cost, then implement and verify without
 asking again. The concrete COMMAND three-file +6/-3 patch is explicitly approved.
 This does not authorize unrelated changes or waive validation/provenance rules.
 
+## Tools CMD interpreter boundary
+
+Owner2026-12-10 requires every CMD under tools, including APPLY/UNAPPLY/SETUP/
+WIN/DRVCFG and build entrypoints, to avoid scripting-runtime dependencies.
+Patch packages use CMD and existing native tools, without CMake. Build and
+build-generated staging entrypoints may use CMD/CMake. Direct or
+transitive Node.js calls are forbidden, including a CMake command that launches
+JavaScript. Existing native file tools and compiler/linker toolchains retain
+their roles. Do not replace Node with another scripting interpreter or an
+agent-bundled runtime. Independent tests/audits invoked explicitly remain outside
+this CMD invocation-chain rule. This supersedes the T492 allowance below for
+these production entrypoints.
+
 ## T492 owner-approved script replacement
 
 Owner2026-12-05 authorizes CMD/CMake first and JavaScript where they are unsuitable

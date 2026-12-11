@@ -170,7 +170,7 @@ function collectPage() {
         'Page diagnostic member substitution mismatch');
     baseline.push(...lines(at('inputs.txt')).filter(name => /\.(obj|res)$/i.test(name)).map(name => path.resolve(worker, name)));
     baseline.push(path.join(worker, 'generated/ntvdm-wow32-provider.def'), path.join(worker, 'obj/dpmi/dpmiint.obj'),
-        path.join(repo, 'tools/build/native/verify-vdm-tib.mjs'));
+        path.join(repo, 'tools/build/native/verify-vdm-tib.cmake'));
 }
 
 async function collectProvider() {

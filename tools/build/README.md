@@ -20,14 +20,15 @@ implementation units continue to use their own A/B include roots.
 identity tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
 `NTVDM_VSDEVCMD` may select the Visual Studio environment script explicitly.
 `NativePcFont.cmake` verifies the pinned ROM and emits the two bitmap arrays.
-`native/cvidc.mjs` uses JavaScript for the original slot and declaration
+`native/cvidc.cmake` uses CMake for the original slot and declaration
 patterns, validated setter offsets and the byte-exact four-file projection.
 Both producers preserve the timestamp of an unchanged output.
 
-`node tools/build/native/verify-vdm-tib.mjs product.map dpmiint.obj` uses
+`cmake -DMAP=product.map -DOBJECT=dpmiint.obj -P tools/build/native/verify-vdm-tib.cmake` uses
 binary COFF parsing and linked MAP inspection for storage, ownership,
 overlap and startup binding. Production and instrumented links share it.
-The x86 build therefore requires Node.js on PATH.
+Build CMD entrypoints do not require Node.js. Generated runtime staging CMDs
+use `native/package-manifest.cmake` for strict manifest validation.
 
 Product verification supervises ordinary Node guest-runner commands with
 the [MIT-licensed headless-run v2.0.0 x64](https://github.com/mnaoumov/headless-run/releases/tag/v2.0.0).

@@ -1,0 +1,83 @@
+{
+  "95": {
+    "passed": true,
+    "files": 45,
+    "changedNames": [
+      "MINI1.CAB",
+      "PRECOPY1.CAB",
+      "PRECOPY2.CAB",
+      "WIN95_10.CAB"
+    ],
+    "steps": [
+      {
+        "name": "prepare",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "apply",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "reject-backup",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "reject-current",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "unapply",
+        "exit": 0,
+        "expectedSuccess": true
+      }
+    ],
+    "sourceUnchanged": true,
+    "unrelatedPatchPreserved": true,
+    "members": 1968
+  },
+  "98": {
+    "passed": true,
+    "files": 100,
+    "changedNames": [
+      "BASE5.CAB",
+      "BASE6.CAB",
+      "MINI1.CAB",
+      "PRECOPY2.CAB",
+      "PRECOPY3.CAB"
+    ],
+    "steps": [
+      {
+        "name": "prepare",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "apply",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "reject-backup",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "reject-current",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "unapply",
+        "exit": 0,
+        "expectedSuccess": true
+      }
+    ],
+    "sourceUnchanged": true,
+    "unrelatedPatchPreserved": true,
+    "members": 5584
+  }
+}

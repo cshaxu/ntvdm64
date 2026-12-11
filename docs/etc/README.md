@@ -3381,3 +3381,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S5 TMRCMP98 timer addon delivery](evidence/t495-s5-tmrcmp98.md).
 
 [T495 S5 installed-profile NLS initialization](evidence/t495-s5-nls.md).
+
+[T495 S6 tools CMD dependencies](evidence/t495-s6-cmd-dependencies.md).

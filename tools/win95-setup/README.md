@@ -8,7 +8,8 @@
    uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD` and enter the media-copy directory.
    Payloads always come from assets/release.
-   Media preparation requires Node.js to coordinate the released CAB and INI tools.
+   Media preparation uses CMD and the released CAB and INI tools; neither
+   Node.js nor CMake is required.
 3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
    its parent directory and always skips ScanDisk with `/IS`.
    Complete original Setup's first stage. After Setup returns, enter the Windows
