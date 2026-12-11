@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+const { Tool, Output } = fixtureOptions(['Tool', 'Output']);
+const output = freshEvidence('Output', ['--output', Output]);
+const rows = [];
+for (const [locale, expected] of [['00000804','86'],['00000409','1'],['00000411','81'],['00000404','886'],['00000407','49'],
+    ['00000400',null],['00000800',null],['00000000',null],['00000004',null],['FFFFFFFF',null],['804',null],['0000080G',null],['-1',null]]) {
+    const stdout = path.join(output, locale + '.txt');
+    const result = await runOwned(Tool, [locale], { stdout, timeout: 10000 });
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(stdout, 'utf8').trim();
+    if (expected) { assert.equal(result.exit, 0); assert.equal(text, expected); }
+    else { assert.notEqual(result.exit, 0); assert.equal(text, ''); }
+    rows.push({ locale, exit: result.exit, country: text });
+}
+writeJson(path.join(output, 'result.json'), { passed:true, rows });
+console.log('PASS explicit locales and rejected default/neutral/malformed identifiers');

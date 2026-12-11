@@ -25,6 +25,8 @@ Microsoft guest sources, installed systems and media are not build targets.
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
 | cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | tools/build-addon.cmd cab |
 | hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
+| [locale](tools-exe/locale/) | locale.c -> LOCALE.EXE (explicit locale query) | tools/build-addon.cmd locale |
+| [nlsset](dos-tools/nlsset-com/) | nlsset.asm -> NLSSET.COM (DOS NLS and sequential EXEC) | tools/build-addon.cmd nlsset |
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |

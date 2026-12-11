@@ -557,7 +557,7 @@ try {
             await gate('ntvdm-export-ordinals', async () => {
                 const verifier = 'test/integration/observation/verify-ntvdm-export-ordinals.mjs';
                 await node(verifier, [
-                    path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv'), '142,146'
+                    path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
                 ], { stdout: report('ntvdm-export-ordinals.txt') });
                 await node(verifier, [
                     path.join(binary, 'WOW32.DLL'), path.join(repo, 'src/wow32-dll/wow32-export-ordinals.csv'),

@@ -124,3 +124,21 @@ No LFN files are inserted into the original cabinets, O:/WINNT or winnt.zip.
 The installed PATCH includes TMRCMP98.386 and TMRCMP98.DLL for both Win95 and
 Win98. WIN.CMD enables the VTD high-resolution clock adapter; its DLL stays in
 PATCH and uses the existing VDD loader. Host PIT/IRQ0 scheduling is unchanged.
+
+## Installed NLS initialization
+
+WIN.CMD reads its parent installation's SYSTEM.CB `[intl] SystemLocale` and
+`OEMCP` with INI.EXE. LOCALE.EXE resolves that explicit locale's default country,
+without host user overrides. Missing/ambiguous/malformed configuration stops
+preparation; SYSTEM.DAT and a guessed Chinese default are not fallbacks.
+The numeric configuration is applied after the unchanged XP host-derived DOS
+startup: AUTOEXEC loads the runtime's original NLSFUNC.EXE and COUNTRY.SYS.
+The PIF launches NLSSET.COM, which verifies the original DOS APIs before
+executing pending original WININIT.EXE and then WIN.COM from the explicitly
+selected installed working directory. Failures cannot fall
+through to Windows. The original system codepage is retained; only the active
+country/codepage is selected. No authored NLS table or resident driver is added.
+
+LOCALE.EXE and NLSSET.COM come from assets/release through APPLY/SETUP; original
+NLSFUNC/COUNTRY stay in the selected runtime. The first-stage Setup profile is
+unchanged. Both Win95 and Win98 installed profiles use this same mechanism.

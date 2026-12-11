@@ -30,6 +30,7 @@ add_executable(win95-machine-tests
   "${repo}/test/integration/support/win95-machine/machine.c"
   "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
   "${repo}/test/addon/dos-device-machine-test.c"
+  "${repo}/test/addon/dos-tools/nlsset-machine-test.c"
   "${repo}/test/addon/win1x-win2x-drv/pehook16-exe/pehook-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/insignia-386/insignia-machine-test.c"
   "${repo}/test/addon/win3x-win95-drv/mltitask-386/mltitask-machine-test.c"

@@ -43,7 +43,7 @@ function verifyStageOne() {
         const host = path.join(root, 'setup-host-drive.txt');
         const expected = (fs.existsSync(host) ? text(host).trim() : 'C:') + '\\WINDOWS';
         assert.equal(text(artifact('WINDOWS/PATCH/ROOT.DOS')).trim(), expected, 'Target guest root mismatch');
-        for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'KRNLEXEC.SYS',
+        for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'KRNLEXEC.SYS',
             'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386',
             'ioscmp95.386', 'pdbcmp95.386', 'tmrcmp98.386', 'TMRCMP98.DLL', 'FATCMP95.SYS', 'FATCMP95.DLL']) {
             assert.equal(hashFile(artifact('WINDOWS/PATCH/' + name)), hashFile(artifact('SETUPIN/PATCH/' + name)),

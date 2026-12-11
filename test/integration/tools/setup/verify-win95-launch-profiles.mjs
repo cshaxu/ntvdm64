@@ -54,6 +54,7 @@ await withShortSetupStage(async stage => {
         const active = name === 'commented-only' ? ';mouse.drv=MOUSE.DRV'
             : name === 'multiple-active' ? 'mouse.drv=MOUSE.DRV\r\nmouse.drv=MOUSE.DRV'
                 : [ignoredMouseLines[0], 'mouse.drv=MOUSE.DRV', ignoredMouseLines[1]].join('\r\n');
+        fs.writeFileSync(path.join(target, 'SYSTEM.CB'), '[intl]\r\nSystemLocale=00000804\r\nOEMCP=936\r\n');
         fs.writeFileSync(config, '[boot]\r\n' + active + '\r\n[386Enh]\r\n', 'ascii');
         for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(target, name), 'fixture');
         const before = hashFile(config);

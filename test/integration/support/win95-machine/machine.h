@@ -42,6 +42,7 @@ void run_tmrcmp(machine_bytes payload);
 void run_lfncmp(machine_bytes payload);
 void run_jft(machine_bytes payload);
 void run_jft_vxd(machine_bytes payload);
+void run_nlsset(machine_bytes payload);
 void run_pehook(machine_bytes payload);
 void run_rmm_unit(machine_bytes payload);
 void run_pdb_unit(machine_bytes payload);

@@ -26,7 +26,7 @@ export async function createSetupMedia(stage, out, payload = path.join(repo, 'as
     const media = fs.mkdtempSync(path.join(stage, 'm'));
     const patch = path.join(media, 'PATCH'), bin = path.join(media, 'bin');
     fs.mkdirSync(patch); fs.mkdirSync(bin);
-    for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
+    for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
         'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
         if (fs.existsSync(path.join(payload, name))) fs.copyFileSync(path.join(payload, name), path.join(patch, name));
     }

@@ -28,7 +28,7 @@ if errorlevel 1 goto fail
 for /f "tokens=*" %%I in ("@publish_files@") do set "files=%%I"
 cmake "-DSTAGE:PATH=%stage%" "-DDESTINATION:PATH=%output%" "-DFILES=%files: =;%;addon-manifest.json" "-DRETIRE=FATADD.SYS;FATADD.DLL;MOUSE101.DRV;MOUSE30.DRV;MOUSE31.DRV;MOUSE203.DRV;RMMCOMP.386;PATH31.EXE;PATH95.EXE;IOSCMP95.SYS;NTVDM64.386;MULTITSK.386;PEHKW101.EXE" -P "%repo%\tools\build\PublishTransaction.cmake"
 if errorlevel 1 goto fail
-echo PASS published @driver_count@ driver images and nine AMD64 addon utilities
+echo PASS published @driver_count@ driver images and eleven addon utilities
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul
@@ -50,9 +50,9 @@ exit /b 0
 :utility
 call "%build%\%~1\verify-inputs.cmd" "%hash%" "%stage%\input-hash.txt"
 if errorlevel 1 exit /b 1
-"%identity%" --machine x64 "%build%\%~1\%~1.exe"
+if /i "%~3"=="amd64" "%identity%" --machine x64 "%build%\%~1\%~2"
 if errorlevel 1 exit /b 1
-call :stage "%build%\%~1\%~1.exe" "%~2"
+call :stage "%build%\%~1\%~2" "%~2"
 if errorlevel 1 exit /b 1
 if defined comma >>"%pending%" echo ,
 type "%build%\%~1\release-utility.json" >>"%pending%"

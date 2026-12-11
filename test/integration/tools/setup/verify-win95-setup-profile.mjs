@@ -32,6 +32,7 @@ const frozen = guestFiles.map(name => {
     if (name !== 'WIN.COM') fs.writeFileSync(file, 'fixture ' + name);
     return file;
 });
+fs.writeFileSync(path.join(install, 'SYSTEM.CB'), '[intl]\r\nSystemLocale=00000804\r\nOEMCP=936\r\n');
 fs.writeFileSync(systemIni, profileIni);
 for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(install, name), 'fixture');
 await run('install-missing-win', setup, [], install + '\r\n' + guest + '\r\n', 4);
@@ -60,7 +61,7 @@ for (const [index, dos] of profiles.entries()) {
     await run('profile-' + index, win, [], dos + '\r\nunexpected-extra-prompt\r\n');
     assert.equal(readText(launches).trim().split(/\r?\n/).at(-1), path.join(patch, 'WIN.PIF'));
     const fields = (await run('pif-' + index, path.join(patch, 'PIF.EXE'), ['show', path.join(patch, 'WIN.PIF')])).split(/\r?\n/);
-    for (const expected of ['PROGRAM=' + guest + '\\WIN.COM', 'DIRECTORY=' + guest, 'ARGUMENTS=',
+    for (const expected of ['PROGRAM=' + guest + '\\PATCH\\NLSSET.COM', 'DIRECTORY=' + guest, 'ARGUMENTS=86 936 WININIT.EXE WIN.COM',
         'CONFIG=' + configPath, 'AUTOEXEC=' + path.join(patch, 'AUTOEXEC.NT'), 'STANDARD.CLOSE_ON_EXIT=YES',
         'W386.FLAGS=0x00001003', 'NT31.FLAGS=0x00000001']) {
         assert(fields.includes(expected), 'Missing PIF field: ' + expected);
@@ -80,6 +81,24 @@ for (const [index, dos] of profiles.entries()) {
         normalizeIni(mouseIni));
     assertAbsent(patch, ['WINCFG']);
 }
+const cb = path.join(install, 'SYSTEM.CB');
+const originalCb = fs.readFileSync(cb);
+const launchCount = count(), savedPif = hashFile(path.join(patch, 'WIN.PIF'));
+for (const [name, value] of [
+    ['missing-locale', '[intl]\r\nOEMCP=936\r\n'],
+    ['ambiguous-locale', '[intl]\r\nSystemLocale=00000804\r\nSystemLocale=00000409\r\nOEMCP=936\r\n'],
+    ['host-default', '[intl]\r\nSystemLocale=00000400\r\nOEMCP=936\r\n'],
+    ['malformed-codepage', '[intl]\r\nSystemLocale=00000804\r\nOEMCP=936&exit\r\n']
+]) {
+    fs.writeFileSync(cb, value);
+    await run('nls-' + name, win, [], '0\r\n', 5);
+    assert.equal(count(), launchCount);
+    assert.equal(hashFile(path.join(patch, 'WIN.PIF')), savedPif);
+    assertAbsent(patch, ['WINCFG']);
+}
+fs.unlinkSync(cb);
+await run('nls-missing-file', win, [], '', 2);
+fs.writeFileSync(cb, originalCb);
 let launched = count();
 fs.copyFileSync(path.join(release, 'FATCMP95.SYS'), path.join(patch, 'FATCMP95.SYS'));
 await run('fatcmp95-incomplete', win, [], '1\r\n', 5);

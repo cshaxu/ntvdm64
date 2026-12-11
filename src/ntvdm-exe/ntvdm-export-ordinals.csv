@@ -313,3 +313,12 @@ mvdm_softpc_wow_page_domain_copy_process_window_view,147
 mvdm_softpc_wow_page_domain_release_window_deferred,170
 mvdm_softpc_wow_page_domain_retire_menus,171
 mvdm_softpc_wow_page_domain_update_window_fields,185
+demLFNFileTimeControl,142
+dempUseUTCTimeByHandle,146
+ntvdm_lfn_directory,317
+ntvdm_lfn_path,318
+ntvdm_lfn_search_close,319
+ntvdm_lfn_search_result,320
+ntvdm_lfn_short_name,321
+ntvdm_lfn_subst,322
+compat_fs_DeleteFileW,323

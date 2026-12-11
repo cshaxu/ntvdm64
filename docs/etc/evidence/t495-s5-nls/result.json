@@ -1,0 +1,1153 @@
+{
+  "scope": "Installed Win95/Win98 NLS startup only; full Win98 installation remains open",
+  "units": {
+    "passed": true,
+    "cases": 607,
+    "outsideSelection": 97,
+    "preparationMs": 942,
+    "source": "build/t495-nls-apply/full-units/checkpoint.json"
+  },
+  "dos": {
+    "passed": true,
+    "setterSha256": "6C806600A790C707A3D68ABAD1DC3F47BE04B3A75D539D19165E28FA5038D7F6",
+    "cases": [
+      {
+        "name": "cn",
+        "passed": true,
+        "provider": true,
+        "country": 86,
+        "cp": 936
+      },
+      {
+        "name": "us",
+        "passed": true,
+        "provider": true,
+        "country": 1,
+        "cp": 437
+      },
+      {
+        "name": "de",
+        "passed": true,
+        "provider": true,
+        "country": 49,
+        "cp": 850
+      },
+      {
+        "name": "unknown-country",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "unknown-codepage",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "overflow",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "extra",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "missing-provider",
+        "passed": true,
+        "provider": false,
+        "country": 0,
+        "cp": 0
+      }
+    ]
+  },
+  "locale": {
+    "passed": true,
+    "rows": [
+      {
+        "locale": "00000804",
+        "exit": 0,
+        "country": "86"
+      },
+      {
+        "locale": "00000409",
+        "exit": 0,
+        "country": "1"
+      },
+      {
+        "locale": "00000411",
+        "exit": 0,
+        "country": "81"
+      },
+      {
+        "locale": "00000404",
+        "exit": 0,
+        "country": "886"
+      },
+      {
+        "locale": "00000407",
+        "exit": 0,
+        "country": "49"
+      },
+      {
+        "locale": "00000400",
+        "exit": 2,
+        "country": ""
+      },
+      {
+        "locale": "00000800",
+        "exit": 2,
+        "country": ""
+      },
+      {
+        "locale": "00000000",
+        "exit": 2,
+        "country": ""
+      },
+      {
+        "locale": "00000004",
+        "exit": 2,
+        "country": ""
+      },
+      {
+        "locale": "FFFFFFFF",
+        "exit": 2,
+        "country": ""
+      },
+      {
+        "locale": "804",
+        "exit": 64,
+        "country": ""
+      },
+      {
+        "locale": "0000080G",
+        "exit": 64,
+        "country": ""
+      },
+      {
+        "locale": "-1",
+        "exit": 64,
+        "country": ""
+      }
+    ]
+  },
+  "win95": {
+    "version": "95",
+    "root": "O:/tmp/nlsUxwGJE",
+    "source": "O:/tmp/w95jft1/WINDOWS",
+    "input": [
+      {
+        "name": "SYSTEM.DAT",
+        "sha256": "104D27BADACFCE30451FA911F81B4014EA86D73365C914C9F331C51912619710"
+      },
+      {
+        "name": "USER.DAT",
+        "sha256": "A48DEBAD6672CC7158AF321533740C0698ACCF5A8DC0E044B8E2E9361E70D3EC"
+      },
+      {
+        "name": "SYSTEM.CB",
+        "sha256": "5C2DDA023F97A7806E43ACB5F041CD9158C98859A7325CFE06E65B5E799B3DEA"
+      },
+      {
+        "name": "SYSTEM.INI",
+        "sha256": "E55C147DADDDF50AC5A1979B30BF5B89A32DEC369C0601F5BF62CD85D3EA7021"
+      },
+      {
+        "name": "WIN.INI",
+        "sha256": "1B54E06AA8F9719F9E65A412C0D4E8F9D8E7277DBD2084692531BC6490E2573E"
+      },
+      {
+        "name": "SYSTEM/MOUSE.DRV",
+        "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+      }
+    ],
+    "desktop": true,
+    "scope": "Installed WIN.CMD NLS launch; no complete Win98 Setup claim",
+    "addons": [
+      {
+        "name": "LOCALE.EXE",
+        "sha256": "5E6395D0BA1AEC5E073B5E0C992F3AF08D901F36439618D9204D42F676AF281D"
+      },
+      {
+        "name": "NLSSET.COM",
+        "sha256": "6C806600A790C707A3D68ABAD1DC3F47BE04B3A75D539D19165E28FA5038D7F6"
+      },
+      {
+        "name": "INI.EXE",
+        "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+      },
+      {
+        "name": "PIF.EXE",
+        "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+      },
+      {
+        "name": "compat95.sys",
+        "sha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"
+      },
+      {
+        "name": "KRNLEXEC.SYS",
+        "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+      },
+      {
+        "name": "LFNCMP95.DLL",
+        "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+      },
+      {
+        "name": "lfncmp95.386",
+        "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+      },
+      {
+        "name": "FATCMP95.SYS",
+        "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+      },
+      {
+        "name": "FATCMP95.DLL",
+        "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+      },
+      {
+        "name": "tmrcmp98.386",
+        "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+      },
+      {
+        "name": "TMRCMP98.DLL",
+        "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+      },
+      {
+        "name": "INSIGNIA.386",
+        "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      },
+      {
+        "name": "MLTITASK.386",
+        "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+      },
+      {
+        "name": "ioscmp95.386",
+        "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+      },
+      {
+        "name": "pdbcmp95.386",
+        "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+      },
+      {
+        "name": "rmmcmp95.386",
+        "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+      }
+    ]
+  },
+  "win98": {
+    "source": "O:/tmp/w98formal01/drivec/WINDOWS",
+    "evidence": "build/t495-nls-apply/win98b",
+    "observed": "Original hardware setup initializing driver database; Chinese labels visible",
+    "desktop": false
+  },
+  "nonErrorMirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "priorPublished": [
+    {
+      "name": "LOCALE.EXE",
+      "sha256": "5e6395d0ba1aec5e073b5e0c992f3af08d901f36439618d9204d42f676af281d",
+      "bytes": 135680
+    },
+    {
+      "name": "NLSSET.COM",
+      "sha256": "6c806600a790c707a3d68abad1dc3f47be04b3a75d539d19165e28fa5038d7f6",
+      "bytes": 1040
+    }
+  ],
+  "published": [
+    {
+      "name": "LOCALE.EXE",
+      "sha256": "5e6395d0ba1aec5e073b5e0c992f3af08d901f36439618d9204d42f676af281d",
+      "bytes": 135680
+    },
+    {
+      "name": "NLSSET.COM",
+      "sha256": "9bf41157cbb6b85d40ff1327d9086395fa8c744856f8e1b09895be3fcb5b486f",
+      "bytes": 1200
+    }
+  ],
+  "finalPackageId": "FC337648-88EB-4E6E-BB0E-A2F6F42BEE00",
+  "finalAddonUnits": {
+    "cases": [
+      {
+        "name": "lfncmp95-vdd-request",
+        "component": "addon",
+        "architecture": "x86",
+        "passed": true,
+        "images": [
+          "LFNCMP95.DLL"
+        ],
+        "elapsedMs": 148,
+        "inputs": [
+          {
+            "id": "lfncmp95-contract",
+            "sha256": "66DD67E1C13A0B779612B02EADCD214E4BDF39F214B84A693BAE13A29A89B871"
+          }
+        ]
+      },
+      {
+        "name": "tmrcmp98-vdd-clock",
+        "component": "addon",
+        "architecture": "x86",
+        "passed": true,
+        "images": [
+          "TMRCMP98.DLL"
+        ],
+        "elapsedMs": 104,
+        "inputs": [
+          {
+            "id": "tmrcmp98-contract",
+            "sha256": "E19482B40D872681DF4057D532F8A437C8D9BABA73B29AFD4E19E1A73180336F"
+          }
+        ]
+      },
+      {
+        "name": "locale",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "locale.exe"
+        ],
+        "elapsedMs": 922,
+        "inputs": [
+          {
+            "id": "locale",
+            "sha256": "5E6395D0BA1AEC5E073B5E0C992F3AF08D901F36439618D9204D42F676AF281D"
+          }
+        ]
+      },
+      {
+        "name": "cab",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "cab.exe"
+        ],
+        "elapsedMs": 3918,
+        "inputs": [
+          {
+            "id": "cab",
+            "sha256": "ED4CCB71D76F73458F6BE75DBAA6AF7D1E6F8CBAF60D34C854C6C94E18C6BE40"
+          }
+        ]
+      },
+      {
+        "name": "grp",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "grp.exe"
+        ],
+        "elapsedMs": 2349,
+        "inputs": [
+          {
+            "id": "grp",
+            "sha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292"
+          }
+        ]
+      },
+      {
+        "name": "lnk",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "lnk.exe"
+        ],
+        "elapsedMs": 1488,
+        "inputs": [
+          {
+            "id": "lnk",
+            "sha256": "12B676436F8B5ADCD0A7CFFA8B130F856DD63DEE57F11D06B2469540550DE651"
+          }
+        ]
+      },
+      {
+        "name": "pif",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pif.exe"
+        ],
+        "elapsedMs": 895,
+        "inputs": [
+          {
+            "id": "pif",
+            "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+          }
+        ]
+      },
+      {
+        "name": "ini",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "ini.exe"
+        ],
+        "elapsedMs": 4604,
+        "inputs": [
+          {
+            "id": "ini",
+            "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+          }
+        ]
+      },
+      {
+        "name": "reg-shared-values",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "reg.exe"
+        ],
+        "elapsedMs": 1384,
+        "inputs": [
+          {
+            "id": "reg",
+            "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+          }
+        ]
+      },
+      {
+        "name": "reg-creg",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "reg.exe"
+        ],
+        "elapsedMs": 592,
+        "inputs": [
+          {
+            "id": "reg",
+            "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3"
+          }
+        ]
+      },
+      {
+        "name": "pif-hash",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pif.exe",
+          "hash.exe"
+        ],
+        "elapsedMs": 1679,
+        "inputs": [
+          {
+            "id": "pif",
+            "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+          },
+          {
+            "id": "hash",
+            "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"
+          }
+        ]
+      },
+      {
+        "name": "szdd",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "szdd.exe"
+        ],
+        "elapsedMs": 777,
+        "inputs": [
+          {
+            "id": "szdd",
+            "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027"
+          }
+        ]
+      },
+      {
+        "name": "winpath",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "winpath.exe"
+        ],
+        "elapsedMs": 300,
+        "inputs": [
+          {
+            "id": "winpath",
+            "sha256": "94BB3476E09170301CB1C68B73D4A066892BA8DB8A7569D5EC5D0E231D6371CB"
+          }
+        ]
+      },
+      {
+        "name": "compat-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "compat95.sys"
+        ],
+        "elapsedMs": 631,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"
+          }
+        ]
+      },
+      {
+        "name": "ios-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "ioscmp95.386"
+        ],
+        "elapsedMs": 1860,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "5DC549B7F4FC46B4A33836B762697690C211DA73548241CACD08BFD97A7974D2"
+          }
+        ]
+      },
+      {
+        "name": "mouse-real",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 62,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "8D2BD85BB40B3B0DB464109617EED0316D4C52CBD57D0D70EF828EED8868941E"
+          }
+        ]
+      },
+      {
+        "name": "mouse-reflector",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 51,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "61D3C2E376D856CA740EF0A9759FF50FCEEB2481823D887F4D54F6F927E80AEC"
+          }
+        ]
+      },
+      {
+        "name": "mouse-reentry",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 64,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "E59B962C8727103DAD12A99C746C52182EAD1C2106C18C4B8C533C0E43EFDD8F"
+          }
+        ]
+      },
+      {
+        "name": "mouse-previous-owner",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "MOUSE.DRV"
+        ],
+        "elapsedMs": 39,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "6C8E5E057FDF9F93464E36F013768380E38FD6A3F4D53BCEDA3F99616279E310"
+          }
+        ]
+      },
+      {
+        "name": "fatcmp95-device-request",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "FATCMP95.SYS"
+        ],
+        "elapsedMs": 98,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+          }
+        ]
+      },
+      {
+        "name": "sftcon-device-request",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "SFTCON.SYS"
+        ],
+        "elapsedMs": 105,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D"
+          }
+        ]
+      },
+      {
+        "name": "pehook-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pehook16.exe"
+        ],
+        "elapsedMs": 161,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "18CC8F31759758491CA046842E854DD93C3D33C20F863F3E537994C928CC25B5"
+          }
+        ]
+      },
+      {
+        "name": "insignia-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "insignia.386"
+        ],
+        "elapsedMs": 105,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "9598D1295AA40B1C16965F618A7629FD06F09CC9C401B18F62698EB287106E24"
+          }
+        ]
+      },
+      {
+        "name": "mltitask-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "mltitask.386"
+        ],
+        "elapsedMs": 163,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "76F1844E8C2D439EF35D0A18A84ADA7B056208371AAD410319EF236AFDF087B5"
+          }
+        ]
+      },
+      {
+        "name": "tmrcmp-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "tmrcmp98.386"
+        ],
+        "elapsedMs": 206,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "E854D28AFEA2D407512346EC2226B1966787D1C6803AB56BB356F759781D11C8"
+          }
+        ]
+      },
+      {
+        "name": "lfncmp-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "lfncmp95.386"
+        ],
+        "elapsedMs": 873,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "00E1A2113C6D0A5D7183B21A2AD205579984FA0401A9093E3CBE5C891EE3CDBF"
+          }
+        ]
+      },
+      {
+        "name": "jft-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "compat95.sys"
+        ],
+        "elapsedMs": 2620,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "C105170CC585C2C62733A84C6EEBD9F0E7043099F05DBDACEB46CBA05850658A"
+          }
+        ]
+      },
+      {
+        "name": "lfnjft-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "lfncmp95.386"
+        ],
+        "elapsedMs": 258,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "B4688A7E9B10466F6F554BBA8ECB5BA035D434CA836665588E37D534EAD644DB"
+          }
+        ]
+      },
+      {
+        "name": "rmm-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "rmmcmp95.386"
+        ],
+        "elapsedMs": 126,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "958561EA0105579E6A3F1AD787C150CBDEBC13EF163870927BF790297664F246"
+          }
+        ]
+      },
+      {
+        "name": "pdb-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "pdbcmp95.386"
+        ],
+        "elapsedMs": 39,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "6D60BFA3576FDF3EC131B8DA7470DA87243CAE58CEF8B8984D02F959E3FD40DE"
+          }
+        ]
+      },
+      {
+        "name": "krnl-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "KRNLEXEC.SYS"
+        ],
+        "elapsedMs": 49,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "EB3A6125D96717C5816CA94F1C554D77D9B64073747C4A836ACA0BD1A3EA95A0"
+          }
+        ]
+      },
+      {
+        "name": "nlsset-instructions",
+        "component": "addon",
+        "architecture": "x64",
+        "passed": true,
+        "images": [
+          "NLSSET.COM"
+        ],
+        "elapsedMs": 280,
+        "inputs": [
+          {
+            "id": "machine-fixture",
+            "sha256": "96C339817E4F2762F304DEF17F01E22996CA8305878396E7F9AAC81E424D2E58"
+          },
+          {
+            "id": "payload",
+            "sha256": "9BF41157CBB6B85D40FF1327D9086395FA8C744856F8E1B09895BE3FCB5B486F"
+          }
+        ]
+      }
+    ],
+    "preparationMs": 2,
+    "buildMs": 32462,
+    "executionMs": 27248,
+    "elapsedMs": 59712
+  },
+  "finalDos": {
+    "passed": true,
+    "setterSha256": "9BF41157CBB6B85D40FF1327D9086395FA8C744856F8E1B09895BE3FCB5B486F",
+    "cases": [
+      {
+        "name": "cn",
+        "passed": true,
+        "provider": true,
+        "country": 86,
+        "cp": 936
+      },
+      {
+        "name": "us",
+        "passed": true,
+        "provider": true,
+        "country": 1,
+        "cp": 437
+      },
+      {
+        "name": "de",
+        "passed": true,
+        "provider": true,
+        "country": 49,
+        "cp": 850
+      },
+      {
+        "name": "unknown-country",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "unknown-codepage",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "overflow",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "extra",
+        "passed": true,
+        "provider": true,
+        "country": 0,
+        "cp": 0
+      },
+      {
+        "name": "missing-provider",
+        "passed": true,
+        "provider": false,
+        "country": 0,
+        "cp": 0
+      }
+    ]
+  },
+  "finalWindows": {
+    "95": {
+      "version": "95",
+      "root": "O:/tmp/nlsfkKuST",
+      "source": "O:/tmp/w95jft1/WINDOWS",
+      "input": [
+        {
+          "name": "SYSTEM.DAT",
+          "sha256": "104D27BADACFCE30451FA911F81B4014EA86D73365C914C9F331C51912619710"
+        },
+        {
+          "name": "USER.DAT",
+          "sha256": "A48DEBAD6672CC7158AF321533740C0698ACCF5A8DC0E044B8E2E9361E70D3EC"
+        },
+        {
+          "name": "SYSTEM.CB",
+          "sha256": "5C2DDA023F97A7806E43ACB5F041CD9158C98859A7325CFE06E65B5E799B3DEA"
+        },
+        {
+          "name": "SYSTEM.INI",
+          "sha256": "E55C147DADDDF50AC5A1979B30BF5B89A32DEC369C0601F5BF62CD85D3EA7021"
+        },
+        {
+          "name": "WIN.INI",
+          "sha256": "1B54E06AA8F9719F9E65A412C0D4E8F9D8E7277DBD2084692531BC6490E2573E"
+        },
+        {
+          "name": "SYSTEM/MOUSE.DRV",
+          "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+        }
+      ],
+      "desktop": true,
+      "scope": "Installed WIN.CMD NLS launch; no complete Win98 Setup claim",
+      "addons": [
+        {
+          "name": "LOCALE.EXE",
+          "sha256": "5E6395D0BA1AEC5E073B5E0C992F3AF08D901F36439618D9204D42F676AF281D"
+        },
+        {
+          "name": "NLSSET.COM",
+          "sha256": "9BF41157CBB6B85D40FF1327D9086395FA8C744856F8E1B09895BE3FCB5B486F"
+        },
+        {
+          "name": "INI.EXE",
+          "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+        },
+        {
+          "name": "PIF.EXE",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+        },
+        {
+          "name": "compat95.sys",
+          "sha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"
+        },
+        {
+          "name": "KRNLEXEC.SYS",
+          "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+        },
+        {
+          "name": "LFNCMP95.DLL",
+          "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+        },
+        {
+          "name": "lfncmp95.386",
+          "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+        },
+        {
+          "name": "FATCMP95.SYS",
+          "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+        },
+        {
+          "name": "FATCMP95.DLL",
+          "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+        },
+        {
+          "name": "tmrcmp98.386",
+          "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+        },
+        {
+          "name": "TMRCMP98.DLL",
+          "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+        },
+        {
+          "name": "INSIGNIA.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+        },
+        {
+          "name": "MLTITASK.386",
+          "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+        },
+        {
+          "name": "ioscmp95.386",
+          "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+        },
+        {
+          "name": "pdbcmp95.386",
+          "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+        },
+        {
+          "name": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+        }
+      ],
+      "normalShutdownProvedByStandaloneRun": false
+    },
+    "98": {
+      "version": "98",
+      "root": "O:/tmp/nls6ymjKE",
+      "source": "O:/tmp/w98formal01/drivec/WINDOWS",
+      "input": [
+        {
+          "name": "SYSTEM.DAT",
+          "sha256": "1746F1A45B7EEFC4EFFFABA70F5700F2A03C4FB4B156C1AEB0C437EA341B68C8"
+        },
+        {
+          "name": "USER.DAT",
+          "sha256": "EB757FE7D9E9B5197C180EB801CB00274779F9BB238DAB38FE71127E5735BF6A"
+        },
+        {
+          "name": "SYSTEM.CB",
+          "sha256": "5C2DDA023F97A7806E43ACB5F041CD9158C98859A7325CFE06E65B5E799B3DEA"
+        },
+        {
+          "name": "SYSTEM.INI",
+          "sha256": "42CAD4D144A2B7F2766CA5A71C7041B97D523E052AB03BFAC00248C462C48038"
+        },
+        {
+          "name": "WIN.INI",
+          "sha256": "74D84DD5DAB993F338551227CCFEEA39ECABACD1E6F4A91E8A3B475369C4B359"
+        },
+        {
+          "name": "SYSTEM/MOUSE.DRV",
+          "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+        }
+      ],
+      "desktop": false,
+      "scope": "Installed WIN.CMD NLS launch; no complete Win98 Setup claim",
+      "addons": [
+        {
+          "name": "LOCALE.EXE",
+          "sha256": "5E6395D0BA1AEC5E073B5E0C992F3AF08D901F36439618D9204D42F676AF281D"
+        },
+        {
+          "name": "NLSSET.COM",
+          "sha256": "9BF41157CBB6B85D40FF1327D9086395FA8C744856F8E1B09895BE3FCB5B486F"
+        },
+        {
+          "name": "INI.EXE",
+          "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805"
+        },
+        {
+          "name": "PIF.EXE",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+        },
+        {
+          "name": "compat95.sys",
+          "sha256": "47F32796F095BE5335DAD85DBF9CDAA085E5EBF456FA2D5BE7EB7DEB777D8649"
+        },
+        {
+          "name": "KRNLEXEC.SYS",
+          "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9"
+        },
+        {
+          "name": "LFNCMP95.DLL",
+          "sha256": "D9CF075AA8E83F68104F90530B9B6DE76859733D20484E79D2292E4C321926EA"
+        },
+        {
+          "name": "lfncmp95.386",
+          "sha256": "0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"
+        },
+        {
+          "name": "FATCMP95.SYS",
+          "sha256": "CE85C01E65D25609118006A90C82B737ECD39A386179D716324819FF1EB3ACC3"
+        },
+        {
+          "name": "FATCMP95.DLL",
+          "sha256": "D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"
+        },
+        {
+          "name": "tmrcmp98.386",
+          "sha256": "5A8C5C26552CDFB3B083835B004A54A8DE1E2D823344520B23AFDC5221A30CFE"
+        },
+        {
+          "name": "TMRCMP98.DLL",
+          "sha256": "F8422E4F2530C96EB8810A94C93CAF72AA6A9424D61005CE9A327038DC634A93"
+        },
+        {
+          "name": "INSIGNIA.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+        },
+        {
+          "name": "MLTITASK.386",
+          "sha256": "8E6E82AEB5E68AEA63243EBC4F050AFD4DF8081B6439650EC9F611C9888C5480"
+        },
+        {
+          "name": "ioscmp95.386",
+          "sha256": "F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"
+        },
+        {
+          "name": "pdbcmp95.386",
+          "sha256": "7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"
+        },
+        {
+          "name": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"
+        }
+      ],
+      "observedStage": "Original Windows98 hardware setup: initializing driver database; not desktop or installation completion"
+    }
+  }
+}

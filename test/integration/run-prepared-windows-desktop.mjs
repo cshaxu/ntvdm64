@@ -52,8 +52,15 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
     const mode = Windows95 ? '' : enhanced ? '/3' : '/S';
     const fields = fs.readFileSync(pifLog, 'utf8').toLowerCase().split(/\r?\n/);
-    for (const field of ['PROGRAM=' + path.join(install, 'WIN.COM'), 'DIRECTORY=' + install, 'ARGUMENTS=' + mode,
-        'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
+    const program = Windows95 ? path.join(patch, 'NLSSET.COM') : path.join(install, 'WIN.COM');
+    if (Windows95) {
+        const argumentsField = fields.find(field => field.startsWith('arguments='));
+        const pending = fs.existsSync(path.join(install, 'WININIT.INI'));
+        assert.match(argumentsField ?? '', pending ? /^arguments=[1-9][0-9]* [1-9][0-9]* wininit\.exe win\.com$/ :
+            /^arguments=[1-9][0-9]* [1-9][0-9]* win\.com$/, 'Invalid installed NLS startup chain');
+    }
+    for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + install,
+        ...(!Windows95 ? ['ARGUMENTS=' + mode] : []), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
         assert(fields.includes(field.toLowerCase()), 'Launch profile points to a different installation: ' + field);
     }
 

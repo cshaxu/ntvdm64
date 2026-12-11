@@ -63,6 +63,7 @@ async function verify(name, providers, script, args, outputOption) {
 }
 
 const root = 'test/addon/tools-exe/';
+await verify('locale', ['locale'], root + 'locale/verify.mjs', ['--tool', exe('locale')], '--output');
 await verify('cab', ['cab'], root + 'cab/verify.mjs', ['--cab', exe('cab')], '--output');
 for (const name of ['grp', 'lnk', 'pif']) {
     const options = name === 'lnk' ? ['--unit', '1'] : [];
@@ -146,6 +147,10 @@ async function verifyMachinePayload(name, mode, image, payload, marker) {
         inputs: [{ id: 'machine-fixture', sha256: hashFile(machine) },
             { id: 'payload', sha256: hashFile(payload) }] });
 }
+
+await verifyMachinePayload('nlsset-instructions', 'nlsset', 'NLSSET.COM',
+    path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
+    'PASS NLSSET parsing, provider failures, readback and DOS child gating');
 
 const elapsedMs = Math.round(performance.now() - start);
 writeJson(path.join(output, 'result.json'), {

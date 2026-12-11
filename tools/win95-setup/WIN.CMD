@@ -9,8 +9,8 @@ if exist "%PATCH%ROOT.DOS" set /p "DOSROOT="<"%PATCH%ROOT.DOS"
 if not "%DOSROOT:~1,2%"==":\" (echo Invalid guest Windows path.& exit /b 2)
 if not "%DOSROOT: =%"=="%DOSROOT%" (echo Guest Windows path requires a short name.& exit /b 2)
 set "DOSPATCH=%DOSROOT%\PATCH\"
-for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (INI.EXE DRVCFG.CMD) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (WIN.COM SYSTEM.INI SYSTEM.CB) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (INI.EXE LOCALE.EXE NLSSET.COM DRVCFG.CMD) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 for %%F in (PIF.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
@@ -20,6 +20,20 @@ rem One short-lived staging directory also rejects overlapping reconfiguration.
 set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
 set "RESULT=5"
+rem SYSTEM.CB belongs to this installed copy, not the host locale.
+"%PATCH%INI.EXE" get "%ROOT%\SYSTEM.CB" intl SystemLocale >"%WORK%\LOCALE.TXT" || goto cleanup
+"%PATCH%INI.EXE" get "%ROOT%\SYSTEM.CB" intl OEMCP >"%WORK%\OEMCP.TXT" || goto cleanup
+>>"%WORK%\LOCALE.TXT" echo(
+>>"%WORK%\OEMCP.TXT" echo(
+"%SystemRoot%\System32\findstr.exe" /r /x /c:"[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]" "%WORK%\LOCALE.TXT" >nul || (echo Invalid SystemLocale.& goto cleanup)
+"%SystemRoot%\System32\findstr.exe" /r /x /c:"[0-9][0-9]*" "%WORK%\OEMCP.TXT" >nul || (echo Invalid OEMCP.& goto cleanup)
+set "NLS_LOCALE="
+set "NLS_CP="
+set /p "NLS_LOCALE="<"%WORK%\LOCALE.TXT"
+set /p "NLS_CP="<"%WORK%\OEMCP.TXT"
+"%PATCH%LOCALE.EXE" "%NLS_LOCALE%" >"%WORK%\COUNTRY.TXT" || (echo Unsupported SystemLocale.& goto cleanup)
+set "NLS_COUNTRY="
+set /p "NLS_COUNTRY="<"%WORK%\COUNTRY.TXT"
 set "INI_ACTION=select"
 call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%DOSROOT%" "on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 set "LOGO_OPTION="
@@ -53,16 +67,19 @@ if not defined PROMPT >>"%WORK%\AUTOEXEC.NT" echo SET PROMPT=$P$G
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%DOSPATCH%TEMP
 >>"%WORK%\AUTOEXEC.NT" echo SET TMP=%DOSPATCH%TEMP
 >>"%WORK%\AUTOEXEC.NT" echo SET PATH=%DOSROOT%;%DOSROOT%\SYSTEM;%%SystemRoot%%\system32
+rem Keep startup under DOS even when the user permits native host commands.
+>>"%WORK%\AUTOEXEC.NT" echo %%SystemRoot%%\system32\NLSFUNC.EXE %%SystemRoot%%\system32\COUNTRY.SYS
+set "NLS_PROGRAMS=WIN.COM"
 if exist "%ROOT%\WININIT.INI" (
   if not exist "%ROOT%\WININIT.EXE" (echo Pending WININIT.INI requires original WININIT.EXE.& goto cleanup)
-  >>"%WORK%\AUTOEXEC.NT" echo %DOSROOT%\WININIT.EXE
+  set "NLS_PROGRAMS=WININIT.EXE WIN.COM"
 )
-"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSROOT%\WIN.COM" --directory "%DOSROOT%" --arguments "" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
+"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSPATCH%NLSSET.COM" --directory "%DOSROOT%" --arguments "%NLS_COUNTRY% %NLS_CP% %NLS_PROGRAMS%" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup
 set "RESULT=0"
 :cleanup
-for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT WIN.PIF) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
+for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT WIN.PIF LOCALE.TXT OEMCP.TXT COUNTRY.TXT) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
 set "TEMP=%PATCH%TEMP"

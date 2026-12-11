@@ -15,7 +15,7 @@ if not exist "%PACKAGE%\SYSTEM32\run16.exe" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "REPO=%%~fI"
 set "PATCH=%DEST%\PATCH"
 if not exist "%PATCH%\" mkdir "%PATCH%" || exit /b 1
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS compat95.sys rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL) do copy /b /y "%REPO%\assets\release\%%F" "%PATCH%\%%F" >nul || exit /b 1
+for %%F in (PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS compat95.sys rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL) do copy /b /y "%REPO%\assets\release\%%F" "%PATCH%\%%F" >nul || exit /b 1
 copy /b /y "%REPO%\tools\win95-setup\WIN.CMD" "%PATCH%\WIN.CMD" >nul || exit /b 1
 copy /b /y "%REPO%\tools\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || exit /b 1
 >"%PATCH%\ROOT.DOS" echo %DEST%

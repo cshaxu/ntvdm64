@@ -1,0 +1,172 @@
+[
+  {
+    "name": "NTVDMD.DLL",
+    "oldInputSha256": "532fcc09b846657dfbf3750806b76229c16e33fab6cd23f60610f860cc7ffe2a",
+    "newInputSha256": "10d38a7818a0698cf7754159e51a533ac5cc19e1ec1f1e7f077ef6e6101c6843",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 264,
+        "end": 268,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 12116,
+        "end": 12120,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "VJOY.DLL",
+    "oldInputSha256": "95de893084ab0cf5d02feed2d4cb70fe53453ccf57f6e5beae29ce318bfc8a8f",
+    "newInputSha256": "87913b6130c28bbf850bd4065ea0bc49dd7f2fca7092ae04f19fb33a80e0c4af",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 232,
+        "end": 236,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 2632,
+        "end": 2636,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "VCDEX.DLL",
+    "oldInputSha256": "1956a7f257a201e5c5d9b06d41df3f0b165bc007f34cba261c44c0c9f3fc761b",
+    "newInputSha256": "75ab2c645f21072d373b175c3f80dc7564fa7346ff24a2a9866ec7e8612b5cca",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 240,
+        "end": 244,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 6484,
+        "end": 6488,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "run16.exe",
+    "oldInputSha256": "d0010eacc4df5fc3b6b0f09d5326dd41fc28cdda400f934d1c6eddc72810860e",
+    "newInputSha256": "d0010eacc4df5fc3b6b0f09d5326dd41fc28cdda400f934d1c6eddc72810860e",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "ntsrv.exe",
+    "oldInputSha256": "ecad5514e7fe495c2452a28c55c9d96ccafe6922120c4d3278d95747d985efa1",
+    "newInputSha256": "ecad5514e7fe495c2452a28c55c9d96ccafe6922120c4d3278d95747d985efa1",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "ntcon.exe",
+    "oldInputSha256": "83613cde039fcaa7ee24c837b6f9e9f881e710ca173c0911bf179d0d1f94f0a4",
+    "newInputSha256": "83613cde039fcaa7ee24c837b6f9e9f881e710ca173c0911bf179d0d1f94f0a4",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "ntvdm.exe",
+    "oldInputSha256": "eb52514b18ffe4f609e99231ed4a402b513f4edb2313ff50f83ef01ed1749013",
+    "newInputSha256": "367537d3b1f339ccc2362a250dcd8366a0b19ff9a1c6a39f41bab8b5d75b2fa6",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 280,
+        "end": 284,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 1838988,
+        "end": 1838992,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "ntvwm.exe",
+    "oldInputSha256": "b1bf817a5f511ac04607e70d1a0e7905c87c900c0ae88827dc77e6268f3786c9",
+    "newInputSha256": "b1bf817a5f511ac04607e70d1a0e7905c87c900c0ae88827dc77e6268f3786c9",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "ntmon.exe",
+    "oldInputSha256": "c70d2f70029fcff91162dc3aa99308e79d8681d0987b7e229d96f74526eb0d84",
+    "newInputSha256": "c70d2f70029fcff91162dc3aa99308e79d8681d0987b7e229d96f74526eb0d84",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "WOW32.DLL",
+    "oldInputSha256": "ac7496710e554068f792451d9bfce9bd987662be3a726603aa27a0f6d1a9be9c",
+    "newInputSha256": "2715e09ee361634ee9cf20dbd4ac30f80cc517363f768939541985ed9391df4f",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 304,
+        "end": 308,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 712340,
+        "end": 712344,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "VDMREDIR.DLL",
+    "oldInputSha256": "d3b6ba2dbfd9ad9a5c641f4d4966a25940f13142180e4f467a8a1637a8fe66ca",
+    "newInputSha256": "1256bb6dc1b5c506ce47b9e8c06ef63d33cd11553f1bd9b26fbda7f7ec7a4eba",
+    "changedBytes": 6,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": [
+      {
+        "start": 272,
+        "end": 276,
+        "kind": "COFF timestamp"
+      },
+      {
+        "start": 126276,
+        "end": 126280,
+        "kind": "debug timestamp"
+      }
+    ]
+  },
+  {
+    "name": "nthook32.dll",
+    "oldInputSha256": "9b0b41180ff3682eb68c5fc03c2af7e756664b97b6692cc4d8125b1afcf9a1cc",
+    "newInputSha256": "9b0b41180ff3682eb68c5fc03c2af7e756664b97b6692cc4d8125b1afcf9a1cc",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  },
+  {
+    "name": "nthook64.dll",
+    "oldInputSha256": "2d8045d7315ddd5e0efdd8ba3686b9a81ba9e469aa2c82dbdd532c22abe2afbd",
+    "newInputSha256": "2d8045d7315ddd5e0efdd8ba3686b9a81ba9e469aa2c82dbdd532c22abe2afbd",
+    "changedBytes": 0,
+    "changesOnlyPeTimestamps": true,
+    "timestampFields": []
+  }
+]

@@ -6,7 +6,7 @@ set "PATCH=%~dp0"
 for %%I in ("%PATCH%..") do set "MEDIA=%%~fI"
 for %%I in ("%MEDIA%") do set "DOSMEDIA=%%~sI"
 if not "%DOSMEDIA: =%"=="%DOSMEDIA%" (echo Installation media requires a short path.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE WIN.CMD DRVCFG.CMD FATCMP95.SYS FATCMP95.DLL) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
+for %%F in (PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM WIN.CMD DRVCFG.CMD FATCMP95.SYS FATCMP95.DLL) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
 if not exist "%MEDIA%\SETUP.EXE" exit /b 2
 set "RUN16="
 for /f "delims=" %%I in ('where run16.exe 2^>nul') do if not defined RUN16 set "RUN16=%%I"
@@ -63,7 +63,7 @@ for %%I in ("%RELEASE%") do set "RELEASE=%%~fI"
 set "DRVCFG=%PATCH%DRVCFG.CMD"
 set "PATCH=%TARGET%\PATCH"
 for %%F in ("%TARGET%\WIN.COM" "%TARGET%\SYSTEM.INI") do if not exist "%%~F" (echo Missing %%~F.& exit /b 2)
-for %%F in (rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386) do if not exist "%RELEASE%\%%F" (echo Missing released %%F.& exit /b 3)
+for %%F in (rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM INSIGNIA.386 MLTITASK.386) do if not exist "%RELEASE%\%%F" (echo Missing released %%F.& exit /b 3)
 if not exist "%~dp0WIN.CMD" exit /b 3
 if not exist "%DRVCFG%" exit /b 3
 rem Host file operations and guest launch paths have separate explicit inputs.
@@ -76,7 +76,7 @@ if not exist "%PATCH%\" mkdir "%PATCH%" || exit /b 5
 set "WORK=%PATCH%\PREPARE"
 mkdir "%WORK%" 2>nul || (echo Existing preparation directory requires inspection.& exit /b 5)
 rem Keep the installed mouse binding and binary, including the CAB replacement.
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL KRNLEXEC.SYS compat95.sys) do copy /b /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
+for %%F in (PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL KRNLEXEC.SYS compat95.sys) do copy /b /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 copy /b /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b /y "%DRVCFG%" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 >"%PATCH%\ROOT.DOS" echo %DOSROOT%
