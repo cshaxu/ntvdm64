@@ -16,7 +16,7 @@
 #define ES_SCALEVENT    4
 #define ES_YODA         8
 #ifdef YODA
-#error Excluded unsupported YODA configuration
+#error "Unsupported SoftPC mirror configuration: YODA"
 #endif
 #ifndef X86GFX
 void GetScaleEvent(void);
@@ -44,7 +44,7 @@ BOOL MoreMouseEvents(void);
 VOID DelayMouseEvents(ULONG count);
 void FlushMouseEvents(void);
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif //X86GFX
 
 VOID KbdResume(VOID);

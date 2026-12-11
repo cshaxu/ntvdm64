@@ -18,16 +18,12 @@
 
 #ifndef NEC_98
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 #endif // !NEC_98
 
 
+#line 31
 /*
  *    O/S include files.
  */
@@ -46,54 +42,10 @@
 #include "idetect.h"
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 
+#line 97
 #define check_video_func(AH)	(AH < EGA_FUNC_SIZE)
 
 void video_io()

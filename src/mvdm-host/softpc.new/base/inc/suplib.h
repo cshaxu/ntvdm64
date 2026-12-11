@@ -26,7 +26,7 @@
 #ifndef PATHSEP_CHAR
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #endif
 
 #ifdef NTVDM
@@ -34,7 +34,7 @@
 #endif
 
 #ifndef PATHSEP_CHAR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: #ifndef PATHSEP_CHAR"
 #endif
 
 #endif /* PATHSEP_CHAR */

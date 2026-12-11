@@ -28,8 +28,8 @@
 #include "sas.h"
 #include "quick_ev.h"
 #include CpuH
-#line 26
 
+#line 27
 /*****************************************************************************
 *
 *    Globals
@@ -1006,8 +1006,8 @@ Return Value:
                     dmaInfo.addr -= (WORD)(SBBlockSize + 1);
                 else
                     dmaInfo.addr += (WORD)(SBBlockSize + 1);
-#line 758
 
+#line 759
                 SetDMACountAddr(&dmaInfo);
 
                 if (dmaInfo.count == 0xffff) {
@@ -1210,8 +1210,8 @@ Return Value:
                     dmaInfo.addr -= (WORD)(SBBlockSize + 1);
                 else
                     dmaInfo.addr += (WORD)(SBBlockSize + 1);
-#line 944
 
+#line 945
                 SetDMACountAddr(&dmaInfo);
 
                 if (dmaInfo.count == 0xffff) {
@@ -1266,8 +1266,8 @@ Return Value:
 
 {
     StopDspTransfer(bExitDMAThread);
-#line 1009
 
+#line 1010
     if (bExitDMAThread) {
 
         //
@@ -1278,8 +1278,8 @@ Return Value:
         // Stop any active DMA threads.  Need to wait till the thread exit.
         //
 
-#line 1021
 
+#line 1022
         //
         // Set events and globals to initial state
         //
@@ -1614,7 +1614,6 @@ Return Value:
         sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspTransferBuffer[i], 1);
         address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
     }
-#line 1351
 
     if (DspNumberDmaQueries == 0) {
         DspVirtualInc = DspTransferSize >> 4;
@@ -1630,7 +1629,6 @@ Return Value:
     }
     DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
                                         // need to fall back to original value.
-#line 1362
 
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;
@@ -2355,8 +2353,8 @@ Return Value:
             PreviousWaveOutPos++;
         }
 
-#line 2189
 
+#line 2190
         //
         // The algorithm used here is weird but it seems to work.
         // We will come back and revise it later.
@@ -2387,54 +2385,16 @@ Return Value:
             Sleep(0);
 #if DESCENT
 #error "Unsupported SoftPC mirror configuration: DESCENT"
-
-
-
-
-
-
-
-
-
 #endif
+#line 2230
         }
         Sleep(0);
 #endif
+#line 2233
 #if 0
 #error "Unsupported SoftPC mirror configuration: constant false"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 2268
         dprintf2(("voffset = %x inc = %x\n", offset, DspVirtualInc));
 
         //
@@ -2964,21 +2924,8 @@ Return Value:
                     } else {
 #if 0
 #error "Unsupported SoftPC mirror configuration: disabled branch"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 2810
                     }
                 }
             }

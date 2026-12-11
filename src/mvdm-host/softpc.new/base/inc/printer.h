@@ -29,29 +29,20 @@
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 43
 #ifdef ANSI
 extern	void printer_init(int);
 extern	void printer_post(int);
 extern	void printer_status_changed(int);
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
 
+#line 53
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
 /*

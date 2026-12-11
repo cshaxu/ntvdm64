@@ -724,7 +724,7 @@ setMarkPointers IFN1(IUH, markset)
 		setVideomark_word(unchained_mark_evid.w_mark);
 		setVideomark_string(chain2_mark_string);
 		break;
-#line 705 "ev_glue.c"
+#line 705
 	}
 }
 
@@ -794,9 +794,9 @@ setup_vga_globals IFN0()
         GLOBAL_SubrRingPtr = GLOBAL_SubrRingLowIncl;
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
+#line 775
 }
 
 /*(

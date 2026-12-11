@@ -51,14 +51,10 @@
  */
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 62
 /*
  *    O/S include files.
  */
@@ -94,7 +90,7 @@
 #include "ckmalloc.h"
 
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 #include "host_gfx.h"
 #endif
@@ -119,10 +115,10 @@ static int current_mode = -1;   /* Value of Mode Select at last call    */
  */
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
+#line 126
 static half_word index_reg = 00 ;       /* Index register        */
 
 /*
@@ -170,7 +166,7 @@ static void update_cursor_shape IPT0();
 
 
 #ifdef A3CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: A3CPU"
 #else
 IMPORT MEM_HANDLERS Glue_writes;
 #endif /* A3CPU */
@@ -180,30 +176,10 @@ IMPORT READ_POINTERS read_glue_ptrs;
 IMPORT READ_POINTERS simple_reads;
 
 #ifdef  A2CPU
-#error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif  /* A2CPU */
 
+#line 207
 /*
  *==========================================================================
  *      Global Functions
@@ -427,7 +403,7 @@ switch (address) {
     case 0x3D5:
     case 0x3D7:
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
 /*
@@ -625,7 +601,7 @@ switch (address) {
 		{
 		    Ra_cursor_start = value;
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 		    update_cursor_shape();
 		}
@@ -636,7 +612,7 @@ switch (address) {
 		{
 		    Rb_cursor_end = (value & CURSOR_USED_BITS);
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 		    update_cursor_shape();
 		}
@@ -658,7 +634,7 @@ switch (address) {
 			screen_refresh_required();
 		}
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 		break;
 
@@ -675,7 +651,7 @@ switch (address) {
 			screen_refresh_required();
 		}
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 		break;
 
@@ -741,7 +717,7 @@ switch (address) {
 	 */
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 	timer_video_enabled = (boolean) (value & VIDEO_ENABLE);
 
@@ -1139,218 +1115,15 @@ static void update_cursor_shape IFN0()
 }
 
 #if !defined(EGG) && !defined(A3CPU) && !defined(A2CPU) && !defined(C_VID) && !defined(A_VID)
-#error Unsupported excluded CGA-only configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* not EGG or A3CPU or A2CPU or C_VID or A_VID */
 
+#line 1345
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 1354
 void cga_init()
 {
 #ifndef NEC_98
@@ -1360,11 +1133,11 @@ IMPORT void Glue_set_vid_wrt_ptrs IPT1(WRT_POINTERS *, handler );
 io_addr i;
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
 
+#line 1368
 /*
  * Set up the IO chip select logic for this adaptor
  */
@@ -1391,31 +1164,21 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 /* GISP CPU physically cannot perform read and/or write checks */
 
 #ifdef  JOKER
-#error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JOKER"
 #else   /* not JOKER */
 
 
+#line 1402
 #ifdef A3CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A3CPU"
 #else   /* not A3CPU */
+#line 1413
 #ifdef A2CPU
-#error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #else
+#line 1417
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#error Unsupported excluded CGA-only configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
 	gmi_define_mem(SAS_VIDEO, &Glue_writes);
 	read_pointers = Glue_reads;
@@ -1428,6 +1191,7 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 #endif /* JOKER */
 #endif /* GISP_CPU */
 
+#line 1431
 #ifdef CPU_40_STYLE
 	setVideochain(3);
 	SetWritePointers();
@@ -1463,6 +1227,7 @@ for(i = CGA_PORT_START; i <= CGA_PORT_END; i++)
 	bios_ch2_byte_wrt_fn = simple_bios_byte_wrt;
 	bios_ch2_word_wrt_fn = simple_bios_word_wrt;
 #endif   //NEC_98
+#line 1466
 }
 
 void cga_term   IFN0()
@@ -1491,25 +1256,6 @@ void cga_term   IFN0()
 
 
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#error Unsupported excluded CGA-only configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* not EGG or C_VID or A_VID */
 #endif  /* !NTVDM | (NTVDM & !X86GFX) */

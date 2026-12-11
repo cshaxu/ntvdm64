@@ -33,16 +33,10 @@
 #include "video.h"
 #include "debug.h"
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 46
 void host_ica_lock(void);
 void host_ica_unlock(void);
 
@@ -156,7 +150,7 @@ HANDLE OpenBeepDevice(void)
 
     if (!NT_SUCCESS( Status )) {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: not PROD"
 #endif
         hBeep = INVALID_HANDLE_VALUE;
         }
@@ -455,59 +449,5 @@ void PlayContinuousTone(void)
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

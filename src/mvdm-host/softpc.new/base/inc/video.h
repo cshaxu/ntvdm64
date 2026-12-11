@@ -61,77 +61,10 @@
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 
+#line 135
 #define	vd_video_mode	0x449
 #define VID_COLS	0x44A	/* vd_cols_on_screen */
 #define	VID_LEN  	0x44C	/* vd_crt_len */
@@ -146,7 +79,7 @@
 #ifdef EGG
 #define vd_rows_on_screen 0x484
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
 
 extern IU8 Video_mode;	/* Shadow copy of BIOS video mode */
@@ -210,7 +143,7 @@ IMPORT void vga_int_1C IPT0();
 #ifdef VGG
 #define EGA_FUNC_SIZE	0x1D
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
 #define CGA_FUNC_SIZE	0x14
 
@@ -253,7 +186,7 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 #ifdef V7VGA
 #define VD_MAX_MODE	0x69
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
 
 /*
@@ -277,16 +210,16 @@ IMPORT MODE_ENTRY vd_ext_graph_table[];
 	((sas_hw_at_no_check(vd_video_mode) >= 0x14) && \
 	(sas_hw_at_no_check(vd_video_mode) < 0x1a)))
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 #endif
 
+#line 285
 #ifdef VGG
 #ifdef V7VGA
 #define vga_256_mode()		(sas_hw_at_no_check(vd_video_mode) == 19 || (sas_hw_at_no_check(vd_video_mode) > 0x19 && sas_hw_at_no_check(vd_video_mode) < 0x1e))
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 #endif /* VGG */
 
@@ -319,7 +252,7 @@ IMPORT unsigned char	valid_modes[];
 #ifdef V7VGA
 #define is_v7vga_mode(nm)	((nm >= 0x40 && nm <= 0x45) || (nm >= 0x60 && nm <= 0x69))
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 
 IMPORT VOID (*bios_ch2_byte_wrt_fn) IPT2(ULONG, ch_attr, ULONG, ch_addr);

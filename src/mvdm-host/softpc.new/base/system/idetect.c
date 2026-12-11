@@ -189,29 +189,20 @@ IMPORT VOID PrioWaitIfIdle(half_word);
 void idle_kybd_poll();
 void idle_tick();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 
+#line 197
 /* -------------------------------------------------------------------
 [5.2 LOCAL DEFINITIONS]
 
    [5.2.1 INTERNAL DATA DEFINITIONS                                     */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else
+#line 215
 #include "vdm.h"
 
 /*  NTVDM
@@ -219,10 +210,9 @@ void idle_tick();
  *  so we reference as pointers, inititializaed by kb_setup_vectors
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif   //NEC_98
+#line 226
 word minFailedPolls = 8;
 word ienabled = 0;
 word ShortIdle=0;
@@ -230,21 +220,21 @@ word IdleNoActivity = 0;
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
 word *pICounter;
 #endif   //NEC_98
 #define i_counter (*pICounter)
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
 word *pCharPollsPerTick;
 #endif   //NEC_98
 #define nCharPollsPerTick (*pCharPollsPerTick)
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
 word *pMinConsecutiveTicks;
 #endif   //NEC_98
@@ -264,41 +254,10 @@ PURPOSE         :       called from keyboard BIOS as result of
 
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* NTVDM */
 
+#line 302
 #ifdef NTVDM
 /*
  * NT uses a slightly modified algorithum to attempt to catch screen updating
@@ -333,22 +292,10 @@ void idle_kybd_poll(void)
 	nCharPollsPerTick++;
 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 352
 /*
 ======================================================================
 FUNCTION        :       idle_tick()
@@ -371,12 +318,9 @@ void idle_tick(void)
 	    ExternalWaitRequest = FALSE;
 	}
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif
+#line 380
         if (IdleNoActivity)
         {
             /* no graphics or comms/lpt activity has occurred...
@@ -409,32 +353,10 @@ void idle_tick(void)
 }
 
 #else  /* NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 438
 /*
 7.INTERMODULE INTERFACE IMPLEMENTATION :
 
@@ -449,23 +371,23 @@ void idetect (event)
 int event;
 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 456
 	switch (event)
 	{
 	/* application waiting for input - go idle */
 	case IDLE_WAITIO:
 #ifdef NTVDM
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif
 		IdleNoActivity = 1;
                 PrioWaitIfIdle(10);
 		break;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 		/* fall thru to idle init */
 
@@ -476,10 +398,9 @@ int event;
 #ifdef NTVDM
                 IdleNoActivity = 1;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 483
 		break;
 
 	/* application polling for keyboard input */
@@ -509,7 +430,7 @@ int flag;
 {
 #ifdef NTVDM
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifdef PIG"
 #else
     if (IdleDisabledFromPIF)    /* configured setting overrides normal control*/
 	ienabled = 0;
@@ -517,6 +438,6 @@ int flag;
 	ienabled = (word)flag;
 #endif /* PIG */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif  /* NTVDM */
 }

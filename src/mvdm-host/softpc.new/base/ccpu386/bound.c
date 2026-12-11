@@ -41,11 +41,9 @@ BOUND
    IUM8 op_sz		/* 16 or 32-bit */
    )
 #else
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
+#line 49
    {
    IS32 value;
    IS32 lower;

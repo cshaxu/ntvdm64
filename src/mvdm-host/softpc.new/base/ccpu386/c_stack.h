@@ -84,14 +84,10 @@ IPT1(
    );
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 95
 IMPORT VOID spush16
        
 IPT1(
@@ -100,15 +96,11 @@ IPT1(
    );
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
 
+#line 112
 IMPORT IU32 tpop
            
 IPT2(

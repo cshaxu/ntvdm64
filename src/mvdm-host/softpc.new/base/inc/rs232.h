@@ -34,224 +34,13 @@ typedef union {
 } DIVISOR_LATCH;
 #endif
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 #else //NEC_98
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif //NEC_98
 
+#line 255
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -265,43 +54,15 @@ typedef union {
       } INT_ENABLE_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 280
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #else   /* NTVDM */
 
+#line 305
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -313,18 +74,12 @@ typedef union {
       } INT_ID_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
 #endif  /* ifdef NTVDM */
 
+#line 328
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -340,20 +95,10 @@ typedef union {
       } LINE_CONTROL_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 357
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -368,19 +113,10 @@ typedef union {
       } MODEM_CONTROL_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 384
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -393,7 +129,7 @@ typedef union {
 		 HALF_WORD_BIT_FIELD tx_holding_empty:1;
 		 HALF_WORD_BIT_FIELD tx_shift_empty:1;
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(FIFO_ON)"
 #else
 		 HALF_WORD_BIT_FIELD pad:1;
 #endif
@@ -401,25 +137,10 @@ typedef union {
       } LINE_STATUS_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 423
 #ifdef BIT_ORDER2
 typedef union {
  	half_word all;
@@ -436,89 +157,26 @@ typedef union {
       } MODEM_STATUS_REG;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 454
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 481
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
 
+#line 515
 /* register select code definitions follow: */
 
 #define RS232_TX_RX	0
 #define RS232_IER	1
 #define RS232_IIR	2
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(FIFO_ON)"
 #endif
 #define RS232_LCR	3
 #define RS232_MCR	4
@@ -539,19 +197,10 @@ typedef union {
 #define NO_GO_LINE  2  /* We can't emulate requested line setup */
 
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
 
+#line 555
 #define OFF 0
 #define ON 1
 #define LEAVE_ALONE 2
@@ -559,7 +208,7 @@ typedef union {
 	((external_state == internal_state) ? LEAVE_ALONE : external_state)
 
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
 
 #define RLS_INT 3     /* receiver line status interrupt ID */
@@ -581,28 +230,27 @@ typedef union {
 #define PARITYENABLE_ON 1   /* line control setting for parity enabled */
 #define PARITYENABLE_OFF 0  /* line control setting for parity disabled */
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 588
 #ifdef NTVDM
 // collision with winbase.h PARITY_ODD define
 #define EVENPARITY_ODD 0  /* line control setting for odd parity */
 #define EVENPARITY_EVEN 1 /* line control setting for even parity */
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 597
 #define PARITY_STICK 1  /* line control setting for stick(y) parity */
 
 #define PARITY_FIXED 2  /* Internal state setting for fixed parity */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 606
 #define COM1 0
 #define COM2 1
 #if (NUM_SERIAL_PORTS > 2)
@@ -612,12 +260,10 @@ typedef union {
 #endif // !NEC_98
 
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
 
+#line 621
 /*
  * ============================================================================
  * External declarations and macros
@@ -639,7 +285,7 @@ extern void com_save_rxbytes IPT2(int,n, CHAR *,buf);
 extern void com_save_txbyte IPT1(CHAR,value);
 
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
 #ifdef NTVDM
@@ -647,15 +293,9 @@ extern void com_lsr_change(int adapter);
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 659
 #if (NUM_SERIAL_PORTS > 2)
 #define	adapter_for_port(port) \
 	(((port & 0x300) == 0x300) ? \
@@ -664,38 +304,28 @@ extern void com_lsr_change(int adapter);
 		(((port & 0xf8) == 0xf8) ? COM2 : COM4))
 
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
 
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #else"
 #endif /* more than 2 serial ports */
 #endif // !NEC_98
 
+#line 681
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
 
+#line 690
 /* BCN 2730 define generic macros which can be SVID3 or old style
  * in either case the structure used should be a termios
  */
 
 #ifdef SVID3_TCGET
-#error DIVERGENCE MVDM-HOST-DIV-536: SVID3_TCGET branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: SVID3_TCGET"
 #else
+#line 699
 #define	TCGET TCGETA
 #define	TCSET TCSETA
 #define	TCSETF TCSETAF

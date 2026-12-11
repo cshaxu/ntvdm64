@@ -51,7 +51,7 @@ IFN1(
 #ifndef DONT_CLEAR_LDTR_ON_INVALID
       SET_LDT_SELECTOR(selector);
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DONT_CLEAR_LDTR_ON_INVALID"
 #endif /* DONT_CLEAR_LDTR_ON_INVALID */
 #ifndef DONT_CLEAR_LDT_BL_ON_INVALID
       /* Make the C-CPU behave like the assembler CPU with respect

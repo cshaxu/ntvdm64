@@ -1,0 +1,10 @@
+{
+  "sourceHash": "bab88272a54825775dd81d05afdc37d9555ddcebb26372634fc199e3cb32de68",
+  "configuredHash": "144f69e1e73def13ecde9aac98ac00da2a16bc1526b19a1e91be1822d4d46bf7",
+  "changes": {
+    "CurrentInstrument": "6d736d70753430312e6472763c303030323e",
+    "UseScheme": "01000000",
+    "AutoScheme": "00000000"
+  },
+  "originalUnchanged": true
+}

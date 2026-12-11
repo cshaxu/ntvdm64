@@ -21,7 +21,7 @@
  */
 #ifndef UNUSED
 #ifdef lint
-#error DIVERGENCE MVDM-HOST-DIV-536: lint branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: lint"
 #else	/* !lint */
 #define UNUSED(x)
 #endif	/* lint */
@@ -44,11 +44,11 @@
 #endif	/* ANSI */
 
 #ifndef TRUE
-#error Excluded unsupported missing TRUE base profile
+#error "Unsupported SoftPC mirror configuration: !TRUE"
 #endif
 
 #ifndef FALSE
-#error Excluded unsupported missing FALSE base profile
+#error "Unsupported SoftPC mirror configuration: !FALSE"
 #endif
 
 #define	PRIVATETYPE		/* documents private typedefs local to a source file */

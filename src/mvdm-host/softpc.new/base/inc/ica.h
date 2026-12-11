@@ -46,7 +46,7 @@
 #define AT_CPU_MOUSE_ADAPTER	HOST_AT_CPU_MOUSE_ADAPTER
 #define	MOUSE_VEC		HOST_AT_MOUSE_INT_VEC
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 #define CPU_RS232_SEC_INT   	3
 #define CPU_RS232_PRI_INT   	4
@@ -55,10 +55,10 @@
 #define CPU_PRINTER_INT   	7
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif
 
+#line 62
 /* Different lines for the AT */
 #define CPU_PRINTER2_INT	5
 
@@ -68,15 +68,15 @@
 #define CPU_RTC_INT		0
 
 #if defined (NOVELL) || defined (NOVELL_IPX)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif
 
 #if defined (SWIN_HAW) 
-#error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HAW platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SWIN_HAW"
 #endif
 
 #if defined (ASPI)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: ASPI"
 #endif
 
 #define CPU_AT_NPX_INT		5	/* NPX exception */
@@ -146,118 +146,18 @@ extern void ica_hw_interrupt(IU32 adapter, IU32 line_no, IS32 call_count);
 extern VDMVIRTUALICA VirtualIca[];
 
 #else   /* ndef NTVDM */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined (NTVDM)"
 #endif  /* NTVDM */
 
 
+#line 216
 #if !defined(NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if !defined(NTVDM)"
 #endif  /* !NTVDM */
 
+#line 251
 #ifdef GISP_CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif /* GISP_CPU */
+#line 263
 

@@ -12,19 +12,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 28
 /*
  *    O/S include files.
  */
@@ -47,7 +43,7 @@ static word divisors[] = { 1047,768, 384, 192, 96, 48, 24, 12, 6 };
 
 /* workaround for IP32 and Tek43xx compiler bug follows: */
 #if  defined(IP32) || defined(TK43) || defined(macintosh)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #else
 static io_addr port;
 #endif
@@ -58,7 +54,7 @@ static half_word value;
 static void return_status()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	inb((io_addr)(port + RS232_LSR), (IU8 *)&value);
 	setAH(value);
@@ -83,17 +79,10 @@ void rs232_io()
    } parameters;
 #endif
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 97
    DIVISOR_LATCH divisor_latch;
    int j;
    half_word timeout;
@@ -296,5 +285,6 @@ void rs232_io()
       	break;
    }
 #endif // !NEC_98
+#line 299
 }
 

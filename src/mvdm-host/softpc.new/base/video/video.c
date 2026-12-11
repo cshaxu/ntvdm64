@@ -46,16 +46,12 @@
 
 #ifndef NEC_98
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 #endif // !NEC_98
 
 
+#line 59
 /*
  *    O/S include files.
  */
@@ -89,7 +85,7 @@
 #include "debug.h"
 #include "timer.h"
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 #include "egavideo.h"
 #include "host_gfx.h"
@@ -102,13 +98,13 @@
 #endif // JAPAN || KOREA
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 #ifdef	EGG
 #define	VD_ROWS_ON_SCREEN	sas_hw_at_no_check(vd_rows_on_screen)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-EGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !EGG"
 #endif	/* EGG */
 
 
@@ -139,7 +135,7 @@ sys_addr	stream_io_bios_busy_sysaddr;
  * mode behind the BIOS's back.
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 GLOBAL sys_addr video_pc_low_regen,video_pc_high_regen;
 #endif // !NEC_98
@@ -175,8 +171,8 @@ GLOBAL int  Int10FlagCnt = 0;
 GLOBAL half_word IMEStatusLines;
 #endif
 #define vd_text_mode() (vd_mode_table[sas_hw_at_no_check(vd_video_mode)])
-#line 177
 
+#line 178
 /*
  * ============================================================================
  * Local static data and defines
@@ -185,84 +181,9 @@ GLOBAL half_word IMEStatusLines;
 
 /* internal function declarations */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 264
 LOCAL sys_addr 	extend_addr IPT1(sys_addr,addr);
 LOCAL half_word fgcolmask IPT1(word, rawchar);
 LOCAL word 	expand_byte IPT1(word, lobyte);
@@ -271,11 +192,10 @@ LOCAL void 	M6845_reg_init IPT2(half_word, mode, word, base);
 LOCAL void 	vd_dummy IPT0();
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
 
+#line 277
 void (*video_func[]) () = {
 				vd_set_mode,
 				vd_set_cursor_mode,
@@ -295,9 +215,9 @@ void (*video_func[]) () = {
 				vd_get_mode,
 				vd_dummy,
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #else /* !HERC */
+#line 299
 				vd_dummy,
 				vd_dummy,
 #endif /* HERC */
@@ -312,7 +232,7 @@ void (*video_func[]) () = {
 #ifdef VGG
 				vga_disp_func,
 #else /* !VGG */
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 				vd_dummy,
 			   };
@@ -462,9 +382,9 @@ GLOBAL int dbcs_first[0x100] = {
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, // Dx
 		FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else  // !NEC_98
+#line 466
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  // Ex
 		TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,  TRUE,
 #endif // !NEC_98
@@ -518,7 +438,7 @@ GLOBAL int DBCSVectorLen = 0;
 int is_us_mode()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else  // !NEC_98
     if ( ( BOPFromDispFlag == TRUE ) &&  DBCSVectorAddr != 0 &&
 	 ( sas_w_at_no_check(DBCSVectorAddr) != 0x00 ) )
@@ -675,7 +595,7 @@ simple_bios_byte_wrt IFN2(ULONG, ch, ULONG, ch_addr)
 {
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr) = (UTINY)ch;
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* not EGG or C_VID or A_VID */
 }
 
@@ -685,7 +605,7 @@ simple_bios_word_wrt IFN2(ULONG, ch_attr, ULONG, ch_addr)
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr) = (UTINY)ch_attr;
 	*(IU8 *)(getVideoscreen_ptr() + ch_addr + 1) = (UTINY)(ch_attr >> 8);
 #if !defined(EGG) && !defined(C_VID) && !defined(A_VID)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* not EGG or C_VID or A_VID */
 }
 
@@ -716,7 +636,7 @@ GLOBAL void vd_set_mode IFN0()
     if ((half_word)current_video_mode > VD_MAX_MODE ||
 	vd_mode_table[current_video_mode].mode_control_val == VD_BAD_MODE) {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
         return;
     }
@@ -741,10 +661,9 @@ GLOBAL void vd_set_mode IFN0()
 	     * Clear the video area
 	     */
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 746
 	    sas_fillsw(video_pc_low_regen,
 				vd_mode_table[sas_hw_at_no_check(vd_video_mode)].clear_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
@@ -795,9 +714,9 @@ GLOBAL void vd_set_mode IFN0()
      * Clear the video area
      */
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 799
     sas_fillsw(video_pc_low_regen, vd_mode_table[sas_hw_at_no_check(vd_video_mode)].clear_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif
@@ -967,7 +886,7 @@ GLOBAL void vd_get_light_pen IFN0()
     }
     else {		        /* not supported */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
     }
 }
@@ -1171,9 +1090,9 @@ GLOBAL void vd_scroll_up IFN0()
 	else
     		sensible_graph_scroll_up(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
+#line 1175
     /*
      * re-enable video for this mode, if on a CGA adaptor (fixes ROUND42 bug).
      */
@@ -1266,7 +1185,7 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
     for(i = 0; i < rowsdiff-lines; i++)
     {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 #ifdef JAPAN
 		// for RAID #875
@@ -1326,7 +1245,7 @@ LOCAL void sensible_text_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, i
     while(lines--)
     {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 #ifdef JAPAN
 		// for mskkbug #875
@@ -1426,7 +1345,7 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 	for(i = 0; i < rowsdiff-lines; i++)
 	{
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
@@ -1434,7 +1353,7 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 		 * graphics mode has to cope with odd bank as well
 		 */
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
@@ -1447,9 +1366,9 @@ LOCAL void sensible_graph_scroll_up IFN6(int, t_row, int, l_col, int, rowsdiff, 
 	while( lines-- )
 	{
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 1451
 		sas_fills(dest, (IU8)attr, colsdiff);
 		sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
@@ -1502,7 +1421,7 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 
     default:
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 	;
     }
@@ -1521,7 +1440,7 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
     if (is_alpha) {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source,dest, colsdiff*2);
 #endif
@@ -1533,7 +1452,7 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
      else {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source,dest, colsdiff);
 #endif
@@ -1541,7 +1460,7 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 	         * graphics mode has to cope with odd bank as well
 	         */
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source+ODD_OFF,dest+ODD_OFF, colsdiff);
 #endif
@@ -1559,7 +1478,7 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 		lines = 0; /* force termination */
 	    }
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
@@ -1570,9 +1489,9 @@ LOCAL void kinky_scroll_up IFN7(int, t_row, int, l_col, int, rowsdiff, int, cols
 
 	while( lines-- ) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 1574
 	    sas_fills(dest, (IU8)attr, colsdiff);
 	    sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
@@ -1695,9 +1614,9 @@ GLOBAL void vd_scroll_down IFN0()
 	else
     		sensible_graph_scroll_down(t_row,l_col,rowsdiff,colsdiff,lines,attr);
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
+#line 1699
     /*
      * re-enable video for this mode, if on a CGA adaptor (fixes ROUND42 bug).
      */
@@ -1778,7 +1697,7 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 	for(i = 0; i < rowsdiff-lines; i++)
 	{
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 #ifdef JAPAN
 		// for mskkbug #875
@@ -1836,7 +1755,7 @@ LOCAL void sensible_text_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff,
 	while(lines--)
 	{
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 #ifdef JAPAN
 		// for mskkbug #875
@@ -1933,9 +1852,9 @@ LOCAL void sensible_graph_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff
 		 */
 
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 1937
 		sas_move_bytes_forward (source, dest, colsdiff);
 		sas_move_bytes_forward (source+ODD_OFF, dest+ODD_OFF, colsdiff);
 #endif
@@ -1948,9 +1867,9 @@ LOCAL void sensible_graph_scroll_down IFN6(int, t_row, int, l_col, int, rowsdiff
 	while( lines-- )
 	{
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 1952
 		sas_fills(dest, (IU8)attr, colsdiff);
 		sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
@@ -1989,7 +1908,7 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 
     default:
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 	;
     }
@@ -2006,7 +1925,7 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 	if (is_alpha) {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source, dest, colsdiff*2);
 #endif
@@ -2017,7 +1936,7 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 	else {
 	    for(i = 0; i < rowsdiff-lines; i++) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source, dest, colsdiff);
 #endif
@@ -2025,7 +1944,7 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 	         * graphics mode has to do odd & even banks
 	         */
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		sas_move_bytes_forward (source+ODD_OFF, dest+ODD_OFF, colsdiff);
 #endif
@@ -2039,7 +1958,7 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
     if (is_alpha) {		/* alpha blank */
 	while(lines--) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 	    sas_fillsw(dest, (IU16)((attr << 8)|' '), colsdiff);
 #endif
@@ -2050,9 +1969,9 @@ LOCAL void kinky_scroll_down IFN7(int, t_row, int, l_col, int, rowsdiff, int, co
 
 	while(lines--) {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 2054
 	    sas_fills(dest, (IU8)attr, colsdiff);
 	    sas_fills(dest+ODD_OFF, (IU8)attr, colsdiff);
 #endif
@@ -2099,10 +2018,9 @@ GLOBAL void vd_read_attrib_char IFN0()
 #endif // JAPAN && i386
 	cpos = vd_text_mode().start_addr + vd_cursor_offset(getBH());
 #ifdef A2CPU
-#error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #else
+#line 2104
 	sas_loadw(cpos,&chattr);
 #endif /* A2CPU */
 	setAX(chattr);			/* hmm that was easy */
@@ -2161,7 +2079,7 @@ GLOBAL void vd_read_attrib_char IFN0()
 	else
 	    cgen = CHAR_GEN_ADDR;			/* match in char generator */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-EGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
 	if (cgen != 0)
 		for(i = 0; i < CHARS_IN_GEN; i++) {
@@ -2253,12 +2171,12 @@ GLOBAL void vd_write_char_attrib IFN0()
 		/* place in memory */
 
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
 		for(i = 0; i < getCX(); i++)
 		{
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined(GISP_SVGA)/* No Ega planes... */
-#error Excluded unsupported original monitor or GISP video pointer
+#error "Unsupported SoftPC mirror configuration: #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined(GISP_SVGA)/* No Ega planes... */"
 #else
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
@@ -2372,7 +2290,7 @@ GLOBAL void vd_write_char IFN0()
 		for(i = 0; i < getCX(); i++)
 		{
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )
-#error Excluded unsupported original monitor or GISP video pointer
+#error "Unsupported SoftPC mirror configuration: #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )"
 #else
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
@@ -2702,16 +2620,10 @@ GLOBAL void vd_read_dot IFN0()
 #define OUTB(port, val) outb(port, val)
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif /* CPU_40_STYLE */
 
+#line 2713
 GLOBAL void vd_write_teletype IFN0()
 {
     /*
@@ -2733,7 +2645,7 @@ GLOBAL void vd_write_teletype IFN0()
 #ifdef ANSI
      IMPORT VOID (**get_outb_ptr(io_addr))(io_addr address, half_word value);
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
 #ifdef NTVDM
      void (** hack)(io_addr address, half_word value);
@@ -2770,19 +2682,10 @@ GLOBAL void vd_write_teletype IFN0()
                 re_entrant = (sas_w_at_no_check(0x42) != int10_seg);
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) && defined(MONITOR)"
 #endif
 
+#line 2784
     vd_cursor_col = sas_hw_at_no_check(current_cursor_col);
     vd_cursor_row = sas_hw_at_no_check(current_cursor_row);
 
@@ -2887,12 +2790,10 @@ write_char:
                         exec_sw_interrupt( int10_seg, int10_caller );
                 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) && defined(X86GFX)"
 #endif	/* NTVDM & MONITOR */
 
+#line 2894
 		/*
 		 * Note: Always make sure CS comes before IP
 		 */
@@ -2929,7 +2830,7 @@ write_char:
 		 */
 
 #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )
-#error Excluded unsupported original monitor or GISP video pointer
+#error "Unsupported SoftPC mirror configuration: #if ( defined(NTVDM) && defined(MONITOR) && !defined(MVDM_STANDALONE_SAS_VIDEO) ) || defined( GISP_SVGA )"
 #else
 #ifdef	EGG
 			if ( ( (video_adapter != CGA) && (EGA_CPU.chain != CHAIN2) )
@@ -3005,21 +2906,9 @@ write_char:
     if(alpha_num_mode())
     {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 3021
 	if(re_entrant)
         {
              savedAX = getAX();
@@ -3044,12 +2933,10 @@ write_char:
                         exec_sw_interrupt( int10_seg, int10_caller );
                 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) && defined(X86GFX)"
 #endif	/* NTVDM & MONITOR */
 
+#line 3051
 		/*
 		 * Note: Always make sure CS comes before IP
 		 */
@@ -3102,13 +2989,12 @@ write_char:
 	 */
 	if (alpha_num_mode()) {
 #ifdef A2CPU
-#error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #else
 		sas_load( vd_text_mode().start_addr + sas_w_at_no_check(VID_ADDR)+vd_page_offset(vd_cursor_col,vd_cursor_row) + 1, &attrib);
 #endif /* A2CPU */
 
+#line 3110
 #ifdef JAPAN
 #ifdef JAPAN_DBG
 //               DbgPrint("Scroll_required!!!\n" );
@@ -3139,11 +3025,10 @@ write_char:
 		sensible_graph_scroll_up(0,0, VD_ROWS_ON_SCREEN+1,vd_cols_on_screen,1,0);
 
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 
+#line 3145
     }
 }
 
@@ -3594,7 +3479,7 @@ GLOBAL void graphics_write_char IFN5(half_word, x, half_word, y, half_word, wcha
         if ( (char_addr = extend_addr(4*BIOS_EXTEND_CHAR)) == 0)
         {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
             return;
         }
@@ -3716,49 +3601,22 @@ LOCAL void vd_dummy IFN0()
 }
 
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 
+#line 3744
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 3753
 GLOBAL void video_init IFN0()
 {
     UCHAR mode;
     word vd_addr_6845;
     word curmod;
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
 
 
@@ -3777,19 +3635,9 @@ GLOBAL void video_init IFN0()
 		video_pc_high_regen = MDA_REGEN_END;
 		break;
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
+#line 3791
 #ifdef EGG
     	case EGA:
     	case VGA:
@@ -3821,124 +3669,10 @@ GLOBAL void video_init IFN0()
 }
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
 
+#line 3940
 #ifdef NTVDM
 void enable_stream_io(void)
 {
@@ -3947,16 +3681,10 @@ void enable_stream_io(void)
     host_enable_stream_io();
     stream_io_enabled = TRUE;
 #else
-#error Excluded unsupported original non-MONITOR stream buffer allocation
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef MONITOR"
 #endif
 
+#line 3958
 }
 
 void disable_stream_io(void)
@@ -3966,11 +3694,12 @@ void disable_stream_io(void)
     stream_io_enabled = FALSE;
     host_disable_stream_io();
 #ifndef MONITOR
-#error Excluded unsupported original non-MONITOR stream buffer release
+#error "Unsupported SoftPC mirror configuration: #ifndef MONITOR"
 #endif
 }
 #endif
 
+#line 3972
 #if defined(JAPAN) || defined(KOREA)
 
 //;;;;;;;;;;;;;;;;;;; MS-DOS/V BOP ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -4906,717 +4635,7 @@ static void get_cur_pal_and_DAC(ptr)
 #endif // JAPAN
 
 #endif // !NEC_98
+#line 4907
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

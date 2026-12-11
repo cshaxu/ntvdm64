@@ -352,7 +352,7 @@ ERROR RECOVERY	  :	none.
 #include	"egaports.h"
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
 #include  "ga_mark.h"
@@ -389,14 +389,10 @@ LOCAL void	ega_ipstat1_inb IPT2(io_addr, port, half_word *, value);
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 400
 GLOBAL VOID ega_gc_outw IPT2(io_addr, port, word, outval);
 
 /*
@@ -407,318 +403,9 @@ GLOBAL VOID ega_gc_outw IPT2(io_addr, port, word, outval);
 
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
+#line 722
 #ifdef BIT_ORDER2
 typedef	union
 {
@@ -1058,227 +745,10 @@ static	INPUT_STAT_REG1	input_status_register_one;
 
 /* The Sequencer Registers */
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 1282
 #ifdef BIT_ORDER2
 static struct
 {
@@ -1800,7 +1270,7 @@ LOCAL void	do_chain_majority_decision IFN0()
 
 struct	EGA_GLOBALS	EGA_GRAPH;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
 struct	EGA_CPU_GLOBALS	EGA_CPU;
 #endif   //NEC_98
@@ -1821,7 +1291,7 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 #ifndef NEC_98
 	ULONG roffs, woffs;
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
 #ifdef V7VGA
@@ -1836,14 +1306,12 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 		woffs = (ULONG)wrt_bank << 18;
 	}
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
 
+#line 1845
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 	setVideorplane(EGA_planes + roffs);
 	setVideowplane(EGA_planes + woffs);
@@ -1856,9 +1324,10 @@ set_banking IFN2(UTINY, rd_bank, UTINY, wrt_bank)
 		setVideov7_bank_vid_copy_off(woffs >> 4);
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 #endif   //NEC_98
+#line 1862
 }
 
 GLOBAL void
@@ -1870,7 +1339,7 @@ update_banking IFN0()
 #ifdef V7VGA
 	v7_get_banks( &rd_bank, &wrt_bank );
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
 
 	set_banking( rd_bank, wrt_bank );
@@ -1878,25 +1347,10 @@ update_banking IFN0()
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif  //NEC_98
 
+#line 1900
 VOID
 init_vga_globals IFN0()
 {
@@ -1909,15 +1363,15 @@ init_vga_globals IFN0()
 	setVideorotate(0);
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
 #ifndef CPU_40_STYLE	/* EVID */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else
+#line 1916
 	SetMarkPointers(0);
 #endif	/* CPU_40_STYLE - EVID */
 #endif
 
 
+#line 1921
 	update_banking();
 #endif  //NEC_98
 }
@@ -1954,7 +1408,7 @@ void	ega_init IFN0()
 	io_define_out_routines(EGA_GC_ADAP_INDEX, ega_gc_outb_index, ega_gc_outw, NULL, NULL);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
 	io_define_outb(EGA_GC_ADAP_DATA,ega_gc_set_reset);
@@ -2373,9 +1827,9 @@ LOCAL void	ega_crtc_outb IFN2(io_addr, port, half_word, value)
 						set_screen_height_med_recal(
 							((CRTC_OVERFLOW*)&new)->as_bfld.vertical_display_enab_end_bit_8 );
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
+#line 2379
 						flag_mode_change_required();
 					}
 					if (crt_controller.crtc_overflow.as_bfld.line_compare_bit_8 !=
@@ -3016,12 +2470,9 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 	state = EGA_CPU.ega_state.mode_0.lookup & masks[EGA_CPU.write_mode];
 
 #ifdef A3CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A3CPU"
 #else
+#line 3025
 #if !(defined(NTVDM) && defined(MONITOR))
 	SetWritePointers();
 #endif /* !(NTVDM && MONITOR) */
@@ -3029,6 +2480,7 @@ GLOBAL VOID ega_mask_register_changed IFN1(BOOL, gotBitProtection)
 
 	EGA_CPU.saved_state = state;
 #endif  //NEC_98
+#line 3032
 }
 
 
@@ -3061,29 +2513,26 @@ LOCAL void	ega_gc_mask IFN2(io_addr, port, half_word, value)
 #ifndef	USE_OLD_MASK_CODE
 		ega_mask_register_changed(/*bit protection :=*/0);
 #else
-#error Unsupported excluded old EGA mask configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: USE_OLD_MASK_CODE"
 #endif	/* USE_OLD_MASK_CODE */
 
+#line 3070
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = ega_gc_mask_ff;
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
+#line 3080
 		io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_mask_ff);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 	}
 #endif  //NEC_98
+#line 3087
 }
 
 /* This version isn't called so often */
@@ -3111,29 +2560,26 @@ void	ega_gc_mask_ff IFN2(io_addr, port, half_word, value)
 #ifndef	USE_OLD_MASK_CODE
 		ega_mask_register_changed(/*bit protection :=*/1);
 #else
-#error Unsupported excluded old EGA mask configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: USE_OLD_MASK_CODE"
 #endif	/* USE_OLD_MASK_CODE*/
 
+#line 3120
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = ega_gc_mask;
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
+#line 3130
 		io_redefine_outb(EGA_GC_ADAP_DATA,ega_gc_mask);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 	}
 #endif  //NEC_98
+#line 3137
 }
 
 LOCAL void	ega_index_invalid IFN2(io_addr, port, half_word, value)
@@ -3511,48 +2957,7 @@ LOCAL	void	vote_ega_mode IFN0()
 }
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
 #endif /* EGG */
 #endif /* REAL_VGA */

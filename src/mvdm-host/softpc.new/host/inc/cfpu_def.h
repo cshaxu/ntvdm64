@@ -18,31 +18,41 @@ typedef double 		FPH;
 typedef struct {
 IU32	mant:23;
 IU32	exp:8;
+#line 19
 IU32	sign:1;
+#line 22
 } FP32;
 
 typedef struct {
 IU32	mant_hi:20;
 IU32	exp:11;
+#line 25
 IU32 	sign:1;
+#line 28
 } FP64HI;
 
 typedef struct {
 IU16	exp:15;
+#line 31
 IU16	sign:1;
+#line 33
 } FP80SE;
 
 //#ifdef BIGEND
 
 typedef struct {
 IU32	mant_lo;
+#line 38
 FP64HI	hiword;
+#line 40
 } FP64;
 
 
 typedef struct {
 IU32 low_word;
+#line 44
 IS32 high_word;
+#line 46
 } FPU_I64;
 
 /*
@@ -53,7 +63,9 @@ IS32 high_word;
 
 typedef struct {
 IU32	mant_lo;
+#line 55
 IU32	mant_hi;
+#line 57
 FP80SE	sign_exp;
 } FP80;
 
@@ -66,34 +78,10 @@ FP80SE	sign_exp;
  */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif	/* BIGEND */
 
+#line 97
 #ifdef LITTLEND
 /* Format for double precision on littleendian host */
 #define HOST_R64_BYTE_0 7
@@ -184,20 +172,10 @@ FP80SE	sign_exp;
 #define INV_CUBRTHUGE  1.7718548704178434e-103
 
 #else	/* !NTVDM */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif	/* !NTVDM */
 
+#line 201
 #ifndef _Fpu_c_h
 
 /* These definitions are for the Ccpu NPX only: in circumstances

@@ -250,10 +250,10 @@
 #ifdef VGG
 #define	MOUSE_VIDEO_MODE_MAXIMUM	0x14
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !EGG"
 #endif
 
 
@@ -788,34 +788,15 @@ IMPORT HOSTMOUSEFUNCS	*working_mouse_funcs;
 	(working_mouse_funcs->cursor_mode_change)()
 	
 #else	/* HOST_MOUSE */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(HOST_MOUSE) || defined(NTVDM)"
 #endif	/* HOST_MOUSE */
 
+#line 814
 #ifdef NTVDM
 VOID host_enable_delta_motion IPT0();
 VOID host_disable_delta_motion IPT0();
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifdef X86GFX"
 #else
 extern  void mouse_video_mode_changed(int new_mode);
 #endif
@@ -980,7 +961,7 @@ typedef struct
    IBOOL             MM_IN_int10_chained;
 
 #ifdef	MOUSE_16_BIT
-#error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: MOUSE_16_BIT"
 #endif	/* MOUSE_16_BIT */ 
 
 #ifdef EGG
@@ -1008,7 +989,7 @@ typedef struct
 #endif /* EGG */
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
    boolean           MM_IN_cursor_EM_disabled;
    MOUSE_BYTE_ADDRESS MM_IN_saved_text_address;
@@ -1118,7 +1099,7 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #define int10_chained              ((*mm_handle)->MM_IN_int10_chained)
 
 #ifdef	MOUSE_16_BIT
-#error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: MOUSE_16_BIT"
 #endif	/* MOUSE_16_BIT */ 
 
 #ifdef EGG
@@ -1145,7 +1126,7 @@ IMPORT MM_INSTANCE_DATA_HANDLE mm_handle;
 #endif /* EGG */
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif /* HERC */
 
 #define cursor_EM_disabled         ((*mm_handle)->MM_IN_cursor_EM_disabled)

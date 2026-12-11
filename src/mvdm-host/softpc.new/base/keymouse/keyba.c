@@ -44,19 +44,15 @@
 
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 60
 /*
  *    O/S include files.
  */
@@ -81,7 +77,7 @@
 #include "keyba.h"
 #include "quick_ev.h"
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif /* macintosh */
 
 #include "debug.h"
@@ -89,8 +85,8 @@
 #include "compat/include/mvdm_keyboard_history.h"
 extern mvdm_keyboard_history nt_keyboard_history;
 extern void mvdm_keyboard_reset_pending_irq(int pending); /* DIVERGENCE(MVDM-HOST-DIV-321) */
-#line 89
 
+#line 90
 /* <tur 12-Jul-93> BCN 2040
 ** KBD_CONT_DELAY is the delay time for continuing keyboard interrupts
 ** when a "sloppy" read of port 0x60 occurs while the keyboard interface
@@ -182,6 +178,7 @@ ULONG LastKbdInt=0;
 
 
 
+#line 178
 #define NUM_LOCK_ADD_ARRAY 127
 #define L_SHIFT_ADD_ARRAY 128
 #define R_SHIFT_ADD_ARRAY 129
@@ -213,16 +210,16 @@ ULONG LastKbdInt=0;
 #define KEY_UP_EVENT 2
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 #define DEFAULT_SCAN_CODE_SET 2
 #endif   //NEC_98
 
 #ifdef REAL_KBD
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_KBD branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_KBD"
 #endif
 
+#line 219
 /*
  * Globally available function pointers
  */
@@ -230,7 +227,7 @@ GLOBAL VOID ( *host_key_down_fn_ptr )();
 GLOBAL VOID ( *host_key_up_fn_ptr )();
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif	/* NTVDM */
 
 
@@ -284,15 +281,14 @@ extern BOOL bIgnoreExtraKbdDisable; // To fix HaNa spread sheet IME hot key prob
 #define	BUFF_6805_PMAX	512
 #define	BUFF_6805_PMASK	(BUFF_6805_PMAX - 1)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM	/* JonLe NT Mod */"
 #endif	/* NTVDM */
 
+#line 285
 #ifndef macintosh
 static half_word buff_6805[BUFF_6805_PMAX];
 #else
-#error DIVERGENCE MVDM-HOST-DIV-521: macintosh alternative is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #endif /* macintosh */
 static int buff_6805_in_ptr,buff_6805_out_ptr;
 
@@ -304,12 +300,10 @@ void Reset6805and8042(void);
 #endif
 
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
-#error Excluded unsupported GISP_CPU configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
 
+#line 306
 /*
    20.5.92 MG
 
@@ -332,16 +326,9 @@ LOCAL	BOOL	sent_overrun=FALSE;
 
 #ifndef REAL_KBD
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 338
 /* make arrays */
 static int *make_sizes;
 static half_word *make_arrays [134];
@@ -356,32 +343,19 @@ static half_word set_3_key_state [127];
 #endif    //NEC_98
 #endif	/* REAL_KBD */
 
+#line 352
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 359
 static int key_down_count [127];
 #endif  //NEC_98
 
 #else	/* macintosh */
-#error DIVERGENCE MVDM-HOST-DIV-521: macintosh alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #endif	/* macintosh */
 
+#line 378
 /* anomalous state handling variables */
 half_word *anomalous_array;
 int anomalous_size, anom_key;
@@ -399,11 +373,9 @@ half_word key_set;
 int input_port_val;
 int waiting_for_next_code, waiting_for_next_8042_code, num_lock_on;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM 	/* JonLe NTVDM Mod:remove repeat related vars */"
 #endif	/* NTVDM */
+#line 400
 int shift_on, l_shift_on, r_shift_on;
 int ctrl_on, l_ctrl_on, r_ctrl_on;
 int alt_on, l_alt_on, r_alt_on;
@@ -418,68 +390,30 @@ half_word *scan_code_6805_array;
 #ifdef PM
 int gate_a20_status;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 #endif
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 half_word current_light_pattern;
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #else
 
+#line 440
 half_word scan_codes_temp_area[300];
 
 #ifndef REAL_KBD
 /* Data Tables */
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 476
 /*
  * The meaning of the keytype values as far as I can tell (IanJa) :
  *
@@ -497,9 +431,9 @@ static half_word keytypes[127] =
   0,0,0,0,0,0,0,0,0,0,  /* 30-39 */
   0,0,0,0,0,0,0,0,0,0,  /* 40-49 */
 #ifdef	JAPAN
-#error Unsupported platform configuration
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #else // !JAPAN
+#line 496
   0,0,0,0,0,0,0,0,0,6,  /* 50-59 (*56) */
   0,0,1,6,1,6,6,6,6,6,  /* 60-69 */
 #endif // !JAPAN
@@ -546,19 +480,9 @@ static int set_3_make_sizes [13]=
 };
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 555
 static int set_1_break_sizes [13]=
 { 1,2,2,2,4,0,		/* categories 1 to 6 inclusive */
   0,			/* size for error case - non existant key */
@@ -595,6 +519,7 @@ static int set_3_break_sizes [13]=
 
 #endif
 
+#line 591
 /*
  * Map Scancode Set 2 into Scancode Set 1 values: index into this table with
  * a scancode set 2 to get the corresponding scancode set 1 value.
@@ -611,7 +536,7 @@ static half_word trans_8042 [256] =
   0x52,0x53,0x50,0x4c,0x4d,0x48,0x01,0x45,0x57,0x4e,0x51,0x4a,0x37,0x49,0x46,0x54,		/* 70-7f */
   0x80,0x81,0x82,0x41,0x54,0x85,0x86,0x87,0x88,0x89,0x8a,0x8b,0x8c,0x8d,0x8e,0x8f,		/* 80-8f */
 #ifdef	JAPAN
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #else // !JAPAN
   0x90,0x91,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0x9b,0x9c,0x9d,0x9e,0x9f,		/* 90-9f */
 #endif // !JAPAN
@@ -665,25 +590,9 @@ static half_word set_3_default_key_state [127]=
  * Index by key number, to get scancode set 1 (0 if none)
  */
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 680
 static half_word most_set_1_make_codes [127]=
 { 0x00,0x29,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0b,0x0c,0x0d,0x7d,0x0e,		/* 00-0f */
   0x0f,0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x2b,0x3a,0x1e,		/* 10-1f */
@@ -700,10 +609,9 @@ static half_word most_set_2_make_codes [127]=
 { 0x00,0x0e,0x16,0x1e,0x26,0x25,0x2e,0x36,0x3d,0x3e,0x46,0x45,0x4e,0x55,0x6a,0x66,		/* 00-0f */
   0x0d,0x15,0x1d,0x24,0x2d,0x2c,0x35,0x3c,0x43,0x44,0x4d,0x54,0x5b,0x5d,0x58,0x1c,		/* 10-1f */
 #ifdef	JAPAN
-#error Unsupported platform configuration
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #else // !JAPAN
+#line 700
   0x1b,0x23,0x2b,0x34,0x33,0x3b,0x42,0x4b,0x4c,0x52,0x5d,0x5a,0x12,0x61,0x1a,0x22,		/* 20-2f */
   0x21,0x2a,0x32,0x31,0x3a,0x41,0x49,0x4a,0x51,0x59,0x14,0x00,0x11,0x29,0x11,0x00,		/* 30-3f (*56) */
   0x14,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x70,0x71,0x00,0x00,0x6b,		/* 40-4f */
@@ -800,6 +708,7 @@ static half_word set_3_extra_bk_codes []=
 };
 #endif
 
+#line 796
 static half_word buff_overrun_6805 [4]=
 {
   0,0xff,0,0
@@ -808,89 +717,10 @@ static half_word buff_overrun_6805 [4]=
 #endif /* macintosh */
 
 #ifdef SECURE /* { */
-#error DIVERGENCE MVDM-HOST-DIV-530: SECURE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SECURE"
 #endif /* SECURE } */
 
+#line 887
 LOCAL VOID calc_buff_6805_left IPT0();
 LOCAL VOID do_host_key_down IPT1( int,key );
 LOCAL VOID do_host_key_up IPT1( int,key );
@@ -903,112 +733,10 @@ LOCAL INT buffer_status_8042 IPT0();
 #endif
 
 #ifdef SECURE /* { */
-#error DIVERGENCE MVDM-HOST-DIV-530: SECURE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SECURE"
 #endif /* SECURE } */
 
+#line 1005
 /*
  * 6805 code buffer access procedures
  */
@@ -1088,6 +816,7 @@ ch=buff_6805[buff_6805_out_ptr];
 	key_marker_buffer[buff_6805_out_ptr]=0;
 #endif
 
+#line 1077
 if (buff_6805_out_ptr != buff_6805_in_ptr)
 	{
 	buff_6805_out_ptr = (buff_6805_out_ptr +1) & BUFF_6805_PMASK;
@@ -1108,11 +837,10 @@ LOCAL VOID clear_buff_6805 IFN0()
 	   not grabbing it from the global allocation. */
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif /* macintosh */
 
+#line 1102
 	buff_6805_in_ptr=buff_6805_out_ptr;
 	free_6805_buff_size=BUFF_6805_VMAX;
 
@@ -1127,6 +855,7 @@ LOCAL VOID clear_buff_6805 IFN0()
 	while(--loop >= 0) key_marker_buffer[loop] = 0;
     }
 #endif	/* NTVDM */
+#line 1114
 }
 
 #ifdef NTVDM
@@ -1146,7 +875,7 @@ LOCAL VOID mark_key_codes_6805_buff IFN1(int, start)
 	{
 	    start_offset = buff_6805_in_ptr;
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
 	    if(++key_marker_value > 127) key_marker_value = 1;
 #endif   //NEC_98
@@ -1247,8 +976,8 @@ void Reset6805and8042(void)
 {
     int key;
     int cancel_irq = output_full && nt_keyboard_history.output; /* DIV-321 */
-#line 1225
 
+#line 1226
     /* Reset 6805 */
 
     buff_6805_out_ptr=0;
@@ -1262,12 +991,9 @@ void Reset6805and8042(void)
     //host_kb_light_on(7);
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
+#line 1245
     for(key = 0; key < 127; key++)
     {
 	set_3_key_state [key] = set_3_default_key_state[key];
@@ -1285,7 +1011,7 @@ void Reset6805and8042(void)
     /* Reset 8042 */
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
     kbd_status = 0x14;
 #endif   //NEC_98
@@ -1295,9 +1021,9 @@ void Reset6805and8042(void)
 
     pending_8042 = output_full = in_anomalous_state = FALSE;
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
+#line 1275
     int_enabled = translating = TRUE;
 #endif   //NEC_98
     scanning_discontinued = FALSE;
@@ -1312,6 +1038,7 @@ void Reset6805and8042(void)
 
 #endif /* NTVDM */
 
+#line 1287
 LOCAL VOID calc_buff_6805_left IFN0()
 {
 free_6805_buff_size = BUFF_6805_VMAX-((buff_6805_in_ptr - buff_6805_out_ptr) & BUFF_6805_PMASK);
@@ -1358,11 +1085,10 @@ LOCAL VOID init_key_arrays IFN0()
 int key;
 half_word *next_free, *extra_ptr, *extra_bk_ptr;
 #ifdef  JAPAN
-#error Unsupported platform configuration
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
 
+#line 1338
 sure_note_trace1(AT_KBD_VERBOSE,"Keyboard key set initialisation: key set %d",key_set);
 next_free = scan_codes_temp_area;
 switch (key_set)
@@ -1371,7 +1097,7 @@ switch (key_set)
 		make_sizes=set_1_make_sizes;
 		break_sizes=set_1_break_sizes;
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 		for (key=0;key<127;key++)
 #endif  //NEC_98
@@ -1401,57 +1127,20 @@ switch (key_set)
 	case 2:
 #ifndef NEC_98
 #ifdef	JAPAN
-#error Unsupported platform configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
 #endif    //NEC_98
+#line 1383
 		make_sizes=set_2_make_sizes;
 		break_sizes=set_2_break_sizes;
 		for (key=0;key<127;key++)
 			{
 #ifndef NEC_98
 #ifdef	JAPAN
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
 #endif    //NEC_98
+#line 1427
 			switch (keytypes[key])
 				{
 				case 0:
@@ -1538,25 +1227,9 @@ switch (key_set)
 
 GLOBAL VOID host_key_down IFN1(int,key)
 #ifdef SECURE /* { */
-#error DIVERGENCE MVDM-HOST-DIV-530: SECURE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SECURE"
 #endif /* SECURE } */
+#line 1532
 {
 if (scanning_discontinued)
 	{
@@ -1586,34 +1259,16 @@ else if (!keyboard_disabled) {
            }
     }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 1564
 }
 
 GLOBAL VOID host_key_up IFN1(int,key)
 #ifdef SECURE /* { */
-#error DIVERGENCE MVDM-HOST-DIV-530: SECURE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SECURE"
 #endif /* SECURE } */
+#line 1587
 {
 if (scanning_discontinued)
 	{
@@ -1632,9 +1287,9 @@ if (scanning_discontinued)
 #ifdef NTVDM
 else if (!keyboard_disabled && key_down_count[key]) {
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 1606
 #ifdef NTVDM
        LastKeyDown = -1;
 #endif
@@ -1675,14 +1330,9 @@ if (!keyboard_disabled)
 #ifdef NTVDM
 		mark_key_codes_6805_buff(TRUE);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif	/* NTVDM */
+#line 1654
 		keytype=keytypes[key];
 		overrun=FALSE;
 		if (in_anomalous_state)
@@ -1871,21 +1521,9 @@ if (!keyboard_disabled)
 		    }
 
 #ifndef NTVDM	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM	/* JonLe NTVDM Mod */"
 #else
+#line 1857
 		mark_key_codes_6805_buff(FALSE);
 #endif	/* NTVDM */
 
@@ -1895,7 +1533,7 @@ if (!keyboard_disabled)
 		    }
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif	/* NTVDM */
 
 	} /* end of if not disabled */
@@ -1913,14 +1551,14 @@ sure_note_trace1(AT_KBD_VERBOSE,"key up:%d",key);
 if (!keyboard_disabled)
 	{
 #ifdef DEMO_COPY
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DEMO_COPY"
 #endif
 	if( key_down_count[key] == 0){
 		/*
 		** This will ignore extra key ups.
 		*/
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 	}
 	else
@@ -1928,12 +1566,10 @@ if (!keyboard_disabled)
 		key_down_count[key] =  0;
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
+#line 1905
 		keytype=keytypes[key];
 		overrun=FALSE;
 		if (!(key_set ==3) || (set_3_key_state[key]==2) || (set_3_key_state[key]==4))
@@ -2104,6 +1740,7 @@ if (!keyboard_disabled)
 } /* end of do_host_key_up */
 #endif /* REAL_KBD */
 
+#line 2075
 #ifdef NTVDM
         /*
          *  force filling of Kbd data port just like the real kbd
@@ -2116,7 +1753,7 @@ LOCAL VOID AddTo6805BuffImm IFN1(half_word,code)
   KbdData = -1;
 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 LOCAL VOID cmd_to_6805 IFN1(half_word,cmd_code)
@@ -2170,29 +1807,17 @@ if (waiting_for_next_code)
 #ifdef NTVDM
 			host_kb_light_on ((IU8)((cmd_code & 0x07) | 0xf0));
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 2145
 			}
 			break;
 		case SET_RATE_DELAY_SEQUENCE:
 #ifndef NTVDM	/* JonLe Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM	/* JonLe Mod */"
 #else	/* NTVDM */
 
+#line 2164
 			if ((cmd_code & 0x80)==0)
 			{
                         AddTo6805BuffImm(ACK_CODE);
@@ -2208,6 +1833,7 @@ if (waiting_for_next_code)
 
 #endif /* not REAL_KBD */
 
+#line 2179
 	/*
 	** Mac MPW3 compiler does not like bytes sized switch
 	** variables if a case matches on 0xff. It seems to
@@ -2227,11 +1853,10 @@ if (waiting_for_next_code)
 			}
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
+#line 2203
 		keyboard_disabled=TRUE;
 		sure_note_trace0(AT_KBD_VERBOSE,"Keyboard disabled");
 		break;
@@ -2245,13 +1870,14 @@ if (waiting_for_next_code)
                 AddTo6805BuffImm(ACK_CODE);
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
 		keyboard_disabled=FALSE;
 		sure_note_trace0(AT_KBD_VERBOSE,"Keyboard enabled");
 		break;
 #endif
+#line 2223
 	case 0xf2:
 		/* Read ID */
 		/* order of reception of scan codes is reverse their order of insertion
@@ -2283,7 +1909,7 @@ if (waiting_for_next_code)
                 AddTo6805BuffImm(ACK_CODE);
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
 		next_code_sequence_number=SCAN_CODE_CHANGE_SEQUENCE;
@@ -2313,10 +1939,9 @@ if (waiting_for_next_code)
 			}
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
+#line 2288
 		keyboard_disabled=FALSE;
 		sure_note_trace0(AT_KBD_VERBOSE,"Keyboard set to default (and enabled)");
 		break;
@@ -2328,7 +1953,7 @@ if (waiting_for_next_code)
                 AddTo6805BuffImm(ACK_CODE);
 
 #ifndef NTVDM 	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM 	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
 		next_code_sequence_number=SET_3_KEY_TYPE_SET_SEQUENCE;
@@ -2353,22 +1978,21 @@ if (waiting_for_next_code)
 	default :
 		/* unrecognised code */
 #ifdef	JOKER
-#error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: JOKER"
 #else	/* JOKER */
 		AddTo6805BuffImm(RESEND_CODE);
 #endif	/* JOKER */
 		break;
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_KBD branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_KBD"
 #endif
+#line 2335
 	} /* end of switch */
 #ifndef REAL_KBD
 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_KBD branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_KBD"
 #endif
 
 #ifndef REAL_KBD
@@ -2397,13 +2021,12 @@ if (scanning_discontinued && !waiting_for_next_code)
 	}
 #endif
 
+#line 2364
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 2371
 } /* end of cmd_to_6805 */
 
 /* interface to interrupts */
@@ -2429,7 +2052,6 @@ LOCAL VOID KbdIntDelay(VOID)
        // before invoking the next interrupt.
        //
    if (bKbdEoiPending || kbd_output_irq_acknowledged)
-#line 2396
        return;
 
 
@@ -2438,7 +2060,7 @@ LOCAL VOID KbdIntDelay(VOID)
 
        if (!bForceDelayInts) {
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
            kbd_status |= 1;
 #endif   //NEC_98
@@ -2497,18 +2119,15 @@ void KbdEOIHook(int IrqLine, int CallCount)
 #line 2461
    bKbdEoiPending = FALSE;
    kbd_output_irq_acknowledged = CallCount >= 0;
-#line 2462
 
    if (CallCount < 0 || !output_full || kbd_output_data_read) {
-#line 2460
        output_full = FALSE;
-#line 2463
        bForceDelayInts = TRUE;
        continue_output();
        bForceDelayInts = FALSE;
    }
-#line 2466
 
+#line 2467
    if (!bBiosOwnsKbdHdw)
         HostReleaseKbd();
 }
@@ -2529,168 +2148,27 @@ LOCAL VOID do_q_int(char scancode)
 }
 
 #else   /* NTVDM */
-#error Excluded unsupported non-NTVDM alternative
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
 
+#line 2562
 LOCAL VOID cmd_to_8042  IFN1(half_word,cmd_code)
 {
 int code_to_send,code_to_send_valid;
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif    //NEC_98
 
+#line 2571
 sure_note_trace1(AT_KBD_VERBOSE,"8042 received cmd:0x%x",cmd_code);
 
 code_to_send_valid = FALSE;
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 2645
 if (waiting_for_next_8042_code)
 	{
 	switch (next_8042_code_sequence_number)
@@ -2748,7 +2226,7 @@ if (waiting_for_next_8042_code)
 				      /* call xms function to deal with A20 */
 				      xmsDisableA20Wrapping();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 				      gate_a20_status = 1;
 					}
@@ -2760,12 +2238,12 @@ if (waiting_for_next_8042_code)
 #ifdef NTVDM
 				      xmsEnableA20Wrapping();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 				      gate_a20_status = 0;
 				      }
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* PM */
 				   }
 #endif /* JOKER */
@@ -2781,7 +2259,7 @@ if (waiting_for_next_8042_code)
 #ifdef PM
 				op_port_remembered_bits=cmd_code & 0x2e;
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* PM */
 				}
 			else
@@ -2892,21 +2370,24 @@ if (!waiting_for_next_8042_code)
 				/* pulse the reset line */
 #ifdef PM
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 #ifdef CPU_30_STYLE
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
 #else /* CPU_30_STYLE */
+#line 2847
 				cpu_interrupt(CPU_HW_RESET, 0);
-#line 2851
 #endif /* CPU_30_STYLE */
 #endif
+#line 2853
 				sure_note_trace0(AT_KBD_VERBOSE,"CPU RESET via keyboard");
 				}
 #endif /* ! MONITOR */
+#line 2856
 			break;
 #endif /* JOKER */
 
+#line 2859
 		} /* end of switch */
 	}
 else
@@ -2933,16 +2414,10 @@ if (code_to_send_valid)
         KbdData = -1;
         output_contents = (char)code_to_send;
         kbd_status |= 1;
-#line 2883
 #else /* NTVDM else */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* end of NTVDM else */
+#line 2892
 	}
 
 } /* end of cmd_to_8042 */
@@ -3003,53 +2478,17 @@ return (code);
 } /* end of translate_6805_8042 */
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
 
+#line 2990
 /*
 ** Returns number of chars in buffer.
 ** As buffer is quite small there can either be 1 char or none in it.
 *  This needs to be global for HUNTER, but only needs be local otherwise.
 */
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #else
 LOCAL INT
 #endif
@@ -3136,26 +2575,12 @@ GLOBAL VOID KbdResume(VOID)
 #endif	/* NTVDM */
 
 
+#line 3080
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 3100
 GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 {
 	sure_note_trace1(AT_KBD_VERBOSE,"kbd_inb(%#x)...", port);
@@ -3178,14 +2603,9 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 #endif
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 3130
 	port &= 0x64;
 
 	if (port==0x64)
@@ -3201,7 +2621,7 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 
         *val=KbdData;
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
         kbd_status &= 0xfe;
         kbd_output_data_read = TRUE;
@@ -3211,8 +2631,8 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
             continue_output();
             bForceDelayInts = FALSE;
         }
-#line 3148
 #endif   //NEC_98
+#line 3149
         sure_note_trace1(AT_KBD_VERBOSE,"scan code read:0x%x",*val);
 
 
@@ -3225,77 +2645,10 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
          HostReleaseKbd();
 
 #else	/* not NTVDM */
-#error Excluded unsupported non-NTVDM alternative
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM	/* JonLe NTVDM Mod */"
 #endif	/* NTVDM */
 
+#line 3232
 	sure_note_trace2(AT_KBD_VERBOSE,"...kbd_inb(%#x) returns %#x", port, *val);
 
 } /* end of kbd_inb */
@@ -3314,14 +2667,9 @@ GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 #endif	/* NTVDM */
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 3258
 	port &= 0x64;
 	if (port == 0x64)
 	{
@@ -3343,12 +2691,10 @@ GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 #endif // NEC_98
 
 #ifndef NTVDM	/* JonLe NTVDM Mod */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM	/* JonLe NTVDM Mod */"
 #else   /* NTVDM */
 
+#line 3285
     bForceDelayInts = TRUE;
 	continue_output();
     bForceDelayInts = FALSE;
@@ -3361,254 +2707,39 @@ GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 } /*end of kbd_outb */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* ! NTVDM */
 
+#line 3345
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 3354
 GLOBAL VOID AT_kbd_post IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 	kbd_status = 0x14;
 #endif   //NEC_98
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 3366
 }
 
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
-#error Excluded unsupported GISP_CPU configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
 
+#line 3410
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-591: non-NTVDM branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else	/* NTVDM */
 
+#line 3545
 GLOBAL VOID AT_kbd_init()
 {
        IU16 i;
@@ -3617,24 +2748,9 @@ GLOBAL VOID AT_kbd_init()
 
        clear_buff_6805 ();
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
+#line 3571
        key_set=2;
        i = 127;
        while (i--)
@@ -3667,20 +2783,5 @@ GLOBAL VOID AT_kbd_init()
 #endif	/* NTVDM */
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: defined(NEC_98)"
 #endif    //NEC_98

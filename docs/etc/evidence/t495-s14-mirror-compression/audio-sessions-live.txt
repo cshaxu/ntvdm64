@@ -1,0 +1,4 @@
+audio sessions=3
+pid=12972 state=0 peak=0.000000 volume=1.000 mute=0 image=C:\Program Files\WindowsApps\RealtekSemiconductorCorp.RealtekAudioControl_1.51.351.0_x64__dt26b99r8h8gj\RtkUWP.exe
+pid=0 state=0 peak=0.000000 volume=1.000 mute=0 image=unknown
+pid=26028 state=1 peak=0.000000 volume=1.000 mute=0 image=O:\repos.hobby\softpc\build\t100-s22-p9\softpc64.exe

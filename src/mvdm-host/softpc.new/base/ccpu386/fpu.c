@@ -156,7 +156,7 @@ GLOBAL void setNpxStackRegs IPT1(FPSTACKENTRY *, loadPtr);
 
 /* DEFINED values */
 #ifndef NULL
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !NULL"
 #endif
 #define TAG_NEGATIVE_MASK 1
 #define TAG_ZERO_MASK 2
@@ -258,7 +258,7 @@ GLOBAL BOOL NpxException;
 */
 
 #ifdef SUN4
-#error DIVERGENCE MVDM-HOST-DIV-536: SUN4 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SUN4"
 #endif /* SUN4 */
 
 LOCAL IU32 NpxControl;
@@ -458,31 +458,9 @@ INTEL_COMP_NC
 };
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else	/* !BIGEND */
+#line 486
 LOCAL FPU_I64 BCDLowNibble[] = {
 {0x6fc10000, 0x002386f2},
 {0x107a4000, 0x00005af3},
@@ -1302,7 +1280,7 @@ GLOBAL VOID InitNpx IFN1(IBOOL, disabled)
 #ifndef SFELLOW
 		check_malloc(FPUStackBase, 8, FPSTACKENTRY);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 		first = FALSE;
 	}
@@ -1753,20 +1731,9 @@ IU16 exp_value;
 		   nothing except set the thing to zero.
 		*/
 #if (HOST_BIAS >= 16383)
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HOST_BIAS >= 16383"
 #else
+#line 1770
 		/* It's zero either way */
 		if ((mantissa_hi | mantissa_lo) != 0)  {
 			/* It's a denormal */
@@ -1879,10 +1846,9 @@ LOCAL VOID CalcTagword IFN1(FPSTACKENTRY *, FPPtr)
 			/* It's a zero */
 			tagword |= TAG_ZERO_MASK;
 #if (HOST_BIAS >= 16383)
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: HOST_BIAS >= 16383"
 #endif
+#line 1886
 		}
 	} else {
 		if (((FPHOST *)&(FPPtr->fpvalue))->hiword.exp == HOST_MAX_EXP) {

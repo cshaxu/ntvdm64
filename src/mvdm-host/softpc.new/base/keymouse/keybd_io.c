@@ -47,19 +47,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 63
 /*
  *    O/S include files.
  */
@@ -82,7 +78,7 @@
 #include "keyba.h"
 #include "ica.h"
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 #include "debug.h"
@@ -167,25 +163,12 @@ LOCAL word rcpu_nop_segment = RCPU_NOP_SEGMENT,
 LOCAL word rcpu_poll_segment = RCPU_POLL_SEGMENT,
 	   rcpu_poll_offset  = RCPU_POLL_OFFSET;
 #else /* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
 
+#line 187
 #if defined(IRET_HOOKS) && defined(GISP_CPU)
-#error Excluded unsupported GISP_CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
 
 #ifdef NTVDM
@@ -239,7 +222,7 @@ extern sys_addr stream_io_bios_busy_sysaddr;
 #endif // !NEC_98
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif	/* NTVDM */
 
 /*
@@ -253,15 +236,10 @@ GLOBAL word rcpu_int1C_off = USER_TIMER_INT_OFFSET;
 GLOBAL word rcpu_int4A_seg = RCPU_INT4A_SEGMENT;
 GLOBAL word rcpu_int4A_off = RCPU_INT4A_OFFSET;
 #else /* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
 
+#line 265
 GLOBAL word dummy_int_seg = 0;
 GLOBAL word dummy_int_off = 0;
 
@@ -272,10 +250,10 @@ GLOBAL word int13h_caller_off;
 GLOBAL word int13h_caller_seg;
 #endif /* NTVDM */
 #if defined(JAPAN) && defined(NTVDM) && !defined(NEC_98)
-#error Unsupported platform configuration
-
+#error "Unsupported SoftPC mirror configuration: JAPAN and NTVDM and not NEC_98"
 #endif // JAPAN, NTVDM, !NEC_98
 
+#line 279
 #if defined(NTVDM) && defined(MONITOR)
 /*
 ** Microsoft special.
@@ -554,41 +532,13 @@ LOCAL VOID check_indicators IFN1(IBOOL, eoi)
 #endif
 
 #ifdef	GISP_CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef	GISP_CPU"
 #endif	/* GISP_CPU */
 #else	/* not NTVDM nor GISP_CPU */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) || defined(GISP_CPU)"
 #endif	/* NTVDM or GISP_CPU */
 
+#line 592
 			/* turn off update indicator and error flag	*/
 			sas_store_no_check (kb_flag_2, (IU8)(sas_hw_at_no_check(kb_flag_2) & ~(KB_PR_LED + KB_ERR)));
 		}
@@ -644,25 +594,10 @@ LOCAL VOID K26 IFN0()
 
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else	/* NTVDM */
 
+#line 666
 void INT15(void);
 word sp_int15_handler_seg = 0;
 word sp_int15_handler_off = 0;
@@ -670,10 +605,9 @@ word sp_int15_handler_off = 0;
 #endif	/* NTVDM */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else   /* NTVDM */
+#line 677
 /* NTVDM code size is too large, change this often used macro
  * to a function, as the call overhead is not justified
  */
@@ -706,39 +640,11 @@ void BEEP(char *message)
 ** highly speed sensitive!
 */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else   /* NTVDM */
 
 
+#line 742
 /* <tur> NT's PutInBuffer seems to be slightly different to PutInBufferFunc above. */
 /* So I'm Not Touching it! (Is this a good expansion of "NT"? :-) */
 
@@ -777,7 +683,7 @@ void NtPutInBuffer(half_word s, half_word v)
 /* <tur 17-Jun-93> Eurrgh; macros with embedded "return"s! */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif	/* !NTVDM */
 
 LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
@@ -788,7 +694,7 @@ LOCAL VOID CheckAndPutInBufferFunc IFN2(half_word, s,half_word, v)
 	}
 	else {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else /* NTVDM */
 		NtPutInBuffer(s, v);
 #endif /* !NTVDM */
@@ -815,7 +721,7 @@ LOCAL VOID PAUSE IFN0()
 
 	do {
 #if defined(IRET_HOOKS)  && defined(GISP_CPU)
-#error Excluded unsupported GISP_CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* IRET_HOOKS && GISP_CPU */
 
 
@@ -835,7 +741,7 @@ LOCAL VOID PAUSE IFN0()
 }
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 /*
@@ -844,10 +750,9 @@ LOCAL VOID PAUSE IFN0()
 LOCAL void exit_from_kbd_int IFN0()
 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 851
 	note_trace0( BIOS_KB_VERBOSE, "KBD BIOS - END" );
 	setIF( 0 );
 	FREEKBDHDW();	/* JonLe NTVDM Mod */
@@ -881,11 +786,9 @@ void keyboard_int IFN0()
             }
 #endif
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 889
 	setIF(0);
         note_trace0(BIOS_KB_VERBOSE,"KBD BIOS start");
 
@@ -1184,7 +1087,7 @@ label2:	/* NOT IN HOLD STATE	*/
 		if( (sas_hw_at_no_check(kb_flag) & CTL_SHIFT ) && (code == DEL_KEY) )
                 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else
                         K26();
 #endif
@@ -1502,22 +1405,9 @@ void kb_idle_poll()
 void keyboard_io()
 {
 #ifdef JAPAN
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #endif // JAPAN
+#line 1521
    switch (getAH()) {
            /*
             * The 16 bit thread has not reached idle status yet
@@ -1526,11 +1416,9 @@ void keyboard_io()
      case 0:
        WaitIfIdle();
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
+#line 1534
        break;
 
            /*
@@ -1555,407 +1443,31 @@ void keyboard_io()
        break;
      }
 #if defined(JAPAN)  && !defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(JAPAN)  && !defined(NEC_98)"
 #endif // JAPAN && !NEC_98
+#line 1573
 }
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 1884
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 1893
 void keyboard_post()
 {
 
      /* Set up BIOS keyboard variables */
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 
+#line 1959
 /* Initialize the keyboard table pointers */
 	shift_keys = K6;
 	shift_masks = K7;
@@ -1990,7 +1502,7 @@ void keyboard_init()
         host_kb_init();
 
 #if defined(CPU_40_STYLE) && !defined (NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #if defined(CPU_40_STYLE) && !defined (NTVDM)"
 #endif
 }
 
@@ -2021,8 +1533,8 @@ void kb_setup_vectors(void)
    KbdSeg     = getDS();
    phy_base   = effective_addr(getCS(), getSI());
    pkio_table = (word *)(Start_of_M_area + phy_base);
-#line 2023
 
+#line 2024
       /* IDLE variables */
     sas_loadw((sys_addr)(phy_base + 12 * sizeof(word)), &w);
     pICounter		  = (word *) (Start_of_M_area + ((KbdSeg<<4)+w));
@@ -2094,7 +1606,7 @@ void kb_setup_vectors(void)
    int13h_caller_seg = KbdSeg;
 
 #if defined(JAPAN) && !defined(NEC_98)
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(JAPAN) && !defined(NEC_98)"
 #endif // JAPAN & !NEC_98
 
    int13h_vector_off = *pkio_table++;
@@ -2104,46 +1616,23 @@ void kb_setup_vectors(void)
    stream_io_buffer_size = *pkio_table++;
    stream_io_buffer = (half_word *)(Start_of_M_area + effective_addr(*pkio_table++, 0));
    stream_io_dirty_count_ptr = (word *)(Start_of_M_area + effective_addr(KbdSeg, *pkio_table++));
-#line 2105
    stream_io_bios_busy_sysaddr = effective_addr(KbdSeg, *pkio_table++);
 #ifdef JAPAN
-#error Unsupported platform configuration
+#error "Unsupported SoftPC mirror configuration: #ifdef JAPAN"
 #endif // JAPAN
 #endif    //NEC_98
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef PROD"
 #endif
+#line 2115
    TimerInt1CSeg = KbdSeg;
    TimerInt1COff = dummy_int_off;
 
 #else    /* ndef MONITOR */
-#error Unsupported excluded non-MONITOR keyboard initialization
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(MONITOR)"
 #endif /* MONITOR */
 
+#line 2144
     sas_loadw(0x09*4,     &KbdInt09Off);
     sas_loadw(0x09*4 + 2, &KbdInt09Seg);
 
@@ -2169,7 +1658,7 @@ void UpdateKbdInt15(word Seg,word Off)
     if(int15Off != sp_int15_handler_off || int15Seg != sp_int15_handler_seg)
       {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef PROD"
 #endif
        sp_int15_handler_off = sp_int15_handler_seg = 0;
        return;

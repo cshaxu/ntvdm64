@@ -21,14 +21,10 @@
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 32
 /*
  *      System include files
  */
@@ -50,11 +46,9 @@
 #include "sndblst.h"
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
+#line 58
 /*
  * ============================================================================
  * Local static data and defines
@@ -137,9 +131,9 @@ GLOBAL  void dma_post   IFN0()
                         adaptor.controller[cntrl].mode[chan].all = 0;
                         /* put the channels into their correct mode */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 143
                         if (dma_logical_channel(cntrl, chan) == DMA_CASCADE_CHANNEL)
                                 adaptor.controller[cntrl].mode[chan].bits.mode = DMA_CASCADE_MODE;
                         else
@@ -192,10 +186,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                     SbGetDMAPosition();
                 }
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 199
                 *value = dcp->current_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last];
                 dcp->first_last ^= 1;
                 break;
@@ -221,10 +214,9 @@ GLOBAL  void dma_inb    IFN2(io_addr, port, half_word *, value)
                     SbGetDMAPosition();
                 }
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 228
                 *value = dcp->current_count[(port-DMA_CH0_COUNT)/2][dcp->first_last];
                 dcp->first_last ^= 1;
                 break;
@@ -280,7 +272,7 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
          * so the check on an unsigned variable is unnecessary.
          */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
         if (/*port >= DMA_PORT_START &&*/  port <= DMA_PORT_END)
         {
@@ -307,11 +299,9 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
         case    DMA_CH2_ADDRESS:
         case    DMA_CH3_ADDRESS:
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 315
                 dcp->current_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last] = value;
                 dcp->base_address[(port-DMA_CH0_ADDRESS)/2][dcp->first_last] = value;
                 dcp->first_last ^= 1;
@@ -336,11 +326,9 @@ GLOBAL  void dma_outb   IFN2(io_addr, port, half_word, value)
         case    DMA_CH2_COUNT:
         case    DMA_CH3_COUNT:
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 344
                 dcp->current_count[(port-DMA_CH0_COUNT)/2][dcp->first_last] = value;
                 dcp->base_count[(port-DMA_CH0_COUNT)/2][dcp->first_last] = value;
                 dcp->first_last ^= 1;
@@ -469,16 +457,9 @@ GLOBAL  void dma_page_inb       IFN2(io_addr, port, half_word *, value)
                 *value = adaptor.pages.page[DMA_RESERVED_CHANNEL_0];
                 break;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 482
         case    DMA_CH1_PAGE_REG:
                 *value = adaptor.pages.page[DMA_SDLC_CHANNEL];
                 break;
@@ -552,20 +533,9 @@ GLOBAL  void dma_page_outb      IFN2(io_addr, port, half_word, value)
                 adaptor.pages.page[DMA_RESERVED_CHANNEL_0] = value;
                 break;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 569
         case    DMA_CH1_PAGE_REG:
                 adaptor.pages.page[DMA_SDLC_CHANNEL] = value;
                 break;
@@ -908,24 +878,9 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
                 if (!decrement)
                 {
 #ifndef PM
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* nPM */
+#line 929
                         sas_PWS(dma_addr, (host_addr) hw_buffer, length);
 
                 }
@@ -933,25 +888,9 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
                 {
                         /*  decrement case - check for writing to ROM */
 #ifndef PM
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* nPM */
+#line 955
                         bwd_dest_copy_to_M((half_word *)hw_buffer, dma_addr, length);
 
                 }
@@ -995,14 +934,10 @@ LOCAL   void    bwd_dest_copy_from_M    IFN3(sys_addr, s, host_addr, d,
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 1006
 GLOBAL  void dma_init   IFN0()
 {
         io_addr port;
@@ -1023,9 +958,9 @@ GLOBAL  void dma_init   IFN0()
 
         /* connect the DMA Controller chips to the I/O bus */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 1029
         for (port = DMA_PORT_START; port <= DMA_PORT_END; port++)
                 io_connect_port(port, DMA_ADAPTOR, IO_READ_WRITE);
         for (port = DMA1_PORT_START; port <= DMA1_PORT_END; port++)
@@ -1038,9 +973,9 @@ GLOBAL  void dma_init   IFN0()
 
         /* connect the DMA Page Register chip to the I/O bus */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else     //NEC_98
+#line 1044
         for (port = DMA_PAGE_PORT_START; port <= DMA_PAGE_PORT_END; port++)
                 io_connect_port(port, DMA_PAGE_ADAPTOR, IO_READ_WRITE);
 #endif   //NEC_98

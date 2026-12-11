@@ -1,9 +1,7 @@
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 7
 #include "insignia.h"
 #include "host_def.h"
 
@@ -39,14 +37,10 @@ extern void host_simulate();
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 50
 #include <stdio.h>
 #include TypesH
 #include "xt.h"
@@ -66,7 +60,7 @@ extern void host_simulate();
 
 #include "tape_io.h"
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 #ifdef NTVDM
@@ -75,452 +69,21 @@ extern UTINY number_of_floppy;
 #endif	/* NTVDM */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 163
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* nPROD */
 
 
+#line 509
 void diskette_io()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 524
 	/*
 	 *	Check for valid call and use secondary functions to
 	 *	perform the required operation
@@ -534,22 +97,14 @@ void diskette_io()
 #endif // !NEC_98
 
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 541
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 553
 #ifndef	JOKER
 	/*
 	 *	Enable interrupts
@@ -564,10 +119,9 @@ void diskette_io()
 	 */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 571
 	if (!fl_operation_in_range(op))
 		op = FL_FNC_ERR;
 #endif // !NEC_98
@@ -581,7 +135,7 @@ void diskette_io()
 #ifdef NTVDM
 		if (drive >= number_of_floppy)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 			op = FL_FNC_ERR;
 #endif // !NEC_98
@@ -603,23 +157,21 @@ void diskette_io()
 	 */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	(*fl_fnc_tab[op])(drive);
 #endif // !NEC_98
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 619
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 623
 }
 
 
@@ -660,10 +212,10 @@ void diskette_int()
 	setCS(int15_seg);
 	setIP(int15_off);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 
+#line 667
 	host_simulate();
 
 	setAX(savedAX);
@@ -675,14 +227,10 @@ void diskette_int()
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 686
 void diskette_post()
 {
 	/*
@@ -690,12 +238,12 @@ void diskette_post()
 	 *	functionality in the POST.
 	 */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 696
 	half_word diskette_id_reg, hf_cntrl, interrupt_mask;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 	EQUIPMENT_WORD equip_flag;
 #endif // !NEC_98
@@ -703,28 +251,9 @@ void diskette_post()
 	note_trace0(FLOPBIOS_VERBOSE, "diskette_post()");
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 728
 	/*
 	 *	Set the diskette data rate to 250 kbs (low density)
 	 */
@@ -761,419 +290,13 @@ void diskette_post()
 		sas_store(DRIVE_CAPABILITY, hf_cntrl);
 
 #ifndef NTVDM	/* prevent floppies showing up in bios data area */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM	/* prevent floppies showing up in bios data area */"
 #endif  /* NTVDM */
+#line 783
 	}
 #endif // !NEC_98
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

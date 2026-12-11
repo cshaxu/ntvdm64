@@ -81,10 +81,9 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 
 #define C_FILE_DEFAULT		0
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #else	/* macintosh */
+#line 88
 #define C_DEVICE_DEFAULT	1
 #endif	/* macintosh */
 #define C_PIPE_DEFAULT		3
@@ -267,7 +266,7 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 
 
 #if !defined(NTVDM) && !defined(macintosh)
-#error Excluded unsupported non-NTVDM or SWITCHNPX profile
+#error "Unsupported SoftPC mirror configuration: #if !defined(NTVDM) && !defined(macintosh)"
 #endif
 
 #if defined(NTVDM)
@@ -408,7 +407,7 @@ extern CHAR *host_expand_environment_vars IPT1(const char *, string);
 extern CHAR ptr_to_empty[];
 
 #ifdef SWITCHNPX
-#error Excluded unsupported non-NTVDM or SWITCHNPX profile
+#error "Unsupported SoftPC mirror configuration: SWITCHNPX"
 #endif /* SWITCHNPX */
 
 /* Dumb Terminal UIF Flag */

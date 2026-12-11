@@ -14,15 +14,11 @@
 ]*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 26
 /*
  *    O/S include files.
  */
@@ -42,7 +38,7 @@
 #include "yoda.h"
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 /* Routine to produce human readable form of where an illegal instruction occured */
@@ -54,7 +50,7 @@ LOCAL VOID where IFN3(CHAR *, string, word, cs, LIN_ADDR, ip)
 #ifdef	PROD
 		"CS:%04x IP:%04x OP:%02x %02x %02x %02x %02x",
 #else	/* PROD */
-#error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
 		cs, ip,
 		sas_hw_at(ea), sas_hw_at(ea+1), sas_hw_at(ea+2),
@@ -62,18 +58,16 @@ LOCAL VOID where IFN3(CHAR *, string, word, cs, LIN_ADDR, ip)
 }
 
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #endif
 
 
 void illegal_op()
 {
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 77
 }
 
 void illegal_op_int()
@@ -97,14 +91,9 @@ void illegal_op_int()
 	where(string, cs, ip);
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-591: non-NTVDM branch is not selected
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else /* NTVDM */
+#line 108
 #ifdef PROD
 #if defined(MONITOR) || defined(CPU_40_STYLE)
         host_error(EG_BAD_OP, ERR_QU_CO_RE, string);
@@ -138,258 +127,12 @@ void illegal_op_int()
 void illegal_dvr_bop IFN0()
 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* ! NTVDM */
+#line 187
 }
 
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* ! PROD */

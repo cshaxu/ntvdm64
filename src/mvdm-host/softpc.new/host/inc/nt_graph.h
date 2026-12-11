@@ -75,7 +75,7 @@ typedef struct
     HANDLE      FocusEvent;               /* Focus has changed event */
     HANDLE      ActiveOutputBufferHandle; /* The current Console screen buffer handle. */
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
     WORD	ScreenSizeX;
     WORD	ScreenSizeY;
@@ -109,22 +109,19 @@ typedef struct
 #ifdef BIGWIN
 
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 115
 #define SCALE(value) ((host_screen_scale * (value)) >> 1)
 #define UNSCALE(value) (((value) << 1) / host_screen_scale)
 #endif // !NEC_98
 #define MAX_SCALE(value) ((value) << 1)
 
 #else   /* BIGWIN */
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef BIGWIN"
 #endif /* BIGWIN */
 
+#line 128
 /*@ACW=======================================================================
 Define to access the Console Window handle from VDMConsoleOperation.
 ===========================================================================*/
@@ -244,19 +241,9 @@ extern BOOL                 FunnyPaintMode;
 typedef struct
 {
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 260
         void (*cga_text)();
         void (*cga_med_graph)();
         void (*cga_hi_graph)();
@@ -275,19 +262,9 @@ typedef struct
 typedef struct
 {
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 291
         void (*cga_text)();
         void (*cga_med_graph)();
         void (*cga_hi_graph)();
@@ -422,76 +399,15 @@ extern void nt_v7vga_mono_hi_graph_huge(int offset, int screen_x, int screen_y,
                          int width, int height);
 #endif /* V7VGA */
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 472
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-509: MONITOR branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 495
 void high_stretch3(unsigned char *buffer, int length);
 void high_stretch4(unsigned char *buffer, int length);
 
@@ -520,11 +436,10 @@ int get_screen_scale IFN0();
 void SetupConsoleMode(void);
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-509: MONITOR branch is not selected for these consumers; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 528
 void do_new_cursor(void);
 void textResize(void);
 void resetWindowParams(void);

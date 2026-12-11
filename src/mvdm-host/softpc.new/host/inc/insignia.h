@@ -35,30 +35,24 @@ DbgPrint(
 #define VOID            void            /* Nothing */
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
 typedef signed char     TINY;            /* 8-bit signed integer */
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
+#line 48
 typedef unsigned char   UTINY;          /* 8-bit unsigned integer */
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)    /* Types already defined by windows */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
 
+#line 62
 typedef double          EXTENDED;       /* >64-bit floating point */
 
 typedef int                  IBOOL;		/* True/False */
@@ -85,33 +79,33 @@ typedef unsigned int         IUH;	    /* Host register sized unsigned quantity *
  */
 
 #ifndef FALSE
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: !FALSE"
 #endif
 
+#line 92
 #ifndef STRINGIFY
 #define STRINGIFY(x)    #x
 #endif
 
 #if !defined(_WINDOWS_) && !defined(NT_INCLUDED)   /* Types already defined by windows */
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
+#line 101
 #ifndef NULL
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !NULL"
 #endif
 
 #ifndef BOOL
 #ifdef NT_INCLUDED
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NT_INCLUDED"
 #else
+#line 111
 #define BOOL UINT
 #endif
 #endif
 
+#line 115
 /*
  * Insignia Standard Storage Classes
  */

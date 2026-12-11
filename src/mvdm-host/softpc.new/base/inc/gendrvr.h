@@ -19,9 +19,9 @@ static char SccsID[]="@(#)gendrvr.h	1.4 09/24/92 Copyright Insignia Solutions Lt
 */
 
 #if defined (GEN_DRVR) || defined (CDROM)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* GEN_DRVR || CDROM */
 
 #ifdef GEN_DRVR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: GEN_DRVR"
 #endif /* GEN_DRVR */

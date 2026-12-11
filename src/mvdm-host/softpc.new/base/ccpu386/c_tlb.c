@@ -523,20 +523,18 @@ IFN2(
       {
       phy_write_dword(pte_addr, new_pte);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
+#line 530
       }
 
    if (new_pde != pde)
       {
       phy_write_dword(pde_addr, new_pde);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
+#line 540
       }
 
    /* return newly cached physical address */
@@ -802,21 +800,18 @@ xtrn2phy IFN3
             {
             phy_write_dword(pte_addr, new_pte);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
+#line 809
             }
          if (new_pde != pde)
             {
             IU8 mask;
             phy_write_dword(pde_addr, new_pde);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
+#line 820
             }
 	 }
       }
@@ -856,98 +851,5 @@ IFN1(
    }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif

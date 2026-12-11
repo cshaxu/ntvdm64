@@ -2,14 +2,23 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S13 is closed. T495 remains open.
-S13 completed under the owner's Medium
-delivery override. [S13 closure](../history/m0-t495-s13-closure.md) and
-[evidence](../etc/evidence/t495-s13-guest-codepage.md) record the codepage fix.
-Package5FBE4894 dual published26 hashes; units866/866 (both CPU profiles),
-presentation656 assertions, Win95/Win31 DIR/VER/EDIT return verified.
-Mirror delta0/0; original installations unchanged; owned copies cleaned.
-Commit/push completes this verified batch; no next S is admitted here.
+**No active M/T/S packet.** T495 S14 is closed; T495 remains open.
+[S14 closure](../history/m0-t495-s14-closure.md) and
+[evidence](../etc/evidence/t495-s14-mirror-compression.md) record compressed
+SoftPC exclusions, verified XP diagnostic mapping and preserved effective code.
+Final package DC2EB394-1435-4E0E-A231-40982E745D13 is dual published26 hashes;
+complete dual-CPU units866/866 and final-package Full36/36 pass through recorded
+continuations. Owner-corrected Win95 MIDI input is explicit in the receipt.
+Owned O:/tmp copies are cleaned; persistent caches remain. Commit/push completes
+this verified batch; no next S is admitted here.
+
+## S13 Closure Record
+
+[S13 closure](../history/m0-t495-s13-closure.md) and
+[evidence](../etc/evidence/t495-s13-guest-codepage.md): owner-selected Medium,
+package5FBE4894,26 hashes,866 units,656 presentation assertions and Win95/Win31
+DIR/VER/EDIT return. Mirror delta0; original installations unchanged; owned copies
+cleaned. Delivered separately in b54be4ae7; not part of S14.
 
 ## S12 Closure Record
 
@@ -106,8 +115,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-0E250990-6006-4B9B-93B0-F9C30BA420F5 (S12,866 units; no integration by owner direction).
-Previous S11 package3A4EC1AC had Full36/36; that evidence is not new-package integration acceptance. Previous T495 S4 P2
+DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
+recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
+S12 delivered0E250990 under Small. Previous T495 S4 P2
 SPC486 package was D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
 records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
@@ -131,11 +141,11 @@ The73-member guest archive is unchanged. By publication policy, addons and setup
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Current S12 non-guest census:1418 files,857 byte-identical,1149 identical after
-evidenced #error exclusions,269 different,3936 points/35927 changed lines.
-S12 adds one point/two lines; the248 S11 newline deviations remain restored.
-Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
-lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
+Current S14 non-guest census:1418 files,857 byte-identical,1054 identical after
+evidenced #error exclusions,364 different,5371 points/37355 changed lines.
+S14 adds1435 non-error points/1428 lines from verified diagnostic controls;
+mirror physical net change is-32923 lines. No effective-code growth is claimed.
+Raw newline, EOF and #line differences count. S13 changed no mirror bytes.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
 the current file hash and residual are synchronized in both registers.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The

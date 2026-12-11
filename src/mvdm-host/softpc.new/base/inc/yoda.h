@@ -40,32 +40,16 @@
 #define check_D(address, value) /*address, value*/
 #define force_yoda() 		/*	*/
 #else
-#error DIVERGENCE MVDM-HOST-DIV-617: unsupported alternate host profile
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
+#line 48
 /*
  * Interface definitions and enums - non-prod only.
  */
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #else /* !PROD */
 
 #endif /* !PROD else*/

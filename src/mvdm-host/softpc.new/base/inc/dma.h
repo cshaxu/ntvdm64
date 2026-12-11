@@ -136,22 +136,9 @@ typedef	half_word	DMA_WORD[2];
 
 /* a DMA command */
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
+#line 155
 #ifdef BIT_ORDER2
 typedef union
 {
@@ -172,19 +159,9 @@ typedef union
 
 /* a DMA mode */
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
+#line 188
 #ifdef BIT_ORDER2
 typedef union
 {
@@ -201,39 +178,10 @@ typedef union
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 237
 /* DMA Mode register mode bit settings */
 #define DMA_DEMAND_MODE		0
 #define DMA_SINGLE_MODE		1
@@ -248,16 +196,9 @@ typedef union
 
 /* a DMA status */
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
+#line 261
 #ifdef BIT_ORDER2
 typedef union
 {
@@ -289,7 +230,7 @@ typedef struct
 	half_word	request;
 	DMA_FLIP_FLOP	first_last;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 } DMA_CNTRL;
 
@@ -312,7 +253,7 @@ typedef	struct
 
 /* the number of controllers per adaptor */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #define	DMA_ADAPTOR_CONTROLLERS	2
 #endif // !NEC_98
@@ -352,11 +293,9 @@ typedef	struct
 /* the channel assignments */
 #define	DMA_RESERVED_CHANNEL_0	0
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 360
 #define	DMA_SDLC_CHANNEL	1
 #define	DMA_DISKETTE_CHANNEL	2
 #define	DMA_DISK_CHANNEL	3
@@ -386,24 +325,9 @@ typedef	struct
  * It is not used within the DMA emulation
  */
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
+#line 407
 #ifdef LITTLEND
 typedef union
 {

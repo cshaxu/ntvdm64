@@ -23,15 +23,11 @@
 #ifdef	CCPU
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 35
 #include <stdio.h>
 #include <stdlib.h>
 #include MemoryH
@@ -141,7 +137,7 @@ LOCAL void bios_write_double IPT2(LIN_ADDR, linAddr, IU32, value);
 GLOBAL IU8 *Start_of_M_area = NULL;
 GLOBAL PHY_ADDR  Length_of_M_area = 0;
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #endif
 
 void	    (*temp_func) ();
@@ -253,43 +249,16 @@ GLOBAL IBOOL c_SasRegisterVirtualSelectors IFN2(IU16, sel1, IU16, sel2)
 #ifndef CHECK_ACCESS
 #define checkAccess(addr)
 #else
-#error CCPU access-breakpoint profile is not supported
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: CHECK_ACCESS"
 #endif /* !CHECK_ACCESS else */
 
+#line 258
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* ndef PROD */
 
 
+#line 286
 /*********** INIT & ADMIN FUNCS  ***********/
 /*(
  *========================== readSelfMod ===================================
@@ -389,7 +358,7 @@ sas_init IFN1(PHY_ADDR, size)
 		IMPORT IU8 *CCPU_M;
 
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 		CCPU_M = Start_of_M_area;
 #endif				/* BACK_M */
@@ -404,7 +373,7 @@ sas_init IFN1(PHY_ADDR, size)
 
 	Length_of_M_area = size;
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #endif
 
 	/* init the ROM (load the bios roms etc) */
@@ -1284,11 +1253,9 @@ c_GetLinAdd IFN1(PHY_ADDR, linAddr)
 		return(c_GetPhyAdd(phyAddr));
 	else {
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1285
 		return(c_GetPhyAdd(0));	/* as good as anything! */
 	}
 }
@@ -1322,9 +1289,9 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 		return(retVal);
 #line 1313
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else 
+#line 1317
 	return((IU8 *)((IHPE)Start_of_M_area + (IHPE)addr));
 #endif
 }
@@ -1440,9 +1407,9 @@ biosDoInst IFN5(IU16, vCS, LIN_ADDR, vEIP, IU32, vEAX, IU16, vDS, IU32, vEDX)
 #ifdef	PROD
 		host_error(EG_OWNUP, ERR_QUIT, "biosDoInst: Virtualisation sequencing failure");
 #else
-#error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1435
 	}
 
 	result = getEAX();
@@ -1952,7 +1919,7 @@ LOCAL	void	c_sas_not_used	IFN0()
 {
 	always_trace0("c_sas_not_used called");
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 }
 
@@ -2221,5 +2188,4 @@ int mvdm_guest_location_release(mvdm_guest_location_lease *lease,
 }
 
 
-#line 1960
 #endif 				/* CCPU */

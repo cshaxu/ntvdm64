@@ -15,19 +15,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 31
 /*
  *    O/S include files.
  */
@@ -41,7 +37,7 @@
 #include "ppi.h"
 #include "timer.h"
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 #include "debug.h"
 
@@ -67,7 +63,7 @@ static half_word ppi_register;
 
 static boolean gate_2_was_low = TRUE;	/* state of timer 2 gate */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 /*
@@ -137,19 +133,10 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
 	 */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 153
 		/*
 		 * Now gate the ppi signal to the timer.
 		 */
@@ -180,17 +167,14 @@ void ppi_outb IFN2(io_addr, port, half_word, value)
     else
 	    note_trace2(PPI_VERBOSE, "ppi_outb() - Value %x to unsupported port %x", value, port);
 #endif   //NEC_98
+#line 183
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 194
 void ppi_init IFN0()
 {
 #ifndef NEC_98

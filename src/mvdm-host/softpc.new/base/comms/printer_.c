@@ -1,7 +1,8 @@
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 
+#line 4
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -24,19 +25,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 39
 /*
  *    O/S include files.
  */
@@ -46,7 +43,7 @@
 #include TypesH
 
 #ifdef SYSTEMV
-#error DIVERGENCE MVDM-HOST-DIV-529: SYSTEMV platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYSTEMV"
 #endif
 
 /*
@@ -65,7 +62,7 @@
 #include "idetect.h"
 
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(MONITOR)"
 #endif
 
 #if defined(NTVDM)
@@ -87,7 +84,7 @@ static sys_addr timeout_address[] = {
 #endif /* PRINTER */
 
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 /*
  * The printer bios consists of three functions:
@@ -116,12 +113,10 @@ void printer_io()
 
     switch (bopsubfunction) {
 #ifdef MONITOR
-#error Excluded unsupported MONITOR printer BOP profile
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif
 
+#line 124
         case 1:
         case 2:
             /* this is the bop to track a DOS open/close on LPTn */
@@ -130,6 +125,7 @@ void printer_io()
    }
 #endif
 
+#line 132
     setIF(1);
     adapter = getDX() % NUM_PARALLEL_PORTS;
     sas_loadw(port_address[adapter], &printer_io_address);
@@ -198,34 +194,17 @@ void printer_io()
 	}
     }
 #endif
+#line 200
 }
 
 extern  void  host_lpt_dos_open(int);
 extern  void  host_lpt_dos_close(int);
 
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #endif
 
+#line 228
 #if defined(NTVDM)
 void printer_bop_openclose(int func)
 {

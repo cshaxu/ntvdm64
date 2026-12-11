@@ -12,7 +12,7 @@
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 /*
@@ -35,7 +35,7 @@
 #define NUM_DAC_REGS    256
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
 #define STATELENGTH             sizeof(VIDEO_HARDWARE_STATE_HEADER)
 #endif // NEC_98
@@ -83,26 +83,9 @@
 #define AC_MODE_CONTROL_REG     16
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #else /* !PROD */
+#line 106
 #define FullScreenTrace0(s)
 #define FullScreenTrace1(s ,p0)
 #define FullScreenTrace2(s, p0, p1)
@@ -143,15 +126,9 @@ typedef struct
 IMPORT HANDLE MainThread;
 IMPORT DWORD stateLength;
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
+#line 155
 IMPORT PVOID textState; //Tim Nov 92.
 IMPORT WCHAR_STRING videoSection;
 IMPORT WCHAR_STRING textSection;
@@ -160,16 +137,16 @@ IMPORT HANDLE StartTToG;
 IMPORT HANDLE EndTToG;
 IMPORT BOOL BiosModeChange;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */
 
 extern DWORD savedScreenState;
 extern BOOL  ConsoleInitialised;
 extern BOOL  ConsoleNoUpdates;
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif /* X86GFX */
+#line 173
 extern BOOL blocked_in_gfx_mode;
 
 
@@ -206,59 +183,11 @@ IMPORT VOID ResetConsoleState IPT0();
 IMPORT int  getModeType(VOID);
 
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
 
 
+#line 259
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-584: hardware X86GFX declarations are not selected
-
-
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif

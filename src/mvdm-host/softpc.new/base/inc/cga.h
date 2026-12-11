@@ -20,29 +20,15 @@
  */
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
 
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 46
 #ifdef BIT_ORDER2
 typedef union                       /* Template for character attributes     */
 {
@@ -69,10 +55,10 @@ typedef union                       /* Template for character attributes     */
  */
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
+#line 76
 extern void cga_init	IPT0();
 extern void cga_term	IPT0();
 extern void cga_inb	IPT2(io_addr, address, half_word *, value);
@@ -98,15 +84,5 @@ extern	CGA_GLOBS	CGA_GLOBALS;
 #define	get_cga_colormask()		(CGA_GLOBALS.colormask)
 
 #if !defined(EGG) && !defined(A_VID) && !defined(C_VID)
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* !EGG */

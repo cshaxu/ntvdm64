@@ -13,25 +13,21 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 28
 /*
  *    O/S include files.
  */
 #include <stdio.h>
 #include <ctype.h>
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 #include TypesH
 #include StringH
@@ -56,7 +52,7 @@
 #include "idetect.h"
 #include "ckmalloc.h"
 #ifdef GISP_CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif /* GISP_CPU */
 
 #ifndef NEC_98
@@ -64,11 +60,10 @@ LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif
 
+#line 72
 /*
  * =====================================================================
  * The rs232 adaptor state
@@ -86,44 +81,10 @@ LOCAL UTINY selectBits[4] = { 0x1f, 0x3f, 0x7f, 0xff } ;
  *	running at once on a single adapter.
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
 
+#line 127
 static struct ADAPTER_STATE
 {
 	BUFFER_REG tx_buffer;
@@ -136,13 +97,9 @@ static struct ADAPTER_STATE
 	LINE_STATUS_REG line_status_reg;
 	MODEM_STATUS_REG modem_status_reg;
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #endif
+#line 146
 	half_word scratch;      /* scratch register */
 
 	int break_state;        /* either OFF or ON */
@@ -160,11 +117,9 @@ static struct ADAPTER_STATE
 	int com_baud_ind;
 	int had_first_read;
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
+#line 168
 #ifdef NTVDM
     MODEM_STATUS_REG last_modem_status_value;
     int modem_status_changed;
@@ -175,20 +130,16 @@ static struct ADAPTER_STATE
 #ifdef NTVDM
 #define MODEM_STATE_CHANGE()	asp->modem_status_changed = TRUE;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 #endif // NEC_98
 
 
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
 
+#line 192
 /*
  * For synchronisation of adapter input.
  * Note this code is essential for the VMS equivalent of the async
@@ -215,7 +166,7 @@ static LINE_CONTROL_REG LCRFlushMask;
  */
 
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
 /*
@@ -284,9 +235,9 @@ unsigned long TX_delay[] =
 };
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* !PROD */
+#line 290
 /*
  * =====================================================================
  * Other variables
@@ -294,14 +245,14 @@ unsigned long TX_delay[] =
  */
 
 #if !defined(PROD) || defined(SHORT_TRACE)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* !PROD || SHORT_TRACE */
 
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
+#line 305
 /* Control TX pacing */
 IBOOL tx_pacing_enabled = FALSE;
 
@@ -311,40 +262,9 @@ IBOOL tx_pacing_enabled = FALSE;
  * =====================================================================
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // NEC_98
+#line 348
 static void raise_rls_interrupt IPT1(struct ADAPTER_STATE *, asp);
 static void raise_rda_interrupt IPT1(struct ADAPTER_STATE *, asp);
 static void raise_ms_interrupt IPT1(struct ADAPTER_STATE *,asp);
@@ -355,7 +275,7 @@ static void clear_interrupt IPT1(struct ADAPTER_STATE *, asp);
 static void com_flush_input IPT1(int, adapter);
 static void com_send_not_finished IPT1(int, adapter);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 void   com_inb IPT2(io_addr, port, half_word *, value);
 void   com_outb IPT2(io_addr, port, half_word, value);
@@ -384,7 +304,7 @@ LOCAL void next_batch IPT1(long, l_adapter);
 #ifdef NTVDM
 static void lsr_change(struct ADAPTER_STATE *asp, unsigned int error);
 #ifdef FIFO_ON
-#error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifdef FIFO_ON"
 #endif
 #endif
 #endif // NEC_98
@@ -396,63 +316,10 @@ static void lsr_change(struct ADAPTER_STATE *asp, unsigned int error);
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
 
+#line 456
 static void raise_rls_interrupt IFN1(struct ADAPTER_STATE *, asp)
 {
 	/*
@@ -549,12 +416,9 @@ static void generate_iir IFN1(struct ADAPTER_STATE *, asp)
 		asp->int_id_reg.bits.no_int_pending = 0;
 	}
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
+#line 558
 	else if ( asp->tx_holding_register_empty_interrupt_state == ON )
 	{
 		asp->int_id_reg.bits.interrupt_ID = THRE_INT;
@@ -575,40 +439,9 @@ static void generate_iir IFN1(struct ADAPTER_STATE *, asp)
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 612
 static void raise_interrupt IFN1(struct ADAPTER_STATE *, asp)
 {
 	/*
@@ -620,16 +453,16 @@ static void raise_interrupt IFN1(struct ADAPTER_STATE *, asp)
 	&&   ( asp->tx_holding_register_empty_interrupt_state == OFF )
 	&&   ( asp->modem_status_interrupt_state              == OFF )
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
        )
 	{
 #ifndef DELAYED_INTS
 		ica_hw_interrupt(0, asp->hw_interrupt_priority, 1);
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #endif
+#line 633
 	}
 }
 
@@ -644,7 +477,7 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 	&&   ( asp->tx_holding_register_empty_interrupt_state == OFF )
 	&&   ( asp->modem_status_interrupt_state              == OFF )
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
        )
 	{
@@ -654,29 +487,12 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 #endif // NEC_98
 
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
 
 
 
+#line 680
 /*
  * =====================================================================
  * The Adaptor functions
@@ -710,14 +526,9 @@ static void com_flush_input IFN1(int, adapter)
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 721
 static void com_send_not_finished IFN1(int, adapter)
 {
 	struct ADAPTER_STATE *asp = &adapter_state[adapter];
@@ -729,369 +540,20 @@ static void com_send_not_finished IFN1(int, adapter)
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 742
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 #endif // NEC_98
 
 
+#line 756
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 1095
 void com_inb IFN2(io_addr, port, half_word *, value)
 {
 	int adapter = adapter_for_port(port);
@@ -1113,12 +575,9 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 			 * Read of rx buffer
 			 */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else /* NTVDM is defined */
+#line 1122
             //Flushing on first read removes characters from
             //the communications system that are needed !!!!
             //This assumes that the first read from the comms
@@ -1154,62 +613,20 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 				{
 #ifdef NTVDM
 #ifdef FIFO_ON
-#error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef FIFO_ON"
 #else /* !FIFO_ON */
+#line 1175
                     host_com_char_read(adapter,
                     asp->int_enable_reg.bits.data_available
                     );
 #endif /* !FIFO_ON */
 #endif /* NTVDM */
 
+#line 1181
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM serial profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* !NTVDM */
+#line 1213
 				}
 
 
@@ -1219,37 +636,20 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 				set_xmit_char_status(asp);
 			}
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
+#line 1229
 		}
 		else
 			*value = (IU8)(asp->divisor_latch.byte.LSByte);
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1241
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1253
 		break;
 																		
 	case RS232_IER:
@@ -1258,24 +658,13 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 		else
 			*value = (IU8)(asp->divisor_latch.byte.MSByte);
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1268
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1279
 		break;
 
 	case RS232_IIR:
@@ -1289,24 +678,13 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 		}
 
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1299
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1310
 		break;
 	
 	case RS232_LCR:
@@ -1324,47 +702,25 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 
 		*value = asp->line_control_reg.all;
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1334
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1345
 		break;
 	
 	case RS232_MCR:
 		*value = asp->modem_control_reg.all;
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1357
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1368
 		break;
 	
 	case RS232_LSR:
@@ -1377,75 +733,25 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 		asp->receiver_line_status_interrupt_state = OFF;
 		clear_interrupt(asp);
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 	
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1396
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1423
 		break;
 	
 	case RS232_MSR:
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else
+#line 1449
 		if(!asp->modem_status_changed && asp->loopback_state == OFF)
 		{
 		    *value = asp->last_modem_status_value.all;
@@ -1490,24 +796,13 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 
 
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1500
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1511
 		break;
 
 /*
@@ -1520,19 +815,10 @@ void com_inb IFN2(io_addr, port, half_word *, value)
 	}
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
+#line 1536
 #ifdef NTVDM
 	if((port & 0x7) != RS232_MSR) host_com_unlock(adapter);
 #endif NTVDM
@@ -1551,14 +837,10 @@ void com_outb IFN2(io_addr, port, half_word, value)
 
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 	
+#line 1562
 	switch(port & 0x7)
 	{
 	case RS232_TX_RX:
@@ -1576,29 +858,18 @@ void com_outb IFN2(io_addr, port, half_word, value)
 			if ( asp->loopback_state == OFF )
 			{
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
+#line 1589
 				host_com_write(adapter, asp->tx_buffer);
 #if defined (DELAYED_INTS) || defined (NTVDM)
 				set_xmit_char_status(asp);
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined (DELAYED_INTS) || defined (NTVDM)"
 #endif /* DELAYED_INTS || NTVDM */
+#line 1600
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 			}
 			else
@@ -1613,30 +884,17 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		{
 			asp->divisor_latch.byte.LSByte = value;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 		}
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1628
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1640
 		break;
 																		
 	case RS232_IER:
@@ -1688,82 +946,35 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		{
 			asp->divisor_latch.byte.MSByte = value;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
 		}
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1702
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1713
 		break;
 		
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and FIFO_ON"
 #else /* !(NTVDM && FIFO_ON) */
+#line 1744
 	case RS232_IIR:
 		/*
 		 * Essentially a READ ONLY register
 		 */
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1756
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1767
 		break;
 #endif /* NTVDM && FIFO_ON */
 
@@ -1794,35 +1005,20 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		set_line_control(adapter, value);
 		set_break(adapter);
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1804
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1815
 		break;
 		
 	case RS232_MCR:
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1826
 		/*
 		 * Optimisation - DOS keeps re-writing this register
 		 */
@@ -1839,16 +1035,9 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		set_out1(adapter);
 		set_out2(adapter);
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1852
 		break;
 		
 	case RS232_LSR:
@@ -1856,24 +1045,13 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		asp->line_status_reg.all = value;
 		asp->line_status_reg.bits.tx_shift_empty = (unsigned char)i;
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1866
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1877
 		break;
 		
 	case RS232_MSR:
@@ -1881,24 +1059,13 @@ void com_outb IFN2(io_addr, port, half_word, value)
 		 * Essentially a READ ONLY register.
 		 */
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
+#line 1891
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 1902
 		/* DrDOS writes to this reg after setting int on MSR change
 		 * and expects to get an interrupt back!!! So we will oblige.
 		 * Writing to this reg only seems to affect the delta bits
@@ -1935,122 +1102,10 @@ void com_outb IFN2(io_addr, port, half_word, value)
 
 
 #ifdef IRET_HOOKS
-#error Excluded unsupported IRET_HOOKS configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* of ifdef IRET_HOOKS */
 
+#line 2054
 /*
  * =====================================================================
  * Subsidiary functions - for transmitting characters
@@ -2058,62 +1113,10 @@ void com_outb IFN2(io_addr, port, half_word, value)
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
 
+#line 2117
 #ifdef  NTVDM
 // This code has been added for the MS project!!!!!!!
 
@@ -2124,34 +1127,10 @@ void com_recv_char(int adapter)
     int error;
 
 #ifdef FIFO_ON
-#error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef FIFO_ON"
 #endif
 
+#line 2155
     {
     error = 0;
     host_com_read(adapter, (char *)&asp->rx_buffer, &error);
@@ -2164,38 +1143,14 @@ void com_recv_char(int adapter)
     }
 }
 #ifdef FIFO_ON
-#error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef FIFO_ON"
 #endif
 
 #else /* NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef  NTVDM"
 #endif /* NTVDM */
 
+#line 2199
 /*
  * BCN 2151 - recv_char must use long param to match add_event function prototype
  */
@@ -2237,27 +1192,9 @@ recv_char IFN1(long, adapt_long)
 	set_recv_char_status(asp);
 	
 #ifdef DOCUMENTATION
-#error DIVERGENCE MVDM-HOST-DIV-529: DOCUMENTATION platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif
+#line 2261
 }
 #endif // NEC_98
 
@@ -2279,13 +1216,9 @@ static void lsr_change(struct ADAPTER_STATE *asp, unsigned int new_lsr)
 */
     if (new_lsr & HOST_COM_FIFO_ERROR)
 #ifdef FIFO_ON
-#error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef FIFO_ON"
 #else
+#line 2289
     if (asp->line_control_reg.bits.parity_enabled == PARITYENABLE_OFF)
         asp->line_status_reg.bits.framing_error = 1;
     else
@@ -2295,6 +1228,7 @@ static void lsr_change(struct ADAPTER_STATE *asp, unsigned int new_lsr)
 }
 #endif // !NEC_98
 
+#line 2298
 void com_lsr_change(int adapter)
 {
 #ifndef NEC_98
@@ -2310,6 +1244,7 @@ void com_lsr_change(int adapter)
 
 #endif /* NTVDM */
 
+#line 2313
 /*
  * One of the modem control input lines has changed state
  */
@@ -2319,24 +1254,9 @@ void com_modem_change IFN1(int, adapter)
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2340
 static void modem_change IFN1(int, adapter)
 {
 	/*
@@ -2466,22 +1386,9 @@ static void modem_change IFN1(int, adapter)
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2485
 static void set_recv_char_status IFN1(struct ADAPTER_STATE *, asp)
 {
 	/*
@@ -2507,10 +1414,9 @@ static void set_xmit_char_status IFN1(struct ADAPTER_STATE *, asp)
 	 * Set line status register and raise interrupt
 	 */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2514
 	asp->line_status_reg.bits.tx_holding_empty = 1;
 	asp->line_status_reg.bits.tx_shift_empty = 1;
 	raise_thre_interrupt(asp);
@@ -2522,7 +1428,7 @@ GLOBAL void tx_shift_register_empty(int adapter)
 {
     struct ADAPTER_STATE *asp = &adapter_state[adapter];
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else // NEC_98
     asp->line_status_reg.bits.tx_shift_empty = 1;
 #endif // NEC_98
@@ -2531,9 +1437,9 @@ GLOBAL void tx_holding_register_empty(int adapter)
 {
     struct ADAPTER_STATE *asp = &adapter_state[adapter];
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else // NEC_98
+#line 2537
     asp->line_status_reg.bits.tx_holding_empty = 1;
     raise_thre_interrupt(asp);
 #endif // NEC_98
@@ -2555,9 +1461,9 @@ static void set_break IFN1(int, adapter)
 	struct ADAPTER_STATE *asp = &adapter_state[adapter];
 	
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2561
 	switch ( change_state((int)asp->line_control_reg.bits.set_break,
 		asp->break_state) )
 #endif // NEC_98
@@ -2583,53 +1489,9 @@ static void set_break IFN1(int, adapter)
  * AT, but are theoretically possible) */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2633
 static word valid_latches[] =
 {
 	1, 	2, 	3, 	6, 	12, 	16, 	24, 	32,
@@ -2639,55 +1501,15 @@ static word valid_latches[] =
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2665
 #if !defined(PROD) || defined(IRET_HOOKS)
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD or IRET_HOOKS"
 #endif /* !PROD or IRET_HOOKS*/
 #endif // NEC_98
 
+#line 2691
 static word speeds[] =
 {
 	HOST_COM_B115200,
@@ -2712,64 +1534,23 @@ static word speeds[] =
 };
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2718
 static int no_valid_latches =
 	(int)(sizeof(valid_latches)/sizeof(valid_latches[0]));
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 
+#line 2763
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 2773
 static void set_baud_rate IFN1(int, adapter)
 {
 	/*
@@ -2796,34 +1577,9 @@ static void set_baud_rate IFN1(int, adapter)
 	com_flush_input(adapter);
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM serial profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else /* NTVDM */
+#line 2827
     //The host is not limited in the baud rates that it supports
 
     if(asp->divisor_latch.all)
@@ -2836,133 +1592,10 @@ static void set_baud_rate IFN1(int, adapter)
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 2966
 #ifndef NEC_98
 static void set_line_control IFN2(int, adapter, int, value)
 {
@@ -2996,7 +1629,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 	if (newLCR.bits.parity_enabled == PARITYENABLE_OFF)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 	{
 		newParity = HOST_COM_PARITY_NONE;
@@ -3006,7 +1639,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 		newParity = newLCR.bits.even_parity == EVENPARITY_ODD ?
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 			HOST_COM_PARITY_MARK : HOST_COM_PARITY_SPACE;
 	}
@@ -3015,7 +1648,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 		newParity = newLCR.bits.even_parity == EVENPARITY_ODD ?
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 			HOST_COM_PARITY_ODD : HOST_COM_PARITY_EVEN;
 	}
@@ -3026,7 +1659,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 	if (asp->line_control_reg.bits.parity_enabled == PARITYENABLE_OFF)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 	{
 		parity = HOST_COM_PARITY_NONE;
@@ -3036,7 +1669,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 		parity = asp->line_control_reg.bits.even_parity == EVENPARITY_ODD ?
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 			HOST_COM_PARITY_MARK : HOST_COM_PARITY_SPACE;
 	}
@@ -3045,7 +1678,7 @@ static void set_line_control IFN2(int, adapter, int, value)
 #ifdef NTVDM
 		parity = asp->line_control_reg.bits.even_parity == EVENPARITY_ODD ?
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 			HOST_COM_PARITY_ODD : HOST_COM_PARITY_EVEN;
 	}
@@ -3067,34 +1700,9 @@ static void set_line_control IFN2(int, adapter, int, value)
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 3098
 static void set_dtr IFN1(int, adapter)
 {
 	/*
@@ -3157,34 +1765,9 @@ static void set_dtr IFN1(int, adapter)
 #endif // NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 3188
 static void set_rts IFN1(int, adapter)
 {
 	/*
@@ -3402,28 +1985,11 @@ static void set_loopback IFN1(int, adapter)
 #endif // NEC_98
 
 #ifdef SHORT_TRACE
-#error DIVERGENCE MVDM-HOST-DIV-527: SHORT_TRACE branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SHORT_TRACE"
 #endif
 
 
+#line 3427
 void com1_flush_printer IFN0()
 {
 #ifdef NTVDM
@@ -3452,77 +2018,14 @@ void com2_flush_printer IFN0()
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 3463
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 3526
 static void com_reset IFN1(int, adapter)
 {
 	struct ADAPTER_STATE *asp = &adapter_state[adapter];
@@ -3593,15 +2096,10 @@ static void com_reset IFN1(int, adapter)
 	asp->out1_state = ON;
 	asp->out2_state = ON;
 #if defined(NTVDM) && defined(FIFO_ON)
-#error Excluded unsupported FIFO_ON configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 		
+#line 3605
 	/*
 	 * Reset adapter synchronisation
 	 */
@@ -3622,38 +2120,23 @@ static void com_reset IFN1(int, adapter)
 	set_out2(adapter);
 
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
+#line 3640
 }
 #endif // NEC_98
 
 #ifndef COM3_ADAPTOR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !COM3_ADAPTOR"
 #endif
 #ifndef COM4_ADAPTOR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !COM4_ADAPTOR"
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 3657
 static IU8 com_adaptor[4] = {COM1_ADAPTOR,COM2_ADAPTOR,
                              COM3_ADAPTOR,COM4_ADAPTOR};
 static io_addr port_start[4] = {RS232_COM1_PORT_START,
@@ -3676,104 +2159,9 @@ static int timeout[4] = {RS232_COM1_TIMEOUT,
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else // NEC_98
+#line 3777
 GLOBAL VOID com_init IFN1(int, adapter)
 {
 	io_addr i;
@@ -3796,10 +2184,10 @@ GLOBAL VOID com_init IFN1(int, adapter)
             io_define_outb(com_adaptor[adapter],VDMForWOW ? wow_com_outb: com_outb);
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 
+#line 3803
 	for(i = port_start[adapter]; i <= port_end[adapter]; i++)
 		io_connect_port(i, com_adaptor[adapter], IO_READ_WRITE);
 
@@ -3813,9 +2201,9 @@ GLOBAL VOID com_init IFN1(int, adapter)
 	com_reset(adapter);
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else /* not NTVDM */
+#line 3819
 	host_com_disable_open(adapter,FALSE);
 	host_com_unlock(adapter);
 #endif
@@ -3838,10 +2226,9 @@ void com_close IFN1(int, adapter)
 #endif
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 3845
 	/* reset host specific communications channel */
 	config_activate((UTINY)(C_COM1_NAME + adapter), FALSE);
 
@@ -3856,39 +2243,9 @@ void com_close IFN1(int, adapter)
 /* Com extentions - DAB (MS-project) */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else // NEC_98
+#line 3892
 GLOBAL void SyncBaseLineSettings(int adapter,DIVISOR_LATCH *divisor_latch,
                  LINE_CONTROL_REG *LCR_reg)
 {
@@ -3924,9 +2281,9 @@ GLOBAL int AdapterReadyForCharacter(int adapter)
     /*......................................... Are RX interrupts enabled */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else // NEC_98
+#line 3930
     if(adapter_state[adapter].line_status_reg.bits.data_ready == 0 &&
        adapter_state[adapter].data_available_interrupt_state == OFF)
 #endif // NEC_98
@@ -3952,575 +2309,21 @@ GLOBAL void com_int_data(int adapter,int *controller, int *line)
 
 #endif /* NTVDM */
 
+#line 3955
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
 
 
+#line 3994
 /********************************************************/
 /* Com debugging shell - Ade Brownlow / Ian Wellock
  * NB: This stuff only works for COM1. It is called from yoda using 'cd'
  * - comdebug - from the yoda command line....
  */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* !PROD */
+#line 4526
 /********************************************************/

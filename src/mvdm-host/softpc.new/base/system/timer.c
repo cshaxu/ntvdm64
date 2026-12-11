@@ -32,19 +32,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 48
 /*
  *    O/S include files.
  */
@@ -71,11 +67,11 @@
 #include "quick_ev.h"
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
 #ifdef NTVDM
@@ -114,16 +110,16 @@ int ticks_blocked = 0;
 BOOL JoyTimeLatchPending = FALSE;
 USHORT JoyTimeCountCounterZero;
 #else /* NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 
+#line 121
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 #ifdef HUNTER                   /* Only needed for HUNTER */
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 int timer_int_enabled;          /* Whether Bios timer ints are required */
 
@@ -183,9 +179,9 @@ int timer_int_enabled;          /* Whether Bios timer ints are required */
 
 #define TIMER_CLOCK_NUMER       1000
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 189
 #define TIMER_CLOCK_DENOM       1193
 #endif   //NEC_98
 
@@ -252,14 +248,10 @@ typedef struct {
         int             freezeCounter;
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 263
         unsigned int    delay;
 
         trigCond        trigger;
@@ -375,9 +367,9 @@ LOCAL void startCounting IPT0();
 #ifdef NTVDM
 unsigned long updateCount(void);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 381
 LOCAL unsigned  short bin_to_bcd IPT1(unsigned long, val);
 LOCAL word bcd_to_bin IPT1(word, val);
 LOCAL void emu_8253 IPT3(io_addr, port, int, signal, half_word, value);
@@ -385,35 +377,28 @@ LOCAL void Timer_init IPT0();
 LOCAL unsigned long timer_conv IPT1(word, count);
 LOCAL void issueIREQ0 IPT1(unsigned int, n);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 391
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
 LOCAL void IdealTimeInit IPT0();
 #endif
 LOCAL void updateIdealTime IPT0();
 LOCAL void getIdealTime IPT1(struct host_timeval *, t);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 402
 LOCAL void setTriggerCond IPT0();
 LOCAL void WtComplete IPT0();
 LOCAL void counter_init IPT1(COUNTER_UNIT *, p);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 417
 #if defined(NTVDM)
 
 void timer_generate_int(void);
@@ -430,11 +415,10 @@ word                RealTimeCountCounterZero;
 
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef PROD"
 #endif
 
+#line 438
     /* for optimizing timer hardware interrupt generation */
 word TimerInt08Seg = TIMER_INT_SEGMENT;
 word TimerInt08Off = TIMER_INT_OFFSET;
@@ -444,58 +428,20 @@ word TimerInt1COff;
 
 
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM)"
 #endif /* NTVDM */
 
+#line 484
 #ifndef PROD    /* Specific Timer change tracing that isn't timer_verbose */
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 490
 #if !defined(NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if !defined(NTVDM)"
 #endif
 
+#line 499
 #if defined(NTVDM)
 #ifndef MONITOR
 #define pNtVDMState ((PULONG)(Start_of_M_area + FIXED_NTVDMSTATE_LINEAR))
@@ -524,11 +470,10 @@ void (*timer_tick_func) IPT0();
  * ============================================================================
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
+#line 532
 void
 SWTMR_init_funcptrs IFN0()
 {
@@ -541,16 +486,9 @@ SWTMR_init_funcptrs IFN0()
         timer_tick_func                 = SWTMR_time_tick;
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 554
 }
 
 void
@@ -561,27 +499,20 @@ SWTMR_time_tick IFN0()
      * Give the idle detector a chance to see if we are really idle.
      */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 568
     /*
      * Interrupt routine - called from time_strobe event/signal handler.
      * That is called from host_timer_event
      */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 585
     /* ideal time goes up by the number of timer clocks
      * equivalent to the interval between calls to 'time_tick'
      * (we assume these calls appear at perfectly spaced intervals ...
@@ -601,7 +532,7 @@ SWTMR_time_tick IFN0()
      */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
     pcu = &timers[2];
 #endif   //NEC_98
@@ -630,22 +561,19 @@ void SWTMR_gate IFN2(io_addr, port, half_word, value)
 #ifdef  NTVDM
     host_ica_lock();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef  NTVDM"
 #endif
 
     emu_8253 (port, GATE_SIGNAL, value);
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 645
 #ifdef NTVDM
     host_ica_unlock();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 }
 
@@ -655,12 +583,12 @@ void SWTMR_inb IFN2(io_addr, port, half_word *, value)
 #ifdef NTVDM
     host_ica_lock();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
     pcu = &timers[port & 3];
 #endif   //NEC_98
@@ -696,16 +624,13 @@ void SWTMR_inb IFN2(io_addr, port, half_word *, value)
                         break;
         }
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 705
 #ifdef NTVDM
     host_ica_unlock();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 }
@@ -722,11 +647,11 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
     host_ica_lock();
 #endif
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) || defined(GISP_SVGA)"
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
     port = port & TIMER_BIT_MASK;
         if(port == 0x43)
@@ -735,25 +660,20 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
         else
             emu_8253 (port, WRITE_SIGNAL, value);
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 745
 #ifdef NTVDM
     host_ica_unlock();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
+#line 757
 }
 
 
@@ -764,12 +684,10 @@ void SWTMR_outb IFN2(io_addr, port, half_word, value)
 /* --------------------------------------------------------------------------- */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
 
+#line 773
 #ifdef NTVDM
 /*
  *  called by host to update the current ideal time
@@ -806,23 +724,10 @@ void ReinitIdealTime IFN1(struct host_timeval *, t)
 /* **************************************************************************** */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 826
 /*
  *      emulate the 8253 chip.
  *
@@ -848,7 +753,7 @@ LOCAL void emu_8253 IFN3(io_addr, port, int, signal, half_word, value)
 
         /* get address lines A0 and A1 */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
         A0A1 = port & 3;
 #endif   //NEC_98
@@ -965,10 +870,10 @@ LOCAL void controlWordReg IFN1(half_word, cwd)
                         pcu->tc = 0;
                         pcu->tickadjust = 0;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 972
                         m  = (cwd & 0xe)  >> 1;
                         if(m > 5)m -= 4; /* Modes 6 and 7 don't exist - they are intepreted as modes 2 and 3 */
                         pcu->m = m;
@@ -1031,7 +936,7 @@ LOCAL void loadCounter IFN0()
 {
         unsigned long modulo;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
         /* set counter */
@@ -1066,26 +971,16 @@ LOCAL void loadCounter IFN0()
 #endif
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM timer profile
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 1081
         }
 
 #if defined(NTVDM) && !defined(PROD)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM"
 #endif /*NTVDM & !PROD*/
+#line 1089
 }
 
 /* read counter into latch, ready for next read */
@@ -1111,12 +1006,10 @@ LOCAL void readCounter IFN0()
             countread = bin_to_bcd(countread);
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 1120
         pcu->latchvaluemsb = countread >> 8;
         pcu->latchvaluelsb = countread & 0xff;
         sure_note_trace1(TIMER_VERBOSE,"reading count %d",pcu->Count);
@@ -1329,7 +1222,7 @@ LOCAL void outputWaveForm IFN5(unsigned int, delay, unsigned long, lowclocks,
         unsigned long, hiclocks, int, lohi, int, repeat)
 {
 #ifdef DOCUMENTATION
-#error DIVERGENCE MVDM-HOST-DIV-529: DOCUMENTATION platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
         pcu->out.startLogicLevel = lohi;
         pcu->out.repeatWaveForm = repeat;
@@ -1338,7 +1231,7 @@ LOCAL void outputWaveForm IFN5(unsigned int, delay, unsigned long, lowclocks,
         if (repeat == REPEAT)
                 pcu->out.period = lowclocks + hiclocks;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
         if (pcu == &timers[2])
 #endif   //NEC_98
@@ -1348,16 +1241,9 @@ LOCAL void outputWaveForm IFN5(unsigned int, delay, unsigned long, lowclocks,
         pcu->delay = 0;
 
 #ifdef DOCUMENTATION
-#error DIVERGENCE MVDM-HOST-DIV-529: DOCUMENTATION platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
+#line 1361
 }
 
 /* time stamp the counter unit ... it is counting from this time
@@ -1371,10 +1257,9 @@ LOCAL void timestamp IFN0()
            host_GetSysTime(&LastTimeCounterZero);
            }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 1378
         /* Go and get the time since it was activated */
         (*pcu->getTime)(&pcu->activationTime);
 }
@@ -1694,27 +1579,16 @@ LOCAL UNBLOCK_FUNCTION CounterBufferLoaded IFN0()
         loadCounter();
 
 #ifdef DOCUMENTATION
-#error DIVERGENCE MVDM-HOST-DIV-529: DOCUMENTATION platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */
 
+#line 1709
         if (pcu->gate != GATE_SIGNAL_LOW)
         {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
+#line 1718
                 if (pcu == &timers[0])
                         timer_int_enabled = TRUE;
                 timestamp();
@@ -1792,82 +1666,20 @@ LOCAL void startCounting IFN0()
 }
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM timer profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 
+#line 1862
 LOCAL void updateCounter IFN0()
 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
+#line 1868
     unsigned long wrap;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
         switch (pcu->m)
@@ -1880,14 +1692,14 @@ LOCAL void updateCounter IFN0()
 #ifdef NTVDM
                 wrap = updateCount();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 1886
                 if (wrap)
                         pcu->tickadjust = pcu->Count;
                 if (pcu->m == INT_ON_TERMINALCOUNT && wrap)
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
                         pcu->tc = 1;
 #endif   //NEC_98
@@ -1897,7 +1709,7 @@ LOCAL void updateCounter IFN0()
                         else
                                 issueIREQ0(1);
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
                 }
@@ -1910,9 +1722,9 @@ LOCAL void updateCounter IFN0()
 #ifdef NTVDM
                 wrap = updateCount();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 1916
                 if (wrap)
                 {
                         pcu->Count = 0;
@@ -1923,115 +1735,20 @@ LOCAL void updateCounter IFN0()
 
                 }
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
+#line 1930
                 return;
         }
 }
 
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM timer profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else   /* NTVDM */
 
 
+#line 2035
 /*
  *  TimerGenerateMultipleInterrupts
  *
@@ -2056,7 +1773,7 @@ void TimerGenerateMultipleInterrupts(long n)
             EoiIntsPending++;
             }
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif   //NEC_98
         }
 }
@@ -2096,7 +1813,7 @@ void timer_generate_int (void)
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
 
     hi = * (word *)(Start_of_M_area+0x1c*4+2);
@@ -2158,7 +1875,7 @@ void TimerEoiHook(int IrqLine, int CallCount)
         }
     else if (CallCount) {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
         EoiDelayInUse = 100;
 #endif   //NEC_98
@@ -2169,7 +1886,7 @@ void TimerEoiHook(int IrqLine, int CallCount)
         }
     else if (EoiIntsPending) {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
         EoiDelayInUse = 100;
 #endif   //NEC_98
@@ -2194,103 +1911,42 @@ void TimerEoiHook(int IrqLine, int CallCount)
 
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 
+#line 2239
 LOCAL void issueIREQ0 IFN1(unsigned int, n)
 {
         IU16 int_delay; /* delay before handling wrapped int */
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 2248
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-590: non-PROD branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 2277
     if (ticks_blocked == 0)
     {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-590: non-PROD branch is not selected
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 2287
                 if (timer_int_enabled)
                 {
 #ifdef DELAYED_INTS
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #else /* !DELAYED_INTS */
 
+#line 2294
 #ifdef NTVDM
                         if (n > 0) {
                             if (n <= 4) {
@@ -2308,37 +1964,10 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                             TimerGenerateMultipleInterrupts(n);
                             }
 #else /* !NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* !NTVDM */
 #endif /* !DELAYED_INTS */
+#line 2342
                 }
     }
     else if (ticks_blocked > 0)
@@ -2356,11 +1985,11 @@ unsigned long clocksSinceCounterUpdate(struct host_timeval *pCurrTime,
 {
      unsigned long clocks, wrap, usecs;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif   //NEC_98
 
 
+#line 2364
          /*  Calculate usecs elapsed and clocks elapsed since last update
           *
           *  For NT port timer zero's IdealInterval is exact to a modulo
@@ -2400,13 +2029,9 @@ unsigned long clocksSinceCounterUpdate(struct host_timeval *pCurrTime,
           */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else    //NEC_98
+#line 2410
         clocks =  (usecs * 1193)/1000;
 #endif   //NEC_98
         }
@@ -2489,209 +2114,17 @@ unsigned long GetTimer0InitialCount(void)
 
 
 #else
-#error Excluded unsupported non-NTVDM alternative
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif  /* NTVDM*/
 
 
 
+#line 2615
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM timer profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* ndef NTVDM */
 
+#line 2695
 LOCAL unsigned  short bin_to_bcd IFN1(unsigned long, val)
 {
     register unsigned  short m, bcd, i;
@@ -2772,41 +2205,11 @@ LOCAL void updateIdealTime IFN0()
 }
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM timer profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* !NTVDM */
 
 
+#line 2810
 /*
  * Used to temporarily stop the timer interrupts. PCLABS bench29
  * causes this to be called iff a 80287 is being used.
@@ -2815,12 +2218,9 @@ LOCAL void updateIdealTime IFN0()
 void    axe_ticks IFN1(int, ticks)
 {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif  /* PROD */
+#line 2824
                 ticks_blocked = ticks;
 }
 
@@ -2828,41 +2228,19 @@ void    axe_ticks IFN1(int, ticks)
  * Initialization code
  */
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 2839
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 2855
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else
 
+#line 2866
 LOCAL void IdealTimeInit IFN0()
 {
     idealInterval = HOST_IDEAL_ALARM;
@@ -2870,9 +2248,9 @@ LOCAL void IdealTimeInit IFN0()
 #endif
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 2876
 }
 #endif   //NEC_98
 
@@ -2886,10 +2264,9 @@ LOCAL void Timer_init IFN0()
         timers[1].getTime = host_GetSysTime;    /* We don't really expect anyone to use timer 1 */
         timers[2].getTime = host_GetSysTime;    /* Use real host time for timer 2 */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 2893
 }
 
 LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
@@ -2897,53 +2274,16 @@ LOCAL void counter_init IFN1(COUNTER_UNIT *, p)
         p->state = uninit;
         p->initialCount = 0x10000L;     /* Avoid dividing by zero in updateCount()! */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 2903
 }
 
 #if !defined (NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if !defined (NTVDM)"
 #endif /* !NTVDM */
 
+#line 2947
 void timer_init IFN0()
 {
     io_addr i;
@@ -2956,10 +2296,9 @@ void timer_init IFN0()
     io_define_outb(TIMER_ADAPTOR, timer_outb_func);
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 2963
     for(i = TIMER_PORT_START; i < TIMER_PORT_END; i++)
         {
                 if( (i & 3) == 3 )
@@ -2970,17 +2309,17 @@ void timer_init IFN0()
         }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
+#line 2976
     IdealTimeInit();
 
     Timer_init();
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else
+#line 2984
     RegisterEOIHook(CPU_TIMER_INT, TimerEoiHook);
 #endif
 
@@ -2991,34 +2330,15 @@ void timer_init IFN0()
         host_timer_init();
 
 #if !defined(NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if !defined(NTVDM)"
 #endif /* !NTVDM */
+#line 3016
 }
 
 void    timer_post IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
     /* enable gates on all timer channels */
     timer_gate(TIMER0_REG,GATE_SIGNAL_RISE);    /* start timer 1 going... */
@@ -3026,24 +2346,9 @@ void    timer_post IFN0()
     timer_gate(TIMER2_REG,GATE_SIGNAL_RISE);
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 3047
     timer_outb(TIMER_MODE_REG,0x36);
     timer_outb(TIMER0_REG,0);
     timer_outb(TIMER0_REG,0);
@@ -3058,34 +2363,5 @@ void    timer_post IFN0()
 }
 
 #ifdef DOCUMENTATION
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DOCUMENTATION"
 #endif /* DOCUMENTATION */

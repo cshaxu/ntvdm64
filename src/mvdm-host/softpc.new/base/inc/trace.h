@@ -69,7 +69,7 @@
 #define PTY_VERBOSE		0x2000000L /* Print Pesudo-terminal messages */
 #define GEN_DRVR_VERBOSE	0x4000000L /* Generic driver messages */
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
 #define IPC_VERBOSE		0x10000000L /* Interproc communication debug */
 #define LIM_VERBOSE		0x20000000L /* LIM messages */
@@ -131,15 +131,9 @@ extern void print_back_trace(void);
 #endif /* DELTA */
 
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
+#line 143
 extern FILE *trace_file;
 
 IMPORT IU32 sub_io_verbose;

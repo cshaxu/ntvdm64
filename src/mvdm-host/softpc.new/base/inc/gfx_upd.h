@@ -58,28 +58,15 @@ typedef	struct	{
 } DIRTY_PARTS;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  // NEC_98
 
+#line 67
 typedef enum {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  // NEC_98
+#line 83
         EGA_HI_SP,
         EGA_HI_SP_WR,
         EGA_MED_SP,
@@ -124,7 +111,7 @@ typedef enum {
 typedef struct
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   // !NEC_98
 	void (*init_screen) IPT0();
 #endif  // !NEC_98
@@ -145,7 +132,7 @@ typedef struct
 						arg5,int,arg6);
 	void (*paint_cursor) IPT3(int,arg1, int,arg2, half_word,arg3);
 #ifdef GISP_SVGA 
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
 #ifdef EGG
 	void (*set_paint) IPT2(DISPLAY_MODE,arg1, int,arg2);
@@ -164,15 +151,10 @@ typedef struct
 extern VIDEOFUNCS *working_video_funcs;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  // NEC_98
 
+#line 176
 #define host_init_screen()\
 	(working_video_funcs->init_screen)()
 #define host_init_adaptor(ad,ht)\
@@ -204,9 +186,9 @@ extern VIDEOFUNCS *working_video_funcs;
 #define host_paint_cursor(x,y,attr)\
 	(working_video_funcs->paint_cursor)(x,y,attr)
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
+#line 210
 #ifdef EGG
 #define host_set_paint_routine(mode,ht)\
 	(working_video_funcs->set_paint)(mode,ht)
@@ -264,7 +246,7 @@ extern void (*clear_v7ptr)();	/* ptr to host routine to clear V7 h/w pointer	*/
 
 extern UPDATE_ALG update_alg;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 extern byte *video_copy;
 #endif // !NEC_98
@@ -286,7 +268,7 @@ extern boolean cga_graph_scroll_down IPT6(int, start, int, width,
 extern  void	dummy_calc IPT0();
 extern	void	text_update IPT0();
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  // NEC_98
 
 extern	void	cga_med_graph_update IPT0();
@@ -306,7 +288,7 @@ extern	void	vga_graph_update IPT0();
 extern	void	vga_split_graph_update IPT0();
 
 #if defined(HERC)
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
 
 extern	boolean	dummy_scroll IPT6(int,dummy1,int,dummy2,int,dummy3,

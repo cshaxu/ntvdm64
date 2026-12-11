@@ -6,12 +6,10 @@ extern void ega_read_term(void);
 extern void ega_read_routines_update(void);
 extern boolean ega_need_read_op(int);
 #else /* ANSI */
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 15
 typedef struct
 {
 	ULONG	mode;

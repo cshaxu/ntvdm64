@@ -126,7 +126,7 @@ typedef struct
 IMPORT IU8 pf_table[];
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
 
@@ -165,20 +165,12 @@ IMPORT VOID c_cpu_unsimulate IPT0();
 
 
 #if 0				/* ROG */
-#error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: constant false"
 #endif				/* 0 ROG */
 
 #endif /* !DOUBLE_CPU */
 
+#line 182
 /*
    Useful mini functions (macros).
    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -216,11 +208,6 @@ IMPORT VOID c_cpu_unsimulate IPT0();
 #define SZ2MASK(x) ((IU32)0xffffffff >> 32 - x )
 
 #ifdef DOUBLE_CPU
-#error Unsupported excluded original configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
 

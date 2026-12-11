@@ -1,9 +1,7 @@
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 7
 #include "insignia.h"
 #include "host_def.h"
 
@@ -22,18 +20,14 @@
 */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 37
 /* includes */
 #include <stdio.h>
 #include TypesH
@@ -52,7 +46,7 @@
 #include "idetect.h"
 #include "debug.h"
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 /* disk status BIOS variable location */
@@ -77,63 +71,9 @@
 #define ERROR_READ_ONLY_MEDIA 0x03 /* this is really only for floppies but it has the desired effect on DOS */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 137
 /* command parameters structure */
 /* use ints to allow the compiler to chose the fastest type */
 typedef struct _com
@@ -173,12 +113,10 @@ LOCAL int maxsectors, maxoffset;
 LOCAL int tfstatus;
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 182
 /*
 * non-zero if drive 1 does not exist
 */
@@ -220,15 +158,9 @@ LOCAL void enable_disk_interrupts IPT0();
 LOCAL void hd_reset IPT2(int, drive, int, diag);
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 232
 /********************************************************/
 /* POST & DEBUG defines*/
 
@@ -289,97 +221,9 @@ DESCRIPTION	  : 	reads the CMOS to see if any disks.
 void disk_post IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 383
 	UTINY diag;
 	UTINY disks;
 	UTINY ndisks;
@@ -533,237 +377,24 @@ LOCAL void hd_reset IFN2(int, drive, int, diag)
 }
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif				/* nPROD */
 
 
+#line 733
 /********************************************************/
 /* BIOS mainline and functions */
 
 #ifdef ANSI
 LOCAL void (*disk_func[]) (void) =
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 767
 	disk_reset,		/* 0x00 */
 	return_status,		/* 0x01 */
 	disk_read,		/* 0x02 */
@@ -791,105 +422,27 @@ LOCAL void (*disk_func[]) (void) =
 };
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* nPROD */
 
+#line 850
 /* Fixed disk BIOS mainline */
 void disk_io IFN0()
 {
 	register int BIOS_command;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 858
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 865
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 893
 #ifndef NEC_98
 	IDLE_disk();
 #endif // !NEC_98
@@ -898,39 +451,16 @@ void disk_io IFN0()
 	/* what function to perform ? */
 	/* what command ?? */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	BIOS_command = getAH ();
 #endif // !NEC_98
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
 
+#line 934
 #ifndef NEC_98
 	/* clear up the status before we kick off */
 	/* but only if this is NOT a read status command */
@@ -939,57 +469,9 @@ void disk_io IFN0()
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 993
 	/* setup our command structure from the remaining registers */
 	com.drive = getDL () & 0x7f;
 	com.sectors = getAL ();
@@ -1016,18 +498,9 @@ void disk_io IFN0()
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1031
 	/* call our function if sensible ie the drive requested exists */
 	/* and the BIOS command is in a sensible range */
 	if (check_drive (com.drive)
@@ -1043,24 +516,9 @@ void disk_io IFN0()
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1064
 	/* setup the applications return */
 	if (BIOS_command != 0x15)
 		setAH (rstatus ());
@@ -1073,12 +531,9 @@ void disk_io IFN0()
 		 * of a device.
 		 */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
+#line 1082
 		setCF (1);	/* cmd fails */
 	}
 	else
@@ -1092,7 +547,7 @@ void disk_io IFN0()
 LOCAL void badcmd IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	wstatus (STATUS_BAD_COMMAND);
 #endif // !NEC_98
@@ -1142,106 +597,9 @@ LOCAL void return_status IFN0()
 LOCAL void disk_read IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1245
 	long offset;
 	host_addr inbuf;
 	sys_addr pdata;
@@ -1287,105 +645,9 @@ LOCAL void disk_read IFN0()
 LOCAL void disk_write IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1389
 	long offset;
 	host_addr outbuf;
 	sys_addr pdata;
@@ -1433,48 +695,9 @@ LOCAL void disk_write IFN0()
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 1478
 /*0x04 disk verify sector */
 LOCAL void disk_verify IFN0()
 {
@@ -1858,283 +1081,11 @@ GLOBAL void fast_disk_bios_detach IFN1(int, drive)
 
 
 #ifdef WDCTRL_BOP
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef WDCTRL_BOP"
 #endif	/* WDCTRL_BOP */
 
 
+#line 2092
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

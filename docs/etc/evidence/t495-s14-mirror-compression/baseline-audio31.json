@@ -1,0 +1,35 @@
+{
+  "version": "31",
+  "guestStarts": 1,
+  "fullscreenRoundtrip": true,
+  "cases": [
+    {
+      "result": "pass",
+      "version": "31",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "012578A3C6750304ED7181AEE16C241D13C4F59454812762DF3C469A00E7CDAA",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+    },
+    {
+      "result": "pass",
+      "version": "31",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "012578A3C6750304ED7181AEE16C241D13C4F59454812762DF3C469A00E7CDAA",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+    }
+  ]
+}

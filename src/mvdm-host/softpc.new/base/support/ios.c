@@ -16,14 +16,10 @@
 ]*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 27
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -69,17 +65,17 @@ BOOL HostUndefinedIo(WORD IoAddress);
  *	only the IO_READ flag set, the other with only the IO_WRITE flag set.
  */
 #ifdef	MAC68K
-#error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: MAC68K"
 #else
+#line 75
 GLOBAL char	Ios_in_adapter_table[PC_IO_MEM_SIZE];
 GLOBAL char	Ios_out_adapter_table[PC_IO_MEM_SIZE];
 #endif	/* MAC68K */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */
 
+#line 83
 /*
  *	Ios_xxx_function - These tables are indexed by the adapter ID obtained
  *	from the Ios_in_adapter_table or Ios_in_adapter_table to yield a pointer
@@ -163,21 +159,10 @@ LOCAL void io_empty_inb IFN2(io_addr, io_address, half_word *, value)
 	UNUSED(io_address);
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
 
+#line 181
 #ifdef NTVDM
     //
     // Check to see if we should load any VDD's
@@ -214,22 +199,10 @@ LOCAL void io_empty_outb IFN2(io_addr, io_address, half_word, value)
 #ifdef PROD
 	UNUSED(io_address);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif /* PROD */
 
+#line 233
 #ifdef NTVDM
     //
     // Check to see if we should load any VDD's
@@ -267,9 +240,9 @@ LOCAL void generic_inw IFN2(io_addr, io_address, word *, value)
 #endif				/* LITTLEND */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif				/* BIGEND */
+#line 273
 }
 
 /*
@@ -315,9 +288,9 @@ LOCAL void generic_ind IFN2(io_addr, io_address, double_word *, value)
 #endif				/* LITTLEND */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif				/* BIGEND */
+#line 321
 }
 #endif /* SPC386 */
 
@@ -355,10 +328,10 @@ LOCAL void generic_outd IFN2(io_addr, io_address, double_word, value)
 
 /* MS NT monitor uses these string routines {in,out}s{b,w} string io support */
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* NTVDM & MONITOR */
 
+#line 362
 LOCAL void generic_insb IFN3(io_addr, io_address, half_word *, valarray,
 	word, count)
 {
@@ -460,37 +433,10 @@ LOCAL VOID generic_outsd IFN3(io_addr, io_address, double_word *, valarray, word
 
 /* ensure any more LOCAL routines remain LOCAL */
 #if defined(NTVDM) && defined(MONITOR)
-#error Excluded unsupported monitor IOS carrier
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* NTVDM & MONITOR */
 
+#line 494
 /*
  *
  * ============================================================================
@@ -520,14 +466,14 @@ GLOBAL void	inb IFN2(io_addr, io_address, half_word *, value)
 #endif /* VIRTUALISATION */
 
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 
+#line 527
 #ifdef VIRTUALISATION
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
 
 	if (IOVirtualised(io_address, &value32, BIOS_INB_OFFSET, (sizeof(IU8))))
@@ -561,10 +507,10 @@ GLOBAL void	outb IFN2(io_addr, io_address, half_word, value)
 #endif /* VIRTUALISATION */
 
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 
+#line 568
 	sub_note_trace2( IOS_VERBOSE, "outb( %x, %x )", io_address, value );
 
 #ifdef VIRTUALISATION
@@ -598,14 +544,14 @@ GLOBAL void	inw IFN2(io_addr, io_address, word *, value)
 #endif /* VIRTUALISATION */
 
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 
+#line 605
 #ifdef VIRTUALISATION
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
 
 	if (IOVirtualised(io_address, &value32, BIOS_INW_OFFSET, (sizeof(IU16))))
@@ -638,10 +584,10 @@ GLOBAL void	outw IFN2(io_addr, io_address, word, value)
 #endif /* VIRTUALISATION */
 
 #ifdef EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 
+#line 645
 	sub_note_trace2( IOS_VERBOSE, "outw( %x, %x )", io_address, value );
 
 #ifdef VIRTUALISATION
@@ -678,7 +624,7 @@ GLOBAL void	ind IFN2(io_addr, io_address, IU32 *, value)
 	IU32 value32;
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif	/* SYNCH_TIMERS */
 
 	if (IOVirtualised(io_address, &value32, BIOS_IND_OFFSET, (sizeof(IU32))))
@@ -741,10 +687,9 @@ GLOBAL void
 io_define_inb(half_word adapter,
 	void (*func) IPT2(io_addr, io_address, half_word *, value))
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef	ANSI"
 #endif	/* ANSI */
+#line 748
 {
 	Ios_inb_function[adapter]  = FAST_FUNC_ADDR(func);
 	Ios_inw_function[adapter]  = FAST_FUNC_ADDR(generic_inw);
@@ -926,19 +871,11 @@ GLOBAL IBOOL	io_connect_port IFN3(io_addr, io_address, half_word, adapter,
 	return TRUE;
 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 
+#line 942
 /*(
 =========================== io_disconnect_port ===============================
     PURPOSE:
@@ -960,15 +897,11 @@ GLOBAL void     io_disconnect_port IFN2(io_addr, io_address, half_word, adapter)
         Ios_out_adapter_table[io_address & (PC_IO_MEM_SIZE-1)] = EMPTY_ADAPTOR;
 }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif	/* NTVDM */
 
 
+#line 972
 /*(
 =========================== get_inb_ptr ======================================
     PURPOSE:
@@ -996,14 +929,10 @@ GLOBAL IOS_FUNC_OUTB *get_outb_ptr IFN1(io_addr, io_address)
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 1007
 /*(
 ================================ io_init ===================================
     PURPOSE:
@@ -1024,26 +953,15 @@ GLOBAL void	io_init IFN0()
 	io_define_outb(EMPTY_ADAPTOR, io_empty_outb);
 
 #ifdef	MAC68K
-#error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif	/* MAC68K */
 
+#line 1033
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */
 
+#line 1047
 	for (i = 0; i < PC_IO_MEM_SIZE; i++){
 	    Ios_in_adapter_table[i] = EMPTY_ADAPTOR;
 	    Ios_out_adapter_table[i] = EMPTY_ADAPTOR;
@@ -1055,7 +973,7 @@ GLOBAL void	io_init IFN0()
 GLOBAL char GetExtIoInAdapter (io_addr ioaddr)
 {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef PROD"
 #endif
     return EMPTY_ADAPTOR;
 }
@@ -1063,7 +981,7 @@ GLOBAL char GetExtIoInAdapter (io_addr ioaddr)
 GLOBAL char GetExtIoOutAdapter (io_addr ioaddr)
 {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef PROD"
 #endif
     return EMPTY_ADAPTOR;
 }

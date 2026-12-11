@@ -15,102 +15,10 @@
 /* SccsID[]="@(#)host_cpu.h     1.22 4/15/91 Copyright Insignia Solutions Ltd."; */
 
 #ifdef CPU_30_STYLE
-#error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
 #else /* CPU_30_STYLE */
 
+#line 114
 /*
  * ============================================================================
  * Structure/Data definitions
@@ -127,7 +35,9 @@ typedef union
     struct
         {                               /* as two bytes */
         half_word low;
+#line 129
         half_word high;
+#line 131
         word pad;
         } byte;
     struct
@@ -161,22 +71,10 @@ typedef union
     } reg;
 
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
+#line 180
 /*
  * ============================================================================
  * External declarations and macros
@@ -186,13 +84,11 @@ extern word m_s_w;
 
 #ifndef EGATEST
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
 
+#line 196
 /*  common READ functions  */
 #define  getAX()        ((*getAX_func) ())
 #define  getAH()        ((*getAH_func) ())
@@ -246,14 +142,10 @@ extern word m_s_w;
 #endif CCPU
 
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
+#line 257
 /*  common WRITE functions  */
 #define  setAX(val)     ((*setAX_func) (val))
 #define  setAH(val)     ((*setAH_func) (val))
@@ -306,16 +198,13 @@ extern word m_s_w;
 #endif CCPU
 
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 #endif EGATEST
 
 
 
+#line 319
 /*  HOST_SIMULATE function  */
 
 
@@ -373,16 +262,12 @@ extern word             (*getIOPL_func) ();
 #endif CCPU
 
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
 
 
+#line 386
 /*  common WRITE functions  */
 extern void             (*setAX_func) ();
 extern void             (*setAH_func) ();
@@ -435,14 +320,11 @@ extern void             (*setIOPL_func) ();
 #endif CCPU
 
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
 
+#line 446
 /*  HOST_SIMULATE function  */
 extern void             (*host_simulate_func) ();
 
@@ -454,53 +336,7 @@ extern void             (*host_simulate_func) ();
  *
  */
 #ifdef A2CPU
-#error Excluded unsupported original A2CPU register carrier
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 
 #endif /* CPU_30_STYLE */

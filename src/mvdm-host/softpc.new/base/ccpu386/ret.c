@@ -84,13 +84,10 @@ IFN1(
       /* Real Mode or V86 Mode */
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 94
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C

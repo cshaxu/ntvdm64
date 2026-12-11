@@ -258,20 +258,11 @@ SHORT host_error(int error_num, int options, char *extra_char);
 #define host_error_conf(config_panel, error_num,options,extra_char)  \
         host_error(int error_num, int options, char *extra_char)
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !(!defined(BUILDING_CPU_TOOL))"
 #endif
 
 
+#line 275
    // ntvdm specific error message services
 // WARINING !! keep the following defines synchronized with softpc.h
 #define NOSUPPORT_FLOPPY      0
@@ -308,7 +299,7 @@ VOID RcErrorBoxPrintf(UINT wId, CHAR *szMsg);
 int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, ULONG dwOptions);
 
 #ifndef PROD
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 

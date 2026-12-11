@@ -87,15 +87,14 @@ IN32 IFN2(
 	IU32 temp;
 
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
+#line 95
 	IN16(&temp, op2);
 	*pop1 = temp;
 	IN16(&temp, op2 + 2);
 	*pop1 += temp << 16;
 #endif
 #endif /* !PIG */
+#line 101
 }

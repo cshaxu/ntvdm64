@@ -28,19 +28,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 44
 /*
  *    O/S include files.
  */
@@ -74,7 +70,7 @@ int button_right = 0;	/* Current state of right button */
 int delta_x = 0, delta_y = 0;	/* Current mouse delta moves */
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
 static half_word data1_reg = 0,
@@ -82,17 +78,9 @@ static half_word data1_reg = 0,
 		 mouse_status_reg = 0;
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif    //NEC_98
+#line 96
 static half_word
 		 last_button_left  = 0,
 		 last_button_right = 0;
@@ -111,31 +99,9 @@ static int mouse_inb_toggle = 0;
 void mouse_inb IFN2(io_addr, port, half_word *, value)
 {
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 139
     if (port == MOUSE_PORT_1) {		/* data register */
 
 	/*
@@ -157,11 +123,9 @@ void mouse_inb IFN2(io_addr, port, half_word *, value)
 		break;
 	    default :
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 165
 		break;
 	}
     }
@@ -181,116 +145,24 @@ void mouse_inb IFN2(io_addr, port, half_word *, value)
     }
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif    //NEC_98
+#line 190
 }
 
 
 void mouse_outb IFN2(io_addr, port, half_word, value)
 {
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 282
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
+#line 294
 	/*
 	 * Out to an internal register
 	 */
@@ -312,11 +184,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 
 			if ((value & 0x20) && ((mouse_mode_reg & 0x20) == 0)) {
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 320
 				/* clear the interrupt */
 				ica_clear_int(AT_CPU_MOUSE_ADAPTER, AT_CPU_MOUSE_INT);
 
@@ -346,11 +216,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			/* ready for next read from queue, so send interrupt */
 			else if ((mouse_mode_reg & 0x20) && ((value & 0x20)==0)){
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 354
 			}
 			/*
 			 * Check timer select value (bits 210)
@@ -359,10 +227,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			switch (value & 0x7) {
 			case 0x0 :		/* 0 Hz INTR low */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 366
 				ica_clear_int(AT_CPU_MOUSE_ADAPTER, AT_CPU_MOUSE_INT);
 				break;
 
@@ -391,10 +258,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 			    {
 				loadsainterrupts--;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 398
 				/*
 				** AT version is asking for a 100 interrupts.
 				** The AT ica does not handle delayed ints so
@@ -406,28 +272,24 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 				break;
 			case 0x5: /* reserved */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 413
 				break;
 			case 0x6 :		/* 0 Hz INTR hi */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 420
 				ica_hw_interrupt(AT_CPU_MOUSE_ADAPTER,AT_CPU_MOUSE_INT,1);
 				break;
 			case 0x7: /* externally controlled */
 				break;
 			default:
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 431
 				break;
 
 			}
@@ -440,11 +302,9 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 		else
 		if ((address_reg & 0x07) == INTERFACE_CONTROL_REG){
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 448
 		}
 
 	}
@@ -464,23 +324,19 @@ void mouse_outb IFN2(io_addr, port, half_word, value)
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 475
 void mouse_send(Delta_x,Delta_y,left,right)
 int	Delta_x,Delta_y,left,right;
 {
 	if(Delta_x != 0 || Delta_y != 0 || button_left != left || button_right != right)
 	{
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 484
 		delta_x += Delta_x;
 		delta_y += Delta_y;
 #endif   //NEC_98
@@ -501,84 +357,55 @@ int	Delta_x,Delta_y,left,right;
 		button_left = left;
 		button_right = right;
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 512
 		ica_hw_interrupt(AT_CPU_MOUSE_ADAPTER,AT_CPU_MOUSE_INT,1);
 #endif   //NEC_98
 	}
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif    //NEC_98
+#line 528
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 540
 void mouse_init IFN0()
 {
     IU16 p;
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 551
     mouse_inb_toggle = 0;
 
     io_define_inb(MOUSE_ADAPTOR, mouse_inb);
     io_define_outb(MOUSE_ADAPTOR, mouse_outb);
 
 #if defined(NEC_98)
-#error Unsupported platform configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
+#line 565
     for(p = MOUSE_PORT_START; p <= MOUSE_PORT_END; p++) {
 #endif   //NEC_98
 	io_connect_port(p, MOUSE_ADAPTOR, (IU8)IO_READ_WRITE);
 
 #ifdef KIPPER
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: KIPPER"
 #endif
 
+#line 576
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 582
     }
     host_deinstall_host_mouse();
 }

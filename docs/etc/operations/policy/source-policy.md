@@ -680,3 +680,13 @@ stack-width helper is inappropriate for loading the full TSS pointer. No
 external source tree is a build/runtime dependency. Tests extend the existing
 NTVDM64 stack fixture independently. Original guest bytes are unchanged.
 See [audit and delivery](../../evidence/t495-s12-tss-interrupt.md).
+
+### Owner-directed compressed exclusions — T495 S14
+
+Owner2026-12-11 requests compression of already proved SoftPC mirror exclusions,
+shared placeholder text and necessary XP diagnostic controls. The pinned XP
+object and separately hashed adjacent SoftPC working state are read-only inputs.
+No original guest bytes, selected algorithms, CPU/C-VID repairs or configuration
+selection are changed. Existing selected-profile aliases remain explicitly counted.
+The owner subsequently requires Full runtime/guest fixtures in O:/tmp short paths
+and complete owned cleanup. See the [bounded audit](../../evidence/t495-s14-mirror-compression.md).

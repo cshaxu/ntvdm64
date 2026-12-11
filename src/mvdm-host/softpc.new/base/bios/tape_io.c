@@ -1,9 +1,7 @@
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN and i386"
 #endif // JAPAN && i386
+#line 7
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -23,21 +21,17 @@
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 34
 /*
  *    O/S include files.
  */
 #include <stdio.h>
 #include TypesH
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif // JAPAN && i386
 /*
  * SoftPC include files
@@ -64,17 +58,9 @@ extern void xmsDisableA20Wrapping(void);
 #define	WRAP_AREA(addr) (addr) >= ONE_MEGABYTE && (addr) < ONE_MEGABYTE + SIXTY_FOUR_K
 
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif // JAPAN && i386
+#line 78
 LOCAL q_ev_handle wait_event_handle = (q_ev_handle)0;
 
 /* Call back routine that needs to set a user's flag byte */
@@ -108,9 +94,9 @@ sys_addr      target_limit;
 sys_addr  target_base;
 sys_addr byte_count;   /* Max size is 0x8000 * 2 = 10000 */
 #ifdef CPU_30_STYLE
-#error Excluded unsupported CPU30 descriptor path
-
+#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
 #else
+#line 114
 half_word source_AR;
 half_word target_AR;
 #endif /* CPU_30_STYLE */
@@ -120,7 +106,7 @@ half_word target_AR;
 			alarm;		/* value read from alarm register	*/	
 
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM & MONITOR */
         /*
          *	Determine function
@@ -138,7 +124,7 @@ half_word target_AR;
 
 	case INT15_EMS_DETERMINE:
 #if 0 /* I'm sure we've all had enough of this one */
-#error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
 #ifdef PM
                 outb(CMOS_PORT, CMOS_U_M_S_LO);
@@ -148,103 +134,19 @@ half_word target_AR;
                 setAH(cmos_u_m_s_hi);
                 setAL(cmos_u_m_s_lo);
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: defined(JAPAN) && defined(i386)"
 #endif // JAPAN && i386
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* PM */
+#line 159
 		break;
         case INT15_MOVE_BLOCK:
 #ifdef PM
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif // JAPAN && i386
+#line 248
                /* Unlike the real PC we don't have to go into protected
                   mode in order to address memory above 1MB, thanks to
                   the wonders of C this function becomes much simpler
@@ -255,19 +157,9 @@ half_word target_AR;
                target = gdt + 0x18;
 
 #ifdef CPU_30_STYLE
-#error Excluded unsupported CPU_30_STYLE configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: CPU_30_STYLE"
 #else /* CPU_30_STYLE */
+#line 271
 		/* retrieve descriptor information for source */
 		retrieve_descr_fields(&source_AR, &source_base, &source_limit, source);
 
@@ -299,10 +191,9 @@ half_word target_AR;
 			sas_move_words_forward ( source_base, target_base, byte_count >> 1);
 			xmsEnableA20Wrapping();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
+#line 306
 		}
 		else
 			sas_move_words_forward ( source_base, target_base, byte_count >> 1);
@@ -313,9 +204,9 @@ half_word target_AR;
 		setZF(1);
 		setIF(1);
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif
+#line 319
 		break;
 
         case INT15_VIRTUAL_MODE:
@@ -378,18 +269,18 @@ half_word target_AR;
 		setDS(getES());
 
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: !PM"
 #endif	/* PM */
+#line 384
                 break;
 
 	case INT15_INTERRUPT_COMPLETE:
 		break;
 	case INT15_CONFIGURATION:
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and MONITOR"
 #else
+#line 393
 		setES( getCS() );
 		setBX( CONF_TABLE_OFFSET );
 #endif
@@ -411,35 +302,18 @@ half_word target_AR;
 	 */
 
 #ifdef JAPAN
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN"
 #endif // JAPAN
+#line 428
 	default:
 		/*
 		 *	All other functions invalid.
 		 */			
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif	/* PROD */
 
+#line 443
 		/* Fall through */
 
 	case INT15_JOYSTICK:
@@ -453,100 +327,5 @@ half_word target_AR;
 }
 
 #if defined(JAPAN) && defined(i386)
-#error Unsupported Japanese DOS/V BIOS configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JAPAN and i386"
 #endif // JAPAN && i386

@@ -1,0 +1,30 @@
+# M0 T495 S14 closure: compressed mirror exclusions
+
+Owner admitted S14 on2026-12-11 on main b54be4ae7. Adopt SoftPC compression
+rather than physical-line padding; XP and SoftPC references remain read-only.
+166 host files compress1973 proved error-only bodies, align1636 shared messages,
+and retain original selected bytes and prior functional changes. No guest or
+Compat source changes. Three existing test/build projection end anchors follow
+the original conditional boundary instead of a retired numeric line directive.
+
+Supported cached build and866 complete units across SPC386/SPC486 pass. Actual
+preprocessing covers190 cases:188 exact token matches, two profiles differing
+only in two corrected DisplayErrorTerm line constants. All1580 line controls are
+verified; one JAPAN table control uses a retained-region check, not an unsupported
+whole-TU build claim. Final1959 extracted negative cases and six actual TU
+negatives pass;14 contradictory/constant guards remain separately identified.
+
+PackageDC2EB394-1435-4E0E-A231-40982E745D13 is dual published with26 equal hashes.
+Final-package Full36/36 passes through bounded continuations; failures and MIDI
+input changes remain explicit. The owner repaired the original Win95 Mapper;
+this task only reads that installation. Full fixtures use O:/tmp short paths and
+all owned copies are removed. Unrelated historical temporary directories are
+not deleted. Persistent build caches remain.
+
+Mirror Git additions10937/deletions43860, net-32923. Non-error census delta is
++1435 points/+1428 lines, not hidden by ignoring #line. Raw SoftPC byte equality
+is0 because of retained LF/CRLF representation; newline-only equality is8 files.
+Neither normalized candidates nor extracted tests alone prove semantics.
+[Evidence](../etc/evidence/t495-s14-mirror-compression.md) records per-file sizes,
+reference identities, all retained-path proofs and limitations. T495 stays open;
+this S closes upon successful task-only commit/push of this verified batch.

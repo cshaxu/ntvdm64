@@ -69,8 +69,7 @@
 #include <nt_extra.h>
 
 #else   /* !NTVDM */
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif   /* !NTVDM */
 
 #endif  /* _HOST_INC_H */

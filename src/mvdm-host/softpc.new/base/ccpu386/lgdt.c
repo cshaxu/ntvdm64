@@ -38,14 +38,14 @@ LGDT16
    IU32 op1[2]	/* src(limit:base pair) operand */
    )
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
+#line 44
    {
    SET_STAR_LIMIT(GDT_REG, op1[0]);
    SET_STAR_BASE(GDT_REG, op1[1] & 0xffffff);   /* store 24-bit base */
 #ifdef DOUBLE_CPU
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
    }
 
@@ -56,13 +56,13 @@ LGDT32
    IU32 op1[2]	/* src(limit:base pair) operand */
    )
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
+#line 62
    {
    SET_STAR_LIMIT(GDT_REG, op1[0]);
    SET_STAR_BASE(GDT_REG, op1[1]);
 #ifdef DOUBLE_CPU
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DOUBLE_CPU"
 #endif
    }

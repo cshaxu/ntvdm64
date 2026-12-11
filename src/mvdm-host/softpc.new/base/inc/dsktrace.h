@@ -85,19 +85,9 @@
 /* disk tracing macro
  */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #else
+#line 101
 #define dt0(infoid,hndl,fmt) ;
 #define dt1(infoid,hndl,fmt,i) ;
 #define dt2(infoid,hndl,fmt,i,j) ;
@@ -107,12 +97,6 @@
 #endif
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 

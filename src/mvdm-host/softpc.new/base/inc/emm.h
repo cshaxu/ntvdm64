@@ -38,15 +38,13 @@ AMMENDMENTS	:
 	(segment / PAGE_PARA_RATIO)
 
 #else
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 47
 #define MIN_FUNC_NO		0x40	/* Lowest function code		*/
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-504: non-PROD header branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #else					/* (includes trace options)	*/
 #define	MAX_FUNC_NO		0x5d	/* Highest function code	*/
 #endif
@@ -133,13 +131,13 @@ IMPORT boolean init_lim_configuration_data(PLIM_CONFIG_DATA lim_config_data);
 IMPORT unsigned short get_lim_backfill_segment(void);
 
 #if defined(MONITOR) && !defined(PROD)
-#error DIVERGENCE MVDM-HOST-DIV-518: MONITOR without PROD is not selected in observed consumers; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #if defined(MONITOR) && !defined(PROD)"
 #endif
 
 #endif
 
 
+#line 143
 /*	Handle storage area layout
  *
  *	__________________________________________________________
@@ -182,7 +180,7 @@ extern int		restore_map(short handle_no, unsigned short segment,
 				    unsigned short offset,
 				    short pages_out[], short pages_in[]);
 #else /* ANSI */
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
 IMPORT VOID LIM_b_write   IPT1(sys_addr, intel_addr);
@@ -199,11 +197,11 @@ IMPORT int	reallocate_handle IPT3(short, handle_no,
 				       short, old_page_count,
 				       short, new_page_count);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 
+#line 207
 IMPORT short	get_map_size	IPT0();
 IMPORT boolean	map_saved	IPT1(short, handle_no);
 IMPORT short	get_map_no IPT2(short, handle_no,
@@ -292,17 +290,10 @@ IMPORT int	host_exchg_EM_to_EM	IPT5(int, length,
 
 
 #if defined(X86GFX) && defined(NTVDM)
-#error DIVERGENCE MVDM-HOST-DIV-621: unsupported X86GFX EMS mapping profile
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else /* (NTVDM AND X86GFX) */
 
+#line 306
 #ifndef host_update_logical_page
 #define host_update_logical_page	host_unmap_page
 #define host_patch_one_page		patch_one_page_full

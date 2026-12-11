@@ -369,7 +369,7 @@ ERROR RECOVERY	  :	none.
 #include	"egaports.h"
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif 	/* GISP_SVGA */
 
 /*
@@ -381,15 +381,11 @@ VOID vote_vga_mode IPT0();
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 393
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 #ifdef V7VGA
 GLOBAL struct extensions_controller extensions_controller;
@@ -567,7 +563,7 @@ LOCAL VOID	do_chain_majority_decision IFN0()
  */
 GLOBAL VOID	do_new_cursor IFN0()
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef	NTVDM"
 #endif
 {
 #ifndef NEC_98
@@ -645,6 +641,7 @@ GLOBAL VOID	do_new_cursor IFN0()
 
 	base_cursor_shape_changed();
 #endif  //NEC_98
+#line 646
 }
 /*
 7.INTERMODULE INTERFACE IMPLEMENTATION :
@@ -660,51 +657,10 @@ PC_palette *DAC;
 GLOBAL UTINY *vga_gc_outb_index_addr;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #endif  //NEC_98
 
+#line 706
 GLOBAL VOID	vga_init IFN0()
 {
 #ifndef NEC_98
@@ -756,7 +712,7 @@ GLOBAL VOID	vga_init IFN0()
 	io_define_out_routines(EGA_GC_ADAP_INDEX, vga_gc_outb_index, vga_gc_outw, NULL, NULL);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
 	io_define_outb(EGA_GC_ADAP_DATA,ega_gc_set_reset);
@@ -914,7 +870,7 @@ GLOBAL VOID	vga_init IFN0()
 #ifdef V7VGA
 	set_screen_limit(0x20000);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 	set_screen_start(0);
 	set_word_addressing(YES);
@@ -924,7 +880,7 @@ GLOBAL VOID	vga_init IFN0()
 #ifdef NTVDM
 	set_screen_split(0x3FF);	/* 10 bits for VGA line compare register */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
 	set_prim_font_index(0);
@@ -1074,15 +1030,12 @@ GLOBAL VOID	vga_seq_outb_index IFN2(io_addr,port,half_word,value)
 	sequencer.address.as.abyte = ( value & 0x07 );
 
 #ifndef V7VGA
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* !V7VGA */
+#line 1082
 	io_redefine_outb(EGA_SEQ_ADAP_DATA,ega_seq_regs[value & 0x07]);
 #endif  //NEC_98
+#line 1084
 }
 
 
@@ -1295,7 +1248,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.horizontal_total = value;
 					break;
@@ -1304,7 +1257,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 					{
 						crt_controller.horizontal_display_end = value+1;
@@ -1323,7 +1276,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.start_horizontal_blanking = value;
 					break;
@@ -1332,7 +1285,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.end_horizontal_blanking.as.abyte = value;
 					break;
@@ -1341,7 +1294,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.start_horizontal_retrace = value;
 					break;
@@ -1350,7 +1303,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.end_horizontal_retrace.as.abyte = value;
 					break;
@@ -1359,7 +1312,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 					if (crtc_0_8_protect == FALSE && crtc_0_7_protect == FALSE)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 						crt_controller.vertical_total = value;
 					break;
@@ -1415,7 +1368,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 #ifdef NTVDM
 						crt_controller.crtc_overflow.as.abyte = new.value;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 #ifdef V7VGA
 					}
@@ -2251,12 +2204,9 @@ GLOBAL VOID vga_mask_register_changed IFN1(BOOL, gotBitProtection)
 	state = EGA_CPU.ega_state.mode_0.lookup & masks[EGA_CPU.write_mode];
 
 #ifdef A3CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A3CPU"
 #else
+#line 2258
 #if !(defined(NTVDM) && defined(X86GFX))
 	SetWritePointers();
 #endif /* !(NTVDM && X86GFX) */
@@ -2264,6 +2214,7 @@ GLOBAL VOID vga_mask_register_changed IFN1(BOOL, gotBitProtection)
 
 	EGA_CPU.saved_state = state;
 #endif  //NEC_98
+#line 2265
 }
 
 
@@ -2294,29 +2245,26 @@ GLOBAL VOID	vga_gc_mask IFN2(USHORT,port,FAST UTINY,value)
 #ifndef	USE_OLD_MASK_CODE
 		vga_mask_register_changed(/*bit protection :=*/0);
 #else
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: USE_OLD_MASK_CODE"
 #endif	/* USE_OLD_MASK_CODE */
 
+#line 2301
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = FAST_FUNC_ADDR(vga_gc_mask_ff);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
+#line 2311
 		io_redefine_outb(EGA_GC_ADAP_DATA,vga_gc_mask_ff);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 	}
 #endif  //NEC_98
+#line 2318
 }
 
 /* This version isn't called so often */
@@ -2346,29 +2294,26 @@ GLOBAL VOID	vga_gc_mask_ff IFN2(USHORT,port,FAST UTINY,value)
 #ifndef	USE_OLD_MASK_CODE
 		vga_mask_register_changed(/*bit protection :=*/1);
 #else
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: USE_OLD_MASK_CODE"
 #endif	/* USE_OLD_MASK_CODE*/
 
+#line 2353
 		/* Alter the function table used by ega_gc_index */
 		ega_gc_regs[8] = FAST_FUNC_ADDR(vga_gc_mask);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 
+#line 2363
 		io_redefine_outb(EGA_GC_ADAP_DATA,vga_gc_mask);
 
 #ifndef CPU_40_STYLE	/* TEMPORARY */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif
 	}
 #endif  //NEC_98
+#line 2370
 }
 /* end of 'same as EGA' gc routines */
 
@@ -2450,13 +2395,10 @@ GLOBAL VOID	v_ret_intr_status IFN0()
 #define IPSTAT1_STATE_3     	(IPSTAT1_STATE_2 + 10)
 #define IPSTAT1_CYCLE_TIME  	IPSTAT1_STATE_3
 #else	/* NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif	/* NTVDM */
 
+#line 2458
 GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
 {
 #ifndef NEC_98
@@ -2467,45 +2409,25 @@ GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
 
 
 #if defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(X86GFX)"
 #endif
 
+#line 2483
 #ifdef PROD
 	UNUSED(port);
 #endif
 
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef X86GFX"
 #endif
 
+#line 2501
     note_entrance2("vga_ipstat1_inb(%x,%x)", port, value);
 
 #ifdef V7VGA
 	attribute_controller.address.as_bfld.index_state = 0;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef V7VGA"
 #endif /* V7VGA */
 
 #if defined(NTVDM) || defined(host_get_count_ms)
@@ -2513,7 +2435,7 @@ GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
 #ifdef NTVDM
    CurrTime = GetPerfCounter();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
    cycles = CurrTime >= RefreshStartTime
@@ -2529,11 +2451,10 @@ GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
    }
 
 #else 	/* host_get_time_ms */
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) || defined(host_get_count_ms)"
 #endif	/* host_get_time_ms */
 
+#line 2535
    if (cycles < IPSTAT1_STATE_0)
    {
        *value = 0x05;
@@ -2557,113 +2478,14 @@ GLOBAL VOID  vga_ipstat1_inb IFN2(io_addr,port,half_word *,value)
        input_status_register_zero.as_bfld.crt_interrupt = 1;   /* = VS */
    }
 #endif  //NEC_98
+#line 2558
 }
 
 #else   /* !(NTVDM || host_get_time_ms || host_get_count_ms) */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) || defined(host_get_time_ms) || defined(host_get_count_ms)"
 #endif /* !(NTVDM || host_get_time_ms || host_get_count_ms) */
 
+#line 2665
 GLOBAL VOID	vga_gc_inb IFN2(io_addr,port,half_word *, value)
 {
 #ifndef NEC_98
@@ -2734,7 +2556,7 @@ GLOBAL VOID	vga_ac_outb IFN2(io_addr,port,half_word,value)
 	attribute_controller.address.as_bfld.index_state = !attribute_controller.address.as_bfld.index_state;
 	if (attribute_controller.address.as_bfld.index_state) {
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 		note_entrance1("Setting index to %d", value);
 		if ((unsigned)(((value & 0x20) >> 5)) != attribute_controller.address.as_bfld.palette_address_source)
@@ -2761,7 +2583,7 @@ GLOBAL VOID	vga_ac_outb IFN2(io_addr,port,half_word,value)
 #ifdef V7VGA
 		attribute_controller.address.as.abyte = (attribute_controller.address.as_bfld.index_state << 7) | (value & 0x3f);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 	} else {
 		NON_PROD(if(io_verbose & EGA_PORTS_VERBOSE)fprintf(trace_file,"attr(%#x,%#x)\n",attribute_controller.address.as_bfld.index,value);)
@@ -3132,16 +2954,10 @@ GLOBAL VOID	vga_dac_data_inb IFN2(io_addr,port,half_word *,value)
 }
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* NTVDM & X86GFX */
 
+#line 3143
 VOID    vote_vga_mode IFN0()
 {
 #ifndef NEC_98
@@ -3196,262 +3012,13 @@ VOID    vote_vga_mode IFN0()
 }       /* vote_vga_mode */
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif 		/* GISP_SVGA */
 
 
+#line 3407
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
 #endif /* VGG */
 #endif /* REAL_VGA */

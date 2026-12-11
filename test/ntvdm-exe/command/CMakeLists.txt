@@ -1,7 +1,7 @@
 set(_capture_coordination "${CMAKE_CURRENT_BINARY_DIR}/guest-memory-coordination.c")
 include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
 file(RELATIVE_PATH _capture_relative "${CMAKE_BINARY_DIR}" "${_capture_coordination}")
-ntvdm_guest_memory_projection("${_capture_relative}" "#line 1960")
+ntvdm_guest_memory_projection("${_capture_relative}" "#endif \t\t\t\t/* CCPU */")
 add_executable(mvdm-command-capture-test
   command_capture.c
   "${_capture_coordination}"

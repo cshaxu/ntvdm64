@@ -19,15 +19,11 @@
 ]*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 31
 /*
  *    O/S include files.
  */
@@ -73,18 +69,18 @@
 #include "debug.h"
 #include "video.h"
 #ifdef NOVELL
-#error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
 #include "emm.h"
 #include "quick_ev.h"
 #include "keyba.h"
 #include "rom.h"
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
 #include "hunter.h"
 #ifdef LICENSING
-#error DIVERGENCE MVDM-HOST-DIV-531: LICENSING branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: LICENSING"
 #endif /* LICENSING */
 
 /* Exports */
@@ -96,26 +92,26 @@
 VIDEOFUNCS      *working_video_funcs;
 KEYBDFUNCS      *working_keybd_funcs;
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 HOSTMOUSEFUNCS  *working_mouse_funcs;
 
 /* Imports */
 #ifdef NPX
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: NPX"
 #endif  /* NPX */
 
 #ifdef DPMI
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DPMI"
 #endif /* DPMI */
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
 
+#line 117
 #if     defined(DELTA) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* DELTA && A2CPU */
 
 /*
@@ -150,30 +146,17 @@ extern void cmos_clear_shutdown_byte IPT0();
 extern word msw;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 170
 IMPORT  CHAR    *host_get_version IPT0();
 IMPORT  CHAR    *host_get_unpublished_version IPT0();
 IMPORT  CHAR    *host_get_years IPT0();
 IMPORT  CHAR    *host_get_copyright IPT0();
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
 #define STATUS_PORT   0x64   /* keyboard status port */
@@ -185,145 +168,9 @@ IMPORT  CHAR    *host_get_copyright IPT0();
 static void setup_ivt()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 327
         IUH count;
 
         /* make all vectors between 0 and 78 (apart from
@@ -358,17 +205,9 @@ static void setup_ivt()
         sas_storew(int_addr(0xE), DISKETTE_INT_OFFSET);
         sas_storew(int_addr(0xE) + 2, DISKETTE_INT_SEGMENT);
 #ifdef  GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else           /* GISP_SVGA */
+#line 372
         sas_storew(int_addr(0x10), VIDEO_IO_OFFSET);
         sas_storew(int_addr(0x10) + 2, VIDEO_IO_SEGMENT);
 #endif          /* GISP_SVGA */
@@ -460,35 +299,16 @@ half_word *low, *high;
         half_word low_switches = 0, high_switches = 0;
 
 #ifdef  NPX
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NPX"
 #else
+#line 482
         low_switches |= (RAM_256KB | PPI_CO_PROCESSOR_NOT_PRESENT | NO_LOOP_ON_POST);
 #endif
 
 #ifdef FLOPPY_B
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: FLOPPY_B"
 #else
+#line 492
         high_switches |= (PPI_ONE_DRIVE);
 #endif
 
@@ -499,7 +319,7 @@ half_word *low, *high;
     {
     case CGA:
 #ifdef CGAMONO
-#error DIVERGENCE MVDM-HOST-DIV-531: CGAMONO branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: CGAMONO"
 #endif
         high_switches |= (PPI_CGA_80_COLUMN);
         break;
@@ -516,7 +336,7 @@ half_word *low, *high;
 #endif
     case HERCULES:
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
     default:
         break;
@@ -545,138 +365,16 @@ GLOBAL CHAR *get_copyright IFN0()
 
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-590: non-PROD branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */
 
+#line 671
 void reset()
 {
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
+#line 680
         EQUIPMENT_WORD equip_flag;
         half_word low_switches, high_switches;
         LONG gfxAdapt;
@@ -807,7 +505,7 @@ void reset()
                                 ** stored double word.
                                 */
 #ifdef  NPX
-#error Excluded unsupported NPX configuration
+#error "Unsupported SoftPC mirror configuration: NPX"
 #endif  /* NPX */
                                 outb(ICA0_PORT_0, (half_word)0x11);
                                 outb(ICA0_PORT_1, (half_word)0x08);
@@ -864,11 +562,11 @@ void reset()
                 }
         }
 #ifdef DPMI
-#error Excluded unsupported DPMI configuration
-
+#error "Unsupported SoftPC mirror configuration: DPMI"
 #endif /* DPMI */
 #endif /* PM */
 
+#line 872
         /*
          * Ensure any paint routines are nulled out.
          */
@@ -883,70 +581,29 @@ void reset()
          * NTVDM: if soft reset We will never get here...
          */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
 
+#line 930
         /*
          * Shutdown ODI network driver in case it was running
          */
 #ifdef NOVELL
-#error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
 
         /* Shutdown SmartCopy */
 
 #ifndef HostProcessClipData
 #ifdef MSWDVR
-#error Excluded unsupported MSWDVR configuration
+#error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 950
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX)) || defined(ARCX86)
 #ifdef ARCX86
     if (UseEmulationROM)
@@ -962,20 +619,14 @@ void reset()
 #endif // !NEC_98
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
 
+#line 975
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 979
         ica0_init();
         ica0_post();
         ica1_init();
@@ -989,25 +640,13 @@ void reset()
          * an 8087 floating point chip.
          */
 #ifdef IPC
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: IPC"
 #endif /* IPC */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1011
         cmos_init();
         cmos_post();
 
@@ -1018,7 +657,7 @@ void reset()
 #ifdef PRINTER
         equip_flag.bits.printer_count = NUM_PARALLEL_PORTS;
 #else /* PRINTER */
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !PRINTER"
 #endif /* PRINTER */
         equip_flag.bits.game_io_present = FALSE;
         equip_flag.bits.rs232_count = NUM_SERIAL_PORTS;
@@ -1035,15 +674,10 @@ void reset()
                 equip_flag.bits.max_diskette++;
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 
+#line 1047
         sas_storew(EQUIP_FLAG, equip_flag.all);
 
         /* Load up the amount of memory into the BIOS. */
@@ -1052,23 +686,18 @@ void reset()
         gfxAdapt = (LONG)config_inquire(C_GFX_ADAPTER, NULL);
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
 
+#line 1064
         gvi_init((half_word) gfxAdapt);
 #endif // !NEC_98
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
+#line 1072
         SWTMR_init_funcptrs ();
 #ifndef NEC_98
         time_of_day_init();
@@ -1077,7 +706,7 @@ void reset()
         timer_post();
         keyboard_init();
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
         keyboard_post();
 #ifndef NEC_98
@@ -1088,117 +717,27 @@ void reset()
         video_init();
 
 #ifdef SWIN_SNDBLST_NULL
-#error DIVERGENCE MVDM-HOST-DIV-528: SWIN_SNDBLST_NULL platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SWIN_SNDBLST_NULL"
 #endif /* SWIN_SNDBLST_NULL */
 
 #ifndef NEC_98
 #ifndef NTVDM   /* No signon for NTVDM - transparent integration */
-#error Excluded unsupported non-NTVDM BIOS signon profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM   /* No signon for NTVDM - transparent integration */"
 #endif  /* NTVDM */
 
+#line 1191
         /* Now search for extra ROM modules */
         search_for_roms();
 #endif // !NEC_98
 
+#line 1195
         /* Now initialise the other BIOS handlers */
 #if defined (GEN_DRVR) || defined (CDROM)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* GEN_DRVR || CDROM */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
         for (adapter = 0; adapter < NUM_SERIAL_PORTS; adapter++)
 #endif // !NEC_98
@@ -1210,7 +749,7 @@ void reset()
         }
 
 #ifdef NPX
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: NPX"
 #endif
         dma_init();
         dma_post();
@@ -1219,7 +758,7 @@ void reset()
         mouse_init();
         hda_init();
 #else  // NEC_98
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 
@@ -1232,60 +771,33 @@ void reset()
 #endif /* PRINTER */
 
 #if     defined(DELTA) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* DELTA && A2CPU */
 
 #ifdef SOFTWIN_API
-#error DIVERGENCE MVDM-HOST-DIV-528: SOFTWIN_API platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
 #endif
 
+#line 1243
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
+#line 1248
 #ifdef LIM
 #if !defined(SUN_VA) && !defined(NTVDM)
-#error Unsupported non-NTVDM LIM reset profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if !defined(SUN_VA) && !defined(NTVDM)"
 #endif /* !SUN_VA & !NTVDM */
 
 #endif /* LIM */
 
+#line 1283
 #ifdef NTVDM
 /* lim stuff has been moved to config.c */
 #endif
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
         /* Do diskette BIOS POST */
@@ -1308,7 +820,7 @@ void reset()
 
         /* Now perform any other initialisation of DOS Drivers */
 #ifdef HFX
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: HFX"
 #endif
 }
 
@@ -1334,427 +846,5 @@ GLOBAL void reset_bios_flags IFN0()
         cmos_clear_shutdown_byte();
 }
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

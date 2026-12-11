@@ -33,19 +33,5 @@ extern void AT_kbd_init IPT0();
 extern void AT_kbd_post IPT0();
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif

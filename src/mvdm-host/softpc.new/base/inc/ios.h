@@ -23,7 +23,7 @@
 #if defined( NTVDM ) || defined ( GISP_SVGA ) || defined ( SFELLOW )
 #define PC_IO_MEM_SIZE  0x10000 /* Must be a power of two! */
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined( NTVDM ) || defined ( GISP_SVGA ) || defined ( SFELLOW )"
 #endif
 
 #ifdef NTVDM
@@ -36,268 +36,9 @@ typedef struct _extioentry {
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 301
 /*
  * The IO address range for the Monochrome Display Adapter.
  */
@@ -307,10 +48,10 @@ typedef struct _extioentry {
 
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
 
+#line 314
 /*
  * Memory bounds for the colour graphics adaptor
  */
@@ -573,12 +314,10 @@ typedef struct _extioentry {
 /* SoundBlaster I/O Ports */
 
 #ifdef SWIN_SNDBLST_NULL
-#error DIVERGENCE MVDM-HOST-DIV-528: SWIN_SNDBLST_NULL platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: SWIN_SNDBLST_NULL"
 #endif
 
+#line 582
 /*
  * PCI configuration ports.
  */
@@ -622,7 +361,7 @@ typedef struct _extioentry {
 #define AT_KEYB_ADAPTOR         26
 #define CMOS_ADAPTOR            27
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
 #if (NUM_SERIAL_PORTS > 2)
 #define COM3_ADAPTOR            29
@@ -656,57 +395,16 @@ typedef struct _extioentry {
 #define NUMBER_SPARE_ADAPTERS   (SPARE_ADAPTER7 - SPARE_ADAPTER1)
 
 #else   /* NTVDM */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM    /* Spare slots for user supplied VDDs */"
 #endif  /* NTVDM */
 #else   /* SFELLOW */
-#error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif /*SFELLOW */
 #endif // !NEC_98
 
+#line 708
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
 
 /*
@@ -749,23 +447,10 @@ IMPORT void     io_define_inb
 );
 
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif  /* SFELLOW */
 
+#line 769
 IMPORT void     io_define_in_routines
 (
 #ifdef  ANSI
@@ -788,23 +473,10 @@ IMPORT void     io_define_outb
 );
 
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif  /* SFELLOW */
 
+#line 808
 IMPORT void     io_define_out_routines
 (
 #ifdef  ANSI
@@ -822,18 +494,18 @@ IMPORT void     io_define_out_routines
 IMPORT IBOOL    io_connect_port IPT3(io_addr, io_address, half_word, adapter,
         half_word, mode);
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif  /* NTVDM */
 
+#line 829
 IMPORT void     io_disconnect_port IPT2(io_addr, io_address, half_word, adapter);
 IMPORT void     io_init IPT0();
 
 /* Externs and macros for io_redefine_inb/outb */
 #ifdef MAC68K
-#error DIVERGENCE MVDM-HOST-DIV-529: MAC68K platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: MAC68K"
 #else
+#line 837
 IMPORT char     Ios_in_adapter_table[];
 IMPORT char     Ios_out_adapter_table[];
 #endif

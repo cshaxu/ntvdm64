@@ -36,20 +36,11 @@ struct host_timezone {
 };
 
 #ifndef NTVDM
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 
+#line 53
 /*
  * External Declarations
  */
@@ -58,9 +49,9 @@ extern long host_time IPT1(long *, tloc);
 extern struct host_tm *host_localtime IPT1(time_t *, clock);
 
 #ifndef NTVDM
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else
+#line 64
 extern void host_GetSysTime(struct host_timeval *);
 #define host_gettimeofday(timeval, timezn) host_GetSysTime((timeval))
 #endif

@@ -28,7 +28,7 @@
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: Include files */
 
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
 #include <sys\types.h>
 
@@ -57,8 +57,8 @@
 #include "compat/include/mvdm_softpc_text_video.h"
 extern int DAC_data_bits;
 extern void draw_v7ptr(void);
-#line 55
 
+#line 56
 #include "nt_graph.h"
 #include "nt_cga.h"
 #include "nt_ega.h"
@@ -85,24 +85,16 @@ extern int  ega_int_enable;
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 93
 extern byte  *video_copy;
 #endif // !NEC_98
 
 static int flush_count = 0;      /*count of graphic ticks since last flush*/
 static BOOL presentation_updated = FALSE;
-#line 97
 
+#line 98
 // DIB_PAL_INDICES shouldn't be used, use CreateDIBSECTION to get better
 // performance characteristics.
 
@@ -127,7 +119,7 @@ PBITMAPINFO     VGADIB;
 void            (*paint_screen)();
 BOOL            FunnyPaintMode;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 #if defined(JAPAN) || defined(KOREA)
@@ -140,19 +132,9 @@ BOOL            CurNowOff = FALSE;
 static PAINTFUNCS std_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 148
         nt_text,
         nt_cga_mono_graph_std,
         nt_cga_mono_graph_std,
@@ -171,19 +153,9 @@ static PAINTFUNCS std_mono_paint_funcs =
 static PAINTFUNCS big_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 179
         nt_text,
         nt_cga_mono_graph_big,
         nt_cga_mono_graph_big,
@@ -202,19 +174,9 @@ static PAINTFUNCS big_mono_paint_funcs =
 static PAINTFUNCS huge_mono_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 210
         nt_text,
         nt_cga_mono_graph_huge,
         nt_cga_mono_graph_huge,
@@ -233,19 +195,9 @@ static PAINTFUNCS huge_mono_paint_funcs =
 static PAINTFUNCS std_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 241
         nt_text,
         nt_cga_colour_med_graph_std,
         nt_cga_colour_hi_graph_std,
@@ -264,19 +216,9 @@ static PAINTFUNCS std_colour_paint_funcs =
 static PAINTFUNCS big_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 272
         nt_text,
         nt_cga_colour_med_graph_big,
         nt_cga_colour_hi_graph_big,
@@ -295,19 +237,9 @@ static PAINTFUNCS big_colour_paint_funcs =
 static PAINTFUNCS huge_colour_paint_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 303
         nt_text,
         nt_cga_colour_med_graph_huge,
         nt_cga_colour_hi_graph_huge,
@@ -324,76 +256,16 @@ static PAINTFUNCS huge_colour_paint_funcs =
 };
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 373
 static INITFUNCS mono_init_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 389
         nt_init_text,
         nt_init_cga_mono_graph,
         nt_init_cga_mono_graph,
@@ -407,19 +279,9 @@ static INITFUNCS mono_init_funcs =
 static INITFUNCS colour_init_funcs =
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 415
         nt_init_text,
         nt_init_cga_colour_med_graph,
         nt_init_cga_colour_hi_graph,
@@ -431,21 +293,10 @@ static INITFUNCS colour_init_funcs =
 };
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 441
 /*::::::::::::::::::::::::::::::::::::::::::::::: Adaptor function protocol */
 
 void nt_init_screen (void);
@@ -677,29 +528,18 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
                 MouseDetachMenuItem(TRUE);
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
                 if( !MvdmSelectConsoleTextBuffer( sc.OutputHandle, sc.ModeType == GRAPHICS ) ){
+#line 683
                         assert2( NO, "VDM: SCASB() failed:%#x H=%#x",
                                 GetLastError(), sc.OutputHandle );
                 }
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 695
                 /*
                  *  Cleanup ALL handles associated with screen buffer
                  *  01-Mar-1993 Jonle
@@ -726,14 +566,9 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
                 CloseHandle(sc.ConsoleBufInfo.hMutex);
                 sc.ConsoleBufInfo.hMutex = 0;
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif /* X86GFX */
+#line 729
         }
 } /* end of closeGraphicsBuffer() */
 
@@ -759,7 +594,7 @@ void nt_init_screen(void)
     static boolean  already_called = FALSE;
 
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
     sub_note_trace0(ALL_ADAPT_VERBOSE, "nt_init_screen\n");
 
@@ -780,11 +615,11 @@ void nt_init_screen(void)
     /*:::::::::::::::::::::::::::::::::::::::::: Allocate video copy buffer */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 778
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #else
     if(!video_copy) video_copy = (byte *) host_malloc(0x20000);
 #endif
@@ -796,7 +631,7 @@ void nt_init_screen(void)
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
     if (video_copy == NULL || EGA_planes == NULL || DAC == NULL)
 #endif // !NEC_98
@@ -806,7 +641,7 @@ void nt_init_screen(void)
        init_screen and init_adaptor */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
     video_adapter = (half_word) config_inquire(C_GFX_ADAPTER, NULL);
     switch (video_adapter)
@@ -824,7 +659,7 @@ void nt_init_screen(void)
     /*::::::::::::::::: Setup the screen dimensions for the initial adaptor */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
     host_set_screen_scale((SHORT) config_inquire(C_WIN_SIZE, NULL));
     set_screen_sizes(video_adapter);
@@ -840,33 +675,10 @@ void nt_init_screen(void)
 }
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 862
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::: Initialise adaptor ::::::::::::::::::::::::::::*/
 
@@ -965,15 +777,9 @@ void nt_clear_screen(void)
                               ScreenInfo.dwSize.X * ScreenInfo.dwSize.Y,
                               coord,&nCharWritten);
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif
+#line 969
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1003,7 +809,7 @@ void nt_flush_screen(void)
     if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE &&
         !get_mode_change_required())
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
             (void)(*update_alg.calc_update)();
 }
@@ -1044,6 +850,7 @@ void nt_graphics_tick(void)
     }
 #endif // !NEC_98
 
+#line 1016
 #ifdef EGG
 #ifndef NEC_98
     if((video_adapter == EGA) || (video_adapter == VGA))
@@ -1083,31 +890,26 @@ void nt_graphics_tick(void)
             {
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1061
                 if(update_vlt || get_palette_change_required())
                     set_the_vlt();
 
                 if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE)
 #endif // !NEC_98
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
                         (void)(*update_alg.calc_update)();
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 1080
                 ega_tick_delay = EGA_TICK_DELAY;
 
                 /* batch cursor changes as some naffola apps (Word) change
@@ -1126,6 +928,7 @@ void nt_graphics_tick(void)
     else
 #endif // !NEC_98
 #endif /* EGG */
+#line 1096
 #ifndef NEC_98
     {
         /*:::::::::: Update the screen as required for mda and cga and herc */
@@ -1136,7 +939,7 @@ void nt_graphics_tick(void)
 
             if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE)
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
                     (void)(*update_alg.calc_update)();
 
@@ -1146,6 +949,7 @@ void nt_graphics_tick(void)
         }
     }
 #endif // !NEC_98
+#line 1114
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1168,8 +972,8 @@ void nt_end_update(void) {
    draw_v7ptr();
    ntvdm_console_graphics_end_update();
 }
-#line 1130
 
+#line 1131
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::: Scroll screen up :::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1323,11 +1127,9 @@ boolean nt_scroll_down(int tlx,int tly,int brx,int bry,int amount,int col)
 void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
 {
 #if defined(NEC_98)         // NEC {
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else                                                           // NEC
+#line 1289
     COORD CursorPos;
 #endif                                                          // NEC
 
@@ -1339,35 +1141,9 @@ void nt_paint_cursor IFN3(int, cursor_x, int, cursor_y, half_word, attr)
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::::: Update cursor */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1329
     if(is_cursor_visible() && (get_screen_height() > cursor_y))
     {
 
@@ -1494,95 +1270,9 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
     {
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1544
         /* CGA modes (40 columns). */
         case TEXT_40_FUN:
             assert1(NO,"Funny text mode selected %s",get_mode_string(mode));
@@ -1671,13 +1361,9 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
                     if (get_chain4_mode())
                     {
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
+#line 1639
                             paint_screen = nt_paint_funcs->vga_graph;
                     }
                     else
@@ -1729,36 +1415,10 @@ void nt_set_paint_routine(DISPLAY_MODE mode, int height)
     }
 
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #else
 
+#line 1720
     /*................................................... Apply mode change */
     check_win_size(height);
 #endif  /* X86GFX */
@@ -1844,14 +1504,9 @@ static void select_paint_routines(void)
     /*::::::::::::::::::::::::::::::::::::::::::::::: Select paint routines */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 1813
     if(host_display_depth > 1)
     {
         if (get_screen_scale() == 2)
@@ -1878,21 +1533,10 @@ static void select_paint_routines(void)
 }
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 1854
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::: Prepare surface :::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -1963,7 +1607,7 @@ static void check_win_size(register int height)
     /*:::::::::::::::::::::::::::::::::::::::::::::: Calculate screen width */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
     if(sas_hw_at(vd_video_mode) > 0x10)
     {
@@ -2026,7 +1670,7 @@ static void check_win_size(register int height)
     }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
     sc.CharHeight = current_char_height;
 
@@ -2043,83 +1687,15 @@ static void check_win_size(register int height)
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 2038
 void set_the_vlt(void)
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 2078
     PALETTEENTRY vga_color[VGA_DAC_SIZE];
     int i, ind;
     byte mask, top_bit;
@@ -2215,65 +1791,9 @@ void set_the_vlt(void)
     /*::::::::::::::::::::::::::::::::::::::::::::::::::::: Display changes */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 2230
     if (sc.ScreenBufHandle)             // only sensible in gfx context
     {
         /*
@@ -2298,17 +1818,15 @@ void set_the_vlt(void)
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 static void set_screen_sizes(int adaptor)
 #endif // !NEC_98
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 2265
     UNUSED(adaptor);
 
     sc.PC_W_Width = SCALE(CGA_WIN_WIDTH);
@@ -2455,7 +1973,7 @@ VOID windowSize IFN4( int, w, int, h, int, top, int, left )
         WinSize.Right  = left + w - 1;
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
         if( !SetConsoleWindowInfo( sc.OutputHandle, TRUE, &WinSize ) )
                 assert3( NO, "VDM: SetConsoleWindowInfo() w=%d h=%d failed:%#x",
@@ -2475,7 +1993,7 @@ VOID bufferSize IFN2( int, w, int, h )
         ScrSize.X = (SHORT)w;
         ScrSize.Y = (SHORT)h;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
         if( !SetConsoleScreenBufferSize( sc.OutputHandle, ScrSize ) )
                 assert3( NO, "VDM: SetCons...BufferSize() w=%d h=%d failed:%#x",
@@ -2542,11 +2060,9 @@ VOID resizeWindow IFN2( int, w, int, h )
         oldW.Y  = bufferInfo.srWindow.Bottom - bufferInfo.srWindow.Top  + 1;
         oldB    = bufferInfo.dwSize;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
+#line 2503
         /*
          * Reduce window width and height as necessary:
          */
@@ -2569,7 +2085,7 @@ VOID resizeWindow IFN2( int, w, int, h )
                         assert1( NO, "VDM: GetConsoleScreenBufferInfo() failed:%#x",
                                 GetLastError() );
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
         }
         /*
@@ -2590,7 +2106,7 @@ VOID resizeWindow IFN2( int, w, int, h )
                 newTop = 0;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
         /*
          * Check if we need to enlarge the window now.
@@ -2615,7 +2131,7 @@ VOID resizeWindow IFN2( int, w, int, h )
 
 //Used by the text paint functions
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 GLOBAL int now_height = 80, now_width = 50;
 #endif // !NEC_98
@@ -2651,11 +2167,11 @@ void graphicsResize(void)
         LPBITMAPINFO     infoStructPtr;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
-#line 2611
 #endif // !NEC_98
 
+#line 2613
         /* Destroy previous data. */
         closeGraphicsBuffer(); /* Tim Oct 92 */
 
@@ -2667,14 +2183,9 @@ void graphicsResize(void)
          * sc.PC_W_Height pixels x sc.BitsPerPixel bits-per-pixel.
          */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 2632
         headerSize = CreateSpcDIB(sc.PC_W_Width,
                                   sc.PC_W_Height,
                                   sc.BitsPerPixel,
@@ -2712,14 +2223,14 @@ void graphicsResize(void)
         }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
         /* save the handle away to a useful place */
         MouseDetachMenuItem(TRUE);
         sc.ActiveOutputBufferHandle = sc.ScreenBufHandle;
         MouseAttachMenuItem(sc.ActiveOutputBufferHandle);
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
         /*
@@ -2727,28 +2238,15 @@ void graphicsResize(void)
          * on the display.
          */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 2695
         SetConsoleActiveScreenBuffer(sc.ScreenBufHandle);
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // !NEC_98
 
+#line 2706
         /*
          * Get a pointer to the last line of the bitmap to build
          * upside-down pictures.
@@ -2904,7 +2402,7 @@ void nt_mode_select_changed(int dummy)
 {
     UNUSED(dummy);
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 }
 
@@ -2912,7 +2410,7 @@ void nt_color_select_changed(int dummy)
 {
     UNUSED(dummy);
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 }
 
@@ -2941,118 +2439,32 @@ void host_stream_io_update(half_word * buffer, word count)
 }
 #endif // !NEC_98
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
 void original_text_video_refresh_palette(void)
+#line 2899
 {
     /* set_the_vlt owns DAC/attribute mapping and publishes resolved colours
      * through the existing adapter. No new palette algorithm or guest write. */
     if(sc.ModeType==TEXT && !get_mode_change_required())set_the_vlt();
+#line 2920
 }
 
 int original_text_video_local(void)
 { return sc.ScreenState==FULLSCREEN && sc.ModeType==TEXT; }
 void original_text_video_flush(void (*publish)(void))
+#line 2923
 {
     if(sc.ModeType==TEXT && ConsoleInitialised && !ConsoleNoUpdates && !get_mode_change_required()) {
         /* Mode retirement can quiesce copied sends between ordinary ticks.
          * Mouse flush must rearm locally, never fall back to IRQ transport. */
         if(!ntvdm_console_video_async(TRUE)) {
             DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);return;
+#line 2950
         }
         (void)(*update_alg.calc_update)();publish();
+#line 2951
     }
 }
 void original_text_video_pause(void)
@@ -3065,6 +2477,7 @@ void original_text_video_pause(void)
  * request hardware fullscreen, map physical regen or change guest video mode
  * merely because the frontend switches its visible surface. */
 int original_text_video_sync_route(void)
+#line 2955
 {
     BOOL requested=FALSE;
     DWORD desired;

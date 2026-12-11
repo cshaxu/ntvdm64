@@ -183,11 +183,11 @@ extern void (*BIOS[]) IPT0();
 #endif /* bop */
 
 #ifdef PTY
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: PTY"
 #endif
 
 #ifdef GEN_DRVR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: GEN_DRVR"
 #endif
 
 #ifdef LIM
@@ -197,15 +197,14 @@ extern void return_from_call IPT0();
 #endif
 
 #ifdef SUSPEND
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: SUSPEND"
 #endif
 
 #ifdef CDROM
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: CDROM"
 #endif /* CDROM */
 
+#line 209
 extern void worm_init IPT0();
 extern void worm_io IPT0();
 
@@ -213,15 +212,10 @@ extern void cmd_install IPT0();
 extern void cmd_load IPT0();
 
 #ifdef DPMI
-#error Unsupported excluded original configuration
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: DPMI"
 #endif
 
+#line 225
 extern void reset IPT0();
 extern void illegal_bop IPT0();
 extern void illegal_op_int IPT0();
@@ -249,7 +243,7 @@ extern void unexpected_int IPT0();
 extern void Get_build_id IPT0();
 
 #ifdef WIN_VTD
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: WIN_VTD"
 #endif /* WIN_VTD */
 
 #ifdef EGG
@@ -292,91 +286,67 @@ extern void bootstrap2 IPT0();
 extern void bootstrap3 IPT0();
 
 #ifdef NOVELL
-#error DIVERGENCE MVDM-HOST-DIV-528: NOVELL platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NOVELL"
 #endif
 
+#line 314
 #ifdef	MSWDVR
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
 
+#line 322
 #ifdef	NOVELL_IPX
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NOVELL_IPX"
 #endif
 
+#line 328
 #ifdef	NOVELL_TCPIP
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: NOVELL_TCPIP"
 #endif
 
+#line 333
 #ifdef WINSOCK
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: WINSOCK"
 #endif /* WINSOCK */
 
 #ifdef SWINAPI
-#error DIVERGENCE MVDM-HOST-DIV-529: SWINAPI platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: SWINAPI"
 #endif /* SWINAPI */
 
+#line 343
 #if	defined(SOFTWIN_API) || defined(SWIN_HFX)
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif	/* SOFTWIN_API or SWIN_HFX */
 
+#line 348
 #if	defined(SOFTWIN_API)
-#error DIVERGENCE MVDM-HOST-DIV-528: SOFTWIN_API platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SOFTWIN_API"
 #endif	/* SOFTWIN_API */
 
 #ifdef SWIN_HAW
-#error DIVERGENCE MVDM-HOST-DIV-528: SWIN_HAW platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SWIN_HAW"
 #endif	/* SWIN_HAW */
 
 #ifdef ANSI
 extern void host_reset(void);
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* ! NTVDM */
 extern void display_string(char *);
 extern void clear_string(void);
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 372
 #ifdef ANSI
 extern void smeg_collect_data(void);
 extern void smeg_freeze_data(void);
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 380
 extern void softpc_version IPT0();
 
 #ifdef NTVDM
@@ -396,205 +366,23 @@ extern void MS_HDos_bop(void);
 #endif	/* NTVDM */
 
 #ifdef GISP_CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #endif	/* GISP_CPU */
 
 #ifdef HFX
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: HFX"
 #endif /* HFX */
 
 #ifdef DOS_APP_LIC
-#error DIVERGENCE MVDM-HOST-DIV-531: DOS_APP_LIC branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: DOS_APP_LIC"
 #endif
 
 IMPORT int soft_reset;
 
 #if	defined(SPC386) && defined(WDCTRL_BOP)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: #if	defined(SPC386) && defined(WDCTRL_BOP)"
 #endif	/* SPC386 && WDCTRL_BOP */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

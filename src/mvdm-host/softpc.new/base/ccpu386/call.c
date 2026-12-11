@@ -44,9 +44,9 @@ CALLF
    IU32 op1[2]       /* offset:segment pointer */
    )
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
+#line 50
    {
    IU16  new_cs;	/* The destination */
    IU32 new_ip;
@@ -86,13 +86,10 @@ CALLF
       validate_stack_space(USE_SP, (ISM32)NR_ITEMS_2);
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 96
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C
@@ -198,8 +195,8 @@ CALLF
 	 /* update stack segment */
 	 load_SS_cache(new_ss, ss_descr_addr, &ss_entry);
 	 SET_ESP(new_sp);
-#line 204
 
+#line 205
 	 /*
 	    FORM NEW STACK, VIZ
 	    
@@ -253,12 +250,10 @@ IFN1(
 
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 264
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C
@@ -266,15 +261,10 @@ IFN1(
        */
 
 #ifdef TAKE_PROT_MODE_LIMIT_FAULT
-#error Optional CCPU protected-mode limit profile is not supported
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_PROT_MODE_LIMIT_FAULT"
 #endif /* TAKE_PROT_MODE_LIMIT_FAULT */
 
+#line 280
       /* The Soft486 EDL CPU does not take Protected Mode limit failues
        * for the instructions with relative offsets, Jxx, LOOPxx, JCXZ,
        * JMP rel and CALL rel, or instructions with near offsets,
@@ -316,12 +306,10 @@ IFN1(
 
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 327
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C
@@ -329,15 +317,10 @@ IFN1(
        */
 
 #ifdef TAKE_PROT_MODE_LIMIT_FAULT
-#error Optional CCPU protected-mode limit profile is not supported
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_PROT_MODE_LIMIT_FAULT"
 #endif /* TAKE_PROT_MODE_LIMIT_FAULT */
 
+#line 343
       /* The Soft486 EDL CPU does not take Protected Mode limit failues
        * for the instructions with relative offsets, Jxx, LOOPxx, JCXZ,
        * JMP rel and CALL rel, or instructions with near offsets,

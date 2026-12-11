@@ -718,6 +718,12 @@ retain only necessary results/hashes/conclusions in tracked task evidence,
 then remove unneeded output. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.
 
+Owner2026-12-11: all Full runtime packages and guest/media working fixtures
+must use owned short paths under `O:/tmp`; do not execute them from long
+repository build paths. Test source, logs and retained evidence remain in
+the task build directory. The shared staging and guest-copy helpers own
+the short-path allocation and cleanup; do not introduce parallel copies.
+
 Owner clarification: `O:/tmp` test stages and guest installation copies are
 also disposable. Every test must join its owned processes, preserve the
 necessary result, failure diagnostics and hashes in its task record, and
@@ -1121,3 +1127,17 @@ into multiple real residual blocks. Record the byte-sensitive before/after
 counts and preserve conditional-path #line correctness. This approval does
 not authorize new behavioral differences or hiding format differences from
 the census; remaining functional adaptations keep their evidence and review.
+
+### Owner-directed compressed exclusion representation
+
+Owner2026-12-11 admits T495 S14 to replace physical-line padding in overlapping
+SoftPC mirrors with one explicit error per proved excluded branch, plus only
+necessary verified diagnostic controls. This supersedes any earlier requirement
+to retain blank padding or remove a necessary #line merely to reduce mirror
+counts. Preserve active original bytes and existing functional repairs. Shared
+placeholder text contains configuration information, not project-specific IDs.
+Keep those IDs, historical explanation and residual accounting in the existing
+register pair. Compare raw XP and SoftPC differences separately; normalization
+is analysis only. Necessary line-control growth is reported, never hidden as
+zero diff or offset by unrelated functional changes. All supported production
+and test configurations, exclusion rejection and diagnostic paths require proof.

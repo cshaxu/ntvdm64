@@ -37,7 +37,7 @@
 #define YYLENG_ADJUST 0
 
 #if defined(MONITOR) && !defined(CPU_40_STYLE)
-#error Excluded non-CPU40 MONITOR CPU interface
+#error "Unsupported SoftPC mirror configuration: #if defined(MONITOR) && !defined(CPU_40_STYLE)"
 #else
 #define CpuH "cpu4.h"
 #endif
@@ -99,7 +99,7 @@ extern	quick_event_delays	host_delays;
 \***************************************************************/
 #ifndef NUM_PARALLEL_PORTS
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #define NUM_PARALLEL_PORTS	3
 #endif // !NEC_98
@@ -107,7 +107,7 @@ extern	quick_event_delays	host_delays;
 
 #ifndef NUM_SERIAL_PORTS
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #define NUM_SERIAL_PORTS	4
 #endif // !NEC_98
@@ -137,7 +137,7 @@ extern	quick_event_delays	host_delays;
 #define host_pipe_init()
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif /* HUNTER */
 
 #define HOST_TIMER_TOOLONG_DELAY        15000   //BCN 1781
@@ -229,7 +229,7 @@ void *ch_malloc(unsigned int NumBytes);
 
 // from nt_bop.c
 #ifdef i386
-#error Excluded unsupported i386 host library loader
+#error "Unsupported SoftPC mirror configuration: #ifdef i386"
 #else
 #define SafeLoadLibrary(name) LoadLibrary(name)
 #endif

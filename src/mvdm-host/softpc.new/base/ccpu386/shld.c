@@ -112,7 +112,7 @@ IFN4(
       new_of = ((result ^ *pop1) & SZ2MSB(op_sz)) != 0;
       SET_OF(new_of);
 #else /* SET_UNDEFINED_SHxD_FLAG */
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !SET_UNDEFINED_SHxD_FLAG"
 #endif /* SET_UNDEFINED_SHxD_FLAG */
       }
 

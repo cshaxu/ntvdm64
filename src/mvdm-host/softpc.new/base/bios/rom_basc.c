@@ -14,15 +14,11 @@
 ]*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 26
 /*
  *    O/S include files.
  */

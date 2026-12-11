@@ -159,12 +159,10 @@ LOCAL VOID check_for_shutdown IFN1(IU16, xcode)
       c_cpu_reset();
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
+#line 168
       /* then carry on */
       c_cpu_continue();   /* DOES NOT RETURN */
       }
@@ -203,7 +201,7 @@ IFN3(
    EXT = source;
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d.\n",
@@ -259,6 +257,7 @@ IFN3(
     }
 #endif
 
+#line 258
    /* Set default mode up */
    SET_OPERAND_SIZE(GET_SR_AR_X(CS_REG));
    SET_ADDRESS_SIZE(GET_SR_AR_X(CS_REG));
@@ -267,7 +266,7 @@ IFN3(
    EXT = INTERNAL;
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d(%04x).\n",
@@ -323,6 +322,7 @@ IFN3(
       }
 #endif
 
+#line 318
    /* Set default mode up */
    SET_OPERAND_SIZE(GET_SR_AR_X(CS_REG));
    SET_ADDRESS_SIZE(GET_SR_AR_X(CS_REG));
@@ -331,7 +331,7 @@ IFN3(
    EXT = INTERNAL;
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
 	if ( GET_IDT_LIMIT() != 0 ){
@@ -388,6 +388,7 @@ IFN1(
       }
 #endif
 
+#line 379
    /* Set default mode up */
    SET_OPERAND_SIZE(GET_SR_AR_X(CS_REG));
    SET_ADDRESS_SIZE(GET_SR_AR_X(CS_REG));
@@ -396,7 +397,7 @@ IFN1(
    EXT = INTERNAL;
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
         if ( GET_IDT_LIMIT() != 0 ){
@@ -457,6 +458,7 @@ GLOBAL VOID Int0 IFN0 ()
       }
 #endif
 
+#line 444
    /* Set default mode up */
    SET_OPERAND_SIZE(GET_SR_AR_X(CS_REG));
    SET_ADDRESS_SIZE(GET_SR_AR_X(CS_REG));
@@ -466,7 +468,7 @@ GLOBAL VOID Int0 IFN0 ()
 
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
         fprintf(trace_file, "(%04x:%08x)Exception:- %d.\n",
@@ -607,6 +609,7 @@ IFN2(
       }
 #endif
 
+#line 590
    /* Set default mode up */
    SET_OPERAND_SIZE(GET_SR_AR_X(CS_REG));
    SET_ADDRESS_SIZE(GET_SR_AR_X(CS_REG));
@@ -614,7 +617,7 @@ IFN2(
 
    check_exception_env();
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
    if (show_exceptions){
 	fprintf(trace_file, "(%04x:%08x)Exception:- %d(%04x) CR2=%08x.\n",

@@ -16,8 +16,8 @@ LOCAL CHAR SccsID[]="@(#)c_debug.h	1.5 09/01/94";
 IMPORT IU32 nr_inst_break;
 IMPORT IU32 nr_data_break;
 IMPORT BOOL debug_exception_pending;
-#line 18
 
+#line 19
 /*
    Debug attributes.
  */

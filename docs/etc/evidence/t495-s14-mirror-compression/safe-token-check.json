@@ -1,0 +1,110 @@
+{
+  "cases": 188,
+  "unchanged": 186,
+  "diagnosticOnly": [
+    {
+      "source": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "profile": "msvc-x86-release",
+      "changes": [
+        {
+          "before": "3007",
+          "after": "2928",
+          "context": [
+            ")",
+            "{",
+            "DisplayErrorTerm",
+            "(",
+            "1001",
+            ",",
+            "GetLastError",
+            "(",
+            ")",
+            ",",
+            "\"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/src/nt_graph.c\"",
+            ",",
+            "2928",
+            ")",
+            ";",
+            "return",
+            ";"
+          ]
+        },
+        {
+          "before": "3015",
+          "after": "2956",
+          "context": [
+            ")",
+            ")",
+            "DisplayErrorTerm",
+            "(",
+            "1001",
+            ",",
+            "GetLastError",
+            "(",
+            ")",
+            ",",
+            "\"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/src/nt_graph.c\"",
+            ",",
+            "2956",
+            ")",
+            ";",
+            "}",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "profile": "msvc-x86-spc386-release",
+      "changes": [
+        {
+          "before": "3007",
+          "after": "2928",
+          "context": [
+            ")",
+            "{",
+            "DisplayErrorTerm",
+            "(",
+            "1001",
+            ",",
+            "GetLastError",
+            "(",
+            ")",
+            ",",
+            "\"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/src/nt_graph.c\"",
+            ",",
+            "2928",
+            ")",
+            ";",
+            "return",
+            ";"
+          ]
+        },
+        {
+          "before": "3015",
+          "after": "2956",
+          "context": [
+            ")",
+            ")",
+            "DisplayErrorTerm",
+            "(",
+            "1001",
+            ",",
+            "GetLastError",
+            "(",
+            ")",
+            ",",
+            "\"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/src/nt_graph.c\"",
+            ",",
+            "2956",
+            ")",
+            ";",
+            "}",
+            "int"
+          ]
+        }
+      ]
+    }
+  ]
+}

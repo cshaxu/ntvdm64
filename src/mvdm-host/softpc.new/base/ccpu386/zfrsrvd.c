@@ -28,7 +28,7 @@ Reserved Floating Point CPU Functions.
 #include <nt_inthk.h>
 #line 28
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
 typedef union
@@ -4875,4 +4875,5 @@ void TakeNpxExceptionInt()
 		CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
 	}
 #endif	/*SFELLOW*/
+#line 4871
 }

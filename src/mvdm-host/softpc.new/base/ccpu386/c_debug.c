@@ -72,8 +72,8 @@ typedef struct
 GLOBAL IU32 nr_inst_break = 0;	/* number of inst breakpoints active */
 GLOBAL IU32 nr_data_break = 0;	/* number of data breakpoints active */
 GLOBAL BOOL debug_exception_pending = FALSE;
-#line 74
 
+#line 75
 LOCAL INST_BREAK i_brk[NR_BRKS];
 LOCAL DATA_BREAK d_brk[NR_BRKS];
 

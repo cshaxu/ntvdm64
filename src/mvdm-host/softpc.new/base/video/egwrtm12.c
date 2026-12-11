@@ -121,18 +121,10 @@ SIGNALS ISSUED	  :	NONE
 /* [5.1.1 #DEFINES]							*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 136
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 
 
@@ -154,54 +146,9 @@ SIGNALS ISSUED	  :	NONE
 [7.1 INTERMODULE DATA DEFINITIONS]				*/
 
 #ifdef A_VID
-#error Excluded unsupported original A_VID writer-table profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A_VID"
 #else
+#line 205
 VOID	ega_mode1_chn_b_write(ULONG, ULONG);
 VOID	ega_mode1_chn_w_write(ULONG, ULONG);
 VOID	ega_mode1_chn_b_fill(ULONG, ULONG, ULONG);
@@ -282,9 +229,9 @@ fill_alternate_bytes IFN3(byte *, start, byte *, end, byte, value )
 }
 
 #ifdef  BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
+#line 288
 #define first_half(wd)      (wd & 0xff)
 #define sec_half(wd)        ((wd & 0xff00) >> 8)
 #endif
@@ -296,7 +243,7 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 	USHORT swapped;
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 
 	if( (ULONG) dest & 1 )
@@ -319,7 +266,7 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 		while( len-- )
 		{
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
 			*dest = data;
 #endif
@@ -331,14 +278,10 @@ fill_both_bytes IFN3(USHORT, data, USHORT *, dest, ULONG, len )
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 342
 VOID
 ega_mode1_chn_b_write IFN2(ULONG, value, ULONG, offset )
 {
@@ -1078,9 +1021,9 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 	if(( dst & 1 ) != ( plane & 1 ))	
 	{
 #ifdef BACK_M
-#error Excluded original BACK_M graphics storage profile
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
+#line 1084
 		src++;
 		scratch++;
 #endif
@@ -1125,7 +1068,7 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 
 			value = *(UTINY *) src & (1 << plane) ? 0xff : 0;
 #ifdef BACK_M
-#error Excluded original BACK_M graphics storage profile
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 			src += 2;
 #endif
@@ -1148,7 +1091,7 @@ ega_mode2_chn_move_guts IFN8(UTINY *, eas, UTINY *, ead, LONG, count,
 
 			EGA_plane[dst] = *(UTINY *) src & (1 << plane) ? 0xff : 0;
 #ifdef BACK_M
-#error Excluded original BACK_M graphics storage profile
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 			src += 2;
 #endif
@@ -1183,7 +1126,7 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		 */
 
 #ifdef BACK_M
-#error Excluded original BACK_M graphics storage profile
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 		scr = getVideoscratch();
 #endif
@@ -1201,7 +1144,7 @@ ega_mode2_chn_move IFN5(UTINY, w, UTINY *, ead, UTINY *, eas, ULONG, count,
 		if( getDF() )
 		{
 #ifdef BACK_M
-#error Excluded original BACK_M graphics storage profile
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 			eas = eas - count + 1 + w;
 #endif

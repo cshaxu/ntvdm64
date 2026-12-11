@@ -101,6 +101,10 @@ use the following prepared installations on the Windows test host.
 Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
 `SYSTEM.DAT` also required for Windows 95. For a focused desktop, audio or
 private-drive runner, pass the same installation as `--install-source`.
+All Full runtime packages and guest/media working fixtures use owned short
+paths under `O:/tmp`. Join owned processes and remove these copies on success
+or failure after retaining concise evidence; original installations remain
+read-only. Source and logs stay in the task build directory.
 The runner copies the source into a fresh owned `O:/tmp` directory, rebases
 installed paths and applies the test profile there. Win95 hive relocation
 requires a destination the same length as the path recorded in the hive.

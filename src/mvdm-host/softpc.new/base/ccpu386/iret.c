@@ -102,13 +102,10 @@ IRET()
       new_flags = tpop(STACK_ITEM_3, NULL_BYTE_OFFSET);
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 112
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C

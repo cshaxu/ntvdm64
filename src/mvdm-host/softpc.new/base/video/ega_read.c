@@ -148,19 +148,15 @@ ERROR RECOVERY	  :	none.
 /* [5.1.1 #DEFINES]							*/
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 159
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#error Unsupported excluded EGA diagnostics configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(EGA_DUMP) || defined(EGA_STAT)"
 #else
 #ifdef EGATEST
-#error DIVERGENCE MVDM-HOST-DIV-529: EGATEST platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: EGATEST"
 #else
 #define	change_read_pointers(ptr)	read_glue_ptrs = ptr
 #endif /* EGATEST */
@@ -192,191 +188,10 @@ GLOBAL READ_POINTERS read_pointers;
 
 
 #ifndef CPU_40_STYLE	/* i.e. EVID without introducing an EVID define */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - evid */
 
+#line 380
 #ifdef C_VID
 /* C_Evid glue */
 extern read_byte_ev_glue IPT1(IU32, eaOff);
@@ -389,7 +204,7 @@ READ_POINTERS Glue_reads =
 	read_str_fwd_ev_glue
 };
 #else
-#error DIVERGENCE MVDM-HOST-DIV-539: non-C_VID branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !C_VID"
 #endif /* C_VID */
 READ_POINTERS	simple_reads;
 READ_POINTERS	pointers_mode0_nch;
@@ -507,7 +322,7 @@ rdm0_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )
     while( count-- )
     {
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
         *dest++ = *(planes + offset);
 #endif
@@ -523,7 +338,7 @@ GLOBAL IU32
 rdm1_byte_ch2 IFN1(ULONG, offset )
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 	IU32 temp, lsb;
 
@@ -555,7 +370,7 @@ GLOBAL IU32
 rdm1_word_ch2 IFN1(ULONG, offset )		/* used to correct writes to M when in mode 1 */
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 	IU32 temp1, temp2, lsb;
 
@@ -601,9 +416,9 @@ rdm1_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )	/* used to cor
 	ULONG tcount, lsb;
 
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
+#line 607
 #define	PLUS +
 #define	MINUS -
 #endif
@@ -658,68 +473,29 @@ rdm1_string_ch2 IFN3(UTINY *, dest, ULONG, offset, ULONG, count )	/* used to cor
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 669
 #if !(defined(NTVDM) && defined(MONITOR))
 GLOBAL void
 Glue_set_vid_rd_ptrs IFN1(READ_POINTERS *, handler )
 {
 #ifndef NEC_98
 #ifndef CPU_40_STYLE	/* EVID */
-#error Non-CPU40 video glue is not supported
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE - EVID */
 #endif  //NEC_98
+#line 711
 }	
 #endif /* !(NTVDM && MONITOR) */
 
+#line 714
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 723
 GLOBAL void
 update_shift_count IFN0()
 
@@ -734,7 +510,7 @@ update_shift_count IFN0()
  			 */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
  			setVideoread_shift_count(getVideoread_mapped_plane() << 3);
 #endif /* BIGEND */
@@ -784,26 +560,10 @@ ega_read_routines_update IFN0()
 #ifdef CPU_40_STYLE
 		SetReadPointers(2);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif  /* CPU_40_STYLE */
 
+#line 807
 		ram_off = TRUE;	/* prevent recalcs until ram enabled again */
 
 		return;
@@ -821,25 +581,18 @@ ega_read_routines_update IFN0()
 #ifdef CPU_40_STYLE
 				SetReadPointers(0);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
+#line 831
 				break;
 				
 			case CHAIN2:
 #ifdef CPU_40_STYLE
 				SetReadPointers(0);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
+#line 843
 				EGA_CPU.read_mapped_plane_ch2 = EGA_planes +
 							(getVideoread_mapped_plane() & 2)*EGA_PLANE_SIZE;
 				break;
@@ -849,16 +602,12 @@ ega_read_routines_update IFN0()
 #ifdef CPU_40_STYLE
 				SetReadPointers(0);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
+#line 860
 				break;
 #endif	/* VGG */
+#line 862
 		}
 	}
 	else   /* read mode 1 */
@@ -874,13 +623,9 @@ ega_read_routines_update IFN0()
 #ifdef CPU_40_STYLE
 				SetReadPointers(1);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
+#line 884
 				break;
 
 			case CHAIN2:
@@ -900,14 +645,10 @@ ega_read_routines_update IFN0()
 #line 898
 				SetReadPointers(1);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 
+#line 908
 				break;
 
 #ifdef	VGG
@@ -918,15 +659,12 @@ ega_read_routines_update IFN0()
 #ifdef CPU_40_STYLE
 				SetReadPointers(1);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
+#line 925
 				break;
 #endif	/* VGG */
+#line 927
 		}
 	}
 
@@ -934,19 +672,10 @@ ega_read_routines_update IFN0()
 	update_banking();
 
 #ifndef CPU_40_STYLE
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 #endif  //NEC_98
+#line 947
 }
 
 void
@@ -961,19 +690,16 @@ ega_read_init IFN0()
 #ifdef CPU_40_STYLE
 	SetReadPointers(2);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 
+#line 968
 	setVideoread_mapped_plane(0);
 
 	ega_read_routines_update();			/* initialise M */
 
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#error Unsupported excluded EGA diagnostics configuration
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP or EGA_STAT"
 #endif
 
 #if !defined(EGATEST) && !defined(A3CPU)
@@ -981,20 +707,10 @@ ega_read_init IFN0()
 #endif /* EGATEST */
 
 #ifndef CPU_40_STYLE
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 #endif  //NEC_98
+#line 995
 }
 
 void
@@ -1009,20 +725,10 @@ ega_read_term IFN0()
 #ifdef CPU_40_STYLE
 		SetReadPointers(3);
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 #endif  //NEC_98
+#line 1023
 }
 
 #endif /* REAL_VGA */

@@ -45,15 +45,11 @@
 #include "sas.h"
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 57
 IMPORT	struct	sequencer sequencer;
 IMPORT	struct	crt_controller crt_controller;
 IMPORT	struct	graphics_controller graphics_controller;
@@ -285,7 +281,7 @@ v7vga_extended_set_mode()
 	ULONG font_offset;
 	word clr_char;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 	set_host_pix_height(1);
 	set_banking( 0, 0 );
@@ -452,9 +448,9 @@ v7vga_extended_set_mode()
 		else
 			clr_char = vd_mode_table[video_mode].clear_char;
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 458
     	sas_fillsw(video_pc_low_regen, clr_char,
 				 (video_pc_high_regen - video_pc_low_regen)/ 2 + 1);
 #endif
@@ -464,9 +460,10 @@ v7vga_extended_set_mode()
     mouse_video_mode_changed(video_mode);
 #line 464
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif  //NEC_98
+#line 468
 }
 
 /*(

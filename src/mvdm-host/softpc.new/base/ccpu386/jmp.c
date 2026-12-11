@@ -47,9 +47,9 @@ JMPF
    IU32 op1[2]       /* offset:segment pointer */
    )
 #else
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
+#line 53
    {
    IU16  new_cs;	/* The destination */
    IU32 new_ip;
@@ -68,17 +68,10 @@ JMPF
       /* Real Mode or V86 Mode */
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 82
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C
@@ -146,12 +139,10 @@ IFN1(
 
    /* do ip limit check */
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else /* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 155
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C

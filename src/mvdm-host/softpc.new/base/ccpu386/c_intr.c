@@ -33,7 +33,7 @@ Interrupt Support.
 #include <fault.h>
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
 /*
@@ -224,18 +224,10 @@ IFN4(
       new_cs = phy_read_word(ivt_addr+2);
 
 #ifdef	TAKE_REAL_MODE_LIMIT_FAULT
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: TAKE_REAL_MODE_LIMIT_FAULT"
 #else	/* TAKE_REAL_MODE_LIMIT_FAULT */
 
+#line 239
       /* The Soft486 EDL CPU does not take Real Mode limit failures.
        * Since the Ccpu486 is used as a "reference" cpu we wish it
        * to behave a C version of the EDL Cpu rather than as a C
@@ -251,18 +243,17 @@ IFN4(
       if ( doing_fault )
       {
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
+#line 257
 	 flags |= BIT16_MASK;   /* SET RF bit */
 #endif
       }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
+#line 266
          spush(flags);
 
       spush16((IU32)GET_CS_SELECTOR());
@@ -323,18 +314,17 @@ IFN4(
 	 if ( doing_fault )
          {
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
+#line 329
 	    flags |= BIT16_MASK;   /* SET RF bit */
 #endif
          }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
+#line 338
 	    spush(flags);
 
 
@@ -398,9 +388,9 @@ IFN4(
 	 if ( doing_fault )
          {
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
+#line 404
 	    flags |= BIT16_MASK;   /* SET RF bit */
 #endif
          }
@@ -454,10 +444,9 @@ IFN4(
 
 	 /* push old flags */
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
+#line 461
 	    spush(flags);
 
 	 /* push return address */
@@ -485,31 +474,20 @@ IFN4(
       }
    EXT = INTERNAL;
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else /* !PIG */
+#line 499
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
 #endif /* PIG */
+#line 507
    /* mark successful end to interrupt */
    doing_fault = FALSE;
    doing_contributory = FALSE;
    doing_page_fault = FALSE;
    doing_double_fault = FALSE;
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
    }

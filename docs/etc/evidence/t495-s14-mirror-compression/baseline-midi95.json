@@ -1,0 +1,55 @@
+{
+  "packageId": "5FBE4894-5958-43D8-8446-6F360DCEF901",
+  "probe": "midi only, same media and endpoint; not the complete Full desktop gate",
+  "result": {
+    "result": "fail",
+    "kind": "midi",
+    "error": "Expected rendered 500Hz/1000Hz sequence was not observed\n\n1 !== 0\n"
+  },
+  "operations": [
+    {
+      "round": 1,
+      "phase": 1,
+      "guestElapsedMs": 170
+    },
+    {
+      "round": 1,
+      "phase": 2,
+      "guestElapsedMs": 0
+    },
+    {
+      "round": 1,
+      "phase": 3,
+      "guestElapsedMs": 2278
+    },
+    {
+      "round": 1,
+      "phase": 4,
+      "guestElapsedMs": 0
+    },
+    {
+      "round": 2,
+      "phase": 1,
+      "guestElapsedMs": 55
+    },
+    {
+      "round": 2,
+      "phase": 2,
+      "guestElapsedMs": 0
+    },
+    {
+      "round": 2,
+      "phase": 3,
+      "guestElapsedMs": 2208
+    },
+    {
+      "round": 2,
+      "phase": 4,
+      "guestElapsedMs": 0
+    }
+  ],
+  "endpoint": [
+    "audio-output metrics peak-rms=0.023400 audible-windows=13 peak-ratio-500=0.015662 peak-ratio-1000=0.004430",
+    "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+  ]
+}

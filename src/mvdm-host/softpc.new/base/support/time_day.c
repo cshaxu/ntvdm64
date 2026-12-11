@@ -1,9 +1,7 @@
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
+#line 7
 #include "windows.h"   /* included for Sleep() */
 
 
@@ -45,19 +43,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 61
 /*
  *    O/S include files.
  */
@@ -91,12 +85,12 @@
  * ===========================================================================
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 
+#line 98
 #ifdef XTSFD
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: XTSFD"
 #endif
 
 
@@ -107,26 +101,21 @@ BOOL UpDateInProgress(void);
 IMPORT VOID host_init_bda_timer(void);
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 117
 #ifdef ANSI
 LOCAL void get_host_timestamp(word *, word *, half_word *);
 LOCAL void write_host_timestamp(int, int);
 LOCAL void TimeToTicks(int, int, int, word *, word *);
 LOCAL void get_host_time(int *, int *, int *);
 #else
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 #endif   //NEC_98
 
+#line 130
 #define TICKS_PER_HOUR      65543L
 #define TICKS_PER_MIN       1092L
 #define TICKS_PER_SEC       18L
@@ -140,151 +129,10 @@ LOCAL void get_host_time(int *, int *, int *);
 void time_of_day()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 
+#line 288
     /*
      * BIOS function to return the number of PC interrupts since boot.
      */
@@ -299,7 +147,7 @@ void time_of_day()
      */
 
 #ifdef BSD4_2
-#error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
 
     switch (getAH()) {
@@ -317,49 +165,10 @@ void time_of_day()
             sas_store(TIMER_OVFL, 0);   /* Always write zero after read */
 
 #else   /* ! NTVDM */
-#error Excluded unsupported non-NTVDM alternative
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* NTVDM */
 
+#line 363
 	    break;
 
 	case 0x01:			/* Set time	*/
@@ -372,20 +181,16 @@ void time_of_day()
 	    sas_store(TIMER_OVFL, 0);
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 381
 	    break;
 	case 2:	/* read the real time clock	*/
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM time service profile
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 389
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -397,23 +202,9 @@ void time_of_day()
 			setCF(0);
 		}
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM time service profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 417
 		break;
 
 	case 3:	/* Set the real time clock	*/
@@ -439,10 +230,9 @@ void time_of_day()
 	case 4:	/* read the date from the real time clock	*/
 
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM time service profile
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 446
 		if( UPDATE_IN_PROGRESS )
 			setCF(1);
 		else
@@ -454,23 +244,9 @@ void time_of_day()
 			setCF(0);
 		}
 #ifndef NTVDM
-#error Excluded unsupported non-NTVDM time service profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
+#line 474
 		break;
 
 	case 5:	/* Set the date into the real time clock	*/
@@ -499,7 +275,7 @@ void time_of_day()
 		{
 			setCF(1);
 #ifdef BSD4_2
-#error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
 			return;
 		}
@@ -531,20 +307,9 @@ void time_of_day()
 
 
 #ifdef XTSFD
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: XTSFD"
 #else
+#line 548
         default:
             ; /* Do nothing */
 #endif
@@ -552,31 +317,16 @@ void time_of_day()
     setAH( 0 );
 
 #ifdef BSD4_2
-#error DIVERGENCE MVDM-HOST-DIV-528: BSD4_2 platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BSD4_2"
 #endif
 #endif   //NEC_98
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
+#line 580
 void time_int()
 {
 #ifndef NEC_98
@@ -584,90 +334,10 @@ void time_int()
      * NT port does everything in 16 bit int08 handler
      */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif	/* NTVDM */
 #endif   //NEC_98
+#line 671
 }
 
 /*
@@ -683,304 +353,19 @@ void time_int()
  *  to the time of day stuff is not needed
  */
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* ifndef NTVDM */
 
 
+#line 948
 void time_of_day_init()
 {
 #ifndef NEC_98
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* NTVDM */
 #endif   //NEC_98
+#line 984
 }
 
 

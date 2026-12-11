@@ -1,0 +1,23 @@
+{
+  "updatedExisting": 349,
+  "newEntries": 1437,
+  "newRange": [
+    "X10553",
+    "X11989"
+  ],
+  "retired": [
+    {
+      "id": "X08393",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "kind": "insert",
+      "original_line": "510",
+      "current_line": "550",
+      "removed": "0",
+      "added": "1",
+      "status": "owner-approved-repair",
+      "decision": "T495 S5 P8 owner-approved elapsed quick-event calibration: count ordinary and HLT quick ticks independently of remaining countdown; read/reset on CPU thread, preserve original qevnt algorithm. See ../t495-s5-memory-timing.md."
+    }
+  ],
+  "priorMissingDacEntry": true,
+  "functionalChangesInS14": 0
+}

@@ -59,7 +59,7 @@ SccsID = @(#)ega_write.c	1.40 12/15/95 Copyright Insignia Solutions Ltd.
 
 /* [3.1.2 DECLARATIONS]                                                 */
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#error Unsupported excluded EGA diagnostics configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(EGA_DUMP) || defined(EGA_STAT)"
 #endif
 
 extern WRT_POINTERS mode0_gen_handlers, mode0_copy_handlers;
@@ -72,14 +72,10 @@ extern WRT_POINTERS mode1_handlers, mode2_handlers;
 
 [5.1 LOCAL DECLARATIONS]						*/
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 83
 #ifndef REAL_VGA
 
 #ifdef V7VGA
@@ -88,217 +84,9 @@ GLOBAL UTINY Last_v7_fg_bg;			/* used by {ev}ga_mask_register_changed() */
 #endif
 
 #ifndef CPU_40_STYLE	/* EVID without introducing EVID define */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
+#line 302
 WRT_POINTERS *mode_chain_handler_table[] = { 0 };
 #ifdef C_VID
 
@@ -319,9 +107,9 @@ MEM_HANDLERS Glue_writes =
 	move_word_fwd_ev_glue,
 };
 #else	/* C_VID */
-#error DIVERGENCE MVDM-HOST-DIV-539: non-C_VID branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !C_VID"
 #endif	/* CVID */
+#line 325
 WRT_POINTERS dth_md0_writes;
 WRT_POINTERS dth_md2_writes;
 WRT_POINTERS simple_writes;
@@ -349,11 +137,9 @@ ULONG sr_lookup[16] =
 	0xffff0000,0xffff00ff,0xffffff00,0xffffffff
 #endif
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
+#line 357
 };
 
 GLOBAL VOID
@@ -369,89 +155,28 @@ GLOBAL ULONG calc_data_xor;
 GLOBAL ULONG calc_latch_xor;
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 380
 #if !(defined(NTVDM) && defined(MONITOR))
 GLOBAL VOID
 Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 {
 
 #ifndef CPU_40_STYLE	/* EVID */
-#error Non-CPU40 video glue is not supported
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif 	/* CPU_40_STYLE - EVID */
+#line 443
 }
 #endif /* !(NTVDM && MONITOR) */
 
+#line 446
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 455
 /*  Initialize the write module */
 
 VOID
@@ -477,26 +202,21 @@ ega_write_init IFN0()
 #endif
 
 #ifdef	JOKER
-#error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: JOKER"
 #else	/* not JOKER */
 
+#line 485
 #if defined(EGA_DUMP) || defined(EGA_STAT)
-#error Unsupported excluded EGA diagnostics configuration
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP or EGA_STAT"
 #else
 #ifdef EGATEST
-#error DIVERGENCE MVDM-HOST-DIV-529: EGATEST platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: EGATEST"
 #else
 #ifndef GISP_CPU
 #ifdef A3CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: A3CPU platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: A3CPU"
 #else
+#line 500
 	gmi_define_mem(VIDEO,&Glue_writes);
 	Glue_set_vid_wrt_ptrs( handler );
 #endif /* A3CPU */
@@ -505,6 +225,7 @@ ega_write_init IFN0()
 #endif /* EGA_DUMP || EGA_STAT */
 #endif /* JOKER */
 
+#line 508
 	ega_write_routines_update(WRITE_MODE);
 	ega_write_routines_update(RAM_MOVED);
 	ega_write_routines_update(RAM_ENABLED);
@@ -512,6 +233,7 @@ ega_write_init IFN0()
 	ega_write_routines_update(ENABLE_SET_RESET);
 	ega_write_routines_update(FUNCTION);
 #endif  //NEC_98
+#line 515
 }
 
 VOID
@@ -544,7 +266,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 	ULONG mode_and_chain;
 	WRT_POINTERS *handler;
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
 	note_entrance1("ega_write_routines_update(%d)",reason);
@@ -681,6 +403,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
  * as of 22 Jan 1993.
  */
 		case ROTATION:
+#line 686
 #ifdef CPU_40_STYLE
 				/* Write pointer change required but probably
 				 * no state change otherwise.
@@ -689,6 +412,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #endif
 			if (getVideorotate() > 0)
 			{
+#line 692
 				always_trace3("Possible unsupported data rotate mode %d chain %d rotate by %d",
 				               EGA_CPU.write_mode,
 					       EGA_CPU.chain, getVideorotate());
@@ -732,7 +456,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef VGG
 	mode_and_chain = (EGA_CPU.chain << 2) + EGA_CPU.write_mode;
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 
 	if(( EGA_CPU.saved_mode_chain != mode_and_chain )
@@ -822,33 +546,12 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #ifdef CPU_40_STYLE
 		SetWritePointers();
 #else  /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 
+#line 850
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
 		set_mark_funcs();
@@ -860,6 +563,7 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
 #endif
 	}
 #endif  //NEC_98
+#line 863
 }
 #endif /* REAL VGA */
 #endif /* EGG */

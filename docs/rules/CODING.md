@@ -214,9 +214,16 @@ Owner clarification: diagnostic line-number drift is not an independent
 reason to retain a mirror difference. Retention requires a functional repair
 or a demonstrated boundary needed to integrate original MVDM with the modern
 host. Re-audit already reviewed files under that rule. Preserve correct
-diagnostic locations while recovering original code; where an excluded body
-can retain its original line extent with #error and blank lines, remove the
-external line directives and verify all retained bytes and line positions.
+diagnostic locations while recovering original code. Owner2026-12-11 supersedes
+the physical-line-padding approach: a proved excluded branch body contains
+exactly one explicit #error, without padding, comments or nested conditions.
+Preserve its XP outer boundaries; restore necessary diagnostic file/line
+locations using verified #line directives at retained-code boundaries. Retain
+needed XP-native directives and remove compensation only after path-sensitive
+verification. Never mechanically delete all #line directives. For the same
+shared exclusion use SoftPC's explicit configuration text; local IDs and
+history belong in the existing external ledgers. Configuration differences
+remain selected according to this project's production and test profiles.
 Bookkeeping alone is not evidence that a difference must be retained.
 The existing main register and pending list form one system: pending records
 all actual residual differences, not just unapproved ones. Approved retention

@@ -190,11 +190,10 @@
 			(rate == RS_500 ? RS_250: \
 			(rate == RS_250 ? RS_300: RS_500)))
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef	NTVDM"
 #endif
 
+#line 198
 /*
  *	Unused high density floppy variables
  */
@@ -430,7 +429,7 @@
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #define MAX_FLOPPY	0x02
 #endif // !NEC_98
@@ -480,11 +479,10 @@ extern void diskette_io(void);
 extern void diskette_int(void);
 extern void diskette_post(void);
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 488
 /*
  *	Secondary external functions
  */
@@ -504,22 +502,11 @@ extern void fl_format_set(int);
 extern void fl_set_media(int);
 extern void fl_diskette_setup(void);
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
 
+#line 523
 /*
  *	Other external functions and data
  */
@@ -529,12 +516,11 @@ extern void drive_detect(int);
 extern void translate_old(int);
 extern void GetFormatParams(int *, int *, int *, int *);
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
 
+#line 538
 /*
  * External functions in the host.
  */
@@ -545,13 +531,10 @@ extern void host_attach_floppies (void);
 extern void host_detach_floppies (void);
 extern void host_flip_real_floppy_ind (void);
 #else
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 555
 /*
  *	Secondary function jump table definitions
  */

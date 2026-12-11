@@ -215,14 +215,10 @@ IMPORT	int	soft_reset;
 /* [3.1.1 #INCLUDES]                                                    */
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 226
 #include <stdio.h>
 #include TypesH
 #include StringH
@@ -379,23 +375,10 @@ static void     doseek(void);
 static int      disktobuffer(long);
 static int      buffertodisk(long);
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif				/* ANSI */
 
+#line 399
 /*
  * -----------------------------------------------------------------------
  * [5.2 LOCAL DEFINITIONS]
@@ -1498,7 +1481,7 @@ GLOBAL VOID fdisk_inb IFN2(io_addr, port, UTINY *,value)
 		 		 * sector buffer must be accessed only in 16 bit quantities
 		 		 */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 				break;
 			default:
@@ -1514,29 +1497,12 @@ GLOBAL VOID fdisk_inb IFN2(io_addr, port, UTINY *,value)
 GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 {
 #ifdef	JOKER
-#error DIVERGENCE MVDM-HOST-DIV-531: JOKER branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: JOKER"
 #else	/* JOKER */
 
+#line 1538
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 		switch (port)
 	{
@@ -1547,12 +1513,12 @@ GLOBAL VOID fdisk_inw IFN2(io_addr, port, USHORT *, value)
 #endif
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 
+#line 1554
 #if 0
-#error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: constant false"
 #else
 		dt1(DHW | PORTIO, INW_TRACE_HNDL, "inw on sector buffer", *value)
 #endif
@@ -1581,7 +1547,7 @@ GLOBAL VOID fdisk_outb IFN2(io_addr, port, UTINY, value)
 		 * byte access to sector buffer is not a good idea
 		 */
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 		break;
 	case TFPCMP:
@@ -1641,15 +1607,15 @@ GLOBAL VOID fdisk_outb IFN2(io_addr, port, UTINY, value)
 GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
 {
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 		switch (port)
 	{
 	case TFBASE:
 #if 0
-#error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #else
+#line 1653
 		dt1(DHW | PORTIO, OUTW_TRACE_HNDL, "outw to sector buffer",
 		    (unsigned) value)
 #endif
@@ -1659,10 +1625,10 @@ GLOBAL VOID fdisk_outw IFN2(io_addr, port, USHORT, value)
 #endif
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 
+#line 1666
 			break;
 	default:
 		/*
@@ -1714,14 +1680,14 @@ GLOBAL VOID fdisk_ioattach IFN0()
 		nheads = (unsigned char)(drives[0].maxhead + 1);
 		nsects = (unsigned char)(drives[0].maxsect + 1);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		patch_rom(DPB0, (unsigned char) (ncyls & 0xff));
 		patch_rom(DPB0+1, (unsigned char) (ncyls >> 8));
 		patch_rom(DPB0+2, nheads);
 		patch_rom(DPB0+0xe, nsects);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		dt1(DHW | IOAD, 0, "drive 0 wiredup, total cyls %d\n",
 		    (unsigned) ncyls)
@@ -1742,14 +1708,14 @@ GLOBAL VOID fdisk_ioattach IFN0()
 		nheads = (unsigned char)(drives[1].maxhead + 1);
 		nsects = (unsigned char)(drives[1].maxsect + 1);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		patch_rom(DPB1, (unsigned char)(ncyls & 0xff));
 		patch_rom(DPB1 + 1, (unsigned char)((ncyls >> 8)));
 		patch_rom(DPB1+2, nheads);
 		patch_rom(DPB1+0xe, nsects);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		dt1(DHW | IOAD, 0, "drive 1 wiredup, total cyls %d\n",
 		    (unsigned) ncyls)
@@ -1779,14 +1745,14 @@ GLOBAL VOID fdisk_iodetach IFN0()
 		 */
 		drives[0].wiredup = 0;
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		patch_rom(DPB0, 0);
 		patch_rom(DPB0 + 1, 0);
 		patch_rom(DPB0 + 2, 0);
 		patch_rom(DPB0 + 0xe, 0);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		dt0(DHW | IOAD, 0, "drive 0 unplugged\n")
 	}
@@ -1799,14 +1765,14 @@ GLOBAL VOID fdisk_iodetach IFN0()
 		 */
 		drives[1].wiredup = 0;
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		patch_rom(DPB1, 0);
 		patch_rom(DPB1 + 1, 0);
 		patch_rom(DPB1 + 2, 0);
 		patch_rom(DPB1 + 0xe, 0);
 #ifdef REAL_ROM
-#error DIVERGENCE MVDM-HOST-DIV-535: REAL_ROM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_ROM"
 #endif
 		dt0(DHW | IOAD, 0, "drive 1 unplugged\n")
 	}
@@ -1849,22 +1815,10 @@ GLOBAL VOID fdisk_physattach IFN1(int,driveno)
 }
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: legacy Mac"
 #endif /* macintosh */
 
+#line 1868
 GLOBAL VOID fdisk_reset IFN0()
 {
 	taskfile[WDERROR] = 0;

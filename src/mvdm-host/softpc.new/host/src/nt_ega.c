@@ -41,10 +41,10 @@
 #include "nt_egalt.h"
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */
 
+#line 48
 /* Statics */
 
 static unsigned int ega_lo_graph_0_0[256];
@@ -189,16 +189,10 @@ void nt_init_ega_lo_graph()
                         byte7 = ( i & 0x80 ) >> 7;
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif /* BIGEND */
 
+#line 202
 #ifdef LITTLEND
                         or_of_bytes01 = ( byte0 << 24 ) | ( byte0 << 16 ) |
                                                 ( byte1 << 8 ) | byte1;
@@ -232,22 +226,10 @@ void nt_init_ega_lo_graph()
 
 #ifdef BIGWIN
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif /* BIGEND */
 
+#line 251
 #ifdef LITTLEND
 
                         or_of_bytes01 = ( byte0 << 24 ) | ( byte0 << 16 ) |
@@ -353,6 +335,7 @@ void nt_init_ega_lo_graph()
                         ega_lo_graph_7_3_huge[i] = or_of_bytesef << 3;
 
 #endif /* BIGWIN */
+#line 356
                 }
 
                 ega_colour_lo_graph_deja_vu = TRUE;
@@ -414,12 +397,10 @@ void nt_init_ega_med_and_hi_graph_luts()
         byte7 = (i & 0x80) >> 7;
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif /* BIGEND */
 
+#line 423
 #ifdef LITTLEND
 
         or_of_bytes1 = (byte0 << 24) | (byte1 << 16) | (byte2 << 8) | byte3;
@@ -439,13 +420,10 @@ void nt_init_ega_med_and_hi_graph_luts()
 
 #ifdef BIGWIN
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif /*BIGEND */
 
+#line 449
 #ifdef LITTLEND
 
         or_of_bytes1 = (byte0 << 24) | (byte0 << 16) | (byte1 << 8) | byte2;
@@ -468,14 +446,10 @@ void nt_init_ega_med_and_hi_graph_luts()
         lut3_big_ptr[3*i+2] = or_of_bytes1 << 3;
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif /* BIGEND */
 
+#line 479
 #ifdef LITTLEND
 
         or_of_bytes1 = (byte0 << 24) | (byte0 << 16) | (byte1 << 8) | byte1;
@@ -506,6 +480,7 @@ void nt_init_ega_med_and_hi_graph_luts()
         lut4_huge_ptr[4*i+2]    = or_of_bytes2 << 4;
         lut4_huge_ptr[4*i+3]    = or_of_bytes1 << 4;
 #endif /* BIGWIN */
+#line 509
     }
 }
 
@@ -1664,481 +1639,5 @@ sub_note_trace5(EGA_HOST_VERBOSE,
 }
 
 #ifdef MONITOR
-#error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MONITOR"
 #endif /* MONITOR */

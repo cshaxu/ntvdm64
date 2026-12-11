@@ -6,8 +6,8 @@
 #include <stdlib.h>
 #include <setjmp.h>
 #include "ntthread.h"
-#line 8
 
+#line 9
 #define BADID   ((DWORD)-1)
 
 #define MAXDEPTH    20

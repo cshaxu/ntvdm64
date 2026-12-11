@@ -9,11 +9,10 @@
  */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 17
 void    idetect();
 void    idle_set();
 void    idle_ctl();
@@ -43,11 +42,10 @@ extern word IdleNoActivity;
 extern word ienabled;
 
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 51
 #define IDLE_tick()             idetect(IDLE_TIME_TICK)
 #define IDLE_poll()             idetect(IDLE_KYBD_POLL)
 #define IDLE_waitio()   idetect(IDLE_WAITIO)

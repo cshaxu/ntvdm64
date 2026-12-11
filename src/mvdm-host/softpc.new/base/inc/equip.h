@@ -21,66 +21,15 @@
  */
 
 #ifdef	BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 
+#line 64
 #ifdef	LITTLEND
 #ifdef	BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
+#line 84
 #ifdef	BIT_ORDER2
 typedef union 
 {
@@ -102,6 +51,7 @@ typedef union
 #endif
 #endif
 
+#line 105
 #define EQUIP_FLAG		BIOS_VAR_START + 0x10
 
 #define	RAM_SIZE_16K	0

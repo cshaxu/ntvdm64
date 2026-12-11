@@ -31,7 +31,5 @@ extern void ppi_init(void);
 extern void ppi_inb(io_addr,half_word *);
 extern void ppi_outb(io_addr,half_word);
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif

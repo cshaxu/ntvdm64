@@ -1,0 +1,5 @@
+{
+  "path": "src\\mvdm-host\\softpc.new\\base\\ccpu386\\gdpvar.h",
+  "removed": "#line 1859",
+  "reason": "Only a trailing comment follows the final conditional; no diagnostic-bearing code remains."
+}

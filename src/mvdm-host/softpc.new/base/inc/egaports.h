@@ -20,18 +20,17 @@
 	(extensions_controller.ram_bank_select.as_bfld.counter_bank_enable? \
 			EGA_PLANE_SIZE:0x10000)
 #else
-#error Excluded unsupported non-V7VGA port profile
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 
+#line 27
 	extern void ega_init IPT0();
 	extern void ega_term IPT0();
 	extern void ega_gc_outb_index IPT2(io_addr,ia,half_word,hw);
 #ifdef	HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
+#line 35
 	IMPORT VOID update_banking IPT0();
 	IMPORT VOID set_banking IPT2(IU8, rd_bank, IU8, wrt_bank);
 
@@ -65,6 +64,7 @@
 
 #endif
 
+#line 68
 #if defined(C_VID) || defined(A2CPU)
 
 /*
@@ -73,11 +73,5 @@
 
 #define Cpu_define_outb( port, func )
 #else
-#error DIVERGENCE MVDM-HOST-DIV-617: unsupported alternate host profile
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded original OR condition"
 #endif /* C_VID || A2CPU */

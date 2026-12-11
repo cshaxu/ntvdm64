@@ -91,7 +91,7 @@ GLOBALS		  :	describe what exported data objects are
 #endif /* EGG */
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
 #include "ga_mark.h"
@@ -113,36 +113,26 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 124
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 #if	defined(PROD) || (!defined(EGG))
 #define	init_dirty_recs()		dirty_next = 0
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: non-PROD EGG diagnostics"
 #endif
 #endif  //NEC_98
 
+#line 135
 #define	get_dirty_rec_total()		(dirty_next)
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 146
 #ifdef VGG
 #if	defined(PROD) || (!defined(EGG))
 #define	add_dirty_rec(line,st,len,off,fr)	{	dirty[dirty_next].line_no = (line); \
@@ -153,61 +143,27 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 						dirty_next++; \
 					}
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #else"
 #endif
 #else /* VGG */
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 #endif  //NEC_98
 
+#line 195
 #define	get_dirty_line(ind)	(dirty[(ind)].line_no)
 #define	get_dirty_start(ind)	(dirty[(ind)].start)
 #define	get_dirty_end(ind)	(dirty[(ind)].end)
 #define	get_dirty_offset(ind)	(dirty[(ind)].video_copy_offset)
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 206
 #define clear_dirty()		{setVideodirty_total(0);setVideodirty_low(0x80001);setVideodirty_high(-1);}
 #endif  //NEC_98
 
 #ifdef	NO_STRING_OPERATIONS
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: NO_STRING_OPERATIONS"
 #else
 #define	SET_VGLOBS_MARK_STRING(func)	setVideomark_string(func);
 #endif	/* NO_STRING_OPERATIONS */
@@ -216,17 +172,16 @@ int terminal_type = TERMINAL_TYPE_DEFAULT;
 /* Parts of update and paint routines assume start of screen memory is on
 a 4-byte boundary. This macro makes this true and reports if it wasn't. */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 #ifdef PROD
 #define ALIGN_SCREEN_START(start) (start &= ~3L)
 #else
-#error DIVERGENCE MVDM-HOST-DIV-503: non-PROD alternative is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
 #endif  //NEC_98
 
+#line 230
 GLOBAL LONG dirty_curs_offs = -1;		/* GLOBAL for JOKER */
 GLOBAL LONG dirty_curs_x;
 GLOBAL LONG dirty_curs_y;
@@ -241,10 +196,10 @@ GLOBAL LONG dirty_curs_y;
 	boolean	dummy_scroll IPT6(int,dummy1,int,dummy2,int,dummy3,
 			int,dummy4,int,dummy5,int,dummy6);
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM & MONITOR */
 
+#line 248
 	LOCAL VOID save_gfx_update_routines IPT0();
 	LOCAL VOID inhibit_gfx_update_routines IPT0();
 
@@ -258,12 +213,10 @@ GLOBAL LONG dirty_curs_y;
 
 
 #ifdef	HOST_SCREEN_UPDATES
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: HOST_SCREEN_UPDATES"
 #else	/* HOST_SCREEN_UPDATES */
 
+#line 267
 #define	HostUpdatedVGA()	FALSE
 #define	HostUpdatedEGA()	FALSE
 
@@ -276,15 +229,9 @@ GLOBAL LONG dirty_curs_y;
    [5.2.1 INTERNAL DATA DEFINITIONS 					*/
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 288
 byte *video_copy;		/* video_copy is now allocated in host_init_screen()'s */
 
 #ifndef macintosh
@@ -292,13 +239,13 @@ byte *video_copy;		/* video_copy is now allocated in host_init_screen()'s */
 #ifdef V7VGA
 static	DIRTY_PARTS	dirty[768];
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
 #else
-#error DIVERGENCE MVDM-HOST-DIV-521: macintosh alternative is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #endif
 #endif  //NEC_98
 
@@ -336,10 +283,10 @@ static	int	search_video_copy IFN3(int, start_line,
 		add_dirty_rec((int)((ptr-vcopy)/quarter_opl)+start_line,
 		              j<<2, (int)(k-ptr+1)<<2, ptr-video_copy-j,0);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 
+#line 343
 		ptr += quarter_opl - j;
 		/*
 		 * Don't clear out the marked area in case the plane wraps
@@ -465,9 +412,9 @@ static	int	search_video_copy_aligned IFN3(int, start_line,
 		add_dirty_rec((int)((ptr-vcopy)/quarter_opl)+start_line,
 		              j<<2, (int)(k-ptr+1)<<2, ptr-video_copy-j,0);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
+#line 471
 		ptr += quarter_opl - j;
 		/*
 		 * Don't clear out the marked area in case the plane wraps
@@ -544,11 +491,9 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 			cur_start<<3, first_line, cur_end-cur_start,
 			last_line-first_line+1);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
+#line 552
 	}
 	/* Clear out video copy */
 	for(i = &dirty[start_rec];i<end_ptr;i++)
@@ -558,15 +503,16 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 #ifdef VGG
 		j =  &video_copy[ i->video_copy_offset+(i->start>>2)+i->v7frig];
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 		do *j++ = 0; while(j<end);
 	}
 #endif  //NEC_98
+#line 566
 }
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
 #define get_char_attr(unsigned_long_ptr)     (((*(unsigned_long_ptr)) & 0xffff))
 #endif
@@ -574,7 +520,7 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
@@ -613,7 +559,7 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 #ifdef VGG
 				add_dirty_rec(cur_y,j<<2,(k<<1)+2,screen_start+(offset<<1),0);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 				break;	/* onto next line */
 			}
@@ -656,11 +602,12 @@ static	void	ega_text_paint_dirty_recs IFN2(int, start_rec, int, end_rec)
 #endif /* EGG */
 
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 #endif /* REAL_VGA */
 
+#line 664
 VOID remove_old_cursor IFN0()
 {
 #ifndef NEC_98
@@ -798,7 +745,7 @@ void	reset_paint_routines IFN0()
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 void	ega_wrap_split_text_update IFN0()
@@ -1242,7 +1189,7 @@ void ega_text_update IFN0()
 #endif /* EGG */
 
 #ifdef SEGMENTATION 			/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 /*
@@ -1867,7 +1814,7 @@ cga_hi_graph_update IFN0()
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 void	ega_wrap_split_graph_update IFN0()
@@ -2384,7 +2331,7 @@ void	ega_wrap_graph_update IFN0()
 #endif /* EGG */
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 /*---------------------  Scrolling routines --------------------------*/
@@ -2477,10 +2424,10 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
  */
 
 #ifdef DUMB_TERMINAL
-#error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
 
+#line 2484
 		/* originally dummy was char [2] */
 		/* unfortunately doing (short) *dummy */
 		/* causes a bus error on M88K */
@@ -2512,7 +2459,7 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	    }
 	    width = (int)(top_right_ptr - top_left_ptr + 4);
 #ifdef DUMB_TERMINAL
-#error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
 
 	/* Do the host stuff */
@@ -2590,7 +2537,7 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	/* Fill exposed area of buffer */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
 	data = (attr << 8) | ' ';
 #endif
@@ -2729,7 +2676,7 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 	/* Fill exposed area of buffer */
 
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
 	data = (attr << 8) | ' ';
 #endif
@@ -2805,10 +2752,10 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
  */
 
 #ifdef DUMB_TERMINAL
-#error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
 
+#line 2812
 		/* originally dummy was char [2] */
 		/* unfortunately doing (short) *dummy */
 		/* causes a bus error on M88K */
@@ -2840,7 +2787,7 @@ boolean cga_text_scroll_up IFN6(int, start, int, width, int, height,
 	    }
 	    width = (int)(top_right_ptr - top_left_ptr + 1) << 1;
 #ifdef DUMB_TERMINAL
-#error DIVERGENCE MVDM-HOST-DIV-527: DUMB_TERMINAL branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
 
 	/* do the host stuff */
@@ -3244,7 +3191,7 @@ boolean vga_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
 
 	UNUSED(dummy);
@@ -3275,7 +3222,7 @@ boolean vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
 
 	UNUSED(dummy_arg);
@@ -3361,14 +3308,10 @@ boolean v7vga_graph_scroll_down IFN6(int, start, int, width, int, height,
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 3372
 /*ARGSUSED5*/
 boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int, attr, int, lines,int,dummy)
@@ -3376,7 +3319,7 @@ boolean ega_graph_scroll_up IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
 
 	UNUSED(dummy);
@@ -3408,7 +3351,7 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 	int start_offset,tlx,tly;
 	boolean status;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
 #else   //NEC_98
 	
 	UNUSED(dummy_arg);
@@ -3435,12 +3378,14 @@ boolean ega_graph_scroll_down IFN6(int, start, int, width, int, height,
 }
 #endif /* EGG */
 
+#line 3438
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 #endif /* REAL_VGA */
 
+#line 3444
 /*ARGSUSED0*/
 boolean	dummy_scroll IFN6(int,dummy1,int,dummy2,int,dummy3,int,
 				dummy4,int,dummy5,int,dummy6)
@@ -3460,100 +3405,10 @@ boolean	dummy_scroll IFN6(int,dummy1,int,dummy2,int,dummy3,int,
 /*---------------------  End of scrolling routines --------------------------*/
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
+#line 3557
 #ifdef	EGG
 /*
  * Given an offset into CGA memory return the offset
@@ -3609,14 +3464,14 @@ GLOBAL VOID cga_mark_string IFN2(int, laddr, int, haddr)
 }
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 GLOBAL VOID ega_mark_byte IFN1(int, off_in)
 {
 #ifndef NEC_98
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
 	register int offset = off_in>>2;
 
@@ -3637,7 +3492,7 @@ GLOBAL VOID ega_mark_word IFN1(int, addr)
 {
 #ifndef NEC_98
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
 
 	register	int	offset1 = addr >> 2;
@@ -3661,7 +3516,7 @@ GLOBAL VOID ega_mark_wfill IFN3(int, laddr, int, haddr, int, col)
 {
 #ifndef NEC_98
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
 
 	register	int	offset1 = laddr >> 2;
@@ -3686,7 +3541,7 @@ GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 {
 #ifndef NEC_98
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
 	register	int	offset1 = laddr >> 2;
 	register	int	offset2 = haddr >> 2;
@@ -3707,29 +3562,24 @@ GLOBAL VOID ega_mark_string IFN2(int, laddr, int, haddr)
 #endif /* EGG */
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 GLOBAL VOID screen_refresh_required IFN0()
 {
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
+#line 3724
 #ifndef CPU_40_STYLE
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else
+#line 3733
 	setVideodirty_total(1000000L);
 #endif	/* CPU_40_STYLE */
 #endif  //      NEC_98
@@ -3738,7 +3588,7 @@ GLOBAL VOID screen_refresh_required IFN0()
 #ifdef EGG
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 LOCAL MARKING_TYPE curr_mark_type;
@@ -3759,14 +3609,13 @@ set_mark_funcs IFN0()
 
 #ifndef NEC_98
 #ifndef CPU_40_STYLE	/* EVID */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
+#line 3767
 			SetMarkPointers(0);
 #endif	/* CPU_40_STYLE - EVID */
 #endif  //NEC_98
+#line 3770
 			break;
 
 #ifndef NEC_98
@@ -3778,11 +3627,9 @@ set_mark_funcs IFN0()
 			update_alg.mark_string = (T_mark_string)cga_mark_string;
 
 #ifndef CPU_40_STYLE	/* EVID */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
+#line 3786
 			SetMarkPointers(1);
 #endif	/* CPU_40_STYLE - EVID */
 
@@ -3790,16 +3637,10 @@ set_mark_funcs IFN0()
 
 		case	EGA_GRAPHICS_MARKING:
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
+#line 3803
 			update_alg.mark_byte = (T_mark_byte)ega_mark_byte;
 			update_alg.mark_word = (T_mark_word)ega_mark_word;
 			update_alg.mark_fill = (T_mark_fill)ega_mark_string;
@@ -3810,17 +3651,13 @@ set_mark_funcs IFN0()
 			{
 				case UNCHAINED:
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
+#line 3818
 #ifndef CPU_40_STYLE	/* EVID */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
+#line 3824
 					SetMarkPointers(2);
 #endif	/* CPU_40_STYLE - EVID */
 #endif /* GORE */
@@ -3834,22 +3671,19 @@ set_mark_funcs IFN0()
 #ifdef	VGG
 				case CHAIN4:
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: GORE"
 #else
+#line 3842
 #ifndef CPU_40_STYLE	/* EVID */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE - EVID */
+#line 3848
 					SetMarkPointers(3);
 #endif	/* CPU_40_STYLE - EVID */
 #endif /* GORE */
 					break;
 #endif	/* VGG */
+#line 3853
 			}
 
 			break;
@@ -3858,12 +3692,14 @@ set_mark_funcs IFN0()
 			assert1(NO,"Unknown marking type %d", (int) curr_mark_type);
 			break;
 #endif  //NEC_98
+#line 3861
 	}
 }
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
 
+#line 3865
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
@@ -3879,9 +3715,9 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 #ifndef NEC_98
 		case	TEXT_SCROLL:
 #if defined(NTVDM) && defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: defined(NTVDM) && defined(MONITOR)"
 #else
+#line 3885
 			update_alg.scroll_up = text_scroll_up;
 			update_alg.scroll_down = text_scroll_down;
 #endif	/* NTVDM & MONITOR */
@@ -3935,6 +3771,7 @@ GLOBAL void set_gfx_update_routines IFN3(T_calc_update, update_routine,
 
 #endif /* REAL_VGA */
 
+#line 3938
 #ifndef cursor_changed
 void cursor_changed IFN2(int, x, int, y)
 {
@@ -3946,15 +3783,13 @@ void cursor_changed IFN2(int, x, int, y)
 	setVideodirty_total(getVideodirty_total() + 1);
 #endif  //NEC_98
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
+#line 3955
 }
 #endif
 
+#line 3958
 void host_cga_cursor_has_moved IFN2(int, x, int, y)
 {
 	cursor_changed(x,y);
@@ -3969,233 +3804,14 @@ void base_cursor_shape_changed IFN0()
 
 #ifndef REAL_VGA
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif
 
+#line 4195
 #if defined(VGG) || defined(EGG)
 
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 /* ============================================================================
@@ -4281,7 +3897,7 @@ GLOBAL void enable_gfx_update_routines IFN0()
 
 #endif /* VGG */
 #ifdef SEGMENTATION 		/* See note with first use of this flag */
-#error Excluded unsupported SEGMENTATION configuration
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 #ifdef NTVDM
@@ -4294,1072 +3910,10 @@ int RectDefined;
 int RectTop, RectBottom, RectLeft, RectRight;
 
 #ifdef MONITOR
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif	/* MONITOR */
 
+#line 5363
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::: Text handling routines :::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -5446,17 +4000,9 @@ void paint_text_rect(int screen_start)
 {
 #ifndef NEC_98
 #ifdef MONITOR
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #else
+#line 5460
     int offset = (RectTop * (get_offset_per_line()<<1)) + (RectLeft<<2);
 #endif
 
@@ -5469,7 +4015,7 @@ void paint_text_rect(int screen_start)
 
     (*paint_screen)(offset + screen_start,			/* Start Offset */
 #ifdef MONITOR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #else
 		   RectLeft*get_pix_char_width(),RectTop*get_host_char_height(),
 #endif
@@ -5479,6 +4025,7 @@ void paint_text_rect(int screen_start)
     RectDefined = FALSE;	/* Rectangle painted */
     ExpandCount = 0;
 #endif  //NEC_98
+#line 5482
 }
 
 #ifndef MONITOR
@@ -5964,6 +4511,7 @@ void jazz_text_update()
 #endif /* NTVDM */
 #endif /* REAL_VGA */
 
+#line 5967
 extern void host_stream_io_update(half_word *, word);
 
 #ifndef NEC_98
@@ -5972,12 +4520,10 @@ void stream_io_update(void)
 {
 
 #ifdef MONITOR
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif
 
+#line 5981
     if (*stream_io_dirty_count_ptr) {
         host_start_update();
         host_stream_io_update(stream_io_buffer, *stream_io_dirty_count_ptr);
@@ -5990,1103 +4536,7 @@ void stream_io_update(void)
 #endif
 #endif // !NEC_98
 
+#line 5993
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif  //NEC_98

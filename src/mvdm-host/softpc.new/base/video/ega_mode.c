@@ -105,7 +105,7 @@ GLOBALS		  :	uses EGA_GRAPH struct, specially display_state to decide which mode
 #include	"host_gfx.h"
 
 #ifdef GORE
-#error DIVERGENCE MVDM-HOST-DIV-525: GORE platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GORE"
 #endif /* GORE */
 
 /* [3.1.2 DECLARATIONS]                                                 */
@@ -123,14 +123,10 @@ boolean	(*choose_display_mode)();
 
 /* [5.1.1 #DEFINES]							*/
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 134
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]			*/
 
 /* [5.1.3 PROCEDURE() DECLARATIONS]					*/
@@ -542,131 +538,10 @@ DISPLAY_MODE	mode;
 {
 #ifndef NEC_98
 #ifndef NTVDM
-#error Unsupported excluded non-NTVDM video update configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif /* NTVDM */
 #endif   //NEC_98
+#line 670
 }
 
 

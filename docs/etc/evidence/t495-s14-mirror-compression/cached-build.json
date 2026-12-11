@@ -1,0 +1,19 @@
+{
+  "entry": "full cached build",
+  "exit": 0,
+  "sha256": "420255b9187c65412685eb47a85d9378407384a9fee17dd0aa8337c55a5d46ad",
+  "tail": [
+    "[192/200] Generating original-softpc-keymouse.lib",
+    "[193/200] Generating original-softpc-support.lib",
+    "[194/200] Generating original-softpc-system.lib",
+    "[195/200] Generating original-softpc-video.lib",
+    "[196/200] Generating ntvdm.exe",
+    "   Creating library ntvdm.lib and object ntvdm.exp",
+    "Generating code",
+    "Finished generating code",
+    "-- PASS: VdmTib owner=dpmiint.obj bytes=1652 address=0x7417a0; no overlapping symbol",
+    "[1/2] C:\\WINDOWS\\system32\\cmd.exe /C \"cd /D O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release && cmd /d /c O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/wow32/msvc-x86.cmd C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ninja.exe -C O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/wow32 wow32.dll\"",
+    "ninja: Entering directory `O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/wow32'",
+    "ninja: no work to do."
+  ]
+}

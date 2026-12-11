@@ -65,40 +65,9 @@ FMStatusRead(
     )
 {
 #if 0 // This should work but doesn't (ReadFile fails)
-#error Unsupported original inactive configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
+#line 102
         *data = Status;
 }
 
@@ -151,7 +120,7 @@ FMDataWrite(
                 if ((data & 1) && !(Status & 0x40)) {
                     dprintf2(("Timer 1 started"));
 #if 0
-#error Unsupported original inactive configuration
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #else
                     Status |= 0xC0; // simulate immediate expiry of timer1
 #endif
@@ -162,7 +131,7 @@ FMDataWrite(
                 if ((data & 2) && !(Status & 0x20)) {
                     dprintf2(("Timer 2 started"));
 #if 0
-#error Unsupported original inactive configuration
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #else
                     Status |= 0xA0; // simulate immediate expiry of timer2
 #endif
@@ -197,15 +166,9 @@ FMPortWrite(
         if(!WriteFile(HFM, &PortData, Position * sizeof(PortData[0]),
           &bytesWritten, NULL)) {
 #if DBG
-#error Unsupported original inactive configuration
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: native FM debugging"
 #endif //DBG
+#line 209
              return FALSE;
         }
     }

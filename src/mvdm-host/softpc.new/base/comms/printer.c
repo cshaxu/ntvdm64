@@ -67,19 +67,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 83
 /*
  *    O/S include files.
  */
@@ -87,11 +83,10 @@
 #include TypesH
 #include TimeH
 #ifdef SYSTEMV
-#error DIVERGENCE MVDM-HOST-DIV-529: SYSTEMV platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: SYSTEMV"
 #endif
 
+#line 95
 /*
  * SoftPC include files
  */
@@ -109,7 +104,7 @@
 
 #include "debug.h"
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
 
@@ -141,29 +136,9 @@
 #endif
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 167
 static half_word output_reg[NUM_PARALLEL_PORTS];
 static half_word control_reg[NUM_PARALLEL_PORTS];
 #define NOTBUSY		(IU8)0x80
@@ -239,11 +214,11 @@ sys_addr lp16BitPrtBusy;
  */
 
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
 
+#line 247
 /*
  * ============================================================================
  * Internal functions & macros
@@ -262,10 +237,9 @@ sys_addr lp16BitPrtBusy;
  * monitors.
  */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 269
 #if defined(NTVDM) && defined(MONITOR)
 
 static BOOL intel_setup = FALSE;
@@ -284,18 +258,10 @@ static sys_addr state_addr;
 #define set_state(adap,val)	(sas_store_no_check(state_addr+(adap),(val)))
 
 #else /* NTVDM && MONITOR */
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) && defined(MONITOR)"
 #endif /* NTVDM && MONITOR */
 
+#line 299
 static void printer_inb IPT2(io_addr, port, half_word *, value);
 static void printer_outb IPT2(io_addr, port, half_word, value);
 static void notbusy_check IPT1(int,adapter);
@@ -310,7 +276,7 @@ static void notbusy_check IPT1(int,adapter);
 void printer_post IFN1(int,adapter)
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	/*
 	 * Set up BIOS data area.
@@ -321,17 +287,9 @@ void printer_post IFN1(int,adapter)
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 335
 #if defined(NTVDM) && defined(MONITOR)
 static void lpr_state_outa_event IFN1(long,adapter)
 {
@@ -347,24 +305,13 @@ static void lpr_state_out_event IFN1(long,adapter)
 }
 
 #else	/* NTVDM && MONITOR */
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM) && defined(MONITOR)"
 #endif	/* NTVDM && MONITOR */
 #endif // !NEC_98
 
+#line 366
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 static void printer_inb IFN2(io_addr,port, half_word *,value)
 #endif // !NEC_98
@@ -389,21 +336,18 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 	switch(port)
 	{
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 395
 	case DATA_OFFSET:
                 *value = output_reg[adapter];
 #endif // !NEC_98
 		break;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 407
 	case STATUS_OFFSET:
 		switch(get_state(adapter))
 		{
@@ -435,9 +379,9 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 			delete_q_event(handle_for_out_event[adapter]);
                         lpr_state_out_event(adapter);
 #else
-#error Unsupported excluded delayed printer interrupt configuration
-
+#error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #endif /* DELAYED INTS */
+#line 441
 			break;
     	case STATE_OUTA:
 			notbusy_check(adapter);		/* <chrisP 11Sep91> */
@@ -446,9 +390,9 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 			delete_q_event(handle_for_outa_event[adapter]);
 			lpr_state_outa_event(adapter);
 #else
-#error Unsupported excluded delayed printer interrupt configuration
-
+#error "Unsupported SoftPC mirror configuration: DELAYED_INTS"
 #endif
+#line 452
 			break;
     	default:	
 			note_trace1(PRINTER_VERBOSE,
@@ -459,9 +403,9 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 #endif // !NEC_98
 		break;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 465
 	case CONTROL_OFFSET:
 		*value = get_control(adapter) | CONTROL_REG_MASK;
 		negate(*value, STROBE);
@@ -477,26 +421,22 @@ static void printer_inb IFN2(io_addr,port, half_word *,value)
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	int	adapter, i;
 	half_word old_control;
 #ifdef PC_CONFIG
-#error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PC_CONFIG"
 #endif
 
 
+#line 500
 	note_trace2(PRINTER_VERBOSE,"outb to printer port %#x with value %#x",
 	            port, value);
 
@@ -539,7 +479,7 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 			       mark the device busy */
 
 #if !defined(MONITOR)
-#error Non-MONITOR printer status is not supported
+#error "Unsupported SoftPC mirror configuration: #if !defined(MONITOR)"
 #else /* NTVDM && !MONITOR */
 			set_status(adapter, 0x7F);
 #endif
@@ -558,9 +498,9 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 		switch(port)
 		{
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 564
 		case DATA_OFFSET:
 #if defined(NTVDM)
 			set_state(adapter, STATE_DATA);
@@ -570,48 +510,10 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 			break;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 
+#line 615
 		case STATUS_OFFSET:
 			/* Not possible */
 			break;
@@ -622,16 +524,14 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 			set_control(adapter, value);
 #endif // !NEC_98
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 628
 			if (low_high(old_control, value, INIT_P))
 #ifdef PC_CONFIG
-#error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PC_CONFIG"
 #else
+#line 635
 				/* this was a call to host_print_doc - <chrisP 28Aug91> */
 				host_reset_print(adapter);
 #endif
@@ -658,27 +558,17 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 #endif // !NEC_98
 
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
+#line 670
 				       /*
 				 	* Send the stored internal buffer to
 				 	* the printer
 				 	*/
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 682
                                 	if(host_print_byte(adapter,output_reg[adapter]) == FALSE)
 					{
 				    		set_status(adapter, (IU8)(get_status(adapter) & ~ERROR)); /* active Low */
@@ -691,7 +581,7 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
                                     		/* clear ERROR condition */
                                     		set_status(adapter, (IU8)(get_status(adapter) | ERROR));
 #if defined(NTVDM) && !defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: defined(NTVDM) && !defined(MONITOR)"
 #else /* NTVDM && !MONITOR */
 				    		set_status(adapter,
 					       	(IU8)(get_status(adapter) & ~NOTBUSY));
@@ -703,19 +593,19 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 					}
 #endif // !NEC_98
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 			}
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 713
 			else if (high_low(old_control, value, STROBE)
 				 	&& get_state(adapter) == STATE_OUT)
 #endif // !NEC_98
 			{
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 				if (value & IRQ)
 #endif // !NEC_98
@@ -728,10 +618,9 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 					 * printer status.
 					 */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 735
 					set_state(adapter, STATE_READY);
 					notbusy_check(adapter);
 #endif // !NEC_98
@@ -752,11 +641,10 @@ static void printer_outb IFN2(io_addr,port, half_word,value)
 
 #ifndef NEC_98
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif // !NEC_98
+#line 760
 			break;
 		}
 #ifndef NEC_98
@@ -776,7 +664,7 @@ void printer_status_changed IFN1(int,adapter)
 
 	/* check whether the printer has just changed state to NOTBUSY */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	notbusy_check(adapter);
 #endif // !NEC_98
@@ -789,7 +677,7 @@ void printer_status_changed IFN1(int,adapter)
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 static void notbusy_check IFN1(int,adapter)
 #endif // !NEC_98
@@ -817,34 +705,9 @@ static void notbusy_check IFN1(int,adapter)
 
 	/* <chrisP 11Sep91> allow not busy at leading edge of ack pulse too */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 848
 	if (	 (get_state(adapter) == STATE_READY ||
 #if defined(NTVDM)
 		  get_state(adapter) == STATE_DATA ||
@@ -854,16 +717,16 @@ static void notbusy_check IFN1(int,adapter)
 	     &&	!(host_lpt_status(adapter) & HOST_LPT_BUSY))
 	{
 #if defined(NTVDM) && !defined(MONITOR)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && !defined(MONITOR)"
 #else /* NTVDM && !MONITOR */
 		set_status(adapter, (IU8)(get_status(adapter) | NOTBUSY));
 #endif /* NTVDM && !MONITOR */
 
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
+#line 867
 		if (get_control(adapter) & IRQ)
                 {
 			ica_hw_interrupt(0, CPU_PRINTER_INT, 1);
@@ -872,34 +735,19 @@ static void notbusy_check IFN1(int,adapter)
 #endif // !NEC_98
 }
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 883
 /*
 ** Initialise the printer port required.
 */
 void printer_init IFN1(int,adapter)
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 903
 	io_addr i;
 
 	io_define_inb( lpt_adapter[adapter], printer_inb );
@@ -955,9 +803,9 @@ void printer_init IFN1(int,adapter)
 #ifdef ANSI
 void printer_setup_table(sys_addr table_addr)
 #else /* ANSI */
-#error Excluded unsupported non-ANSI printer configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
+#line 961
 {
 #ifndef NEC_98
     int i;
@@ -1008,6 +856,7 @@ void printer_setup_table(sys_addr table_addr)
 
 #endif
 
+#line 1011
 #ifndef NEC_98
 #ifdef NTVDM
 void printer_is_being_closed(int adapter)
@@ -1016,86 +865,19 @@ void printer_is_being_closed(int adapter)
 #if defined(MONITOR)
 	set_state(adapter, STATE_READY);
 #else
-#error Excluded unsupported non-MONITOR printer configuration
-
+#error "Unsupported SoftPC mirror configuration: alternative to #if defined(MONITOR)"
 #endif
+#line 1022
 }
 
 #endif
 #endif // !NEC_98
 
 #ifdef PS_FLUSHING
-#error DIVERGENCE MVDM-HOST-DIV-530: PS_FLUSHING platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
 
+#line 1064
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

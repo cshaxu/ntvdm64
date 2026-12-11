@@ -43,19 +43,10 @@ typedef enum  {
 #define SAS_MAX_TYPE		SAS_DANGEROUS
 
 #else /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-514: non-CPU40 branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef CPU_40_STYLE"
 #endif /* CPU_40_STYLE else */
 
+#line 59
 #define SAS_TYPE_TO_STRING(type) (\
 		((type) == SAS_RAM)? "RAM" :\
 		((type) == SAS_VIDEO)? "VIDEO" :\
@@ -108,168 +99,10 @@ extern IU8 *NtGetPtrToLinAddrByte IPT1(IU32, lin_addr);
 extern host_addr Start_of_M_area;       /* host addr (char *) of start of M */
 extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #else /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-616: unsupported non-CPU40 SAS interface
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef CPU_40_STYLE"
 #endif /* ! CPU_40_STYLE */
 
+#line 273
 /********************************************************/
 /* this marco is used as a replacement for cpu_sw_interrupt */
 
@@ -294,15 +127,10 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 /* Memory bounds for the colour graphics adaptor */
 
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 
+#line 306
 #ifndef HERC_REGEN_BUFF
 #define CGA_REGEN_BUFF	0xB8000L
 #define MDA_REGEN_BUFF	0xB0000L
@@ -336,9 +164,9 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 342
 #define BIOS_START_OFFSET	0x0000L
 #define BIOS1_END_SEGMENT	0xF000L
 #define BIOS1_END_OFFSET 	0x7000L 	/* End of 1st half of ROM */
@@ -348,7 +176,7 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #define	BAD_OP			0xC5		/* filling RAM for the use of */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #define	BASIC_ROM		0xFE000L	/* Start of Basic Rom */
 #define ROM_START		0xC0000L	/* Start of Expansion ROM @ 768k */
@@ -361,10 +189,10 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #define	START_OFFSET		0xFFF0
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
+#line 368
 /*
  * The follwoing are the offsets for the entry points to the
  * BIOS function calls.  These will be loaded into the interrupt vector
@@ -382,9 +210,9 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #ifndef GISP_SVGA
 #define VIDEO_IO_OFFSET		0xF065
 #else		/* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA  */
+#line 388
 #define VIDEO_IO_RE_ENTRY	0xF06C
 #define MEMORY_SIZE_OFFSET	0xF841
 #define EQUIPMENT_OFFSET	0xF84D
@@ -473,7 +301,7 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #ifndef GISP_SVGA 
 #define EGA_ENTRY_OFF	0x0898
 #else	 	/* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
 
 /* Off set info for EGA character tables */
@@ -717,12 +545,12 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #ifdef EGG
 #define EGA_ROM_START		0xC0000L	/* start of EGA BIOS ROM */
 #ifdef STINGER
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: STINGER"
 #else		/* ~STINGER */
 #ifdef V7VGA
 #define EGA_ROM_END		0xC8000L	/* DIVERGENCE: reserve read_video_rom's full 32 KiB. */
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef V7VGA"
 #endif /* V7VGA */
 #endif		/* STINGER */
 #endif		/* EGG */
@@ -742,261 +570,10 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 
 #else		/* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */
 
+#line 1000
 /*
  * Offsets for a set of instructions that are used in virtualisation
  * of our bios accesses (eg IO) on 386 & later processors.
@@ -1043,45 +620,15 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 
 /* Union for accessing an entry in the Interrupt Vector table */
 #ifdef BACK_M
-#error Excluded unsupported BACK_M configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else /* BACK_M */
 
+#line 1073
 #ifdef BIGEND
-#error DIVERGENCE MVDM-HOST-DIV-524: BIGEND platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIGEND"
 #endif
 
+#line 1085
 #ifdef LITTLEND
 typedef union   {
 		double_word all;
@@ -1096,150 +643,5 @@ typedef union   {
 #endif /* BACK_M */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

@@ -38,7 +38,7 @@ void nls_init(void);
 extern char szDoomMsg[];
 extern char szSysErrMsg[];
 #ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-512: X86GFX branch is not selected for these consumers; see mirror register.
+#error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
 extern wchar_t wszHideMouseMenuStr[];
 extern wchar_t wszDisplayMouseMenuStr[];

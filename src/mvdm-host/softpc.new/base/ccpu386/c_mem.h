@@ -23,11 +23,11 @@ IMPORT UTINY *pg_end;	/* point up to which host may safely read
    n = new posn, o = old posn. */
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* !PIG */
+#line 29
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
 #define DIFF_INST_BYTE(n, o) ((n) - (o))
 #endif /* BACK_M */
@@ -35,13 +35,13 @@ IMPORT UTINY *pg_end;	/* point up to which host may safely read
 
 /* To get next inst. byte and move pointer to next inst. byte. */
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* !PIG */
+#line 41
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
+#line 45
 #define GET_INST_BYTE(x) \
    ( (x) >= pg_end ? ccpu_new_code_page(&(x)) : *(x)++ )
 #endif /* BACK_M */
@@ -51,19 +51,10 @@ IMPORT UTINY *pg_end;	/* point up to which host may safely read
 /* >>>>>>>>>>>>>>>> KOSHER FORM <<<<<<<<<<<<<<<< */
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
 
+#line 67
 #define phy_read_byte(x)	((IU8)(phy_r8((PHY_ADDR)x)))
 #define phy_read_word(x)	((IU16)(phy_r16((PHY_ADDR)x)))
 #define phy_read_dword(x)	((IU32)(phy_r32((PHY_ADDR)x)))

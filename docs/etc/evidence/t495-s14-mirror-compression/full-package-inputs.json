@@ -1,0 +1,702 @@
+[
+  {
+    "source": "full2",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-win31-standard",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-wow-native-launch",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-win30-enhanced",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-fatcmp95",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-compat95-version",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-guest-lfn",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "retry-wow-sol-options",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "quiet-win31-desktop-audio",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  },
+  {
+    "source": "quiet-win95-desktop-audio",
+    "runtime-manifest.json": [
+      {
+        "Name": "run16.exe",
+        "Sha256": "E0058F200FF77503E7C4F44FFFC3D201C7F3D78191149E2377BA68FFFC0ABBF6",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntsrv.exe",
+        "Sha256": "E67A871CC0CF674C3E1193D25E7E2A5CC0769AD0F1CEF9C0E1DEDFDA296E85FC",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntcon.exe",
+        "Sha256": "2DDC8FA005411F368723002721C5A092D9F5E515788CE61E0C3D094B80EBE097",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntvdm.exe",
+        "Sha256": "D4F3C97A4282672E7F4FB37B7F3AD65EEC940F6FF09AB981C536E2342B350942",
+        "Machine": 332
+      },
+      {
+        "Name": "ntvwm.exe",
+        "Sha256": "82EA2054AA58BD09B70C68C7EDFF093B6FD8E5634E560653A784D35E61E1B62B",
+        "Machine": 34404
+      },
+      {
+        "Name": "ntmon.exe",
+        "Sha256": "C8A6D4B44ACF5F5E16F9892876CAA985391C2D47BE014E7035E9AB732600F35B",
+        "Machine": 34404
+      },
+      {
+        "Name": "WOW32.DLL",
+        "Sha256": "BC2A1F87B720E48CF1BBF338A1B24E6BA033836C75527908A480180ACD73D1E8",
+        "Machine": 332
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "Sha256": "EEC7426CE28484CF9F92A1DFBBF70948C8E9A4DC38F2E648F0FDC96BA232ED14",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook32.dll",
+        "Sha256": "0A8D1EFDF3317B77AA90F770C4AEB5E57EAC18DDC94A52EA870A99F44CABCA9B",
+        "Machine": 332
+      },
+      {
+        "Name": "nthook64.dll",
+        "Sha256": "A370F8B43866BE0F3AC01C19F660FD866D83ADB02376E1AAB4D1F1C486ADD410",
+        "Machine": 34404
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "Sha256": "9F4D84A8587FD262EF50FF332FA470293BDF305A22CD61776D8707C4ECBA031D",
+        "Machine": 332
+      },
+      {
+        "Name": "NTVDMD.DLL",
+        "Sha256": "E1131AC7486AF26CCBC6AE34ED4466898AAE3C6E8C027EEB4A5876AA7B5AB09C",
+        "Machine": 332
+      },
+      {
+        "Name": "VJOY.DLL",
+        "Sha256": "F7B2D085BEFF52CCF7BA8502EBF3C9056E085E804CD2A2961BBDC2ABA4994918",
+        "Machine": 332
+      }
+    ]
+  }
+]

@@ -29,15 +29,11 @@
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 41
 /*
  *    O/S include files.
  */
@@ -54,10 +50,10 @@
 #include "host_qev.h"
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif
 
+#line 61
 #include "host_gfx.h"
 
 static void dummy_alarm()
@@ -75,29 +71,19 @@ void time_strobe()
     static   boolean   video_off   = FALSE;
 
 #if !defined(REAL_TIMER) && !defined(NTVDM)
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: #if !defined(REAL_TIMER) && !defined(NTVDM)"
 #endif
 
 #ifdef HUNTER
-#error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: HUNTER"
 #endif    
 
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
+#line 101
         /*
          * Check to see if the screen is currently enabled.
          */
@@ -116,7 +102,7 @@ void time_strobe()
             }
         }
 #ifdef	EGA_DUMP
-#error DIVERGENCE MVDM-HOST-DIV-527: EGA_DUMP branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: EGA_DUMP"
 #endif
 }
 

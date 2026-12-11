@@ -40,15 +40,11 @@
 
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 52
 IMPORT	byte	crtc_0_7_protect;
 IMPORT	byte	crtc_0_8_protect;
 IMPORT	byte	crtc_9_b_protect;

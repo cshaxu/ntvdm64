@@ -20,7 +20,7 @@ Interface routines used by BIOS code.
 #include <xt.h>
 
 #if 0
-#error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
 
 #include <c_main.h>

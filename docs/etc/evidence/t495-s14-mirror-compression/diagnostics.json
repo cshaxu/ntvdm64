@@ -1,0 +1,6464 @@
+{
+  "markers": {
+    "1": {
+      "file": "base/bios/cmos_bis.c",
+      "line": 47
+    },
+    "2": {
+      "file": "base/bios/cmos_bis.c",
+      "line": 128
+    },
+    "3": {
+      "file": "base/bios/equipmnt.c",
+      "line": 33
+    },
+    "4": {
+      "file": "base/bios/mem_size.c",
+      "line": 30
+    },
+    "5": {
+      "file": "base/bios/reset.c",
+      "line": 31
+    },
+    "6": {
+      "file": "base/bios/reset.c",
+      "line": 117
+    },
+    "7": {
+      "file": "base/bios/reset.c",
+      "line": 170
+    },
+    "8": {
+      "file": "base/bios/reset.c",
+      "line": 327
+    },
+    "9": {
+      "file": "base/bios/reset.c",
+      "line": 372
+    },
+    "10": {
+      "file": "base/bios/reset.c",
+      "line": 482
+    },
+    "11": {
+      "file": "base/bios/reset.c",
+      "line": 492
+    },
+    "12": {
+      "file": "base/bios/reset.c",
+      "line": 671
+    },
+    "13": {
+      "file": "base/bios/reset.c",
+      "line": 680
+    },
+    "14": {
+      "file": "base/bios/reset.c",
+      "line": 872
+    },
+    "15": {
+      "file": "base/bios/reset.c",
+      "line": 930
+    },
+    "16": {
+      "file": "base/bios/reset.c",
+      "line": 950
+    },
+    "17": {
+      "file": "base/bios/reset.c",
+      "line": 975
+    },
+    "18": {
+      "file": "base/bios/reset.c",
+      "line": 979
+    },
+    "19": {
+      "file": "base/bios/reset.c",
+      "line": 1011
+    },
+    "20": {
+      "file": "base/bios/reset.c",
+      "line": 1047
+    },
+    "21": {
+      "file": "base/bios/reset.c",
+      "line": 1064
+    },
+    "22": {
+      "file": "base/bios/reset.c",
+      "line": 1072
+    },
+    "23": {
+      "file": "base/bios/reset.c",
+      "line": 1191
+    },
+    "24": {
+      "file": "base/bios/reset.c",
+      "line": 1195
+    },
+    "25": {
+      "file": "base/bios/reset.c",
+      "line": 1243
+    },
+    "26": {
+      "file": "base/bios/reset.c",
+      "line": 1248
+    },
+    "27": {
+      "file": "base/bios/reset.c",
+      "line": 1283
+    },
+    "28": {
+      "file": "base/bios/rom_basc.c",
+      "line": 26
+    },
+    "29": {
+      "file": "base/bios/slave_bs.c",
+      "line": 46
+    },
+    "30": {
+      "file": "base/bios/tape_io.c",
+      "line": 7
+    },
+    "31": {
+      "file": "base/bios/tape_io.c",
+      "line": 34
+    },
+    "32": {
+      "file": "base/bios/tape_io.c",
+      "line": 78
+    },
+    "33": {
+      "file": "base/bios/tape_io.c",
+      "line": 114
+    },
+    "34": {
+      "file": "base/bios/tape_io.c",
+      "line": 159
+    },
+    "35": {
+      "file": "base/bios/tape_io.c",
+      "line": 248
+    },
+    "36": {
+      "file": "base/bios/tape_io.c",
+      "line": 271
+    },
+    "37": {
+      "file": "base/bios/tape_io.c",
+      "line": 306
+    },
+    "38": {
+      "file": "base/bios/tape_io.c",
+      "line": 319
+    },
+    "39": {
+      "file": "base/bios/tape_io.c",
+      "line": 384
+    },
+    "40": {
+      "file": "base/bios/tape_io.c",
+      "line": 393
+    },
+    "41": {
+      "file": "base/bios/tape_io.c",
+      "line": 428
+    },
+    "42": {
+      "file": "base/bios/tape_io.c",
+      "line": 443
+    },
+    "43": {
+      "file": "base/ccpu386/bound.c",
+      "line": 49
+    },
+    "44": {
+      "file": "base/ccpu386/c_bsic.h",
+      "line": 100
+    },
+    "45": {
+      "file": "base/ccpu386/c_debug.c",
+      "line": 75
+    },
+    "46": {
+      "file": "base/ccpu386/c_debug.c",
+      "line": 270
+    },
+    "47": {
+      "file": "base/ccpu386/c_debug.c",
+      "line": 343
+    },
+    "48": {
+      "file": "base/ccpu386/c_debug.h",
+      "line": 19
+    },
+    "49": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 239
+    },
+    "50": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 257
+    },
+    "51": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 266
+    },
+    "52": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 329
+    },
+    "53": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 338
+    },
+    "54": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 404
+    },
+    "55": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 461
+    },
+    "56": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 499
+    },
+    "57": {
+      "file": "base/ccpu386/c_intr.c",
+      "line": 507
+    },
+    "58": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 38
+    },
+    "59": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 41
+    },
+    "60": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 53
+    },
+    "61": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 164
+    },
+    "62": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 205
+    },
+    "63": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 213
+    },
+    "64": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 252
+    },
+    "65": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 306
+    },
+    "66": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 336
+    },
+    "67": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 468
+    },
+    "68": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 498
+    },
+    "69": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 538
+    },
+    "70": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 547
+    },
+    "71": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 585
+    },
+    "72": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 598
+    },
+    "73": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 607
+    },
+    "74": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 639
+    },
+    "75": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 768
+    },
+    "76": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 775
+    },
+    "77": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 783
+    },
+    "78": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 808
+    },
+    "79": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1254
+    },
+    "80": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1714
+    },
+    "81": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1717
+    },
+    "82": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1735
+    },
+    "83": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1737
+    },
+    "84": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1745
+    },
+    "85": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1747
+    },
+    "86": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1749
+    },
+    "87": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 1752
+    },
+    "88": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 2363
+    },
+    "89": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 2387
+    },
+    "90": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 2848
+    },
+    "91": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3324
+    },
+    "92": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3340
+    },
+    "93": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3513
+    },
+    "94": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3681
+    },
+    "95": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3724
+    },
+    "96": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3806
+    },
+    "97": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3990
+    },
+    "98": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 3998
+    },
+    "99": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4009
+    },
+    "100": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4011
+    },
+    "101": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4016
+    },
+    "102": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4203
+    },
+    "103": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4332
+    },
+    "104": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4351
+    },
+    "105": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4359
+    },
+    "106": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4365
+    },
+    "107": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4385
+    },
+    "108": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4419
+    },
+    "109": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4444
+    },
+    "110": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4488
+    },
+    "111": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4492
+    },
+    "112": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4499
+    },
+    "113": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4684
+    },
+    "114": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4726
+    },
+    "115": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4783
+    },
+    "116": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4817
+    },
+    "117": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4833
+    },
+    "118": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4843
+    },
+    "119": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4847
+    },
+    "120": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4855
+    },
+    "121": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4887
+    },
+    "122": {
+      "file": "base/ccpu386/c_main.c",
+      "line": 4924
+    },
+    "123": {
+      "file": "base/ccpu386/c_main.h",
+      "line": 182
+    },
+    "124": {
+      "file": "base/ccpu386/c_mem.h",
+      "line": 29
+    },
+    "125": {
+      "file": "base/ccpu386/c_mem.h",
+      "line": 41
+    },
+    "126": {
+      "file": "base/ccpu386/c_mem.h",
+      "line": 45
+    },
+    "127": {
+      "file": "base/ccpu386/c_mem.h",
+      "line": 67
+    },
+    "128": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 202
+    },
+    "129": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 211
+    },
+    "130": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 226
+    },
+    "131": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 245
+    },
+    "132": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 272
+    },
+    "133": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 708
+    },
+    "134": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 756
+    },
+    "135": {
+      "file": "base/ccpu386/c_oprnd.h",
+      "line": 1058
+    },
+    "136": {
+      "file": "base/ccpu386/c_page.c",
+      "line": 75
+    },
+    "137": {
+      "file": "base/ccpu386/c_page.h",
+      "line": 225
+    },
+    "138": {
+      "file": "base/ccpu386/c_reg.c",
+      "line": 52
+    },
+    "139": {
+      "file": "base/ccpu386/c_reg.h",
+      "line": 404
+    },
+    "140": {
+      "file": "base/ccpu386/c_stack.c",
+      "line": 38
+    },
+    "141": {
+      "file": "base/ccpu386/c_stack.c",
+      "line": 310
+    },
+    "142": {
+      "file": "base/ccpu386/c_stack.c",
+      "line": 388
+    },
+    "143": {
+      "file": "base/ccpu386/c_stack.h",
+      "line": 95
+    },
+    "144": {
+      "file": "base/ccpu386/c_stack.h",
+      "line": 112
+    },
+    "145": {
+      "file": "base/ccpu386/c_tlb.c",
+      "line": 530
+    },
+    "146": {
+      "file": "base/ccpu386/c_tlb.c",
+      "line": 540
+    },
+    "147": {
+      "file": "base/ccpu386/c_tlb.c",
+      "line": 809
+    },
+    "148": {
+      "file": "base/ccpu386/c_tlb.c",
+      "line": 820
+    },
+    "149": {
+      "file": "base/ccpu386/c_tsksw.c",
+      "line": 29
+    },
+    "150": {
+      "file": "base/ccpu386/c_tsksw.c",
+      "line": 290
+    },
+    "151": {
+      "file": "base/ccpu386/c_tsksw.c",
+      "line": 342
+    },
+    "152": {
+      "file": "base/ccpu386/c_tsksw.c",
+      "line": 506
+    },
+    "153": {
+      "file": "base/ccpu386/c_tsksw.c",
+      "line": 570
+    },
+    "154": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 168
+    },
+    "155": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 253
+    },
+    "156": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 255
+    },
+    "157": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 258
+    },
+    "158": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 313
+    },
+    "159": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 315
+    },
+    "160": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 318
+    },
+    "161": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 374
+    },
+    "162": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 376
+    },
+    "163": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 379
+    },
+    "164": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 438
+    },
+    "165": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 441
+    },
+    "166": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 444
+    },
+    "167": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 584
+    },
+    "168": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 587
+    },
+    "169": {
+      "file": "base/ccpu386/c_xcptn.c",
+      "line": 590
+    },
+    "170": {
+      "file": "base/ccpu386/c_xfer.c",
+      "line": 150
+    },
+    "171": {
+      "file": "base/ccpu386/c_xfer.c",
+      "line": 177
+    },
+    "172": {
+      "file": "base/ccpu386/call.c",
+      "line": 50
+    },
+    "173": {
+      "file": "base/ccpu386/call.c",
+      "line": 96
+    },
+    "174": {
+      "file": "base/ccpu386/call.c",
+      "line": 205
+    },
+    "175": {
+      "file": "base/ccpu386/call.c",
+      "line": 264
+    },
+    "176": {
+      "file": "base/ccpu386/call.c",
+      "line": 280
+    },
+    "177": {
+      "file": "base/ccpu386/call.c",
+      "line": 327
+    },
+    "178": {
+      "file": "base/ccpu386/call.c",
+      "line": 343
+    },
+    "179": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 35
+    },
+    "180": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 65
+    },
+    "181": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 258
+    },
+    "182": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 286
+    },
+    "183": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 1285
+    },
+    "184": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 1313
+    },
+    "185": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 1317
+    },
+    "186": {
+      "file": "base/ccpu386/ccpusas4.c",
+      "line": 1435
+    },
+    "187": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 200
+    },
+    "188": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 213
+    },
+    "189": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 226
+    },
+    "190": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 239
+    },
+    "191": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 252
+    },
+    "192": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 265
+    },
+    "193": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 278
+    },
+    "194": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 291
+    },
+    "195": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 304
+    },
+    "196": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 317
+    },
+    "197": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 330
+    },
+    "198": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 343
+    },
+    "199": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 356
+    },
+    "200": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 369
+    },
+    "201": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 382
+    },
+    "202": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 395
+    },
+    "203": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 410
+    },
+    "204": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 425
+    },
+    "205": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 440
+    },
+    "206": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 455
+    },
+    "207": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 470
+    },
+    "208": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 485
+    },
+    "209": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 500
+    },
+    "210": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 515
+    },
+    "211": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 530
+    },
+    "212": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 545
+    },
+    "213": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 560
+    },
+    "214": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 575
+    },
+    "215": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 590
+    },
+    "216": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 605
+    },
+    "217": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 620
+    },
+    "218": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 635
+    },
+    "219": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 650
+    },
+    "220": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 665
+    },
+    "221": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 680
+    },
+    "222": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 695
+    },
+    "223": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 708
+    },
+    "224": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 721
+    },
+    "225": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 736
+    },
+    "226": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 751
+    },
+    "227": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 764
+    },
+    "228": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 777
+    },
+    "229": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 790
+    },
+    "230": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 803
+    },
+    "231": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 816
+    },
+    "232": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 829
+    },
+    "233": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 842
+    },
+    "234": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 855
+    },
+    "235": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 868
+    },
+    "236": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 881
+    },
+    "237": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 894
+    },
+    "238": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 907
+    },
+    "239": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 920
+    },
+    "240": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 933
+    },
+    "241": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 946
+    },
+    "242": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 959
+    },
+    "243": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 972
+    },
+    "244": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 985
+    },
+    "245": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 998
+    },
+    "246": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1011
+    },
+    "247": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1024
+    },
+    "248": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1037
+    },
+    "249": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1050
+    },
+    "250": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1063
+    },
+    "251": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1076
+    },
+    "252": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1089
+    },
+    "253": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1102
+    },
+    "254": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1115
+    },
+    "255": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1128
+    },
+    "256": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1141
+    },
+    "257": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1154
+    },
+    "258": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1167
+    },
+    "259": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1180
+    },
+    "260": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1193
+    },
+    "261": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1206
+    },
+    "262": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1219
+    },
+    "263": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1232
+    },
+    "264": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1245
+    },
+    "265": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1258
+    },
+    "266": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1271
+    },
+    "267": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1284
+    },
+    "268": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1297
+    },
+    "269": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1310
+    },
+    "270": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1323
+    },
+    "271": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1336
+    },
+    "272": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1349
+    },
+    "273": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1362
+    },
+    "274": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1375
+    },
+    "275": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1388
+    },
+    "276": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1401
+    },
+    "277": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1414
+    },
+    "278": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1427
+    },
+    "279": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1440
+    },
+    "280": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1453
+    },
+    "281": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1466
+    },
+    "282": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1479
+    },
+    "283": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1492
+    },
+    "284": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1505
+    },
+    "285": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1518
+    },
+    "286": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1531
+    },
+    "287": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1544
+    },
+    "288": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1557
+    },
+    "289": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1570
+    },
+    "290": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1583
+    },
+    "291": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1596
+    },
+    "292": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1609
+    },
+    "293": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1622
+    },
+    "294": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1635
+    },
+    "295": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1648
+    },
+    "296": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1661
+    },
+    "297": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1674
+    },
+    "298": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1687
+    },
+    "299": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1700
+    },
+    "300": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1713
+    },
+    "301": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1726
+    },
+    "302": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1739
+    },
+    "303": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1752
+    },
+    "304": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1765
+    },
+    "305": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1778
+    },
+    "306": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1791
+    },
+    "307": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1804
+    },
+    "308": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1817
+    },
+    "309": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1830
+    },
+    "310": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1843
+    },
+    "311": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1856
+    },
+    "312": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1869
+    },
+    "313": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1882
+    },
+    "314": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1895
+    },
+    "315": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1908
+    },
+    "316": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1921
+    },
+    "317": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1934
+    },
+    "318": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1947
+    },
+    "319": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1960
+    },
+    "320": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1973
+    },
+    "321": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1986
+    },
+    "322": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 1999
+    },
+    "323": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2012
+    },
+    "324": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2025
+    },
+    "325": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2038
+    },
+    "326": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2051
+    },
+    "327": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2064
+    },
+    "328": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2077
+    },
+    "329": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2090
+    },
+    "330": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2103
+    },
+    "331": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2116
+    },
+    "332": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2129
+    },
+    "333": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2142
+    },
+    "334": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2155
+    },
+    "335": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2168
+    },
+    "336": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2181
+    },
+    "337": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2194
+    },
+    "338": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2207
+    },
+    "339": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2220
+    },
+    "340": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2233
+    },
+    "341": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2246
+    },
+    "342": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2259
+    },
+    "343": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2338
+    },
+    "344": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2351
+    },
+    "345": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2364
+    },
+    "346": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2377
+    },
+    "347": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2390
+    },
+    "348": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2403
+    },
+    "349": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2416
+    },
+    "350": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2429
+    },
+    "351": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2442
+    },
+    "352": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2455
+    },
+    "353": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2468
+    },
+    "354": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2481
+    },
+    "355": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2494
+    },
+    "356": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2507
+    },
+    "357": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2520
+    },
+    "358": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2533
+    },
+    "359": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2546
+    },
+    "360": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2559
+    },
+    "361": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2572
+    },
+    "362": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2585
+    },
+    "363": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2598
+    },
+    "364": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2611
+    },
+    "365": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2624
+    },
+    "366": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2637
+    },
+    "367": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2650
+    },
+    "368": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2663
+    },
+    "369": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2676
+    },
+    "370": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2689
+    },
+    "371": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2702
+    },
+    "372": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2715
+    },
+    "373": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2728
+    },
+    "374": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2741
+    },
+    "375": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2754
+    },
+    "376": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2767
+    },
+    "377": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2780
+    },
+    "378": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2793
+    },
+    "379": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2806
+    },
+    "380": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2819
+    },
+    "381": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2832
+    },
+    "382": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2845
+    },
+    "383": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2858
+    },
+    "384": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2871
+    },
+    "385": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2884
+    },
+    "386": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2897
+    },
+    "387": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2910
+    },
+    "388": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2923
+    },
+    "389": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2936
+    },
+    "390": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2949
+    },
+    "391": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2962
+    },
+    "392": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2975
+    },
+    "393": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 2988
+    },
+    "394": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3000
+    },
+    "395": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3013
+    },
+    "396": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3025
+    },
+    "397": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3037
+    },
+    "398": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3049
+    },
+    "399": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3061
+    },
+    "400": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3073
+    },
+    "401": {
+      "file": "base/ccpu386/cpu4gen.h",
+      "line": 3086
+    },
+    "402": {
+      "file": "base/ccpu386/fpu.c",
+      "line": 486
+    },
+    "403": {
+      "file": "base/ccpu386/fpu.c",
+      "line": 1770
+    },
+    "404": {
+      "file": "base/ccpu386/fpu.c",
+      "line": 1886
+    },
+    "405": {
+      "file": "base/ccpu386/fpu.c",
+      "line": 3253
+    },
+    "407": {
+      "file": "base/ccpu386/in.c",
+      "line": 95
+    },
+    "408": {
+      "file": "base/ccpu386/in.c",
+      "line": 101
+    },
+    "409": {
+      "file": "base/ccpu386/iret.c",
+      "line": 112
+    },
+    "410": {
+      "file": "base/ccpu386/jmp.c",
+      "line": 53
+    },
+    "411": {
+      "file": "base/ccpu386/jmp.c",
+      "line": 82
+    },
+    "412": {
+      "file": "base/ccpu386/jmp.c",
+      "line": 155
+    },
+    "413": {
+      "file": "base/ccpu386/lgdt.c",
+      "line": 44
+    },
+    "414": {
+      "file": "base/ccpu386/lgdt.c",
+      "line": 62
+    },
+    "415": {
+      "file": "base/ccpu386/lidt.c",
+      "line": 45
+    },
+    "416": {
+      "file": "base/ccpu386/lidt.c",
+      "line": 60
+    },
+    "417": {
+      "file": "base/ccpu386/lxs.c",
+      "line": 51
+    },
+    "418": {
+      "file": "base/ccpu386/lxs.c",
+      "line": 74
+    },
+    "419": {
+      "file": "base/ccpu386/lxs.c",
+      "line": 97
+    },
+    "420": {
+      "file": "base/ccpu386/lxs.c",
+      "line": 120
+    },
+    "421": {
+      "file": "base/ccpu386/lxs.c",
+      "line": 143
+    },
+    "422": {
+      "file": "base/ccpu386/mov.c",
+      "line": 127
+    },
+    "423": {
+      "file": "base/ccpu386/ntthread.c",
+      "line": 9
+    },
+    "424": {
+      "file": "base/ccpu386/ntthread.c",
+      "line": 17
+    },
+    "425": {
+      "file": "base/ccpu386/ntthread.c",
+      "line": 184
+    },
+    "426": {
+      "file": "base/ccpu386/ntthread.c",
+      "line": 187
+    },
+    "427": {
+      "file": "base/ccpu386/ntthread.c",
+      "line": 252
+    },
+    "428": {
+      "file": "base/ccpu386/out.c",
+      "line": 87
+    },
+    "429": {
+      "file": "base/ccpu386/out.c",
+      "line": 91
+    },
+    "430": {
+      "file": "base/ccpu386/ret.c",
+      "line": 94
+    },
+    "431": {
+      "file": "base/ccpu386/sgdt.c",
+      "line": 45
+    },
+    "432": {
+      "file": "base/ccpu386/sgdt.c",
+      "line": 67
+    },
+    "433": {
+      "file": "base/ccpu386/sidt.c",
+      "line": 45
+    },
+    "434": {
+      "file": "base/ccpu386/sidt.c",
+      "line": 68
+    },
+    "435": {
+      "file": "base/ccpu386/zfrsrvd.c",
+      "line": 28
+    },
+    "436": {
+      "file": "base/ccpu386/zfrsrvd.c",
+      "line": 4866
+    },
+    "437": {
+      "file": "base/ccpu386/zfrsrvd.c",
+      "line": 4868
+    },
+    "438": {
+      "file": "base/ccpu386/zfrsrvd.c",
+      "line": 4871
+    },
+    "439": {
+      "file": "base/comms/com.c",
+      "line": 28
+    },
+    "440": {
+      "file": "base/comms/com.c",
+      "line": 72
+    },
+    "441": {
+      "file": "base/comms/com.c",
+      "line": 127
+    },
+    "442": {
+      "file": "base/comms/com.c",
+      "line": 146
+    },
+    "443": {
+      "file": "base/comms/com.c",
+      "line": 168
+    },
+    "444": {
+      "file": "base/comms/com.c",
+      "line": 192
+    },
+    "445": {
+      "file": "base/comms/com.c",
+      "line": 290
+    },
+    "446": {
+      "file": "base/comms/com.c",
+      "line": 305
+    },
+    "447": {
+      "file": "base/comms/com.c",
+      "line": 348
+    },
+    "448": {
+      "file": "base/comms/com.c",
+      "line": 456
+    },
+    "449": {
+      "file": "base/comms/com.c",
+      "line": 558
+    },
+    "450": {
+      "file": "base/comms/com.c",
+      "line": 612
+    },
+    "451": {
+      "file": "base/comms/com.c",
+      "line": 633
+    },
+    "452": {
+      "file": "base/comms/com.c",
+      "line": 680
+    },
+    "453": {
+      "file": "base/comms/com.c",
+      "line": 721
+    },
+    "454": {
+      "file": "base/comms/com.c",
+      "line": 742
+    },
+    "455": {
+      "file": "base/comms/com.c",
+      "line": 756
+    },
+    "456": {
+      "file": "base/comms/com.c",
+      "line": 1095
+    },
+    "457": {
+      "file": "base/comms/com.c",
+      "line": 1122
+    },
+    "458": {
+      "file": "base/comms/com.c",
+      "line": 1175
+    },
+    "459": {
+      "file": "base/comms/com.c",
+      "line": 1181
+    },
+    "460": {
+      "file": "base/comms/com.c",
+      "line": 1213
+    },
+    "461": {
+      "file": "base/comms/com.c",
+      "line": 1229
+    },
+    "462": {
+      "file": "base/comms/com.c",
+      "line": 1241
+    },
+    "463": {
+      "file": "base/comms/com.c",
+      "line": 1253
+    },
+    "464": {
+      "file": "base/comms/com.c",
+      "line": 1268
+    },
+    "465": {
+      "file": "base/comms/com.c",
+      "line": 1279
+    },
+    "466": {
+      "file": "base/comms/com.c",
+      "line": 1299
+    },
+    "467": {
+      "file": "base/comms/com.c",
+      "line": 1310
+    },
+    "468": {
+      "file": "base/comms/com.c",
+      "line": 1334
+    },
+    "469": {
+      "file": "base/comms/com.c",
+      "line": 1345
+    },
+    "470": {
+      "file": "base/comms/com.c",
+      "line": 1357
+    },
+    "471": {
+      "file": "base/comms/com.c",
+      "line": 1368
+    },
+    "472": {
+      "file": "base/comms/com.c",
+      "line": 1396
+    },
+    "473": {
+      "file": "base/comms/com.c",
+      "line": 1423
+    },
+    "474": {
+      "file": "base/comms/com.c",
+      "line": 1449
+    },
+    "475": {
+      "file": "base/comms/com.c",
+      "line": 1500
+    },
+    "476": {
+      "file": "base/comms/com.c",
+      "line": 1511
+    },
+    "477": {
+      "file": "base/comms/com.c",
+      "line": 1536
+    },
+    "478": {
+      "file": "base/comms/com.c",
+      "line": 1562
+    },
+    "479": {
+      "file": "base/comms/com.c",
+      "line": 1589
+    },
+    "480": {
+      "file": "base/comms/com.c",
+      "line": 1600
+    },
+    "481": {
+      "file": "base/comms/com.c",
+      "line": 1628
+    },
+    "482": {
+      "file": "base/comms/com.c",
+      "line": 1640
+    },
+    "483": {
+      "file": "base/comms/com.c",
+      "line": 1702
+    },
+    "484": {
+      "file": "base/comms/com.c",
+      "line": 1713
+    },
+    "485": {
+      "file": "base/comms/com.c",
+      "line": 1744
+    },
+    "486": {
+      "file": "base/comms/com.c",
+      "line": 1756
+    },
+    "487": {
+      "file": "base/comms/com.c",
+      "line": 1767
+    },
+    "488": {
+      "file": "base/comms/com.c",
+      "line": 1804
+    },
+    "489": {
+      "file": "base/comms/com.c",
+      "line": 1815
+    },
+    "490": {
+      "file": "base/comms/com.c",
+      "line": 1826
+    },
+    "491": {
+      "file": "base/comms/com.c",
+      "line": 1852
+    },
+    "492": {
+      "file": "base/comms/com.c",
+      "line": 1866
+    },
+    "493": {
+      "file": "base/comms/com.c",
+      "line": 1877
+    },
+    "494": {
+      "file": "base/comms/com.c",
+      "line": 1891
+    },
+    "495": {
+      "file": "base/comms/com.c",
+      "line": 1902
+    },
+    "496": {
+      "file": "base/comms/com.c",
+      "line": 2054
+    },
+    "497": {
+      "file": "base/comms/com.c",
+      "line": 2117
+    },
+    "498": {
+      "file": "base/comms/com.c",
+      "line": 2155
+    },
+    "499": {
+      "file": "base/comms/com.c",
+      "line": 2199
+    },
+    "500": {
+      "file": "base/comms/com.c",
+      "line": 2261
+    },
+    "501": {
+      "file": "base/comms/com.c",
+      "line": 2289
+    },
+    "502": {
+      "file": "base/comms/com.c",
+      "line": 2298
+    },
+    "503": {
+      "file": "base/comms/com.c",
+      "line": 2313
+    },
+    "504": {
+      "file": "base/comms/com.c",
+      "line": 2340
+    },
+    "505": {
+      "file": "base/comms/com.c",
+      "line": 2485
+    },
+    "506": {
+      "file": "base/comms/com.c",
+      "line": 2514
+    },
+    "507": {
+      "file": "base/comms/com.c",
+      "line": 2537
+    },
+    "508": {
+      "file": "base/comms/com.c",
+      "line": 2561
+    },
+    "509": {
+      "file": "base/comms/com.c",
+      "line": 2633
+    },
+    "510": {
+      "file": "base/comms/com.c",
+      "line": 2665
+    },
+    "511": {
+      "file": "base/comms/com.c",
+      "line": 2691
+    },
+    "512": {
+      "file": "base/comms/com.c",
+      "line": 2718
+    },
+    "513": {
+      "file": "base/comms/com.c",
+      "line": 2763
+    },
+    "514": {
+      "file": "base/comms/com.c",
+      "line": 2773
+    },
+    "515": {
+      "file": "base/comms/com.c",
+      "line": 2827
+    },
+    "516": {
+      "file": "base/comms/com.c",
+      "line": 2966
+    },
+    "517": {
+      "file": "base/comms/com.c",
+      "line": 3098
+    },
+    "518": {
+      "file": "base/comms/com.c",
+      "line": 3188
+    },
+    "519": {
+      "file": "base/comms/com.c",
+      "line": 3427
+    },
+    "520": {
+      "file": "base/comms/com.c",
+      "line": 3463
+    },
+    "521": {
+      "file": "base/comms/com.c",
+      "line": 3526
+    },
+    "522": {
+      "file": "base/comms/com.c",
+      "line": 3605
+    },
+    "523": {
+      "file": "base/comms/com.c",
+      "line": 3640
+    },
+    "524": {
+      "file": "base/comms/com.c",
+      "line": 3657
+    },
+    "525": {
+      "file": "base/comms/com.c",
+      "line": 3777
+    },
+    "526": {
+      "file": "base/comms/com.c",
+      "line": 3803
+    },
+    "527": {
+      "file": "base/comms/com.c",
+      "line": 3819
+    },
+    "528": {
+      "file": "base/comms/com.c",
+      "line": 3845
+    },
+    "529": {
+      "file": "base/comms/com.c",
+      "line": 3892
+    },
+    "530": {
+      "file": "base/comms/com.c",
+      "line": 3930
+    },
+    "531": {
+      "file": "base/comms/com.c",
+      "line": 3955
+    },
+    "532": {
+      "file": "base/comms/com.c",
+      "line": 3994
+    },
+    "533": {
+      "file": "base/comms/com.c",
+      "line": 4526
+    },
+    "534": {
+      "file": "base/comms/printer.c",
+      "line": 83
+    },
+    "535": {
+      "file": "base/comms/printer.c",
+      "line": 95
+    },
+    "536": {
+      "file": "base/comms/printer.c",
+      "line": 167
+    },
+    "537": {
+      "file": "base/comms/printer.c",
+      "line": 247
+    },
+    "538": {
+      "file": "base/comms/printer.c",
+      "line": 269
+    },
+    "539": {
+      "file": "base/comms/printer.c",
+      "line": 299
+    },
+    "540": {
+      "file": "base/comms/printer.c",
+      "line": 335
+    },
+    "541": {
+      "file": "base/comms/printer.c",
+      "line": 366
+    },
+    "542": {
+      "file": "base/comms/printer.c",
+      "line": 395
+    },
+    "543": {
+      "file": "base/comms/printer.c",
+      "line": 407
+    },
+    "544": {
+      "file": "base/comms/printer.c",
+      "line": 441
+    },
+    "545": {
+      "file": "base/comms/printer.c",
+      "line": 452
+    },
+    "546": {
+      "file": "base/comms/printer.c",
+      "line": 465
+    },
+    "547": {
+      "file": "base/comms/printer.c",
+      "line": 500
+    },
+    "548": {
+      "file": "base/comms/printer.c",
+      "line": 564
+    },
+    "549": {
+      "file": "base/comms/printer.c",
+      "line": 615
+    },
+    "550": {
+      "file": "base/comms/printer.c",
+      "line": 628
+    },
+    "551": {
+      "file": "base/comms/printer.c",
+      "line": 635
+    },
+    "552": {
+      "file": "base/comms/printer.c",
+      "line": 670
+    },
+    "553": {
+      "file": "base/comms/printer.c",
+      "line": 682
+    },
+    "554": {
+      "file": "base/comms/printer.c",
+      "line": 713
+    },
+    "555": {
+      "file": "base/comms/printer.c",
+      "line": 735
+    },
+    "556": {
+      "file": "base/comms/printer.c",
+      "line": 760
+    },
+    "557": {
+      "file": "base/comms/printer.c",
+      "line": 848
+    },
+    "558": {
+      "file": "base/comms/printer.c",
+      "line": 867
+    },
+    "559": {
+      "file": "base/comms/printer.c",
+      "line": 883
+    },
+    "560": {
+      "file": "base/comms/printer.c",
+      "line": 903
+    },
+    "561": {
+      "file": "base/comms/printer.c",
+      "line": 961
+    },
+    "562": {
+      "file": "base/comms/printer.c",
+      "line": 1011
+    },
+    "563": {
+      "file": "base/comms/printer.c",
+      "line": 1022
+    },
+    "564": {
+      "file": "base/comms/printer.c",
+      "line": 1064
+    },
+    "565": {
+      "file": "base/comms/printer_.c",
+      "line": 4
+    },
+    "566": {
+      "file": "base/comms/printer_.c",
+      "line": 39
+    },
+    "567": {
+      "file": "base/comms/printer_.c",
+      "line": 124
+    },
+    "568": {
+      "file": "base/comms/printer_.c",
+      "line": 132
+    },
+    "569": {
+      "file": "base/comms/printer_.c",
+      "line": 200
+    },
+    "570": {
+      "file": "base/comms/printer_.c",
+      "line": 228
+    },
+    "571": {
+      "file": "base/comms/rs232_io.c",
+      "line": 28
+    },
+    "572": {
+      "file": "base/comms/rs232_io.c",
+      "line": 97
+    },
+    "573": {
+      "file": "base/comms/rs232_io.c",
+      "line": 299
+    },
+    "574": {
+      "file": "base/cvidc/ev_glue.c",
+      "line": 55
+    },
+    "575": {
+      "file": "base/cvidc/ev_glue.c",
+      "line": 705
+    },
+    "576": {
+      "file": "base/cvidc/ev_glue.c",
+      "line": 765
+    },
+    "577": {
+      "file": "base/cvidc/ev_glue.c",
+      "line": 775
+    },
+    "578": {
+      "file": "base/cvidc/evidgen.h",
+      "line": 94
+    },
+    "579": {
+      "file": "base/cvidc/evidgen.h",
+      "line": 133
+    },
+    "580": {
+      "file": "base/cvidc/evidgen.h",
+      "line": 171
+    },
+    "581": {
+      "file": "base/cvidc/j_c_lang.h",
+      "line": 49
+    },
+    "582": {
+      "file": "base/disks/diskbios.c",
+      "line": 7
+    },
+    "583": {
+      "file": "base/disks/diskbios.c",
+      "line": 37
+    },
+    "584": {
+      "file": "base/disks/diskbios.c",
+      "line": 137
+    },
+    "585": {
+      "file": "base/disks/diskbios.c",
+      "line": 182
+    },
+    "586": {
+      "file": "base/disks/diskbios.c",
+      "line": 232
+    },
+    "587": {
+      "file": "base/disks/diskbios.c",
+      "line": 383
+    },
+    "588": {
+      "file": "base/disks/diskbios.c",
+      "line": 733
+    },
+    "589": {
+      "file": "base/disks/diskbios.c",
+      "line": 767
+    },
+    "590": {
+      "file": "base/disks/diskbios.c",
+      "line": 850
+    },
+    "591": {
+      "file": "base/disks/diskbios.c",
+      "line": 858
+    },
+    "592": {
+      "file": "base/disks/diskbios.c",
+      "line": 865
+    },
+    "593": {
+      "file": "base/disks/diskbios.c",
+      "line": 893
+    },
+    "594": {
+      "file": "base/disks/diskbios.c",
+      "line": 934
+    },
+    "595": {
+      "file": "base/disks/diskbios.c",
+      "line": 993
+    },
+    "596": {
+      "file": "base/disks/diskbios.c",
+      "line": 1031
+    },
+    "597": {
+      "file": "base/disks/diskbios.c",
+      "line": 1064
+    },
+    "598": {
+      "file": "base/disks/diskbios.c",
+      "line": 1082
+    },
+    "599": {
+      "file": "base/disks/diskbios.c",
+      "line": 1245
+    },
+    "600": {
+      "file": "base/disks/diskbios.c",
+      "line": 1389
+    },
+    "601": {
+      "file": "base/disks/diskbios.c",
+      "line": 1478
+    },
+    "602": {
+      "file": "base/disks/diskbios.c",
+      "line": 2092
+    },
+    "603": {
+      "file": "base/disks/fdisk.c",
+      "line": 226
+    },
+    "604": {
+      "file": "base/disks/fdisk.c",
+      "line": 399
+    },
+    "605": {
+      "file": "base/disks/fdisk.c",
+      "line": 1538
+    },
+    "606": {
+      "file": "base/disks/fdisk.c",
+      "line": 1554
+    },
+    "607": {
+      "file": "base/disks/fdisk.c",
+      "line": 1653
+    },
+    "608": {
+      "file": "base/disks/fdisk.c",
+      "line": 1666
+    },
+    "609": {
+      "file": "base/disks/fdisk.c",
+      "line": 1868
+    },
+    "610": {
+      "file": "base/disks/fla.c",
+      "line": 60
+    },
+    "611": {
+      "file": "base/disks/fla.c",
+      "line": 195
+    },
+    "612": {
+      "file": "base/disks/fla.c",
+      "line": 444
+    },
+    "613": {
+      "file": "base/disks/fla.c",
+      "line": 456
+    },
+    "614": {
+      "file": "base/disks/fla.c",
+      "line": 720
+    },
+    "615": {
+      "file": "base/disks/fla.c",
+      "line": 901
+    },
+    "616": {
+      "file": "base/disks/fla.c",
+      "line": 1144
+    },
+    "617": {
+      "file": "base/disks/floppy.c",
+      "line": 7
+    },
+    "618": {
+      "file": "base/disks/floppy.c",
+      "line": 120
+    },
+    "619": {
+      "file": "base/disks/floppy.c",
+      "line": 194
+    },
+    "620": {
+      "file": "base/disks/floppy.c",
+      "line": 228
+    },
+    "621": {
+      "file": "base/disks/floppy.c",
+      "line": 347
+    },
+    "622": {
+      "file": "base/disks/floppy.c",
+      "line": 949
+    },
+    "623": {
+      "file": "base/disks/floppy.c",
+      "line": 1434
+    },
+    "624": {
+      "file": "base/disks/floppy.c",
+      "line": 1916
+    },
+    "625": {
+      "file": "base/disks/floppy.c",
+      "line": 2248
+    },
+    "626": {
+      "file": "base/disks/floppy.c",
+      "line": 2381
+    },
+    "627": {
+      "file": "base/disks/floppy.c",
+      "line": 2435
+    },
+    "628": {
+      "file": "base/disks/floppy.c",
+      "line": 2630
+    },
+    "629": {
+      "file": "base/disks/floppy.c",
+      "line": 2817
+    },
+    "630": {
+      "file": "base/disks/floppy.c",
+      "line": 2968
+    },
+    "631": {
+      "file": "base/disks/floppy.c",
+      "line": 3232
+    },
+    "632": {
+      "file": "base/disks/floppy.c",
+      "line": 3277
+    },
+    "633": {
+      "file": "base/disks/floppy.c",
+      "line": 3298
+    },
+    "634": {
+      "file": "base/disks/floppy.c",
+      "line": 3319
+    },
+    "635": {
+      "file": "base/disks/floppy.c",
+      "line": 3444
+    },
+    "636": {
+      "file": "base/disks/floppy.c",
+      "line": 3505
+    },
+    "637": {
+      "file": "base/disks/floppy.c",
+      "line": 3795
+    },
+    "638": {
+      "file": "base/disks/floppy.c",
+      "line": 3797
+    },
+    "639": {
+      "file": "base/disks/floppy.c",
+      "line": 4244
+    },
+    "640": {
+      "file": "base/disks/floppy.c",
+      "line": 4282
+    },
+    "641": {
+      "file": "base/disks/floppy.c",
+      "line": 4338
+    },
+    "642": {
+      "file": "base/disks/floppy.c",
+      "line": 4496
+    },
+    "643": {
+      "file": "base/disks/floppy.c",
+      "line": 4742
+    },
+    "644": {
+      "file": "base/disks/floppy.c",
+      "line": 4766
+    },
+    "645": {
+      "file": "base/disks/floppy.c",
+      "line": 4791
+    },
+    "646": {
+      "file": "base/disks/floppy.c",
+      "line": 4815
+    },
+    "647": {
+      "file": "base/disks/floppy.c",
+      "line": 5027
+    },
+    "648": {
+      "file": "base/disks/floppy_i.c",
+      "line": 7
+    },
+    "649": {
+      "file": "base/disks/floppy_i.c",
+      "line": 50
+    },
+    "650": {
+      "file": "base/disks/floppy_i.c",
+      "line": 163
+    },
+    "651": {
+      "file": "base/disks/floppy_i.c",
+      "line": 509
+    },
+    "652": {
+      "file": "base/disks/floppy_i.c",
+      "line": 524
+    },
+    "653": {
+      "file": "base/disks/floppy_i.c",
+      "line": 541
+    },
+    "654": {
+      "file": "base/disks/floppy_i.c",
+      "line": 553
+    },
+    "655": {
+      "file": "base/disks/floppy_i.c",
+      "line": 571
+    },
+    "656": {
+      "file": "base/disks/floppy_i.c",
+      "line": 619
+    },
+    "657": {
+      "file": "base/disks/floppy_i.c",
+      "line": 623
+    },
+    "658": {
+      "file": "base/disks/floppy_i.c",
+      "line": 667
+    },
+    "659": {
+      "file": "base/disks/floppy_i.c",
+      "line": 686
+    },
+    "660": {
+      "file": "base/disks/floppy_i.c",
+      "line": 696
+    },
+    "661": {
+      "file": "base/disks/floppy_i.c",
+      "line": 728
+    },
+    "662": {
+      "file": "base/disks/floppy_i.c",
+      "line": 783
+    },
+    "663": {
+      "file": "base/disks/gfi.c",
+      "line": 43
+    },
+    "664": {
+      "file": "base/disks/gfi.c",
+      "line": 160
+    },
+    "665": {
+      "file": "base/disks/gfi.c",
+      "line": 192
+    },
+    "666": {
+      "file": "base/disks/gfi.c",
+      "line": 206
+    },
+    "667": {
+      "file": "base/disks/gfi.c",
+      "line": 225
+    },
+    "668": {
+      "file": "base/disks/gfi.c",
+      "line": 253
+    },
+    "669": {
+      "file": "base/disks/gfi.c",
+      "line": 268
+    },
+    "670": {
+      "file": "base/disks/gfi.c",
+      "line": 282
+    },
+    "671": {
+      "file": "base/disks/gfi.c",
+      "line": 300
+    },
+    "672": {
+      "file": "base/disks/gfi.c",
+      "line": 314
+    },
+    "673": {
+      "file": "base/disks/gfi.c",
+      "line": 325
+    },
+    "674": {
+      "file": "base/disks/gfi.c",
+      "line": 354
+    },
+    "675": {
+      "file": "base/disks/gfi.c",
+      "line": 366
+    },
+    "676": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 37
+    },
+    "677": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 156
+    },
+    "678": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 163
+    },
+    "679": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 170
+    },
+    "680": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 177
+    },
+    "681": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 184
+    },
+    "682": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 191
+    },
+    "683": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 206
+    },
+    "684": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 213
+    },
+    "685": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 220
+    },
+    "686": {
+      "file": "base/disks/gfi_mpty.c",
+      "line": 228
+    },
+    "687": {
+      "file": "base/inc/bios.h",
+      "line": 209
+    },
+    "688": {
+      "file": "base/inc/bios.h",
+      "line": 225
+    },
+    "689": {
+      "file": "base/inc/bios.h",
+      "line": 314
+    },
+    "690": {
+      "file": "base/inc/bios.h",
+      "line": 322
+    },
+    "691": {
+      "file": "base/inc/bios.h",
+      "line": 328
+    },
+    "692": {
+      "file": "base/inc/bios.h",
+      "line": 333
+    },
+    "693": {
+      "file": "base/inc/bios.h",
+      "line": 343
+    },
+    "694": {
+      "file": "base/inc/bios.h",
+      "line": 348
+    },
+    "695": {
+      "file": "base/inc/bios.h",
+      "line": 372
+    },
+    "696": {
+      "file": "base/inc/bios.h",
+      "line": 380
+    },
+    "697": {
+      "file": "base/inc/cga.h",
+      "line": 46
+    },
+    "698": {
+      "file": "base/inc/cga.h",
+      "line": 76
+    },
+    "699": {
+      "file": "base/inc/config.h",
+      "line": 88
+    },
+    "700": {
+      "file": "base/inc/cpu4.h",
+      "line": 76
+    },
+    "701": {
+      "file": "base/inc/cpu4.h",
+      "line": 107
+    },
+    "702": {
+      "file": "base/inc/cpu_vid.h",
+      "line": 128
+    },
+    "703": {
+      "file": "base/inc/debug.h",
+      "line": 27
+    },
+    "704": {
+      "file": "base/inc/debug.h",
+      "line": 296
+    },
+    "705": {
+      "file": "base/inc/debug.h",
+      "line": 301
+    },
+    "706": {
+      "file": "base/inc/dma.h",
+      "line": 155
+    },
+    "707": {
+      "file": "base/inc/dma.h",
+      "line": 188
+    },
+    "708": {
+      "file": "base/inc/dma.h",
+      "line": 237
+    },
+    "709": {
+      "file": "base/inc/dma.h",
+      "line": 261
+    },
+    "710": {
+      "file": "base/inc/dma.h",
+      "line": 360
+    },
+    "711": {
+      "file": "base/inc/dma.h",
+      "line": 407
+    },
+    "712": {
+      "file": "base/inc/dsktrace.h",
+      "line": 101
+    },
+    "713": {
+      "file": "base/inc/egacpu.h",
+      "line": 52
+    },
+    "714": {
+      "file": "base/inc/egacpu.h",
+      "line": 140
+    },
+    "715": {
+      "file": "base/inc/egacpu.h",
+      "line": 273
+    },
+    "716": {
+      "file": "base/inc/egacpu.h",
+      "line": 363
+    },
+    "717": {
+      "file": "base/inc/egacpu.h",
+      "line": 486
+    },
+    "718": {
+      "file": "base/inc/egacpu.h",
+      "line": 534
+    },
+    "719": {
+      "file": "base/inc/egagraph.h",
+      "line": 29
+    },
+    "720": {
+      "file": "base/inc/egamode.h",
+      "line": 17
+    },
+    "721": {
+      "file": "base/inc/egaports.h",
+      "line": 27
+    },
+    "722": {
+      "file": "base/inc/egaports.h",
+      "line": 35
+    },
+    "723": {
+      "file": "base/inc/egaports.h",
+      "line": 68
+    },
+    "724": {
+      "file": "base/inc/egaread.h",
+      "line": 15
+    },
+    "725": {
+      "file": "base/inc/egavideo.h",
+      "line": 63
+    },
+    "726": {
+      "file": "base/inc/egavideo.h",
+      "line": 107
+    },
+    "727": {
+      "file": "base/inc/emm.h",
+      "line": 47
+    },
+    "728": {
+      "file": "base/inc/emm.h",
+      "line": 143
+    },
+    "729": {
+      "file": "base/inc/emm.h",
+      "line": 207
+    },
+    "730": {
+      "file": "base/inc/emm.h",
+      "line": 306
+    },
+    "731": {
+      "file": "base/inc/equip.h",
+      "line": 64
+    },
+    "732": {
+      "file": "base/inc/equip.h",
+      "line": 84
+    },
+    "733": {
+      "file": "base/inc/equip.h",
+      "line": 105
+    },
+    "734": {
+      "file": "base/inc/floppy.h",
+      "line": 198
+    },
+    "735": {
+      "file": "base/inc/floppy.h",
+      "line": 488
+    },
+    "736": {
+      "file": "base/inc/floppy.h",
+      "line": 523
+    },
+    "737": {
+      "file": "base/inc/floppy.h",
+      "line": 538
+    },
+    "738": {
+      "file": "base/inc/floppy.h",
+      "line": 555
+    },
+    "739": {
+      "file": "base/inc/gfx_upd.h",
+      "line": 67
+    },
+    "740": {
+      "file": "base/inc/gfx_upd.h",
+      "line": 83
+    },
+    "741": {
+      "file": "base/inc/gfx_upd.h",
+      "line": 176
+    },
+    "742": {
+      "file": "base/inc/gfx_upd.h",
+      "line": 210
+    },
+    "743": {
+      "file": "base/inc/gmi.h",
+      "line": 58
+    },
+    "744": {
+      "file": "base/inc/gmi.h",
+      "line": 76
+    },
+    "745": {
+      "file": "base/inc/gvi.h",
+      "line": 93
+    },
+    "746": {
+      "file": "base/inc/gvi.h",
+      "line": 199
+    },
+    "747": {
+      "file": "base/inc/gvi.h",
+      "line": 208
+    },
+    "748": {
+      "file": "base/inc/gvi.h",
+      "line": 231
+    },
+    "749": {
+      "file": "base/inc/gvi.h",
+      "line": 310
+    },
+    "750": {
+      "file": "base/inc/gvi.h",
+      "line": 421
+    },
+    "751": {
+      "file": "base/inc/gvi.h",
+      "line": 491
+    },
+    "752": {
+      "file": "base/inc/host_com.h",
+      "line": 195
+    },
+    "753": {
+      "file": "base/inc/host_com.h",
+      "line": 214
+    },
+    "754": {
+      "file": "base/inc/host_lpt.h",
+      "line": 21
+    },
+    "755": {
+      "file": "base/inc/host_lpt.h",
+      "line": 161
+    },
+    "756": {
+      "file": "base/inc/host_sas.h",
+      "line": 68
+    },
+    "757": {
+      "file": "base/inc/ica.h",
+      "line": 62
+    },
+    "758": {
+      "file": "base/inc/ica.h",
+      "line": 216
+    },
+    "759": {
+      "file": "base/inc/ica.h",
+      "line": 251
+    },
+    "760": {
+      "file": "base/inc/ica.h",
+      "line": 263
+    },
+    "761": {
+      "file": "base/inc/idetect.h",
+      "line": 17
+    },
+    "762": {
+      "file": "base/inc/idetect.h",
+      "line": 51
+    },
+    "763": {
+      "file": "base/inc/ios.h",
+      "line": 301
+    },
+    "764": {
+      "file": "base/inc/ios.h",
+      "line": 314
+    },
+    "765": {
+      "file": "base/inc/ios.h",
+      "line": 582
+    },
+    "766": {
+      "file": "base/inc/ios.h",
+      "line": 708
+    },
+    "767": {
+      "file": "base/inc/ios.h",
+      "line": 769
+    },
+    "768": {
+      "file": "base/inc/ios.h",
+      "line": 808
+    },
+    "769": {
+      "file": "base/inc/ios.h",
+      "line": 829
+    },
+    "770": {
+      "file": "base/inc/ios.h",
+      "line": 837
+    },
+    "771": {
+      "file": "base/inc/mouse.h",
+      "line": 38
+    },
+    "772": {
+      "file": "base/inc/mouse_io.h",
+      "line": 814
+    },
+    "773": {
+      "file": "base/inc/mouse_io.h",
+      "line": 1014
+    },
+    "774": {
+      "file": "base/inc/mouse_io.h",
+      "line": 1089
+    },
+    "775": {
+      "file": "base/inc/printer.h",
+      "line": 43
+    },
+    "776": {
+      "file": "base/inc/printer.h",
+      "line": 53
+    },
+    "777": {
+      "file": "base/inc/quick_ev.h",
+      "line": 50
+    },
+    "778": {
+      "file": "base/inc/rs232.h",
+      "line": 255
+    },
+    "779": {
+      "file": "base/inc/rs232.h",
+      "line": 280
+    },
+    "780": {
+      "file": "base/inc/rs232.h",
+      "line": 305
+    },
+    "781": {
+      "file": "base/inc/rs232.h",
+      "line": 328
+    },
+    "782": {
+      "file": "base/inc/rs232.h",
+      "line": 357
+    },
+    "783": {
+      "file": "base/inc/rs232.h",
+      "line": 384
+    },
+    "784": {
+      "file": "base/inc/rs232.h",
+      "line": 423
+    },
+    "785": {
+      "file": "base/inc/rs232.h",
+      "line": 454
+    },
+    "786": {
+      "file": "base/inc/rs232.h",
+      "line": 481
+    },
+    "787": {
+      "file": "base/inc/rs232.h",
+      "line": 515
+    },
+    "788": {
+      "file": "base/inc/rs232.h",
+      "line": 555
+    },
+    "789": {
+      "file": "base/inc/rs232.h",
+      "line": 588
+    },
+    "790": {
+      "file": "base/inc/rs232.h",
+      "line": 597
+    },
+    "791": {
+      "file": "base/inc/rs232.h",
+      "line": 606
+    },
+    "792": {
+      "file": "base/inc/rs232.h",
+      "line": 621
+    },
+    "793": {
+      "file": "base/inc/rs232.h",
+      "line": 659
+    },
+    "794": {
+      "file": "base/inc/rs232.h",
+      "line": 681
+    },
+    "795": {
+      "file": "base/inc/rs232.h",
+      "line": 690
+    },
+    "796": {
+      "file": "base/inc/rs232.h",
+      "line": 699
+    },
+    "797": {
+      "file": "base/inc/sas.h",
+      "line": 59
+    },
+    "798": {
+      "file": "base/inc/sas.h",
+      "line": 273
+    },
+    "799": {
+      "file": "base/inc/sas.h",
+      "line": 306
+    },
+    "800": {
+      "file": "base/inc/sas.h",
+      "line": 342
+    },
+    "801": {
+      "file": "base/inc/sas.h",
+      "line": 368
+    },
+    "802": {
+      "file": "base/inc/sas.h",
+      "line": 388
+    },
+    "803": {
+      "file": "base/inc/sas.h",
+      "line": 1000
+    },
+    "804": {
+      "file": "base/inc/sas.h",
+      "line": 1073
+    },
+    "805": {
+      "file": "base/inc/sas.h",
+      "line": 1085
+    },
+    "806": {
+      "file": "base/inc/timer.h",
+      "line": 83
+    },
+    "807": {
+      "file": "base/inc/timer.h",
+      "line": 94
+    },
+    "808": {
+      "file": "base/inc/timeval.h",
+      "line": 53
+    },
+    "809": {
+      "file": "base/inc/timeval.h",
+      "line": 64
+    },
+    "810": {
+      "file": "base/inc/trace.h",
+      "line": 143
+    },
+    "811": {
+      "file": "base/inc/vgaports.h",
+      "line": 395
+    },
+    "812": {
+      "file": "base/inc/vgaports.h",
+      "line": 1353
+    },
+    "813": {
+      "file": "base/inc/vgaports.h",
+      "line": 1383
+    },
+    "814": {
+      "file": "base/inc/vgaports.h",
+      "line": 1426
+    },
+    "815": {
+      "file": "base/inc/vgaports.h",
+      "line": 1615
+    },
+    "816": {
+      "file": "base/inc/vgaports.h",
+      "line": 1653
+    },
+    "817": {
+      "file": "base/inc/vgaports.h",
+      "line": 1962
+    },
+    "818": {
+      "file": "base/inc/vgaports.h",
+      "line": 1976
+    },
+    "819": {
+      "file": "base/inc/vgaports.h",
+      "line": 1981
+    },
+    "820": {
+      "file": "base/inc/video.h",
+      "line": 135
+    },
+    "821": {
+      "file": "base/inc/video.h",
+      "line": 285
+    },
+    "822": {
+      "file": "base/inc/xt.h",
+      "line": 36
+    },
+    "823": {
+      "file": "base/inc/xt.h",
+      "line": 93
+    },
+    "824": {
+      "file": "base/inc/xt.h",
+      "line": 105
+    },
+    "825": {
+      "file": "base/inc/yoda.h",
+      "line": 48
+    },
+    "826": {
+      "file": "base/keymouse/keyba.c",
+      "line": 60
+    },
+    "827": {
+      "file": "base/keymouse/keyba.c",
+      "line": 90
+    },
+    "828": {
+      "file": "base/keymouse/keyba.c",
+      "line": 141
+    },
+    "829": {
+      "file": "base/keymouse/keyba.c",
+      "line": 178
+    },
+    "830": {
+      "file": "base/keymouse/keyba.c",
+      "line": 219
+    },
+    "831": {
+      "file": "base/keymouse/keyba.c",
+      "line": 285
+    },
+    "832": {
+      "file": "base/keymouse/keyba.c",
+      "line": 306
+    },
+    "833": {
+      "file": "base/keymouse/keyba.c",
+      "line": 338
+    },
+    "834": {
+      "file": "base/keymouse/keyba.c",
+      "line": 352
+    },
+    "835": {
+      "file": "base/keymouse/keyba.c",
+      "line": 359
+    },
+    "836": {
+      "file": "base/keymouse/keyba.c",
+      "line": 378
+    },
+    "837": {
+      "file": "base/keymouse/keyba.c",
+      "line": 400
+    },
+    "838": {
+      "file": "base/keymouse/keyba.c",
+      "line": 440
+    },
+    "839": {
+      "file": "base/keymouse/keyba.c",
+      "line": 476
+    },
+    "840": {
+      "file": "base/keymouse/keyba.c",
+      "line": 496
+    },
+    "841": {
+      "file": "base/keymouse/keyba.c",
+      "line": 555
+    },
+    "842": {
+      "file": "base/keymouse/keyba.c",
+      "line": 591
+    },
+    "843": {
+      "file": "base/keymouse/keyba.c",
+      "line": 680
+    },
+    "844": {
+      "file": "base/keymouse/keyba.c",
+      "line": 700
+    },
+    "845": {
+      "file": "base/keymouse/keyba.c",
+      "line": 796
+    },
+    "846": {
+      "file": "base/keymouse/keyba.c",
+      "line": 887
+    },
+    "847": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1005
+    },
+    "848": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1050
+    },
+    "849": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1055
+    },
+    "850": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1074
+    },
+    "851": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1077
+    },
+    "852": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1102
+    },
+    "853": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1109
+    },
+    "854": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1114
+    },
+    "855": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1222
+    },
+    "856": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1226
+    },
+    "857": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1245
+    },
+    "858": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1275
+    },
+    "859": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1283
+    },
+    "860": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1287
+    },
+    "861": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1338
+    },
+    "862": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1383
+    },
+    "863": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1427
+    },
+    "864": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1532
+    },
+    "865": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1536
+    },
+    "866": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1564
+    },
+    "867": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1587
+    },
+    "868": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1591
+    },
+    "869": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1606
+    },
+    "870": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1654
+    },
+    "871": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1857
+    },
+    "872": {
+      "file": "base/keymouse/keyba.c",
+      "line": 1905
+    },
+    "873": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2075
+    },
+    "874": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2145
+    },
+    "875": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2164
+    },
+    "876": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2179
+    },
+    "877": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2203
+    },
+    "878": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2223
+    },
+    "879": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2288
+    },
+    "880": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2335
+    },
+    "881": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2349
+    },
+    "882": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2360
+    },
+    "883": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2364
+    },
+    "884": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2371
+    },
+    "885": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2461
+    },
+    "886": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2467
+    },
+    "887": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2476
+    },
+    "888": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2562
+    },
+    "889": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2571
+    },
+    "890": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2645
+    },
+    "891": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2791
+    },
+    "892": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2847
+    },
+    "893": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2853
+    },
+    "894": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2856
+    },
+    "895": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2859
+    },
+    "896": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2892
+    },
+    "897": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2928
+    },
+    "898": {
+      "file": "base/keymouse/keyba.c",
+      "line": 2990
+    },
+    "899": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3071
+    },
+    "900": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3080
+    },
+    "901": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3100
+    },
+    "902": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3130
+    },
+    "903": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3149
+    },
+    "904": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3232
+    },
+    "905": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3258
+    },
+    "906": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3285
+    },
+    "907": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3345
+    },
+    "908": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3354
+    },
+    "909": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3366
+    },
+    "910": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3410
+    },
+    "911": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3545
+    },
+    "912": {
+      "file": "base/keymouse/keyba.c",
+      "line": 3571
+    },
+    "913": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 63
+    },
+    "914": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 187
+    },
+    "915": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 265
+    },
+    "916": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 279
+    },
+    "917": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 592
+    },
+    "918": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 666
+    },
+    "919": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 677
+    },
+    "920": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 742
+    },
+    "921": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 851
+    },
+    "922": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 889
+    },
+    "923": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1521
+    },
+    "924": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1534
+    },
+    "925": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1573
+    },
+    "926": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1884
+    },
+    "927": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1893
+    },
+    "928": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 1959
+    },
+    "929": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 2024
+    },
+    "930": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 2115
+    },
+    "931": {
+      "file": "base/keymouse/keybd_io.c",
+      "line": 2144
+    },
+    "932": {
+      "file": "base/keymouse/mouse.c",
+      "line": 44
+    },
+    "933": {
+      "file": "base/keymouse/mouse.c",
+      "line": 96
+    },
+    "934": {
+      "file": "base/keymouse/mouse.c",
+      "line": 139
+    },
+    "935": {
+      "file": "base/keymouse/mouse.c",
+      "line": 165
+    },
+    "936": {
+      "file": "base/keymouse/mouse.c",
+      "line": 190
+    },
+    "937": {
+      "file": "base/keymouse/mouse.c",
+      "line": 282
+    },
+    "938": {
+      "file": "base/keymouse/mouse.c",
+      "line": 294
+    },
+    "939": {
+      "file": "base/keymouse/mouse.c",
+      "line": 320
+    },
+    "940": {
+      "file": "base/keymouse/mouse.c",
+      "line": 354
+    },
+    "941": {
+      "file": "base/keymouse/mouse.c",
+      "line": 366
+    },
+    "942": {
+      "file": "base/keymouse/mouse.c",
+      "line": 398
+    },
+    "943": {
+      "file": "base/keymouse/mouse.c",
+      "line": 413
+    },
+    "944": {
+      "file": "base/keymouse/mouse.c",
+      "line": 420
+    },
+    "945": {
+      "file": "base/keymouse/mouse.c",
+      "line": 431
+    },
+    "946": {
+      "file": "base/keymouse/mouse.c",
+      "line": 448
+    },
+    "947": {
+      "file": "base/keymouse/mouse.c",
+      "line": 475
+    },
+    "948": {
+      "file": "base/keymouse/mouse.c",
+      "line": 484
+    },
+    "949": {
+      "file": "base/keymouse/mouse.c",
+      "line": 512
+    },
+    "950": {
+      "file": "base/keymouse/mouse.c",
+      "line": 528
+    },
+    "951": {
+      "file": "base/keymouse/mouse.c",
+      "line": 540
+    },
+    "952": {
+      "file": "base/keymouse/mouse.c",
+      "line": 551
+    },
+    "953": {
+      "file": "base/keymouse/mouse.c",
+      "line": 565
+    },
+    "954": {
+      "file": "base/keymouse/mouse.c",
+      "line": 576
+    },
+    "955": {
+      "file": "base/keymouse/mouse.c",
+      "line": 582
+    },
+    "956": {
+      "file": "base/keymouse/ppi.c",
+      "line": 31
+    },
+    "957": {
+      "file": "base/keymouse/ppi.c",
+      "line": 153
+    },
+    "958": {
+      "file": "base/keymouse/ppi.c",
+      "line": 183
+    },
+    "959": {
+      "file": "base/keymouse/ppi.c",
+      "line": 194
+    },
+    "960": {
+      "file": "base/support/ios.c",
+      "line": 27
+    },
+    "961": {
+      "file": "base/support/ios.c",
+      "line": 75
+    },
+    "962": {
+      "file": "base/support/ios.c",
+      "line": 83
+    },
+    "963": {
+      "file": "base/support/ios.c",
+      "line": 181
+    },
+    "964": {
+      "file": "base/support/ios.c",
+      "line": 233
+    },
+    "965": {
+      "file": "base/support/ios.c",
+      "line": 273
+    },
+    "966": {
+      "file": "base/support/ios.c",
+      "line": 321
+    },
+    "967": {
+      "file": "base/support/ios.c",
+      "line": 362
+    },
+    "968": {
+      "file": "base/support/ios.c",
+      "line": 494
+    },
+    "969": {
+      "file": "base/support/ios.c",
+      "line": 527
+    },
+    "970": {
+      "file": "base/support/ios.c",
+      "line": 568
+    },
+    "971": {
+      "file": "base/support/ios.c",
+      "line": 605
+    },
+    "972": {
+      "file": "base/support/ios.c",
+      "line": 645
+    },
+    "973": {
+      "file": "base/support/ios.c",
+      "line": 748
+    },
+    "974": {
+      "file": "base/support/ios.c",
+      "line": 942
+    },
+    "975": {
+      "file": "base/support/ios.c",
+      "line": 972
+    },
+    "976": {
+      "file": "base/support/ios.c",
+      "line": 1007
+    },
+    "977": {
+      "file": "base/support/ios.c",
+      "line": 1033
+    },
+    "978": {
+      "file": "base/support/ios.c",
+      "line": 1047
+    },
+    "979": {
+      "file": "base/support/time_day.c",
+      "line": 7
+    },
+    "980": {
+      "file": "base/support/time_day.c",
+      "line": 61
+    },
+    "981": {
+      "file": "base/support/time_day.c",
+      "line": 98
+    },
+    "982": {
+      "file": "base/support/time_day.c",
+      "line": 117
+    },
+    "983": {
+      "file": "base/support/time_day.c",
+      "line": 130
+    },
+    "984": {
+      "file": "base/support/time_day.c",
+      "line": 288
+    },
+    "985": {
+      "file": "base/support/time_day.c",
+      "line": 363
+    },
+    "986": {
+      "file": "base/support/time_day.c",
+      "line": 381
+    },
+    "987": {
+      "file": "base/support/time_day.c",
+      "line": 389
+    },
+    "988": {
+      "file": "base/support/time_day.c",
+      "line": 417
+    },
+    "989": {
+      "file": "base/support/time_day.c",
+      "line": 446
+    },
+    "990": {
+      "file": "base/support/time_day.c",
+      "line": 474
+    },
+    "991": {
+      "file": "base/support/time_day.c",
+      "line": 548
+    },
+    "992": {
+      "file": "base/support/time_day.c",
+      "line": 580
+    },
+    "993": {
+      "file": "base/support/time_day.c",
+      "line": 671
+    },
+    "994": {
+      "file": "base/support/time_day.c",
+      "line": 948
+    },
+    "995": {
+      "file": "base/support/time_day.c",
+      "line": 984
+    },
+    "996": {
+      "file": "base/system/at_dma.c",
+      "line": 32
+    },
+    "997": {
+      "file": "base/system/at_dma.c",
+      "line": 58
+    },
+    "998": {
+      "file": "base/system/at_dma.c",
+      "line": 143
+    },
+    "999": {
+      "file": "base/system/at_dma.c",
+      "line": 199
+    },
+    "1000": {
+      "file": "base/system/at_dma.c",
+      "line": 228
+    },
+    "1001": {
+      "file": "base/system/at_dma.c",
+      "line": 315
+    },
+    "1002": {
+      "file": "base/system/at_dma.c",
+      "line": 344
+    },
+    "1003": {
+      "file": "base/system/at_dma.c",
+      "line": 482
+    },
+    "1004": {
+      "file": "base/system/at_dma.c",
+      "line": 569
+    },
+    "1005": {
+      "file": "base/system/at_dma.c",
+      "line": 929
+    },
+    "1006": {
+      "file": "base/system/at_dma.c",
+      "line": 955
+    },
+    "1007": {
+      "file": "base/system/at_dma.c",
+      "line": 1006
+    },
+    "1008": {
+      "file": "base/system/at_dma.c",
+      "line": 1029
+    },
+    "1009": {
+      "file": "base/system/at_dma.c",
+      "line": 1044
+    },
+    "1010": {
+      "file": "base/system/dummy_nt.c",
+      "line": 29
+    },
+    "1011": {
+      "file": "base/system/ica.c",
+      "line": 145
+    },
+    "1012": {
+      "file": "base/system/ica.c",
+      "line": 154
+    },
+    "1013": {
+      "file": "base/system/ica.c",
+      "line": 187
+    },
+    "1014": {
+      "file": "base/system/ica.c",
+      "line": 240
+    },
+    "1015": {
+      "file": "base/system/ica.c",
+      "line": 305
+    },
+    "1016": {
+      "file": "base/system/ica.c",
+      "line": 312
+    },
+    "1017": {
+      "file": "base/system/ica.c",
+      "line": 385
+    },
+    "1018": {
+      "file": "base/system/ica.c",
+      "line": 439
+    },
+    "1019": {
+      "file": "base/system/ica.c",
+      "line": 496
+    },
+    "1020": {
+      "file": "base/system/ica.c",
+      "line": 612
+    },
+    "1021": {
+      "file": "base/system/ica.c",
+      "line": 640
+    },
+    "1022": {
+      "file": "base/system/ica.c",
+      "line": 666
+    },
+    "1023": {
+      "file": "base/system/ica.c",
+      "line": 688
+    },
+    "1024": {
+      "file": "base/system/ica.c",
+      "line": 717
+    },
+    "1025": {
+      "file": "base/system/ica.c",
+      "line": 764
+    },
+    "1026": {
+      "file": "base/system/ica.c",
+      "line": 792
+    },
+    "1027": {
+      "file": "base/system/ica.c",
+      "line": 832
+    },
+    "1028": {
+      "file": "base/system/ica.c",
+      "line": 886
+    },
+    "1029": {
+      "file": "base/system/ica.c",
+      "line": 899
+    },
+    "1030": {
+      "file": "base/system/ica.c",
+      "line": 916
+    },
+    "1031": {
+      "file": "base/system/ica.c",
+      "line": 920
+    },
+    "1032": {
+      "file": "base/system/ica.c",
+      "line": 953
+    },
+    "1033": {
+      "file": "base/system/ica.c",
+      "line": 983
+    },
+    "1034": {
+      "file": "base/system/ica.c",
+      "line": 991
+    },
+    "1035": {
+      "file": "base/system/ica.c",
+      "line": 1006
+    },
+    "1036": {
+      "file": "base/system/ica.c",
+      "line": 1015
+    },
+    "1037": {
+      "file": "base/system/ica.c",
+      "line": 1023
+    },
+    "1038": {
+      "file": "base/system/ica.c",
+      "line": 1035
+    },
+    "1039": {
+      "file": "base/system/ica.c",
+      "line": 1046
+    },
+    "1040": {
+      "file": "base/system/ica.c",
+      "line": 1063
+    },
+    "1041": {
+      "file": "base/system/ica.c",
+      "line": 1072
+    },
+    "1042": {
+      "file": "base/system/ica.c",
+      "line": 1084
+    },
+    "1043": {
+      "file": "base/system/ica.c",
+      "line": 1101
+    },
+    "1044": {
+      "file": "base/system/ica.c",
+      "line": 1112
+    },
+    "1045": {
+      "file": "base/system/ica.c",
+      "line": 1135
+    },
+    "1046": {
+      "file": "base/system/ica.c",
+      "line": 1146
+    },
+    "1047": {
+      "file": "base/system/ica.c",
+      "line": 1166
+    },
+    "1048": {
+      "file": "base/system/ica.c",
+      "line": 1187
+    },
+    "1049": {
+      "file": "base/system/ica.c",
+      "line": 1197
+    },
+    "1050": {
+      "file": "base/system/ica.c",
+      "line": 1277
+    },
+    "1051": {
+      "file": "base/system/ica.c",
+      "line": 1298
+    },
+    "1052": {
+      "file": "base/system/ica.c",
+      "line": 1321
+    },
+    "1053": {
+      "file": "base/system/ica.c",
+      "line": 1353
+    },
+    "1054": {
+      "file": "base/system/ica.c",
+      "line": 1373
+    },
+    "1055": {
+      "file": "base/system/ica.c",
+      "line": 1429
+    },
+    "1056": {
+      "file": "base/system/ica.c",
+      "line": 1453
+    },
+    "1057": {
+      "file": "base/system/ica.c",
+      "line": 1513
+    },
+    "1058": {
+      "file": "base/system/ica.c",
+      "line": 1533
+    },
+    "1059": {
+      "file": "base/system/ica.c",
+      "line": 1545
+    },
+    "1060": {
+      "file": "base/system/ica.c",
+      "line": 1574
+    },
+    "1061": {
+      "file": "base/system/ica.c",
+      "line": 1814
+    },
+    "1062": {
+      "file": "base/system/ica.c",
+      "line": 1849
+    },
+    "1063": {
+      "file": "base/system/ica.c",
+      "line": 1863
+    },
+    "1064": {
+      "file": "base/system/ica.c",
+      "line": 2043
+    },
+    "1065": {
+      "file": "base/system/ica.c",
+      "line": 2052
+    },
+    "1066": {
+      "file": "base/system/ica.c",
+      "line": 2060
+    },
+    "1067": {
+      "file": "base/system/ica.c",
+      "line": 2078
+    },
+    "1068": {
+      "file": "base/system/ica.c",
+      "line": 2103
+    },
+    "1069": {
+      "file": "base/system/ica.c",
+      "line": 2134
+    },
+    "1070": {
+      "file": "base/system/ica.c",
+      "line": 2145
+    },
+    "1071": {
+      "file": "base/system/ica.c",
+      "line": 2190
+    },
+    "1072": {
+      "file": "base/system/ica.c",
+      "line": 2207
+    },
+    "1073": {
+      "file": "base/system/idetect.c",
+      "line": 197
+    },
+    "1074": {
+      "file": "base/system/idetect.c",
+      "line": 215
+    },
+    "1075": {
+      "file": "base/system/idetect.c",
+      "line": 226
+    },
+    "1076": {
+      "file": "base/system/idetect.c",
+      "line": 302
+    },
+    "1077": {
+      "file": "base/system/idetect.c",
+      "line": 352
+    },
+    "1078": {
+      "file": "base/system/idetect.c",
+      "line": 380
+    },
+    "1079": {
+      "file": "base/system/idetect.c",
+      "line": 438
+    },
+    "1080": {
+      "file": "base/system/idetect.c",
+      "line": 456
+    },
+    "1081": {
+      "file": "base/system/idetect.c",
+      "line": 483
+    },
+    "1082": {
+      "file": "base/system/illegalp.c",
+      "line": 26
+    },
+    "1083": {
+      "file": "base/system/illegalp.c",
+      "line": 77
+    },
+    "1084": {
+      "file": "base/system/illegalp.c",
+      "line": 108
+    },
+    "1085": {
+      "file": "base/system/illegalp.c",
+      "line": 187
+    },
+    "1086": {
+      "file": "base/system/rom.c",
+      "line": 61
+    },
+    "1087": {
+      "file": "base/system/rom.c",
+      "line": 93
+    },
+    "1088": {
+      "file": "base/system/rom.c",
+      "line": 120
+    },
+    "1089": {
+      "file": "base/system/rom.c",
+      "line": 128
+    },
+    "1090": {
+      "file": "base/system/rom.c",
+      "line": 150
+    },
+    "1091": {
+      "file": "base/system/rom.c",
+      "line": 208
+    },
+    "1092": {
+      "file": "base/system/rom.c",
+      "line": 274
+    },
+    "1093": {
+      "file": "base/system/rom.c",
+      "line": 277
+    },
+    "1094": {
+      "file": "base/system/rom.c",
+      "line": 297
+    },
+    "1095": {
+      "file": "base/system/rom.c",
+      "line": 316
+    },
+    "1096": {
+      "file": "base/system/rom.c",
+      "line": 342
+    },
+    "1097": {
+      "file": "base/system/rom.c",
+      "line": 385
+    },
+    "1098": {
+      "file": "base/system/rom.c",
+      "line": 417
+    },
+    "1099": {
+      "file": "base/system/rom.c",
+      "line": 454
+    },
+    "1100": {
+      "file": "base/system/rom.c",
+      "line": 513
+    },
+    "1101": {
+      "file": "base/system/rom.c",
+      "line": 544
+    },
+    "1102": {
+      "file": "base/system/rom.c",
+      "line": 665
+    },
+    "1103": {
+      "file": "base/system/rom.c",
+      "line": 748
+    },
+    "1104": {
+      "file": "base/system/rom.c",
+      "line": 782
+    },
+    "1105": {
+      "file": "base/system/rom.c",
+      "line": 869
+    },
+    "1106": {
+      "file": "base/system/rom.c",
+      "line": 871
+    },
+    "1107": {
+      "file": "base/system/timer.c",
+      "line": 48
+    },
+    "1108": {
+      "file": "base/system/timer.c",
+      "line": 121
+    },
+    "1109": {
+      "file": "base/system/timer.c",
+      "line": 189
+    },
+    "1110": {
+      "file": "base/system/timer.c",
+      "line": 263
+    },
+    "1111": {
+      "file": "base/system/timer.c",
+      "line": 381
+    },
+    "1112": {
+      "file": "base/system/timer.c",
+      "line": 391
+    },
+    "1113": {
+      "file": "base/system/timer.c",
+      "line": 402
+    },
+    "1114": {
+      "file": "base/system/timer.c",
+      "line": 417
+    },
+    "1115": {
+      "file": "base/system/timer.c",
+      "line": 438
+    },
+    "1116": {
+      "file": "base/system/timer.c",
+      "line": 484
+    },
+    "1117": {
+      "file": "base/system/timer.c",
+      "line": 490
+    },
+    "1118": {
+      "file": "base/system/timer.c",
+      "line": 499
+    },
+    "1119": {
+      "file": "base/system/timer.c",
+      "line": 532
+    },
+    "1120": {
+      "file": "base/system/timer.c",
+      "line": 554
+    },
+    "1121": {
+      "file": "base/system/timer.c",
+      "line": 568
+    },
+    "1122": {
+      "file": "base/system/timer.c",
+      "line": 585
+    },
+    "1123": {
+      "file": "base/system/timer.c",
+      "line": 645
+    },
+    "1124": {
+      "file": "base/system/timer.c",
+      "line": 705
+    },
+    "1125": {
+      "file": "base/system/timer.c",
+      "line": 745
+    },
+    "1126": {
+      "file": "base/system/timer.c",
+      "line": 757
+    },
+    "1127": {
+      "file": "base/system/timer.c",
+      "line": 773
+    },
+    "1128": {
+      "file": "base/system/timer.c",
+      "line": 826
+    },
+    "1129": {
+      "file": "base/system/timer.c",
+      "line": 972
+    },
+    "1130": {
+      "file": "base/system/timer.c",
+      "line": 1081
+    },
+    "1131": {
+      "file": "base/system/timer.c",
+      "line": 1089
+    },
+    "1132": {
+      "file": "base/system/timer.c",
+      "line": 1120
+    },
+    "1133": {
+      "file": "base/system/timer.c",
+      "line": 1361
+    },
+    "1134": {
+      "file": "base/system/timer.c",
+      "line": 1378
+    },
+    "1135": {
+      "file": "base/system/timer.c",
+      "line": 1709
+    },
+    "1136": {
+      "file": "base/system/timer.c",
+      "line": 1718
+    },
+    "1137": {
+      "file": "base/system/timer.c",
+      "line": 1862
+    },
+    "1138": {
+      "file": "base/system/timer.c",
+      "line": 1868
+    },
+    "1139": {
+      "file": "base/system/timer.c",
+      "line": 1886
+    },
+    "1140": {
+      "file": "base/system/timer.c",
+      "line": 1916
+    },
+    "1141": {
+      "file": "base/system/timer.c",
+      "line": 1930
+    },
+    "1142": {
+      "file": "base/system/timer.c",
+      "line": 2035
+    },
+    "1143": {
+      "file": "base/system/timer.c",
+      "line": 2239
+    },
+    "1144": {
+      "file": "base/system/timer.c",
+      "line": 2248
+    },
+    "1145": {
+      "file": "base/system/timer.c",
+      "line": 2277
+    },
+    "1146": {
+      "file": "base/system/timer.c",
+      "line": 2287
+    },
+    "1147": {
+      "file": "base/system/timer.c",
+      "line": 2294
+    },
+    "1148": {
+      "file": "base/system/timer.c",
+      "line": 2342
+    },
+    "1149": {
+      "file": "base/system/timer.c",
+      "line": 2364
+    },
+    "1150": {
+      "file": "base/system/timer.c",
+      "line": 2410
+    },
+    "1151": {
+      "file": "base/system/timer.c",
+      "line": 2615
+    },
+    "1152": {
+      "file": "base/system/timer.c",
+      "line": 2695
+    },
+    "1153": {
+      "file": "base/system/timer.c",
+      "line": 2810
+    },
+    "1154": {
+      "file": "base/system/timer.c",
+      "line": 2824
+    },
+    "1155": {
+      "file": "base/system/timer.c",
+      "line": 2839
+    },
+    "1156": {
+      "file": "base/system/timer.c",
+      "line": 2855
+    },
+    "1157": {
+      "file": "base/system/timer.c",
+      "line": 2866
+    },
+    "1158": {
+      "file": "base/system/timer.c",
+      "line": 2876
+    },
+    "1159": {
+      "file": "base/system/timer.c",
+      "line": 2893
+    },
+    "1160": {
+      "file": "base/system/timer.c",
+      "line": 2903
+    },
+    "1161": {
+      "file": "base/system/timer.c",
+      "line": 2947
+    },
+    "1162": {
+      "file": "base/system/timer.c",
+      "line": 2963
+    },
+    "1163": {
+      "file": "base/system/timer.c",
+      "line": 2976
+    },
+    "1164": {
+      "file": "base/system/timer.c",
+      "line": 2984
+    },
+    "1165": {
+      "file": "base/system/timer.c",
+      "line": 3016
+    },
+    "1166": {
+      "file": "base/system/timer.c",
+      "line": 3047
+    },
+    "1167": {
+      "file": "base/system/timestrb.c",
+      "line": 41
+    },
+    "1168": {
+      "file": "base/system/timestrb.c",
+      "line": 61
+    },
+    "1169": {
+      "file": "base/system/timestrb.c",
+      "line": 101
+    },
+    "1170": {
+      "file": "base/system/unexp_nt.c",
+      "line": 31
+    },
+    "1171": {
+      "file": "base/video/cga.c",
+      "line": 62
+    },
+    "1172": {
+      "file": "base/video/cga.c",
+      "line": 126
+    },
+    "1173": {
+      "file": "base/video/cga.c",
+      "line": 207
+    },
+    "1174": {
+      "file": "base/video/cga.c",
+      "line": 1345
+    },
+    "1175": {
+      "file": "base/video/cga.c",
+      "line": 1354
+    },
+    "1176": {
+      "file": "base/video/cga.c",
+      "line": 1368
+    },
+    "1177": {
+      "file": "base/video/cga.c",
+      "line": 1402
+    },
+    "1178": {
+      "file": "base/video/cga.c",
+      "line": 1413
+    },
+    "1179": {
+      "file": "base/video/cga.c",
+      "line": 1417
+    },
+    "1180": {
+      "file": "base/video/cga.c",
+      "line": 1431
+    },
+    "1181": {
+      "file": "base/video/cga.c",
+      "line": 1466
+    },
+    "1182": {
+      "file": "base/video/ega_dmmy.c",
+      "line": 35
+    },
+    "1183": {
+      "file": "base/video/ega_mode.c",
+      "line": 134
+    },
+    "1184": {
+      "file": "base/video/ega_mode.c",
+      "line": 670
+    },
+    "1185": {
+      "file": "base/video/ega_prts.c",
+      "line": 400
+    },
+    "1186": {
+      "file": "base/video/ega_prts.c",
+      "line": 722
+    },
+    "1187": {
+      "file": "base/video/ega_prts.c",
+      "line": 1282
+    },
+    "1188": {
+      "file": "base/video/ega_prts.c",
+      "line": 1845
+    },
+    "1189": {
+      "file": "base/video/ega_prts.c",
+      "line": 1862
+    },
+    "1190": {
+      "file": "base/video/ega_prts.c",
+      "line": 1900
+    },
+    "1191": {
+      "file": "base/video/ega_prts.c",
+      "line": 1916
+    },
+    "1192": {
+      "file": "base/video/ega_prts.c",
+      "line": 1921
+    },
+    "1193": {
+      "file": "base/video/ega_prts.c",
+      "line": 2379
+    },
+    "1194": {
+      "file": "base/video/ega_prts.c",
+      "line": 3025
+    },
+    "1195": {
+      "file": "base/video/ega_prts.c",
+      "line": 3032
+    },
+    "1196": {
+      "file": "base/video/ega_prts.c",
+      "line": 3070
+    },
+    "1197": {
+      "file": "base/video/ega_prts.c",
+      "line": 3080
+    },
+    "1198": {
+      "file": "base/video/ega_prts.c",
+      "line": 3087
+    },
+    "1199": {
+      "file": "base/video/ega_prts.c",
+      "line": 3120
+    },
+    "1200": {
+      "file": "base/video/ega_prts.c",
+      "line": 3130
+    },
+    "1201": {
+      "file": "base/video/ega_prts.c",
+      "line": 3137
+    },
+    "1202": {
+      "file": "base/video/ega_read.c",
+      "line": 159
+    },
+    "1203": {
+      "file": "base/video/ega_read.c",
+      "line": 380
+    },
+    "1204": {
+      "file": "base/video/ega_read.c",
+      "line": 607
+    },
+    "1205": {
+      "file": "base/video/ega_read.c",
+      "line": 669
+    },
+    "1206": {
+      "file": "base/video/ega_read.c",
+      "line": 711
+    },
+    "1207": {
+      "file": "base/video/ega_read.c",
+      "line": 714
+    },
+    "1208": {
+      "file": "base/video/ega_read.c",
+      "line": 723
+    },
+    "1209": {
+      "file": "base/video/ega_read.c",
+      "line": 807
+    },
+    "1210": {
+      "file": "base/video/ega_read.c",
+      "line": 831
+    },
+    "1211": {
+      "file": "base/video/ega_read.c",
+      "line": 843
+    },
+    "1212": {
+      "file": "base/video/ega_read.c",
+      "line": 860
+    },
+    "1213": {
+      "file": "base/video/ega_read.c",
+      "line": 862
+    },
+    "1214": {
+      "file": "base/video/ega_read.c",
+      "line": 884
+    },
+    "1215": {
+      "file": "base/video/ega_read.c",
+      "line": 898
+    },
+    "1216": {
+      "file": "base/video/ega_read.c",
+      "line": 908
+    },
+    "1217": {
+      "file": "base/video/ega_read.c",
+      "line": 925
+    },
+    "1218": {
+      "file": "base/video/ega_read.c",
+      "line": 927
+    },
+    "1219": {
+      "file": "base/video/ega_read.c",
+      "line": 947
+    },
+    "1220": {
+      "file": "base/video/ega_read.c",
+      "line": 968
+    },
+    "1221": {
+      "file": "base/video/ega_read.c",
+      "line": 995
+    },
+    "1222": {
+      "file": "base/video/ega_read.c",
+      "line": 1023
+    },
+    "1223": {
+      "file": "base/video/ega_vide.c",
+      "line": 126
+    },
+    "1224": {
+      "file": "base/video/ega_vide.c",
+      "line": 141
+    },
+    "1225": {
+      "file": "base/video/ega_vide.c",
+      "line": 176
+    },
+    "1226": {
+      "file": "base/video/ega_vide.c",
+      "line": 211
+    },
+    "1227": {
+      "file": "base/video/ega_vide.c",
+      "line": 307
+    },
+    "1228": {
+      "file": "base/video/ega_vide.c",
+      "line": 317
+    },
+    "1229": {
+      "file": "base/video/ega_vide.c",
+      "line": 641
+    },
+    "1230": {
+      "file": "base/video/ega_vide.c",
+      "line": 717
+    },
+    "1231": {
+      "file": "base/video/ega_vide.c",
+      "line": 729
+    },
+    "1232": {
+      "file": "base/video/ega_vide.c",
+      "line": 761
+    },
+    "1233": {
+      "file": "base/video/ega_vide.c",
+      "line": 790
+    },
+    "1234": {
+      "file": "base/video/ega_vide.c",
+      "line": 900
+    },
+    "1235": {
+      "file": "base/video/ega_vide.c",
+      "line": 1108
+    },
+    "1236": {
+      "file": "base/video/ega_vide.c",
+      "line": 1277
+    },
+    "1237": {
+      "file": "base/video/ega_vide.c",
+      "line": 1297
+    },
+    "1238": {
+      "file": "base/video/ega_vide.c",
+      "line": 1473
+    },
+    "1239": {
+      "file": "base/video/ega_vide.c",
+      "line": 1593
+    },
+    "1240": {
+      "file": "base/video/ega_vide.c",
+      "line": 1894
+    },
+    "1241": {
+      "file": "base/video/ega_vide.c",
+      "line": 1934
+    },
+    "1242": {
+      "file": "base/video/ega_vide.c",
+      "line": 1991
+    },
+    "1243": {
+      "file": "base/video/ega_vide.c",
+      "line": 2011
+    },
+    "1244": {
+      "file": "base/video/ega_vide.c",
+      "line": 2032
+    },
+    "1245": {
+      "file": "base/video/ega_vide.c",
+      "line": 2038
+    },
+    "1246": {
+      "file": "base/video/ega_vide.c",
+      "line": 2141
+    },
+    "1247": {
+      "file": "base/video/ega_vide.c",
+      "line": 2174
+    },
+    "1248": {
+      "file": "base/video/ega_vide.c",
+      "line": 2491
+    },
+    "1249": {
+      "file": "base/video/ega_vide.c",
+      "line": 2520
+    },
+    "1250": {
+      "file": "base/video/ega_vide.c",
+      "line": 2756
+    },
+    "1251": {
+      "file": "base/video/ega_writ.c",
+      "line": 83
+    },
+    "1252": {
+      "file": "base/video/ega_writ.c",
+      "line": 302
+    },
+    "1253": {
+      "file": "base/video/ega_writ.c",
+      "line": 325
+    },
+    "1254": {
+      "file": "base/video/ega_writ.c",
+      "line": 357
+    },
+    "1255": {
+      "file": "base/video/ega_writ.c",
+      "line": 380
+    },
+    "1256": {
+      "file": "base/video/ega_writ.c",
+      "line": 443
+    },
+    "1257": {
+      "file": "base/video/ega_writ.c",
+      "line": 446
+    },
+    "1258": {
+      "file": "base/video/ega_writ.c",
+      "line": 455
+    },
+    "1259": {
+      "file": "base/video/ega_writ.c",
+      "line": 485
+    },
+    "1260": {
+      "file": "base/video/ega_writ.c",
+      "line": 500
+    },
+    "1261": {
+      "file": "base/video/ega_writ.c",
+      "line": 508
+    },
+    "1262": {
+      "file": "base/video/ega_writ.c",
+      "line": 515
+    },
+    "1263": {
+      "file": "base/video/ega_writ.c",
+      "line": 686
+    },
+    "1264": {
+      "file": "base/video/ega_writ.c",
+      "line": 692
+    },
+    "1265": {
+      "file": "base/video/ega_writ.c",
+      "line": 850
+    },
+    "1266": {
+      "file": "base/video/ega_writ.c",
+      "line": 863
+    },
+    "1267": {
+      "file": "base/video/egawrtm0.c",
+      "line": 176
+    },
+    "1268": {
+      "file": "base/video/egawrtm0.c",
+      "line": 185
+    },
+    "1269": {
+      "file": "base/video/egawrtm0.c",
+      "line": 266
+    },
+    "1270": {
+      "file": "base/video/egawrtm0.c",
+      "line": 418
+    },
+    "1271": {
+      "file": "base/video/egwrtm12.c",
+      "line": 136
+    },
+    "1272": {
+      "file": "base/video/egwrtm12.c",
+      "line": 205
+    },
+    "1273": {
+      "file": "base/video/egwrtm12.c",
+      "line": 288
+    },
+    "1274": {
+      "file": "base/video/egwrtm12.c",
+      "line": 342
+    },
+    "1275": {
+      "file": "base/video/egwrtm12.c",
+      "line": 1084
+    },
+    "1276": {
+      "file": "base/video/gfx_updt.c",
+      "line": 124
+    },
+    "1277": {
+      "file": "base/video/gfx_updt.c",
+      "line": 135
+    },
+    "1278": {
+      "file": "base/video/gfx_updt.c",
+      "line": 146
+    },
+    "1279": {
+      "file": "base/video/gfx_updt.c",
+      "line": 195
+    },
+    "1280": {
+      "file": "base/video/gfx_updt.c",
+      "line": 206
+    },
+    "1281": {
+      "file": "base/video/gfx_updt.c",
+      "line": 230
+    },
+    "1282": {
+      "file": "base/video/gfx_updt.c",
+      "line": 248
+    },
+    "1283": {
+      "file": "base/video/gfx_updt.c",
+      "line": 267
+    },
+    "1284": {
+      "file": "base/video/gfx_updt.c",
+      "line": 288
+    },
+    "1285": {
+      "file": "base/video/gfx_updt.c",
+      "line": 343
+    },
+    "1286": {
+      "file": "base/video/gfx_updt.c",
+      "line": 471
+    },
+    "1287": {
+      "file": "base/video/gfx_updt.c",
+      "line": 552
+    },
+    "1288": {
+      "file": "base/video/gfx_updt.c",
+      "line": 566
+    },
+    "1289": {
+      "file": "base/video/gfx_updt.c",
+      "line": 664
+    },
+    "1290": {
+      "file": "base/video/gfx_updt.c",
+      "line": 2484
+    },
+    "1291": {
+      "file": "base/video/gfx_updt.c",
+      "line": 2812
+    },
+    "1292": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3372
+    },
+    "1293": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3438
+    },
+    "1294": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3444
+    },
+    "1295": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3557
+    },
+    "1296": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3724
+    },
+    "1297": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3733
+    },
+    "1298": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3767
+    },
+    "1299": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3770
+    },
+    "1300": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3786
+    },
+    "1301": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3803
+    },
+    "1302": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3818
+    },
+    "1303": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3824
+    },
+    "1304": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3842
+    },
+    "1305": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3848
+    },
+    "1306": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3853
+    },
+    "1307": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3861
+    },
+    "1308": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3865
+    },
+    "1309": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3885
+    },
+    "1310": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3938
+    },
+    "1311": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3955
+    },
+    "1312": {
+      "file": "base/video/gfx_updt.c",
+      "line": 3958
+    },
+    "1313": {
+      "file": "base/video/gfx_updt.c",
+      "line": 4195
+    },
+    "1314": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5363
+    },
+    "1315": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5460
+    },
+    "1316": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5482
+    },
+    "1317": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5967
+    },
+    "1318": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5981
+    },
+    "1319": {
+      "file": "base/video/gfx_updt.c",
+      "line": 5993
+    },
+    "1320": {
+      "file": "base/video/gvi.c",
+      "line": 51
+    },
+    "1321": {
+      "file": "base/video/gvi.c",
+      "line": 170
+    },
+    "1322": {
+      "file": "base/video/gvi.c",
+      "line": 181
+    },
+    "1323": {
+      "file": "base/video/gvi.c",
+      "line": 197
+    },
+    "1324": {
+      "file": "base/video/gvi.c",
+      "line": 218
+    },
+    "1325": {
+      "file": "base/video/gvi.c",
+      "line": 223
+    },
+    "1326": {
+      "file": "base/video/gvi.c",
+      "line": 245
+    },
+    "1327": {
+      "file": "base/video/gvi.c",
+      "line": 271
+    },
+    "1328": {
+      "file": "base/video/gvi.c",
+      "line": 278
+    },
+    "1329": {
+      "file": "base/video/gvi.c",
+      "line": 289
+    },
+    "1330": {
+      "file": "base/video/gvi.c",
+      "line": 322
+    },
+    "1331": {
+      "file": "base/video/gvi.c",
+      "line": 333
+    },
+    "1332": {
+      "file": "base/video/gvi.c",
+      "line": 350
+    },
+    "1333": {
+      "file": "base/video/v7_ports.c",
+      "line": 52
+    },
+    "1334": {
+      "file": "base/video/v7_video.c",
+      "line": 57
+    },
+    "1335": {
+      "file": "base/video/v7_video.c",
+      "line": 458
+    },
+    "1336": {
+      "file": "base/video/v7_video.c",
+      "line": 464
+    },
+    "1337": {
+      "file": "base/video/v7_video.c",
+      "line": 468
+    },
+    "1338": {
+      "file": "base/video/vga_mode.c",
+      "line": 128
+    },
+    "1339": {
+      "file": "base/video/vga_mode.c",
+      "line": 143
+    },
+    "1340": {
+      "file": "base/video/vga_mode.c",
+      "line": 253
+    },
+    "1341": {
+      "file": "base/video/vga_mode.c",
+      "line": 267
+    },
+    "1342": {
+      "file": "base/video/vga_mode.c",
+      "line": 280
+    },
+    "1343": {
+      "file": "base/video/vga_mode.c",
+      "line": 291
+    },
+    "1344": {
+      "file": "base/video/vga_mode.c",
+      "line": 312
+    },
+    "1345": {
+      "file": "base/video/vga_mode.c",
+      "line": 338
+    },
+    "1346": {
+      "file": "base/video/vga_mode.c",
+      "line": 346
+    },
+    "1347": {
+      "file": "base/video/vga_mode.c",
+      "line": 356
+    },
+    "1348": {
+      "file": "base/video/vga_mode.c",
+      "line": 366
+    },
+    "1349": {
+      "file": "base/video/vga_mode.c",
+      "line": 372
+    },
+    "1350": {
+      "file": "base/video/vga_mode.c",
+      "line": 386
+    },
+    "1351": {
+      "file": "base/video/vga_mode.c",
+      "line": 428
+    },
+    "1352": {
+      "file": "base/video/vga_mode.c",
+      "line": 439
+    },
+    "1353": {
+      "file": "base/video/vga_mode.c",
+      "line": 461
+    },
+    "1354": {
+      "file": "base/video/vga_mode.c",
+      "line": 592
+    },
+    "1355": {
+      "file": "base/video/vga_prts.c",
+      "line": 393
+    },
+    "1356": {
+      "file": "base/video/vga_prts.c",
+      "line": 639
+    },
+    "1357": {
+      "file": "base/video/vga_prts.c",
+      "line": 646
+    },
+    "1358": {
+      "file": "base/video/vga_prts.c",
+      "line": 706
+    },
+    "1359": {
+      "file": "base/video/vga_prts.c",
+      "line": 1082
+    },
+    "1360": {
+      "file": "base/video/vga_prts.c",
+      "line": 1084
+    },
+    "1361": {
+      "file": "base/video/vga_prts.c",
+      "line": 2258
+    },
+    "1362": {
+      "file": "base/video/vga_prts.c",
+      "line": 2265
+    },
+    "1363": {
+      "file": "base/video/vga_prts.c",
+      "line": 2301
+    },
+    "1364": {
+      "file": "base/video/vga_prts.c",
+      "line": 2311
+    },
+    "1365": {
+      "file": "base/video/vga_prts.c",
+      "line": 2318
+    },
+    "1366": {
+      "file": "base/video/vga_prts.c",
+      "line": 2353
+    },
+    "1367": {
+      "file": "base/video/vga_prts.c",
+      "line": 2363
+    },
+    "1368": {
+      "file": "base/video/vga_prts.c",
+      "line": 2370
+    },
+    "1369": {
+      "file": "base/video/vga_prts.c",
+      "line": 2458
+    },
+    "1370": {
+      "file": "base/video/vga_prts.c",
+      "line": 2483
+    },
+    "1371": {
+      "file": "base/video/vga_prts.c",
+      "line": 2501
+    },
+    "1372": {
+      "file": "base/video/vga_prts.c",
+      "line": 2535
+    },
+    "1373": {
+      "file": "base/video/vga_prts.c",
+      "line": 2558
+    },
+    "1374": {
+      "file": "base/video/vga_prts.c",
+      "line": 2665
+    },
+    "1375": {
+      "file": "base/video/vga_prts.c",
+      "line": 3143
+    },
+    "1376": {
+      "file": "base/video/vga_prts.c",
+      "line": 3407
+    },
+    "1377": {
+      "file": "base/video/vga_vide.c",
+      "line": 34
+    },
+    "1378": {
+      "file": "base/video/vga_vide.c",
+      "line": 150
+    },
+    "1379": {
+      "file": "base/video/vga_vide.c",
+      "line": 161
+    },
+    "1380": {
+      "file": "base/video/vga_vide.c",
+      "line": 192
+    },
+    "1381": {
+      "file": "base/video/vga_vide.c",
+      "line": 266
+    },
+    "1382": {
+      "file": "base/video/vga_vide.c",
+      "line": 280
+    },
+    "1383": {
+      "file": "base/video/vga_vide.c",
+      "line": 313
+    },
+    "1384": {
+      "file": "base/video/vga_vide.c",
+      "line": 335
+    },
+    "1385": {
+      "file": "base/video/vga_vide.c",
+      "line": 369
+    },
+    "1386": {
+      "file": "base/video/vga_vide.c",
+      "line": 392
+    },
+    "1387": {
+      "file": "base/video/vga_vide.c",
+      "line": 716
+    },
+    "1388": {
+      "file": "base/video/vga_vide.c",
+      "line": 732
+    },
+    "1389": {
+      "file": "base/video/vga_vide.c",
+      "line": 770
+    },
+    "1390": {
+      "file": "base/video/vga_vide.c",
+      "line": 833
+    },
+    "1391": {
+      "file": "base/video/video.c",
+      "line": 59
+    },
+    "1392": {
+      "file": "base/video/video.c",
+      "line": 178
+    },
+    "1393": {
+      "file": "base/video/video.c",
+      "line": 264
+    },
+    "1394": {
+      "file": "base/video/video.c",
+      "line": 277
+    },
+    "1395": {
+      "file": "base/video/video.c",
+      "line": 299
+    },
+    "1396": {
+      "file": "base/video/video.c",
+      "line": 466
+    },
+    "1397": {
+      "file": "base/video/video.c",
+      "line": 746
+    },
+    "1398": {
+      "file": "base/video/video.c",
+      "line": 799
+    },
+    "1399": {
+      "file": "base/video/video.c",
+      "line": 1175
+    },
+    "1400": {
+      "file": "base/video/video.c",
+      "line": 1451
+    },
+    "1401": {
+      "file": "base/video/video.c",
+      "line": 1574
+    },
+    "1402": {
+      "file": "base/video/video.c",
+      "line": 1699
+    },
+    "1403": {
+      "file": "base/video/video.c",
+      "line": 1937
+    },
+    "1404": {
+      "file": "base/video/video.c",
+      "line": 1952
+    },
+    "1405": {
+      "file": "base/video/video.c",
+      "line": 2054
+    },
+    "1406": {
+      "file": "base/video/video.c",
+      "line": 2104
+    },
+    "1407": {
+      "file": "base/video/video.c",
+      "line": 2713
+    },
+    "1408": {
+      "file": "base/video/video.c",
+      "line": 2784
+    },
+    "1409": {
+      "file": "base/video/video.c",
+      "line": 2894
+    },
+    "1410": {
+      "file": "base/video/video.c",
+      "line": 3021
+    },
+    "1411": {
+      "file": "base/video/video.c",
+      "line": 3051
+    },
+    "1412": {
+      "file": "base/video/video.c",
+      "line": 3110
+    },
+    "1413": {
+      "file": "base/video/video.c",
+      "line": 3145
+    },
+    "1414": {
+      "file": "base/video/video.c",
+      "line": 3744
+    },
+    "1415": {
+      "file": "base/video/video.c",
+      "line": 3753
+    },
+    "1416": {
+      "file": "base/video/video.c",
+      "line": 3791
+    },
+    "1417": {
+      "file": "base/video/video.c",
+      "line": 3940
+    },
+    "1418": {
+      "file": "base/video/video.c",
+      "line": 3958
+    },
+    "1419": {
+      "file": "base/video/video.c",
+      "line": 3972
+    },
+    "1420": {
+      "file": "base/video/video.c",
+      "line": 4907
+    },
+    "1421": {
+      "file": "base/video/video_io.c",
+      "line": 31
+    },
+    "1422": {
+      "file": "base/video/video_io.c",
+      "line": 97
+    },
+    "1423": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 19
+    },
+    "1424": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 22
+    },
+    "1425": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 25
+    },
+    "1426": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 28
+    },
+    "1427": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 31
+    },
+    "1428": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 33
+    },
+    "1429": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 38
+    },
+    "1430": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 40
+    },
+    "1431": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 44
+    },
+    "1432": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 46
+    },
+    "1433": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 55
+    },
+    "1434": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 57
+    },
+    "1435": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 97
+    },
+    "1436": {
+      "file": "host/inc/cfpu_def.h",
+      "line": 201
+    },
+    "1437": {
+      "file": "host/inc/error.h",
+      "line": 275
+    },
+    "1438": {
+      "file": "host/inc/host_cpu.h",
+      "line": 114
+    },
+    "1439": {
+      "file": "host/inc/host_cpu.h",
+      "line": 129
+    },
+    "1440": {
+      "file": "host/inc/host_cpu.h",
+      "line": 131
+    },
+    "1441": {
+      "file": "host/inc/host_cpu.h",
+      "line": 180
+    },
+    "1442": {
+      "file": "host/inc/host_cpu.h",
+      "line": 196
+    },
+    "1443": {
+      "file": "host/inc/host_cpu.h",
+      "line": 257
+    },
+    "1444": {
+      "file": "host/inc/host_cpu.h",
+      "line": 319
+    },
+    "1445": {
+      "file": "host/inc/host_cpu.h",
+      "line": 386
+    },
+    "1446": {
+      "file": "host/inc/host_cpu.h",
+      "line": 446
+    },
+    "1447": {
+      "file": "host/inc/insignia.h",
+      "line": 48
+    },
+    "1448": {
+      "file": "host/inc/insignia.h",
+      "line": 62
+    },
+    "1449": {
+      "file": "host/inc/insignia.h",
+      "line": 92
+    },
+    "1450": {
+      "file": "host/inc/insignia.h",
+      "line": 101
+    },
+    "1451": {
+      "file": "host/inc/insignia.h",
+      "line": 111
+    },
+    "1452": {
+      "file": "host/inc/insignia.h",
+      "line": 115
+    },
+    "1453": {
+      "file": "host/inc/nt_fulsc.h",
+      "line": 106
+    },
+    "1454": {
+      "file": "host/inc/nt_fulsc.h",
+      "line": 155
+    },
+    "1455": {
+      "file": "host/inc/nt_fulsc.h",
+      "line": 173
+    },
+    "1456": {
+      "file": "host/inc/nt_fulsc.h",
+      "line": 259
+    },
+    "1457": {
+      "file": "host/inc/nt_graph.h",
+      "line": 115
+    },
+    "1458": {
+      "file": "host/inc/nt_graph.h",
+      "line": 128
+    },
+    "1459": {
+      "file": "host/inc/nt_graph.h",
+      "line": 260
+    },
+    "1460": {
+      "file": "host/inc/nt_graph.h",
+      "line": 291
+    },
+    "1461": {
+      "file": "host/inc/nt_graph.h",
+      "line": 472
+    },
+    "1462": {
+      "file": "host/inc/nt_graph.h",
+      "line": 495
+    },
+    "1463": {
+      "file": "host/inc/nt_graph.h",
+      "line": 528
+    },
+    "1464": {
+      "file": "host/src/nt_cga.c",
+      "line": 47
+    },
+    "1465": {
+      "file": "host/src/nt_cga.c",
+      "line": 95
+    },
+    "1466": {
+      "file": "host/src/nt_cga.c",
+      "line": 104
+    },
+    "1467": {
+      "file": "host/src/nt_cga.c",
+      "line": 168
+    },
+    "1468": {
+      "file": "host/src/nt_cga.c",
+      "line": 197
+    },
+    "1469": {
+      "file": "host/src/nt_cga.c",
+      "line": 290
+    },
+    "1470": {
+      "file": "host/src/nt_cga.c",
+      "line": 436
+    },
+    "1471": {
+      "file": "host/src/nt_cga.c",
+      "line": 470
+    },
+    "1472": {
+      "file": "host/src/nt_cga.c",
+      "line": 511
+    },
+    "1473": {
+      "file": "host/src/nt_cga.c",
+      "line": 1304
+    },
+    "1474": {
+      "file": "host/src/nt_ega.c",
+      "line": 48
+    },
+    "1475": {
+      "file": "host/src/nt_ega.c",
+      "line": 202
+    },
+    "1476": {
+      "file": "host/src/nt_ega.c",
+      "line": 251
+    },
+    "1477": {
+      "file": "host/src/nt_ega.c",
+      "line": 356
+    },
+    "1478": {
+      "file": "host/src/nt_ega.c",
+      "line": 423
+    },
+    "1479": {
+      "file": "host/src/nt_ega.c",
+      "line": 449
+    },
+    "1480": {
+      "file": "host/src/nt_ega.c",
+      "line": 479
+    },
+    "1481": {
+      "file": "host/src/nt_ega.c",
+      "line": 509
+    },
+    "1482": {
+      "file": "host/src/nt_graph.c",
+      "line": 56
+    },
+    "1483": {
+      "file": "host/src/nt_graph.c",
+      "line": 93
+    },
+    "1484": {
+      "file": "host/src/nt_graph.c",
+      "line": 98
+    },
+    "1485": {
+      "file": "host/src/nt_graph.c",
+      "line": 148
+    },
+    "1486": {
+      "file": "host/src/nt_graph.c",
+      "line": 179
+    },
+    "1487": {
+      "file": "host/src/nt_graph.c",
+      "line": 210
+    },
+    "1488": {
+      "file": "host/src/nt_graph.c",
+      "line": 241
+    },
+    "1489": {
+      "file": "host/src/nt_graph.c",
+      "line": 272
+    },
+    "1490": {
+      "file": "host/src/nt_graph.c",
+      "line": 303
+    },
+    "1491": {
+      "file": "host/src/nt_graph.c",
+      "line": 373
+    },
+    "1492": {
+      "file": "host/src/nt_graph.c",
+      "line": 389
+    },
+    "1493": {
+      "file": "host/src/nt_graph.c",
+      "line": 415
+    },
+    "1494": {
+      "file": "host/src/nt_graph.c",
+      "line": 441
+    },
+    "1495": {
+      "file": "host/src/nt_graph.c",
+      "line": 683
+    },
+    "1496": {
+      "file": "host/src/nt_graph.c",
+      "line": 695
+    },
+    "1497": {
+      "file": "host/src/nt_graph.c",
+      "line": 729
+    },
+    "1498": {
+      "file": "host/src/nt_graph.c",
+      "line": 778
+    },
+    "1499": {
+      "file": "host/src/nt_graph.c",
+      "line": 862
+    },
+    "1500": {
+      "file": "host/src/nt_graph.c",
+      "line": 969
+    },
+    "1501": {
+      "file": "host/src/nt_graph.c",
+      "line": 975
+    },
+    "1502": {
+      "file": "host/src/nt_graph.c",
+      "line": 979
+    },
+    "1503": {
+      "file": "host/src/nt_graph.c",
+      "line": 1007
+    },
+    "1504": {
+      "file": "host/src/nt_graph.c",
+      "line": 1010
+    },
+    "1505": {
+      "file": "host/src/nt_graph.c",
+      "line": 1016
+    },
+    "1506": {
+      "file": "host/src/nt_graph.c",
+      "line": 1061
+    },
+    "1507": {
+      "file": "host/src/nt_graph.c",
+      "line": 1080
+    },
+    "1508": {
+      "file": "host/src/nt_graph.c",
+      "line": 1089
+    },
+    "1509": {
+      "file": "host/src/nt_graph.c",
+      "line": 1096
+    },
+    "1510": {
+      "file": "host/src/nt_graph.c",
+      "line": 1111
+    },
+    "1511": {
+      "file": "host/src/nt_graph.c",
+      "line": 1114
+    },
+    "1512": {
+      "file": "host/src/nt_graph.c",
+      "line": 1122
+    },
+    "1513": {
+      "file": "host/src/nt_graph.c",
+      "line": 1131
+    },
+    "1514": {
+      "file": "host/src/nt_graph.c",
+      "line": 1289
+    },
+    "1515": {
+      "file": "host/src/nt_graph.c",
+      "line": 1329
+    },
+    "1516": {
+      "file": "host/src/nt_graph.c",
+      "line": 1544
+    },
+    "1517": {
+      "file": "host/src/nt_graph.c",
+      "line": 1639
+    },
+    "1518": {
+      "file": "host/src/nt_graph.c",
+      "line": 1720
+    },
+    "1519": {
+      "file": "host/src/nt_graph.c",
+      "line": 1813
+    },
+    "1520": {
+      "file": "host/src/nt_graph.c",
+      "line": 1854
+    },
+    "1521": {
+      "file": "host/src/nt_graph.c",
+      "line": 1940
+    },
+    "1522": {
+      "file": "host/src/nt_graph.c",
+      "line": 2038
+    },
+    "1523": {
+      "file": "host/src/nt_graph.c",
+      "line": 2078
+    },
+    "1524": {
+      "file": "host/src/nt_graph.c",
+      "line": 2164
+    },
+    "1525": {
+      "file": "host/src/nt_graph.c",
+      "line": 2230
+    },
+    "1526": {
+      "file": "host/src/nt_graph.c",
+      "line": 2265
+    },
+    "1527": {
+      "file": "host/src/nt_graph.c",
+      "line": 2503
+    },
+    "1528": {
+      "file": "host/src/nt_graph.c",
+      "line": 2613
+    },
+    "1529": {
+      "file": "host/src/nt_graph.c",
+      "line": 2632
+    },
+    "1530": {
+      "file": "host/src/nt_graph.c",
+      "line": 2695
+    },
+    "1531": {
+      "file": "host/src/nt_graph.c",
+      "line": 2706
+    },
+    "1532": {
+      "file": "host/src/nt_graph.c",
+      "line": 2899
+    },
+    "1533": {
+      "file": "host/src/nt_graph.c",
+      "line": 2920
+    },
+    "1534": {
+      "file": "host/src/nt_graph.c",
+      "line": 2923
+    },
+    "1535": {
+      "file": "host/src/nt_graph.c",
+      "line": 2950
+    },
+    "1536": {
+      "file": "host/src/nt_graph.c",
+      "line": 2951
+    },
+    "1537": {
+      "file": "host/src/nt_graph.c",
+      "line": 2955
+    },
+    "1538": {
+      "file": "host/src/nt_keycd.c",
+      "line": 37
+    },
+    "1539": {
+      "file": "host/src/nt_keycd.c",
+      "line": 311
+    },
+    "1540": {
+      "file": "host/src/nt_keycd.c",
+      "line": 720
+    },
+    "1541": {
+      "file": "host/src/nt_keycd.c",
+      "line": 789
+    },
+    "1542": {
+      "file": "host/src/nt_keycd.c",
+      "line": 819
+    },
+    "1543": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 14
+    },
+    "1544": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 27
+    },
+    "1545": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 139
+    },
+    "1546": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 171
+    },
+    "1547": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 523
+    },
+    "1548": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 693
+    },
+    "1549": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 759
+    },
+    "1550": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 790
+    },
+    "1551": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 852
+    },
+    "1552": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 945
+    },
+    "1553": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1010
+    },
+    "1554": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1022
+    },
+    "1555": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1321
+    },
+    "1556": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1360
+    },
+    "1557": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1469
+    },
+    "1558": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 1503
+    },
+    "1559": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2153
+    },
+    "1560": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2164
+    },
+    "1561": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2172
+    },
+    "1562": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2174
+    },
+    "1563": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2190
+    },
+    "1564": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2230
+    },
+    "1565": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2233
+    },
+    "1566": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2268
+    },
+    "1567": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2275
+    },
+    "1568": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2810
+    },
+    "1569": {
+      "file": "host/src/nt_sbdsp.c",
+      "line": 2958
+    },
+    "1570": {
+      "file": "host/src/nt_sbfm.c",
+      "line": 102
+    },
+    "1571": {
+      "file": "host/src/nt_sbfm.c",
+      "line": 209
+    },
+    "1572": {
+      "file": "host/src/nt_sbfm.c",
+      "line": 320
+    },
+    "1573": {
+      "file": "host/src/nt_sbmid.c",
+      "line": 672
+    },
+    "1574": {
+      "file": "host/src/nt_sbmxr.c",
+      "line": 20
+    },
+    "1575": {
+      "file": "host/src/nt_sbmxr.c",
+      "line": 237
+    },
+    "1576": {
+      "file": "host/src/nt_sbmxr.c",
+      "line": 273
+    },
+    "1577": {
+      "file": "host/src/nt_sound.c",
+      "line": 46
+    },
+    "1578": {
+      "file": "host/src/nt_vga.c",
+      "line": 41
+    },
+    "1579": {
+      "file": "host/src/nt_vga.c",
+      "line": 1351
+    },
+    "1580": {
+      "file": "host/src/nt_vga.c",
+      "line": 1355
+    },
+    "1581": {
+      "file": "host/src/nt_vga.c",
+      "line": 1638
+    }
+  },
+  "productAndDirectHeaderObserved": 1579,
+  "standaloneConditionalRegion": {
+    "exit": 0,
+    "file": "build\\mirror-compression-audit\\diagnostic-shadow\\base\\video\\video.c",
+    "scope": "Exact retained JAPAN conditional region; standalone diagnostic-only preprocessing, not product support",
+    "marker": 1396,
+    "line": 466,
+    "reportedFile": "O:\\\\repos.hobby\\\\ntvdm64\\\\build\\\\mirror-compression-audit\\\\diagnostic-region\\\\base\\\\video\\\\video.c"
+  },
+  "supplement": {
+    "cases": [
+      {
+        "profile": "msvc-x86-release",
+        "beforeExit": 0,
+        "afterExit": 0,
+        "tokenEqual": true,
+        "diagnosticExit": 0
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "beforeExit": 0,
+        "afterExit": 0,
+        "tokenEqual": true,
+        "diagnosticExit": 0
+      },
+      {
+        "header": "base/cvidc/evidgen.h",
+        "preprocessExit": 0
+      },
+      {
+        "header": "base/cvidc/j_c_lang.h",
+        "preprocessExit": 0
+      },
+      {
+        "case": "JAPAN diagnostic probe only; not a supported build claim",
+        "exit": 2
+      }
+    ],
+    "seen": [
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      580,
+      581,
+      687,
+      688,
+      689,
+      690,
+      691,
+      692,
+      693,
+      694,
+      695,
+      696,
+      697,
+      698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      713,
+      714,
+      715,
+      716,
+      717,
+      718,
+      721,
+      722,
+      723,
+      725,
+      726,
+      731,
+      732,
+      733,
+      739,
+      740,
+      741,
+      742,
+      743,
+      744,
+      745,
+      746,
+      747,
+      748,
+      749,
+      750,
+      751,
+      756,
+      763,
+      764,
+      765,
+      766,
+      767,
+      768,
+      769,
+      770,
+      797,
+      798,
+      799,
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      820,
+      821,
+      822,
+      823,
+      824,
+      1391,
+      1437,
+      1438,
+      1439,
+      1440,
+      1441,
+      1442,
+      1443,
+      1444,
+      1445,
+      1446,
+      1447,
+      1448,
+      1449,
+      1450,
+      1451,
+      1452
+    ],
+    "bad": []
+  },
+  "bad": 0,
+  "scope": "Marker evaluation is preprocess-only. JAPAN whole-TU fails; only its retained conditional region is checked, not admitted as a product configuration."
+}

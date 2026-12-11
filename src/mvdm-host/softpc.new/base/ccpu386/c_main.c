@@ -23,7 +23,7 @@ Actual worker routines are spun off elsewhere.
 #include  <sas.h>	/* need memory(M)     */
 #include  <ccpusas4.h>	/* the cpu internal sas bits */
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 #include CpuH
 /* #include "event.h" */	/* Event Manager         */
@@ -60,8 +60,8 @@ extern void host_sigio_event(void);
 extern void force_yoda(void);
 extern void TakeNpxExceptionInt(void);
 extern void EDL_fast_bop(ULONG immed);
-#line 52
 
+#line 53
 #include  <aaa.h>	/* The workers */
 #include  <aad.h>	/*     ...     */
 #include  <aam.h>	/*     ...     */
@@ -165,14 +165,10 @@ extern void EDL_fast_bop(ULONG immed);
 #include  <zfrsrvd.h>	/*     ...     */
 
 #ifdef CPU_486
-#error Unsupported excluded original configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifdef CPU_486"
 #endif /* CPU_486 */
 
+#line 164
 #define FIX_BT_BUG	/* Of course we want the bug fixed! */
 
 #define SYNCH_BOTH_WAYS	/* Do a PIG_SYNCH() on not-taken conditionals as well */
@@ -207,21 +203,18 @@ typedef union
 #define X_OFF 0
 
 #else /* BIGEND */
-#error Unsupported excluded original configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !LITTLEND"
 #endif /* LITTLEND */
 
+#line 205
 /* CPU hardware interrupt definitions */
 #define CPU_HW_INT_MASK         (1 << 0)
 
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
+#line 213
 /* CPU hardware interrupt definitions */
 #define CPU_HW_INT_MASK         (1 << 0)
 
@@ -231,12 +224,12 @@ typedef union
 #define CPU_RESET_EXCEPTION_MASK        (1 << 14)
 #define CPU_SIGALRM_EXCEPTION_MASK      (1 << 15)
 #ifdef SFELLOW
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
 LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
 LOCAL IUM32	cpu_interrupt_map = 0;
 #endif	/* SFELLOW */
@@ -311,29 +304,10 @@ LOCAL BOOL quick_mode = FALSE;	/* true if no special processing (trap
 
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
 
+#line 306
 #define	PIG_SYNCH(action)			\
 	SYNCH_TICK();				\
 	/* No pig operations */
@@ -359,11 +333,9 @@ LOCAL jmp_buf next_inst[FRAMES];
  * our buffer.
  */
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* !PIG */
+#line 336
 #define	CHECK_PREFIX_LENGTH()
 #endif	/* PIG */
 
@@ -510,30 +482,10 @@ IMPORT VOID dispatch_q_event();
 
 #ifndef SFELLOW
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else	/* !SYNCH_TIMERS */
 
+#line 498
 #define SYNCH_TICK()	/* Nothing */
 
 #define QUICK_EVENT_TICK() 				\
@@ -547,41 +499,15 @@ IMPORT VOID dispatch_q_event();
 			}				\
 		}					\
 	}
-#line 510
 
 #endif /* SYNCH_TIMERS */
 #else	/* SFELLOW */
-#error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
+#line 538
 #ifdef SFELLOW
-#error Excluded unsupported SFELLOW configuration
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
 static BOOL debug_context_resume_check;
@@ -660,20 +586,14 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
 /* setup host format IP from Intel format IP */
 /*    and set up end of page marker          */
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else /* !PIG */
+#line 598
 GLOBAL UTINY *CCPU_M;
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
+#line 607
 #define SETUP_HOST_IP(x)							\
    ip_phy_addr = usr_chk_byte(GET_CS_BASE() + GET_EIP(), PG_R) &		\
 		    SasWrapMask;						\
@@ -698,14 +618,10 @@ GLOBAL ULONG m_la2[3];		/* Memory Operand(2) Linear Addr. */
 GLOBAL ULONG m_pa2[3];		/* Memory Operand(2) Physical Addr. */
 
 #if defined(PIG) && defined(SFELLOW)
-#error Excluded unsupported PIG configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* PIG && SFELLOW */
 
+#line 639
 extern void InitNpx IPT1(IBOOL, disable);
 
 /*
@@ -829,12 +745,10 @@ IFN1(
    took_relative_jump = FALSE;
    took_absolute_toc = FALSE;
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
+#line 768
    /* somewhere for exceptions to return to */
 #ifdef NTVDM
    if (setjmp(*ccpu386ThrdExptnPtr()) == CCPU_COMPLETED_INSTRUCTION) {
@@ -842,19 +756,15 @@ IFN1(
       CCPU_save_EIP = GET_EIP();
       goto HOST_INSTRUCTION_COMPLETE;
    }
-#line 771
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
 
+#line 775
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #else /* SYNCH_TIMERS */
+#line 783
    /* go slow until we are sure we can go fast */
    quick_mode = FALSE;
 #endif /* SYNCH_TIMERS */
@@ -866,7 +776,7 @@ DO_INST:
 
    /* INSIGNIA debugging */
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* PIG */
    if ( do_condition_checks )
       {
@@ -876,10 +786,10 @@ DO_INST:
 #endif	/* !PIG */
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 
+#line 808
    QUICK_EVENT_TICK();
 
    /* save beginning of the current instruction */
@@ -1322,10 +1232,9 @@ TYPE0F02:
 
       case  0x0f:
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
+#line 1254
 	 Int6();
 #endif /* PIG */
 	 break;
@@ -1476,7 +1385,7 @@ TYPE0F90:
       case  0xa3:   /* T6 BT Ev Gv */
 	 inst32328 = BT;
 #ifndef FIX_BT_BUG
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #endif
 	 modRM = GET_INST_BYTE(p);
 	 if ( GET_OPERAND_SIZE() == USE16 )
@@ -1548,7 +1457,7 @@ TYPE0FA5:
       case  0xab:   /* T5 BTS Ev Gv */
 	 instp32328 = BTS;
 #ifndef FIX_BT_BUG
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #endif
 TYPE0FAB:
 	 modRM = GET_INST_BYTE(p);
@@ -1646,7 +1555,7 @@ TYPE0FAB:
 
       case  0xb2:   /* T4 LSS Gv Mp */   instp32p32 = LSS;   goto TYPEC4;
 #ifndef FIX_BT_BUG
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #else
       case  0xb3:   /* T5 BTR Ev Gv */   instp32328 = BTR;   goto TYPE0FAB;
 #endif
@@ -1716,7 +1625,7 @@ TYPE0FAB:
       case  0xbb:   /* T5 BTC Ev Gv */
 	 instp32328 = BTC;
 #ifndef FIX_BT_BUG
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !FIX_BT_BUG"
 #else
 	 goto TYPE0FAB;
 #endif
@@ -1787,8 +1696,10 @@ TYPE0FAB:
 	 F_Gb(1);
 	 XADD(&ops[0].sng, &ops[1].sng, 8);
 	 P_Gb(1);
+#line 1714
 	 P_Eb(0);
 #else
+#line 1717
 	 Int6();
 #endif /* SPC486 */
 
@@ -1808,7 +1719,9 @@ TYPE0FAB:
 	    F_Gw(1);
 	    XADD(&ops[0].sng, &ops[1].sng, 16);
 	    P_Gw(1);
+#line 1735
 	    P_Ew(0);
+#line 1737
 	    }
 	 else   /* USE32 */
 	    {
@@ -1818,12 +1731,16 @@ TYPE0FAB:
 	    F_Gd(1);
 	    XADD(&ops[0].sng, &ops[1].sng, 32);
 	    P_Gd(1);
+#line 1745
 	    P_Ed(0);
+#line 1747
 	    }
 #else
+#line 1749
 	 Int6();
 #endif /* SPC486 */
 
+#line 1752
 	 break;
 
       case  0xc8:   /* T1 BSWAP Hv */
@@ -2272,7 +2189,7 @@ TYPE40:
 	  */
 	 }
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
@@ -2313,7 +2230,7 @@ TYPE40:
 	    }
 	 }
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_SOME_MEM);
       quick_mode = FALSE;
@@ -2336,7 +2253,7 @@ TYPE40:
 	 /* KNOWN BUG #1. */
 	 }
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
@@ -2377,7 +2294,7 @@ TYPE40:
 	    }
 	 }
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
@@ -2390,75 +2307,16 @@ TYPE70:
       D_Jb(0);
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
       CONDITIONAL_TRANSFER(inst32);
+#line 2363
       CANCEL_HOST_IP();
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
+#line 2387
       break;
 
    case 0x71:   /* T2 JNO  Jb */   inst32 = JNO;    goto TYPE70;
@@ -2904,22 +2762,10 @@ TYPE9A:
 	 POPFD();
 	 }
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 2848
       quick_mode = FALSE;
       break;
    }
@@ -3389,29 +3235,18 @@ TYPEC4:
 	  }
           immed |= ops[0].sng;
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else	/* PIG */
+#line 3324
 	  UPDATE_INTEL_IP(p);
           if ((immed & 0xff) == 0xfe)
           {
 		  switch(immed)
 		  {
 #if defined(SFELLOW)
-#error DIVERGENCE MVDM-HOST-DIV-520: SFELLOW platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif /* SFELLOW */
+#line 3340
 		  case 0xfe:
 			  c_cpu_unsimulate();
 			  /* Never returns (?) */
@@ -3574,17 +3409,10 @@ TYPEC4:
       PIG_SYNCH(CHECK_ALL);
       /* Dont do interrupt checks etc after an IRET */
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 3513
       goto NEXT_INST;
       break;
 
@@ -3747,12 +3575,10 @@ TYPED4:
 	}
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
+#line 3681
 	modRM = GET_INST_BYTE(p);
 	ZFRSRVD(((opcode-0xd8)*0x100) + modRM);
       break;
@@ -3775,27 +3601,9 @@ TYPEE0:
       CANCEL_HOST_IP();
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
+#line 3724
       break;
 
    case 0xe1:   /* T2 LOOPE  Jb */
@@ -3822,7 +3630,7 @@ TYPEE0:
       IN8(&ops[0].sng, ops[1].sng);
       P_Fal(0);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
@@ -3839,7 +3647,7 @@ TYPEE0:
 	 IN16(&ops[0].sng, ops[1].sng);
 	 P_Fax(0);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
          PIG_SYNCH(CHECK_NO_AX);
 	 }
@@ -3851,7 +3659,7 @@ TYPEE0:
 	 IN32(&ops[0].sng, ops[1].sng);
 	 P_Feax(0);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 	 PIG_SYNCH(CHECK_NO_EAX);
 	 }
@@ -3867,17 +3675,9 @@ TYPEE0:
       F_Fal(1);
       OUT8(ops[0].sng, ops[1].sng);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else
+#line 3806
       SYNCH_TICK();
 #endif
       break;
@@ -3902,7 +3702,7 @@ TYPEE0:
 	 OUT32(ops[0].sng, ops[1].sng);
 	 }
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
@@ -3950,7 +3750,7 @@ TYPEE8:
       IN8(&ops[0].sng, ops[1].sng);
       P_Fal(0);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_NO_AL);
       quick_mode = FALSE;
@@ -3967,7 +3767,7 @@ TYPEE8:
 	 IN16(&ops[0].sng, ops[1].sng);
 	 P_Fax(0);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
          PIG_SYNCH(CHECK_NO_AX);
 	 }
@@ -3979,7 +3779,7 @@ TYPEE8:
 	 IN32(&ops[0].sng, ops[1].sng);
 	 P_Feax(0);
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
          PIG_SYNCH(CHECK_NO_EAX);
 	 }
@@ -3995,7 +3795,7 @@ TYPEE8:
       F_Fal(1);
       OUT8(ops[0].sng, ops[1].sng);
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
@@ -4021,7 +3821,7 @@ TYPEE8:
 	 OUT32(ops[0].sng, ops[1].sng);
 	 }
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
       PIG_SYNCH(CHECK_ALL);
       quick_mode = FALSE;
@@ -4064,6 +3864,7 @@ TYPEE8:
 
 	 if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
 	    host_sigio_event();
+#line 3990
 	 /* An enabled INTR ends the halt state. */
 	 if ( GET_IF() && (c_cpu_event_snapshot() & CPU_HW_INT_MASK) )
 	    break;
@@ -4076,13 +3877,10 @@ TYPEE8:
 	    }
 
 #ifndef	PROD
-#error DIVERGENCE MVDM-HOST-DIV-502: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif	/* PROD */
 
+#line 4009
          SYNCH_TICK();
          QUICK_EVENT_TICK();
 
@@ -4094,6 +3892,7 @@ TYPEE8:
 
 #endif	/* PIG */
 
+#line 4016
       break;
 
    case 0xf5:   /* T0 CMC */
@@ -4275,12 +4074,9 @@ TYPEF7_6:
       UPDATE_INTEL_IP(p);
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
+#line 4203
       goto NEXT_INST;
 
    case 0xfc:   /* T0 CLD */
@@ -4408,7 +4204,7 @@ TYPEFF_3:
       goto DO_INST;
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
 HOST_INSTRUCTION_COMPLETE:
 #line 4332
@@ -4416,7 +4212,7 @@ HOST_INSTRUCTION_COMPLETE:
 
    /* Action RESET first. <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< */
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
    if (c_cpu_take_event(CPU_RESET_EXCEPTION_MASK))
       {
@@ -4434,10 +4230,11 @@ CPU_RESTORED_RESET:
    if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
       host_sigio_event();
 
+#line 4351
    /* Action Insignia (ie non Intel) Processing. <<<<<<<<<<<<<<< */
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
    if (c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK))
       {
@@ -4482,7 +4279,7 @@ CPU_RESTORED_RESET:
       }
 
 #ifdef SYNCH_TIMERS
-#error DIVERGENCE MVDM-HOST-DIV-525: SYNCH_TIMERS platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SYNCH_TIMERS"
 #endif /* SYNCH_TIMERS */
 #ifndef SFELLOW
    if (GET_IF() && c_cpu_take_event(CPU_HW_INT_MASK))
@@ -4510,73 +4307,15 @@ CPU_RESTORED_RESET:
 #line 4419
       }
 #else	/* SFELLOW */
-#error DIVERGENCE MVDM-HOST-DIV-521: SFELLOW alternative is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
+#line 4444
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 4488
 NEXT_INST:
 
    CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
@@ -4596,12 +4335,10 @@ NEXT_INST:
 
 #line 4492
 #if defined(SFELLOW) && !defined(PROD)
-#error Unsupported excluded original configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* SFELLOW && !PROD */
 
+#line 4499
    /* Reset default mode */
    SET_OPERAND_SIZE(GET_CS_AR_X());
    SET_ADDRESS_SIZE(GET_CS_AR_X());
@@ -4631,7 +4368,7 @@ NEXT_INST:
 	start_trap == 0 &&
 	nr_inst_break == 0
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 	)
       {
@@ -4742,10 +4479,10 @@ LOCAL VOID
       p_start = *q;
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else /* PIG */
 #ifdef BACK_M
-#error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: BACK_M"
 #else
       return *(*q)++;
 #endif /* BACK_M */
@@ -4761,32 +4498,10 @@ LOCAL VOID
       SAVED IBOOL first = TRUE;
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
+#line 4684
 #ifdef NTVDM
       ccpu386InitThreadStuff();
 #endif
@@ -4921,10 +4636,10 @@ LOCAL VOID
 
 
 #if defined(SWITCHNPX)
-#error Unsupported excluded original configuration
-
+#error "Unsupported SoftPC mirror configuration: SWITCHNPX"
 #endif	/* SWITCHNPX */
 
+#line 4817
       if ( disableNpx )
 	 SET_ET(0);
       else
@@ -4952,10 +4667,10 @@ LOCAL VOID
       frame = ccpu386SimulatePtr();
       __try {
       if ( setjmp(*frame) == 0)
-#line 4840
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 4843
 	 {
 	 in_C = 0;
 	 ccpu(FALSE);
@@ -4977,7 +4692,7 @@ LOCAL VOID
 #ifdef NTVDM
       ccpu386GotoThrdExptnPt();
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
       }
 
@@ -4992,57 +4707,17 @@ LOCAL VOID
 #ifdef NTVDM
       ccpu386Unsimulate();
 #else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
+#line 4887
       }
 
 #ifdef	PIG
-#error DIVERGENCE MVDM-HOST-DIV-499: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
 
 
+#line 4924
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* End of application hook.                                           */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

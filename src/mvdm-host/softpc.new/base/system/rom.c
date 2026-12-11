@@ -39,25 +39,15 @@
 #ifdef CCPU
 #include "ccpusas4.h"
 #else	/* ! CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-505: non-CCPU host branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CCPU"
 #endif	/* ! CCPU */
 #endif	/* CPU_40_STYLE */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 
+#line 61
 #ifndef BIOS1ROM_FILENAME
 #define	BIOS1ROM_FILENAME	"bios1.rom"
 #endif /* BIOS1ROM_FILENAME */
@@ -66,7 +56,7 @@
 #if defined(CPU_40_STYLE) || defined(ARCX86)
 #define	BIOS2ROM_FILENAME	"bios4.rom"
 #else	/* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 #endif /* BIOS2ROM_FILENAME */
 
@@ -85,11 +75,10 @@
 #endif   //NEC_98
 
 #ifdef 	GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif
 
+#line 93
 #ifndef ADAPTOR_ROM_START
 #define ADAPTOR_ROM_START	0xc8000
 #endif	/* ADAPTOR_ROM_START */
@@ -113,18 +102,18 @@
 #define	ROM_SIGNATURE		0xaa55
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
+#line 120
 /* Current SoftPC verion number */
 #define MAJOR_VER	0x03
 #define MINOR_VER	0x00
 
 #if defined(macintosh) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
+#line 128
 	/* Using sas_scratch_buffer - will get 64K anyway. */
 #define ROM_BUFFER_SIZE 1024*64
 #endif
@@ -135,18 +124,16 @@ LOCAL	half_word	do_rom_checksum IPT1(sys_addr, addr);
 #ifdef ANSI
 extern long host_read_resource (int, char *, host_addr, int ,int);
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif
 
 extern void host_simulate();
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
+#line 150
 /*(
  *=========================== patchCheckSum ================================
  * patchCheckSum
@@ -188,23 +175,10 @@ patchCheckSum IFN3(PHY_ADDR, start, PHY_ADDR, length, PHY_ADDR, offset)
 	sas_connect_memory(start, start + roundedLength - 1, SAS_RAM);
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
 
+#line 208
 	signature = sas_PR16(start);
 	if (signature != 0xaa55) {
 		always_trace2("ROM at 0x%.5lx has an invalid signature 0x%.4x (should be aa55)", start, signature);
@@ -250,7 +224,7 @@ GLOBAL void read_video_rom IFN0()
 {
 #ifndef NEC_98
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else /* REAL_VGA */
 	PHY_ADDR romLength = 0;
 
@@ -262,18 +236,13 @@ GLOBAL void read_video_rom IFN0()
 #ifdef V7VGA
 		romLength = read_rom (V7VGAROM_FILENAME, EGA_ROM_START);
 #else	/* V7VGA */
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif  /* V7VGA */
+#line 274
 		break;
 #endif	/* VGG */
 
+#line 277
 #ifdef	EGG
 	case EGA:
 		romLength = read_rom (EGAROM_FILENAME, EGA_ROM_START);
@@ -285,15 +254,10 @@ GLOBAL void read_video_rom IFN0()
 		break;
 
 #else			/* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */	
 
+#line 297
 	}
 
 	if (romLength != 0)
@@ -313,32 +277,16 @@ GLOBAL void read_video_rom IFN0()
 	}
 #endif	/* not REAL_VGA */
 #endif   //NEC_98
+#line 316
 }
 
 GLOBAL void rom_init IFN0()
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 
+#line 342
 #if !defined(NTVDM) || ( defined(NTVDM) && !defined(X86GFX) )
 	 /*
      * Fill up all of ROM (Intel C0000 upwards) with bad op-codes.
@@ -348,10 +296,10 @@ GLOBAL void rom_init IFN0()
      */
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else		/* GISP_SVGA */
 #if	defined(macintosh) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
 	sas_fills( ROM_START, BAD_OP, PC_MEM_SIZE - ROM_START);
 #endif		/* macintosh && A2CPU */
@@ -369,51 +317,20 @@ GLOBAL void rom_init IFN0()
 
 	/* load the rom bios */
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else		/* GISP_SVGA */
 
+#line 385
 	read_rom (BIOS1ROM_FILENAME, BIOS_START);
 	read_rom (BIOS2ROM_FILENAME, BIOS2_START);
 
 #endif		/* GISP_SVGA */
 
 #else	/* !NTVDM | (NTVDM & !X86GFX) */
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #endif /* !NTVDM | (NTVDM & !X86GFX) */
 
+#line 417
 	host_rom_init();
 #endif   //NEC_98
 }
@@ -421,36 +338,10 @@ GLOBAL void rom_init IFN0()
 LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
 {
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else    //NEC_98
 
+#line 454
 #if !(defined(NTVDM) && defined(MONITOR))
 	host_addr tmp;
 	long size = 0;
@@ -459,7 +350,7 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
     /* BIOS rom first. 														*/
 	/* Mac on 2.0 cpu doesn't want to use sas scratch buffer. 				*/
 #if defined(macintosh) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #else
 	tmp = (host_addr)sas_scratch_address(ROM_BUFFER_SIZE);
 #endif
@@ -477,70 +368,22 @@ LOCAL LONG read_rom IFN2(char *, name, sys_addr, address)
     }
 
 #if defined(macintosh) && defined(A2CPU)
-#error Excluded unsupported A2CPU configuration
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif
 
     return( size );
 #else
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !(defined(NTVDM) && defined(MONITOR))"
 #endif	/* !(NTVDM && MONITOR) */
 #endif   //NEC_98
+#line 513
 }
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif   //NEC_98
 
+#line 544
 LOCAL	half_word	do_rom_checksum IFN1(sys_addr, addr)
 {
 	LONG	sum = 0;
@@ -647,21 +490,10 @@ GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 	 */
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #endif /* macintosh */
 
+#line 665
 	/* The page might not be present (Arrggghhhh!!!!!)
 	** so we can't do anything sensible and must give
 	** up. We print an error though.
@@ -705,46 +537,11 @@ GLOBAL VOID patch_rom IFN2(sys_addr, addr, half_word, val)
 #endif /* GISP_SVGA */
 
 #else	/* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 
 #endif	/* !NTVDM | (NTVDM & !X86GFX) */
+#line 748
 }
 
 #ifndef GISP_SVGA
@@ -775,10 +572,10 @@ GLOBAL void copyROM IFN0()
 #ifndef GISP_SVGA
 LOCAL sys_addr  cur_loc = DOS_SCRATCH_PAD;
 #else		/* GISP_SVGA */
-#error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif		/* GISP_SVGA */
 
+#line 782
 GLOBAL void display_string IFN1(char *, string_ptr)
 {
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX) ) || defined(ARCX86)
@@ -829,7 +626,7 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 	if (((endLinAddr ^ DOS_SCRATCH_PAD) > 0xfff) || (endLinAddr > DOS_SCRATCH_PAD_END))
 	{
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 		if ((DOS_SCRATCH_PAD_END ^ DOS_SCRATCH_PAD) > 0xfff)
 		{
@@ -856,18 +653,12 @@ GLOBAL void display_string IFN1(char *, string_ptr)
 	*IncCpuPtrLS8(hostPtr) = '$';
 	*IncCpuPtrLS8(hostPtr) = '\0';
 #else /* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif /* CPU_40_STYLE */
+#line 869
   }
 #endif	/* !NTVDM | !MONITOR | ARCX86 */
+#line 871
 	cur_loc+=strlen(string_ptr);
 }
 

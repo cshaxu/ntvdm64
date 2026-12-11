@@ -188,2074 +188,1250 @@ extern	struct	CpuVector	Cpu;
 IMPORT	void	c_cpu_simulate	IPT0();
 #define	cpu_simulate	c_cpu_simulate
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 200
 #ifdef	CCPU
 IMPORT	void	c_cpu_interrupt	IPT2(CPU_INT_TYPE, intType, IU16, intNum);
 #define	cpu_interrupt	c_cpu_interrupt
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 213
 #ifdef	CCPU
 IMPORT	void	c_cpu_clearHwInt	IPT0();
 #define	cpu_clearHwInt	c_cpu_clearHwInt
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 226
 #ifdef	CCPU
 IMPORT	void	c_cpu_EOA_hook	IPT0();
 #define	cpu_EOA_hook	c_cpu_EOA_hook
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 239
 #ifdef	CCPU
 IMPORT	void	c_cpu_terminate	IPT0();
 #define	cpu_terminate()	c_cpu_terminate()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 252
 #ifdef	CCPU
 IMPORT	void	c_cpu_init	IPT0();
 #define	cpu_init	c_cpu_init
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 265
 #ifdef	CCPU
 IMPORT	IU32	c_effective_addr	IPT2(IU16, seg, IU32, offset);
 #define	effective_addr(seg, offset)	c_effective_addr(seg, offset)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 278
 #ifdef	CCPU
 IMPORT	void	c_cpu_q_ev_set_count	IPT1(IU32, val);
 #define	host_q_ev_set_count	c_cpu_q_ev_set_count
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 291
 #ifdef	CCPU
 IMPORT	IU32	c_cpu_q_ev_get_count	IPT0();
 #define	host_q_ev_get_count	c_cpu_q_ev_get_count
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 304
 #ifdef	CCPU
 IMPORT	void	c_cpu_init_ios_in	IPT4(IHP, InTables, IHP, OutTables, IUH, maxAdaptor, IU16, portMask);
 #define	cpu_init_ios_in	c_cpu_init_ios_in
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 317
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_inb	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_inb	c_cpu_define_inb
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 330
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_inw	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_inw	c_cpu_define_inw
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 343
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_ind	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_ind	c_cpu_define_ind
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 356
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_outb	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_outb	c_cpu_define_outb
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 369
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_outw	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_outw	c_cpu_define_outw
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 382
 #ifdef	CCPU
 IMPORT	void	c_cpu_define_outd	IPT2(IUH, adaptor, IHP, func);
 #define	ios_define_outd	c_cpu_define_outd
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 395
 #ifdef	CCPU
 IMPORT	void	c_setAL	IPT1(IU8, val);
 #define	setAL(val)	c_setAL(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 410
 #ifdef	CCPU
 IMPORT	void	c_setAH	IPT1(IU8, val);
 #define	setAH(val)	c_setAH(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 425
 #ifdef	CCPU
 IMPORT	void	c_setAX	IPT1(IU16, val);
 #define	setAX(val)	c_setAX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 440
 #ifdef	CCPU
 IMPORT	void	c_setEAX	IPT1(IU32, val);
 #define	setEAX(val)	c_setEAX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 455
 #ifdef	CCPU
 IMPORT	void	c_setBL	IPT1(IU8, val);
 #define	setBL(val)	c_setBL(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 470
 #ifdef	CCPU
 IMPORT	void	c_setBH	IPT1(IU8, val);
 #define	setBH(val)	c_setBH(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 485
 #ifdef	CCPU
 IMPORT	void	c_setBX	IPT1(IU16, val);
 #define	setBX(val)	c_setBX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 500
 #ifdef	CCPU
 IMPORT	void	c_setEBX	IPT1(IU32, val);
 #define	setEBX(val)	c_setEBX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 515
 #ifdef	CCPU
 IMPORT	void	c_setCL	IPT1(IU8, val);
 #define	setCL(val)	c_setCL(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 530
 #ifdef	CCPU
 IMPORT	void	c_setCH	IPT1(IU8, val);
 #define	setCH(val)	c_setCH(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 545
 #ifdef	CCPU
 IMPORT	void	c_setCX	IPT1(IU16, val);
 #define	setCX(val)	c_setCX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 560
 #ifdef	CCPU
 IMPORT	void	c_setECX	IPT1(IU32, val);
 #define	setECX(val)	c_setECX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 575
 #ifdef	CCPU
 IMPORT	void	c_setDL	IPT1(IU8, val);
 #define	setDL(val)	c_setDL(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 590
 #ifdef	CCPU
 IMPORT	void	c_setDH	IPT1(IU8, val);
 #define	setDH(val)	c_setDH(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 605
 #ifdef	CCPU
 IMPORT	void	c_setDX	IPT1(IU16, val);
 #define	setDX(val)	c_setDX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 620
 #ifdef	CCPU
 IMPORT	void	c_setEDX	IPT1(IU32, val);
 #define	setEDX(val)	c_setEDX(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 635
 #ifdef	CCPU
 IMPORT	void	c_setSI	IPT1(IU16, val);
 #define	setSI(val)	c_setSI(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 650
 #ifdef	CCPU
 IMPORT	void	c_setESI	IPT1(IU32, val);
 #define	setESI(val)	c_setESI(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 665
 #ifdef	CCPU
 IMPORT	void	c_setDI	IPT1(IU16, val);
 #define	setDI(val)	c_setDI(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 680
 #ifdef	CCPU
 IMPORT	void	c_setEDI	IPT1(IU32, val);
 #define	setEDI(val)	c_setEDI(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 695
 #ifdef	CCPU
 IMPORT	void	c_setSP	IPT1(IU16, val);
 #define	setSP(val)	c_setSP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 708
 #ifdef	CCPU
 IMPORT	void	c_setESP	IPT1(IU32, val);
 #define	setESP(val)	c_setESP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 721
 #ifdef	CCPU
 IMPORT	void	c_setBP	IPT1(IU16, val);
 #define	setBP(val)	c_setBP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 736
 #ifdef	CCPU
 IMPORT	void	c_setEBP	IPT1(IU32, val);
 #define	setEBP(val)	c_setEBP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 751
 #ifdef	CCPU
 IMPORT	void	c_setIP	IPT1(IU16, val);
 #define	setIP(val)	c_setIP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 764
 #ifdef	CCPU
 IMPORT	void	c_setEIP	IPT1(IU32, val);
 #define	setEIP(val)	c_setEIP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 777
 #ifdef	CCPU
 IMPORT	IUH	c_setCS	IPT1(IU16, val);
 #define	setCS(val)	c_setCS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 790
 #ifdef	CCPU
 IMPORT	IUH	c_setSS	IPT1(IU16, val);
 #define	setSS(val)	c_setSS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 803
 #ifdef	CCPU
 IMPORT	IUH	c_setDS	IPT1(IU16, val);
 #define	setDS(val)	c_setDS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 816
 #ifdef	CCPU
 IMPORT	IUH	c_setES	IPT1(IU16, val);
 #define	setES(val)	c_setES(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 829
 #ifdef	CCPU
 IMPORT	IUH	c_setFS	IPT1(IU16, val);
 #define	setFS(val)	c_setFS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 842
 #ifdef	CCPU
 IMPORT	IUH	c_setGS	IPT1(IU16, val);
 #define	setGS(val)	c_setGS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 855
 #ifdef	CCPU
 IMPORT	void	c_setEFLAGS	IPT1(IU32, val);
 #define	setEFLAGS(val)	c_setEFLAGS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 868
 #ifdef	CCPU
 IMPORT	void	c_setSTATUS	IPT1(IU16, val);
 #define	setSTATUS(val)	c_setSTATUS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 881
 #ifdef	CCPU
 IMPORT	void	c_setIOPL	IPT1(IU8, val);
 #define	setIOPL(val)	c_setIOPL(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 894
 #ifdef	CCPU
 IMPORT	void	c_setMSW	IPT1(IU16, val);
 #define	setMSW(val)	c_setMSW(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 907
 #ifdef	CCPU
 IMPORT	void	c_setCR0	IPT1(IU32, val);
 #define	setCR0(val)	c_setCR0(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 920
 #ifdef	CCPU
 IMPORT	void	c_setCR2	IPT1(IU32, val);
 #define	setCR2(val)	c_setCR2(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 933
 #ifdef	CCPU
 IMPORT	void	c_setCR3	IPT1(IU32, val);
 #define	setCR3(val)	c_setCR3(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 946
 #ifdef	CCPU
 IMPORT	void	c_setCF	IPT1(IBOOL, val);
 #define	setCF(val)	c_setCF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 959
 #ifdef	CCPU
 IMPORT	void	c_setPF	IPT1(IBOOL, val);
 #define	setPF(val)	c_setPF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 972
 #ifdef	CCPU
 IMPORT	void	c_setAF	IPT1(IBOOL, val);
 #define	setAF(val)	c_setAF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 985
 #ifdef	CCPU
 IMPORT	void	c_setZF	IPT1(IBOOL, val);
 #define	setZF(val)	c_setZF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 998
 #ifdef	CCPU
 IMPORT	void	c_setSF	IPT1(IBOOL, val);
 #define	setSF(val)	c_setSF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1011
 #ifdef	CCPU
 IMPORT	void	c_setTF	IPT1(IBOOL, val);
 #define	setTF(val)	c_setTF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1024
 #ifdef	CCPU
 IMPORT	void	c_setIF	IPT1(IBOOL, val);
 #define	setIF(val)	c_setIF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1037
 #ifdef	CCPU
 IMPORT	void	c_setDF	IPT1(IBOOL, val);
 #define	setDF(val)	c_setDF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1050
 #ifdef	CCPU
 IMPORT	void	c_setOF	IPT1(IBOOL, val);
 #define	setOF(val)	c_setOF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1063
 #ifdef	CCPU
 IMPORT	void	c_setNT	IPT1(IBOOL, val);
 #define	setNT(val)	c_setNT(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1076
 #ifdef	CCPU
 IMPORT	void	c_setRF	IPT1(IBOOL, val);
 #define	setRF(val)	c_setRF(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1089
 #ifdef	CCPU
 IMPORT	void	c_setVM	IPT1(IBOOL, val);
 #define	setVM(val)	c_setVM(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1102
 #ifdef	CCPU
 IMPORT	void	c_setAC	IPT1(IBOOL, val);
 #define	setAC(val)	c_setAC(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1115
 #ifdef	CCPU
 IMPORT	void	c_setPE	IPT1(IBOOL, val);
 #define	setPE(val)	c_setPE(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1128
 #ifdef	CCPU
 IMPORT	void	c_setMP	IPT1(IBOOL, val);
 #define	setMP(val)	c_setMP(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1141
 #ifdef	CCPU
 IMPORT	void	c_setEM	IPT1(IBOOL, val);
 #define	setEM(val)	c_setEM(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1154
 #ifdef	CCPU
 IMPORT	void	c_setTS	IPT1(IBOOL, val);
 #define	setTS(val)	c_setTS(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1167
 #ifdef	CCPU
 IMPORT	void	c_setPG	IPT1(IBOOL, val);
 #define	setPG(val)	c_setPG(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1180
 #ifdef	CCPU
 IMPORT	void	c_setLDT_SELECTOR	IPT1(IU16, val);
 #define	setLDT_SELECTOR(val)	c_setLDT_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1193
 #ifdef	CCPU
 IMPORT	void	c_setTR_SELECTOR	IPT1(IU16, val);
 #define	setTR_SELECTOR(val)	c_setTR_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1206
 #ifdef	CCPU
 IMPORT	IU8	c_getAL	IPT0();
 #define	getAL()	c_getAL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1219
 #ifdef	CCPU
 IMPORT	IU8	c_getAH	IPT0();
 #define	getAH()	c_getAH()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1232
 #ifdef	CCPU
 IMPORT	IU16	c_getAX	IPT0();
 #define	getAX()	c_getAX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1245
 #ifdef	CCPU
 IMPORT	IU32	c_getEAX	IPT0();
 #define	getEAX()	c_getEAX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1258
 #ifdef	CCPU
 IMPORT	IU8	c_getBL	IPT0();
 #define	getBL()	c_getBL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1271
 #ifdef	CCPU
 IMPORT	IU8	c_getBH	IPT0();
 #define	getBH()	c_getBH()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1284
 #ifdef	CCPU
 IMPORT	IU16	c_getBX	IPT0();
 #define	getBX()	c_getBX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1297
 #ifdef	CCPU
 IMPORT	IU32	c_getEBX	IPT0();
 #define	getEBX()	c_getEBX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1310
 #ifdef	CCPU
 IMPORT	IU8	c_getCL	IPT0();
 #define	getCL()	c_getCL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1323
 #ifdef	CCPU
 IMPORT	IU8	c_getCH	IPT0();
 #define	getCH()	c_getCH()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1336
 #ifdef	CCPU
 IMPORT	IU16	c_getCX	IPT0();
 #define	getCX()	c_getCX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1349
 #ifdef	CCPU
 IMPORT	IU32	c_getECX	IPT0();
 #define	getECX()	c_getECX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1362
 #ifdef	CCPU
 IMPORT	IU8	c_getDL	IPT0();
 #define	getDL()	c_getDL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1375
 #ifdef	CCPU
 IMPORT	IU8	c_getDH	IPT0();
 #define	getDH()	c_getDH()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1388
 #ifdef	CCPU
 IMPORT	IU16	c_getDX	IPT0();
 #define	getDX()	c_getDX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1401
 #ifdef	CCPU
 IMPORT	IU32	c_getEDX	IPT0();
 #define	getEDX()	c_getEDX()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1414
 #ifdef	CCPU
 IMPORT	IU16	c_getSI	IPT0();
 #define	getSI()	c_getSI()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1427
 #ifdef	CCPU
 IMPORT	IU32	c_getESI	IPT0();
 #define	getESI()	c_getESI()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1440
 #ifdef	CCPU
 IMPORT	IU16	c_getDI	IPT0();
 #define	getDI()	c_getDI()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1453
 #ifdef	CCPU
 IMPORT	IU32	c_getEDI	IPT0();
 #define	getEDI()	c_getEDI()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1466
 #ifdef	CCPU
 IMPORT	IU16	c_getSP	IPT0();
 #define	getSP()	c_getSP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1479
 #ifdef	CCPU
 IMPORT	IU32	c_getESP	IPT0();
 #define	getESP()	c_getESP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1492
 #ifdef	CCPU
 IMPORT	IU16	c_getBP	IPT0();
 #define	getBP()	c_getBP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1505
 #ifdef	CCPU
 IMPORT	IU32	c_getEBP	IPT0();
 #define	getEBP()	c_getEBP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1518
 #ifdef	CCPU
 IMPORT	IU16	c_getIP	IPT0();
 #define	getIP()	c_getIP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1531
 #ifdef	CCPU
 IMPORT	IU32	c_getEIP	IPT0();
 #define	getEIP()	c_getEIP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1544
 #ifdef	CCPU
 IMPORT	IU16	c_getCS	IPT0();
 #define	getCS()	c_getCS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1557
 #ifdef	CCPU
 IMPORT	IU16	c_getSS	IPT0();
 #define	getSS()	c_getSS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1570
 #ifdef	CCPU
 IMPORT	IU16	c_getDS	IPT0();
 #define	getDS()	c_getDS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1583
 #ifdef	CCPU
 IMPORT	IU16	c_getES	IPT0();
 #define	getES()	c_getES()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1596
 #ifdef	CCPU
 IMPORT	IU16	c_getFS	IPT0();
 #define	getFS()	c_getFS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1609
 #ifdef	CCPU
 IMPORT	IU16	c_getGS	IPT0();
 #define	getGS()	c_getGS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1622
 #ifdef	CCPU
 IMPORT	IU32	c_getEFLAGS	IPT0();
 #define	getEFLAGS()	c_getEFLAGS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1635
 #ifdef	CCPU
 IMPORT	IU16	c_getSTATUS	IPT0();
 #define	getSTATUS()	c_getSTATUS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1648
 #ifdef	CCPU
 IMPORT	IU8	c_getIOPL	IPT0();
 #define	getIOPL()	c_getIOPL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1661
 #ifdef	CCPU
 IMPORT	IU16	c_getMSW	IPT0();
 #define	getMSW()	c_getMSW()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1674
 #ifdef	CCPU
 IMPORT	IU32	c_getCR0	IPT0();
 #define	getCR0()	c_getCR0()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1687
 #ifdef	CCPU
 IMPORT	IU32	c_getCR2	IPT0();
 #define	getCR2()	c_getCR2()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1700
 #ifdef	CCPU
 IMPORT	IU32	c_getCR3	IPT0();
 #define	getCR3()	c_getCR3()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1713
 #ifdef	CCPU
 IMPORT	IBOOL	c_getCF	IPT0();
 #define	getCF()	c_getCF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1726
 #ifdef	CCPU
 IMPORT	IBOOL	c_getPF	IPT0();
 #define	getPF()	c_getPF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1739
 #ifdef	CCPU
 IMPORT	IBOOL	c_getAF	IPT0();
 #define	getAF()	c_getAF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1752
 #ifdef	CCPU
 IMPORT	IBOOL	c_getZF	IPT0();
 #define	getZF()	c_getZF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1765
 #ifdef	CCPU
 IMPORT	IBOOL	c_getSF	IPT0();
 #define	getSF()	c_getSF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1778
 #ifdef	CCPU
 IMPORT	IBOOL	c_getTF	IPT0();
 #define	getTF()	c_getTF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1791
 #ifdef	CCPU
 IMPORT	IBOOL	c_getIF	IPT0();
 #define	getIF()	c_getIF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1804
 #ifdef	CCPU
 IMPORT	IBOOL	c_getDF	IPT0();
 #define	getDF()	c_getDF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1817
 #ifdef	CCPU
 IMPORT	IBOOL	c_getOF	IPT0();
 #define	getOF()	c_getOF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1830
 #ifdef	CCPU
 IMPORT	IBOOL	c_getNT	IPT0();
 #define	getNT()	c_getNT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1843
 #ifdef	CCPU
 IMPORT	IBOOL	c_getRF	IPT0();
 #define	getRF()	c_getRF()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1856
 #ifdef	CCPU
 IMPORT	IBOOL	c_getVM	IPT0();
 #define	getVM()	c_getVM()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1869
 #ifdef	CCPU
 IMPORT	IBOOL	c_getAC	IPT0();
 #define	getAC()	c_getAC()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1882
 #ifdef	CCPU
 IMPORT	IBOOL	c_getPE	IPT0();
 #define	getPE()	c_getPE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1895
 #ifdef	CCPU
 IMPORT	IBOOL	c_getMP	IPT0();
 #define	getMP()	c_getMP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1908
 #ifdef	CCPU
 IMPORT	IBOOL	c_getEM	IPT0();
 #define	getEM()	c_getEM()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1921
 #ifdef	CCPU
 IMPORT	IBOOL	c_getTS	IPT0();
 #define	getTS()	c_getTS()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1934
 #ifdef	CCPU
 IMPORT	IBOOL	c_getET	IPT0();
 #define	getET()	c_getET()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1947
 #ifdef	CCPU
 IMPORT	IBOOL	c_getNE	IPT0();
 #define	getNE()	c_getNE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1960
 #ifdef	CCPU
 IMPORT	IBOOL	c_getWP	IPT0();
 #define	getWP()	c_getWP()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1973
 #ifdef	CCPU
 IMPORT	IBOOL	c_getPG	IPT0();
 #define	getPG()	c_getPG()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1986
 #ifdef	CCPU
 IMPORT	IU32	c_getGDT_BASE	IPT0();
 #define	getGDT_BASE()	c_getGDT_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 1999
 #ifdef	CCPU
 IMPORT	IU16	c_getGDT_LIMIT	IPT0();
 #define	getGDT_LIMIT()	c_getGDT_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2012
 #ifdef	CCPU
 IMPORT	IU32	c_getIDT_BASE	IPT0();
 #define	getIDT_BASE()	c_getIDT_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2025
 #ifdef	CCPU
 IMPORT	IU16	c_getIDT_LIMIT	IPT0();
 #define	getIDT_LIMIT()	c_getIDT_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2038
 #ifdef	CCPU
 IMPORT	IU16	c_getLDT_SELECTOR	IPT0();
 #define	getLDT_SELECTOR()	c_getLDT_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2051
 #ifdef	CCPU
 IMPORT	IU32	c_getLDT_BASE	IPT0();
 #define	getLDT_BASE()	c_getLDT_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2064
 #ifdef	CCPU
 IMPORT	IU32	c_getLDT_LIMIT	IPT0();
 #define	getLDT_LIMIT()	c_getLDT_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2077
 #ifdef	CCPU
 IMPORT	IU16	c_getTR_SELECTOR	IPT0();
 #define	getTR_SELECTOR()	c_getTR_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2090
 #ifdef	CCPU
 IMPORT	IU32	c_getTR_BASE	IPT0();
 #define	getTR_BASE()	c_getTR_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2103
 #ifdef	CCPU
 IMPORT	IU32	c_getTR_LIMIT	IPT0();
 #define	getTR_LIMIT()	c_getTR_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2116
 #ifdef	CCPU
 IMPORT	IU16	c_getTR_AR	IPT0();
 #define	getTR_AR()	c_getTR_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2129
 #ifdef	CCPU
 IMPORT	IUH	host_get_q_calib_val	IPT0();
 #define	host_get_q_calib_val	host_get_q_calib_val
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2142
 #ifdef	CCPU
 IMPORT	IUH	host_get_jump_restart	IPT0();
 #define	host_get_jump_restart	host_get_jump_restart
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2155
 #ifdef	CCPU
 IMPORT	void	host_set_jump_restart	IPT1(IUH, initialVal);
 #define	host_set_jump_restart(initialVal)	host_set_jump_restart(initialVal)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2168
 #ifdef	CCPU
 IMPORT	void	setEOIEnableAddr	IPT1(IU8 *, initialVal);
 #define	setEOIEnableAddr(initialVal)	setEOIEnableAddr(initialVal)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2181
 #ifdef	CCPU
 IMPORT	void	setAddProfileDataPtr	IPT1(IHP, initialVal);
 #define	setAddProfileDataPtr(initialVal)	setAddProfileDataPtr(initialVal)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2194
 #ifdef	CCPU
 IMPORT	void	setMaxProfileDataAddr	IPT1(IHP, initialVal);
 #define	setMaxProfileDataAddr(initialVal)	setMaxProfileDataAddr(initialVal)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2207
 #ifdef	CCPU
 IMPORT	IHP	getAddProfileDataAddr	IPT0();
 #define	getAddProfileDataAddr()	getAddProfileDataAddr()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2220
 #ifdef	CCPU
 IMPORT	void	PurgeLostIretHookLine	IPT2(IU16, lineNum, IU32, depth);
 #define	PurgeLostIretHookLine(lineNum, depth)	PurgeLostIretHookLine(lineNum, depth)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2233
 #ifdef	CCPU
 IMPORT	void	ActivityCheckAfterTimeSlice	IPT0();
 #define	ActivityCheckAfterTimeSlice()	ActivityCheckAfterTimeSlice()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2246
 #ifdef	CCPU
 IMPORT	IBOOL	CheckCsSelectorAndEipForCallFarPatching	IPT3(IU16, csSel, IU32, eip, IU32 *, pCsBase);
 #define	CheckCsSelectorAndEipForCallFarPatching(csSel, eip, pCsBase)	CheckCsSelectorAndEipForCallFarPatching(csSel, eip, pCsBase)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2259
 typedef struct CpuStateREC * TypeCpuStateRECptr;
 typedef struct ConstraintBitMapREC * TypeConstraintBitMapRECptr;
 typedef struct EntryPointCacheREC * TypeEntryPointCacheRECptr;
@@ -2326,761 +1502,466 @@ struct	CpuPrivateVector	{
 IMPORT	IHP	c_getSadInfoTable	IPT0();
 #define	getSadInfoTable()	c_getSadInfoTable()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2338
 #ifdef	CCPU
 IMPORT	IBOOL	c_setGDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #define	setGDT_BASE_LIMIT(base, limit)	c_setGDT_BASE_LIMIT(base, limit)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2351
 #ifdef	CCPU
 IMPORT	IBOOL	c_setIDT_BASE_LIMIT	IPT2(IU32, base, IU16, limit);
 #define	setIDT_BASE_LIMIT(base, limit)	c_setIDT_BASE_LIMIT(base, limit)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2364
 #ifdef	CCPU
 IMPORT	IBOOL	c_setLDT_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #define	setLDT_BASE_LIMIT(base, limit)	c_setLDT_BASE_LIMIT(base, limit)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2377
 #ifdef	CCPU
 IMPORT	IBOOL	c_setTR_BASE_LIMIT	IPT2(IU32, base, IU32, limit);
 #define	setTR_BASE_LIMIT(base, limit)	c_setTR_BASE_LIMIT(base, limit)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2390
 #ifdef	CCPU
 IMPORT	IBOOL	c_setTR_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setTR_BASE_LIMIT_AR(base, limit, ar)	c_setTR_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2403
 #ifdef	CCPU
 IMPORT	IBOOL	c_setCS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setCS_BASE_LIMIT_AR(base, limit, ar)	c_setCS_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2416
 #ifdef	CCPU
 IMPORT	IBOOL	c_setSS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setSS_BASE_LIMIT_AR(base, limit, ar)	c_setSS_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2429
 #ifdef	CCPU
 IMPORT	IBOOL	c_setDS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setDS_BASE_LIMIT_AR(base, limit, ar)	c_setDS_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2442
 #ifdef	CCPU
 IMPORT	IBOOL	c_setES_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setES_BASE_LIMIT_AR(base, limit, ar)	c_setES_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2455
 #ifdef	CCPU
 IMPORT	IBOOL	c_setFS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setFS_BASE_LIMIT_AR(base, limit, ar)	c_setFS_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2468
 #ifdef	CCPU
 IMPORT	IBOOL	c_setGS_BASE_LIMIT_AR	IPT3(IU32, base, IU32, limit, IU16, ar);
 #define	setGS_BASE_LIMIT_AR(base, limit, ar)	c_setGS_BASE_LIMIT_AR(base, limit, ar)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2481
 #ifdef	CCPU
 IMPORT	void	c_setCS_SELECTOR	IPT1(IU16, val);
 #define	setCS_SELECTOR(val)	c_setCS_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2494
 #ifdef	CCPU
 IMPORT	void	c_setSS_SELECTOR	IPT1(IU16, val);
 #define	setSS_SELECTOR(val)	c_setSS_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2507
 #ifdef	CCPU
 IMPORT	void	c_setDS_SELECTOR	IPT1(IU16, val);
 #define	setDS_SELECTOR(val)	c_setDS_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2520
 #ifdef	CCPU
 IMPORT	void	c_setES_SELECTOR	IPT1(IU16, val);
 #define	setES_SELECTOR(val)	c_setES_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2533
 #ifdef	CCPU
 IMPORT	void	c_setFS_SELECTOR	IPT1(IU16, val);
 #define	setFS_SELECTOR(val)	c_setFS_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2546
 #ifdef	CCPU
 IMPORT	void	c_setGS_SELECTOR	IPT1(IU16, val);
 #define	setGS_SELECTOR(val)	c_setGS_SELECTOR(val)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2559
 #ifdef	CCPU
 IMPORT	IU16	c_getCS_SELECTOR	IPT0();
 #define	getCS_SELECTOR()	c_getCS_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2572
 #ifdef	CCPU
 IMPORT	IU16	c_getSS_SELECTOR	IPT0();
 #define	getSS_SELECTOR()	c_getSS_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2585
 #ifdef	CCPU
 IMPORT	IU16	c_getDS_SELECTOR	IPT0();
 #define	getDS_SELECTOR()	c_getDS_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2598
 #ifdef	CCPU
 IMPORT	IU16	c_getES_SELECTOR	IPT0();
 #define	getES_SELECTOR()	c_getES_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2611
 #ifdef	CCPU
 IMPORT	IU16	c_getFS_SELECTOR	IPT0();
 #define	getFS_SELECTOR()	c_getFS_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2624
 #ifdef	CCPU
 IMPORT	IU16	c_getGS_SELECTOR	IPT0();
 #define	getGS_SELECTOR()	c_getGS_SELECTOR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2637
 #ifdef	CCPU
 IMPORT	IU32	c_getCS_BASE	IPT0();
 #define	getCS_BASE()	c_getCS_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2650
 #ifdef	CCPU
 IMPORT	IU32	c_getSS_BASE	IPT0();
 #define	getSS_BASE()	c_getSS_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2663
 #ifdef	CCPU
 IMPORT	IU32	c_getDS_BASE	IPT0();
 #define	getDS_BASE()	c_getDS_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2676
 #ifdef	CCPU
 IMPORT	IU32	c_getES_BASE	IPT0();
 #define	getES_BASE()	c_getES_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2689
 #ifdef	CCPU
 IMPORT	IU32	c_getFS_BASE	IPT0();
 #define	getFS_BASE()	c_getFS_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2702
 #ifdef	CCPU
 IMPORT	IU32	c_getGS_BASE	IPT0();
 #define	getGS_BASE()	c_getGS_BASE()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2715
 #ifdef	CCPU
 IMPORT	IU32	c_getCS_LIMIT	IPT0();
 #define	getCS_LIMIT()	c_getCS_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2728
 #ifdef	CCPU
 IMPORT	IU32	c_getSS_LIMIT	IPT0();
 #define	getSS_LIMIT()	c_getSS_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2741
 #ifdef	CCPU
 IMPORT	IU32	c_getDS_LIMIT	IPT0();
 #define	getDS_LIMIT()	c_getDS_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2754
 #ifdef	CCPU
 IMPORT	IU32	c_getES_LIMIT	IPT0();
 #define	getES_LIMIT()	c_getES_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2767
 #ifdef	CCPU
 IMPORT	IU32	c_getFS_LIMIT	IPT0();
 #define	getFS_LIMIT()	c_getFS_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2780
 #ifdef	CCPU
 IMPORT	IU32	c_getGS_LIMIT	IPT0();
 #define	getGS_LIMIT()	c_getGS_LIMIT()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2793
 #ifdef	CCPU
 IMPORT	IU16	c_getCS_AR	IPT0();
 #define	getCS_AR()	c_getCS_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2806
 #ifdef	CCPU
 IMPORT	IU16	c_getSS_AR	IPT0();
 #define	getSS_AR()	c_getSS_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2819
 #ifdef	CCPU
 IMPORT	IU16	c_getDS_AR	IPT0();
 #define	getDS_AR()	c_getDS_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2832
 #ifdef	CCPU
 IMPORT	IU16	c_getES_AR	IPT0();
 #define	getES_AR()	c_getES_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2845
 #ifdef	CCPU
 IMPORT	IU16	c_getFS_AR	IPT0();
 #define	getFS_AR()	c_getFS_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2858
 #ifdef	CCPU
 IMPORT	IU16	c_getGS_AR	IPT0();
 #define	getGS_AR()	c_getGS_AR()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2871
 #ifdef	CCPU
 IMPORT	IUH	c_getCPL	IPT0();
 #define	getCPL()	c_getCPL()
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2884
 #ifdef	CCPU
 IMPORT	void	c_setCPL	IPT1(IUH, prot);
 #define	setCPL(prot)	c_setCPL(prot)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2897
 #ifdef	CCPU
 IMPORT	void	c_getCpuState	IPT1(TypeCpuStateRECptr, state);
 #define	getCpuState(state)	c_getCpuState(state)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2910
 #ifdef	CCPU
 IMPORT	void	c_setCpuState	IPT1(TypeCpuStateRECptr, state);
 #define	setCpuState(state)	c_setCpuState(state)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2923
 #ifdef	CCPU
 IMPORT	void	c_InitNanoCpu	IPT1(IU32, variety);
 #define	initNanoCpu(variety)	c_InitNanoCpu(variety)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2936
 #ifdef	CCPU
 IMPORT	void	c_PrepareBlocksToCompile	IPT1(IU32, variety);
 #define	prepareBlocksToCompile(variety)	c_PrepareBlocksToCompile(variety)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2949
 #ifdef	CCPU
 IMPORT	void	c_InitRdWrCacheAndCookies	IPT1(IU32, variety);
 #define	initRdWrCacheAndCookies(variety)	c_InitRdWrCacheAndCookies(variety)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2962
 #ifdef	CCPU
 IMPORT	void	c_ResetRdWrCacheAndCookies	IPT1(IU32, variety);
 #define	resetRdWrCacheAndCookies(variety)	c_ResetRdWrCacheAndCookies(variety)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2975
 #ifdef	CCPU
 IMPORT	void	c_setRegConstraint	IPT2(IU32, regId, IU8, constraintType);
 #define	setRegConstraint(regId, constraintType)	c_setRegConstraint(regId, constraintType)
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 2988
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3000
 #ifdef	CCPU
 IMPORT	void	c_trashIntelRegisters	IPT0();
 #define	trashIntelregisters	c_trashIntelRegisters
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3013
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3025
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3037
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3049
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3061
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
+#line 3073
 #ifdef	CCPU
 
 #else	/* CCPU */
-#error DIVERGENCE MVDM-HOST-DIV-506: non-CCPU host branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: non-CCPU"
 #endif	/* CCPU */
 
 #endif	/* _CPU4GEN_H_ */
+#line 3086
 /*======================================== END ========================================*/

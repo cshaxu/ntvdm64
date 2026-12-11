@@ -274,8 +274,8 @@ Return Value:
 
     MixerSettings.VoiceVolume = level;
     SbApplyMixer();
-#line 272
 
+#line 273
     //
     // Don't let apps set voice volume.  At least not through MM WaveOut
     // device.  Because On mixer reset, the voice volume will be set to zero.

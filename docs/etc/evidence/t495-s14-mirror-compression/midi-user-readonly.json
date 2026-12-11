@@ -1,0 +1,48 @@
+{
+  "path": "O:\\drivec95\\WINDOWS\\USER.DAT",
+  "sha256": "bab88272a54825775dd81d05afdc37d9555ddcebb26372634fc199e3cb32de68",
+  "rows": [
+    {
+      "id": "40593",
+      "type": "1",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "CurrentScheme",
+      "data": "默认值"
+    },
+    {
+      "id": "40624",
+      "type": "1",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "CurrentInstrument",
+      "data": "msopl.drv<0000>"
+    },
+    {
+      "id": "40668",
+      "type": "4",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "UseScheme",
+      "data": "00000000"
+    },
+    {
+      "id": "40693",
+      "type": "4",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "AutoScheme",
+      "data": "01000000"
+    },
+    {
+      "id": "40719",
+      "type": "4",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "ConfigureCount",
+      "data": "03000000"
+    },
+    {
+      "id": "40749",
+      "type": "1",
+      "key": ".Default\\Software\\Microsoft\\Windows\\CurrentVersion\\Multimedia\\MIDIMap",
+      "name": "DriverList",
+      "data": "9:27:25, 3, msmpu401.drv<0002>:Disabled, msopl.drv<0000>:Active, mssblst.drv<0000>:Active, "
+    }
+  ]
+}

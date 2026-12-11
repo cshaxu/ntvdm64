@@ -64,15 +64,10 @@ typedef enum CPU_INT_TYPE CPU_INT_TYPE;
 IMPORT void		cpuEnableInterrupts IPT1(IBOOL, yes_or_no);
 
 #ifdef IRET_HOOKS
-#error DIVERGENCE MVDM-HOST-DIV-525: IRET_HOOKS platform branch is not selected; see mirror register.
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
 
+#line 76
 /*
  * These functions get the (E)IP or (E)SP correctly whatever size stack
  * or code segment is in use.  For anything but GISP, we always hold
@@ -81,7 +76,7 @@ IMPORT void		cpuEnableInterrupts IPT1(IBOOL, yes_or_no);
  */
 
 #ifdef GISP_CPU
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_CPU platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: GISP_CPU"
 #else
 #define GetInstructionPointer getEIP
 #endif
@@ -89,21 +84,10 @@ extern IU32 GetStackPointer IPT0();
 
 
 #ifdef IRET_HOOKS
-#error Excluded unsupported IRET_HOOKS configuration
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: IRET_HOOKS"
 #endif /* IRET_HOOKS */
 
+#line 107
 /*
  * This function lets ios.c determine whether it is OK for it to go
  * ahead and do an in or out instruction, or whether the CPU wants to take
@@ -128,7 +112,6 @@ GLOBAL char *a_getNpxStackReg	IPT2(IU32, reg_num, char *, buffer);
 #endif /* PROD */
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: #ifdef PIG"
 #endif /* PIG */
 #endif /* !CCPU */

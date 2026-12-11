@@ -24,14 +24,10 @@
 #include	"egagraph.h"
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 35
 /* dummy stuff to keep linker happy */
 #define def_dummy(type,name,res) \
 type name() { note_entrance0("name");res; }

@@ -56,40 +56,16 @@
 #ifdef VGG
 #define MAX_NUM_FONTS	8	/* VGA support 8 fonts */
 #else
-#error Excluded unsupported non-VGA font profile
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif  /* VGG */
 #endif  /* EGG */
 
 
 #ifdef HERC
-#error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: HERC"
 #endif	/* HERC */
 
+#line 93
 /*
  * ============================================================================
  * External declarations and macros
@@ -97,7 +73,7 @@
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 extern	void	gvi_init IPT1(half_word, v_adapter);
 #endif // !NEC_98
@@ -134,77 +110,17 @@ extern half_word video_adapter;
  */
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 199
 typedef union {
         word    as_word;
         struct
         {
 #ifdef  BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #else
+#line 208
                 unsigned        low_byte        : 8,
                                 top_bit         : 1,
                                 unused          : 7;
@@ -223,11 +139,9 @@ typedef union {
         struct
         {
 #ifdef  BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #else
+#line 231
                 unsigned        low_byte        : 8,
 				med_bit		: 1,
                                 top_bit         : 1,
@@ -249,12 +163,12 @@ typedef	struct {
 #ifdef VGG
 	_10_BITS screen_height;		/* Height in pc scanlines of screen	    */
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
 	half_word *screen_ptr;		/* pointer to start of regen buffer	    */
 	int screen_length;		/* Number of bytes in one screenfull        */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 	int display_disabled;		/* 0 if it's OK to do screen output.        */
 					/* it is used to implement the VIDEO_ENABLE */
@@ -282,142 +196,21 @@ typedef	struct {
 	int offset_per_line;		/* mirrors bytes_per_line for mda and cga, but can vary for ega */
 	int screen_limit;		/* number of bytes in video_copy */
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
+#line 310
 } DISPLAY_GLOBS;
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 extern	DISPLAY_GLOBS	PCDisplay;
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 421
 #define	set_mode_change_required(val)	PCDisplay.mode_change_required = (val)
 #define	set_word_addressing(val)	PCDisplay.word_addressing = (val)
 #define	set_offset_per_line(val)	PCDisplay.offset_per_line = (val)
@@ -482,14 +275,14 @@ extern	DISPLAY_GLOBS	PCDisplay;
 #define get_screen_height()             ((video_adapter == VGA) ? ((PCDisplay.screen_height.as_word+1)<<EGA_GRAPH.multiply_vert_by_two) : \
 							((PCDisplay.screen_height.as_word+1)*get_pc_pix_height()))
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif /* VGG */
 #define get_screen_height_lo()          (PCDisplay.screen_height.as_bfld.low_byte)
 #define get_screen_height_hi()          (PCDisplay.screen_height.as_bfld.top_bit)
 #define	get_screen_end()		(get_screen_start() + get_screen_length() + gvi_pc_low_regen)
 #define	get_screen_ptr(offs)		((PCDisplay.screen_ptr) + (offs))
 #define get_chain2_screen_ptr(offs) get_screen_ptr((((offs) & ~3L) << 1) | ((offs) & 3))
-#line 491 "gvi.h"
+#line 491
 #define get_screen_base()		((get_screen_start() << 1) + gvi_pc_low_regen)
 #ifdef VGG
 #define set_chain4_mode(val)		PCDisplay.chain4_mode = (val)
@@ -516,131 +309,5 @@ extern	DISPLAY_GLOBS	PCDisplay;
 
 #define gvi_pc_check_regen(addr) (addr >= gvi_pc_low_regen && addr <= gvi_pc_high_regen)
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98

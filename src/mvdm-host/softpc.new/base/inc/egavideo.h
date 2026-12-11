@@ -50,16 +50,10 @@
 
 /* Location of font definitions */
 #if 0
-#error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: disabled branch"
 #endif
 
+#line 63
 #ifdef VGG
 /* Flags controlling extra bits of VGA BIOS, not in EGA one */
 #define VGA_FLAGS       0x489
@@ -99,13 +93,12 @@ extern int get_scanlines(void);
 extern sys_addr find_mode_table(int,sys_addr *);
 extern sys_addr follow_ptr(sys_addr);
 #else
-#error Unsupported excluded original configuration
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
 
+#line 107
 #ifdef MSWDVR
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif
 
 #ifdef V7VGA

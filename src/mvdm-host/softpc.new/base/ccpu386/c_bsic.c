@@ -303,7 +303,7 @@ IFN2(
 #ifndef DONT_CLEAR_LDTR_ON_INVALID
       if ( GET_LDT_SELECTOR() <= 3 || offset + 7 > GET_LDT_LIMIT() )
 #else
-#error Unsupported excluded original configuration
+#error "Unsupported SoftPC mirror configuration: DONT_CLEAR_LDTR_ON_INVALID"
 #endif /* DONT_CLEAR_LDTR_ON_INVALID */
 	 return TRUE;
       *descr_addr = GET_LDT_BASE() + offset;

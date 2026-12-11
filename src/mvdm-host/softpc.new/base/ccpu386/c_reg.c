@@ -37,18 +37,9 @@ Provide External Interface to CPU Registers.
 #include <Fpu_c.h>
 #include <Pigger_c.h>
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #else /* PIG */
+#line 52
 #define	AR_FIXUP
 #endif /* PIG */
 

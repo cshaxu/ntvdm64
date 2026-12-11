@@ -20,35 +20,9 @@ typedef enum
 typedef union
 {
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #else
+#line 52
 	struct
 	{
 		unsigned pe:1;
@@ -115,39 +89,20 @@ typedef struct
 	UTINY	*screen_ptr;
 	ULONG	rotate;
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 140
 } VGA_GLOBALS;
 #endif // !NEC_98
 
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 extern struct EGA_CPU_GLOBALS
 #endif // !NEC_98
 {
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 #ifndef	HOST_VGA_GLOBALS
 	VGA_GLOBALS	*globals;
@@ -156,7 +111,7 @@ extern struct EGA_CPU_GLOBALS
 	ULONG		saved_state;		/* Last value of EGA_CPU.ega_state.state */
 	ULONG		saved_mode_chain;		/* Last value of mode/chain combined */
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 	MAGIC		ega_state;
 #endif // !NEC_98
@@ -181,185 +136,20 @@ extern struct EGA_CPU_GLOBALS
 	UTINY		seq_chain;
 #endif
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
 } EGA_CPU;
 #endif // !NEC_98
 
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 273
 #ifndef CPU_40_STYLE	/* Vglobs done via access fns */
-#error DIVERGENCE MVDM-HOST-DIV-514: non-CPU40 branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #else	/* CPU_40_STYLE */
 
+#line 363
 extern void setVideorplane IPT1(IU8 *, value);
 extern IU8 * getVideorplane IPT0();
 extern void setVideowplane IPT1(IU8 *, value);
@@ -467,22 +257,9 @@ IMPORT ULONG sr_lookup[16];
 #define N_WRITE_TYPES 24
 
 #if defined(NEC_98)         
-#error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
+#line 486
 #ifdef CPU_40_STYLE
 extern IU32 latchval;	/* used for following latch macros */
 #define get_latch(n) \
@@ -511,26 +288,11 @@ extern IU32 latchval;	/* used for following latch macros */
 #define put_latch3(value) put_latch(3, value)
 
 #else	/* CPU_40_STYLE */
-#error DIVERGENCE MVDM-HOST-DIV-514: non-CPU40 branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !CPU_40_STYLE"
 #endif	/* CPU_40_STYLE */
 #endif // !NEC_98
 
+#line 534
 /*
  * macro to do the logical operations on cpu data and the latch values
  */

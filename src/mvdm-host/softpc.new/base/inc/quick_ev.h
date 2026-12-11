@@ -28,25 +28,13 @@ extern q_ev_handle add_q_event_i IPT3(Q_CALLBACK_FN, func, unsigned long, time, 
 extern q_ev_handle add_q_event_t IPT3(Q_CALLBACK_FN, func, unsigned long, time, long, param);
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
 
 #ifndef CPU_40_STYLE
-#error DIVERGENCE MVDM-HOST-DIV-514: non-CPU40 branch is not selected for these consumers; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef CPU_40_STYLE"
 #else	/* CPU_40_STYLE */
+#line 50
 extern IU32 calc_q_inst_for_time IPT1(IU32, time);
 extern IU32 calc_q_time_for_inst IPT1(IU32, inst);
 #define host_calc_q_ev_inst_for_time      calc_q_inst_for_time
@@ -54,20 +42,5 @@ extern IU32 calc_q_time_for_inst IPT1(IU32, inst);
 #endif	/* CPU_40_STYLE */
 
 #ifndef NTVDM
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* !NTVDM */

@@ -28,13 +28,10 @@ Stack (and related SP/BP access) Support.
 #include <ccpupig.h>
 
 #if	defined(PIG) && !defined(PROD)
-#error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif	/* PIG && !PROD */
 
+#line 38
 /*
    =====================================================================
    EXTERNAL ROUTINES STARTS HERE.
@@ -258,55 +255,10 @@ IFN1(
    }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 310
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Push word onto the stack.                                          */
 /* Operand size of 32 will still push 16 bits of data, but the stack  */
@@ -339,52 +291,16 @@ IFN1(
       addr = GET_SS_BASE() + GetStackPointer();
       vir_write_word(addr, NO_PHYSICAL_MAPPING, (IU16)data);
 #ifdef	PIG_DONT_CHECK_OTHER_WORD_ON_STACK
-#error DIVERGENCE MVDM-HOST-DIV-536: PIG_DONT_CHECK_OTHER_WORD_ON_STACK branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: PIG_DONT_CHECK_OTHER_WORD_ON_STACK"
 #endif	/* PIG_DONT_CHECK_OTHER_WORD_ON_STACK */
       }
    }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif /* PIG */
 
+#line 388
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Temporary Pop word or double word from the stack.                  */
 /* (E)SP is not changed by this instruction.                          */
@@ -635,45 +551,6 @@ IFN2(
    }
 
 #ifdef PIG
-#error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: PIG"
 #endif
 

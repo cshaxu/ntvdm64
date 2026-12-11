@@ -115,14 +115,14 @@ DESCRIPTION       :     describe what (not how) function does
 #include "host_gfx.h"
 #include "idetect.h"
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #include "host.h"
 
 #ifdef  GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
+#line 126
 #if defined(JAPAN) || defined(KOREA)
 #include <conapi.h>
 #endif // JAPAN || KOREA
@@ -134,10 +134,10 @@ GLOBAL IU8 Currently_emulated_video_mode = 0;   /* Holds last video mode
                                                  * set through bios */
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #endif
 
+#line 141
 #ifdef NTVDM
 IMPORT int soft_reset;
 IMPORT BOOL VDMForWOW;
@@ -168,11 +168,9 @@ static void ega_set_palette(void),ega_alt_sel(void);
 GLOBAL void ega_set_cursor_mode(void);
 static void ega_emul_set_palette(void);
 #else
-#error Unsupported excluded non-ANSI EGA declarations
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef ANSI"
 #endif /* ANSI */
+#line 176
 static void (*ega_video_func[]) () = {
                                 ega_set_mode,
                                 ega_set_cursor_mode,
@@ -208,6 +206,7 @@ static void (*ega_video_func[]) () = {
                            };
 #endif  //NEC_98
 
+#line 211
 static int v7_mode_64_munge[4] ={0, 3, 12, 15};
 IMPORT half_word bg_col_mask;
 
@@ -261,59 +260,17 @@ UTINY   vga_cursor16_start[17][17] = {
         };
 
 #ifdef  USE_CURSOR_END_TABLES
-#error Unsupported excluded cursor-table configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #endif  /* USE_CURSOR_END_TABLES */
 #endif  /* VGG */
 
+#line 307
 /* [5.1.1 #DEFINES]                                                     */
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 317
 /* [5.1.2 TYPEDEF, STRUCTURE, ENUM DECLARATIONS]                        */
 
 
@@ -471,7 +428,7 @@ void low_set_mode IFN1(int, mode)
 #ifndef REAL_VGA
         do_outb(EGA_SEQ_INDEX,0,1);     /* Synchronous reset - turn off Sequencer */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
         do_outb(EGA_CRTC_INDEX,0x11,0);
         for(i=0;i<EGA_PARMS_SEQ_SIZE;i++)
@@ -634,10 +591,10 @@ void low_set_mode IFN1(int, mode)
         video_pc_high_regen = vd_mode_table[video_mode].end_addr;
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 
+#line 641
 #ifdef VGG
     if (video_adapter == VGA) {
         i = get_scanlines();    /* WARNING - needs the BIOS variables! */
@@ -688,44 +645,15 @@ void load_font IFN5
 
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
+#line 717
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #else /* GISP_SVGA */
 
 
+#line 729
         /* Work out where to put the font. */
         font_addr = 0xA0000 + font_off[font_no] + FONT_MAX_HEIGHT*char_off;
         data_addr = table;
@@ -758,6 +686,7 @@ void load_font IFN5
         inb(EGA_IPSTAT1_REG,&temp_word);
         outb(EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE);    /* re-enable video */
 #endif  //NEC_98
+#line 761
 }
 
 void recalc_text IFN1(int, height)
@@ -830,7 +759,7 @@ void recalc_text IFN1(int, height)
     else
         do_outb(EGA_CRTC_INDEX,9,(IU8)(height-1)); /* Character height */
 #else
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif
         do_outb(EGA_CRTC_INDEX,0xA,(IU8)(height-1));    /* Cursor start */
         do_outb(EGA_CRTC_INDEX,0xB,0);          /* Cursor end */
@@ -910,6 +839,7 @@ void recalc_text IFN1(int, height)
 
         do_outb(EGA_CRTC_INDEX,0x14,(IU8)height); /* Underline scan line - ie no underline */
 #endif  //NEC_98
+#line 900
 }
 
 static void set_graph_font IFN1(int, height)
@@ -1001,7 +931,7 @@ write_ch_set IFN5(sys_addr, char_addr, int, screen_off,
                 }
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 #endif  //NEC_98
 }
@@ -1068,7 +998,7 @@ void write_ch_xor IFN5(sys_addr, char_addr, int, screen_off,
                 }
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 #endif  //NEC_98
 }
@@ -1087,37 +1017,14 @@ GLOBAL void ega_set_mode IFN0()
 #endif /* V7VGA */
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
 #ifdef GISP_SVGA
-#error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif          /* GISP_SVGA */
 
+#line 1108
 #ifdef V7VGA
         /*
            Real video-7 maps mode 7 and mode f to mode 0.
@@ -1270,43 +1177,17 @@ GLOBAL void ega_set_mode IFN0()
 #endif
 
 #ifdef MSWDVR
-#error Unsupported excluded MSWDVR video configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: MSWDVR"
 #endif /* MSWDVR */
 
+#line 1277
         Currently_emulated_video_mode = video_mode;
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
 
+#line 1297
         save_addr = follow_ptr(EGA_SAVEPTR);
         if(alpha_num_mode())
         {
@@ -1480,9 +1361,9 @@ GLOBAL void ega_set_mode IFN0()
         if(!get_EGA_no_clear())
         {
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else /* REAL_VGA */
+#line 1473
 #ifdef JAPAN
    // mode73h support
 #ifdef i386
@@ -1600,9 +1481,10 @@ GLOBAL void ega_set_mode IFN0()
     mouse_video_mode_changed(video_mode);
 #endif
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 #endif  //NEC_98
+#line 1593
 }
 
 /*
@@ -1703,7 +1585,7 @@ GLOBAL void ega_set_cursor_mode IFN0()
            if ( char_height >= 16 ) {
                 start = vga_cursor16_start[end][start];
 #ifdef  USE_CURSOR_END_TABLES
-#error Unsupported excluded cursor-table configuration
+#error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #else
                 if ( end && (end > 3 || saved_start > end) )
                         if ( end != 0xF && end >= saved_start
@@ -1715,7 +1597,7 @@ GLOBAL void ega_set_cursor_mode IFN0()
            } else {
                 start = vga_cursor8_start[end][start];
 #ifdef  USE_CURSOR_END_TABLES
-#error Unsupported excluded cursor-table configuration
+#error "Unsupported SoftPC mirror configuration: USE_CURSOR_END_TABLES"
 #else
                 if ( end && (end > 3 || saved_start > end)
                          && !(saved_start==6 && end==6) )
@@ -1901,9 +1783,9 @@ static void ega_set_palette IFN0()
                                 not_imp();
                         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-540: non-VGG branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !VGG"
 #endif
+#line 1894
                         break;
         }
 #endif  //NEC_98
@@ -1937,13 +1819,9 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(getBH());
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif /* NTVDM && X86GFX */
+#line 1934
                         break;
                 case 1:
                 case 0x11:
@@ -1952,7 +1830,7 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(14);
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
                         break;
                 case 2:
@@ -1962,7 +1840,7 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(8);
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
                         break;
 #ifdef VGG
@@ -1973,7 +1851,7 @@ GLOBAL void ega_char_gen IFN0()
                                 recalc_text(16);
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: excluded conjunction"
 #endif  /* NTVDM & X86GFX */
                         break;
 #endif  /* VGG */
@@ -1988,19 +1866,9 @@ GLOBAL void ega_char_gen IFN0()
                         break;
                 case 0x22:
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
+#line 1991
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGMN_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
@@ -2008,19 +1876,9 @@ GLOBAL void ega_char_gen IFN0()
                         break;
                 case 0x23:
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
+#line 2011
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_CGDDOT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
@@ -2029,25 +1887,16 @@ GLOBAL void ega_char_gen IFN0()
 #ifdef VGG
                 case 0x24:
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
+#line 2032
                         sas_storew_no_check(EGA_FONT_INT*4,EGA_HIFONT_OFF);
                         sas_storew_no_check(EGA_FONT_INT*4+2,EGA_SEG);
 #endif  /* NTVDM & X86GFX */
                         set_graph_font(16);
                         break;
 #endif
+#line 2038
                 case 0x30:
                         setCX(sas_hw_at_no_check(ega_char_height));
                         setDL(sas_hw_at_no_check(vd_rows_on_screen));
@@ -2063,94 +1912,10 @@ GLOBAL void ega_char_gen IFN0()
                                         break;
 
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: defined(NTVDM) && defined(X86GFX)"
 #else   /* NTVDM & X86GFX */
 
+#line 2141
                                 case 2:
                                         setBP(EGA_CGMN_OFF);
                                         setES(EGA_SEG);
@@ -2184,6 +1949,7 @@ GLOBAL void ega_char_gen IFN0()
                         assert1(FALSE,"Illegal char_gen %#x",getAL());
         }
 #endif  //NEC_98
+#line 2174
 }
 
 static void ega_alt_sel IFN0()
@@ -2269,7 +2035,7 @@ void ega_video_init IFN0()
     }
 #endif  /* !NTVDM | (NTVDM & !X86GFX) | ARCX86 */
 #if defined(NTVDM) && defined(X86GFX)
-#error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
+#error "Unsupported SoftPC mirror configuration: NTVDM and X86GFX"
 #else
 #ifdef V7VGA
         if ( video_adapter == VGA )
@@ -2277,7 +2043,7 @@ void ega_video_init IFN0()
         else
                 sas_store_no_check(ega_info, 0x60);   /* Clear on mode change, 256K, EGA active, emulate cursor */
 #else   /* V7VGA  -- Macs don't have V7 */
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif /* V7VGA */
 
 #endif /* NTVDM & X86GFX */
@@ -2318,7 +2084,7 @@ void ega_video_io IFN0()
 #ifdef V7VGA
 #define check_video_func(AH)    ((AH >= 0 && AH < EGA_FUNC_SIZE) || (AH == 0x6f && video_adapter == VGA))
 #else
-#error DIVERGENCE MVDM-HOST-DIV-538: non-V7VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: !V7VGA"
 #endif
 
     if (getAH() != 0xff)
@@ -2431,7 +2197,7 @@ void ega_write_dot IFN4(int, colour, int, page, int, pixcol, int, row)
 
         (*update_alg.mark_byte)(screen_off);
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 #endif  //NEC_98
 }
@@ -2451,7 +2217,7 @@ void ega_sensible_graph_scroll_up IFN6(int, row,
         lines *= char_height;
         source = dest+lines*col_incr;
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
 
@@ -2497,10 +2263,9 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         rowsdiff *= char_height;
         lines *= char_height;
 #ifdef REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
-
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #else
+#line 2491
         screen_updated = (col+colsdiff) <= col_incr;  /* Check for silly scroll */
         if(screen_updated)
                 screen_updated = (*update_alg.scroll_down)(dest,colsdiff,rowsdiff,attr,lines,0);
@@ -2530,6 +2295,7 @@ void ega_sensible_graph_scroll_down IFN6(int, row,
         }
 #endif
 #endif  //NEC_98
+#line 2520
 }
 
 /* This is called from vga_video.c as well. */
@@ -2578,7 +2344,7 @@ void ega_read_attrib_char IFN3(int, col, int, row, int, page)
                 screen_off += sas_w_at_no_check(VID_COLS);
         }
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
         /* Now search the font */
         search_font((char *)the_char,(int)char_height);
@@ -2593,7 +2359,7 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
         byte val;
         byte mask;
 #ifdef  REAL_VGA
-#error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
 
 
@@ -2630,7 +2396,7 @@ void ega_read_dot IFN3(int, page, int, col, int, row)
         val |= ((data & mask) >> shift) << 3;
 
 #else
-#error DIVERGENCE MVDM-HOST-DIV-526: REAL_VGA branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: REAL_VGA"
 #endif
         setAL(val);
 #endif  //NEC_98
@@ -2645,7 +2411,7 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
 {
         sys_addr params_addr;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 /*  get address of the SAVEPTR table, and hence the video params table. */
         *save_addr = follow_ptr(EGA_SAVEPTR);
@@ -2708,64 +2474,11 @@ sys_addr find_mode_table IFN2(int, mode, sys_addr *, save_addr)
         }
 
 #if defined(NTVDM) && defined(X86GFX)
-#error X86GFX EGA mode table path is not supported
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: #if defined(NTVDM) && defined(X86GFX)"
 #endif  /* NTVDM & X86GFX */
 
 #endif  //NEC_98
+#line 2756
         return params_addr;
 }
 
@@ -2784,7 +2497,7 @@ int get_scanlines IFN0()
 {
         int scanlines,res;
 #if defined(NEC_98)
-#error Unsupported NEC PC-98 configuration
+#error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98
 
         scanlines = sas_hw_at_no_check(ega_char_height) * sas_hw_at_no_check(vd_rows_on_screen);

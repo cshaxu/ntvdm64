@@ -44,19 +44,15 @@
  */
 
 #ifdef SCCSID
-#error DIVERGENCE MVDM-HOST-DIV-518: SCCSID identification strings are not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
 
+#line 60
 /*
  *    O/S include files.
  */
@@ -166,7 +162,7 @@ static half_word fdc_result_count;
 /* The following sector buffer is used for non_dma transfers */
 
 #ifdef macintosh
-#error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
+#error "Unsupported SoftPC mirror configuration: macintosh"
 #else
 static char fla_ndma_buffer[8192];
 #endif
@@ -178,20 +174,10 @@ static int fla_ndma_sector_size;
  */
 
 #ifdef BIT_ORDER1
-#error DIVERGENCE MVDM-HOST-DIV-524: BIT_ORDER1 platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: BIT_ORDER1"
 #endif
 
+#line 195
 #ifdef BIT_ORDER2
 typedef union {
 	 	half_word all;
@@ -435,12 +421,9 @@ void fla_inb IFN2(io_addr, port, half_word *,value)
 			break;
 	}
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
+#line 444
     }
     else
     {
@@ -453,6 +436,7 @@ void fla_inb IFN2(io_addr, port, half_word *,value)
 
 
 #endif // !NEC_98
+#line 456
 }
 
 
@@ -713,10 +697,10 @@ void fla_outb IFN2(io_addr, port, half_word, value)
     }
 
 #ifndef PROD
-#error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
+#error "Unsupported SoftPC mirror configuration: !PROD"
 #endif
 
+#line 720
     fla_busy = FALSE;
 
 
@@ -820,84 +804,11 @@ static void fla_atomicxqt IFN0()
 }
 
 #else    /* NTVDM */
-#error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif    /* NTVDM */
 
 
+#line 901
 static void fdc_request_write_data_to_cpu IFN0()
 {
 	if (!fdc_int_line && dor.bits.interrupts_enabled)
@@ -1133,14 +1044,10 @@ static void fla_ndma_unbump_sectid IFN0()
 }
 
 #ifdef SEGMENTATION
-#error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
+#error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
 
+#line 1144
 void fla_init IFN0()
 {
 #ifndef NEC_98
