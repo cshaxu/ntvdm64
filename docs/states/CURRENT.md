@@ -2,9 +2,44 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 remains open for owner Win98
-installation acceptance. S7 addon repair is delivered; Win98 testing stopped
-at owner request.
+**Active: M0 T495 S8** — Win98 installed startup crash.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Identifier Mode | M0 T495 S8, Ordinary Mode. |
+| Candidate Proposal | [Inherited T495 scope](../proposals/proposal-ntvdm-486-profile-001.md). |
+| Admission And Approval | Owner reports third-stage crash and subsequent O:/drivec98/WINDOWS/PATCH/WIN.CMD immediate failure. |
+| Objective | Reproduce in an isolated copy, identify and repair the actual startup failure, preserve Win95 compatibility. |
+| Reference Baseline | b954ea93c; released host FC337648; owner's installed Win98 copy read-only. |
+| Files And ABI Surface | Addons and setup launch configuration as supported by evidence; no planned host ABI change. |
+| Non-goals | Original guest/NTDOS mutation, reinstalling the owner's system, raw host disk writes. |
+| Applicable Rules | Addon-first repair; CMD/native tools entrypoints; independent O:/tmp runtime and installation; no Computer Use. |
+| Verification | Exact input identities, native private-desktop observation, targeted controls and relevant Win95 regressions. |
+| Similar-Issue Sweep | Check both publication destinations, all thirteen host component hashes/UUIDs, and installed addon identities; preserve the earlier crash as unproven. |
+| Expected Markers | Actual failure and corrected original Windows startup/desktop, not process survival. |
+| Asset Needs | Existing formal runtime and owner installation copied into isolation; original source remains unchanged. |
+| Reporting Requirements | Root cause, candidate versus proven results, source/binary hashes, screenshots where useful, mirror delta. |
+| Stop Conditions | Unapproved original guest/host changes or risk to owner installation. |
+| Exit Criteria | Repair validated, applicable publication/tests/commit/push; explicitly record any remaining installation gap. |
+| Original Owner Request | 第三阶段安装没有进入桌面而是崩溃，后续 WIN.CMD 闪退无法启动。 |
+
+## S8 Current Evidence
+
+The installed PATCH payloads all match assets/release. Host Defender events1116/
+1117 record O:/WINNT/system32/ntvdm.exe detection and quarantine at2026-12-11
+04:26 UTC, including a running process. The file was absent before restoration. The isolated
+runtime copy was quarantined at04:30 UTC during hash verification (error225),
+before guest execution. This establishes the subsequent launch blocker, not
+the cause of the earlier third-stage failure. No security settings, original
+installation or production code were changed. Evidence and isolated runner:
+build/t495-s8/defender-events.json and reproduce.mjs. Owner then requested recompilation and dual-location restoration. The rebuilt
+EXE differs from the prior publication only in PE timestamps; all26 component
+hashes and package UUIDs pass after transactional restoration to assets/release
+and O:/WINNT/system32, with updated matching manifests. Evidence:
+build/t495-s8/restore-result.json. No Defender settings changed, and Win98 was
+not started; owner manual testing is next. S8 is not closed.
 
 ## S7 Closure Record
 
