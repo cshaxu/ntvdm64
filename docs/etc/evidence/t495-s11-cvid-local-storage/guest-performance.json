@@ -1,0 +1,1213 @@
+{
+  "scope": "Final34-file SPC486 guest application candidate;640x480;500 FillRect then500 overlapping BitBlt per sample;three samples per process;ABBA per colour mode",
+  "runs": [
+    {
+      "name": "f256-0-base",
+      "variant": "base",
+      "mode": "256",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f256-0-base\\drive",
+      "runtime": "O:\\tmp\\n6BC",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 18635.536999999997,
+        "BM0.BIN": 21810.675499999998,
+        "CV0.BIN": 29566.101500000004,
+        "BG1.BIN": 29566.167,
+        "BM1.BIN": 32542.432200000003,
+        "CV1.BIN": 39296.5829,
+        "BG2.BIN": 39296.6799,
+        "BM2.BIN": 42198.9321,
+        "CV2.BIN": 48712.298800000004
+      },
+      "start": "2026-12-11T17:58:27.326Z",
+      "pid": 24596,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 56324.3355,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 0,
+          "start": 12410,
+          "middle": 15559,
+          "finish": 23306,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 1,
+          "start": 23341,
+          "middle": 26299,
+          "finish": 33044,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 2,
+          "start": 33068,
+          "middle": 35944,
+          "finish": 42436,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f256-1-stack",
+      "variant": "stack",
+      "mode": "256",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f256-1-stack\\drive",
+      "runtime": "O:\\tmp\\n2F1",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 16570.489499999996,
+        "BM0.BIN": 18117.57419999999,
+        "CV0.BIN": 20620.8039,
+        "BG1.BIN": 20620.837,
+        "BM1.BIN": 22581.323999999993,
+        "CV1.BIN": 24726.793999999994,
+        "BG2.BIN": 24726.829799999992,
+        "BM2.BIN": 25736.499599999996,
+        "CV2.BIN": 26841.1017
+      },
+      "start": "2026-12-11T17:59:34.745Z",
+      "pid": 24852,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 30563.660399999993,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 0,
+          "start": 11313,
+          "middle": 12785,
+          "finish": 15319,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 1,
+          "start": 15319,
+          "middle": 17303,
+          "finish": 19391,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 2,
+          "start": 19420,
+          "middle": 20421,
+          "finish": 21520,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f256-2-stack",
+      "variant": "stack",
+      "mode": "256",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f256-2-stack\\drive",
+      "runtime": "O:\\tmp\\n2F8",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 17750.49209999999,
+        "BM0.BIN": 19460.891799999998,
+        "CV0.BIN": 21776.484099999987,
+        "BG1.BIN": 21807.4942,
+        "BM1.BIN": 23707.62000000001,
+        "CV1.BIN": 25929.653399999996,
+        "BG2.BIN": 25929.68639999999,
+        "BM2.BIN": 27229.909100000004,
+        "CV2.BIN": 29380.53989999999
+      },
+      "start": "2026-12-11T18:00:16.363Z",
+      "pid": 1988,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 34949.02219999999,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 0,
+          "start": 11750,
+          "middle": 13447,
+          "finish": 15765,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 1,
+          "start": 15793,
+          "middle": 17687,
+          "finish": 19908,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 2,
+          "start": 19939,
+          "middle": 21204,
+          "finish": 23333,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f256-3-base",
+      "variant": "base",
+      "mode": "256",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f256-3-base\\drive",
+      "runtime": "O:\\tmp\\n222",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 18573.790299999993,
+        "BM0.BIN": 22676.144700000004,
+        "CV0.BIN": 31477.42359999998,
+        "BG1.BIN": 31477.4571,
+        "BM1.BIN": 35137.96849999999,
+        "CV1.BIN": 43920.7035,
+        "BG2.BIN": 43920.73799999998,
+        "BM2.BIN": 47889.720299999986,
+        "CV2.BIN": 55837.1269
+      },
+      "start": "2026-12-11T18:01:02.432Z",
+      "pid": 25032,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 62125.59839999999,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 0,
+          "start": 12518,
+          "middle": 16616,
+          "finish": 25067,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 1,
+          "start": 25145,
+          "middle": 29077,
+          "finish": 37876,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 8,
+          "planes": 1,
+          "round": 2,
+          "start": 37901,
+          "middle": 41845,
+          "finish": 49756,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f16-0-base",
+      "variant": "base",
+      "mode": "16",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f16-0-base\\drive",
+      "runtime": "O:\\tmp\\n9AE",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 16730.43769999998,
+        "BM0.BIN": 18580.649599999975,
+        "CV0.BIN": 23542.389199999976,
+        "BG1.BIN": 23542.443099999975,
+        "BM1.BIN": 25528.482799999998,
+        "CV1.BIN": 29711.751299999974,
+        "BG2.BIN": 29711.96099999998,
+        "BM2.BIN": 31537.25389999998,
+        "CV2.BIN": 35618.16569999998
+      },
+      "start": "2026-12-11T18:02:15.675Z",
+      "pid": 18120,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 46551.548299999995,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 0,
+          "start": 11638,
+          "middle": 13445,
+          "finish": 18426,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 1,
+          "start": 18447,
+          "middle": 20407,
+          "finish": 24360,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 2,
+          "start": 24426,
+          "middle": 26409,
+          "finish": 30528,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f16-1-stack",
+      "variant": "stack",
+      "mode": "16",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f16-1-stack\\drive",
+      "runtime": "O:\\tmp\\n186",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 16534.07309999998,
+        "BM0.BIN": 17444.1593,
+        "CV0.BIN": 19348.27429999999,
+        "BG1.BIN": 19348.306299999997,
+        "BM1.BIN": 20320.261699999974,
+        "CV1.BIN": 22480.798300000024,
+        "BG2.BIN": 22480.830299999972,
+        "BM2.BIN": 23207.065200000012,
+        "CV2.BIN": 24764.614699999976
+      },
+      "start": "2026-12-11T18:03:13.198Z",
+      "pid": 4640,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 30282.467599999974,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 0,
+          "start": 11199,
+          "middle": 12080,
+          "finish": 14001,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 1,
+          "start": 14001,
+          "middle": 14971,
+          "finish": 17097,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 2,
+          "start": 17125,
+          "middle": 17845,
+          "finish": 19377,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f16-2-stack",
+      "variant": "stack",
+      "mode": "16",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f16-2-stack\\drive",
+      "runtime": "O:\\tmp\\n4EB",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 15575.602300000028,
+        "BM0.BIN": 16484.388099999982,
+        "CV0.BIN": 18126.463600000017,
+        "BG1.BIN": 18126.497299999988,
+        "BM1.BIN": 18852.021200000017,
+        "CV1.BIN": 20356.337,
+        "BG2.BIN": 20356.3713,
+        "BM2.BIN": 21614.493299999973,
+        "CV2.BIN": 22959.64990000002
+      },
+      "start": "2026-12-11T18:03:53.980Z",
+      "pid": 19356,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 30551.638099999982,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 0,
+          "start": 10707,
+          "middle": 11586,
+          "finish": 13225,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 1,
+          "start": 13225,
+          "middle": 13939,
+          "finish": 15436,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 2,
+          "start": 15478,
+          "middle": 16717,
+          "finish": 18072,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    },
+    {
+      "name": "f16-3-base",
+      "variant": "base",
+      "mode": "16",
+      "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\f16-3-base\\drive",
+      "runtime": "O:\\tmp\\nC03",
+      "probe": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+      "markers": {
+        "BG0.BIN": 16405.64970000001,
+        "BM0.BIN": 18380.617700000003,
+        "CV0.BIN": 23126.342799999984,
+        "BG1.BIN": 23126.386200000008,
+        "BM1.BIN": 24911.55410000001,
+        "CV1.BIN": 29056.561699999962,
+        "BG2.BIN": 29088.204999999958,
+        "BM2.BIN": 30871.58559999999,
+        "CV2.BIN": 34939.76449999999
+      },
+      "start": "2026-12-11T18:04:35.107Z",
+      "pid": 14108,
+      "captureExit": 0,
+      "exit": 0,
+      "elapsed": 43533.74079999997,
+      "samples": [
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 0,
+          "start": 11145,
+          "middle": 13078,
+          "finish": 17716,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 1,
+          "start": 17757,
+          "middle": 19625,
+          "finish": 23772,
+          "pixel": 255
+        },
+        {
+          "width": 640,
+          "height": 480,
+          "bpp": 1,
+          "planes": 4,
+          "round": 2,
+          "start": 23800,
+          "middle": 25585,
+          "finish": 29636,
+          "pixel": 255
+        }
+      ],
+      "guestExited": true,
+      "guestExit": "0x00000001",
+      "naturalExit": true,
+      "survivorsBeforeCleanup": "",
+      "remaining": "",
+      "copyRemoved": true
+    }
+  ],
+  "samples": [
+    {
+      "run": "f256-0-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 0,
+      "guestFill": 3149,
+      "guestBlit": 7747,
+      "guestTotal": 10896,
+      "hostFill": 3175.138500000001,
+      "hostBlit": 7755.426000000007,
+      "hostTotal": 10930.564500000008
+    },
+    {
+      "run": "f256-0-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 1,
+      "guestFill": 2958,
+      "guestBlit": 6745,
+      "guestTotal": 9703,
+      "hostFill": 2976.2652000000016,
+      "hostBlit": 6754.150699999998,
+      "hostTotal": 9730.4159
+    },
+    {
+      "run": "f256-0-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 2,
+      "guestFill": 2876,
+      "guestBlit": 6492,
+      "guestTotal": 9368,
+      "hostFill": 2902.2521999999954,
+      "hostBlit": 6513.366700000006,
+      "hostTotal": 9415.618900000001
+    },
+    {
+      "run": "f256-1-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 0,
+      "guestFill": 1472,
+      "guestBlit": 2534,
+      "guestTotal": 4006,
+      "hostFill": 1547.0846999999922,
+      "hostBlit": 2503.229700000011,
+      "hostTotal": 4050.314400000003
+    },
+    {
+      "run": "f256-1-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 1,
+      "guestFill": 1984,
+      "guestBlit": 2088,
+      "guestTotal": 4072,
+      "hostFill": 1960.4869999999937,
+      "hostBlit": 2145.470000000001,
+      "hostTotal": 4105.956999999995
+    },
+    {
+      "run": "f256-1-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 2,
+      "guestFill": 1001,
+      "guestBlit": 1099,
+      "guestTotal": 2100,
+      "hostFill": 1009.6698000000033,
+      "hostBlit": 1104.6021000000037,
+      "hostTotal": 2114.271900000007
+    },
+    {
+      "run": "f256-2-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 0,
+      "guestFill": 1697,
+      "guestBlit": 2318,
+      "guestTotal": 4015,
+      "hostFill": 1710.399700000009,
+      "hostBlit": 2315.5922999999893,
+      "hostTotal": 4025.9919999999984
+    },
+    {
+      "run": "f256-2-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 1,
+      "guestFill": 1894,
+      "guestBlit": 2221,
+      "guestTotal": 4115,
+      "hostFill": 1900.125800000009,
+      "hostBlit": 2222.0333999999857,
+      "hostTotal": 4122.159199999995
+    },
+    {
+      "run": "f256-2-stack",
+      "mode": "256",
+      "variant": "stack",
+      "round": 2,
+      "guestFill": 1265,
+      "guestBlit": 2129,
+      "guestTotal": 3394,
+      "hostFill": 1300.222700000013,
+      "hostBlit": 2150.6307999999844,
+      "hostTotal": 3450.8534999999974
+    },
+    {
+      "run": "f256-3-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 0,
+      "guestFill": 4098,
+      "guestBlit": 8451,
+      "guestTotal": 12549,
+      "hostFill": 4102.354400000011,
+      "hostBlit": 8801.278899999976,
+      "hostTotal": 12903.633299999987
+    },
+    {
+      "run": "f256-3-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 1,
+      "guestFill": 3932,
+      "guestBlit": 8799,
+      "guestTotal": 12731,
+      "hostFill": 3660.5113999999885,
+      "hostBlit": 8782.735000000015,
+      "hostTotal": 12443.246400000004
+    },
+    {
+      "run": "f256-3-base",
+      "mode": "256",
+      "variant": "base",
+      "round": 2,
+      "guestFill": 3944,
+      "guestBlit": 7911,
+      "guestTotal": 11855,
+      "hostFill": 3968.9823000000033,
+      "hostBlit": 7947.406600000017,
+      "hostTotal": 11916.38890000002
+    },
+    {
+      "run": "f16-0-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 0,
+      "guestFill": 1807,
+      "guestBlit": 4981,
+      "guestTotal": 6788,
+      "hostFill": 1850.2118999999948,
+      "hostBlit": 4961.739600000001,
+      "hostTotal": 6811.951499999996
+    },
+    {
+      "run": "f16-0-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 1,
+      "guestFill": 1960,
+      "guestBlit": 3953,
+      "guestTotal": 5913,
+      "hostFill": 1986.039700000023,
+      "hostBlit": 4183.2684999999765,
+      "hostTotal": 6169.3081999999995
+    },
+    {
+      "run": "f16-0-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 2,
+      "guestFill": 1983,
+      "guestBlit": 4119,
+      "guestTotal": 6102,
+      "hostFill": 1825.2929000000004,
+      "hostBlit": 4080.9118000000017,
+      "hostTotal": 5906.204700000002
+    },
+    {
+      "run": "f16-1-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 0,
+      "guestFill": 881,
+      "guestBlit": 1921,
+      "guestTotal": 2802,
+      "hostFill": 910.0862000000197,
+      "hostBlit": 1904.1149999999907,
+      "hostTotal": 2814.2012000000104
+    },
+    {
+      "run": "f16-1-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 1,
+      "guestFill": 970,
+      "guestBlit": 2126,
+      "guestTotal": 3096,
+      "hostFill": 971.9553999999771,
+      "hostBlit": 2160.5366000000504,
+      "hostTotal": 3132.4920000000275
+    },
+    {
+      "run": "f16-1-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 2,
+      "guestFill": 720,
+      "guestBlit": 1532,
+      "guestTotal": 2252,
+      "hostFill": 726.2349000000395,
+      "hostBlit": 1557.5494999999646,
+      "hostTotal": 2283.784400000004
+    },
+    {
+      "run": "f16-2-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 0,
+      "guestFill": 879,
+      "guestBlit": 1639,
+      "guestTotal": 2518,
+      "hostFill": 908.7857999999542,
+      "hostBlit": 1642.0755000000354,
+      "hostTotal": 2550.8612999999896
+    },
+    {
+      "run": "f16-2-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 1,
+      "guestFill": 714,
+      "guestBlit": 1497,
+      "guestTotal": 2211,
+      "hostFill": 725.5239000000292,
+      "hostBlit": 1504.3157999999821,
+      "hostTotal": 2229.8397000000114
+    },
+    {
+      "run": "f16-2-stack",
+      "mode": "16",
+      "variant": "stack",
+      "round": 2,
+      "guestFill": 1239,
+      "guestBlit": 1355,
+      "guestTotal": 2594,
+      "hostFill": 1258.121999999974,
+      "hostBlit": 1345.1566000000457,
+      "hostTotal": 2603.2786000000197
+    },
+    {
+      "run": "f16-3-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 0,
+      "guestFill": 1933,
+      "guestBlit": 4638,
+      "guestTotal": 6571,
+      "hostFill": 1974.9679999999935,
+      "hostBlit": 4745.7250999999815,
+      "hostTotal": 6720.693099999975
+    },
+    {
+      "run": "f16-3-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 1,
+      "guestFill": 1868,
+      "guestBlit": 4147,
+      "guestTotal": 6015,
+      "hostFill": 1785.1679000000004,
+      "hostBlit": 4145.0075999999535,
+      "hostTotal": 5930.175499999954
+    },
+    {
+      "run": "f16-3-base",
+      "mode": "16",
+      "variant": "base",
+      "round": 2,
+      "guestFill": 1785,
+      "guestBlit": 4051,
+      "guestTotal": 5836,
+      "hostFill": 1783.3806000000332,
+      "hostBlit": 4068.178899999999,
+      "hostTotal": 5851.559500000032
+    }
+  ],
+  "groups": [
+    {
+      "mode": "256",
+      "variant": "base",
+      "hostFill": {
+        "n": 6,
+        "min": 2902.2521999999954,
+        "median": 3417.8249499999947,
+        "max": 4102.354400000011,
+        "mean": 3464.250666666667,
+        "standardDeviation": 517.301963800272
+      },
+      "hostBlit": {
+        "n": 6,
+        "min": 6513.366700000006,
+        "median": 7851.416300000012,
+        "max": 8801.278899999976,
+        "mean": 7759.060650000003,
+        "standardDeviation": 972.7500077325716
+      },
+      "hostTotal": {
+        "n": 6,
+        "min": 9415.618900000001,
+        "median": 11423.476700000014,
+        "max": 12903.633299999987,
+        "mean": 11223.311316666668,
+        "standardDeviation": 1440.4353098134543
+      },
+      "guestFill": {
+        "n": 6,
+        "min": 2876,
+        "median": 3540.5,
+        "max": 4098,
+        "mean": 3492.8333333333335,
+        "standardDeviation": 556.3086972775698
+      },
+      "guestBlit": {
+        "n": 6,
+        "min": 6492,
+        "median": 7829,
+        "max": 8799,
+        "mean": 7690.833333333333,
+        "standardDeviation": 915.3487677747027
+      },
+      "guestTotal": {
+        "n": 6,
+        "min": 9368,
+        "median": 11375.5,
+        "max": 12731,
+        "mean": 11183.666666666666,
+        "standardDeviation": 1433.9341221502007
+      }
+    },
+    {
+      "mode": "256",
+      "variant": "stack",
+      "hostFill": {
+        "n": 6,
+        "min": 1009.6698000000033,
+        "median": 1628.7422000000006,
+        "max": 1960.4869999999937,
+        "mean": 1571.33161666667,
+        "standardDeviation": 365.6335359724163
+      },
+      "hostBlit": {
+        "n": 6,
+        "min": 1104.6021000000037,
+        "median": 2186.332099999985,
+        "max": 2503.229700000011,
+        "mean": 2073.593049999996,
+        "standardDeviation": 492.9970380398173
+      },
+      "hostTotal": {
+        "n": 6,
+        "min": 2114.271900000007,
+        "median": 4038.1532000000007,
+        "max": 4122.159199999995,
+        "mean": 3644.924666666666,
+        "standardDeviation": 791.2544812443294
+      },
+      "guestFill": {
+        "n": 6,
+        "min": 1001,
+        "median": 1584.5,
+        "max": 1984,
+        "mean": 1552.1666666666667,
+        "standardDeviation": 378.6773912800534
+      },
+      "guestBlit": {
+        "n": 6,
+        "min": 1099,
+        "median": 2175,
+        "max": 2534,
+        "mean": 2064.8333333333335,
+        "standardDeviation": 499.216753191103
+      },
+      "guestTotal": {
+        "n": 6,
+        "min": 2100,
+        "median": 4010.5,
+        "max": 4115,
+        "mean": 3617,
+        "standardDeviation": 789.4012921195405
+      }
+    },
+    {
+      "mode": "16",
+      "variant": "base",
+      "hostFill": {
+        "n": 6,
+        "min": 1783.3806000000332,
+        "median": 1837.7523999999976,
+        "max": 1986.039700000023,
+        "mean": 1867.5101666666742,
+        "standardDeviation": 91.1438387590866
+      },
+      "hostBlit": {
+        "n": 6,
+        "min": 4068.178899999999,
+        "median": 4164.138049999965,
+        "max": 4961.739600000001,
+        "mean": 4364.138583333319,
+        "standardDeviation": 387.62795685569523
+      },
+      "hostTotal": {
+        "n": 6,
+        "min": 5851.559500000032,
+        "median": 6049.741849999977,
+        "max": 6811.951499999996,
+        "mean": 6231.648749999993,
+        "standardDeviation": 429.20153546097373
+      },
+      "guestFill": {
+        "n": 6,
+        "min": 1785,
+        "median": 1900.5,
+        "max": 1983,
+        "mean": 1889.3333333333333,
+        "standardDeviation": 82.21111036025889
+      },
+      "guestBlit": {
+        "n": 6,
+        "min": 3953,
+        "median": 4133,
+        "max": 4981,
+        "mean": 4314.833333333333,
+        "standardDeviation": 403.79817566039924
+      },
+      "guestTotal": {
+        "n": 6,
+        "min": 5836,
+        "median": 6058.5,
+        "max": 6788,
+        "mean": 6204.166666666667,
+        "standardDeviation": 385.2206726886119
+      }
+    },
+    {
+      "mode": "16",
+      "variant": "stack",
+      "hostFill": {
+        "n": 6,
+        "min": 725.5239000000292,
+        "median": 909.435999999987,
+        "max": 1258.121999999974,
+        "mean": 916.7846999999989,
+        "standardDeviation": 196.24155049829477
+      },
+      "hostBlit": {
+        "n": 6,
+        "min": 1345.1566000000457,
+        "median": 1599.8125,
+        "max": 2160.5366000000504,
+        "mean": 1685.624833333345,
+        "standardDeviation": 296.7728282603104
+      },
+      "hostTotal": {
+        "n": 6,
+        "min": 2229.8397000000114,
+        "median": 2577.0699500000046,
+        "max": 3132.4920000000275,
+        "mean": 2602.409533333344,
+        "standardDeviation": 337.2925624662533
+      },
+      "guestFill": {
+        "n": 6,
+        "min": 714,
+        "median": 880,
+        "max": 1239,
+        "mean": 900.5,
+        "standardDeviation": 193.70983454641635
+      },
+      "guestBlit": {
+        "n": 6,
+        "min": 1355,
+        "median": 1585.5,
+        "max": 2126,
+        "mean": 1678.3333333333333,
+        "standardDeviation": 289.71687328608715
+      },
+      "guestTotal": {
+        "n": 6,
+        "min": 2211,
+        "median": 2556,
+        "max": 3096,
+        "mean": 2578.8333333333335,
+        "standardDeviation": 335.653640925682
+      }
+    }
+  ],
+  "images": [
+    {
+      "run": "f256-0-base",
+      "bmpSha256": "3266a188c47151ee1df404474a38d8e824a9a67432d27fcf5ec001a06b0b217a",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f256-1-stack",
+      "bmpSha256": "5848a08e80ea6572ddbbacecb9cb5c50ab4a3506afdc1378eb05bcd2611f53f7",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f256-2-stack",
+      "bmpSha256": "2e31bed966ccad592e5f3a568cf95e5641b91b76ed88e43c3c85a4868292088f",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f256-3-base",
+      "bmpSha256": "b0ba2fb4a09b529601278c0c9460533511f65bfb14b0de215a1aa3199ea0ca2c",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f16-0-base",
+      "bmpSha256": "7caf5f782f8b11d8daa3aa67b87e4f28f39a774291689474dc6f26d0e8e48103",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f16-1-stack",
+      "bmpSha256": "2081f8d471f77731f64ee4bb9b8b973d3974687d567571088aae60640ccda570",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f16-2-stack",
+      "bmpSha256": "bad9fba1141c347d61e48e56b67e16ce6be7b258c1a8776e816fcc753c5774f7",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    },
+    {
+      "run": "f16-3-base",
+      "bmpSha256": "bad9fba1141c347d61e48e56b67e16ce6be7b258c1a8776e816fcc753c5774f7",
+      "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+      "roi": [
+        32,
+        32,
+        528,
+        368
+      ],
+      "excludedCursorRectangle": [
+        304,
+        224,
+        32,
+        32
+      ],
+      "expectedRenderedRGB": [
+        252,
+        0,
+        0
+      ],
+      "nonRed": 0
+    }
+  ],
+  "clock": "USER ordinal13 GetTickCount plus host performance.now marker observations; all samples retained",
+  "limitations": "Cursor overlay excluded using the same32x32 rectangle in every image; raw BMP hashes preserved;Private desktop; host polling/file boundary overhead included; no independent host presentation timing; not an SPC386 application benchmark"
+}

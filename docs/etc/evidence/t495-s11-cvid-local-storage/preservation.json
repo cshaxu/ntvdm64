@@ -1,0 +1,1008 @@
+{
+  "originalRoot": "O:/drivec95o",
+  "originalFiles": 1120,
+  "originalHashesUnchanged": true,
+  "removedRuntimeStages": [
+    {
+      "root": "O:\\tmp\\n5DC",
+      "source": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\perf-stack"
+    }
+  ],
+  "unrelatedSourceFiles": [
+    {
+      "file": "src/mvdm-host/softpc.new/base/bios/build_id.c",
+      "sha256": "9FF03F58980437D69CF245E18907ED5E5F4760622D90C870C617E410EEAFD6E4"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aaa.c",
+      "sha256": "43583535E19A181D7A4C665C5FBA5C00109EB1079B65D462F2B8A3D92CE2C052"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aaa.h",
+      "sha256": "178D5B808502AB7072C902FE936C9B46AE8387626E393DDCD07E219A69211C40"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aad.c",
+      "sha256": "7F6216D39411838509402CC45A93741EE4E0142C1FC36A0DC7682F126C447CDE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aad.h",
+      "sha256": "E8B3075138C54719631226CFB78C478C1C684CFCA70271937EAC7A16438FEC6C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aam.c",
+      "sha256": "FDA0622E61BC039DAD01CF0594389AF7E9FFDC678719B107F90A5E1607D893EE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aam.h",
+      "sha256": "55E4A6504152BB790CBC35C4E33A06F1C368FC4F22FF7F1EF13172D1A87D9FDE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aas.c",
+      "sha256": "F58060B5F0732CA174B1124B2622AAAFA9D7341774CD71427509F2548ACE4672"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/aas.h",
+      "sha256": "630638A02FD5BB74B1154E63B5BF16321144C054406724AE9FF3490345F615FE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/adc.c",
+      "sha256": "F9CB50E05AA3198C03E670556A6B8A849105C9FFBC6EA22DCC41DCFB2875C56B"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/adc.h",
+      "sha256": "EBC8F79A0EDAB6590C40DE2C6216731E540C739F723508FCD2DB75103F839E14"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/add.c",
+      "sha256": "6BBFC3CACD07B66EF1D5C882A45AA88431404571538EF2134F6B0F081E5C3C11"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/add.h",
+      "sha256": "5D6BB2D73CADEA179111243737D0DC29526AADDBD0D84F6FB784CBEB2706314E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/and.c",
+      "sha256": "2973105FBFC70AFD2A1F6846E1358C5C781538974E2DDE72576286DE95D1C489"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/and.h",
+      "sha256": "9294BC9F62D29A89C95CA3BD98083128966B15E0996B994F180FF98E269C239F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/arpl.c",
+      "sha256": "676F5413CA79B4D5FF4656A6CA960FDC290445D37AC21358040788DB9E113C0A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/arpl.h",
+      "sha256": "B8FDF1DF2307B98630612AFC79C5580BBD4161AC292C4E8F20493DB1BC411411"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bound.h",
+      "sha256": "F805F2137D16BFB4B4777C5FE8835D0A53E83657210DB0FBE1D52EE700C5B221"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bsf.c",
+      "sha256": "229E244BDB8D904EE6E2E390C36A8F5C7BCCEF6AA8FB2BC832B7D91F723B1FD0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bsf.h",
+      "sha256": "2ED4C0B5CF6AA1F34F583FD84ECD2C4CD20DBE0E3606D904326619323D196531"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bsr.c",
+      "sha256": "D277EE7BC0FFDDFAF980EEFE097D8F1B9D201FCC79BFD3774FC342F50041EAED"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bsr.h",
+      "sha256": "2895F7EABC1B44B4B902A9F83C6CD78D4F659B334DCE1C44002EED45C71D7325"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bswap.c",
+      "sha256": "D6E833E572222CE68FD989348DE0BFD68030D0016A2A2D7379CF3473AD852F39"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bswap.h",
+      "sha256": "E3A8AF0917FBE1324EBCFEC90F899DD5BF463884911662FDBA8FD9CC60D0208A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bt.c",
+      "sha256": "3BC8F44B7D00374E4749DE45303450C59BAEA54435BF1773B6BC6205C6877541"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bt.h",
+      "sha256": "64DA5653CCA4F93E028FB695CFA87F87EF7B8F6598D83BC4008D9DA678C1E99B"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/btc.c",
+      "sha256": "B6A883564D9F0F426274376C88410698A129542ED0E2EA22A4942C11085DEF89"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/btc.h",
+      "sha256": "15E09BC43BDC5C163B25F6A55B886DFEAF5BA46DDC8A5A2C22F5E6AF73E89261"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/btr.c",
+      "sha256": "B3A555C2E227F2E24200673A772C06B9D659B1210335E1AC90BB88EB53749393"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/btr.h",
+      "sha256": "2E1356821482D1FF937BE79186EFBB2C3979D132C06D1EA0636B7AD642B6ED58"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bts.c",
+      "sha256": "4D14BABA2AC83C0ECFEE89D0EC4BAFE6D6C713B6CD82BCB6C40B2373119236BA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/bts.h",
+      "sha256": "486A65A8E5B65A49C55FC436FAFD86004AB8B14170975FCBC0B6A2300A757C2C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_addr.c",
+      "sha256": "C60E097B1CCAF789C1B37098085E337118E765A357ACD0950CE01C5A08AB129A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_addr.h",
+      "sha256": "F79309D3E5872C1D0871BE1E811CDF90DC0D4681C55F4422103A4654F1A44471"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_div64.c",
+      "sha256": "09876E41103BDDD1397DBF36598E1B6766C1C39D8BB3181731E509E80FDD2278"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_div64.h",
+      "sha256": "D0F6B3B3273A4330701C09BE93441C3AF0A26DAEEC45E1DFAF2077B2175716E8"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_intr.h",
+      "sha256": "E672BD15BAF1ACF7673635D0F84E3892805E882278065A67B3E8100C7F7585D2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_mul64.c",
+      "sha256": "388C195D7DFCC8A5874B2CA805E6AD22C5427F2FF4A6C4FC345CB9CD26B8760C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_mul64.h",
+      "sha256": "3829DBF447790D4BFCFE01858448C6A4B21E1D486F7A12502F1D6A9260C1A70E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_neg64.c",
+      "sha256": "222AA1E94318D59A0CBBDC32B43C68C9C09CE06C8962EAA185D789C32CADAB33"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_neg64.h",
+      "sha256": "03484D5C7E59D9A25B1E466CC78D411836F9A52E7D893A056D4842167D328D1C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_prot.c",
+      "sha256": "A8AF9FA354D7A293045E95AF706957130173E5319683EE6A1070F9285458B8F5"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_prot.h",
+      "sha256": "35474895B189C0A682F7B014698EE39E1D6954FCF8DE88EBB26BB1F1628B9E19"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_seg.h",
+      "sha256": "F1BA9F11B572C9A9B496A8AE35BD79C82ABD01442FE545F698DA9ABB70D4A04E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_tlb.h",
+      "sha256": "FBE5B60EE74699DF9C44A3CAA728035F92C9300CF53C4BE51FB67B00565C1F36"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.h",
+      "sha256": "D95D976A8ADE5FDDC6992649CB4897E41B6B1937BE08FC61EAC709AA95B38635"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.h",
+      "sha256": "95D1EA4929B3D24E18644849FF6592E4F901E5CCBF86225AF95750476021AACE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_xfer.h",
+      "sha256": "F6C8C6EA9E20AE50F80A2B78C1CD8A2DD7235D2B90CA6B92639B69D1FF5633C1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/c_xtrn.h",
+      "sha256": "8A2481C44FB3C03C6F87B60E5C6D9C5EE2974068B0CBFB47434DBD8F1D6DE71D"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/call.h",
+      "sha256": "259B41ED39E883EB250063DB1DAE9DBBC7C67F5E26DF64A12326B3F0C2C7FB97"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cbw.c",
+      "sha256": "57ED4C085F1DEFF04E4A1F1D48E19F104928D338D468FEF516D3772ADBAE4F5E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cbw.h",
+      "sha256": "1B84F9511192257F409AC2F3ADAAE1FB62D22DDAE43A5B01E73A56601780387C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cdq.c",
+      "sha256": "B1EB591CBF098E64B5DFEFA9DE3B4AB214C35E23F72C83501EE5A9F713664510"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cdq.h",
+      "sha256": "862784986B4AFFF6C4D84FAB85B6A26875D8AAAFF8D0D26EC324F6BFF28555E1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/clc.c",
+      "sha256": "6D356C318117E69751ED0C4E41EF86AD3106882A0DEC530BD47CC4BF3FE5C091"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/clc.h",
+      "sha256": "10DEF390FAA04007511027558918905D34EEBE17D7646614C5560BC3E490F1C6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cld.c",
+      "sha256": "6956D48A4B0D63DBA81B277584429102624C064658E0A1C4C921EFDDA8C84D96"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cld.h",
+      "sha256": "767FF331D15E2BB10FEBC0316F60B634F0DBF086C841BD3042A7FE9A6ECF8B63"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cli.c",
+      "sha256": "3F044715990199F959EC05A8A18C98B084956F43F39F2F172705F6FDECB80018"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cli.h",
+      "sha256": "5D616F047E4245E8FBDC66EF6B3EB920C0322F71EA648BF474D3E2D167F3AEF5"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/clts.c",
+      "sha256": "7021E4711BED42BBA118D565707C6735735068119C5030F54A79AC704BB28533"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/clts.h",
+      "sha256": "12493762580845ACD2D59B21DFB9AB1CB2D40B006F803DFA360D503298429663"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmc.c",
+      "sha256": "7B1DC3C22E44FD0608E616508737E3367BEE80520692780B4E1CFA1EE60B5ED8"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmc.h",
+      "sha256": "962988C4CA0915BCD5269689419D284AA8107FB0B716B3399032B6095C5E8DCA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmp.c",
+      "sha256": "05A601EB2A232EFC5E87FB0C6DAF44916256B8F0532A607A9A0DBF8755791B77"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmp.h",
+      "sha256": "F8456BE8DC667C754D4DD99EC0443B3212B372FA7C785D6480F10D347F527B25"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmpxchg.c",
+      "sha256": "02318C7BD61EAD65D6D2C97B3980A7ACC573D7B6FD951371FBFAC157FEC397F1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cmpxchg.h",
+      "sha256": "DA0CB148F406990BDD4AF19B231317608B29B9D370F5D5EBF70E2B14ECF683EF"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cpuint_c.h",
+      "sha256": "B171B9BB51BF810C5E9F839A88A79A6F1EB66C37C4128069FE3E7972DA849EDE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cwd.c",
+      "sha256": "E0B3AEEAD327B314760573C98A7A20028E74A0F20D2045971566EF9F3B1122BC"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cwd.h",
+      "sha256": "64758F519E4EB046CD2651E5519136624FDAD0F6FC35B5439B5C55D2278D0F7F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cwde.c",
+      "sha256": "1B3345EFCFE8D617EEFD829FE90DBED07A3CB6AB8826C0FFD856EFCA3C57A436"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/cwde.h",
+      "sha256": "42B9D04F5C5FA4D46BA9845D27778FA23B7B9977ABF2D03F404B20B2B5573ACA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/daa.c",
+      "sha256": "5CD3BA3EE4989FB02C85A07E020F9A67A1939E8333FE5B83B7C16B3A828C9817"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/daa.h",
+      "sha256": "6F90A5D43B772F5BE2FFA9228DFA9055AB4283B3BBE69C748B26419703FADE8A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/das.c",
+      "sha256": "31AEA3F55537C576CAA4403DE3D250220D15016A8936BE5C4402D623C2CD1FDD"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/das.h",
+      "sha256": "F12A31ADCC8F302EA020C81568DD90562929B782B0BA2EB3E0C4FC567CBD84EE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/dec.c",
+      "sha256": "4CB52793A88DE120F63D1ECF3BA38507AE4E35E48B1B0A7984DB034FD4C2E594"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/dec.h",
+      "sha256": "75208F017BD31B4E18FF12A6A86A5F5E38D343539E87E1B229E12B719E611F9F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/div.c",
+      "sha256": "E1E9653D0883617E12ED70FF4AB08C96D75C7A8B09EA4EB855B3CD4AB3E73007"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/div.h",
+      "sha256": "2B2B36E63FD29F0F96CEC86902BEF5140A2EE4FF754E7357E821D754F85664F9"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/enter.c",
+      "sha256": "68528701E321729D9D758F49661D1FBAA0CDBFBF75B9AF074A7BE7DBB35FFEC2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/enter.h",
+      "sha256": "BE0C2524721038B0771248063E5DA6F3FA47669A8C7C2C35FE90A0ED45DFEDC3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/fault.h",
+      "sha256": "120771ED9EABA525F18AC81D62B0E868D4655A4071DB1D8E48C8A7561924169F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/fpu_c.h",
+      "sha256": "0F1D67436ED417B6726F958CFD97ECE40DDEDD05997369449BE5861A47B7B912"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/idiv.c",
+      "sha256": "4E48281278345855D027392DD434E286E92591776B8C0D15A3FFB4BCFBB533A6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/idiv.h",
+      "sha256": "B4AFFAE836213F069973BCAFA71962F558BE6852741D39A1687A3090F79CE6DB"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/imul.c",
+      "sha256": "9CC48F0FF83909E122E01FC417D909FA93964BA4B5C79B3553810D1A6162ADC4"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/imul.h",
+      "sha256": "EF6BC5F24476CFD2735B40B8A0523DCF35D05CD97A54088EFC5A9DD0FF99CCF2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/in.h",
+      "sha256": "F70A52EA71CA37B268D8735F7EB358BE3E828237999E0B973B9C9E18FAC9D570"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/inc.c",
+      "sha256": "6C8C8FD705953AB943E2B0A683EBADFC07318F68F1141CCFCA37C3A4435EFAF7"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/inc.h",
+      "sha256": "E03526F01236CEC907067F9AE765DC3D4F185FEA31CCC28C31709399E497899D"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/into.h",
+      "sha256": "300829AD745EB2E3725459B8D07A611DB17C9C65B67B132431E62F5CE0E08457"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/intx.h",
+      "sha256": "21485673B0AF9E52FF76B1AFBCD653FDAB8696C7899C9893BCF1DC28B1050C25"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/invd.c",
+      "sha256": "F6E2D5B7A257A13FA91F071C5D740F20FB47654C97E35DA744E7DC6EE493895E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/invd.h",
+      "sha256": "402398E18F19D32B9E8298CC0AB17D8BCA2AF426280A8BDBFBEAD17DCF52A7DC"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/invlpg.c",
+      "sha256": "3D948316D66BDD957A2612340F6F653E975AAA99A65C97467B916737AE3394BA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/invlpg.h",
+      "sha256": "C31E8EF3C4F2E524E248579B60C6BBBE2195E47BE07D8A3310EEAEA670CA2229"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/iret.h",
+      "sha256": "D12FD0F53602C3002D7534F2445251CCC1E41CADEFD5EE2C0F554D19E371F632"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/jcxz.c",
+      "sha256": "DBC17E4A01510661AC3A9C2E4E4853BA11F22C945F8AEE3707E47A2DF76BFAA0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/jcxz.h",
+      "sha256": "2F099276CA1CF88BAB9AA1C508D0861F96DD6575991563926EB8C277F51D48DB"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/jmp.h",
+      "sha256": "233BA39BCDEC18FD6185BA23B32F7C6B078A3FB055FD34823B49C37C9D232311"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/jxx.c",
+      "sha256": "6B147A75EA73CA8F0C49BF5DB7949A03F978FF35EC151AB8D2202B19120D2CCD"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/jxx.h",
+      "sha256": "6F1EC22F34098CE066C15F796DAE673BA5B3E9F7EC86B39CEA374F0659748BD3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lahf.c",
+      "sha256": "63807C02F388652E88F9DB506E8C638E5E25C74991A9788EB2A7685803D132A3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lahf.h",
+      "sha256": "E0EF7B5FC9976556DDC1DA9F9236779DCDC01BFF11192893E425B3F9C5F63EA3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lar.c",
+      "sha256": "D637793C088B68B29CB376ED3613AF82511BDA14A026031EC6CBA1DB480B1DEE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lar.h",
+      "sha256": "3BF84DB0DF286D6605A68487C583ECC1DD8A7B64FC4049AA4B2456E048111DAC"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lea.c",
+      "sha256": "F1577B3DEC150B5112803DF1C1E1C41ED8FAA3BAA1552FFD231E22DA541EA486"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lea.h",
+      "sha256": "3B8028AB680EFF1CD767238A29999BCE219C40B3B4686CD2CC4E22E899554099"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/leave.c",
+      "sha256": "4EEA05832D65F01828635C8E6EAA83055F793B31A6DB159BFFA47C7C9979E940"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/leave.h",
+      "sha256": "3136BE645B3CEE1A8D493718D568811AACE6D8547ACC77F2847DBAF9DD7419F6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lgdt.h",
+      "sha256": "D4D980A4ACEA712948432C2CB46E5FADC98D3825EB67BB105BDFC160A67D6F4A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lidt.h",
+      "sha256": "5D9526EF637AE3BA701641F54DC93532CADF4E8D9AF855709DA90C8B46323CB7"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lldt.h",
+      "sha256": "2BCCDD5F3362C239DBDC2E5346D9D928F52FF982BE920115F14AB26802264875"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lmsw.c",
+      "sha256": "8BC5BAD26249B91C1CC9B3BE756575C081B2DA322BB8DCC7E9F554D4F68A4E96"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lmsw.h",
+      "sha256": "07877F749C45C7B6EBF562B442A964326128C60CF095ED961C1F8FCD51E18AE8"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/loopxx.c",
+      "sha256": "31F72B86E1EDF698A5A82055FF0D762E95358D5A7A452B93504AE432A2403A94"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/loopxx.h",
+      "sha256": "B79F36047BC4A5C336EE401386E81B0D58DF62C3F59C43271C4E3284142D6343"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lsl.c",
+      "sha256": "2ACE24AB44A5640AA887E8595DA5A5A2EE4C89CBA76DCAEAD2B74267FF4710AF"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lsl.h",
+      "sha256": "76BCB8FF17B677DAA6874830FA4D36D98B5AE678920C6F000CF7E30B234D60F0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/ltr.c",
+      "sha256": "1BD1F793DB2CFD4066A896D5E8CF87D4ABED2327F86CC4F24536A1EA3D80D955"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/ltr.h",
+      "sha256": "BB5598207E74D426C09C67466470CB69802AD47B4511C1750B2B9D04C6C25639"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/lxs.h",
+      "sha256": "096F334E8C89D226B85003249ED126C22D8F8DA39CC8EAC650338756B0A93C56"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/mov.h",
+      "sha256": "2DFF74E2CF449EB21E1C7AC0CF10158EE5DBC0002C27A68745C25DD8C1A5724E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/movsx.c",
+      "sha256": "E2ECCA248D027DBF4854A1181E123B317CA992456011FA8BC37A1FAE5ADA866C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/movsx.h",
+      "sha256": "69173A0AF633F90D946F949B9326BD6EE168B7C41D0A18ED5A007C414D632F40"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/mul.c",
+      "sha256": "5E7F349937D7302AE969BBB3FBD994CC93C23C1B4838E5243E7CD242CE384973"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/mul.h",
+      "sha256": "68AA19FBFB2AD18D08D73ABC77F44135E8E2184B48788271D485A28AF11B6F9D"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/neg.c",
+      "sha256": "A4FEDE2B745AC97036460E7A516C7673ECC5CFA4C1A12013C3834006A8089A16"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/neg.h",
+      "sha256": "5CC7A74536F9734B48EE6CF85AD3F4401F4E1898A9039C2201B573EF0943F3F1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/newnpx.h",
+      "sha256": "BA439D5AEDFB13930BC2571D6DF13CA3372C04E54B3617CB478B52DAC0E35677"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/nop.h",
+      "sha256": "F708F19017CA52EF96B8F3F8CD38FD3E4ACF93404CC242B188B37EB3AAB66602"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/not.c",
+      "sha256": "5A9167E678094855463F96F0FF6D959CBB3F2D356AF3C94AB74C9F4BA6BF68F8"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/not.h",
+      "sha256": "8A3CB20A8E512EA11BC353701165606833D83B408B90E0AB070E85924E08C784"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/or.c",
+      "sha256": "51213DE76F39972207C8C68D809530FB469E2376271DEF4F04B1FAAF1BFDBAC1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/or.h",
+      "sha256": "49DB3CB8F5A1B8DCDD06A74539A73D995E5C72FEE2C02FF419170DEFE937805F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/out.h",
+      "sha256": "8E53E3FA7ACA9E0FBEBCEA0FB5092213DCAB4C7AFE3055228CBAF33CC5179F11"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pigger_c.h",
+      "sha256": "F8ABFAB1A7001E498A6DDB782C8B0831DB138E8DAAD8F52CCFCCDD4E2A7C297E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pop.c",
+      "sha256": "14767B253818E9DA970B71F3BC29CE8B9237662A88970F1FBB4FCC73B97D112F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pop.h",
+      "sha256": "E192BDB01AD432036E8CEAC3E170E893AD81BA1F5C03046740CFD18417CF74FE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/popa.c",
+      "sha256": "17EF6C6C1AF74D46FB9CC2D4544B5DEECDE2AC422B919E37135F90E016FE694A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/popa.h",
+      "sha256": "531A94F3877472735658BE95A1AAB106C8628F21C174CDF7121C26754DE76FC7"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/popf.c",
+      "sha256": "66C4FCAF0F3329DC6D7021A0AD8BA910FA775E84D63AD35404EE2A3134DD46C3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/popf.h",
+      "sha256": "34B50762C18F15B03594B413138FD87096B8241FE61EF00C27D2F6486F263813"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/push.c",
+      "sha256": "945A609DA6D72F7B790C724EB4DF8F12D7FE9CA2D390E55F9CFA19863150E50F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/push.h",
+      "sha256": "B0DF05DB109C8B2EC8AEB2FF0803A37783FFB51DD596A5C6C25C8E6C53EB7E56"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pusha.c",
+      "sha256": "8525FEE9D4CCB878B6FD09C474F986102B67BEADDD2BA55B73F20BF5BD095716"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pusha.h",
+      "sha256": "A7BA56279ED2EC7357E9BD565578DFD56731A7AD4D20C29EB20E767565843936"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pushf.c",
+      "sha256": "6012D65695CC0A05229D9591F0675FD45227F27A547560F7C7A177448ED28304"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/pushf.h",
+      "sha256": "5473C0C6DC7D862AEB3BA27298F10EAA42ABBCA8607B3FC84FD4907D91DDDB78"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rcl.c",
+      "sha256": "6C6B3036663637C364E94CD1BE954420DE6AFDE0ACCC603E1BFCD29D7F9F5BEC"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rcl.h",
+      "sha256": "93C1DC90B42911DF418607E08326E57C0F08D36F141D0AA8EFEFEC53CE9030AF"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rcr.c",
+      "sha256": "901161D1296699B11D15E7EB50D03D072300721DE4E6D90C15C9CBE04A9BCE21"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rcr.h",
+      "sha256": "F07D9BE8794D6BDF8F77B914F682CE2D726DAB1CB43438A1B83D1D0A2C67BC39"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/ret.h",
+      "sha256": "8A1FCB385FEDE1B0BBFDFD653B4637ADF8D62A3D6EE827C8DED2287B019534F1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rol.c",
+      "sha256": "C144421250CBBF966058E3ECA5158224FFE11F20E031D6A727F062BD17D8C7DA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rol.h",
+      "sha256": "A4AA055AB15C0AEBEAB6C03695C698CBC163DCA8E4A5E98F7E339A51C47FCCE2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/ror.c",
+      "sha256": "0C823E97524B246606DB531C1702D33C2ACC5C3FA4ABC63E03504BCE87BD5D57"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/ror.h",
+      "sha256": "29EC301F54DD8B137608E6E7C6FA348A6E1B8A067745CB1CD3B696F83D8A7117"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rsrvd.c",
+      "sha256": "38F3D99BC6CDDCECC4A2D66CF63746746A4F6774386C94391EC7FB70582DB295"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/rsrvd.h",
+      "sha256": "246816F3B89B67BC0CB2A7DC18BE8823952E37601F0BD148E13DFD72D72089C6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sahf.c",
+      "sha256": "FB473E899AAACEEF025C2EBF3ABA74E7FE5AA9CBFFEE982443786C53E0FD84F9"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sahf.h",
+      "sha256": "8433EC576A5FBA57247BB11B5DC5EDC812D8B72C5E2DADA14EFF8B91C91E731A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sar.c",
+      "sha256": "4FF881F97FFD7B6B0188F6A95F671B308F06F8DA2DFCB4E9C7BE3A51EC673011"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sar.h",
+      "sha256": "96F3D9DC28F32A9B80B64E9A3F8C66551FC08EB5A1CE205598CE142291BABA32"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sbb.c",
+      "sha256": "99354B3D7ADA08D2AACABBCB44D8E36D9A6D2B5641541D23054CF3C0CC18B63B"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sbb.h",
+      "sha256": "95DB2A0EDAA6A333C71964B78A1C87628CA08D7C6D7DB6A5E62ED75A5156DCFD"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/setxx.c",
+      "sha256": "C6C152FA783FC7D54863706EBBB8C969BC851EB24C6587A399A3153F4054AA7F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/setxx.h",
+      "sha256": "58F3A4A228B5160B308C38AFBFE1BB417A6279F91AA28B193493E4ED79FA3445"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sgdt.h",
+      "sha256": "97B6C7C6EE43CD9D3262B3A4E097FFA53CA839E625AA6516DC995049AE3224BB"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shl.c",
+      "sha256": "03354BDB3D04E84D2E569273E38952300DDBD1D0F2924C6363C63B2F9064C8C1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shl.h",
+      "sha256": "625184ADD3562A14965A124FCAD868CBBE4FE6FF1F2BF712049C93B6C2AD17FB"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shld.h",
+      "sha256": "FB05F06E082D423A4F5DD6C01A457F28F3090318965CCA37DE94D9A4F3197435"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shr.c",
+      "sha256": "423DDF4206E009DEB3EAB3B17FEAB5CD4DB1C9745643DA5809ADE351E26D1B70"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shr.h",
+      "sha256": "D1C8EEC96859525A1EB0D2BEAC33848FF9017729C0D8AFFB902E5A49F8ABBA8A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/shrd.h",
+      "sha256": "2CF91DC8BEF4E9E1A4283CB116F2191018C2D0D0D2E32EB962633348EAE8302E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sidt.h",
+      "sha256": "21BCE10A1066DC106468E88949F2DCB182984350FDDAA8C693595F6E1BD98F07"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sldt.c",
+      "sha256": "5F183FC3800019FD4F4CE0368A49D7D285A2D03C1745EB9E391F1FCDB3AD73D0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sldt.h",
+      "sha256": "082D43E79865684736D91F150FD90F829FD171F538DD621E58EE7442AAE748F2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/smsw.c",
+      "sha256": "7FE73C7E862D37D6294ACC23C667B0B3D99D9295C78D80138D5C22902B9A1E30"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/smsw.h",
+      "sha256": "5745520185FCC590DA10A1B6B133360F6C3AE6AB43C58C96DB8D2B23AF8BF066"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/stc.c",
+      "sha256": "DAEA4A3DE631E0C901F146556FAB07444C38C4C0F3781D3C0AD4B9E09BBE341E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/stc.h",
+      "sha256": "62B2B047C76CEB8367AA14867E300E9260C152985E69A8199E23BA9CC69A7460"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/std.c",
+      "sha256": "0FC14A782E8ECD49BCAFB0B8C546AE036ED2FC22BFA58D9D557B42B5C1441D5A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/std.h",
+      "sha256": "6E3DB249250942CBDBB4B625133D0F44A1CDB7BECFB3B4B8FC03897E18A02A49"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sti.c",
+      "sha256": "B346F919AE1EA5481CEC82ECFAE4E82D54A68443F74C88B6B54598086786594E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sti.h",
+      "sha256": "5DF569F0BE1502C277D03C38596768F1133E5283158537CABAB7BCCC602D308A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/str.c",
+      "sha256": "09F56D9113CDCD647F125999D65669389DE9CA626498F9B2A84C330AD8CBEDE0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/str.h",
+      "sha256": "E1E7A752A34E30D7C4FC21AAA134C1B9E57D16D5A9C32159E7FB528762F16173"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/stubs.c",
+      "sha256": "534109ED4BB792F42B8CD8E3020C9464F529D564770A22D87D98739C1138F0D8"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sub.c",
+      "sha256": "F89FBD25B2017E4216CE7C1336749D012FC1C71B55708AC1E1AAFE283C3B8587"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/sub.h",
+      "sha256": "673263269F7CEB07CCBB2CAF43610665917208979896E4AE8C30FB781B5A63F7"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/test.c",
+      "sha256": "C3C97CE3DC828FD8A33E9FB3981E52B184FDC11DD4DA1127392688C283E33EA0"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/test.h",
+      "sha256": "559B1EDCA4C0A096CE6FAD1B771ACF3EF6F98251290F84BD222DCE7770E3AEDF"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/verr.c",
+      "sha256": "9A1F7727AA190D47EC138106008481AC77652CDAAD96469795CE526FAE3E8FB1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/verr.h",
+      "sha256": "F99809F1B5441D0DCB621C64495DDFDB277D4EAA312ADCAB5A2F715E6304233A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/verw.c",
+      "sha256": "58A4C43CCA9EB9C8AB7692FA3708628F556B9ED09B5D0BEC7898D5EBBF432BF2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/verw.h",
+      "sha256": "2D3C94AFA13EAB4093D4FC971B177C178B238378B23DD74EEC6A1FD2F2EEDA37"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/wait.c",
+      "sha256": "26DCDA8641EFF26A1D23F14E204CAAAFC17BB06EE9E04E8AC0ACF676D8586991"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/wait.h",
+      "sha256": "000ADDA27C9888D653F77D0D519FD985F01CC3AF8AC9244594F4132E09112AFE"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/wbinvd.c",
+      "sha256": "61CC2D303AC4935F8DC024EAD2C3020201A10D3A5B08403F65F0B130BB2A537D"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/wbinvd.h",
+      "sha256": "806A12EB2D541FC4B7E1C160B97C8CC81D8551A3FE685A0439A72DE2099AFFA2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xadd.c",
+      "sha256": "80D97CE7D9B57B24C6B498B72DEF5E847CA39642545BD841F0FBAE5725C702E2"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xadd.h",
+      "sha256": "793871FEC24B535636658E9124381C3F5A4EBEA319D19C6D59330539BD7ED154"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xchg.c",
+      "sha256": "E5A2FD36C18FDD3D833EEF70B16AB653B49513E9D0767AFB1478EFCA54045F19"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xchg.h",
+      "sha256": "B12F6F0AB67CE7A232459BE61A8B379D4387CD144470353685663A1F8BBA6386"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xlat.c",
+      "sha256": "DE749C418A1639C589C39D6E0ECB7AD95084C33DA1A40A61BCBC617257DEE9A6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xlat.h",
+      "sha256": "5B57D6D0C24D17BF8AE58DBF89E448433C677519C6378F70AFB71D2FA23CDFCC"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xor.c",
+      "sha256": "2F27C4985F7A2B6F0233C849D58E59B65CFDCBEEEA200EA2826B07EDE495700C"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/xor.h",
+      "sha256": "E7E20DB6C873645C2F54E9154245A085684E6FC88E6BB586F16C9243CB33F215"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.h",
+      "sha256": "B52E68F5E259A77948C37E74546A942183A6D2B04F4926FEE626DA743BD597A9"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/evid_c.h",
+      "sha256": "EFD4BBF01556BB661A47131C75F05E321A41C00E407EC6177B66E80718DF8710"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/evidfunc.c",
+      "sha256": "C932FE38359660386FC8A61C3DAD1691385F5080B32A7E30A16F53664384D4ED"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/evidfunc.h",
+      "sha256": "887703F1D48D16ED578FFC33789CF126697B206A62219F5CA41AEF795C414ECB"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/fpu_c.h",
+      "sha256": "4A3F2226E9D1CA9FA2E0A806D1D40719E94F97E98B6F22936147240F568AB244"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/gdpvar.h",
+      "sha256": "557C5D1D0EFFD1F8B1A18E0DF5415924D63773EDBC7EE762A624720229C24042"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/j_c_lang.c",
+      "sha256": "A6E112C6CF3250E2B7F5E75551CEC34E2B0E9F1C9F268F05CE1A8F41B60E5923"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/pigger_c.h",
+      "sha256": "61C86D668BDDAF998101A0DA469115325AD822F751D4B964DCAAD35EA4E7DE9F"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/cvidc/univer_c.h",
+      "sha256": "95963B89F5B99A06FE1C3EA85A0916500BC582881AD5BF2DB508F75BCB07638E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/build_id.h",
+      "sha256": "72C5484BF3EECC5A6C8A98C64E256C7A4D98E06C3A6172C8D9638BE64B6DC3E6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/ckmalloc.h",
+      "sha256": "49D55EBA11BC663E678544A40536D1A799261C1CF67EB25B779A8C23465C81E3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/cmosbios.h",
+      "sha256": "ECD73C3BCC3B6DCED9C22B04E9ACBB524AB20C3D5CE96BF464E5E6AF9FD19EE3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/fdisk.h",
+      "sha256": "AB53ED73A6F2CAF33D84A6011EFF8AC1B098372E3E4012C3DFA6C4AD90A78386"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/fla.h",
+      "sha256": "8C4947414BF23F36A15455AE03031D8AC907D4B55569F5E114790C45820F2F9E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/ga_defs.h",
+      "sha256": "853220F9C349FE6C9CA3A0C05A21CC7EA3E97B5E8F8F65CBB846890F87D500B3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/ga_mark.h",
+      "sha256": "EF6896BC3D419EC7CD6C4946EBFC8862FEF20B30FFB8BDD0E291AA9F95799A9D"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/gfitest.h",
+      "sha256": "A6C81D867EECED198C856C04E95F5606B10281149D22E39A1C6D21083B0CD75A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/host_cfg.h",
+      "sha256": "B51660D37CC8249D10C74800EEA996836C807E108BA627BBAF799078AE9098F6"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/host_gwi.h",
+      "sha256": "AEA6E4658C2880F6494B3EA7A2EC81F42F740AADC83E8563D8AA8A7A5433BB67"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/keyboard.h",
+      "sha256": "1FE1D02140170EEF068A61E8FEEC7F2E6BAFC2D235CA6D2B345F898827F8AD9E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/rom.h",
+      "sha256": "2075310F9CA8A1A94D9606CD79AF36328615412B6912E17F50E2B46081685A5A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/rtc_bios.h",
+      "sha256": "EF200BC2174E6BDA4010095C1E7615E55A57EEAAA6A7F37F2484AFA435414F13"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/sasp.h",
+      "sha256": "A13CD318423C15AF70FFDFCDA84AA0EE9ABBCC691FA921D8D06FBF0E0A329EC3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/spcfile.h",
+      "sha256": "D32402DD60E995F0C73FBE683A63EBBEDA98DE12D4935A901ADE70665F0DACFD"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/timestmp.h",
+      "sha256": "B7F26A48BC185445A4A30BDC3CC3DB597DC706B0148B34EA97BE7F29C273EDF1"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/tmstrobe.h",
+      "sha256": "218C4F4841DA5180D2140C1179A555DD4B33BDFEBF04FE76B3A0F245E17F6CA4"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/vga_dac.h",
+      "sha256": "A747934A6F6257D470ECFDC8A4808F6F11CAC2CC96B0BD6E9BE75FACD327B5C3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/inc/virtual.h",
+      "sha256": "D4576F40B4C22A3F83BBB76CD07DB800275C0C61154983966B67EA3AAFBBA976"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/host_gen.h",
+      "sha256": "1865E3C6008DCAE557D90EAD8F2F9C07D423035BF9D6F0467FB4CF3A370E1534"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/host_gfx.h",
+      "sha256": "CD3BBFC35D47737B392AD7DB4E1D8652157695158F645EC56F08AEB8288947E3"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/host_qev.h",
+      "sha256": "615B5FD2935A485AFF2120A5455CEB558AB4C6BAEB4806570D12EEDC682980B5"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/nt_cgalt.h",
+      "sha256": "D2257E6EA428F4DCC19BF7B86C8C3C5029446ACEF194516CF553E0957A36B09A"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/nt_det.h",
+      "sha256": "839BE6A786AD7DE62C13CDA1548E19EACD9A9AB6ACE95E207D1009CAF4502326"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/nt_ega.h",
+      "sha256": "D60C53FEF1C7403CFB534C45BAE48A9524EA4DD218ADC48B68F7183B35461E7E"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/nt_egalt.h",
+      "sha256": "8B2FDA045350FF2747E9FF9DA471ACDE3D8E1B2CD76BEAF4D97746A45926A5F4"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/nt_mouse.h",
+      "sha256": "BB80ED237120B9DEF63E41F25BBBE19D6E89512944270EB492B2D4C11546E2AA"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/inc/ntcheese.h",
+      "sha256": "C10F8E844E9D57F33ABF5B57092EF0CE2DAE35E9E8C4B642C3BE5312B264CA3E"
+    }
+  ],
+  "unrelatedExcludedFromPackageAndCommit": true,
+  "originalInventorySha256": "2b14e0594dac499fc6ebf59c4b626bbbbd9f567ce6545341aa5a1a7147f9b45d",
+  "originalBuildInventorySha256": "0adb2ae111092110edf7f34f666f0c3c07f0c5e0dd3351d52a1d19c3ea5423ba"
+}

@@ -1,0 +1,186 @@
+[
+  {
+    "run": "f256-0-base",
+    "bmpSha256": "3266a188c47151ee1df404474a38d8e824a9a67432d27fcf5ec001a06b0b217a",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f256-1-stack",
+    "bmpSha256": "5848a08e80ea6572ddbbacecb9cb5c50ab4a3506afdc1378eb05bcd2611f53f7",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f256-2-stack",
+    "bmpSha256": "2e31bed966ccad592e5f3a568cf95e5641b91b76ed88e43c3c85a4868292088f",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f256-3-base",
+    "bmpSha256": "b0ba2fb4a09b529601278c0c9460533511f65bfb14b0de215a1aa3199ea0ca2c",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f16-0-base",
+    "bmpSha256": "7caf5f782f8b11d8daa3aa67b87e4f28f39a774291689474dc6f26d0e8e48103",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f16-1-stack",
+    "bmpSha256": "2081f8d471f77731f64ee4bb9b8b973d3974687d567571088aae60640ccda570",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f16-2-stack",
+    "bmpSha256": "bad9fba1141c347d61e48e56b67e16ce6be7b258c1a8776e816fcc753c5774f7",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  },
+  {
+    "run": "f16-3-base",
+    "bmpSha256": "bad9fba1141c347d61e48e56b67e16ce6be7b258c1a8776e816fcc753c5774f7",
+    "roiRgbSha256": "eea87341bb95972839643b6d15c4f5918e26b72db28c84794042973089ee82c8",
+    "roi": [
+      32,
+      32,
+      528,
+      368
+    ],
+    "excludedCursorRectangle": [
+      304,
+      224,
+      32,
+      32
+    ],
+    "expectedRenderedRGB": [
+      252,
+      0,
+      0
+    ],
+    "nonRed": 0
+  }
+]

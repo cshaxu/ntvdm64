@@ -1,0 +1,18 @@
+{
+  "completed": "2026-12-11T18:18:03.394Z",
+  "target": "build/t495-s11",
+  "manifestSha256": "07d6589187f367cf47cac5053175d323b0c6e786f73b7a007bc30dd36dfceed5",
+  "reviewedFiles": 5217,
+  "result": [
+    {
+      "Path": "build/t495-s11",
+      "Owner": "M0 T495 S11",
+      "Files": 12265,
+      "Bytes": 856991243,
+      "InventorySha256": "0D01BE80AEAAB5B4FEA30E105B5859599EC188654BB1CE82F52FBB3AE5C46996",
+      "Applied": true
+    }
+  ],
+  "remaining": false,
+  "preserved": "Persistent caches; unrelated build/worktree contents; O:/drivec95 and O:/drivec98; allowed source O:/drivec95o verified unchanged; runtime leftovers recorded in preservation.json"
+}

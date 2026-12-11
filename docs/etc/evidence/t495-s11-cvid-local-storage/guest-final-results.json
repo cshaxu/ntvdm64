@@ -1,0 +1,77 @@
+[
+  {
+    "name": "v256-0-base",
+    "variant": "base",
+    "mode": "256",
+    "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\v256-0-base\\drive",
+    "runtime": "O:\\tmp\\n3E6",
+    "probe": "FC367A86F1DD783C667FFA9F0857805CFCA6A8426445F66CDCFC616AEE6687E1",
+    "markers": {
+      "BG0.BIN": 17523.5323,
+      "BM0.BIN": 21172.7223,
+      "CV0.BIN": 30662.8425,
+      "BG1.BIN": 30693.8447,
+      "BM1.BIN": 34358.4331,
+      "CV1.BIN": 42238.2623,
+      "BG2.BIN": 42238.332500000004,
+      "BM2.BIN": 45419.5873,
+      "CV2.BIN": 52498.3643
+    },
+    "start": "2026-12-11T17:55:07.459Z",
+    "pid": 25096,
+    "captureExit": 0,
+    "exit": 0,
+    "elapsed": 58433.130000000005,
+    "samples": [
+      {
+        "width": 640,
+        "height": 480,
+        "bpp": 8,
+        "planes": 1,
+        "round": 0,
+        "start": 786610,
+        "middle": 786610,
+        "finish": 786610,
+        "pixel": 255
+      },
+      {
+        "width": 640,
+        "height": 480,
+        "bpp": 8,
+        "planes": 1,
+        "round": 1,
+        "start": 786610,
+        "middle": 786610,
+        "finish": 786610,
+        "pixel": 255
+      },
+      {
+        "width": 640,
+        "height": 480,
+        "bpp": 8,
+        "planes": 1,
+        "round": 2,
+        "start": 786610,
+        "middle": 786610,
+        "finish": 786610,
+        "pixel": 255
+      }
+    ],
+    "guestExited": true,
+    "guestExit": "0x00000001",
+    "naturalExit": true,
+    "survivorsBeforeCleanup": "",
+    "remaining": "",
+    "copyRemoved": true
+  },
+  {
+    "name": "v256-1-stack",
+    "variant": "stack",
+    "mode": "256",
+    "drive": "O:\\repos.hobby\\ntvdm64\\build\\t495-s11\\v256-1-stack\\drive",
+    "runtime": "O:\\tmp\\n5DC",
+    "probe": "FC367A86F1DD783C667FFA9F0857805CFCA6A8426445F66CDCFC616AEE6687E1",
+    "markers": {},
+    "start": "2026-12-11T17:56:17.294Z"
+  }
+]

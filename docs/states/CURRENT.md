@@ -2,20 +2,26 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S10 is closed.
-T495 remains open.
+**No active M/T/S packet.** T495 S11 is closed.
+T495 remains open. Later unrelated source newline edits remain outside S11.
+
+## S11 Closure Record
+
+[Closure](../history/m0-t495-s11-closure.md) and
+[evidence](../etc/evidence/t495-s11-cvid-local-storage.md):34 C-VID rule files,
+1062 heap lifetimes replaced by invocation-owned arrays; source+1096/-2124.
+Both CPU profiles pass866 units; final-package Full36/36 passes through recorded
+continuations. Package3A4EC1AC is dual published with26 matching hashes.
+Actual Win95 GDI median11.42s to4.04s (256 colours),6.05s to2.58s (16 colours),
+24 samples/eight natural exits. Cursor-masked rendered pixels agree. Device-only
+and application results remain distinct; no host scanout claim. All owned copies
+are removed; unrelated work and persistent caches remain.
 
 ## S10 Closure Record
 
-[Closure](../history/m0-t495-s10-closure.md) and
-[evidence](../etc/evidence/t495-s10-default-cpu.md): default SPC486, mandatory
-dual CPU units,864/864 unit executions and36/36 final-package Full gates across
-recorded continuations. Package B19F8871-AC65-40FA-BA03-AA3F4458D875 is dual
-published with26 matching hashes/UUIDs. The owner-authorized original Win95
-Mapper configuration selects its existing MPU-401 scheme; default MIDI/WAV,
-desktop/fullscreen return and natural exit1 pass. Earlier failed attempts and
-unimplemented FM remain explicit. No implementation/addon/mirror changes;
-non-error mirror delta0. Temporary copies are removed, caches retained.
+[Closure](../history/m0-t495-s10-closure.md) and [evidence](../etc/evidence/t495-s10-default-cpu.md): default SPC486, dual-profile CPU
+units,864/864 units and36/36 Full. Package B19F8871 dual published; original
+Win95 MPU-401 Mapper verified. Mirror delta0. Owned copies removed.
 
 ## S9 Closure Record
 
@@ -164,7 +170,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-B19F8871-AC65-40FA-BA03-AA3F4458D875 (S10 default build). Previous T495 S4 P2
+3A4EC1AC-6984-403B-B4ED-BCD99FF15E20 (S11, Full36/36 and866 units). Previous T495 S4 P2
 SPC486 package was D9C69C54-7F7D-47AA-A2C9-C25812E0435A. The [S4 receipt](../etc/evidence/t495-s4-spc486-units.md)
 records WP, XADD and NPX before/after regressions, 600 passing units and four passing integration gates.
 All 13 host images match assets/release
@@ -184,12 +190,13 @@ recorded continuations; earlier failures remain in the S21 receipt. Real
 Win95 CALC fast/held clicks pass with DOSONLY0 and1. This is normalized
 frontend input coverage, not raw RDP capture. In that S21 batch only ntvdm.exe's source-input
 hash changed; isolated identities are restamped for independent tests.
-The73-member guest archive is unchanged. Under S11, addons and setup tools
+The73-member guest archive is unchanged. By publication policy, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Non-guest mirrors:1418 files,885 byte-identical,1178 identical after evidenced
-#error exclusions,240 different,1774 points/32694 changed lines (T495 S4 P2 full census).
+Frozen S11 non-guest census:1418 files,857 byte-identical,1150 identical after
+evidenced #error exclusions,268 different,3935 points/35925 changed lines.
+This excludes later unrelated working-tree newline changes.
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;

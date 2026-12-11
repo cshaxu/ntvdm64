@@ -1,0 +1,16 @@
+[
+  {
+    "stem": "cvid-fixture-build2",
+    "pid": 10996,
+    "start": "2026-12-11T17:09:03.169Z",
+    "exit": 0,
+    "seconds": 33.514
+  },
+  {
+    "stem": "cvid-fixture-final2",
+    "pid": 1120,
+    "start": "2026-12-11T17:09:36.770Z",
+    "exit": 0,
+    "seconds": 0.401
+  }
+]

@@ -48,7 +48,7 @@ static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     &r8,&r9,&r10,&r11,&r12,&r13,&r14,&r15,&r16,&r17,&r18,&r19,
     &r20,&r21,&r22,&r23,&r24,&r25,&r26,&r27,&r28,&r29,&r30,&r31 };
 #define CHECK(x) do { if (!(x)) { char message[1024]; DWORD count; int length=wsprintfA(message,"FAIL line %d: %s\r\n",__LINE__,#x); WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,(DWORD)length,&count,NULL); return 1; } } while (0)
-#define CHECK_FIELD(name,type,offset) do { \
+#define CHECK_BOUND_FIELD(name,type,offset) do { \
     type value=(type)values[test]; \
     memset(Gdp,0xa5,65536); memcpy(expected,Gdp,65536); \
     memcpy(expected+(offset),&value,sizeof(value)); \
@@ -57,6 +57,7 @@ static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     CHECK(memcmp(Gdp,expected,65536)==0); \
     for(i=0;i<32;i++) CHECK(*scratch[i]==100+i); \
 } while(0)
+#define CHECK_FIELD CHECK_BOUND_FIELD
 #define CHECK_READ_SELECTION() do { \
     CHECK(c_ev_read_ptr.b_read != 0 && c_ev_read_ptr.w_read != 0 && \
           c_ev_read_ptr.d_read != 0 && c_ev_read_ptr.str_fwd_read != 0 && \
@@ -127,6 +128,31 @@ static int check_mask_transitions(IU8 *planes)
     CHECK_WRITE_TABLE(&gricvid_evid);
     setVideorotate(0); ega_write_routines_update(ROTATION);
     CHECK_WRITE_TABLE(&unchained_evid[6]);
+    return 0;
+}
+
+/* Exercise the original sinit getters/setters, not the selected direct adapter.
+ * Original rules update the GDP diagnostic word; other bytes retain their
+ * field-width contract. This reaches all 39 accessor pairs through C_Video. */
+static int check_original_accessors(void)
+{
+    static const IUH values[]={0,0x5a,0x80000000,0xffffffff};
+    unsigned test;
+#undef CHECK_FIELD
+#define CHECK_FIELD(name,type,offset) do { \
+    type value=(type)values[test]; \
+    memset(Gdp,0xa5,65536); memcpy(expected,Gdp,65536); \
+    memcpy(expected+(offset),&value,sizeof(value)); \
+    C_Video.SetVideo##name(value); \
+    CHECK(C_Video.GetVideo##name()==value); \
+    CHECK(memcmp((IU8 *)Gdp+sizeof(IUH),expected+sizeof(IUH),65536-sizeof(IUH))==0); \
+} while(0)
+    for(test=0;test<4;test++) {
+#include "cvidc_accessor_cases.inc"
+        CHECK_FIELD(latches, IU32, 1280);
+    }
+#undef CHECK_FIELD
+#define CHECK_FIELD CHECK_BOUND_FIELD
     return 0;
 }
 
@@ -739,6 +765,8 @@ int main(void)
         __try { CHECK(check_chain4_word_reads(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
     }
+    CHECK(check_original_accessors()==0);
+    memset(Gdp,0,65536); setup_vga_globals();
     /* Negative control: the original generated setter reproduces the
      * shared-scratch clobber; the newly selected direct setter must not. */
     r21=121;

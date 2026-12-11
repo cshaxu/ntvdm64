@@ -1,0 +1,23 @@
+[
+  {
+    "stem": "source-test",
+    "pid": 23888,
+    "start": "2026-12-11T17:06:28.588Z",
+    "exit": 0,
+    "seconds": 0.504
+  },
+  {
+    "stem": "cached-full-build",
+    "pid": 7384,
+    "start": "2026-12-11T17:06:29.094Z",
+    "exit": 0,
+    "seconds": 107.245
+  },
+  {
+    "stem": "cvid-fixture-build",
+    "pid": 18960,
+    "start": "2026-12-11T17:08:16.344Z",
+    "exit": 2,
+    "seconds": 5.421
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "transfers": 446,
+  "positiveCycles": [],
+  "maxContinuationPath": 7,
+  "witness": {
+    "file": "sevid004.c",
+    "rule": "S_2238_GenericByteWrite"
+  },
+  "scope": "Conservative within-rule fallthrough/goto/continuation graph; not entire nested-S/callback stack bound"
+}

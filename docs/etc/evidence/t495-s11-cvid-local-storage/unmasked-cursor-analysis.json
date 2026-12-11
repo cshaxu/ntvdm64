@@ -1,0 +1,88 @@
+[
+  {
+    "run": "f256-0-base",
+    "unmaskedRoiSha256": "0da6fe128a882353ac26aef481cab880ef1e1a20a6e3926173301d5125c6933e",
+    "overlayPixels": 0,
+    "overlayBounds": null,
+    "pngSha256": "9e1f2f022a7ee0b9305dbdaa65f7feba19a3117b2090c37ec89a99b5be9e54ac"
+  },
+  {
+    "run": "f256-1-stack",
+    "unmaskedRoiSha256": "0da6fe128a882353ac26aef481cab880ef1e1a20a6e3926173301d5125c6933e",
+    "overlayPixels": 0,
+    "overlayBounds": null,
+    "pngSha256": "0161d57c2f30949691c7f987cbb3b26660d8bf15ae0edb05ad697ec904c3751c"
+  },
+  {
+    "run": "f256-2-stack",
+    "unmaskedRoiSha256": "1676ccbe3cd2425a15f6e2a51cf8fe403de8a207b7e6998bf986100cd93c4a00",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "71907b5de631332f92148829a2e8a1b8a9d3eeaf5640cc7a1c124fe8b60e21cb"
+  },
+  {
+    "run": "f256-3-base",
+    "unmaskedRoiSha256": "1676ccbe3cd2425a15f6e2a51cf8fe403de8a207b7e6998bf986100cd93c4a00",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "be7676e9b78e75fc708669bcc0e9d6f11178765541ca50407237d8478c98deb2"
+  },
+  {
+    "run": "f16-0-base",
+    "unmaskedRoiSha256": "42fa2a2044a03f61c3c9b8ad1d74f9f1100252813804022b66fd0efb71ef2ef6",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "72aca816f0b4f78b16d00f3507d4b8c8cd5f1eccb84002e7c25a90553cbfdf29"
+  },
+  {
+    "run": "f16-1-stack",
+    "unmaskedRoiSha256": "42fa2a2044a03f61c3c9b8ad1d74f9f1100252813804022b66fd0efb71ef2ef6",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "8608cbe4acac984f57cbddc944edc2bd6e05d930c681bf8c1488ea24a08e5ced"
+  },
+  {
+    "run": "f16-2-stack",
+    "unmaskedRoiSha256": "42fa2a2044a03f61c3c9b8ad1d74f9f1100252813804022b66fd0efb71ef2ef6",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "724dd7e6807a5f39c4607861546c0807c36a7abecf61f183a60ab6990983141d"
+  },
+  {
+    "run": "f16-3-base",
+    "unmaskedRoiSha256": "42fa2a2044a03f61c3c9b8ad1d74f9f1100252813804022b66fd0efb71ef2ef6",
+    "overlayPixels": 210,
+    "overlayBounds": [
+      314,
+      230,
+      326,
+      251
+    ],
+    "pngSha256": "724dd7e6807a5f39c4607861546c0807c36a7abecf61f183a60ab6990983141d"
+  }
+]

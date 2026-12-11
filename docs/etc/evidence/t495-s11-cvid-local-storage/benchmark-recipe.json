@@ -1,0 +1,46 @@
+{
+  "sourceSha256": "0c4faf303cfdd37695d58ed4e653347e0c553a5f4b6fbd6153483d68e3f69aa1",
+  "binarySha256": "A09EBD1149565ABA0EF32E2197085E19C43E9A394C73567F715F4A10A3FC34A7",
+  "headerTemplate": "test/integration/observation/win31_startup_contract.asm",
+  "assembly": "nasm -f bin -DW31_EXPECTED_VERSION=0x035f guest-final.asm -o BENCH2.EXE",
+  "operations": {
+    "fill": 500,
+    "blit": 500,
+    "rectangle": [
+      32,
+      32,
+      560,
+      400
+    ],
+    "blitDestination": [
+      48,
+      48
+    ],
+    "blitSource": [
+      32,
+      32
+    ],
+    "blitSize": [
+      512,
+      352
+    ],
+    "rop": "SRCCOPY",
+    "samplesPerProcess": 3,
+    "order": [
+      "base",
+      "stack",
+      "stack",
+      "base"
+    ],
+    "modes": [
+      256,
+      16
+    ]
+  },
+  "timingImport": {
+    "module": "USER",
+    "ordinal": 13
+  },
+  "dataSize": 30,
+  "sourceLocationBeforeCleanup": "build/t495-s11/guest-final.asm"
+}

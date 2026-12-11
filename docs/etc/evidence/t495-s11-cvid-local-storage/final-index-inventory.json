@@ -1,0 +1,172 @@
+[
+  {
+    "file": "sevid000.c",
+    "indices": 563,
+    "unusedFloatingAllocations": 31
+  },
+  {
+    "file": "sevid001.c",
+    "indices": 727,
+    "unusedFloatingAllocations": 31
+  },
+  {
+    "file": "sevid002.c",
+    "indices": 693,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid003.c",
+    "indices": 997,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid004.c",
+    "indices": 976,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid005.c",
+    "indices": 768,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid006.c",
+    "indices": 1265,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid007.c",
+    "indices": 1335,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid008.c",
+    "indices": 1128,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid009.c",
+    "indices": 344,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid010.c",
+    "indices": 1002,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid011.c",
+    "indices": 766,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid012.c",
+    "indices": 985,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid013.c",
+    "indices": 1338,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid014.c",
+    "indices": 1497,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid015.c",
+    "indices": 964,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid016.c",
+    "indices": 1066,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid017.c",
+    "indices": 548,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid018.c",
+    "indices": 628,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid019.c",
+    "indices": 920,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid020.c",
+    "indices": 627,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid021.c",
+    "indices": 1050,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid022.c",
+    "indices": 866,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid023.c",
+    "indices": 507,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid024.c",
+    "indices": 429,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid025.c",
+    "indices": 803,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid026.c",
+    "indices": 793,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid027.c",
+    "indices": 802,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid028.c",
+    "indices": 1053,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid029.c",
+    "indices": 745,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sevid030.c",
+    "indices": 604,
+    "unusedFloatingAllocations": 23
+  },
+  {
+    "file": "sinit011.c",
+    "indices": 64,
+    "unusedFloatingAllocations": 20
+  },
+  {
+    "file": "sinit012.c",
+    "indices": 92,
+    "unusedFloatingAllocations": 32
+  },
+  {
+    "file": "sinit013.c",
+    "indices": 317,
+    "unusedFloatingAllocations": 29
+  }
+]

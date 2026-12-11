@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T495 C-VID local storage](evidence/t495-s11-cvid-local-storage.md) records the34-file ownership change, measured device comparisons and final-package verification state.
+
 [T495 native boot artwork](evidence/t495-s9-winlogo.md) records WINLOGO, media deployment, padded BMP validation and Win95/Win98 runtime evidence.
 
 [T495 console-agent version](evidence/t495-s8-conagent.md) records the IE4 wait repair, published addon controls and isolated Win98 first-login/restart desktops.
