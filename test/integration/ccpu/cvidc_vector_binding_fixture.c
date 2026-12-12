@@ -607,19 +607,33 @@ static int check_chain2_rules(IU8 *planes)
         else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
         CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
-    /* Odd and even video sources, even end destination. Check the entire
-       touched range and neighbors without encoding the odd-destination bug. */
-    for (parity=0; parity<2; ++parity) {
-        IU32 source=0x700u+parity;
-        for (i=0; i<sizeof(expected); ++i)
-            expected[i]=planes[i]=(IU8)(i*37u+(i>>3));
-        for (i=0; i<6; ++i) {
-            IU32 a=0x108u-i, from=source-(i/2u)*8u-(i&1u)*(parity ? 1u : 7u);
-            expected[4u*(a&~1u)+(a&1u)]=planes[from];
+    /* Video sources are physical addresses. Destinations are guest offsets.
+       A0 selects the plane. Crossing each pair consumes eight physical bytes. */
+    {
+        static IU8 copy_image[4 * 65536];
+        unsigned misses[2] = {0, 0};
+        for (flag=0; flag<2; ++flag)
+        for (parity=0; parity<2; ++parity)
+        for (slot=0; slot<2; ++slot)
+        for (pass=0; pass<=8; ++pass) {
+            IU32 source=0x700u+slot;
+            offset=0x108u+parity;
+            memset(copy_image, 0x5a, sizeof(copy_image));
+            memset(planes, 0x5a, sizeof(copy_image));
+            for (i=0; i<pass; ++i) {
+                IU32 dst=flag ? offset-i : offset+i;
+                IU32 cell=flag ? 0x1c0u+slot-i : 0x1c0u+slot+i;
+                IU32 from=(cell/2u)*8u+cell%2u;
+                copy_image[from]=planes[from]=(IU8)(0x30u+i);
+                copy_image[4u*(dst&~1u)+(dst&1u)]=copy_image[from];
+            }
+            r1=(IUH)Gdp; r2=offset; r3=source; r4=pass; r5=0;
+            if (flag) c_ev_write_ptr.b_bwd_move(offset,source,pass,FALSE);
+            else c_ev_write_ptr.b_fwd_move(offset,source,pass,FALSE);
+            if (memcmp(planes,copy_image,sizeof(copy_image))) ++misses[flag];
         }
-        r1=(IUH)Gdp; r2=0x108; r3=source; r4=6; r5=0;
-        c_ev_write_ptr.b_bwd_move(0x108,source,6,FALSE);
-        CHECK(!memcmp(planes,expected,sizeof(expected)));
+        fprintf(stderr,"CHAIN2 video copies: forward=%u backward=%u mismatches\n",misses[0],misses[1]);
+        CHECK(!misses[0] && !misses[1]);
     }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {

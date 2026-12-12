@@ -88,3 +88,40 @@ to assets/release only, 13 hashes and both manifests checked. Six
 template checks and 878 unit runs passed. P1 is a Small checkpoint.
 Extra integration used the wrong WOW observer (exit 64). Only a fresh
 Full on P2 can close S17.
+
+## P2 - CHAIN2 video byte copies
+
+The owner added the two SoftPC S9 corrections. In 019 S_2698 (XP
+1550-51, forward) and 020 S_2729 (XP 1225-26, backward) the odd
+destination branch calculated an address without consuming a byte.
+It subtracted one anyway. The bit extraction overwrites r21 before
+any other use. Remove its one assignment and the premature decrement
+in each branch. Keep the actual loop, RAM source path, offsets, frame
+lifetime and mark code. No generated edits or renderer changes.
+
+Use c_ev_write_ptr.b_fwd_move and b_bwd_move with a video source
+0x700/701 and guest destination 0x108/109. Physical address for a
+logical cell n is 8 * floor(n/2) + n % 2. Compare the entire 256 KiB
+image including 0x5a neighbors after moving bytes 0x30+i. The same 64
+nonempty cases (lengths 1-8) produced these mismatch counts.
+
+| Local build | Forward | Backward |
+| --- | ---: | ---: |
+| P1 | 16 | 16 |
+| Only 019 fixed | 0 | 16 |
+| Only 020 fixed | 16 | 0 |
+| Both fixed | 0 | 0 |
+
+The final 72 include zero length, also clean. The permanent test runs
+on both CPU profiles. Both changes match SoftPC 6e7de3da. Raw Git U0
+and numstat against that tree are empty for original, renderer and new. A final
+byte comparison at a5723927 also matched all 76 files.
+Against the final peer, P1 needed two deletions (four lines).
+XP template count ends at 299 (+484/-1140), 3469/35585 combined.
+S17 net reduction is 16 points and 46 lines. From 855ce9848 the
+production patch is +31/-23 and tests +59/-4. Physical mirrors unchanged.
+
+The extra P1 Full also rejected a preexisting audio destination and
+a concurrent broker. P2 uses worker-window-snapshot and lets the
+fixture allocate the Win95 destination. Only P2 runs count below.
+See [the delivery receipt](t495-s17-result.json).
