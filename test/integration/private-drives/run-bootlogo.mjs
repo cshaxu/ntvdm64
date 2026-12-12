@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { observeDos, stageDos } from './observe-private-dos.mjs';
-const { PackageRoot, Driver, Logo95, Logo98, OutputRoot } =
-    fixtureOptions(['PackageRoot', 'Driver', 'Logo95', 'Logo98', 'OutputRoot']);
+const { PackageRoot, Driver, Logo95, Logo98, LogoMe, OutputRoot } =
+    fixtureOptions(['PackageRoot', 'Driver', 'Logo95', 'Logo98', 'OutputRoot'], ['LogoMe']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const probe = path.join(repo, 'build/.ninja/addon/compat95-logo-tests/LOGOTEST.COM');
 const cases = [];
 for (const [name, input, valid] of [
     ['win95', fs.readFileSync(Logo95), true], ['win98', fs.readFileSync(Logo98), true],
+    ...(LogoMe ? [['winme', fs.readFileSync(LogoMe), true]] : []),
     ['truncated', fs.readFileSync(Logo98).subarray(0, 129077), false], ['invalid', Buffer.alloc(129080), false]
 ]) {
     const log = path.join(out, name); fs.mkdirSync(log);
@@ -43,4 +44,4 @@ for (const [name, input, valid] of [
     });
 }
 writeJson(path.join(out, 'result.json'), {passed:true, driver:hashFile(Driver), probe:hashFile(probe), cases});
-console.log('PASS original artwork, live animation, invalid files and vector retirement (4 DOS sessions)');
+console.log('PASS original artwork, live animation, invalid files and vector retirement (' + cases.length + ' DOS sessions)');

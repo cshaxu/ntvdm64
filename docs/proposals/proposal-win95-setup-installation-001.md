@@ -1,56 +1,166 @@
-# Proposal — Windows 95 Setup installation package
+# Proposal — one Windows 95, 98 and Me Setup workflow
 
-## Status and owner objective
+## Scope and status
 
-The owner requests a new queued T package for a `win95-setup` installation
-package. Owner2026-12-03 admits T490 S1 through CURRENT. It should provide a usable Windows 95 installation
-workflow on the project's NTVDM, from a user-selected copy of installation
-media through Setup to a launchable installed system.
+This follow-up extends the Windows 95 installation scope originally
+delivered under T490. It does not reopen that work. The existing
+[win95-setup package](../../tools/win95-setup/README.md) now owns both media
+preparation and installed launch for 95 and 98. Extend that package to Me.
+The owner admitted S1 P1 for boot artwork. Subsequent stages are proposed. Only
+[Current](../states/CURRENT.md) admits work.
 
-## Baseline and boundaries
+Use one set of scripts, released addons and user prompts. Resolve differences
+from actual media metadata, system contracts and supported services. Do not
+select behavior by directory name, fixed CAB number, local drive, or a user
+choice of OS version. Preserve the working 95 and 98 paths. Keep source media
+immutable, modify only recoverable copies under the
+[source policy](../etc/operations/policy/source-policy.md), and leave original
+guest instructions and the shared host installation untouched. Keep the tools
+in their existing directory and addon releases in assets/release. No separate
+Setup ZIP, extra installer, new mapping configuration or per-OS driver set.
 
-`tools/win31-setup` is the existing media-copy Setup workflow and
-`tools/win95-launch` prepares an already installed Windows 95 tree; neither
-alone establishes a Windows 95 Setup workflow. Reuse their applicable
-contracts and released utilities, including existing Win95 adaptations and
-mouse and guest-driver assets, after verifying actual format, source and
-lifecycle requirements. Do not duplicate a previously delivered operation
-or claim that preparing an existing installation proves Setup works.
+## Research checkpoint
 
-The supplied original installation media remain immutable. Work with explicit
-user-selected, recoverable media and installation copies; preserve original
-file identities and provide a truthful recovery path. Existing guest-binary
-exceptions are bounded to their recorded scopes; identify and document any
-additional proposed media or guest modifications and their authorization
-before implementing them. No hard-coded machine paths, silent mutation of an
-existing installation or unsupported-version success claims.
+The isolated Chinese Me experiment reached a cold desktop, ran Calculator
+and reached the safe power-off screen. It used temporary driver and script
+changes, manual CAB restoration and dismissal of display prompts. The disk
+query experiment began after the first registration pass. This is feasibility
+evidence only. Recheck against the admitted baseline. Local leads under
+`build/t495-me-first` include `stage2ao/notes.txt`, the AP/AQ fault logs,
+`stage2ar/research.txt` and the AS cold-boot captures. No stage may require
+those local files to reproduce the result.
 
-## Scope and suggested stages
+## Proposed stages in installation order
 
-1. Establish a baseline using identified Windows 95 media, an isolated target,
-   and the current release. Run original Setup far enough to identify actual
-   failures and prerequisites, including text-to-graphical transitions,
-   required guest devices, mouse, storage, and restart behavior. Record media
-   identities and distinguish genuine defects from installation choices.
-2. Design and implement `tools/win95-setup` with CMD entry points and existing
-   project utilities. Prepare a media copy with only justified, version-bound
-   adaptations, preserving originals and providing APPLY/UNAPPLY. Reuse assets
-   from `assets/release`; do not require PowerShell as part of the user-facing
-   workflow. Support user-selected source and destination paths with explicit
-   failures for unsupported or ambiguous media.
-3. Run the original Setup against the prepared media copy. Handle installation
-   directory selection, file copying, graphical Setup, required restarts and
-   first desktop using the normal guest lifecycle. Integrate the installed
-   launch workflow through existing Win95 Launch functionality rather than
-   maintaining independent competing preparations. Define ownership and
-   rollback at each boundary, including failed and repeated installations.
-4. Validate fresh custom installation in an isolated tree, desktop interaction,
-   video and mouse, clean shutdown/restart, and installed launcher behavior
-   across applicable DOSONLY and guest multitasking profiles. Test missing,
-   malformed or unsupported media, existing backups, user files, interrupted
-   setup, recovery and reapplication. Verify source media hashes and report
-   exact supported version identities, limitations and non-passing cases.
+### S1 — APPLY.CMD and UNAPPLY.CMD, prepare and recover the media
 
-Completion requires the actual end-to-end installation and interaction on the
-selected product package, not only script fixtures or a preinstalled Win95
-image. Preserve the current task and existing queue order.
+- Trace APPLY through PREPARE-CABS.CMD, CAB, INI and WINLOGO. Inventory all
+  cabinets read-only before writing. Resolve every MOUSE.DRV and XP COMMAND.COM
+  replacement and its actual installation metadata across continuations.
+  Preserve unrelated members, catalogues, checksums and compressed streams.
+- Reconcile the observed BASE2.CAB rollback with the actual LAYOUT and PREDRV
+  consumers. The experiment restored the original while CABNEW.TXT still
+  recorded modified bytes. Determine which metadata Setup validates before
+  changing the rule. Never add a filename exception or disable validation.
+- Preserve authentic artwork when supported. Allow absence of supported
+  artwork through deployment and launch. Distinguish absence from corrupt or
+  conflicting recognized inputs.
+- **Exit** — apply to clean copies of all three media, verify payload bytes,
+  final hashes and backups of changed files only. Test conflicting inputs,
+  interrupted operations, changed backups, UNAPPLY byte recovery and reapply.
+  Carry the prepared copies into S2 without manual repairs.
+
+### S2 — Media PATCH/SETUP.CMD, first-stage file copy
+
+- Reuse the parent media path, /IS, original Setup, FATCMP95 and existing drive
+  provider. Keep setup-time memory and installed-launch memory independent.
+  Trace text and graphical Setup through hardware selection and file copy.
+- **Exit** — each system reaches the first restart boundary on a clean target.
+  Verify copied files, applicable install logs, pending WININIT work and
+  original media hashes. A returned launcher alone is insufficient. Check
+  cancellation and incomplete targets before allowing deployment.
+
+### S3 — SETUP.CMD return and installed WINDOWS/PATCH deployment
+
+- Validate the user-selected host Windows directory and guest-visible path,
+  including a mapped non-default drive. Keep one handoff inside SETUP.CMD.
+  Deploy the matching SYS, VxD, DLL, launcher and tools together. Treat LOGO.SYS
+  consistently with S1. Preserve unrelated files and recover failed copies.
+- **Exit** — compare installed payloads to the selected release and media,
+  verify missing inputs, wrong target, repeated deployment and rollback.
+  Preserve a pre-boot checkpoint for each system. Later driver changes must
+  be restaged through this workflow for final acceptance.
+
+### S4 — Installed WIN.CMD, startup identity and initial memory budget
+
+- Trace SYSTEM.CB, country/code page, CONFIG.NT, AUTOEXEC.NT, WIN.PIF and
+  NLSSET through pending WININIT and ordinary WIN.COM launch. Establish the
+  DOS contract before the first version query. Reconcile COMPAT95 startup
+  version tables, actual-version queries and later console-agent notifications.
+  Preserve the native COMMAND behavior and distinguish 7.00, 7.10 and 8.00
+  when required by the actual consumer.
+- The current 65535 PIF value selects the XP default of 15 MiB. Test the
+  experimental 48 MiB across the three systems and measure effective memory
+  before selecting a shared setting. Do not change the global XP default.
+- **Exit** — record actual version replies, memory and startup sequence for
+  initial and subsequent launches. Isolate any next XMS failure from version
+  rejection. No manual PIF edits.
+
+### S5 — XMS services and V86MMGR startup
+
+- Check the actual XMS provider first. Preserve native extended operations
+  when supported. Where missing, implement only representable 88h/89h
+  requests using existing 08h/09h services. Honor entry conventions, actual
+  address bounds, register widths, allocation failure and release.
+- **Exit** — exercise native and fallback paths, exhaustion and out-of-range
+  requests. Verify the original V86MMGR progresses without a fabricated
+  maximum address or a second allocator.
+
+### S6 — IOS and DOSMGR initialization
+
+- Trace the paired disk-vector exchange in COMPAT95 and the current IOS
+  provider. Preserve NTDOS keyboard data on success, error and interrupted
+  exchange. The experimental write to 70:106 is not a production design.
+- In PDBCMP95 validate the real DOSMGR registration and destination semantics.
+  The observed instruction distances of 35h and 2Ah differ. Do not substitute
+  one constant for the other or accept an ambiguous match.
+- **Exit** — verify device readiness, keyboard, disk and DOS handle behavior
+  on all three systems. Reject incompatible layouts before partial changes.
+
+### S7 — VMM memory ownership and graphical kernel entry
+
+- Find the first divergence between the DOS-owned physical MCB and its paged
+  view before resize 4Ah fails with error 7. Compare with and without SMARTDRV,
+  track page ownership, video mapping and the actual CPU/SAS translation.
+  Correct the responsible layer only after establishing the fault.
+- **Exit** — reach graphical Setup with intact memory chains across different
+  layouts. Remove the diagnostic header save/restore. No fixed segment,
+  guessed text pattern or assertion suppression. Report any proposed XP mirror
+  cost before implementation under the applicable approval rules.
+
+### S8 — Disk space and paths before component registration
+
+- Supply extended DOS 7303h where required through the existing LFN and
+  mapped filesystem providers. Check the 44-byte result, units, capacity,
+  directory semantics, invalid drives, inaccessible paths and legitimate
+  errors. Traditional 36h geometry is limited. Verify the need for a wider
+  provider before adding any export. Preserve working native service paths.
+- **Exit** — run before the first registration pass. Compare with the observed
+  REGSVR32 and Explorer failures in the Wininet disk-space path. Test mapped
+  and native drives and large volumes without patching KERNEL32 or Wininet.
+
+### S9 — Device configuration, registration and localized first login
+
+- Resume from clean pre-boot copies with the complete driver set. Trace VGA
+  discovery, standard driver installation and persistence. Resolve the SETUPX
+  failure and recurring display prompt without dismissing them automatically.
+- Check RunOnce results for dssbase, rsabase, dssenh, rsaenh and shell32.
+  Determine what still fails after S8. Trace the first incorrect conversion
+  in Setup, registry, file names and UI resources. Verify actual localized
+  names, titles and menus, including a second locale where available.
+- **Exit** — finish registration and required restarts without manual file
+  repair, display prompts or unexplained failures. Verify readable localized
+  UI and actual on-disk names. Record any unavailable test configuration.
+
+### S10 — Fresh installation, cold boot and release acceptance
+
+- Use the same final release for three independent installations starting at
+  APPLY, through SETUP, deployment, installed WIN.CMD and every restart.
+  Record exact media identities and supported editions. No inherited disks,
+  diagnostic drivers, manual substitutions or reused installation verdicts.
+- **Exit** — verify desktop and Start menu interaction, keyboard and mouse,
+  an actual application calculation and exit, DOS prompt, long names, mapped
+  storage, shutdown and another cold boot. Distinguish guest safe power-off
+  from host process exit. Check logs, recovery, reapplication and cleanup of
+  owned copies. Keep screenshots and hashes without installation keys.
+  Update the shared guide and automated integration coverage.
+
+## Delivery discipline
+
+Stages follow the first consumer of each capability. If a later gate exposes
+an earlier defect, correct it there and repeat affected downstream checks.
+Each stage records inputs, changed files, observed results and unresolved
+boundaries under the [execution rules](../rules/EXECUTION.md). Use targeted
+checks for tool and addon changes. Apply the required build, publication and
+regression gates for affected host components. Report mirror deltas separately
+from addon work. A desktop screenshot alone cannot establish acceptance.

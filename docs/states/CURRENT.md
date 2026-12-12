@@ -2,12 +2,33 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S15 is closed. T495 remains open.
-[Closure](../history/m0-t495-s15-closure.md) records package A9370029,
-26 matching runtime hashes, 878 unit cases and 36 Full gates. No next S
-is admitted.
+**Active: M0 T496 S1**
 
-## S15 Closure Record
+## Active Packet
+
+| Field | Decision |
+| --- | --- |
+| Candidate Proposal | [Unified Win9x Setup](../proposals/proposal-win95-setup-installation-001.md) |
+| Identifier Mode | M0 T496 S1, Ordinary Mode. T495 remains open after [S15](../history/m0-t495-s15-closure.md). |
+| Admission And Approval | Owner requested the first Setup stage, P1 artwork only. |
+| Objective | Use embedded WINBOOT artwork, then supplied Me artwork, otherwise install without artwork. |
+| Non-goals | No unrelated INF fixes, guest edits or full OS installation claims. |
+| Reference Baseline | 716f535e0 and [earlier artwork evidence](../etc/evidence/t495-s9-winlogo.md). |
+| Files And ABI Surface | win95-setup, CAB, WINLOGO, COMPAT95 artwork contract, tests and release receipts. |
+| Applicable Rules | Execution, coding, architecture, documentation and source policy. |
+| Verification | Medium cached build, publication, both CPU unit profiles, targeted media and DOS checks, commit and push. |
+| Expected Markers | Accurate image selection and handoff, safe absence, recovery and no unrelated media edits. |
+| Asset Needs | Isolated copies of supplied 95, 98 and Me media. |
+| Reporting Requirements | Report hashes, actual runtime checks and remaining stage scope. |
+| Stop Conditions | Unexpected guest mutation, ambiguous valid artwork or unrelated publication changes. |
+| Exit Criteria | Verified P1 selection and playback with receipts. S1 remains open for cabinet metadata. |
+| Original Owner Request | Prefer WINBOOT.SYS, fall back to Me artwork, omit LOGO.SYS if absent and support Me in COMPAT95.SYS. |
+| Similar-Issue Sweep | Check both setup copies, existing WIN.CMD, UNAPPLY and alternate media chains. |
+
+[P1 artwork](../etc/evidence/t496-s1-p1-logo.md) passed Medium validation.
+S1 remains open for installation catalogue and payload consistency.
+
+## T495 S15 Closure Record
 
 [XP residual review](../etc/evidence/t495-s15-xp.md) accounts for 3252
 points and 34166 lines, down one point and 38 lines from P6.

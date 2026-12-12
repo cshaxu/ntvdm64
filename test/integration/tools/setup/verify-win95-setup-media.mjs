@@ -24,6 +24,9 @@ for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
 }
 const cabinet = path.join(payload, 'CAB.EXE');
 const formats = {
+    me: { count: 27, changed: ['BASE2.CAB', 'MINI1.CAB', 'PRECOPY1.CAB'],
+        groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout1.inf', 'layout2.inf'],
+            'BASE2.CAB': ['mouse.drv'] } },
     95: { count: 29, changed: ['MINI1.CAB', 'PRECOPY1.CAB', 'PRECOPY2.CAB', 'WIN95_10.CAB'],
         groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout.inf'], 'WIN95_03.CAB': ['mouse.drv'] } },
     98: { count: 76, changed: ['BASE5.CAB', 'BASE6.CAB', 'MINI1.CAB', 'PRECOPY2.CAB', 'PRECOPY3.CAB'],
@@ -31,7 +34,7 @@ const formats = {
             'CATALOG4.CAB': ['command.com', 'mouse.drv'] } }
 };
 const expected = formats[Media];
-assert(expected, 'Expected --media 95 or 98');
+assert(expected, 'Expected --media 95, 98 or me');
 const changedNames = expected.changed;
 const file = name => path.join(media, name);
 const payloadFile = name => path.join(payload, name);
@@ -103,6 +106,7 @@ function verifyOriginalStreams(original, adapted) {
 await command('prepare', 'PREPARE-CABS.CMD', [media, work, cabinet, payloadFile('MOUSE.DRV'),
     payloadFile('INI.EXE'), payloadFile('COMMAND.COM'), payloadFile('winlogo.exe')]);
 const verifiedCatalogues = {
+    me: { 'layout1.inf': { 'command.com': ['1'] }, 'layout2.inf': { 'mouse.drv': ['2'] } },
     95: { 'layout.inf': { 'mouse.drv': ['10'], 'command.com': ['1'] } },
     98: { 'layout1.inf': { 'command.com': ['2', '6'] }, 'layout2.inf': { 'mouse.drv': ['6'] } }
 };
@@ -145,7 +149,13 @@ for (const [first, replacements] of Object.entries(expected.groups)) {
         const original = fs.readFileSync(file(cab));
         const adapted = fs.readFileSync(path.join(group, cab));
         const changed = !original.equals(adapted);
-        if (changed) verifyOriginalStreams(original, adapted);
+        // Payload and catalogue edits may each add a folder in the same cabinet.
+        const intermediate = path.join(work, 'payload', first, cab);
+        if (fs.existsSync(intermediate)) {
+            const payloadBytes = fs.readFileSync(intermediate);
+            verifyOriginalStreams(original, payloadBytes);
+            verifyOriginalStreams(payloadBytes, adapted);
+        } else if (changed) verifyOriginalStreams(original, adapted);
         preparedCabinets.push({ name: cab.toUpperCase(), changed });
     }
 }
@@ -156,6 +166,16 @@ assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, 
 await command('apply', 'APPLY.CMD', [media, payload]);
 assert.equal(hashFile(path.join(media, 'PATCH/LOGO.SYS')), hashFile(path.join(work, 'LOGO.SYS')), 'Artwork deployment differs');
 const patch = file('PATCH');
+const logo = hashFile(path.join(patch, 'LOGO.SYS'));
+if (Media === 'me') assert.equal(logo, hashFile(path.join(work, 'catalogs/BASE2.CAB/files/SULOGO.SYS')));
+else {
+    const embedded = path.join(output, 'embedded.sys');
+    const decode = await runOwned(payloadFile('winlogo.exe'),
+        [path.join(work, 'catalogs/PRECOPY1.CAB/files/WINBOOT.SYS'), embedded],
+        {stdout:embedded + '.log', stderr:embedded + '.err', timeout:10000});
+    assert.equal(decode.exit, 0);
+    assert.equal(logo, hashFile(embedded));
+}
 for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(payloadFile(name)), 'Deployed payload mismatch: ' + name);
 }
@@ -204,6 +224,6 @@ assert(!fs.readdirSync(media).some(name => /\.BAK$/i.test(name)));
 assert.deepEqual(fs.readdirSync(patch), ['USER.TXT']);
 assert.equal(fs.readFileSync(path.join(patch, 'USER.TXT'), 'utf8'), 'keep');
 assert(!fs.existsSync(file('SETUP.CMD')), 'Legacy setup entry appeared');
-writeJson(path.join(output, 'result.json'), { passed: true, files: originals.size, cabinets: preparedCabinets,
+writeJson(path.join(output, 'result.json'), { passed: true, logo, files: originals.size, cabinets: preparedCabinets,
     members, changedNames, steps, sourceUnchanged: true, unrelatedPatchPreserved: true });
 console.log('PASS setup preparation, stream preservation and media recovery (' + members.length + ' members)');

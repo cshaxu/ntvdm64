@@ -18,6 +18,8 @@ findstr /i /r /c:"	layout[0-9]*\.inf	" "%WORK%\scan.tsv" >"%WORK%\catalogues.tsv
 findstr /i /c:"	mouse.drv	" "%WORK%\requested.tsv" >nul || exit /b 1
 findstr /i /c:"	command.com	" "%WORK%\requested.tsv" >nul || exit /b 1
 for /f "usebackq tokens=2-5 delims=	" %%A in ("%WORK%\cabs.tsv") do call :link "%%A" "%%B" "%%C" "%%D" || exit /b 1
+call :artwork WINBOOT.SYS || exit /b 1
+if not exist "%WORK%\LOGO.SYS" call :artwork SULOGO.SYS || exit /b 1
 for /f "usebackq tokens=2 delims=	" %%A in ("%WORK%\cabs.tsv") do call :payload "%%A" || exit /b 1
 set "MOUSE_CONFIGURED="
 set "COMMAND_CONFIGURED="
@@ -25,7 +27,6 @@ set /a SERIAL=0 >nul
 for /f "usebackq tokens=2,3 delims=	" %%A in ("%WORK%\catalogues.tsv") do call :catalogue "%%A" "%%B" || exit /b 1
 if not defined MOUSE_CONFIGURED exit /b 1
 if not defined COMMAND_CONFIGURED exit /b 1
-if not exist "%WORK%\LOGO.SYS" (echo No boot artwork found in media WINBOOT.SYS.& exit /b 1)
 for /d %%A in ("%WORK%\payload\*") do if not exist "%WORK%\sets\%%~nxA" move "%%~fA" "%WORK%\sets\%%~nxA" >nul || exit /b 1
 exit /b 0
 
@@ -91,7 +92,6 @@ call :head "%~1"
 set "CAT_ROOT=%HEAD%"
 set "CAT_NAME=%~2"
 if not exist "%WORK%\catalogs\%CAT_ROOT%" "%CAB%" extract "%MEDIA%\%CAT_ROOT%" "%WORK%\catalogs\%CAT_ROOT%" || exit /b 1
-if exist "%WORK%\catalogs\%CAT_ROOT%\files\WINBOOT.SYS" call :logo "%WORK%\catalogs\%CAT_ROOT%\files\WINBOOT.SYS" || exit /b 1
 set "INPUT=%WORK%\catalogs\%CAT_ROOT%\files\%CAT_NAME%"
 set "CHANGED="
 "%INI%" list "%INPUT%" --codepage 28591 >"%WORK%\listing.tsv" || exit /b 1
@@ -189,8 +189,33 @@ set /a MATCHES+=1 >nul
 set "MATCH_CAB=%~1"
 exit /b 0
 
+:artwork
+rem Resolve one priority across the entire media before considering fallback.
+if exist "%MEDIA%\%~1" call :logo "%MEDIA%\%~1" || exit /b 1
+for /f "usebackq tokens=1-3 delims=	" %%A in ("%WORK%\scan.tsv") do if /i "%%A"=="member" if /i "%%C"=="%~1" call :cab_logo "%%B" "%~1" || exit /b 1
+exit /b 0
+
+:cab_logo
+call :head "%~1"
+set "ART_ROOT=%WORK%\catalogs\%HEAD%"
+if not exist "%ART_ROOT%" "%CAB%" extract "%MEDIA%\%HEAD%" "%ART_ROOT%" || exit /b 1
+call :logo "%ART_ROOT%\files\%~2"
+exit /b %errorlevel%
+
 :logo
-"%WINLOGO%" "%~1" "%WORK%\logo-next.sys" || exit /b 1
+if /i "%~nx1"=="SULOGO.SYS" goto bitmap
+"%WINLOGO%" "%~1" "%WORK%\logo-next.sys"
+if "%errorlevel%"=="2" exit /b 0
+if errorlevel 1 exit /b 1
+goto compare
+
+:bitmap
+"%WINLOGO%" --bitmap "%~1"
+if "%errorlevel%"=="2" exit /b 0
+if errorlevel 1 exit /b 1
+copy /b "%~1" "%WORK%\logo-next.sys" >nul || exit /b 1
+
+:compare
 if exist "%WORK%\LOGO.SYS" (
   fc /b "%WORK%\LOGO.SYS" "%WORK%\logo-next.sys" >nul || (echo Conflicting boot artwork in media.& exit /b 1)
   del /q "%WORK%\logo-next.sys"

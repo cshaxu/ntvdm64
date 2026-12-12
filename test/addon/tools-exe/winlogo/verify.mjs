@@ -34,5 +34,14 @@ bad[ds + 4] = 0; // A zero-distance backreference cannot precede any output.
 await check('zero-distance', bad);
 const invalidExtent = Buffer.from(good); invalidExtent.writeUInt16LE(0xffff, ds - 4);
 await check('invalid-block-extent', invalidExtent);
+for (const [name, bytes, exit] of [['me', bitmap(), 0], ['padded', bitmap(2), 0],
+    ['partial', bitmap().subarray(0, 129077), 2], ['missing', null, 1]]) {
+    const input = path.join(out, name + '.sys');
+    if (bytes) fs.writeFileSync(input, bytes);
+    const r = await runOwned(Tool, ['--bitmap', input], {stdout:input + '.log', stderr:input + '.err', timeout:10000});
+    assert.equal(r.exit, exit, name);
+    if (bytes) assert.deepEqual(fs.readFileSync(input), bytes);
+    rows.push({name, exit:r.exit});
+}
 writeJson(path.join(out, 'result.json'), {passed:true, cases:rows});
 console.log('PASS WINLOGO extraction and rejection: ' + rows.length + ' cases');

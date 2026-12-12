@@ -152,13 +152,17 @@ unchanged. Both Win95 and Win98 installed profiles use this same mechanism.
 
 ## Original boot artwork
 
-APPLY invokes assets/release/winlogo.exe on original WINBOOT.SYS in the media's
-expanded catalogue CAB chain. Exactly one valid DS-compressed320x400x8 bitmap
-is required per input; multiple media copies must produce identical artwork.
-The decoded bytes are stored as the media's PATCH/LOGO.SYS, then SETUP copies
-them to the explicitly selected installed Windows/PATCH. WIN's existing
-/LOGO option enables COMPAT95 display and handoff. Win95 and first-release
-Win98 artwork is supported, including Win98's two trailing BMP padding bytes.
-No artwork is shipped in assets/release and no installed IO.SYS is changed.
-UNAPPLY removes the media's generated LOGO.SYS along with its owned payloads.
-Missing, invalid or conflicting media artwork fails preparation visibly.
+APPLY checks loose files and cabinet members across the media. It first
+tries to decode a DS-compressed bitmap from WINBOOT.SYS. Only when no
+supported embedded image is available does it look for a complete SULOGO.SYS
+bitmap (including Windows Me). Valid copies at the chosen priority must
+agree. Ambiguous decodes, conflicting images and I/O failures stop staging.
+
+If neither source supplies a usable image, preparation continues without
+creating LOGO.SYS. Otherwise APPLY stages the original bytes in PATCH and
+SETUP copies them to the installed Windows/PATCH directory. WIN enables
+COMPAT95 display and handoff with /LOGO only when that file exists.
+The driver uses the same 320x400 indexed BMP contract for all three media,
+including the two trailing padding bytes on the Windows 98 sample.
+No artwork is shipped in assets/release and installed IO.SYS is untouched.
+UNAPPLY removes generated media artwork with the other owned payloads.

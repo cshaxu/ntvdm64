@@ -82,6 +82,14 @@ for (const [index, dos] of profiles.entries()) {
         normalizeIni(mouseIni));
     assertAbsent(patch, ['WINCFG']);
 }
+// A media copy without artwork must still install and launch without /LOGO.
+fs.unlinkSync(path.join(fixture.patch, 'LOGO.SYS'));
+fs.unlinkSync(path.join(patch, 'LOGO.SYS'));
+await run('install-no-logo', setup, [], install + '\r\n' + guest + '\r\n');
+assertAbsent(patch, ['LOGO.SYS']);
+await run('launch-no-logo', win, [], '0\r\n');
+assert.doesNotMatch(readText(configPath), /\/LOGO=/i);
+for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) fs.unlinkSync(path.join(patch, name));
 const cb = path.join(install, 'SYSTEM.CB');
 const originalCb = fs.readFileSync(cb);
 const launchCount = count(), savedPif = hashFile(path.join(patch, 'WIN.PIF'));

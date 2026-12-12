@@ -17,7 +17,7 @@ if exist "%PATCH%" (echo Existing PATCH directory requires inspection.& exit /b 
 mkdir "%PATCH%" || exit /b 3
 set "WORK=%PATCH%\CABWORK"
 call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\CAB.EXE" "%PAYLOAD%\MOUSE.DRV" "%PAYLOAD%\INI.EXE" "%PAYLOAD%\COMMAND.COM" "%PAYLOAD%\winlogo.exe" || goto fail
-copy /b "%WORK%\LOGO.SYS" "%PATCH%\LOGO.SYS" >nul || goto fail
+if exist "%WORK%\LOGO.SYS" copy /b "%WORK%\LOGO.SYS" "%PATCH%\LOGO.SYS" >nul || goto fail
 for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
 for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail
 copy /b "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail

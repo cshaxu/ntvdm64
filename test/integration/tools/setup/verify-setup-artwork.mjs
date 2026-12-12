@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { bitmap, stream } from '../../../addon/tools-exe/winlogo/fixture.mjs';
+import { cmdLine, freshEvidence, repo, runOwned } from '../../../support/fixture-process.mjs';
+
+const root = freshEvidence('Output', process.argv.slice(2));
+const bin = name => path.join(repo, 'assets/release', name);
+const input = path.join(root, 'input');
+const media = path.join(root, 'media');
+fs.mkdirSync(input);
+for (const name of ['MOUSE.DRV', 'COMMAND.COM']) fs.writeFileSync(path.join(input, name), Buffer.alloc(10));
+fs.writeFileSync(path.join(input, 'LAYOUT.INF'), '[SourceDisksFiles]\r\nmouse.drv=1,,10\r\ncommand.com=1,,10\r\n');
+const pack = await runOwned(bin('CAB.EXE'), ['pack', input, media], {
+    timeout: 30000, stdout: path.join(root, 'pack.log'), stderr: path.join(root, 'pack.err')
+});
+assert.equal(pack.exit, 0);
+const first = bitmap();
+const second = bitmap(2);
+const boot = path.join(media, 'WINBOOT.SYS');
+const alternate = path.join(media, 'SULOGO.SYS');
+async function prepare(name, expected, ok = true) {
+    const work = path.join(root, name);
+    const cmd = cmdLine(path.join(repo, 'tools/win95-setup/PREPARE-CABS.CMD'),
+        [media, work, ...['CAB.EXE', 'MOUSE.DRV', 'INI.EXE', 'COMMAND.COM', 'winlogo.exe'].map(bin)]);
+    const result = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', cmd], {
+        timeout: 30000, windowsVerbatimArguments: true,
+        stdout: work + '.log', stderr: work + '.err'
+    });
+    assert.equal(result.exit === 0, ok, name);
+    const file = path.join(work, 'LOGO.SYS');
+    if (expected) assert(fs.readFileSync(file).equals(expected), name);
+    else assert(!fs.existsSync(file), name);
+}
+await prepare('absent');
+fs.writeFileSync(boot, 'No embedded image');
+fs.writeFileSync(alternate, 'Truncated');
+await prepare('invalid');
+fs.writeFileSync(alternate, second);
+await prepare('fallback', second);
+fs.writeFileSync(boot, stream(first));
+await prepare('preferred', first);
+fs.writeFileSync(path.join(media, 'bad.cab'), 'Not a cabinet or signed catalogue');
+await prepare('bad-cab', null, false);
+console.log('PASS absent, invalid, fallback, preferred and malformed CAB');

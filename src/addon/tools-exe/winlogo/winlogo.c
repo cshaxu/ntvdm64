@@ -64,6 +64,12 @@ static BOOL bitmap_header(const BYTE *p)
         (!dword(p + 46) || dword(p + 46) == 256);
 }
 
+static BOOL complete_bitmap(const BYTE *p, DWORD size)
+{
+    return size >= PIXEL_END && size <= MAX_BITMAP && bitmap_header(p) &&
+        dword(p + 2) >= PIXEL_END && dword(p + 2) <= size;
+}
+
 static unsigned extract(const BYTE *input, DWORD size, DWORD at, BYTE *output)
 {
     unsigned total = 0;
@@ -81,8 +87,7 @@ static unsigned extract(const BYTE *input, DWORD size, DWORD at, BYTE *output)
         at += packed + 4;
         if (plain != 8192) break;
     }
-    if (total < PIXEL_END || dword(output + 2) < PIXEL_END || dword(output + 2) > total) return 0;
-    return total;
+    return complete_bitmap(output, total) ? total : 0;
 }
 
 int wmain(int argc, wchar_t **argv)
@@ -92,7 +97,12 @@ int wmain(int argc, wchar_t **argv)
     unsigned matches = 0;
     HANDLE file = INVALID_HANDLE_VALUE;
     int result = 1;
-    if (argc != 3) { fwprintf(stderr, L"Usage: winlogo IO.SYS-or-WINBOOT.SYS NEW-LOGO.SYS\n"); return 64; }
+    if (argc == 3 && !wcscmp(argv[1], L"--bitmap")) {
+        if (!read_all(argv[2], &input, &size)) goto done;
+        result = complete_bitmap(input, size) ? 0 : 2;
+        goto done;
+    }
+    if (argc != 3) { fwprintf(stderr, L"Usage: winlogo WINBOOT.SYS NEW-LOGO.SYS or winlogo --bitmap SULOGO.SYS\n"); return 64; }
     if (!read_all(argv[1], &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
     scratch = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     selected = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
@@ -106,6 +116,7 @@ int wmain(int argc, wchar_t **argv)
         length = found;
         memcpy(selected, scratch, length);
     }
+    if (!matches) { result = 2; goto done; }
     if (matches != 1) { fputs("Expected exactly one complete DS-compressed 320x400x8 bitmap.\n", stderr); goto done; }
     file = CreateFileW(argv[2], GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) { fputs("Cannot create new output; existing files are preserved.\n", stderr); goto done; }

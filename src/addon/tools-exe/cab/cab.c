@@ -2,6 +2,7 @@
  * Inputs are read-only. Output directories must be new. No installer policy. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <wincrypt.h>
 #include <fdi.h>
 #include <fci.h>
 #include <io.h>
@@ -53,6 +54,21 @@ static BOOL string_at(const BYTE *b, size_t bytes, size_t *at, char *out, size_t
     if(end==bytes || end-*at>=capacity)return FALSE;
     memcpy(out,b+*at,end-*at);out[end-*at]=0;*at=end+1;return TRUE;
 }
+/* Some media also use .CAB for a signed Windows catalog (CTL).
+ * Identify the container and inner content type, never just its name. */
+static BOOL catalog_data(BYTE *data, DWORD size) {
+    CRYPT_DATA_BLOB input={size,data};
+    HCRYPTMSG message=NULL;
+    char oid[64];
+    DWORD length=sizeof(oid);
+    BOOL catalog;
+    if(!CryptQueryObject(CERT_QUERY_OBJECT_BLOB,&input,CERT_QUERY_CONTENT_FLAG_PKCS7_SIGNED,
+        CERT_QUERY_FORMAT_FLAG_BINARY,0,NULL,NULL,NULL,NULL,&message,NULL))return FALSE;
+    catalog=CryptMsgGetParam(message,CMSG_INNER_CONTENT_TYPE_PARAM,0,oid,&length) &&
+        length==sizeof(szOID_CTL) && !memcmp(oid,szOID_CTL,length);
+    CryptMsgClose(message);
+    return catalog;
+}
 static BOOL inventory(SET *s, const char *first, FILE *scan) {
     char name[256],path[MAX_PATH],next[256],discard[256];
     strcpy_s(name,sizeof(name),first);
@@ -66,7 +82,11 @@ static BOOL inventory(SET *s, const char *first, FILE *scan) {
         b=malloc((size_t)bytes);
         if(!b){fclose(f);return FALSE;}
         if(fread(b,1,(size_t)bytes,f)!=(size_t)bytes){free(b);fclose(f);return FALSE;}fclose(f);
-        if(memcmp(b,"MSCF",4) || u32(b+8)!=(unsigned)bytes){free(b);return FALSE;}
+        if(memcmp(b,"MSCF",4)) {
+            BOOL catalog=scan && catalog_data(b,(DWORD)bytes);
+            free(b);return catalog;
+        }
+        if(u32(b+8)!=(unsigned)bytes){free(b);return FALSE;}
         flags=u16(b+30);count=u16(b+28);at=36;next[0]=0;
         if(flags&4) {
             if(!scan || bytes<40 || (at=40+u16(b+36))>(size_t)bytes){free(b);return FALSE;}
