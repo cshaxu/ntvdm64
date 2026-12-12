@@ -9,7 +9,15 @@ extern void sas_init(uint32_t), sas_term(void), c_cpu_init(void);
 extern void c_setPE(int), c_setPG(int), c_setVM(int), c_setCPL(uint32_t), c_setCR3(uint32_t);
 extern void c_setGDT_BASE_LIMIT(uint32_t, unsigned short);
 extern unsigned char *Sim32pGetVDMPointer(uint32_t, unsigned char);
+extern BOOL ntvdm_dpmi_initialize(void);
+extern void disk_io(void);
+extern void c_setAH(unsigned char), c_setDL(unsigned char);
+extern unsigned short c_getCX(void), c_getDX(void);
+extern unsigned char c_getAH(void);
 extern void phy_w32(uint32_t, uint32_t);
+extern unsigned char phy_r8(uint32_t);
+extern unsigned short phy_r16(uint32_t);
+extern void c_sas_disable_20_bit_wrapping(void);
 extern uint32_t phy_r32(uint32_t), c_sas_dw_at(uint32_t);
 extern unsigned short c_sas_w_at(uint32_t);
 extern unsigned char c_sas_hw_at(uint32_t);
@@ -42,10 +50,34 @@ int main(void)
 {
     session owner;
     unsigned width, cpl, flags;
+    if (!ntvdm_dpmi_initialize()) return 2;
     session_initialize(&owner, 1);
     if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
+    /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
+    c_sas_disable_20_bit_wrapping();
+    phy_w32(0x1ffffc, 0x12345678);
+    check(phy_r8(0x1fffff) == 0x12, "physical-last-byte", 1, 0, 0);
+    check(phy_r16(0x1ffffe) == 0x1234, "physical-last-word", 2, 0, 0);
+    check(phy_r32(0x1ffffc) == 0x12345678, "physical-last-dword", 4, 0, 0);
+    check(phy_r8(0x200000) == 0xfe, "physical-byte-outside", 1, 0, 0);
+    check(phy_r16(0x1fffff) == 0xfefe, "physical-word-crosses-end", 2, 0, 0);
+    /* Catch an old wrapped guard dereference, rather than killing the suite. */
+    __try {
+        check(phy_r8(0xffffffffu) == 0xfe, "physical-byte-overflow", 1, 0, 0);
+        check(phy_r16(0xfffffffeu) == 0xfefe, "physical-word-overflow", 2, 0, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        check(0, "physical-overflow-fault", 0, 0, 0);
+    }
+    /* INT 13h AH=15 reads only a synthetic guest parameter block. */
+    c_cpu_init(); c_setPG(0); c_setPE(0);
+    phy_w32(0x104, 0x00008000); /* IVT 41 -> 0000:8000 */
+    c_sas_storew(0x8000, 0x1235); c_sas_store(0x8002, 16);
+    c_sas_store(0x800e, 63);
+    c_setDL(0x80); c_setAH(0x15); disk_io();
+    check((((uint32_t)c_getCX() << 16) | c_getDX()) == 0x1234u * 16u * 63u &&
+        c_getAH() == 3, "disk-sector-count-16-bit-halves", 4, 0, 0);
     for (width = 1; width <= 4; width *= 2)
         for (cpl = 0; cpl <= 3; cpl += 3)
             for (flags = 1; flags <= 7; flags += 2) {
@@ -95,8 +127,9 @@ int main(void)
         "unmapped-page-is-not-physical-zero", 0, 3, 0);
     c_setPG(0);
     check(VdmMapFlat(0, 0x200000, VDM_V86) == NULL, "outside-memory", 0, 0, 0);
-    check(VdmMapFlat(0xffff, 0xfffffff0, VDM_V86) == NULL, "wrapped-address", 0, 0, 0);
-    check(VdmMapFlat(0, 0, (VDM_MODE)99) == NULL, "invalid-mode", 0, 0, 0);
+    check(VdmMapFlat(0xffff, 0xfffffff0, VDM_V86) ==
+        (unsigned char *)VdmMapFlat(0, 0, VDM_V86) + 0xfffe0,
+        "original-32-bit-address-wrap", 0, 0, 0);
     c_setGDT_BASE_LIMIT(0x18000, 15);
     phy_w32(0x18008, 0x0000ffff);
     phy_w32(0x1800c, 0x00009203); /* 16-bit data, base 0x30000. */
@@ -108,6 +141,13 @@ int main(void)
             "original-short-and-extended-conversion", 1, 0, 0);
         check(VdmMapFlat(0x10, 0, VDM_PM) == NULL, "selector-outside-gdt", 0, 0, 0);
     }
+    /* Original descriptor base + ULONG offset wraps before paging. */
+    phy_w32(0x18008, 0x0000ffff);
+    phy_w32(0x1800c, 0xffcf92ff); /* base ffff0000, limit ffffffff. */
+    check(VdmMapFlat(8, 0x10010, VDM_PM) ==
+        (unsigned char *)VdmMapFlat(0, 0, VDM_V86) + 0x10,
+        "original-protected-address-wrap", 0, 0, 0);
+    phy_w32(0x1800c, 0x00009203); /* Restore base 30000, limit ffff. */
     /* Match FlushSelectorCache's eight-byte LDT publication. Exercise the
      * actual original zero/restore path, including a nonidentity page map. */
     phy_w32(0x30008, 0x88776655);

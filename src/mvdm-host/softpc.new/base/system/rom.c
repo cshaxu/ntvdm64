@@ -425,7 +425,7 @@ LOCAL	VOID	do_search_for_roms IFN3(sys_addr, start_addr,
 				push_word( 0x95a );
 				savedCS = getCS();
 				savedIP = getIP();
-				setCS((UCHAR)((addr & 0xf0000) >> 4));
+				setCS((addr & 0xf0000) >> 4);
 				setIP((USHORT)((addr & 0xffff)));
 				host_simulate();
 				setCS(savedCS);

@@ -1,0 +1,147 @@
+{
+  "scope": "audited-unit-checkpoint",
+  "cpuProfile": "spc486",
+  "cpuProfiles": [
+    "spc486",
+    "spc386"
+  ],
+  "passed": true,
+  "componentCoverage": {
+    "coverage": [
+      {
+        "name": "addon",
+        "kind": "direct",
+        "runs": 34
+      },
+      {
+        "name": "common",
+        "kind": "direct",
+        "runs": 9
+      },
+      {
+        "name": "compat",
+        "kind": "direct",
+        "runs": 219
+      },
+      {
+        "name": "frontend-base",
+        "kind": "direct",
+        "runs": 4
+      },
+      {
+        "name": "lib-nxvm",
+        "kind": "direct",
+        "runs": 120
+      },
+      {
+        "name": "lib-softpc",
+        "kind": "direct",
+        "runs": 4
+      },
+      {
+        "name": "lib-win32",
+        "kind": "direct",
+        "runs": 95
+      },
+      {
+        "name": "mvdm-guest",
+        "kind": "external-guest",
+        "runs": 0
+      },
+      {
+        "name": "mvdm-host",
+        "kind": "direct",
+        "runs": 221
+      },
+      {
+        "name": "non-mvdm",
+        "kind": "direct",
+        "runs": 18
+      },
+      {
+        "name": "ntcon-exe",
+        "kind": "direct",
+        "runs": 12
+      },
+      {
+        "name": "nthook-dll",
+        "kind": "direct",
+        "runs": 2
+      },
+      {
+        "name": "ntmon-exe",
+        "kind": "direct",
+        "runs": 6
+      },
+      {
+        "name": "ntsrv-exe",
+        "kind": "direct",
+        "runs": 10
+      },
+      {
+        "name": "ntvdm-exe",
+        "kind": "direct",
+        "runs": 49
+      },
+      {
+        "name": "ntvdmd-dll",
+        "kind": "provider",
+        "owner": "mvdm-host",
+        "witness": {
+          "lane": "host-objects",
+          "suite": "debugger-segment-notice",
+          "case": "debugger-segment-notice-test"
+        },
+        "runs": 1
+      },
+      {
+        "name": "ntvwm-exe",
+        "kind": "direct",
+        "runs": 9
+      },
+      {
+        "name": "run16-exe",
+        "kind": "direct",
+        "runs": 6
+      },
+      {
+        "name": "vdmredir-dll",
+        "kind": "direct",
+        "runs": 1
+      },
+      {
+        "name": "vjoy-dll",
+        "kind": "provider",
+        "owner": "mvdm-host",
+        "witness": {
+          "lane": "native-contracts",
+          "profile": "vjoy-gameport",
+          "case": "vjoy-gameport-test"
+        },
+        "runs": 1
+      },
+      {
+        "name": "worker-base",
+        "kind": "direct",
+        "runs": 8
+      },
+      {
+        "name": "wow32-dll",
+        "kind": "direct",
+        "runs": 7
+      }
+    ],
+    "uncovered": [],
+    "unknown": []
+  },
+  "uncoveredAddons": [],
+  "preparationMs": 990,
+  "buildMs": 171421,
+  "executionMs": 77951,
+  "elapsedMs": 203922,
+  "package": "3CEF1C7F-83BF-4B78-A4CE-C9EF59111909",
+  "status": "passed for package3; subsequent memory/mode cleanup needs new final acceptance",
+  "cases": 874,
+  "outsideSelection": 194,
+  "checkpoint_sha256": "ee26b452a98193e391fa261baed04cd1d6f6e15107bd54a345e36c40effac8b5"
+}

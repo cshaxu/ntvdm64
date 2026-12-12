@@ -1,0 +1,9 @@
+{
+  "suite": "ccpu-option-rom",
+  "cases": [
+    {
+      "name": "ccpu-option-rom",
+      "kind": "unit"
+    }
+  ]
+}

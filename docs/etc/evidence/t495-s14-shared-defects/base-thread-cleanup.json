@@ -1,0 +1,50 @@
+{
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 0,
+  "totals": {
+    "raw_points": 11627,
+    "raw_lines": 160734,
+    "nonerror_points": 5392,
+    "nonerror_lines": 37404
+  },
+  "source": "src/non-mvdm/base/win32/server/srvvdm.c",
+  "source_sha256": "000ece9abbc99a7412e6831c008209b5885a6fff3561fefbc548f9ad8c520a3b",
+  "source_patch": {
+    "added": 1,
+    "deleted": 1
+  },
+  "proof": [
+    "BaseThreadView is static; its only provider calls are in CsrImpersonateClient and CsrRevertToSelf.",
+    "Impersonation rejects null caller/thread before the callback; revert invokes it only inside if(caller).",
+    "Output arguments are addresses of local variables. Only the repeated thread-null predicate was removed."
+  ],
+  "preserved": [
+    "Process-null rejection",
+    "Caller binding and token validation",
+    "Original impersonation nesting and lifecycle checks"
+  ],
+  "test": {
+    "target": "original-server-lifecycle-test.exe",
+    "exit": 0,
+    "stdout_sha256": "8203ce6c3ff267c4bf637c92adcabd915d0f6e5f574bc43a04da0daee4a7c063",
+    "binary_sha256": "0b4b36d6eed79151560c63e1b7f10eb77665888985e1fd522e3ba174b56f8f7d",
+    "media": [
+      {
+        "member": "WINNT/SYSTEM32/MEM.EXE",
+        "target": "MEM.EXE",
+        "sha256": "a80dbaa332171e734b4c505c4d81f4d2fc9bed538991c20f69ccf308489a893a"
+      },
+      {
+        "member": "WINNT/WRITE.EXE",
+        "target": "system32/WRITE.EXE",
+        "sha256": "eb44b5d5f5a405b6a8cd018b9f790bca2e7e895dad4f7e1f5462ec14ccdaa87a"
+      },
+      {
+        "member": "WINNT/SYSTEM32/KRNL386.EXE",
+        "target": "system32/KRNL386.exe",
+        "sha256": "ed5f8afa0f1dbac7af8fbb4ea95f622bb0e85c95fa81d6533145e692d9c4aa38"
+      }
+    ]
+  },
+  "delivery": "Targeted local validation only; not included in EDD0FEF3; O:/WINNT untouched."
+}

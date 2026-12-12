@@ -1,0 +1,9 @@
+{
+  "suite": "ccpu-dma-transfer",
+  "cases": [
+    {
+      "name": "ccpu-dma-transfer",
+      "kind": "unit"
+    }
+  ]
+}

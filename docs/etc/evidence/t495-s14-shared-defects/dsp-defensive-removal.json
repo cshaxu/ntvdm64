@@ -1,0 +1,35 @@
+{
+  "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+  "changes": [
+    [
+      "(mode != Single && mode != Auto) || DspTransferStatus != LIB_STATUS_OK",
+      "DspTransferStatus != LIB_STATUS_OK"
+    ],
+    [
+      "    if (delay > 0xffffffffull) return LIB_STATUS_LIMIT_EXCEEDED;\n",
+      ""
+    ],
+    [
+      "    if (!bWriteBurstStarted || DspTransferSize == 0 || DspCompletionEvent != 0)\n        return LIB_STATUS_INVALID_STATE;\n    if (rate == 0) return LIB_STATUS_INVALID_ARGUMENT;\n",
+      ""
+    ],
+    [
+      "    size = size != 0 ? size - 1 : 0;",
+      "    --size;"
+    ],
+    [
+      "    if (SBBlockSize >= sizeof(DspTransferBuffer)) return FALSE;\n",
+      ""
+    ]
+  ],
+  "proof": [
+    "StartDspTransfer private callers pass Single or Auto only",
+    "DspServiceTransfer gates positive size/no event and successful SubmitBlock with bWriteBurstStarted before sole Arm call",
+    "Arm rate is prepared nonzero DspOutputRate; output rate only set after successful PrepareOutput",
+    "SBBlockSize initialized/reset to 0x7ff or composed of two bytes; no other assignments",
+    "Completion samples at most 65536; original GetSamplingRate clamps TimeConstant and has minimum above 3900, delay below 17000000 fits ULONG",
+    "DspSubmitBlock has only DspServiceTransfer caller, which already rejects failure/zero size; no mutation of transfer size inside enqueue",
+    "Both PrepareOutput callers first require OK DspTransferStatus",
+    "lib_audio_pcm_stream_enqueue bounds accepted <= frame_count and returns LIMIT_EXCEEDED on zero acceptance for positive input; retain all returned errors/backpressure handling"
+  ]
+}

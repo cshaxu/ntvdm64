@@ -1,0 +1,8 @@
+ccpu386SimulatePtr id:0x6c10 called with Bad Id
+ccpu386ThrdExptnPtr id:0x6c10 called with Bad Id
+TLS FAIL line=59: ccpu386ThrdExptnPtr() == NULL
+ccpu386exitthread id:0x6c10 called with Bad Id
+TLS FAIL line=40: TlsGetValue(ccpuSimId) == state && frees == before
+TLS FAIL line=41: tidlist->next == registration
+TLS FAIL line=67: GetExitCodeThread(thread, &code) && code == 0
+CCPU_TLS_LIFETIME checks=12 failures=4

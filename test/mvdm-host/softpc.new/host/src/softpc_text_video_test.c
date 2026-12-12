@@ -52,7 +52,6 @@ int main(void)
     mvdm_softpc_text_video copy,previous;
     unsigned bank,glyph,line,height;
     const mvdm_text_video_provider *provider=&mvdm_original_text_video_provider;
-    CHECK(!provider->copy(NULL));
     CHECK(!provider->copy(&copy));
     EGA_planes=planes;now_width=80;now_height=50;
     for (bank=0;bank<8;++bank)
@@ -81,9 +80,7 @@ int main(void)
     CHECK(!provider->copy(&copy));PCDisplay.mode_change_required=0;
     PCDisplay.char_height=33;CHECK(!provider->copy(&copy));
     PCDisplay.char_height=0;CHECK(!provider->copy(&copy));
-    PCDisplay.char_height=8;EGA_GRAPH.prim_font_index=-1;
-    CHECK(!provider->copy(&copy));EGA_GRAPH.prim_font_index=0;
-    EGA_GRAPH.sec_font_index=8;CHECK(!provider->copy(&copy));
+    PCDisplay.char_height=8;EGA_GRAPH.prim_font_index=0;
     CHECK(!memcmp(&copy,&previous,sizeof(copy)));
     EGA_GRAPH.sec_font_index=0;now_height=43;
     planes[FONT_BASE_ADDR+4*(32*65+7)]=0xa5;

@@ -1,0 +1,6 @@
+FAIL physical-last-byte width=1 CPL=0 PTE=0
+FAIL physical-last-word width=2 CPL=0 PTE=0
+FAIL physical-last-dword width=4 CPL=0 PTE=0
+FAIL physical-overflow-fault width=0 CPL=0 PTE=0
+FAIL disk-sector-count-16-bit-halves width=4 CPL=0 PTE=0
+CCPU_BIOS_ACCESS cases=132 failures=5

@@ -222,6 +222,14 @@ static void verify_dialog_groups(void)
     last.style &= ~WS_GROUP;
     CHECK(_GetNextDlgGroupItem(&root, &last, FALSE) == &first);
     CHECK(_GetNextDlgGroupItem(&root, &first, TRUE) == &last);
+    /* A retained control removed from its parent's live child chain is not
+     * a wraparound sentinel. The original iterator repeats the remaining
+     * member; a caller waiting to revisit the retired control cannot finish. */
+    root.spwndChild = &last;
+    first.spwndNext = NULL;
+    CHECK(_GetNextDlgGroupItem(&root, &first, FALSE) == &last);
+    CHECK(_GetNextDlgGroupItem(&root, &last, FALSE) == &last);
+    puts("GROUP_RETIRED_SENTINEL remaining-member-repeats");
 }
 static void verify_dialog_geometry(void)
 {

@@ -1,0 +1,328 @@
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=35: value == 0x34 && refreshes == before + (channel == sb)
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=0 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=0 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=0 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=0 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=0 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=0 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=1 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=1 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=1 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=1 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=1 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=1 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=2 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=2 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=2 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=2 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=2 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=2 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=3 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=3 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=3 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=3 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=3 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=3 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=5 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=5 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=5 dec=1 direction=1 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=5 dec=1 direction=1 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=5 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=5 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=5 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=5 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=6 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=6 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=6 dec=1 direction=1 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=6 dec=1 direction=1 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=6 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=6 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=6 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=6 dec=1 direction=2 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=7 dec=1 direction=1 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=7 dec=1 direction=1 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=7 dec=1 direction=1 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA scenario channel=7 dec=1 direction=1 offset=ffff
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=7 dec=1 direction=2 offset=0
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=7 dec=1 direction=2 offset=1
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=7 dec=1 direction=2 offset=fffe
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=74: actual == (direction == DMA_WRITE_TRANSFER ? 0x70 : 0x30) + i * size + lane
+DMA FAIL line=77: buffer[7] == 0xa5 && buffer[8 + 4 * size] == 0xa5
+DMA scenario channel=7 dec=1 direction=2 offset=ffff
+DMA_TRANSFER checks=1216 failures=279 controllers=2 widths=2 directions=2 wrap=1

@@ -2508,13 +2508,12 @@ int original_text_video_copy(mvdm_softpc_text_video *copy)
     };
     int selected[2], height, bank;
     unsigned glyph, scanline;
-    if (!copy || !EGA_planes || get_display_disabled() || get_mode_change_required())
+    if (!EGA_planes || get_display_disabled() || get_mode_change_required())
         return 0;
     height = get_char_height();
     selected[0] = get_prim_font_index();
     selected[1] = get_sec_font_index();
-    if (height <= 0 || height > FONT_MAX_HEIGHT || selected[0] < 0 ||
-        selected[0] > 7 || selected[1] < 0 || selected[1] > 7) return 0;
+    if (height <= 0 || height > FONT_MAX_HEIGHT) return 0;
     memset(copy, 0, sizeof(*copy));
     copy->font_height = (unsigned)height;
     copy->columns = now_width > 0 ? (unsigned)now_width : 0;

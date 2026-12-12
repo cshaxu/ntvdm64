@@ -497,7 +497,7 @@ phyR IFN4(PHY_ADDR, addr, IUM8, typeSize, VID_READ_FP, vidFP, char *, name)
 
 	addr &= SasWrapMask;
 
-	if ((addr + typeSize + 1) >= Length_of_M_area) {
+	if (addr >= Length_of_M_area || typeSize > Length_of_M_area - addr) {
 		SAVED IBOOL first = TRUE;
 		SAVED IU32 junk_value = 0xfefefefe;
 		if (first)
@@ -1970,7 +1970,7 @@ int mvdm_softpc_guest_memory_read(void *context, uint32_t address,
     uint8_t *bytes, uint32_t byte_count)
 {
     (void)context;
-    if (bytes == NULL || !mvdm_softpc_guest_memory_range_valid(address,
+    if (!mvdm_softpc_guest_memory_range_valid(address,
         byte_count, 0)) return 0;
     if (byte_count != 0u) c_sas_loads(address, bytes, byte_count);
     return 1;
@@ -1980,7 +1980,7 @@ int mvdm_softpc_guest_memory_write(void *context, uint32_t address,
     const uint8_t *bytes, uint32_t byte_count)
 {
     (void)context;
-    if (bytes == NULL || !mvdm_softpc_guest_memory_range_valid(address,
+    if (!mvdm_softpc_guest_memory_range_valid(address,
         byte_count, 1)) return 0;
     if (byte_count != 0u) c_sas_stores(address, (uint8_t *)bytes, byte_count);
     return 1;
@@ -2021,8 +2021,7 @@ int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
     uint32_t address, uint8_t *bytes, uint32_t byte_count, int write)
 {
     int result;
-    if (bytes == NULL || byte_count > UINT32_MAX-address ||
-        !guest_memory_lease_copy_enter(context, epoch)) return 0;
+    if (!guest_memory_lease_copy_enter(context, epoch)) return 0;
     result = write ? mvdm_softpc_guest_memory_write(context,address,bytes,byte_count)
                    : mvdm_softpc_guest_memory_read(context,address,bytes,byte_count);
     guest_memory_lease_copy_leave(context);
@@ -2130,8 +2129,7 @@ static int mvdm_guest_location_linear_address(
 {
     uint32_t address;
 
-    if (address_out != NULL) *address_out = 0u;
-    if (location == NULL || address_out == NULL || location->valid != 1u)
+    if (location == NULL || location->valid != 1u)
         return 0;
 
     address = ((uint32_t)location->segment << 4) + location->offset;
@@ -2144,8 +2142,7 @@ int mvdm_guest_location_copy_to_guest(mvdm_guest_location const *location,
 {
     mvdm_guest_location_lease lease;
 
-    if (location == NULL || bytes == NULL ||
-        !mvdm_guest_location_acquire(location, byte_count,
+    if (!mvdm_guest_location_acquire(location, byte_count,
             GUEST_MEMORY_ACCESS_WRITE, &lease)) return 0;
     memcpy(lease.bytes, bytes, byte_count);
     return mvdm_guest_location_release(&lease, 1);
@@ -2165,8 +2162,8 @@ int mvdm_guest_location_acquire_vm(mvdm_guest_location const *location,
     compat_host_context *instance = compat_host_context_current();
     uint32_t address;
 
-    if (lease_out != NULL) memset(lease_out, 0, sizeof(*lease_out));
-    if (lease_out == NULL || instance == NULL ||
+    memset(lease_out, 0, sizeof(*lease_out));
+    if (instance == NULL ||
         !mvdm_guest_location_linear_address(location, &address) ||
         linear_base > UINT32_MAX - address) return 0;
     address += linear_base;
@@ -2181,7 +2178,7 @@ int mvdm_guest_location_release(mvdm_guest_location_lease *lease,
     compat_host_context *instance = compat_host_context_current();
     int result;
 
-    if (lease == NULL || instance == NULL || lease->lease == NULL) return 0;
+    if (instance == NULL || lease->lease == NULL) return 0;
     result = release(instance, lease->lease, commit);
     memset(lease, 0, sizeof(*lease));
     return result;

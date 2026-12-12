@@ -1,0 +1,112 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "ntHead": "3249c52e6aaa471d08dacd4e596989cb49f2f058",
+  "softpcHead": "5524088616f5c12d37e3a54d6c491df0567ff364",
+  "softpcStatus": "",
+  "files": [
+    {
+      "path": "base/video/ega_read.c",
+      "sha256": {
+        "xp": "c9a284cca09e307fe4f6da47f2d696c0f4ec378d1d88159c84a5e94ccd419127",
+        "nt": "87cf22e050710f8b7ced2149891f17dd80f497137ba25efc657c5894a1cfa241",
+        "softpc": "0a541c7c3cbf8cb03cb853c21c58eb976189afef729b926edb18d0dd057e9f4d"
+      }
+    },
+    {
+      "path": "base/video/ega_writ.c",
+      "sha256": {
+        "xp": "7afd11d2b5d392f74d0a6ddb1b97aee587a6808ea305d09f4c8a9d3477a06cbb",
+        "nt": "b19426f20662cceee8d72d4f36449b36560dba9156a03493724c065e070a2f8a",
+        "softpc": "4a1807658c61e2081b4f6309a7efaaca5eeffb55fa356e48401a3d478110edd4"
+      }
+    },
+    {
+      "path": "base/video/video.c",
+      "sha256": {
+        "xp": "90bf0cf3f869903e6b24e0402c8b29c7d89b50a1c3ceb77e92e06f121f73a40f",
+        "nt": "e390b11d0663c94c927bf554dfb156c90526c3d97918376fe81bcfd6d89081bf",
+        "softpc": "87cb21f0a982d65668b78a60a4bf4ff01305b4f972157999d6b7698e1c40b363"
+      }
+    },
+    {
+      "path": "base/ccpu386/ccpusas4.c",
+      "sha256": {
+        "xp": "1673d63843341ed4861a1cada87e9c62bcc8d020587e68638fb97a663fceaab5",
+        "nt": "9c34745b327ebfd1cc2104589195c67fc95a56b8edfdfbe30cad9735ac2de82e",
+        "softpc": "51f384c0f73b6d4d7d47beb9ada7544785e42688587f9a4cb210736d57ecdab7"
+      }
+    },
+    {
+      "path": "base/disks/diskbios.c",
+      "sha256": {
+        "xp": "779cb7418924632a9ec3ef7a5b5dd1a6d5c7bf88ba9afc8cf69b66e10876d98d",
+        "nt": "e7b7d18349fc166f218f8835419d4b6f84a595b5c1e8a95912f1adea7052db5c",
+        "softpc": "0d9cc0c04d329c2e9547679388adff790a9a524ebda23033d77d9ddc5ab76fb9"
+      }
+    },
+    {
+      "path": "base/system/rom.c",
+      "sha256": {
+        "xp": "dce7d1cfce5bbe7f8c27cbebe1f5a4294f882a8d148618cdb0a78aa485de62a4",
+        "nt": "f07673ecb4dd5c8d841bc04916265167c789fd4e2527220b5e7aea069bfd6ce1",
+        "softpc": "ac367913fe95fdc2ebb350b5f0f8efc90e82b4b3c82eeca70e82df1efe3379d4"
+      }
+    },
+    {
+      "path": "base/video/egwrtm12.c",
+      "sha256": {
+        "xp": "c8719090315333503c86824121a6342dca3749903a677b001faa75005b35e838",
+        "nt": "d7bed06504b8031af1482b8bf257170a112df1e43e74438a283c0e9c80d23ba4",
+        "softpc": "e847c12e446e81eaf05e59aff680b5805665ba8c73a11ee01650da5184d4e44a"
+      }
+    },
+    {
+      "path": "base/ccpu386/ntthread.c",
+      "sha256": {
+        "xp": "4b5629b1fc2fa6b3eada0d6451297bf937bbf53613a7bd750811251a21bfb57b",
+        "nt": "67c62b300f8650fd286010d09fa0b68658939c39f340a456219f2c7721e72595",
+        "softpc": "91d77127b23de441816c76733869284a9d1e87207137d31e7b59113eb6f92132"
+      }
+    },
+    {
+      "path": "base/system/at_dma.c",
+      "sha256": {
+        "xp": "d756863ccac611e83298aaf22aa74c5a2db18a499e631b64a0b0060cffecbd3a",
+        "nt": "dacb40a69ea1c1cbb086c28d471a2f33ee33ff9e10e0a4f52f07a3d52a25c6cf",
+        "softpc": "0a15e4343e99c7daa115e38c7ffae1fb34503f562485077565e1e7da69f229b6"
+      }
+    },
+    {
+      "path": "base/cvidc/sevid000.c",
+      "sha256": {
+        "xp": "e2d3d1eb1d08a323c131f18fabe5322a35f8a09f6ae3017fc3793a97ec07c18b",
+        "nt": "9f6317f9ba1292be64b73a3b028a16424f017cc622325eeb9c61876c360d2a09",
+        "softpc": "0839842ef778a8f8fd87fa06ff3918e818ade1b234febb7a9e00767b1fd0eff9"
+      }
+    },
+    {
+      "path": "base/cvidc/ev_glue.c",
+      "sha256": {
+        "xp": "8f2df0c490691d343f3767be746ee1125689f310956774b6f26b71e39838c057",
+        "nt": "635adf782c65fce2b52c13389fcbf2b4e82b12b9acc7f24e30c5b42d288e87e4",
+        "softpc": "8f3b1374123b8fc119040a2c3076bb58d84ce946df35645eb041e10f37a1231f"
+      }
+    },
+    {
+      "path": "host/inc/insignia.h",
+      "sha256": {
+        "xp": "fabcbf3571d0a56826b18f57bb734412295c237c586cf888d9cf06a5425c8973",
+        "nt": "0ebdbd037aa38921b348d3fcb8d53f5009fd68f26511413e221bd7e10a6487df",
+        "softpc": "79b14dab33b112f7092df10b5e1ad324ee43265ee3512048e07d2b47251509b3"
+      }
+    },
+    {
+      "path": "host/inc/host_def.h",
+      "sha256": {
+        "xp": "539e747884cfff6a355b40eb45b6c170f4ab5fcf8ef574461912deb4ba6a8101",
+        "nt": "94e20165b8dac31cdf860a72eb4aa91aeeae54a13372618f97149f498fdda8dc",
+        "softpc": "924728a6c4a81843d5dc37ecdc361082484ab162919fe2c5c29ecd3ec6d9e38e"
+      }
+    }
+  ]
+}

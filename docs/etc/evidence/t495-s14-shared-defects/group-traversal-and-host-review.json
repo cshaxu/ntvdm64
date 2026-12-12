@@ -1,0 +1,73 @@
+{
+  "round": "group-traversal-and-host-contract-review",
+  "mirror_hashes_match_census5": true,
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37406,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160736,
+  "test": {
+    "path": "test/integration/wow-controls/wow_dialog_navigation_fixture.c",
+    "added_lines": 8,
+    "removed_lines": 0,
+    "log": "GROUP_RETIRED_SENTINEL remaining-member-repeats\nWOW_DIALOG_NAVIGATION_OK\n",
+    "source_sha256": "d6b53f6e703d6c0f93c9662e9995675cfbba098680827a63ae3454245e76e0fd"
+  },
+  "group_result": "Actual original _GetNextDlgGroupItem repeats the remaining live member when the retained start object is no longer in the parent child list. The enclosing button loop cannot regain its original sentinel. This extends the graph fixture; it is not an end-to-end native HWND graph publication test.",
+  "host_candidate_reviews": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_keycd.c",
+      "original_lines": [
+        788,
+        818
+      ],
+      "classification": "existing predicate correction, not an added defensive branch",
+      "evidence": "Existing XP ternary already rejects out-of-range scan indexes. >= replaces > for byte arrays of133 and84 entries. Both tables consume WORD virtual scan codes. Current object fixture covers full WORD domain and a separate boundary; no new test pass claimed this round.",
+      "sha256": "117f7dfc06e53bf55a16f525396cf1b84d65fa5daaeb76f9a816a2833d88dd38"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "original_lines": [
+        228
+      ],
+      "classification": "host memory ownership substitution, not a new defensive branch",
+      "evidence": "The original allocation-failure if remains. Its provider commits the current worker physical arena; low memory is already backed by the physical mapping owner. The conditional is still handling actual allocation failure.",
+      "sha256": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+      "original_lines": [
+        734,
+        739
+      ],
+      "classification": "modern host absent optional VDD registry key handling",
+      "evidence": "Only ERROR_FILE_NOT_FOUND suppresses the original registry-error dialog, then returns. Read-only check of HKLM SYSTEM/CurrentControlSet/Control/VirtualDeviceDrivers is False on the current host; other errors keep the original dialog.",
+      "sha256": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c",
+      "original_lines": [
+        330
+      ],
+      "classification": "PCM gain calculation, not invalid-input defense",
+      "evidence": "Master/voice zero are normal mute settings. The conditional produces zero gain rather than subtracting1 from unsigned zero. Actual callers are DSP open and speaker/volume updates in nt_sbdsp.c.",
+      "sha256": "25a387b4adb6d85f0ee4c61edc33044da6f4718c50d705ab6418d50222d5d656"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_eoi.c",
+      "original_lines": [
+        491
+      ],
+      "classification": "interrupt delivery ordering repair, not added input validation",
+      "evidence": "Bitmask selects pending slave/master IRQ restart; failed/no slave restart permits the master. No new return-on-invalid-input contract. Further IRQ behavior acceptance remains tied to existing relevant tests, not source similarity.",
+      "sha256": "afb27b6c0e46c577fa67bc7006aa94ce9306f01cf5c428ec777d1e458ef53cf8"
+    }
+  ],
+  "limitations": [
+    "No production source changes in this round",
+    "No new publication or complete unit/integration acceptance",
+    "Button701 final native graph/lifecycle coverage still not claimed",
+    "Broad defensive audit remains open"
+  ]
+}

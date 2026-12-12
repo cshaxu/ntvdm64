@@ -33,8 +33,6 @@ extern void ClearInstanceDataMarking(void);
 #include "sas.h"
 #include "bios.h"
 #include "virtual.h"
-#include "compat/include/invalid_virtual_instance.h"
-#line 36
 #include "error.h"
 #include "debug.h"
 
@@ -821,11 +819,6 @@ virtual_swap_instance IFN0()
    /* read virtualising byte and compare with current ID */
    sas_load(BIOS_VIRTUALISING_BYTE, &current_virtual_byte);
 
-   if (current_virtual_byte >= MAX_VMS ||
-       vrecs[current_virtual_byte].vr_pinst_tbl == (IHP *)0)
-      mvdm_softpc_invalid_virtual_instance(current_virtual_byte);
-
-#line 820
    if ( current_virtual_byte == last_virtual_byte )
       return;   /* Nothing to do */
 

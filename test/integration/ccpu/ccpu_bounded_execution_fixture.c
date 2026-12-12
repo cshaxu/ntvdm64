@@ -728,6 +728,38 @@ done:
     return passed;
 }
 
+#ifdef CCPU_OPTION_ROM
+extern void search_for_roms(void);
+static int fixture_option_rom_entry(void)
+{
+    /* Valid synthetic ROM records its actual CS, then RETF to the BIOS BOP. */
+    const IU8 rom[] = {0x55,0xaa,1,0x0e,0x58,0xa3,0,0x90,0xcb};
+    IU8 saved_rom[512], saved_return[2], saved_guard[2];
+    IU16 cs=c_getCS(), ip=c_getIP(), ss=c_getSS(), sp=c_getSP(), ds=c_getDS();
+    unsigned i, sum=0; int ok;
+    for(i=0;i<512;++i) { saved_rom[i]=c_sas_hw_at(0xc8000+i); c_sas_store(0xc8000+i,0); }
+    for(i=0;i<sizeof(rom);++i) { c_sas_store(0xc8000+i,rom[i]); sum+=rom[i]; }
+    c_sas_store(0xc81ff,(IU8)(0u-sum));
+    for(i=0;i<2;++i) {
+        saved_return[i]=c_sas_hw_at(0xfe95a+i); saved_guard[i]=c_sas_hw_at(0x8003+i);
+        c_sas_store(0xfe95a+i,(IU8)(i?0xfe:0xd6));
+        /* Old truncated CS must terminate rather than execute arbitrary RAM. */
+        c_sas_store(0x8003+i,(IU8)(i?0xfe:0xd6));
+    }
+    c_sas_storew(0x9000,0xffff);
+    (void)c_setSS(0); c_setSP(0x7000); (void)c_setDS(0);
+    search_for_roms();
+    ok=c_sas_w_at(0x9000)==0xc000 && c_getCS()==cs && c_getIP()==ip && c_getSP()==0x7000;
+    fprintf(stderr,"OPTION_ROM_ENTRY cs=%04x caller_restored=%d stack_restored=%d\n",
+        c_sas_w_at(0x9000),c_getCS()==cs && c_getIP()==ip,c_getSP()==0x7000);
+    for(i=0;i<512;++i)c_sas_store(0xc8000+i,saved_rom[i]);
+    for(i=0;i<2;++i) { c_sas_store(0xfe95a+i,saved_return[i]); c_sas_store(0x8003+i,saved_guard[i]); }
+    (void)c_setCS(cs); c_setIP(ip); (void)c_setSS(ss); c_setSP(sp); (void)c_setDS(ds);
+    return ok;
+}
+
+#endif
+
 int main(void)
 {
     session physical_owner;
@@ -1031,6 +1063,14 @@ int main(void)
     }
 
     /* Execute actual CALLF/RETF through the production CCPU. */
+#ifdef CCPU_OPTION_ROM
+    {
+        int passed = fixture_option_rom_entry();
+        sas_term();
+        return passed ? 0 : 1;
+    }
+#endif
+
     if (getenv("CCPU_CALLF_CHECK")) {
         unsigned i;
         const IU8 call[] = {0x9a,0x20,0x00,0x00,0x01,0xd6,0xfe};

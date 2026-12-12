@@ -1,0 +1,66 @@
+{
+  "scope": "All non-guest XP mirrors in the pinned census, not only shared softpc.new",
+  "baseline_census": "census4",
+  "scan_source_sha256": "ec1858017b0465af5be42a039a87168c72a0a96e19516f1341d509ad4e0928f6",
+  "raw_differing_files": 561,
+  "lexical_leads": 1522,
+  "outside_softpc_leads": 315,
+  "outside_softpc_files": 74,
+  "status": "screening only; no all-clear",
+  "boundaries": [
+    "Original guest mirrors were byte-identical in census4; no original guest source or binaries changed",
+    "Raw difference counts include excluded and line-directive differences; lexical filtering is not an equality claim",
+    "1522 lexical hits do not prove exhaustiveness of defensive behavior; remaining non-matching changed hunks still require disposition"
+  ],
+  "new_verified_cleanup": {
+    "path": "src/mvdm-host/dpmi32/data.c",
+    "before_sha256": "6999fc9ca1783d8cc7f7a2cf524fbd115a092afcbf8ecb70c2da4fd58a8a2f07",
+    "after_sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087",
+    "change": "Remove private output-pointer NULL checks only",
+    "production_caller": "src/mvdm-host/dpmi32/modesw.c switch_to_protected_mode passes &idtBase and &idtLimit",
+    "producer": "src/mvdm-guest/dpmi/dxboot.asm InitIDT: 256 descriptors, 8 bytes each, SEL_IDT via NSetSegmentDscr; no guest source modification",
+    "retained_pending_review": [
+      "Cpu40GdtShadowAddress readiness",
+      "descriptor Pres",
+      "decoded architectural limit"
+    ],
+    "validation": "existing cpu40-descriptor-domain-fixture, both CPU profiles; no new invalid-input test"
+  },
+  "new_review_findings": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "status": "pending contract discrimination, unchanged",
+      "facts": [
+        "Original WM_NCDESTROY Unlock(&pbutn->spwnd) clears the pointer and frees private data",
+        "xxxBNInitDC calls GetControlBrush; test parent callback really calls DestroyWindow",
+        "wow_button_dc_fixture also directly calls xxxBNGetDC/xxxBNDrawText after destruction; these artificial entry calls cannot by themselves justify entry checks",
+        "Need trace each original caller after reentrant destruction and compare original ThreadLock/lifetime semantics before retention or restoration"
+      ]
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "status": "remaining readiness checks pending, unchanged this follow-up",
+      "facts": [
+        "host/src/config.c has actual sas_term followed by size calculations then sas_init",
+        "No VdmMapFlat consumer in that direct span found; this alone does not prove no indirect callback",
+        "Original c_GetLinAdd returns physical zero for failed xtrn2phy, distinct from NULL mapping behavior; do not claim a full removal is harmless"
+      ]
+    }
+  ],
+  "new_test_results": [
+    {
+      "profile": "msvc-x86-release",
+      "target": "cpu40-descriptor-domain-fixture.exe",
+      "exit": 0,
+      "build_log_sha256": "1f4aa1df3b646fa1a9c485e0f7a83a8e178e46b1c76c281230dd1de6ea01eb31",
+      "source_sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "target": "cpu40-descriptor-domain-fixture.exe",
+      "exit": 0,
+      "build_log_sha256": "38968b0c7ea4f5156ab3231e488c623a86f82a3fa4fbf09f123130a791b2b8a6",
+      "source_sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "removed": [
+    "provider null output check: production callers in console_text.c pass address of local video",
+    "font index range checks: VGA 2+1 bit fields produce 0..7; EGA 2 bit fields produce 0..3; initial index zero"
+  ],
+  "retained": [
+    "EGA_planes existence and display/mode transition state",
+    "font height capacity: original CGA port 09 accepts byte+1, unlike VGA five-bit maximum scan line; do not assume all producers bounded to32",
+    "dimensions conversion pending producer proof"
+  ],
+  "tests": "remove direct null/invalid font-index injections; retain all eight banks and heights1..32 plus actual display state/capacity cases"
+}

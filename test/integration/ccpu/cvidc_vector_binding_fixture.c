@@ -212,36 +212,56 @@ static LONG report_rule_exception(EXCEPTION_POINTERS *exception)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 /* SoftPC 8c27a3b6 independent plane oracle, bound to local real providers. */
+extern int cvidc_legacy_plane_enable(IU8 *planes);
 static int check_chain2_dword_reads(IU8 *planes)
 {
-    /* Six seeded bytes and their paired planes must stay inside 256 KiB. */
     const IU32 offsets[] = { 0x100, 0x101, 0x103, 0x107, 0x3fff, 0xfff9 };
     const IU8 bytes[] = { 0x11, 0x22, 0x33, 0x44, 0x55, 0x66 };
     IU32 compare = getVideocolour_comp(), care = getVideodont_care();
-    IU32 mode, entry, i;
+    IU32 mode, entry, i, plane, chain, failures = 0, cases = 0;
+    for (chain = 0; chain < 2; ++chain)
     for (mode = 0; mode < 2; ++mode)
     for (entry = 0; entry < sizeof(offsets) / sizeof(offsets[0]); ++entry) {
         IU32 offset = offsets[entry];
         IU32 value = mode ? 0x40302010u : 0x44332211u;
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        setVideocolour_comp(0);
-        setVideodont_care(0);
+        setVideorplane(planes);
+        setVideocolour_comp(0); setVideodont_care(0);
         for (i = 0; i < sizeof(bytes); ++i) {
             IU32 address = offset + i;
-            IU32 physical = 4u * (address & ~1u) + (address & 1u);
-            planes[physical] = bytes[i];
-            planes[physical + 2u] = 0xf0;
+            if (chain) {
+                IU32 physical = 4u * (address & ~1u) + (address & 1u);
+                planes[physical] = bytes[i]; planes[physical + 2u] = 0xf0;
+            } else {
+                for (plane = 0; plane < 4; ++plane)
+                    planes[4u * address + plane] = mode ? (IU8)(bytes[i] & ~(1u << plane)) : bytes[i];
+            }
         }
+        setVideochain(chain ? CHAIN_2 : UNCHAINED);
+        setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
         r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
-        setVideochain(CHAIN_2); setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
         r2 = Sas.Sas_dw_at(0xa0000 + offset);
-        if ((IU32)r2 != value)
-            fprintf(stderr, "CHAIN2 dword mode=%u offset=%x expected=%08x actual=%08x\n",
-                mode, offset, value, (IU32)r2);
-        CHECK((IU32)r2 == value);
+        if ((IU32)r2 != value) {
+            ++failures;
+            fprintf(stderr, "DWORD SAS chain=%u mode=%u offset=%x expected=%08x actual=%08x\n",
+                chain, mode, offset, value, (IU32)r2);
+        }
+        /* SAS splits DWORDs; also exercise the actual DWORD rule table. */
+        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
+        __try { c_ev_read_ptr.d_read(offset); }
+        __except (EXCEPTION_EXECUTE_HANDLER) {
+            fprintf(stderr, "DWORD rule exception chain=%u mode=%u offset=%x\n", chain, mode, offset);
+            return 1;
+        }
+        if ((IU32)r2 != value) {
+            ++failures;
+            fprintf(stderr, "DWORD direct chain=%u mode=%u offset=%x expected=%08x actual=%08x\n",
+                chain, mode, offset, value, (IU32)r2);
+        }
+        ++cases;
     }
-    setVideocolour_comp(compare);
-    setVideodont_care(care);
+    setVideocolour_comp(compare); setVideodont_care(care);
+    fprintf(stderr, "DWORD_RULE_ORACLE cases=%u failures=%u\n", cases, failures);
+    CHECK(failures == 0);
     return 0;
 }
 static int check_chain4_word_reads(IU8 *planes)
@@ -392,6 +412,7 @@ static int check_chain2_rules(IU8 *planes)
         CHECK((IU32)r2 == value);
     }
     CHECK(check_chain2_dword_reads(planes) == 0);
+    CHECK(cvidc_legacy_plane_enable(planes) == 0);
     /* Odd/even selects a plane without compacting its address. Independent
        physical offsets distinguish adjacent cells and preserve font planes. */
     memset(planes, 0x5a, sizeof(expected));

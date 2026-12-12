@@ -1,0 +1,14 @@
+{
+  "removed": [
+    "read/write bytes==NULL: only acquire after successful allocation, release after owned active lease validation, and copy after checking its bytes argument call these functions",
+    "private location address helper output NULL/zero initialization: only acquire_vm calls it with address of local uint32_t address; failure branch returns before consuming it",
+    "copy-only bytes argument is a local structure/array in both production dem_command_directory_instance calls; range validity is checked by read/write after acquiring the epoch lock",
+    "copy_to_guest location NULL recheck duplicates acquire_vm -> private location validation"
+  ],
+  "retained": [
+    "page accessibility and bounds from guest-provided addresses",
+    "lease ownership, epoch and retirement lock",
+    "outer/API argument handling not yet proved removable"
+  ],
+  "scope": "private repeated checks only; do not infer remaining public validation is necessary from fixture passes"
+}

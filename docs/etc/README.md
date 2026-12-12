@@ -3399,3 +3399,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S13 guest-codepage command text](evidence/t495-s13-guest-codepage.md).
 
 - [T495 S14 compressed SoftPC exclusions](evidence/t495-s14-mirror-compression.md): retained-byte proof, raw comparison, diagnostic and delivery evidence.
+
+- [T495 S14 P2 shared XP defects](evidence/t495-s14-shared-defects.md): finite audit and bounded repairs; investigation in progress.

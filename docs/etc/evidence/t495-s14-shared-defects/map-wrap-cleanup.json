@@ -1,0 +1,69 @@
+{
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 1,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37403,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160733,
+  "source": "src/mvdm-host/softpc.new/host/src/sim32.c",
+  "source_sha256": "57eed981718640610abdcb2ed110ef7f8ae4dc113b3e936ca4bac74a02ec8249",
+  "round_source_patch": {
+    "added": 0,
+    "deleted": 1
+  },
+  "round_test_patch": {
+    "added": 10,
+    "deleted": 1
+  },
+  "proof": [
+    "Pinned XP sim32.c blob c2582be9168102ddf2045a091cec57b48ab460a7 has no iaddr<off rejection.",
+    "sim32_effective_addr_ex returns the 32-bit sum of segment/descriptor base and offset before paging.",
+    "The extra comparison rejects a valid result of that original conversion rather than guarding host pointer addition.",
+    "Remove only iaddr<off. Failed page translation and physical capacity rejection remain; no second conversion path is introduced."
+  ],
+  "before": {
+    "profile": "spc486",
+    "exit": 1,
+    "stderr": "FAIL original-32-bit-address-wrap width=0 CPL=0 PTE=0\nFAIL original-protected-address-wrap width=0 CPL=0 PTE=0\nCCPU_BIOS_ACCESS cases=133 failures=2\n"
+  },
+  "after": {
+    "spc486": {
+      "exit": 0,
+      "cases": 133,
+      "failures": 0,
+      "cache": "SPC486:BOOL=ON",
+      "identity": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ccpu-bios-access-test.exe": "4216D43BD2E667AA8E889E0CC9646A5A13494B3DD54880A433799D4D762CA40F"
+      },
+      "inputs": {
+        "O:\\repos.hobby\\ntvdm64\\test\\support\\unit\\verify-native-contracts.mjs": "585BD20D480875DD9C868A9CCC49A2949D3B24127275FC2E3EF53D6C341282ED",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "14F63BDDBA44C165DAE37D85BDCBA8D18AA9B59910DEA11C17779D3EF775047E",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\disks\\diskbios.c": "B96C0683127E8E7B66AE7482B6F6C048C222DC91E272710328B4A9D36EDFD7FF",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\src\\sim32.c": "57EED981718640610ABDCB2ED110EF7F8AE4DC113B3E936CA4BAC74A02EC8249"
+      },
+      "stderr_sha256": "88a19d99e994d180d53dfeaf68d886a55cda0c46dc5a997512ced5ad51b60bae"
+    },
+    "spc386": {
+      "exit": 0,
+      "cases": 133,
+      "failures": 0,
+      "cache": "SPC486:BOOL=OFF",
+      "identity": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-spc386-release\\worker\\ccpu-bios-access-test.exe": "3261E5CB6C850F0ED700CE200C5D064011B52DFA45C709C5C9A17F0D283C43FB"
+      },
+      "inputs": {
+        "O:\\repos.hobby\\ntvdm64\\test\\support\\unit\\verify-native-contracts.mjs": "585BD20D480875DD9C868A9CCC49A2949D3B24127275FC2E3EF53D6C341282ED",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "14F63BDDBA44C165DAE37D85BDCBA8D18AA9B59910DEA11C17779D3EF775047E",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\disks\\diskbios.c": "B96C0683127E8E7B66AE7482B6F6C048C222DC91E272710328B4A9D36EDFD7FF",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\src\\sim32.c": "57EED981718640610ABDCB2ED110EF7F8AE4DC113B3E936CA4BAC74A02EC8249"
+      },
+      "stderr_sha256": "88a19d99e994d180d53dfeaf68d886a55cda0c46dc5a997512ced5ad51b60bae"
+    }
+  },
+  "limitations": [
+    "Tests exercise real VdmMapFlat/SAS with synthetic RAM/page/descriptor tables; no guest installation or full CPU instruction fetch claim.",
+    "Sources remain newer than EDD0FEF3; not yet a final package delivery.",
+    "Other mapping checks remain under separate audit."
+  ],
+  "owinnt": "untouched"
+}

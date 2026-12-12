@@ -690,3 +690,19 @@ No original guest bytes, selected algorithms, CPU/C-VID repairs or configuration
 selection are changed. Existing selected-profile aliases remain explicitly counted.
 The owner subsequently requires Full runtime/guest fixtures in O:/tmp short paths
 and complete owned cleanup. See the [bounded audit](../../evidence/t495-s14-mirror-compression.md).
+
+### Shared XP defect convergence — T495 S14 P2
+
+Owner2026-12-11 extends S14 to eight named small-repair families after source,
+macro, selection and behavior review. XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89
+Git blobs and the current separately identified SoftPC files are read-only
+comparison inputs, never build/runtime dependencies. This supersedes P1's
+no-algorithm-change limit only for confirmed bounded shared defects. Preserve
+NT ownership, mapping, threading and ABI; no original guest changes.
+
+Owner follow-up authorizes S14 to audit and withdraw all unsupported defensive
+XP-relative mirror adaptations and their exclusive local helpers/tests. Fixed
+XP blobs and SoftPC working source remain read-only comparison inputs. Normal
+production contracts, not artificially invalid test inputs, decide necessity.
+No permission to alter original guest images or another session's changes is
+implied. Shared defect fixes remain separately evidenced.

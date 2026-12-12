@@ -581,7 +581,7 @@ lib_status DspServiceTransfer(void)
 static IBOOL StartDspTransfer(DSP_MODE mode)
 {
     lib_status status;
-    if ((mode != Single && mode != Auto) || DspTransferStatus != LIB_STATUS_OK)
+    if (DspTransferStatus != LIB_STATUS_OK)
         return FALSE;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();
@@ -632,7 +632,6 @@ static lib_status DspPrepareOutput(void)
     IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
     lib_status status;
     if (rate == 0) return LIB_STATUS_INVALID_STATE;
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
     if (rate != DspOutputRate) {
         status = DspCloseOutput();
         if (status != LIB_STATUS_OK) return status;
@@ -662,7 +661,6 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
         DspCompletionRate + 1ull) * 1000ull;
-    if (delay > 0xffffffffull) return LIB_STATUS_LIMIT_EXCEEDED;
     DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
     if (DspCompletionEvent == 0 || DspCompletionEvent == 1) {
         DspCompletionEvent = 0;
@@ -676,9 +674,6 @@ static lib_status DspArmCompletion(IU32 rate)
     lib_audio_pcm_progress progress;
     lib_status status;
     IU32 size;
-    if (!bWriteBurstStarted || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return LIB_STATUS_INVALID_STATE;
-    if (rate == 0) return LIB_STATUS_INVALID_ARGUMENT;
     status = softpc_sb_pcm_progress(&progress);
     if (status != LIB_STATUS_OK) return status;
     size = DspTransferSize;
@@ -687,7 +682,7 @@ static lib_status DspArmCompletion(IU32 rate)
     DspHostEpoch = progress.epoch;
     DspCompletionRate = rate;
     DspCompletionChecks = PreviousWaveOutPos = 0;
-    size = size != 0 ? size - 1 : 0;
+    --size;
     if (DspTransferMode == Auto) {
         if (size < 0x400) size += size / 8;
         else if (size > 0x1800) size -= AUTO_BLOCK_SIZE;
@@ -744,7 +739,6 @@ static void DspCompleteBlock(long unused)
 
 static lib_status DspSubmitBlock(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
         lib_u32 accepted = 0;
@@ -752,13 +746,11 @@ static lib_status DspSubmitBlock(void)
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
         status = softpc_sb_pcm_write(DspTransferBuffer + DspTransferQueued, count, &accepted);
-        if (accepted > count) return LIB_STATUS_IO_ERROR;
-        DspTransferQueued += accepted;
+            DspTransferQueued += accepted;
         if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return status;
-        if (accepted == 0) return LIB_STATUS_IO_ERROR;
     }
-    if (DspTransferSize != 0) bWriteBurstStarted = TRUE;
+    bWriteBurstStarted = TRUE;
     return LIB_STATUS_OK;
 }
 
@@ -1600,7 +1592,6 @@ Return Value:
     QueryDMA(&DmaInfo);
     if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
         (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
-    if (SBBlockSize >= sizeof(DspTransferBuffer)) return FALSE;
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;

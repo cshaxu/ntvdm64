@@ -1,0 +1,11 @@
+sas-init
+SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1
+cpu-init
+CCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK
+SOFTPC_WORD_PORT_LAYOUT_OK scalar=65536 repeated=2
+seed
+start
+returned-start
+reenter
+returned-recursive
+OPTION_ROM_ENTRY cs=ffff caller_restored=1 stack_restored=0

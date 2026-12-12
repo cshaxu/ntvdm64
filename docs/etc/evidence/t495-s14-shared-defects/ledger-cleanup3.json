@@ -1,0 +1,38 @@
+{
+  "paths": [
+    "src/mvdm-host/softpc.new/base/bios/virtual.c",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c",
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+    "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+    "src/mvdm-host/softpc.new/base/disks/diskbios.c",
+    "src/mvdm-host/softpc.new/base/system/at_dma.c",
+    "src/mvdm-host/softpc.new/base/system/rom.c",
+    "src/mvdm-host/softpc.new/base/video/ega_read.c",
+    "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+    "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+    "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+    "src/mvdm-host/softpc.new/host/src/nt_vga.c"
+  ],
+  "removed": [
+    "X00806",
+    "X00808",
+    "X01036",
+    "X06100",
+    "X06101",
+    "X06102",
+    "X06103",
+    "X06104",
+    "X06106",
+    "X06107",
+    "X06108",
+    "X06109"
+  ],
+  "changed": [
+    "X05806",
+    "X08235",
+    "X08255",
+    "X06105"
+  ]
+}

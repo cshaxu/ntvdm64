@@ -1,0 +1,36 @@
+{
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 1,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160732,
+  "source": "src/mvdm-host/wow32/walias.c",
+  "source_sha256": "31cc79fe3ebcf63f7b31508a5201c6b110544d53558ab4d05de0941464522f9c",
+  "patch": {
+    "added": 1,
+    "deleted": 2
+  },
+  "proof": [
+    "The immutable original stdClasses and provider fnids arrays both contain 15 entries.",
+    "All five name/atom callback calls are in wow_standard_class_bindings.c.",
+    "Loop calls use 2<=i<15; describe rejects index<=1 or index>=15 before calling either projection.",
+    "Product bridge binds these functions internally; no named DLL exports found.",
+    "Original atom-cache registration remains unchanged."
+  ],
+  "test": {
+    "exit": 0,
+    "markers": [
+      "WOW_STANDARD_CLEANUP_MODULE image=00EF0000 excluded=240",
+      "WOW_STANDARD_CLEANUP errors=0 restored=9 original_policy=1",
+      "WOW_STANDARD_PRIVATE_CLEANUP errors=0",
+      "WOW_STANDARD_CLASS errors=0 resolved=9 original_table=1",
+      "WOW_STANDARD_STORAGE errors=0 classes=9 precedence=1 retirement=1"
+    ],
+    "binary_sha256": "82fbdb21376c291e0960827c9635d33f31d27e2d007ed401ab3fa81800196d61",
+    "build_log_sha256": "4b9e4ba59e2092a18fb0083b43f1b5d90808ae1b0f190ca23119fab973d410fd",
+    "scope": "Native standard-class publication/storage/cleanup fixture, not a full guest boot."
+  },
+  "ledger": "X06463",
+  "publication": "Newer than EDD0FEF3; not yet published."
+}

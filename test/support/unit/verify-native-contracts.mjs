@@ -475,6 +475,31 @@ const profiles = {
         cases: [{ image: 'netlib-packstr', name: 'result', recordExit: true }],
         worker: true, inOutput: true, timeout: 10000
     },
+    'ccpu-shared-xp-sas-disk': {
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-bios-access-test.exe',
+        inOutput: true, evidence: true, timeout: 30000,
+        frozenInputs: ['base/ccpu386/ccpusas4.c', 'base/disks/diskbios.c', 'host/src/sim32.c'].map(file => 'src/mvdm-host/softpc.new/' + file),
+        cases: [{ image: 'ccpu-bios-access-test', markerOnStderr: true, marker: /CCPU_BIOS_ACCESS cases=\d+ failures=0/ }]
+    },
+    'ccpu-shared-xp-video': {
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'cvidc-vector-binding-fixture.exe',
+        inOutput: true, evidence: true, timeout: 60000,
+        frozenInputs: ['base/cvidc/sevid000.c', 'base/video/egwrtm12.c'].map(file => 'src/mvdm-host/softpc.new/' + file),
+        cases: [{ image: 'cvidc-vector-binding-fixture', markerOnStderr: true, markers: [
+            /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/ ] }]
+    },
+    'ccpu-dma-transfer': {
+        component: 'mvdm-host', testKind: 'unit', worker: true,
+        inOutput: true, evidence: true, timeout: 30000,
+        frozenInputs: ['src/mvdm-host/softpc.new/base/system/at_dma.c'],
+        cases: [{ image: 'ccpu-dma-transfer', markerOnStderr: true, marker: /DMA_TRANSFER checks=\d+ failures=0 controllers=2 widths=2 directions=2 wrap=1/ }]
+    },
+    'ccpu-option-rom': {
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-option-rom',
+        inOutput: true, evidence: true, timeout: 60000,
+        frozenInputs: ['src/mvdm-host/softpc.new/base/system/rom.c'],
+        cases: [{ image: 'ccpu-option-rom', markerOnStderr: true, marker: /OPTION_ROM_ENTRY cs=c000 caller_restored=1 stack_restored=1/ }]
+    },
     'ccpu-event-consumers': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'ccpu-event-consumers', name: 'result', recordExit: true }],

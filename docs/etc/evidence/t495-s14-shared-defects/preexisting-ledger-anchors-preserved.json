@@ -1,0 +1,33 @@
+{
+  "ids": [
+    "X06100",
+    "X06101",
+    "X06102",
+    "X06103",
+    "X06104",
+    "X06108",
+    "X06109",
+    "X06121",
+    "X06122",
+    "X06123",
+    "X06125",
+    "X06126",
+    "X06127",
+    "X06128",
+    "X06129",
+    "X06130",
+    "X06136",
+    "X06137",
+    "X06138",
+    "X06141",
+    "X06142",
+    "X06146",
+    "X06147",
+    "X06149",
+    "X06150",
+    "X06151",
+    "X06152",
+    "X06154"
+  ],
+  "reason": "Already absent from initial census before this cleanup; preserve preexisting ledger rows, do not attribute them to new defensive withdrawals."
+}

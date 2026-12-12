@@ -1,0 +1,44 @@
+{
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 1,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37404,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160734,
+  "source": "src/mvdm-host/dpmi32/dpmiint.c",
+  "source_sha256": "d5562074badd153c8276d3cb3576e937ab3bb5cf2cdceb8808fdd3441e52713d",
+  "proof": [
+    "DpmiMappedCodeByte is static and has one callsite, in DpmiNextCodeByte",
+    "The caller short-circuits on !CheckEIP(*Length) before entering the helper",
+    "Captured Offset and CheckEIP use the same CS width and current IP/EIP; prefix decoding neither executes guest code nor changes these registers",
+    "CheckEIP uses Offset<=Limit and Increment<=Limit-Offset, proving both segment bound and no offset addition wrap",
+    "Original DpmiOp0f CheckEIP checks remain original even though caller validation overlaps; this cleanup removes an added mirror condition, not XP original code"
+  ],
+  "unchanged": [
+    "15-byte instruction limit",
+    "Page translation failure and device memory routing",
+    "DPMI context ownership and frame semantics"
+  ],
+  "validation": {
+    "spc486": {
+      "passed": [
+        {
+          "suite": "ccpu-monitor-boundary",
+          "architecture": "x86",
+          "nativeRuns": 59
+        }
+      ]
+    },
+    "spc386": {
+      "passed": [
+        {
+          "suite": "ccpu-monitor-boundary",
+          "architecture": "x86",
+          "nativeRuns": 59
+        }
+      ]
+    }
+  },
+  "publication": "No refresh since EDD0FEF3; no O:/WINNT write",
+  "remaining": "Full defensive audit and final delivery incomplete"
+}

@@ -61,7 +61,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l)
         if(!fired && ((mode==3 && m==BM_SETSTATE) ||
                       (mode==4 && m==BM_SETCHECK) ||
                       (mode==5 && m==WM_GETDLGCODE) ||
-                      (mode==6 && m==BM_SETCHECK))) {
+                      ((mode==6 || mode==9) && m==BM_SETCHECK))) {
             retire();return m==WM_GETDLGCODE?DLGC_RADIOBUTTON:0;
         }
         if(m==WM_NCDESTROY || m==WM_SETFOCUS || m==WM_KILLFOCUS ||
@@ -153,14 +153,12 @@ static void run(int selected)
     control.wnd.spwndParent=&parent_view;control.wnd.rcClient.right=control.wnd.rcClient.bottom=16;
     control.pbutn=&data;data.spwnd=&control.wnd;
     if(selected==1)SetCapture(other);
-    else if(selected>=3 && selected!=10){SetCapture(expected);data.buttonState=BST_CAPTURED|BST_PUSHED;}
+    else if(selected>=3){SetCapture(expected);data.buttonState=BST_CAPTURED|BST_PUSHED;}
     mode=selected;
-    if(selected>=9)retire();
-    if(selected==9)data.buttonState=BST_CAPTURED;
     __try {
         if(mode<=2)ButtonWndProcWorker(&control.wnd,WM_LBUTTONDOWN,0,0,FALSE);
         else if(mode==8)ButtonWndProcWorker(&control.wnd,WM_KILLFOCUS,0,0,FALSE);
-        else if(mode==10)xxxBNSetCapture(&data,0);
+        else if(mode==9)ButtonWndProcWorker(&control.wnd,WM_CHAR,'+',0,FALSE);
         else xxxBNReleaseCapture(&data,TRUE);
     } __except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
     printf("case=%d fired=%u exception=%08lx foreign_capture=%u notifications=%u after_death=%u\n",mode,fired,exception,GetCapture()==other,notifications,after_death);
@@ -212,7 +210,7 @@ int __cdecl main(void)
     expected=NULL; destroy_in_color=FALSE;
     other=CreateWindowW(cls.lpszClassName,L"",WS_CHILD,0,0,16,16,parent,NULL,cls.hInstance,NULL);
     CHECK(other); parent_view.head.h=parent; parent_view.style=WS_POPUP;
-    for(i=1;i<=10;++i)run(i);
+    for(i=1;i<=9;++i)run(i);
     /* Native UI-state is authoritative; retained WND private bits cannot
      * substitute for it. Exercise both transitions and the XP flag binding. */
     fired=logical_frees=0;

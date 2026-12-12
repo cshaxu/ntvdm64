@@ -1,0 +1,67 @@
+{
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37404,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160734,
+  "mirror_hashes_match_census8": true,
+  "source": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+  "source_sha256": "67c62b300f8650fd286010d09fa0b68658939c39f340a456219f2c7721e72595",
+  "production_changes": 0,
+  "candidate": 106,
+  "disposition": "AbandonSimulate frame identity condition has a concrete failed-acquisition ownership counterexample; CompleteInstruction no-frame behavior remains separately unresolved.",
+  "proof": [
+    "Original SimulatePtr returns NULL at MAXDEPTH without popping the caller.",
+    "c_cpu_simulate obtains the frame before its __try, then dereferences it in setjmp inside the __try.",
+    "Abnormal termination invokes AbandonSimulate(frame); a NULL failed frame must not pop the existing caller.",
+    "Actual ntthread.c is included unchanged in the fixture. The surrounding setjmp/try/finally sequence follows c_cpu_simulate.",
+    "Nested host escape models the longjmp used by compat_host_escape_terminate_current. This does not execute a full guest or the complete termination adapter."
+  ],
+  "control": {
+    "change": "Build-only copy removes only frame==top-frame comparison; simstack and depth checks remain.",
+    "exit": 1,
+    "failure": "Failed nested acquisition incorrectly changes depth from MAXDEPTH to MAXDEPTH-1.",
+    "ordinary_paths": "Normal unsimulate, exception cleanup and single/nested host escape still pass.",
+    "qualification": "The additional manual already-popped-frame example alone would not justify production retention."
+  },
+  "runs": {
+    "thread-lifetime-audit": {
+      "exit": 0,
+      "passed": [
+        "PASS failed frame acquisition preserves original exception unwind",
+        "PASS normal unsimulate retains zero depth",
+        "PASS exception unwinds the owned frame",
+        "PASS host escape unwinds simulation frame",
+        "PASS host escape unwinds nested simulation frames",
+        "PASS failed nested frame acquisition preserves all caller frames",
+        "PASS nested normal unsimulate preserves outer frame",
+        "PASS already-popped inner frame does not pop its caller"
+      ],
+      "binary_sha256": "0c4f24c46d8ac1cdd7cd6281e0ac5a1d2e40b56554e7857fb2340693c85abec2",
+      "log_sha256": "2dfc3c063f7a3e10bb4138d6454b61342d516c95f6310af5574afae17110102e"
+    },
+    "thread-lifetime-386": {
+      "exit": 0,
+      "passed": [
+        "PASS failed frame acquisition preserves original exception unwind",
+        "PASS normal unsimulate retains zero depth",
+        "PASS exception unwinds the owned frame",
+        "PASS host escape unwinds simulation frame",
+        "PASS host escape unwinds nested simulation frames",
+        "PASS failed nested frame acquisition preserves all caller frames",
+        "PASS nested normal unsimulate preserves outer frame",
+        "PASS already-popped inner frame does not pop its caller"
+      ],
+      "binary_sha256": "70c94fef294b11094ecc58028622fd5ee89c3906705746043cf4f9819aecdf8a",
+      "log_sha256": "1e68f58a7e02e5401a395419132a2f17063c6c5a8ef6631f95887e7281262640"
+    }
+  },
+  "artifacts": {
+    "thread-lifetime-audit.c": "6b80e364cb71da5255d1040066fd74a1db7ac6bdb1e88b82bab0a41e6a828fc5",
+    "thread-lifetime-audit.cmd": "64c28cb1da2da1054b98089b214f8c9675b02fdddd8efea482613e659743bafc",
+    "thread-lifetime-386.cmd": "ab2a6d90a116ded67e1f40b49783eca09698d31c37c1024e6d5f4e1cd226e21c",
+    "ntthread-without-frame-check.c": "e6a6f47100dec2ee99ecb7c1456e80dd7e1b40911734b49b6af28acba2d1d6fe",
+    "thread-lifetime-control.log": "affd3e293555e36ca4d8a1953a20eee1dc10cc97d71b57b95059db1c46a50ee8"
+  }
+}

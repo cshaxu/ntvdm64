@@ -1231,9 +1231,8 @@ DpmiMappedCodeByte(ULONG Base, ULONG Offset, PUCHAR Value)
     extern unsigned char *c_GetPhyAdd(unsigned long);
     ULONG physical = Base + Offset;
 
-    if (Offset > c_getCS_LIMIT() ||
-        ((getCR0() & 0x80000000UL) &&
-         !xtrn2phy(physical, c_getCPL() == 3 ? 6 : 4, &physical)))
+    if ((getCR0() & 0x80000000UL) &&
+        !xtrn2phy(physical, c_getCPL() == 3 ? 6 : 4, &physical))
         return FALSE;
     /* Device memory is not a host instruction alias. */
     if (physical >= 0xa0000UL && physical <= 0xbffffUL)

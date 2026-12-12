@@ -67,7 +67,7 @@ long host_read_resource(int type, char *name, byte *addr, int maxsize, int displ
         extern char *host_find_file(char *name, char *path, int disp_err);
 
         if (type == ROMS_REZ_ID)
-            return maxsize <= 0 ? 0 : mvdm_softpc_firmware_read_embedded_rom(
+            return mvdm_softpc_firmware_read_embedded_rom(
                 name, addr, maxsize);
 #line 69
         type = 0; // To stop unreferenced formal parameter errors

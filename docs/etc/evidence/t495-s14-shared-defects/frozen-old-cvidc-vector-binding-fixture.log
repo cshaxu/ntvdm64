@@ -1,0 +1,16 @@
+DWORD direct chain=0 mode=0 offset=100 expected=44332211 actual=00002211
+DWORD direct chain=0 mode=0 offset=101 expected=44332211 actual=00002211
+DWORD direct chain=0 mode=0 offset=103 expected=44332211 actual=00002211
+DWORD direct chain=0 mode=0 offset=107 expected=44332211 actual=00002211
+DWORD direct chain=0 mode=0 offset=3fff expected=44332211 actual=00002211
+DWORD direct chain=0 mode=0 offset=fff9 expected=44332211 actual=00002211
+DWORD direct chain=0 mode=1 offset=100 expected=40302010 actual=00552010
+DWORD direct chain=0 mode=1 offset=101 expected=40302010 actual=00552010
+DWORD direct chain=0 mode=1 offset=103 expected=40302010 actual=00552010
+DWORD direct chain=0 mode=1 offset=107 expected=40302010 actual=00552010
+DWORD direct chain=0 mode=1 offset=3fff expected=40302010 actual=00552010
+DWORD direct chain=0 mode=1 offset=fff9 expected=40302010 actual=00552010
+DWORD direct chain=1 mode=0 offset=100 expected=44332211 actual=00002211
+DWORD rule exception chain=1 mode=0 offset=101
+FAIL line 414: check_chain2_dword_reads(planes) == 0
+FAIL line 784: check_chain2_rules(planes)==0

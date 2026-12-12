@@ -40,7 +40,7 @@ LOCAL  BOOL first_exception = TRUE;
 #define check_exception_env()						\
 {									\
 	IMPORT char *host_getenv IPT1 (char *, name);			\
-	if (first_exception && trace_file)						\
+	if (first_exception)						\
 	{								\
 		char *env = host_getenv ("CCPU_SHOW_EXCEPTIONS");	\
 		if (env != NULL)					\

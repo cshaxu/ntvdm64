@@ -1,0 +1,50 @@
+{
+  "candidate": {
+    "base/video/ega_read.c": "6f8b3c5ffa963b8c6d8c3a114a8d3bbc83b1955befef294cb58ea6c1d9ac71e3",
+    "base/video/ega_writ.c": "8d977956a93dc3e9c9de6c358de020030a88688c7286917e01dda113ab7724fd",
+    "base/video/egwrtm12.c": "0d2a88d538cf684db8950a3444b39dce820c04b311fac93c1aecb6bc7ef9ced6",
+    "base/ccpu386/ccpusas4.c": "bcef02f20c9f8475dfc8d4c9b246a994230d3417792ff5e6899ea2362352bf32",
+    "base/ccpu386/ntthread.c": "bab96e44a011b9a40f5d0203c7fcc40fde68a2ce2ebbb15508cebf30596f5f34",
+    "base/disks/diskbios.c": "b96c0683127e8e7b66ae7482b6f6c048c222dc91e272710328b4a9d36edfd7ff",
+    "base/system/rom.c": "3d0b4af801d037f0cdc656539c5b0468357fd6d74a07267250d408fb6d19161e",
+    "base/system/at_dma.c": "8ebf9a18ecd47b334315047c2f52fd183982c964cc31baf3accf29d5055bfe9c",
+    "base/cvidc/sevid000.c": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587"
+  },
+  "baseline": {
+    "base/video/ega_read.c": "87cf22e050710f8b7ced2149891f17dd80f497137ba25efc657c5894a1cfa241",
+    "base/video/ega_writ.c": "b19426f20662cceee8d72d4f36449b36560dba9156a03493724c065e070a2f8a",
+    "base/video/egwrtm12.c": "d7bed06504b8031af1482b8bf257170a112df1e43e74438a283c0e9c80d23ba4",
+    "base/ccpu386/ccpusas4.c": "9c34745b327ebfd1cc2104589195c67fc95a56b8edfdfbe30cad9735ac2de82e",
+    "base/ccpu386/ntthread.c": "67c62b300f8650fd286010d09fa0b68658939c39f340a456219f2c7721e72595",
+    "base/disks/diskbios.c": "e7b7d18349fc166f218f8835419d4b6f84a595b5c1e8a95912f1adea7052db5c",
+    "base/system/rom.c": "f07673ecb4dd5c8d841bc04916265167c789fd4e2527220b5e7aea069bfd6ce1",
+    "base/system/at_dma.c": "dacb40a69ea1c1cbb086c28d471a2f33ee33ff9e10e0a4f52f07a3d52a25c6cf",
+    "base/cvidc/sevid000.c": "9f6317f9ba1292be64b73a3b028a16424f017cc622325eeb9c61876c360d2a09"
+  },
+  "started": 1797026499.6958594,
+  "runnerExit": 0,
+  "tests": {
+    "ccpu-tls-lifetime": {
+      "sha256": "8ac4e967b3e72e0a8d03444e6809e7c2e45895d7752b58d98da4f13587082d4c",
+      "exit": "1"
+    },
+    "ccpu-bios-access-test": {
+      "sha256": "6708b8a0448aa021f37dbee56b3870ac71476fdf0e72c14326915d9c020454cf",
+      "exit": "1"
+    },
+    "ccpu-dma-transfer": {
+      "sha256": "20dd5345abdad86c35c7a7205bf6ff199d8719a62eeaf781147c15b7a8c5badd",
+      "exit": "1"
+    },
+    "cvidc-vector-binding-fixture": {
+      "sha256": "d9edcb13c8af8691365d140b7663649fb89b8deb8d24f0ad45815eb213514817",
+      "exit": "1"
+    },
+    "ccpu-option-rom": {
+      "sha256": "44d48189c84208cbeebb35ec7e24470eca67102759eac45b12c407878667d018",
+      "exit": "1"
+    }
+  },
+  "restored": true,
+  "finished": 1797026524.7162304
+}

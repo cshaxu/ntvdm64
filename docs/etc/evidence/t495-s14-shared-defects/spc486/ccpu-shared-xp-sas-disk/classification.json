@@ -1,0 +1,9 @@
+{
+  "suite": "ccpu-shared-xp-sas-disk",
+  "cases": [
+    {
+      "name": "ccpu-bios-access-test",
+      "kind": "unit"
+    }
+  ]
+}

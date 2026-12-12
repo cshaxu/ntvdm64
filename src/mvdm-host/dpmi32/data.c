@@ -165,7 +165,7 @@ DpmiCpu40GetDosxIdtDescriptor(
     const USHORT DosxIdtSelector = 0x88u; /* pmdefs.inc, IFDEF WOW */
     PLDT_ENTRY Descriptor;
 
-    if (Base == NULL || Limit == NULL || Cpu40GdtShadowAddress == 0u)
+    if (Cpu40GdtShadowAddress == 0u)
         return FALSE;
 
     Descriptor = (PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress) +

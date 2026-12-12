@@ -1,0 +1,76 @@
+{
+  "scope": "S14 P2 follow-up round after census4; all non-guest XP mirrors counted",
+  "baseline": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "reduced_points": 2,
+  "reduced_lines": 4,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37406,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160736,
+  "rows": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "before": {
+        "raw_points": 13,
+        "raw_lines": 71,
+        "nonerror_points": 13,
+        "nonerror_lines": 71
+      },
+      "after": {
+        "raw_points": 11,
+        "raw_lines": 67,
+        "nonerror_points": 11,
+        "nonerror_lines": 67
+      },
+      "sha256": "6b3a3b985ecc689bce2256902269ac65466a2ba11b62133dc77a5768f08d154a"
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/data.c",
+      "before": {
+        "raw_points": 2,
+        "raw_lines": 36,
+        "nonerror_points": 1,
+        "nonerror_lines": 32
+      },
+      "after": {
+        "raw_points": 2,
+        "raw_lines": 36,
+        "nonerror_points": 1,
+        "nonerror_lines": 32
+      },
+      "sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087"
+    }
+  ],
+  "capture_function_raw_identical_to_XP": true,
+  "diagnostic_CheckLock_lines": [
+    610,
+    676
+  ],
+  "test": "original-button-lifetime-boundaries; wow_button_dc_fixture.exe exit0",
+  "test_changes": [
+    "Remove artificial direct call into destroyed xxxBNSetCapture state",
+    "Replace destroyed-state release call with live WM_CHAR plus; BM_SETCHECK callback destroys native HWND"
+  ],
+  "evidence_limits": [
+    "Initial no-release-check build-only control also passed; corrected earlier proposed necessity rather than treating pass as proof",
+    "Existing post-BM_SETSTATE check remains; entry removal does not prove later checks unnecessary",
+    "Remaining button guards and broader all-mirror candidates still under semantic audit",
+    "No refreshed full build/publication/unit checkpoint after these edits; EDD0FEF3 remains published package",
+    "O:/WINNT untouched"
+  ],
+  "production_contract": [
+    "xxxBNSetCapture has three original callsites; direct mouse/character/key entry; BM_CLICK fallthrough uses 0 or TRUE in real project producers, neither VK_SPACE",
+    "xxxBNReleaseCapture can enter after destruction; retained BUTN remains alive under invocation scope; native capture-change clears capture bits; existing post-send guard handles residual pushed state",
+    "CheckLock is ((void)0) in selected WOW control binding; removing entry checks restores XP statements without a new private contract"
+  ],
+  "logs": {
+    "button-final.log": {
+      "sha256": "2896d1cb6235e37f2f94c2b2af09f9085ea9738be9dc9db40d21f9e8c0de4002",
+      "text": "dead_dc_entry_exception=00000000\ndead_text_entry_exception=00000000\npaint_color_cleanup_exception=00000000\nsettext_color_cleanup_exception=00000000\ncase=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=3 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=4 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=7 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0\ncase=9 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\nui_state_cleanup_exception=00000000\nbutton_dc_failures=0 colors=4 cleanup=1 acquired=3 released=3\n"
+    },
+    "button-negative.log": {
+      "sha256": "2896d1cb6235e37f2f94c2b2af09f9085ea9738be9dc9db40d21f9e8c0de4002",
+      "text": "dead_dc_entry_exception=00000000\ndead_text_entry_exception=00000000\npaint_color_cleanup_exception=00000000\nsettext_color_cleanup_exception=00000000\ncase=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=3 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=4 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=7 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0\ncase=9 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\nui_state_cleanup_exception=00000000\nbutton_dc_failures=0 colors=4 cleanup=1 acquired=3 released=3\n"
+    }
+  }
+}

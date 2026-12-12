@@ -1,0 +1,32 @@
+[
+  {
+    "index": 0,
+    "path": "base/ccpu386/ntthread.c",
+    "line": 107,
+    "diagnostic": "O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/ntthread.c(107): fatal error C1189: #error:  S14_DIAGNOSTIC_0"
+  },
+  {
+    "index": 1,
+    "path": "base/cvidc/sevid000.c",
+    "line": 829,
+    "diagnostic": "O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc/sevid000.c(829): fatal error C1189: #error:  S14_DIAGNOSTIC_1"
+  },
+  {
+    "index": 2,
+    "path": "base/cvidc/sevid000.c",
+    "line": 1713,
+    "diagnostic": "O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc/sevid000.c(1713): fatal error C1189: #error:  S14_DIAGNOSTIC_2"
+  },
+  {
+    "index": 3,
+    "path": "base/system/at_dma.c",
+    "line": 990,
+    "diagnostic": "O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/system/at_dma.c(990): fatal error C1189: #error:  S14_DIAGNOSTIC_3"
+  },
+  {
+    "index": 4,
+    "path": "base/system/at_dma.c",
+    "line": 997,
+    "diagnostic": "O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/system/at_dma.c(997): fatal error C1189: #error:  S14_DIAGNOSTIC_4"
+  }
+]

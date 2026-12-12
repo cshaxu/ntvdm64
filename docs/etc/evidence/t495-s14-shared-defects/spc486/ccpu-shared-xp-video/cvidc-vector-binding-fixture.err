@@ -1,0 +1,3 @@
+DWORD_RULE_ORACLE cases=24 failures=0
+LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8
+CHAIN4 mode1 word cases=512 mismatches=0

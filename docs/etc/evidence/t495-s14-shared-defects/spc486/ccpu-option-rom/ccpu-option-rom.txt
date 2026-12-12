@@ -1,0 +1,2 @@
+SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1
+CCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK

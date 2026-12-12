@@ -1,0 +1,43 @@
+{
+  "round": "callback-control-follow-up after census5",
+  "scope": "Separate observed destruction behavior from artificial private-entry checks and fixture omissions",
+  "production_source_changed": false,
+  "reduced_nonerror_points": 0,
+  "reduced_nonerror_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37406,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160736,
+  "controls": [
+    {
+      "original_line": 680,
+      "exit": 1,
+      "meaning": "Live WM_CHAR plus -> BM_SETCHECK destroys HWND; entry can have NULL spwnd on return. Without the post-send check case9 raises c0000005 before state switch.",
+      "source_sha256": "6e22d3966889355da5f30540f84e39700b5ecc174b13fb3f696092f7a6870556",
+      "log": "dead_dc_entry_exception=00000000\ndead_text_entry_exception=00000000\npaint_color_cleanup_exception=00000000\nsettext_color_cleanup_exception=00000000\ncase=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=3 fired=1 exception=00000000 foreign_capture=0 notifications=0 after_death=0\nfailure=165 error=1400\ncase=4 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=7 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0\ncase=9 fired=1 exception=c0000005 foreign_capture=1 notifications=0 after_death=0\nfailure=165 error=1400\nui_state_cleanup_exception=00000000\nbutton_dc_failures=2 colors=4 cleanup=1 acquired=3 released=3\n"
+    },
+    {
+      "original_line": 690,
+      "exit": 1,
+      "meaning": "BM_SETCHECK callback destroys HWND and captures another real window; without the post-send check case4 releases that other capture.",
+      "source_sha256": "6e495468a96873ffbaec28c83f7b692b83ddf8cdc08a5f3d2b9f8e4c4361cc2d",
+      "log": "dead_dc_entry_exception=00000000\ndead_text_entry_exception=00000000\npaint_color_cleanup_exception=00000000\nsettext_color_cleanup_exception=00000000\ncase=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=3 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=4 fired=1 exception=00000000 foreign_capture=0 notifications=0 after_death=0\nfailure=165 error=1400\ncase=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=7 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0\ncase=9 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\nui_state_cleanup_exception=00000000\nbutton_dc_failures=1 colors=4 cleanup=1 acquired=3 released=3\n"
+    },
+    {
+      "original_line": 643,
+      "exit": 1,
+      "meaning": "Without cleaned-FNID suppression, real callback scenarios case7/case9 send WM_COMMAND referencing the destroyed HWND.",
+      "source_sha256": "32a35636108424da32937c997cc450101081cd3f84e35cbeae01a8b3ed25793e",
+      "log": "dead_dc_entry_exception=00000000\ndead_text_entry_exception=00000000\npaint_color_cleanup_exception=00000000\nsettext_color_cleanup_exception=00000000\ncase=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=3 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=4 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0\ncase=7 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=1\nfailure=165 error=1400\ncase=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0\ncase=9 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=1\nfailure=165 error=1400\nui_state_cleanup_exception=00000000\nbutton_dc_failures=2 colors=4 cleanup=1 acquired=3 released=3\n"
+    },
+    {
+      "original_line": 701,
+      "exit": 99,
+      "meaning": "The no-check copy reaches _GetNextDlgGroupItem, an explicitly unimplemented fixture dependency. This is a fixture coverage limit, not evidence of a product failure.",
+      "source_sha256": "e2d04d75f0ae66d42dbee052296ebec669d523b74598f0fb784e9753b1b95405",
+      "log": "UNEXPECTED button DC dependency: _GetNextDlgGroupItem\n"
+    }
+  ],
+  "status": "680/690/643 retained pending final whole-package regression;701 remains unverified; broader audit remains active",
+  "caveat": "These independently compiled build-only controls are expected counterexamples, not failures of the current published package. Native HWND destruction is real; private object retention uses the existing fixture boundary double, not a guest-runtime proof."
+}

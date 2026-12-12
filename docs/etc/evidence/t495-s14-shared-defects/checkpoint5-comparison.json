@@ -1,0 +1,564 @@
+{
+  "head": "3249c52e6aaa471d08dacd4e596989cb49f2f058",
+  "softpc_head": "0d6e5c2376f11b9d1637c7c460bd1964c8fd41e6",
+  "softpc_status": " M docs/etc/evidence/softpc/xp-sp1-current-manifest.tsv\n M docs/proposals/m9-xp-redundant-diff-reduction.md\n M docs/states/CURRENT.md\n M src/app-softpc/softpc.new/base/bios/bootstra.c\n M src/app-softpc/softpc.new/base/bios/reset.c\n M src/app-softpc/softpc.new/base/bios/tape_io.c\n M src/app-softpc/softpc.new/base/ccpu386/c_bsic.c\n M src/app-softpc/softpc.new/base/ccpu386/c_main.c\n M src/app-softpc/softpc.new/base/ccpu386/c_reg.c\n M src/app-softpc/softpc.new/base/ccpu386/c_seg.c\n M src/app-softpc/softpc.new/base/ccpu386/c_stack.c\n M src/app-softpc/softpc.new/base/ccpu386/c_xcptn.c\n M src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c\n M src/app-softpc/softpc.new/base/ccpu386/fpu.c\n M src/app-softpc/softpc.new/base/comms/com.c\n M src/app-softpc/softpc.new/base/comms/printer.c\n M src/app-softpc/softpc.new/base/comms/printer_.c\n M src/app-softpc/softpc.new/base/disks/fdisk.c\n M src/app-softpc/softpc.new/base/disks/floppy.c\n M src/app-softpc/softpc.new/base/disks/floppy_i.c\n M src/app-softpc/softpc.new/base/inc/base_def.h\n M src/app-softpc/softpc.new/base/inc/bios.h\n M src/app-softpc/softpc.new/base/inc/config.h\n M src/app-softpc/softpc.new/base/inc/cpu4.h\n M src/app-softpc/softpc.new/base/inc/dma.h\n M src/app-softpc/softpc.new/base/inc/egagraph.h\n M src/app-softpc/softpc.new/base/inc/error.h\n M src/app-softpc/softpc.new/base/inc/gfx_upd.h\n M src/app-softpc/softpc.new/base/inc/gvi.h\n M src/app-softpc/softpc.new/base/inc/host.h\n M src/app-softpc/softpc.new/base/inc/host_com.h\n M src/app-softpc/softpc.new/base/inc/host_lpt.h\n M src/app-softpc/softpc.new/base/inc/ica.h\n M src/app-softpc/softpc.new/base/inc/ios.h\n M src/app-softpc/softpc.new/base/inc/mouse_io.h\n M src/app-softpc/softpc.new/base/inc/rs232.h\n M src/app-softpc/softpc.new/base/inc/sas.h\n M src/app-softpc/softpc.new/base/inc/suplib.h\n M src/app-softpc/softpc.new/base/inc/video.h\n M src/app-softpc/softpc.new/base/inc/xt.h\n M src/app-softpc/softpc.new/base/keymouse/keyba.c\n M src/app-softpc/softpc.new/base/keymouse/keybd_io.c\n M src/app-softpc/softpc.new/base/keymouse/mouse.c\n M src/app-softpc/softpc.new/base/support/time_day.c\n M src/app-softpc/softpc.new/base/system/at_dma.c\n M src/app-softpc/softpc.new/base/system/cmos.c\n M src/app-softpc/softpc.new/base/system/ica.c\n M src/app-softpc/softpc.new/base/system/illegalp.c\n M src/app-softpc/softpc.new/base/system/quick_ev.c\n M src/app-softpc/softpc.new/base/system/rom.c\n M src/app-softpc/softpc.new/base/system/timer.c\n M src/app-softpc/softpc.new/base/system/timestrb.c\n M src/app-softpc/softpc.new/base/video/cga.c\n M src/app-softpc/softpc.new/base/video/ega_prts.c\n M src/app-softpc/softpc.new/base/video/ega_read.c\n M src/app-softpc/softpc.new/base/video/ega_vide.c\n M src/app-softpc/softpc.new/base/video/ega_writ.c\n M src/app-softpc/softpc.new/base/video/gfx_updt.c\n M src/app-softpc/softpc.new/base/video/gvi.c\n M src/app-softpc/softpc.new/base/video/v7_video.c\n M src/app-softpc/softpc.new/base/video/vga_mode.c\n M src/app-softpc/softpc.new/base/video/vga_prts.c\n M src/app-softpc/softpc.new/base/video/vga_vide.c\n M src/app-softpc/softpc.new/base/video/video.c\n M src/app-softpc/softpc.new/base/video/video_io.c\n M src/app-softpc/softpc.new/host/inc/cfpu_def.h\n M src/app-softpc/softpc.new/host/inc/error.h\n M src/app-softpc/softpc.new/host/inc/host_cpu.h\n M src/app-softpc/softpc.new/host/inc/insignia.h\n M src/app-softpc/softpc.new/host/inc/nt_event.h\n M src/app-softpc/softpc.new/host/inc/nt_fulsc.h\n M src/app-softpc/softpc.new/host/inc/nt_uis.h\n M src/app-softpc/softpc.new/host/src/nt_cga.c\n M src/app-softpc/softpc.new/host/src/nt_graph.c\n M src/app-softpc/softpc.new/host/src/nt_keycd.c\n",
+  "method": "Raw byte lines, retaining line endings and #line; no whitespace/exclusion normalization. Missing SoftPC counterpart is null.",
+  "rows": [
+    {
+      "path": "src/mvdm-host/dpmi32/data.c",
+      "source_sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087",
+      "xp_blob": "324beba1456cb37f9d9ca461a23158cf50e5d34d",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 2,
+        "added": 34,
+        "deleted": 2
+      },
+      "xp_after": {
+        "points": 2,
+        "added": 34,
+        "deleted": 2
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiint.c",
+      "source_sha256": "d5562074badd153c8276d3cb3576e937ab3bb5cf2cdceb8808fdd3441e52713d",
+      "xp_blob": "0893ad911182976ad213fba7f9917236cbb741a3",
+      "patch": {
+        "points": 1,
+        "added": 2,
+        "deleted": 3
+      },
+      "xp_before": {
+        "points": 55,
+        "added": 247,
+        "deleted": 106
+      },
+      "xp_after": {
+        "points": 55,
+        "added": 246,
+        "deleted": 106
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/virtual.c",
+      "source_sha256": "a1d8c1e51f045fa3ad9ca8c26c9f24aaa3cfc077eb383512eb72fb4cd69f71d4",
+      "xp_blob": "19cd34034b25adc8cdd8cc36105e650159619781",
+      "patch": {
+        "points": 2,
+        "added": 0,
+        "deleted": 7
+      },
+      "xp_before": {
+        "points": 5,
+        "added": 11,
+        "deleted": 2
+      },
+      "xp_after": {
+        "points": 3,
+        "added": 4,
+        "deleted": 2
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c",
+      "source_sha256": "041d144382d87c9896e95f1a2662a16d1d39a0f3b8f29cf4e847bc9e04c65046",
+      "xp_blob": "69fe8c7670caaa76717d442c9b4ec4454de9ef20",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 24,
+        "added": 34,
+        "deleted": 11
+      },
+      "xp_after": {
+        "points": 23,
+        "added": 33,
+        "deleted": 10
+      },
+      "softpc_sha256": "e9de68af4ce36597e9d92b8c9903d1d1fab68d5ae6e70d82fd257545c257bc51",
+      "softpc_before": {
+        "points": 1,
+        "added": 664,
+        "deleted": 608
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 664,
+        "deleted": 608
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "source_sha256": "14f63bddba44c165dae37d85bdcba8d18aa9b59910dea11c17779d3ef775047e",
+      "xp_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+      "patch": {
+        "points": 8,
+        "added": 9,
+        "deleted": 12
+      },
+      "xp_before": {
+        "points": 30,
+        "added": 290,
+        "deleted": 59
+      },
+      "xp_after": {
+        "points": 31,
+        "added": 288,
+        "deleted": 60
+      },
+      "softpc_sha256": "c3670520e0c3643aaa32dd9317a778992b208e7775d56f4c0a9b91df2385c35a",
+      "softpc_before": {
+        "points": 1,
+        "added": 2191,
+        "deleted": 1979
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 2188,
+        "deleted": 1979
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "source_sha256": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587",
+      "xp_blob": "097f86dbefa9850772deb198901e74ec0b26751a",
+      "patch": {
+        "points": 9,
+        "added": 11,
+        "deleted": 11
+      },
+      "xp_before": {
+        "points": 91,
+        "added": 63,
+        "deleted": 93
+      },
+      "xp_after": {
+        "points": 100,
+        "added": 74,
+        "deleted": 104
+      },
+      "softpc_sha256": "0839842ef778a8f8fd87fa06ff3918e818ade1b234febb7a9e00767b1fd0eff9",
+      "softpc_before": {
+        "points": 1,
+        "added": 3118,
+        "deleted": 3114
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 3118,
+        "deleted": 3114
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/diskbios.c",
+      "source_sha256": "b96c0683127e8e7b66ae7482b6f6c048c222dc91e272710328b4a9d36edfd7ff",
+      "xp_blob": "05e7caacf50b37a28fda01affebef3708b2b7865",
+      "patch": {
+        "points": 1,
+        "added": 2,
+        "deleted": 2
+      },
+      "xp_before": {
+        "points": 47,
+        "added": 49,
+        "deleted": 1098
+      },
+      "xp_after": {
+        "points": 48,
+        "added": 51,
+        "deleted": 1100
+      },
+      "softpc_sha256": "0d9cc0c04d329c2e9547679388adff790a9a524ebda23033d77d9ddc5ab76fb9",
+      "softpc_before": {
+        "points": 1,
+        "added": 1091,
+        "deleted": 1296
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 1091,
+        "deleted": 1296
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/at_dma.c",
+      "source_sha256": "8ebf9a18ecd47b334315047c2f52fd183982c964cc31baf3accf29d5055bfe9c",
+      "xp_blob": "2216dff4024d333f9c35f801d39254a6db668eae",
+      "patch": {
+        "points": 13,
+        "added": 29,
+        "deleted": 17
+      },
+      "xp_before": {
+        "points": 29,
+        "added": 29,
+        "deleted": 94
+      },
+      "xp_after": {
+        "points": 41,
+        "added": 58,
+        "deleted": 111
+      },
+      "softpc_sha256": "32cf98e8f242385629833193e343816fa4d59fea92c91d3d479912873f8fc8ae",
+      "softpc_before": {
+        "points": 1,
+        "added": 982,
+        "deleted": 1110
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 994,
+        "deleted": 1110
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/rom.c",
+      "source_sha256": "3d0b4af801d037f0cdc656539c5b0468357fd6d74a07267250d408fb6d19161e",
+      "xp_blob": "73cc1b2b467e40ab1a3ad0a0a608a598fea182a6",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 48,
+        "added": 48,
+        "deleted": 257
+      },
+      "xp_after": {
+        "points": 49,
+        "added": 49,
+        "deleted": 258
+      },
+      "softpc_sha256": "aff2bd58d1d83553fab0968d3c0e861340aec48f9454b02324930df2dcccf9fc",
+      "softpc_before": {
+        "points": 1,
+        "added": 679,
+        "deleted": 700
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 679,
+        "deleted": 700
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "source_sha256": "6f8b3c5ffa963b8c6d8c3a114a8d3bbc83b1955befef294cb58ea6c1d9ac71e3",
+      "xp_blob": "29d354123cbeeb6ac3d0989169d1c2eda37dd156",
+      "patch": {
+        "points": 1,
+        "added": 3,
+        "deleted": 3
+      },
+      "xp_before": {
+        "points": 46,
+        "added": 48,
+        "deleted": 339
+      },
+      "xp_after": {
+        "points": 47,
+        "added": 51,
+        "deleted": 342
+      },
+      "softpc_sha256": "a0acb4794c638aeeede78cbd0881b97f4394d8b20089be638bcff64de2b1204f",
+      "softpc_before": {
+        "points": 2,
+        "added": 735,
+        "deleted": 758
+      },
+      "softpc_after": {
+        "points": 2,
+        "added": 735,
+        "deleted": 758
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "source_sha256": "8d977956a93dc3e9c9de6c358de020030a88688c7286917e01dda113ab7724fd",
+      "xp_blob": "fd2a5e4ec2332725d03a46a2e38f79fc824b6d80",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 32,
+        "added": 34,
+        "deleted": 330
+      },
+      "xp_after": {
+        "points": 33,
+        "added": 35,
+        "deleted": 331
+      },
+      "softpc_sha256": "9c0e0e4cfa1d4be402c3bfb6bd30d76d8ba0a810fac9d2f2d1ea7d77e61310d7",
+      "softpc_before": {
+        "points": 1,
+        "added": 571,
+        "deleted": 577
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 571,
+        "deleted": 577
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+      "source_sha256": "0d2a88d538cf684db8950a3444b39dce820c04b311fac93c1aecb6bc7ef9ced6",
+      "xp_blob": "dae209a7e26fdd8e62315b1159f253a64f082d47",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 26,
+        "added": 26,
+        "deleted": 83
+      },
+      "xp_after": {
+        "points": 27,
+        "added": 27,
+        "deleted": 84
+      },
+      "softpc_sha256": "e847c12e446e81eaf05e59aff680b5805665ba8c73a11ee01650da5184d4e44a",
+      "softpc_before": {
+        "points": 1,
+        "added": 1199,
+        "deleted": 1205
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 1199,
+        "deleted": 1205
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "source_sha256": "d6b41219b93f3cb9b679d519353fc6b6199fe89250286b63c998f2baed0804f1",
+      "xp_blob": "c23e8c4069f3fce478dfa6cf0b77f9fc1061a6a9",
+      "patch": {
+        "points": 2,
+        "added": 2,
+        "deleted": 3
+      },
+      "xp_before": {
+        "points": 125,
+        "added": 242,
+        "deleted": 690
+      },
+      "xp_after": {
+        "points": 125,
+        "added": 241,
+        "deleted": 690
+      },
+      "softpc_sha256": "52420556b0e0dd42d4e0cbd107f1905ee3616719ae9c1896a6c2ce4224fa3f39",
+      "softpc_before": {
+        "points": 1,
+        "added": 2542,
+        "deleted": 2431
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 2541,
+        "deleted": 2431
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+      "source_sha256": "c25e20302761d78dd8d5f8b6d5103f52f4daaa0d024dbad515a00ea171e1bcc8",
+      "xp_blob": "3dce61e0e95e7b6a73b21046da92f8de4ecbca7c",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 2,
+        "added": 5,
+        "deleted": 1
+      },
+      "xp_after": {
+        "points": 2,
+        "added": 5,
+        "deleted": 1
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "source_sha256": "e9e4dcb3475fdf901a7985b8c84e566ee7e139279c2eaef22f34bd41d7431e2e",
+      "xp_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "patch": {
+        "points": 10,
+        "added": 4,
+        "deleted": 13
+      },
+      "xp_before": {
+        "points": 50,
+        "added": 363,
+        "deleted": 242
+      },
+      "xp_after": {
+        "points": 50,
+        "added": 354,
+        "deleted": 242
+      },
+      "softpc_sha256": "446f37e8621f132f686b61e17982c0ca1e3b642278d61d068c0c5b9f62e47971",
+      "softpc_before": {
+        "points": 1,
+        "added": 3083,
+        "deleted": 2437
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 3074,
+        "deleted": 2437
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_vga.c",
+      "source_sha256": "45dd0a1bca72252fb4fbfb5c35c56523f14f188b843358ea1a2324fff2825ea9",
+      "xp_blob": "285042ac9cdbd9b1849abd5d0e6e4647264c8534",
+      "patch": {
+        "points": 2,
+        "added": 1,
+        "deleted": 10
+      },
+      "xp_before": {
+        "points": 7,
+        "added": 15,
+        "deleted": 553
+      },
+      "xp_after": {
+        "points": 6,
+        "added": 6,
+        "deleted": 553
+      },
+      "softpc_sha256": "8cecf2914ff689ad7c8e304754c15a74884c35e54b6a14a5d7075bab5844a284",
+      "softpc_before": {
+        "points": 1,
+        "added": 1650,
+        "deleted": 1662
+      },
+      "softpc_after": {
+        "points": 1,
+        "added": 1641,
+        "deleted": 1662
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "source_sha256": "57eed981718640610abdcb2ed110ef7f8ae4dc113b3e936ca4bac74a02ec8249",
+      "xp_blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "patch": {
+        "points": 2,
+        "added": 1,
+        "deleted": 3
+      },
+      "xp_before": {
+        "points": 25,
+        "added": 117,
+        "deleted": 101
+      },
+      "xp_after": {
+        "points": 25,
+        "added": 115,
+        "deleted": 101
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/mvdm-host/wow32/walias.c",
+      "source_sha256": "31cc79fe3ebcf63f7b31508a5201c6b110544d53558ab4d05de0941464522f9c",
+      "xp_blob": "0918bb2c9085bdb974c7998927155a2cb13da540",
+      "patch": {
+        "points": 2,
+        "added": 1,
+        "deleted": 2
+      },
+      "xp_before": {
+        "points": 6,
+        "added": 140,
+        "deleted": 128
+      },
+      "xp_after": {
+        "points": 6,
+        "added": 139,
+        "deleted": 128
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/non-mvdm/base/win32/server/srvvdm.c",
+      "source_sha256": "000ece9abbc99a7412e6831c008209b5885a6fff3561fefbc548f9ad8c520a3b",
+      "xp_blob": "c9ade98c7d96bee55bf094ee4fd116844e918893",
+      "patch": {
+        "points": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      "xp_before": {
+        "points": 14,
+        "added": 96,
+        "deleted": 22
+      },
+      "xp_after": {
+        "points": 14,
+        "added": 96,
+        "deleted": 22
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "source_sha256": "6b3a3b985ecc689bce2256902269ac65466a2ba11b62133dc77a5768f08d154a",
+      "xp_blob": "8e51fc19006730db78acf2de4635ebe31eacbbd6",
+      "patch": {
+        "points": 2,
+        "added": 0,
+        "deleted": 4
+      },
+      "xp_before": {
+        "points": 13,
+        "added": 69,
+        "deleted": 2
+      },
+      "xp_after": {
+        "points": 11,
+        "added": 65,
+        "deleted": 2
+      },
+      "softpc_sha256": null,
+      "softpc_before": null,
+      "softpc_after": null
+    }
+  ]
+}

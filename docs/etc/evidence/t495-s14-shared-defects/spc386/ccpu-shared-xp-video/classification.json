@@ -1,0 +1,9 @@
+{
+  "suite": "ccpu-shared-xp-video",
+  "cases": [
+    {
+      "name": "cvidc-vector-binding-fixture",
+      "kind": "unit"
+    }
+  ]
+}

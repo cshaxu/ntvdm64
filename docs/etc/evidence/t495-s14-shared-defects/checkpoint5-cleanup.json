@@ -1,0 +1,19 @@
+{
+  "time": "2026-12-11T16:02:22.1407096-08:00",
+  "retained": "assets/release final package, guest baseline, build caches, source and concise evidence",
+  "winnt": "untouched",
+  "owned_packages": [
+    {
+      "processes": 0,
+      "removed": true,
+      "path": "O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\runtime4",
+      "bytes": 8857016.0
+    },
+    {
+      "processes": 0,
+      "removed": true,
+      "path": "O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\runtime5",
+      "bytes": 8855992.0
+    }
+  ]
+}

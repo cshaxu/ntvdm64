@@ -39,7 +39,6 @@ worker_unit("obj/adapter-wow-worker/wow_user_session_binding.obj" "${NTVDM_REPO}
 worker_unit("obj/adapter-win32/console_compat.obj" "${NTVDM_REPO}/src/compat/console_compat.c" "${profile_22}")
 worker_unit("obj/adapter-wow-worker/wow_gdi_alias.obj" "${NTVDM_REPO}/src/compat/wow_gdi_alias.c" "${profile_22}")
 worker_unit("obj/adapter-win32/dem_restart_hint.obj" "${NTVDM_REPO}/src/compat/dem_restart_hint.c" "${profile_22}")
-worker_unit("obj/adapter-win32/invalid_virtual_instance.obj" "${NTVDM_REPO}/src/compat/invalid_virtual_instance.c" "${profile_22}")
 worker_unit("obj/adapter-softpc/mvdm_softpc_ccpu_wait.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_ccpu_wait.c" "${profile_22}")
 worker_unit("obj/lib-win32/crt-compat/crt_compat.obj" "${NTVDM_REPO}/src/lib-win32/crt-compat/crt_compat.c" "${profile_23}")
 worker_archive("lib-crt-compat.lib"
@@ -755,7 +754,7 @@ worker_unit("obj/compat/v7_pointer.obj" "${NTVDM_REPO}/src/compat/v7_pointer.c" 
 worker_unit("obj/compat/console_text.obj" "${NTVDM_REPO}/src/compat/console_text.c" "${profile_22}")
 worker_unit("obj/compat/console_legacy.obj" "${NTVDM_REPO}/src/compat/console_legacy.c" "${profile_22}")
 worker_archive("softpc-win32-bindings.lib"
-  "obj/adapter-win32/console_client.obj" "obj/adapter-win32/worker_lifecycle.obj" "obj/adapter-win32/command_process_compat.obj" "obj/adapter-win32/wow_private_unavailable.obj" "obj/adapter-win32/wow_hard_error_dialog.obj" "obj/adapter-win32/wow_hard_error_decoder.obj" "obj/opennt-abi-host-compat/opennt_support_rtl.obj" "obj/opennt-abi-host-compat/console_grid.obj" "obj/adapter-win32/console_compat.obj" "obj/adapter-win32/dem_restart_hint.obj" "obj/adapter-win32/invalid_virtual_instance.obj" "obj/compat/console_graphics.obj" "obj/compat/console_bitmap.obj" "obj/compat/v7_pointer.obj" "obj/compat/console_text.obj" "obj/compat/console_legacy.obj" "obj/compat/console_services.obj" "obj/compat/console_activation.obj")
+  "obj/adapter-win32/console_client.obj" "obj/adapter-win32/worker_lifecycle.obj" "obj/adapter-win32/command_process_compat.obj" "obj/adapter-win32/wow_private_unavailable.obj" "obj/adapter-win32/wow_hard_error_dialog.obj" "obj/adapter-win32/wow_hard_error_decoder.obj" "obj/opennt-abi-host-compat/opennt_support_rtl.obj" "obj/opennt-abi-host-compat/console_grid.obj" "obj/adapter-win32/console_compat.obj" "obj/adapter-win32/dem_restart_hint.obj" "obj/compat/console_graphics.obj" "obj/compat/console_bitmap.obj" "obj/compat/v7_pointer.obj" "obj/compat/console_text.obj" "obj/compat/console_legacy.obj" "obj/compat/console_services.obj" "obj/compat/console_activation.obj")
 worker_unit("obj/compat/command_services.obj" "${NTVDM_REPO}/src/compat/command_services.c" "${profile_24}")
 worker_unit("obj/compat/command_process.obj" "${NTVDM_REPO}/src/compat/command_process.c" "${profile_24}")
 worker_unit("obj/compat/vdm_control.obj" "${NTVDM_REPO}/src/compat/vdm_control.c" "${profile_24}")

@@ -1,0 +1,277 @@
+{
+  "scope": "audited-unit-checkpoint",
+  "cpuProfile": "spc486",
+  "cpuProfiles": [
+    "spc486",
+    "spc386"
+  ],
+  "passed": true,
+  "componentCoverage": {
+    "coverage": [
+      {
+        "name": "addon",
+        "kind": "direct",
+        "runs": 34
+      },
+      {
+        "name": "common",
+        "kind": "direct",
+        "runs": 9
+      },
+      {
+        "name": "compat",
+        "kind": "direct",
+        "runs": 219
+      },
+      {
+        "name": "frontend-base",
+        "kind": "direct",
+        "runs": 4
+      },
+      {
+        "name": "lib-nxvm",
+        "kind": "direct",
+        "runs": 120
+      },
+      {
+        "name": "lib-softpc",
+        "kind": "direct",
+        "runs": 4
+      },
+      {
+        "name": "lib-win32",
+        "kind": "direct",
+        "runs": 95
+      },
+      {
+        "name": "mvdm-guest",
+        "kind": "external-guest",
+        "runs": 0
+      },
+      {
+        "name": "mvdm-host",
+        "kind": "direct",
+        "runs": 221
+      },
+      {
+        "name": "non-mvdm",
+        "kind": "direct",
+        "runs": 18
+      },
+      {
+        "name": "ntcon-exe",
+        "kind": "direct",
+        "runs": 12
+      },
+      {
+        "name": "nthook-dll",
+        "kind": "direct",
+        "runs": 2
+      },
+      {
+        "name": "ntmon-exe",
+        "kind": "direct",
+        "runs": 6
+      },
+      {
+        "name": "ntsrv-exe",
+        "kind": "direct",
+        "runs": 10
+      },
+      {
+        "name": "ntvdm-exe",
+        "kind": "direct",
+        "runs": 49
+      },
+      {
+        "name": "ntvdmd-dll",
+        "kind": "provider",
+        "owner": "mvdm-host",
+        "witness": {
+          "lane": "host-objects",
+          "suite": "debugger-segment-notice",
+          "case": "debugger-segment-notice-test"
+        },
+        "runs": 1
+      },
+      {
+        "name": "ntvwm-exe",
+        "kind": "direct",
+        "runs": 9
+      },
+      {
+        "name": "run16-exe",
+        "kind": "direct",
+        "runs": 6
+      },
+      {
+        "name": "vdmredir-dll",
+        "kind": "direct",
+        "runs": 1
+      },
+      {
+        "name": "vjoy-dll",
+        "kind": "provider",
+        "owner": "mvdm-host",
+        "witness": {
+          "lane": "native-contracts",
+          "profile": "vjoy-gameport",
+          "case": "vjoy-gameport-test"
+        },
+        "runs": 1
+      },
+      {
+        "name": "worker-base",
+        "kind": "direct",
+        "runs": 8
+      },
+      {
+        "name": "wow32-dll",
+        "kind": "direct",
+        "runs": 7
+      }
+    ],
+    "uncovered": [],
+    "unknown": []
+  },
+  "uncoveredAddons": [],
+  "preparationMs": 1352,
+  "buildMs": 171630,
+  "executionMs": 68458,
+  "elapsedMs": 198941,
+  "package": "EDD0FEF3-079A-4040-B0FE-D1A1816EE5DD",
+  "cases": 874,
+  "outsideSelection": 194,
+  "lanes": {
+    "test-support": 36,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 107,
+    "host-objects": 270,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 15,
+    "cpu-host-spc386": 73
+  },
+  "checkpoint_sha256": "888800a5edf29c9fef3a8362647e5f67129a0f4fd639d72bcade00c069b19f8e",
+  "full": "not accepted for this package; shared broker/audio must not disturb owner hand testing",
+  "audit_complete": false,
+  "commit_push": "not performed",
+  "source_files": [
+    {
+      "path": "src/compat/include/invalid_virtual_instance.h",
+      "sha256": null
+    },
+    {
+      "path": "src/compat/invalid_virtual_instance.c",
+      "sha256": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/virtual.c",
+      "sha256": "a1d8c1e51f045fa3ad9ca8c26c9f24aaa3cfc077eb383512eb72fb4cd69f71d4"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c",
+      "sha256": "041d144382d87c9896e95f1a2662a16d1d39a0f3b8f29cf4e847bc9e04c65046"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "sha256": "fa01ac7819d9c4577c6d0a3b552a0c8040fca6b4e5c019cca3650b3a3d5286b2"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "sha256": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/diskbios.c",
+      "sha256": "b96c0683127e8e7b66ae7482b6f6c048c222dc91e272710328b4a9d36edfd7ff"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/at_dma.c",
+      "sha256": "8ebf9a18ecd47b334315047c2f52fd183982c964cc31baf3accf29d5055bfe9c"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/rom.c",
+      "sha256": "3d0b4af801d037f0cdc656539c5b0468357fd6d74a07267250d408fb6d19161e"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "sha256": "6f8b3c5ffa963b8c6d8c3a114a8d3bbc83b1955befef294cb58ea6c1d9ac71e3"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "sha256": "8d977956a93dc3e9c9de6c358de020030a88688c7286917e01dda113ab7724fd"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+      "sha256": "0d2a88d538cf684db8950a3444b39dce820c04b311fac93c1aecb6bc7ef9ced6"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "sha256": "d6b41219b93f3cb9b679d519353fc6b6199fe89250286b63c998f2baed0804f1"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rez.c",
+      "sha256": "c25e20302761d78dd8d5f8b6d5103f52f4daaa0d024dbad515a00ea171e1bcc8"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "sha256": "e9e4dcb3475fdf901a7985b8c84e566ee7e139279c2eaef22f34bd41d7431e2e"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_vga.c",
+      "sha256": "45dd0a1bca72252fb4fbfb5c35c56523f14f188b843358ea1a2324fff2825ea9"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "sha256": "62f117ff2debf8443d391b8413b52ce125b6b5594379796ce88c7cdbbbf7eb93"
+    },
+    {
+      "path": "test/integration/ccpu/ccpu_bios_access_test.c",
+      "sha256": "f4d1ea77f017267d65dc86aae0ca8ef040adaf405719ab666116f0090268a1c3"
+    },
+    {
+      "path": "test/integration/ccpu/ccpu_bounded_execution_fixture.c",
+      "sha256": "4a8eae0feba0e8a501d839172b4278f268bb3f05aabf5d1542471eed22ef2b20"
+    },
+    {
+      "path": "test/integration/ccpu/cvidc_vector_binding_fixture.c",
+      "sha256": "4ee5875bb296365fc4d04e0628cdb8a0da9cfac2e304a13671575f820a6be416"
+    },
+    {
+      "path": "test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c",
+      "sha256": "4786415ae7592d28bdd0507dec051f1fc843965df26ebf187b154e9a8d71ce4d"
+    },
+    {
+      "path": "test/mvdm-host/softpc.new/base/bios/niddb_object_contract_fixture.c",
+      "sha256": "c003a10744d1e81cfbc54972477cb38996a54da6e374cef5eaebf5e31b264551"
+    },
+    {
+      "path": "test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c",
+      "sha256": "2f552d7a7611b6725b92d30d4b3ef3e114b76f5b5051a772bc597b2deca01f28"
+    },
+    {
+      "path": "test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c",
+      "sha256": "b8569632395a18d878e6803c7e7fff7235968bf4f4de7e217f7a808bf4b9afc2"
+    },
+    {
+      "path": "test/support/cvidc_sas_fixture.c",
+      "sha256": "feabd62ceae728cee5c5688986e8e7558e76f5f955fd3a49fcee5c635d386e0d"
+    },
+    {
+      "path": "test/support/unit/verify-native-contracts.mjs",
+      "sha256": "b187b887fef13b03a404b035f6c78e72b1fcbd249f18887a08364541848c9eaf"
+    },
+    {
+      "path": "tools/build/worker/cpu-tests.cmake",
+      "sha256": "3d48ca93e293bd8cffcad92b8744762b7b6b1b710b3e325ced8b9c54a49d24a3"
+    },
+    {
+      "path": "tools/build/worker/units.cmake",
+      "sha256": "4c56beab5bac1308e1bfdf734e7bb275c9b14094b52adac2f1182488efdeac41"
+    },
+    {
+      "path": "test/integration/ccpu/dma_transfer_fixture.c",
+      "sha256": "d359b463cbaef157c3e4f752061b1f4404273c9c1b38b77f38ab3d867860a0cc"
+    }
+  ]
+}

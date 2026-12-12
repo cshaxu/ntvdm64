@@ -4059,7 +4059,7 @@ static void BaseProcessView(PCSR_PROCESS process, OPENNT_BASE_PROCESS_VIEW *view
 }
 static BOOL BaseThreadView(PCSR_THREAD thread, HANDLE *process, ULONG **count)
 {
-    if(!thread || !thread->Process)return FALSE;
+    if(!thread->Process)return FALSE;
     *process=thread->Process->ProcessHandle;
     *count=&thread->ImpersonateCount;
     return TRUE;

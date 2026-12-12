@@ -1,0 +1,9 @@
+{
+  "removed": [
+    "O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\runtime",
+    "O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\runtime2",
+    "O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\runtime3"
+  ],
+  "retained": "runtime4 is the current isolated acceptance package",
+  "time": "2026-12-11T14:51:04.1860651-08:00"
+}

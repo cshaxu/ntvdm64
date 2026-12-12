@@ -1,0 +1,132 @@
+{
+  "round": "private guest-location pointer cleanup",
+  "source": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+  "source_sha256": "14f63bddba44c165dae37d85bdcba8d18aa9b59910dea11c17779d3ef775047e",
+  "removed_nonerror_points": 0,
+  "removed_nonerror_lines": 1,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37405,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160735,
+  "removed_checks": [
+    "mvdm_guest_location_copy_to_guest source buffer NULL",
+    "mvdm_guest_location_acquire_vm output pointer NULL, including conditional initialization",
+    "mvdm_guest_location_release wrapper pointer NULL"
+  ],
+  "producer_evidence": [
+    "cmdmisc.c cmdGetCurrentDir passes RootName or lpszCurDir arrays",
+    "mvdm_cpu_access provider binds copy_to_guest to the same helper; mvdm_redirector_async.c completion passes its two-byte words array",
+    "DEM read/write, command-services acquire_vm and redirector acquire_location all pass addresses of local mvdm_guest_location_lease objects",
+    "Every direct/provider release caller passes an address of its local wrapper; failure cleanup legitimately passes an empty wrapper, not a NULL wrapper pointer"
+  ],
+  "preserved": [
+    "Empty wrapper initialization for real failed-acquire cleanup",
+    "lease->lease NULL handling for common failed/repeated cleanup",
+    "Instance context validation and generation/lease ownership",
+    "Real guest address, paging, VM base overflow and access checks",
+    "Public mvdm_softpc_guest_memory_acquire output checks are not classified by the private helper argument evidence"
+  ],
+  "unit_suites": {
+    "passed": [
+      {
+        "suite": "guest-memory",
+        "architecture": "x86",
+        "nativeRuns": 4
+      },
+      {
+        "suite": "guest-memory",
+        "architecture": "x64",
+        "nativeRuns": 4
+      }
+    ]
+  },
+  "cpu_results": {
+    "spc486": {
+      "result": {
+        "passed": true,
+        "scope": "ccpu-shared-xp-sas-disk"
+      },
+      "marker": "CCPU_BIOS_ACCESS cases=132 failures=0\n",
+      "timings": {
+        "cpuProfile": "spc486",
+        "builds": [
+          {
+            "architecture": "x86",
+            "graph": "worker",
+            "targets": [
+              "ccpu-bios-access-test.exe"
+            ],
+            "elapsedMs": 35909,
+            "pid": 13748,
+            "exit": 0,
+            "started": "2026-12-11T23:22:48.680Z",
+            "finished": "2026-12-11T23:23:24.588Z"
+          }
+        ],
+        "cases": [
+          {
+            "profile": "ccpu-shared-xp-sas-disk",
+            "case": "ccpu-bios-access-test",
+            "architecture": "x86",
+            "component": "mvdm-host",
+            "elapsedMs": 186,
+            "exit": 0,
+            "expectedExit": 0,
+            "passed": true
+          }
+        ],
+        "preparationMs": 3,
+        "elapsedMs": 36111
+      },
+      "inputs": {
+        "O:\\repos.hobby\\ntvdm64\\test\\support\\unit\\verify-native-contracts.mjs": "B187B887FEF13B03A404B035F6C78E72B1FCBD249F18887A08364541848C9EAF",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "14F63BDDBA44C165DAE37D85BDCBA8D18AA9B59910DEA11C17779D3EF775047E",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\disks\\diskbios.c": "B96C0683127E8E7B66AE7482B6F6C048C222DC91E272710328B4A9D36EDFD7FF"
+      }
+    },
+    "spc386": {
+      "result": {
+        "passed": true,
+        "scope": "ccpu-shared-xp-sas-disk"
+      },
+      "marker": "CCPU_BIOS_ACCESS cases=132 failures=0\n",
+      "timings": {
+        "cpuProfile": "spc386",
+        "builds": [
+          {
+            "architecture": "x86",
+            "graph": "worker",
+            "targets": [
+              "ccpu-bios-access-test.exe"
+            ],
+            "elapsedMs": 29923,
+            "pid": 27480,
+            "exit": 0,
+            "started": "2026-12-11T23:23:24.921Z",
+            "finished": "2026-12-11T23:23:54.844Z"
+          }
+        ],
+        "cases": [
+          {
+            "profile": "ccpu-shared-xp-sas-disk",
+            "case": "ccpu-bios-access-test",
+            "architecture": "x86",
+            "component": "mvdm-host",
+            "elapsedMs": 141,
+            "exit": 0,
+            "expectedExit": 0,
+            "passed": true
+          }
+        ],
+        "preparationMs": 2,
+        "elapsedMs": 30078
+      },
+      "inputs": {
+        "O:\\repos.hobby\\ntvdm64\\test\\support\\unit\\verify-native-contracts.mjs": "B187B887FEF13B03A404B035F6C78E72B1FCBD249F18887A08364541848C9EAF",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "14F63BDDBA44C165DAE37D85BDCBA8D18AA9B59910DEA11C17779D3EF775047E",
+        "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\disks\\diskbios.c": "B96C0683127E8E7B66AE7482B6F6C048C222DC91E272710328B4A9D36EDFD7FF"
+      }
+    }
+  },
+  "delivery": "Unpublished source follow-up; EDD0FEF3 package and O:/WINNT unchanged; full final delivery remains pending"
+}

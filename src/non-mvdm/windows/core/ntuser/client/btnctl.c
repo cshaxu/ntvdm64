@@ -658,8 +658,6 @@ BOOL xxxBNSetCapture(
 
     BUTTONSTATE(pbutn) |= codeMouse;
 
-    if (!pwnd) return FALSE;
-#line 610
     CheckLock(pwnd);
 
     if (!(BUTTONSTATE(pbutn) & BST_CAPTURED)) {
@@ -728,8 +726,6 @@ void xxxBNReleaseCapture(
     TL tlpwndT;
     PWND pwnd = pbutn->spwnd;
 
-    if (!pwnd) return;
-#line 676
     CheckLock(pwnd);
 
     if (BUTTONSTATE(pbutn) & BST_PUSHED) {

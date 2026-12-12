@@ -1,0 +1,10 @@
+ccpu386SimulatePtr id:0x3724 called with Bad Id
+ccpu386ThrdExptnPtr id:0x3724 called with Bad Id
+ccpu386exitthread id:0x3724 called with Bad Id
+ccpu386exitthread TlsSetValue failed (err:0x57)
+ccpu386exitthread tid:0x9e0 simid 0x1 TlsGetValue failed (err:0)
+ccpu386ThrdExptnPtr id:0x9e0 TlsGetValue failed (err:0)
+ccpu386exitthread TlsSetValue failed (err:0x57)
+ccpu386exitthread tid:0x4934 simid 0x1 TlsGetValue failed (err:0)
+ccpu386ThrdExptnPtr id:0x4934 TlsGetValue failed (err:0)
+CCPU_TLS_LIFETIME checks=34 failures=0

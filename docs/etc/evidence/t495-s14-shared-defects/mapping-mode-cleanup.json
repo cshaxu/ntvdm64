@@ -1,0 +1,5 @@
+{
+  "removed": "invented mode99 rejection: production call sites pass VDM_PM, VDM_V86 or getMODE; restore original pm=(mode==VDM_PM) dispatch",
+  "test": "remove cast99 bad-enum fixture; retain real PM/V86, GDT, paging, bounds and base-query tests",
+  "pending": "owner start/end and external pointer contract separately audited"
+}
