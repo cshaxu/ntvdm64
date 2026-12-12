@@ -64,6 +64,11 @@ if (Suite === 'pif-hash' || Suite === 'all') {
     const digest = await run('hash', hash, [sample]);
     assert.match(digest, /^[0-9A-F]{64}$/);
     assert.equal(digest, hashFile(sample));
+    const vector = path.join(root, 'crc.bin');
+    fs.writeFileSync(vector, '123456789');
+    assert.equal(await run('crc32', hash, ['--crc32', vector]), 'CBF43926');
+    fs.writeFileSync(vector, Buffer.alloc(0));
+    assert.equal(await run('crc32-empty', hash, ['--crc32', vector]), '00000000');
     await run('hash-missing', hash, [path.join(root, 'absent.bin')], true);
     if (ReleaseRoot || Suite === 'all') {
         const { schema, utilities } = JSON.parse(fs.readFileSync(path.join(release, 'addon-manifest.json'), 'utf8'));

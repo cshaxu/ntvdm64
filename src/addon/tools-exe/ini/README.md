@@ -47,6 +47,11 @@ substitution. UTF-16 and NUL-containing inputs are rejected. The input limit
 is 16 MiB. UTF-8 listing requires valid encoded section/key/value bytes;
 untouched standalone comments need not be decoded.
 
+For comma-delimited INF tables, add `--comma-section NAME` to `list` or
+`set`. Only the named section is read as key,value rows. Missing sections
+list no rows. Malformed active rows fail. The editor changes only the value
+of an existing row and preserves the comma, whitespace and comments.
+
 All writes use the same parser and fresh-candidate writer. The input is
 read-only, an existing candidate is never overwritten, and a failed new
 candidate is removed. The caller decides when to install the candidate.

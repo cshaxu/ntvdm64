@@ -10,23 +10,25 @@
 | --- | --- |
 | Candidate Proposal | [Unified Win9x Setup](../proposals/proposal-win95-setup-installation-001.md) |
 | Identifier Mode | M0 T496 S1, Ordinary Mode. T495 remains open after [S15](../history/m0-t495-s15-closure.md). |
-| Admission And Approval | Owner requested the first Setup stage, P1 artwork only. |
-| Objective | Use embedded WINBOOT artwork, then supplied Me artwork, otherwise install without artwork. |
-| Non-goals | No unrelated INF fixes, guest edits or full OS installation claims. |
-| Reference Baseline | 716f535e0 and [earlier artwork evidence](../etc/evidence/t495-s9-winlogo.md). |
-| Files And ABI Surface | win95-setup, CAB, WINLOGO, COMPAT95 artwork contract, tests and release receipts. |
+| Admission And Approval | Owner approved P2 post-edit CAB checksums and Medium delivery. |
+| Objective | Reconcile PREDRV.INF cabinet checksums against the final staged media. |
+| Non-goals | No guest edits, version switches or full OS installation claims. |
+| Reference Baseline | 4179f7562 and the P1 media results. |
+| Files And ABI Surface | win95-setup, INI and HASH utilities, tests and release receipts. |
 | Applicable Rules | Execution, coding, architecture, documentation and source policy. |
-| Verification | Medium cached build, publication, both CPU unit profiles, targeted media and DOS checks, commit and push. |
-| Expected Markers | Accurate image selection and handoff, safe absence, recovery and no unrelated media edits. |
+| Verification | Medium cached build, publication, both CPU unit profiles, targeted media and recovery checks, commit and push. |
+| Expected Markers | CRC32 low words match final bytes. Absent files or sections require no edit. |
 | Asset Needs | Isolated copies of supplied 95, 98 and Me media. |
 | Reporting Requirements | Report hashes, actual runtime checks and remaining stage scope. |
-| Stop Conditions | Unexpected guest mutation, ambiguous valid artwork or unrelated publication changes. |
-| Exit Criteria | Verified P1 selection and playback with receipts. S1 remains open for cabinet metadata. |
-| Original Owner Request | Prefer WINBOOT.SYS, fall back to Me artwork, omit LOGO.SYS if absent and support Me in COMPAT95.SYS. |
-| Similar-Issue Sweep | Check both setup copies, existing WIN.CMD, UNAPPLY and alternate media chains. |
+| Stop Conditions | Unexpected guest mutation, inconsistent metadata or unrelated publication changes. |
+| Exit Criteria | Verify checksum correction and unchanged unrelated data on all three media. |
+| Original Owner Request | After CAB changes update the corresponding Setup.CABS.CRC rows in packed PREDRV.INF. |
+| Similar-Issue Sweep | Verify missing sections, comments, catalogues sharing a CAB, recovery and stale checksums. |
 
 [P1 artwork](../etc/evidence/t496-s1-p1-logo.md) passed Medium validation.
-S1 remains open for installation catalogue and payload consistency.
+[P2 cabinet checksums](../etc/evidence/t496-s1-p2-crc.md) passed Medium
+validation on all three media. S1 remains open for interruption and
+reapplication checks before handing off clean prepared copies to S2.
 
 ## T495 S15 Closure Record
 

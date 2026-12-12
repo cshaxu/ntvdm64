@@ -19,10 +19,10 @@ const first = bitmap();
 const second = bitmap(2);
 const boot = path.join(media, 'WINBOOT.SYS');
 const alternate = path.join(media, 'SULOGO.SYS');
-async function prepare(name, expected, ok = true) {
+async function prepare(name, expected, ok = true, source = media) {
     const work = path.join(root, name);
     const cmd = cmdLine(path.join(repo, 'tools/win95-setup/PREPARE-CABS.CMD'),
-        [media, work, ...['CAB.EXE', 'MOUSE.DRV', 'INI.EXE', 'COMMAND.COM', 'winlogo.exe'].map(bin)]);
+        [source, work, ...['CAB.EXE', 'MOUSE.DRV', 'INI.EXE', 'COMMAND.COM', 'winlogo.exe'].map(bin)]);
     const result = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', cmd], {
         timeout: 30000, windowsVerbatimArguments: true,
         stdout: work + '.log', stderr: work + '.err'
@@ -42,4 +42,13 @@ fs.writeFileSync(boot, stream(first));
 await prepare('preferred', first);
 fs.writeFileSync(path.join(media, 'bad.cab'), 'Not a cabinet or signed catalogue');
 await prepare('bad-cab', null, false);
-console.log('PASS absent, invalid, fallback, preferred and malformed CAB');
+const stale = path.join(root, 'stale');
+const cabName = fs.readdirSync(media).find(n => /\.cab$/i.test(n) && n !== 'bad.cab');
+fs.writeFileSync(path.join(input, 'PREDRV.INF'), '[Setup.CABS.CRC]\r\n' + cabName + ',65536\r\n');
+const badPack = await runOwned(bin('CAB.EXE'), ['pack', input, stale], {
+    timeout: 30000, stdout: stale + '.log', stderr: stale + '.err'
+});
+assert.equal(badPack.exit, 0);
+await prepare('bad-crc', null, false, stale);
+assert.match(fs.readFileSync(path.join(root, 'bad-crc.log'), 'utf8'), /Source checksum mismatch/);
+console.log('PASS absent, invalid, fallback, preferred, malformed CAB and stale CRC');

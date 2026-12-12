@@ -16,6 +16,7 @@ static Entry *entries;
 static Section *sections;
 static unsigned entry_count,section_count;
 static UINT codepage;
+static const wchar_t *comma_section;
 static int print_error=1;
 static int space(char c){return c==' '||c=='\t';}
 static size_t step(size_t i,size_t end){return IsDBCSLeadByteEx(codepage,(BYTE)text[i]) && i+1<end?i+2:i+1;}
@@ -53,7 +54,7 @@ static int named(size_t a,size_t b,const wchar_t *name)
 }
 static int parse(void)
 {
-    size_t line=0,lines=1,scan;unsigned current=0;
+    size_t line=0,lines=1,scan;unsigned current=0;int selected=!comma_section;
     for(scan=0;scan<length;scan++)if(text[scan]=='\r'||text[scan]=='\n')++lines;
     /* At most one entry/section per line; bounded by input size. */
     entries=calloc(lines,sizeof(*entries));sections=calloc(lines+1,sizeof(*sections));
@@ -71,9 +72,11 @@ static int parse(void)
             if(close==b)return 0;
             for(j=1;j<section_count;j++)if(equal(a+1,close,sections[j].name,sections[j].end))return 0;
             current=section_count++;sections[current].name=a+1;sections[current].end=close;sections[current].insert=next;
-        }else{
+            selected=!comma_section||named(a+1,close,comma_section);
+        }else if(selected){
             if(a<b&&(text[a]==';'||text[a]=='#')){mark=a++;while(a<b&&space(text[a]))++a;}
-            eq=a;while(eq<b&&text[eq]!='=')eq=step(eq,b);
+            eq=a;while(eq<b&&text[eq]!=(comma_section?',':'='))eq=step(eq,b);
+            if(comma_section&&mark==(size_t)-1&&a<b&&(eq==b||eq==a))return 0;
             if(eq<b&&eq>a){
                 Entry *e=&entries[entry_count++];size_t k=eq,v=eq+1;
                 while(k>a&&space(text[k-1]))--k;if(k==a)return 0;
@@ -115,11 +118,17 @@ int wmain(int argc,wchar_t **argv)
     else if(argc>3&&(!wcscmp(argv[3],L"set")||!wcscmp(argv[3],L"append")))base=7;
     else base=6;
     if(argc<base)goto done;i=base;
-    while(i<argc){wchar_t *end;unsigned long n;if(i+1>=argc)goto done;n=wcstoul(argv[i+1],&end,10);if(!*argv[i+1]||*end)goto done;
+    while(i<argc){wchar_t *end;unsigned long n;if(i+1>=argc)goto done;
+        if(!wcscmp(argv[i],L"--comma-section")){
+            if(comma_section||!*argv[i+1])goto done;
+            comma_section=argv[i+1];i+=2;continue;
+        }
+        n=wcstoul(argv[i+1],&end,10);if(!*argv[i+1]||*end)goto done;
         if(!wcscmp(argv[i],L"--codepage")){if(n>65535||!IsValidCodePage((UINT)n))goto done;codepage=(UINT)n;}
         else if(!wcscmp(argv[i],L"--occurrence")){if(!n||n>1000000)goto done;occurrence=(unsigned)n;}
         else goto done;i+=2;}
     get=base>=2&&!wcscmp(argv[1],L"get");list=base>=2&&!wcscmp(argv[1],L"list");reading=get||list;
+    if(comma_section&&!list&&(base!=7||wcscmp(argv[3],L"set")||_wcsicmp(argv[4],comma_section)))goto done;
     if(list){if(base!=3||occurrence)goto done;source=argv[2];}
     else if(get){if(base!=5)goto done;source=argv[2];section_name=argv[3];key_name=argv[4];}
     else{

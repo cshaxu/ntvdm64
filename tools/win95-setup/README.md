@@ -42,6 +42,14 @@ single folder continuing in both directions, the member record is removed
 there and the replacement is placed at the next available folder boundary
 in the same chain. The catalog follows that placement.
 
+After payload and layout changes, PREPARE-CABS looks for packed PREDRV.INF.
+If present, active [Setup.CABS.CRC] records must agree with the source CABs.
+Each decimal value is the low 16 bits of the CRC32 of the whole cabinet.
+Only changed values are edited. The enclosing chain is regenerated with
+all its prior layout edits and the resulting set is checked again before
+any backup or replacement. Missing tables require no edit. Inconsistent
+inputs and circular changes stop staging.
+
 All native preparation outputs are new directories. APPLY finishes preparation
 before replacing media and preserves only actually changed original CABs as adjacent `.CAB.BAK`
 files, with original/adapted hash records in PATCH. Existing PATCH or backup

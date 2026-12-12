@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { crc32 } from 'node:zlib';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
@@ -25,7 +26,7 @@ for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
 const cabinet = path.join(payload, 'CAB.EXE');
 const formats = {
     me: { count: 27, changed: ['BASE2.CAB', 'MINI1.CAB', 'PRECOPY1.CAB'],
-        groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout1.inf', 'layout2.inf'],
+        groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout1.inf', 'layout2.inf', 'predrv.inf'],
             'BASE2.CAB': ['mouse.drv'] } },
     95: { count: 29, changed: ['MINI1.CAB', 'PRECOPY1.CAB', 'PRECOPY2.CAB', 'WIN95_10.CAB'],
         groups: { 'MINI.CAB': ['mouse.drv'], 'PRECOPY1.CAB': ['command.com', 'layout.inf'], 'WIN95_03.CAB': ['mouse.drv'] } },
@@ -105,6 +106,23 @@ function verifyOriginalStreams(original, adapted) {
 
 await command('prepare', 'PREPARE-CABS.CMD', [media, work, cabinet, payloadFile('MOUSE.DRV'),
     payloadFile('INI.EXE'), payloadFile('COMMAND.COM'), payloadFile('winlogo.exe')]);
+function checkCrcTable(original, updated, cabinetPath) {
+    let rows = 0, changed = 0, active = false;
+    const expectedBytes = fs.readFileSync(original, 'latin1').replace(/^[^\r\n]+/gm, line => {
+        if (line.startsWith('[')) active = line.toLowerCase() === '[setup.cabs.crc]';
+        if (!active || line.startsWith('[') || line.startsWith(';')) return line;
+        const [, name, value] = /^([\w.-]+\.cab),(\d+)$/i.exec(line);
+        assert.equal(crc32(fs.readFileSync(path.join(source, name))) & 65535, Number(value), name);
+        const next = crc32(fs.readFileSync(cabinetPath(name))) & 65535;
+        ++rows;
+        if (next !== Number(value)) ++changed;
+        return name + ',' + next;
+    });
+    assert.equal(rows, 23);
+    assert.equal(changed, 1);
+    assert(fs.readFileSync(updated).equals(Buffer.from(expectedBytes, 'latin1')), 'Incorrect PREDRV bytes');
+    return { rows, changed };
+}
 const verifiedCatalogues = {
     me: { 'layout1.inf': { 'command.com': ['1'] }, 'layout2.inf': { 'mouse.drv': ['2'] } },
     95: { 'layout.inf': { 'mouse.drv': ['10'], 'command.com': ['1'] } },
@@ -127,7 +145,12 @@ for (const [first, replacements] of Object.entries(expected.groups)) {
         const file = path.join(extractedFiles, member);
         const changed = replacements.includes(name);
         const catalogue = verifiedCatalogues[Media][name];
-        if (changed && catalogue) {
+        if (changed && name === 'predrv.inf') {
+            checkCrcTable(path.join(originalFiles, member), file, cab => {
+                const staged = path.join(work, 'sets/BASE2.CAB', cab);
+                return fs.existsSync(staged) ? staged : path.join(source, cab);
+            });
+        } else if (changed && catalogue) {
             const rows = fs.readFileSync(file, 'latin1').split(/\r?\n/);
             for (const [key, disks] of Object.entries(catalogue)) {
                 const entries = rows.filter(row => row.toLowerCase().startsWith(key + '='));
@@ -165,6 +188,16 @@ assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, 
 
 await command('apply', 'APPLY.CMD', [media, payload]);
 assert.equal(hashFile(path.join(media, 'PATCH/LOGO.SYS')), hashFile(path.join(work, 'LOGO.SYS')), 'Artwork deployment differs');
+let crcTable;
+if (Media === 'me') {
+    const deployed = path.join(output, 'applied-catalogues');
+    const unpack = await runOwned(cabinet, ['extract', file('PRECOPY1.CAB'), deployed], {
+        timeout: 120000, stdout: deployed + '.log', stderr: deployed + '.err'
+    });
+    assert.equal(unpack.exit, 0);
+    crcTable = checkCrcTable(path.join(work, 'catalogs/PRECOPY1.CAB/files/predrv.inf'),
+        path.join(deployed, 'files/predrv.inf'), file);
+}
 const patch = file('PATCH');
 const logo = hashFile(path.join(patch, 'LOGO.SYS'));
 if (Media === 'me') assert.equal(logo, hashFile(path.join(work, 'catalogs/BASE2.CAB/files/SULOGO.SYS')));
@@ -225,5 +258,5 @@ assert.deepEqual(fs.readdirSync(patch), ['USER.TXT']);
 assert.equal(fs.readFileSync(path.join(patch, 'USER.TXT'), 'utf8'), 'keep');
 assert(!fs.existsSync(file('SETUP.CMD')), 'Legacy setup entry appeared');
 writeJson(path.join(output, 'result.json'), { passed: true, logo, files: originals.size, cabinets: preparedCabinets,
-    members, changedNames, steps, sourceUnchanged: true, unrelatedPatchPreserved: true });
+    members, changedNames, crcTable, steps, sourceUnchanged: true, unrelatedPatchPreserved: true });
 console.log('PASS setup preparation, stream preservation and media recovery (' + members.length + ' members)');

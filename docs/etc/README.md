@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S1 P2 cabinet checksums](evidence/t496-s1-p2-crc.md) records original and applied CRC verification and media recovery.
+
 [T496 S1 P1 artwork](evidence/t496-s1-p1-logo.md) records media selection, recovery and DOS display checks for Windows 95, 98 and Me.
 
 [T495 interrupt TSS stack load](evidence/t495-s12-tss-interrupt.md) records the full-ESP fix, dual-profile real INT controls and owner-selected Small delivery.

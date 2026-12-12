@@ -144,4 +144,13 @@ check(edited, chineseText.replace(oldValue, newValue));
 const badUtf8 = fixture('invalid-utf8', '[s]\nx=\xff\n');
 ini(['get', badUtf8, 's', 'x', '--codepage', 65001], 2);
 ini(['list', badUtf8, '--codepage', 65001], 2);
+const comma = ['--comma-section', 'Items'];
+const sourceText = '[other]\r\nx,9\r\n[Items]\n; x,7\n x ,  8  ; keep\n[tail]\ny=2';
+const table = fixture('comma', sourceText);
+assert.equal(ini(['list', table, ...comma]).toString(),
+    '1\tcommented\tItems\tx\t7\n2\tactive\tItems\tx\t8\n');
+ini([table, at('comma-result.ini'), 'set', 'items', 'x', '1000', ...comma]);
+check(at('comma-result.ini'), sourceText.replace('  8', '  1000'));
+assert.equal(ini(['list', table, '--comma-section', 'unused']).length, 0);
+ini(['list', fixture('bad-comma', '[Items]\nx=2'), ...comma], 2);
 console.log('PASS ' + count + ' native INI checks');
