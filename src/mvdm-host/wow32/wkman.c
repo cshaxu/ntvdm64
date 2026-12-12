@@ -6587,7 +6587,6 @@ BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD task_id)
     PTD task, current = CURRENTPTD();
     BOOL matches = FALSE;
     DWORD error = GetLastError();
-    if (!gptdTaskHead) return FALSE;
     EnterCriticalSection(&gcsWOW);
     for (task = gptdTaskHead; task; task = task->ptdNext) {
         if (task == current) {

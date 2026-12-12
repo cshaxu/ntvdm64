@@ -1,0 +1,72 @@
+{
+  "baseline": "ec1086bb8",
+  "id": "X06693",
+  "traces": {
+    "task-baseline": {
+      "sha256": "ae657d010d3274c708fba7c22992b764e48dd6a2b5e6fbf9bf05d6d889847b05",
+      "exit": 0,
+      "trace": {},
+      "tail": [
+        "WOW_NATIVE_QUIT_ORDER errors=0 wide=1 sentinel=1 exit=42 bound=64",
+        "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+      ]
+    },
+    "task-trace": {
+      "sha256": "c6a705868f2876849d0c4c43aa5ab61371d7b9b341265823b74bb7b9f73681e6",
+      "exit": 0,
+      "trace": {
+        "S14 idle empty lock=0": 2
+      },
+      "tail": [
+        "S14 idle empty lock=0",
+        "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+      ]
+    },
+    "task-order-baseline": {
+      "sha256": "c770bc9332eb1cb8166b207c116666ad55e1118b001284d3376828a94c5d6ab3",
+      "exit": 0,
+      "trace": {},
+      "tail": [
+        "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+        "WOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=8"
+      ]
+    },
+    "task-order-trace": {
+      "sha256": "7cb123ad0244632af481fe5a4fa3d72379eb86d159539279d8f978ca9ead8d58",
+      "exit": 0,
+      "trace": {},
+      "tail": [
+        "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+        "WOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=8"
+      ]
+    }
+  },
+  "cleanup": {
+    "before": {
+      "exit": 0,
+      "output": [
+        "WOW_UNINITIALIZED_CLEANUP errors=0 exact_td=1 foreign_rejected=1 committed_rejected=1 retired_rejected=1",
+        "WOW_COMMDLG_RESOURCE_ASSOCIATION errors=0 bound_before_callback=1 consumed_before_release=1 failures_fatal=2",
+        "WOW_COMMDLG_RESOURCE_FAILURE errors=0 fatal_edges=3 skipped_free=0",
+        "WOW_COMMDLG_EXIT_GUARD errors=0 entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1"
+      ]
+    },
+    "after": {
+      "exit": 0,
+      "output": [
+        "WOW_UNINITIALIZED_CLEANUP errors=0 exact_td=1 foreign_rejected=1 committed_rejected=1 retired_rejected=1",
+        "WOW_COMMDLG_RESOURCE_ASSOCIATION errors=0 bound_before_callback=1 consumed_before_release=1 failures_fatal=2",
+        "WOW_COMMDLG_RESOURCE_FAILURE errors=0 fatal_edges=3 skipped_free=0",
+        "WOW_COMMDLG_EXIT_GUARD errors=0 entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1"
+      ]
+    }
+  },
+  "formal": {
+    "creation-common-dialog": "WOW_COMMDLG_EXIT_GUARD errors=0 entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1",
+    "creation-idle": "WOW_IDLE_NATIVE_CHAIN errors=0 next=2 registered_and_unregistered=1 direct_not_forwarded=1 trigger=private-queue foreground_notification=not-exercised",
+    "lifecycle-init-notification": "WOW_INIT_NOTIFICATION errors=0 registration/retry/exhaustion/exception/retirement checked",
+    "lifecycle-task": "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+  },
+  "removed_points": 0,
+  "removed_lines": 1
+}

@@ -2,56 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S14, P2 investigation/repair.** Owner explicitly reopens S14
-for the eight shared-XP defect candidates. P1 remains delivered in 3249c52e6:
-[compression closure](../history/m0-t495-s14-closure.md). No new S is allocated.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Candidate Proposal | [Existing S14 scope](../proposals/proposal-softpc-mirror-compression-001.md); owner extends it to the finite shared-defect audit. |
-| Identifier Mode | M0 T495 S14 P2; Ordinary single-session mode; main worktree. |
-| Admission And Approval | Owner asks to continue S14, verify all eight candidates, directly implement confirmed bounded defects, and deliver under existing rules. |
-| Objective | Minimize both pinned-XP and inter-project mirror differences while converging correct common repairs. |
-| Non-goals | No whole-file imports, SoftPC standalone scheduler/GDP/ABI adoption, second execution paths, original guest changes or unrelated edits. |
-| Reference Baseline | NTVDM64 3249c52e6 clean at admission; XP pinned a2f6d7c93aa4f11efc51147566d5961c59a8ef89 blobs; SoftPC current20571525 plus separately inspected working state, prior83376536 only a lead. |
-| Files And ABI Surface | Named video glue, SAS physical reads, disk BIOS, ROM, plane2 write, NT simulation TLS, DMA and C-VID read candidates; expand existing owning tests; preserve NT ABI. |
-| Applicable Rules | Original-first source/architecture rules; owner authorizes bounded evidenced mirror fixes; source provenance and current five-step delivery; no other-session staging. |
-| Verification | Finite disposition table before edits; actual macro/build selection; independent behavior and old-fail/new-pass where meaningful; both CPU units; cached build, dual publish and Full for closure. |
-| Expected Markers | Correct widths/bounds/registers/lifetimes/transfers through real owners; declaration-only changes do not claim runtime faults; unselected paths labeled honestly. |
-| Asset Needs | External trees read-only; source/logs/intermediates in ignored build/s14-shared-defects; Full runtime/media copies retain the owner's established O:/tmp short-path rule and mandatory cleanup. |
-| Reporting Requirements | Per-item disposition and evidence; per-file patch counts; separate XP and SoftPC raw comparisons; preserved host differences; publication/commit/push. |
-| Stop Conditions | Unproved behavior, nonminimal rendering changes, ABI ambiguity or unrelated working-tree edits stop the affected change; broad rendering debt is reported separately. |
-| Exit Criteria | Task-only reviewed repair and evidence, required build/tests/publication/commit/push, clean owned copies; do not claim untested paths verified. |
-| Original Owner Request | Check the SoftPC-perspective audit against actual NTVDM64; keep both mirrors minimal against XP and share the same correct fixes wherever applicable. |
-| Similar-Issue Sweep | All named declarations/callers, physical read widths, segment/sector setters, TLS pointer returns, both DMA controllers/directions/widths and C-VID DWORD families; give each hit a disposition. |
-
-### P2 repair and owner-directed defensive audit
-
-Owner expands S14 to audit defensive differences across all non-guest mirrors.
-Confirmed common repairs and contract-proven redundant-check removals are
-recorded in the linked audit; initial TLS hardening is withdrawn. Original
-C-VID conditions are unchanged at 1062 storage-adaptation leads. Remaining
-mapping, callback and lifecycle checks are not blanket-approved.
-
-Owner restored dual publication: assets/release and O:/WINNT; hand tests ended.
-Checkpoint7 cached build, dual publication 3EF57FB5, 26 hashes and
-874/874 units passed including both CPUs. Audit and Full remain open.
-X08218 cap retained. WORD wrap separate. X00147 controlled IDT only. X00213 frame and X02055 build retained.
-Batch6 removed1 point/12 lines. Census22:5391/37390 raw11626/160720.
-Follow-up removes two button entry checks, private guest-location
-pointer checks and a repeated private DPMI segment-limit check. Checkpoint5 census:
-5392 points/37402 lines excluding proved #error bodies; raw11627/160732.
-Report each round; owner requires Small after10 changed mirrors.
-Button callback/traversal controls distinguish lifecycle requirements from
-artificial entry tests; native graph coverage remains pending. Eight lease units,
-133 CCPU/SAS cases per CPU, and59 DPMI monitor cases
-per CPU pass. Ledgers are reconciled. Server thread-view
-cleanup passes its lifecycle fixture. Both CPU frame-ownership controls prove
-MAXDEPTH must not pop a caller. Flat-map wrap and WALIAS range cleanup pass.
-Batch7 delivered 10/10. Census32 5391/37384. Removed 0 points/6 lines.
-See [S14 shared audit](../etc/evidence/t495-s14-shared-defects.md).
+**No active M/T/S packet.** T495 S14 P2 is closed. T495 remains open.
+[S14 closure](../history/m0-t495-s14-closure.md) covers both the original
+[compression](../etc/evidence/t495-s14-mirror-compression.md) and the
+[shared fixes and defensive cleanup](../etc/evidence/t495-s14-shared-defects.md).
+Final package B8DA6AA1-199A-4DCF-954C-4FA391E26CCD is dual published with
+26 matching hashes. Both CPU profiles passed the full 874-case unit checkpoint.
+Full passed 36/36 through a documented three-gate continuation. Owned short
+copies were cleaned. The reconciled non-error XP inventory is 5391 points
+and 37383 lines. No next S is admitted.
 
 ## S13 Closure Record
 

@@ -28,3 +28,19 @@ Neither normalized candidates nor extracted tests alone prove semantics.
 [Evidence](../etc/evidence/t495-s14-mirror-compression.md) records per-file sizes,
 reference identities, all retained-path proofs and limitations. T495 stays open;
 this S closes upon successful task-only commit/push of this verified batch.
+
+## P2 shared defects and defensive cleanup
+
+The owner reopened S14 after 3249c52e6. [P2 evidence](../etc/evidence/t495-s14-shared-defects.md)
+covers all eight families, including withdrawal of the proposed TLS change.
+The mirrored patch spans 35 files (+96/-138). Relative to the first
+working census, 10 points and 68 lines were removed. With shared fixes
+included, the change against the admission inventory is +20 points and
++28 lines. The 13 matching SoftPC paths lose 21 intervals and 65 lines
+on the same peer snapshot. The 1746 guest files are unchanged.
+
+Intermediate deliveries 8c169c1ff, 4df0e2119 and ec1086bb8 precede the
+last one-line task-list cleanup. The final package B8DA6AA1 is dual
+published. All 26 component hashes, 874 unit cases and 36 integration
+gates passed with the documented observer correction and continuation.
+S14 P2 closes with this delivery. T495 remains open.

@@ -203,7 +203,8 @@ int __cdecl main(void)
         NtCurrentTeb()->WOW32Reserved = (PVOID)1;
         CHECK(!wow_user_task_cleanup_uninitialized(0x1234));
         NtCurrentTeb()->WOW32Reserved = &td; gptdTaskHead = NULL;
-        CHECK(!wow_user_task_cleanup_uninitialized(0x1234));
+        SetLastError(0x5514);
+        CHECK(!wow_user_task_cleanup_uninitialized(0x1234) && GetLastError()==0x5514);
         NtCurrentTeb()->WOW32Reserved = previous;
         DeleteCriticalSection(&gcsWOW);
         fprintf(stderr,"WOW_UNINITIALIZED_CLEANUP errors=%u exact_td=1 foreign_rejected=1 committed_rejected=1 retired_rejected=1\n",errors);

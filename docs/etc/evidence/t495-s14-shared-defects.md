@@ -1,8 +1,40 @@
 # T495 S14 P2: shared fixes and defensive-diff withdrawal
 
-Status: active. Checkpoint7 delivers the accumulated bounded batch; the full
-defensive audit and S14 closure remain open. Owner extends S14 to withdraw
-defensive mirror differences, and has restored dual publication.
+Status: P2 verification complete. The final evidence below supersedes the
+intermediate checkpoints and pending notes in the chronological log.
+
+## Final acceptance
+
+Package B8DA6AA1-199A-4DCF-954C-4FA391E26CCD was built from the cached
+x64 and x86 targets and published to assets/release and O:/WINNT/system32.
+Both manifest pairs and all 26 hashes match. [874 unit cases](t495-s14-shared-defects/units8-summary.json)
+passed including both CPU profiles. The 198 cases outside that selection
+do not count as passes. [Full integration](t495-s14-shared-defects/final-integration.json)
+passed all 36 required gates across two invocations. The first 33 passes
+include Win95 and Win31 desktop audio, FATCMP95 and guest LFN. The first
+wow-frontiers invocation used window-inspector.exe, which rejected worker
+PID and desktop arguments with exit 64. Replaced that test input with
+worker-window-snapshot.exe. Only wow-frontiers, Console-17 and Window-17
+were run in the continuation. Neither product nor acceptance checks changed.
+The isolated lanes restamp their own package IDs. Both source manifests
+and each lane's 13 input hashes were checked. No new O:/tmp entries or
+active runtime processes remained. Some development commands used directly
+observed shell sessions. Standalone PID records are incomplete for those
+commands. The Full runner records both process identities and exit statuses.
+
+[Final comparison](t495-s14-shared-defects/final-mirror-review.json) and
+[register reconciliation](t495-s14-shared-defects/checkpoint7-register.json)
+cover the owner-directed review. The last change drops one cleanup
+condition within X06693. All 5391 remaining points and 37383 lines agree
+with the pinned inventory including current coordinates. Prior unresolved
+notes are scoped to their respective rounds. Retained checks include failed
+translations and backing, asynchronous teardown, narrow OEM length fields,
+input event ownership and live callback reentry. Maximum-length native
+files on all code pages, every callback graph and the entire BIOS shutdown
+sequence were not reproduced. No generic defense removal is inferred from
+absence in a runtime trace. Remaining functional issues outside this audit
+include the separately recorded command-environment WORD arithmetic.
+This audit does not change original guest media.
 
 ## Previous package4 and evidence
 
@@ -983,3 +1015,44 @@ Rechecked 26 hashes and both manifest pairs after [874 passing unit runs](t495-s
 including SPC386 and SPC486. The 198 outside-selection cases are not counted.
 This Small checkpoint does not establish Full integration or S14 closure.
 All 5391 current coordinates now match the fresh XP inventory.
+
+## Checkpoint8 task list queries
+
+[Task-list controls](t495-s14-shared-defects/task-lock-order.json).
+X06693 contains two similar checks. A private wkman copy recorded two idle
+queries on an empty list in lifecycle-task before any gcsWOW initialization.
+Retain this return. The task-order control did not reach the query. An
+additional native-send relink lacked its fixture object and is not counted.
+
+Cleanup is reached by W32DestroyTask and ModuleUnload for an exiting task.
+nt_bop requires W32Init, which calls WK32InitializeHungAppSupport. W32Thread
+links the TD under gcsWOW. WK32DeleteTask uses that same lock after cleanup.
+No product deletion of gcsWOW was found. Empty-list lookup returns FALSE
+inside the lock and restores LastError. The direct common-dialog fixture
+initializes this lock before even its empty-table test. The private comparison
+and four rebuilt fixtures passed. Direct cleanup before lock initialization
+is outside this contract. No guest startup claim.
+
+Removed 0 points and 1 line. Census33: 5391/37383, raw 11626/160713.
+Batch8 at 1/10. No package change.
+
+## P2 cumulative mirror comparison
+
+[Source hashes, per-file counts and current peer comparison](t495-s14-shared-defects/final-mirror-review.json).
+Replayed the inventory in build with the 35 changed mirror inputs supplied by
+3249c52e6 Git blobs. All remaining inputs are unchanged. XP raw intervals/lines
+11606/160685 to 11626/160713. Excluding proven arms 5371/37355 to
+5391/37383. Net +20 points/+28 lines includes shared correctness changes.
+From the earlier working snapshot at 5401/37451 the net reduction is
+10 points/68 lines. That working snapshot already had functional repairs.
+The two comparisons must not be added together.
+
+Compared to the same 13 corresponding SoftPC files at f949bb4761 with
+local content recorded by SHA256, the change is from 743 intervals
+and 3393 changed lines to 722 intervals and
+3328 changed lines. Byte lines include comments, whitespace
+and directives, ignoring only terminators for the peer line comparison.
+The NT worker, guest memory ownership, callbacks, native ABI and x86 GDP
+remain separate. The other 22 paths lack counterparts. Mirror patch
++96/-138. Two Compat deletions account for another 21 removed lines.
+The guest mirror remains byte-identical across 1746 files.

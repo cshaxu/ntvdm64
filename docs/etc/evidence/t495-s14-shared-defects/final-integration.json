@@ -1,0 +1,360 @@
+{
+  "package": "B8DA6AA1-199A-4DCF-954C-4FA391E26CCD",
+  "component_hashes": {
+    "ntvdmd.dll": "704D7EF379DC182DEA4A0ACFE920D57CF96F75937044EA7A62A71BA45FD6352C",
+    "vjoy.dll": "BA6C81C1A0309928E6FF3CDF4A8DA3B5DED37D76AB833F44102194DEB66B44C1",
+    "vcdex.dll": "CA5122510F9C8CA5C06684A85F644FD216FB99B6FC553F4AED2E83E4B474018F",
+    "run16.exe": "0F349CDE8EB97B35FDF44724091605332BF2A53E2749E987C8A10CB21255F870",
+    "ntsrv.exe": "B01ECB106F83DB2ADE9C4EAE3C4F87777B388AB93BBE7DCE3AE3561B898A2756",
+    "ntcon.exe": "6D5AAA7E563022A1C4A71EEE2541B76C9A4747041B5311D04466984EB5D6E60F",
+    "ntvdm.exe": "F619C77EC197745C091C2F0B036867411B7C1E833FC6514059AC598620A66CB9",
+    "ntvwm.exe": "3B674AFD5E765CB4C15807F14E581C4FA5A43FE5DDE1E72B08E3708282F47349",
+    "ntmon.exe": "82EC286475A4977074C465FAD26AE5F986A327295BB617B42CD2EBD73B66EC07",
+    "wow32.dll": "67CF30E643CF33836ED68277A5E06700A794BDB16DA60E40775EB9AC7A5D101B",
+    "vdmredir.dll": "1D229F703E89B91FEC809D2D8DA0447C9142DC08F7D90881C8118B41E76E9861",
+    "nthook32.dll": "2111AB0F10BA50C33B9A2653E5733562C9E99CAA0B105D09FA1E2B252BFF5C6C",
+    "nthook64.dll": "200B2F1C8B6D1F18B90FE09A98A951B6DC5A78B033193F7B9072699B36B3F31F"
+  },
+  "verified": 26,
+  "expected": [
+    "Console-17",
+    "Window-17",
+    "compat95-version",
+    "console-input-batch",
+    "cooked-return",
+    "dos-install-drivers",
+    "dos-redirector-netapi",
+    "dos-vdd-devices",
+    "dos4gw-nesticle",
+    "fatcmp95",
+    "guest-audio",
+    "guest-lfn",
+    "guest-media",
+    "interactive-relaunch",
+    "keyb-tsr-exit",
+    "mixed-batch-hooks",
+    "modern-edit-return",
+    "native-gui",
+    "native-monitor",
+    "nested-window-handoff",
+    "ntvdm-export-ordinals",
+    "ntvdmd-live",
+    "patch-relocation",
+    "rapid-relaunch",
+    "retirement-wiring",
+    "rpc",
+    "session-isolation",
+    "strict-dir",
+    "version-negatives",
+    "win30-enhanced",
+    "win31-desktop-audio",
+    "win31-standard",
+    "win95-desktop-audio",
+    "wow-frontiers",
+    "wow-native-launch",
+    "wow-sol-options"
+  ],
+  "runs": [
+    {
+      "tag": "full8",
+      "exit": 0,
+      "id": 13132,
+      "start": "2026-12-11T20:00:46.1014388-08:00",
+      "elapsed": 466287,
+      "command": "node tools/audit/Invoke-ProductVerification.mjs --suite Full --runtime-root build/s14-shared-defects/runtime8 --build-cache build/s14-shared-defects/build-inputs8 --native-hook64 build/s14-shared-defects/build-inputs8/nthook64.dll --observer build/.ninja/fixtures-x64/console-startup-observer.exe --window-observer build/.ninja/fixtures-x64/window-inspector.exe --terminal-observer build/.ninja/fixtures-x64/terminal-observer.exe --monitor-rpc build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe --native-worker build/s14-shared-defects/build-inputs8/ntvwm.exe --native-frontend build/s14-shared-defects/build-inputs8/ntcon.exe --native-monitor build/s14-shared-defects/build-inputs8/ntmon.exe --native-launcher build/s14-shared-defects/build-inputs8/run16.exe --native-service build/s14-shared-defects/build-inputs8/ntsrv.exe --win95-install-root O:/drivec95/WINDOWS --skip-unit-tests 1 --xp-guest-media 1 --full-deadlines 1 --log-root build/s14-shared-defects/full8 >build/s14-shared-defects/full8.log 2>&1",
+      "lanes": {
+        "control-lane-manifest.json": [
+          "32D58BB1-DFD8-4815-9617-2646C9D8873A",
+          "b6cf9a9ebc608c38ef6365ecb8371490410f9117f2e90a67daeccc6b86c164b9"
+        ],
+        "product-lane-manifest.json": [
+          "05A019C3-C248-48E8-9025-73A5B29AA334",
+          "2739795b64fead8d55bd637e8178c83602d8c6d8483d5582ff47a8d3d92943fb"
+        ]
+      },
+      "gates": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 11193,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 5732,
+          "Passed": false,
+          "Status": "failed",
+          "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\s14-shared-defects\\full8\\commands\\004-node.exe.txt)\n\n1 !== 0\n"
+        },
+        {
+          "Gate": "native-monitor",
+          "ElapsedMs": 11232,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 25114,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 593,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "ElapsedMs": 23802,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 20875,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 21383,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 2191,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12575,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 77878,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 95093,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "ElapsedMs": 83220,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 40299,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "ElapsedMs": 35715,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 40554,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 4908,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 70872,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 8600,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 10011,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "ElapsedMs": 42420,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 124382,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "patch-relocation",
+          "ElapsedMs": 12669,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 37635,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 32958,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 8187,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 9517,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "ElapsedMs": 48595,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 21295,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 31317,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 48264,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 162589,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 33600,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 214495,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        }
+      ],
+      "timings_sha256": "bae9a8c71c66309bff0dbe37205cf292dc1a1eb054bd118a63dec167a97e389f"
+    },
+    {
+      "tag": "full8b",
+      "exit": 0,
+      "id": 16516,
+      "start": "2026-12-11T20:08:45.5075591-08:00",
+      "elapsed": 210373,
+      "command": "node tools/audit/Invoke-ProductVerification.mjs --suite Full --only-gates Console-17,Window-17,wow-frontiers --runtime-root build/s14-shared-defects/runtime8 --build-cache build/s14-shared-defects/build-inputs8 --native-hook64 build/s14-shared-defects/build-inputs8/nthook64.dll --observer build/.ninja/fixtures-x64/console-startup-observer.exe --window-observer build/.ninja/fixtures-x64/worker-window-snapshot.exe --terminal-observer build/.ninja/fixtures-x64/terminal-observer.exe --monitor-rpc build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe --native-worker build/s14-shared-defects/build-inputs8/ntvwm.exe --native-frontend build/s14-shared-defects/build-inputs8/ntcon.exe --native-monitor build/s14-shared-defects/build-inputs8/ntmon.exe --native-launcher build/s14-shared-defects/build-inputs8/run16.exe --native-service build/s14-shared-defects/build-inputs8/ntsrv.exe --win95-install-root O:/drivec95/WINDOWS --skip-unit-tests 1 --xp-guest-media 1 --full-deadlines 1 --log-root build/s14-shared-defects/full8b >build/s14-shared-defects/full8b.log 2>&1",
+      "lanes": {
+        "control-lane-manifest.json": [
+          "AEDF6290-5CDF-42DB-B4EF-6133EAEB2C8A",
+          "f0a86d88b4edafb7f35094ce0b7f9fc436b01f59e6dc652c6ba1de5a3c05ed04"
+        ],
+        "product-lane-manifest.json": [
+          "7A35E4F0-4A26-434A-8D91-868A1E021309",
+          "f961ba4f2dbcd1bbcc9bd1acf45b04ed3da90af2db58cce991b7e01e2c7a6f81"
+        ]
+      },
+      "gates": [
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 67046,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 53788,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 46465,
+          "Passed": true,
+          "Status": "passed",
+          "Failure": null
+        }
+      ],
+      "timings_sha256": "9338f1c56b978170b20adef55288a64ad5ea563c185f18eec6e5b671443877d1"
+    }
+  ]
+}
