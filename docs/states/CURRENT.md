@@ -2,12 +2,19 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S14 P6 is closed. T495 remains open.
-[Closure](../history/m0-t495-s14-closure.md) and
-[P6 evidence](../etc/evidence/t495-s14-p6-templates.md) record the Small
-delivery. The template-based XP inventory is 3253 points and 34204 lines.
-Package 885D814D matched 26 hashes and passed 878 units across SPC486
-and SPC386. The last Full result belongs to P5, not P6. No next S is admitted.
+**No active M/T/S packet.** T495 S15 is closed. T495 remains open.
+[Closure](../history/m0-t495-s15-closure.md) records package A9370029,
+26 matching runtime hashes, 878 unit cases and 36 Full gates. No next S
+is admitted.
+
+## S15 Closure Record
+
+[XP residual review](../etc/evidence/t495-s15-xp.md) accounts for 3252
+points and 34166 lines, down one point and 38 lines from P6.
+
+## S14 Closure Record
+
+[P6 template migration](../etc/evidence/t495-s14-p6-templates.md) closed at ee92789c2 with 3253 points and 34204 lines.
 
 ## S14 P2 Closure Record
 

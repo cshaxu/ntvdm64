@@ -90,10 +90,12 @@ int main(void)
     for (i = 0; i < sizeof(ma.bytes); ++i) ma.bytes[i] = (uint8_t)(i * 13u);
     memcpy(reference, ma.bytes, sizeof(reference));
     memmove(reference + 123, reference, 8192);
-    CHECK(mvdm_softpc_guest_memory_move(123, 0, 8192));
+    CHECK(mvdm_softpc_guest_memory_copy_from(0, copied, sizeof(copied)));
+    CHECK(mvdm_softpc_guest_memory_copy_to(123, copied, sizeof(copied)));
     CHECK(!memcmp(reference, ma.bytes, sizeof(reference)));
     memmove(reference, reference + 123, 8192);
-    CHECK(mvdm_softpc_guest_memory_move(0, 123, 8192));
+    CHECK(mvdm_softpc_guest_memory_copy_from(123, copied, sizeof(copied)));
+    CHECK(mvdm_softpc_guest_memory_copy_to(0, copied, sizeof(copied)));
     CHECK(!memcmp(reference, ma.bytes, sizeof(reference)));
     memset(copied, 0xab, sizeof(copied));
     ma.fail_address = 4096;
@@ -118,7 +120,7 @@ int main(void)
     CHECK(!mvdm_softpc_guest_memory_copy_to(UINT32_MAX, copied, 1));
     CHECK(compat_host_context_unbind(&ca));
     CHECK(!mvdm_softpc_guest_memory_copy_from(0, NULL, 0));
-    CHECK(mvdm_softpc_guest_memory_move(0, 0, 0));
+    CHECK(!mvdm_softpc_guest_memory_copy_to(0, NULL, 0));
     guest_memory_lease_end(&a);
     guest_memory_lease_end(&b);
     printf("LEASE_BOUNDARY_PASS checks=%u\n", checks);

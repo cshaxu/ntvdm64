@@ -2479,7 +2479,7 @@ void original_text_video_pause(void)
 int original_text_video_sync_route(void)
 #line 2955
 {
-    BOOL requested=FALSE;
+    BOOL requested;
     DWORD desired;
     if(!NtvdmConsoleTextRequested(&requested))return 0;
     if(requested && sc.ScreenState==STREAM_IO)disable_stream_io();

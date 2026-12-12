@@ -58,7 +58,6 @@ The Following Routines are defined:
 #include "host_emm.h"
 #include "nt_mem.h"
 #include "compat/include/physical_mapping_host.h"
-#include "compat/include/guest_memory_access.h"
 #line 60
 
 
@@ -128,7 +127,6 @@ Defines are:
 #endif
 
 #define EM_PAGE_ADDRESS(page_no)    (EM_base_address + page_no * EMM_PAGE_SIZE)
-
 
 
 /*

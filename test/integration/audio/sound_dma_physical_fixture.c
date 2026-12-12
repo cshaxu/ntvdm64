@@ -34,7 +34,7 @@ static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
 static Q_CALLBACK_FN scheduled;
 static EOIHOOKPROC eoi;
-static int overflow, opened;
+static int overflow, opened, fail_schedule;
 
 lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
 { (void)gain; if (!rate || opened || notify == LIB_NULL) return LIB_STATUS_INVALID_STATE;
@@ -55,7 +55,9 @@ lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
 { memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=written;
   p->epoch=epoch; return LIB_STATUS_OK; }
 q_ev_handle SoundSchedule(Q_CALLBACK_FN fn,unsigned long time,long arg)
-{ (void)arg; if(scheduled || !time) overflow=1; scheduled=fn; return 2; }
+{ (void)arg; if(scheduled || !time) overflow=1;
+  if(fail_schedule){fail_schedule=0;return 1;}
+  scheduled=fn; return 2; }
 void SoundCancel(q_ev_handle id)
 { if(id!=2) overflow=1; scheduled=NULL; }
 void SoundInterrupt(unsigned adapter,unsigned line,int count)
@@ -116,6 +118,14 @@ int main(void)
         if(sas_PR8(0x84000)!=0x20 || sas_PR8(0x84001)!=0xc5)return 8;
     }
     c_setPG(0);
+    {
+        unsigned prior=interrupts;
+        fail_schedule=1;
+        start(0x4000,0);
+        if(fail_schedule || scheduled || interrupts!=prior)return 25;
+        StopDspTransfer(TRUE);
+        if(overflow || opened || eoi)return 26;
+    }
     start(0x4000,0);StopDspTransfer(TRUE);
     if(scheduled || opened || eoi)return 9;
     start(0x4000,0);complete();

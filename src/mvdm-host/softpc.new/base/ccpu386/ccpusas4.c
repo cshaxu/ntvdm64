@@ -2100,42 +2100,6 @@ int mvdm_softpc_guest_memory_copy_to(uint32_t address, uint8_t const *bytes,
     return copy_guest_memory(address, NULL, bytes, byte_count);
 }
 
-int mvdm_softpc_guest_memory_move(uint32_t destination, uint32_t source,
-    uint32_t byte_count)
-{
-    uint8_t bytes[MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK];
-    uint32_t remaining = byte_count;
-
-    if (byte_count > UINT32_MAX - source ||
-        byte_count > UINT32_MAX - destination) return 0;
-    while (remaining != 0u) {
-        uint32_t chunk = remaining;
-        uint32_t offset;
-
-        if (chunk > (uint32_t)sizeof(bytes)) chunk = (uint32_t)sizeof(bytes);
-        offset = destination > source && destination - source < byte_count ?
-            remaining - chunk : byte_count - remaining;
-        if (!mvdm_softpc_guest_memory_copy_from(source + offset, bytes, chunk) ||
-            !mvdm_softpc_guest_memory_copy_to(destination + offset, bytes, chunk))
-            return 0;
-        remaining -= chunk;
-    }
-    return 1;
-}
-
-static int mvdm_guest_location_linear_address(
-    mvdm_guest_location const *location, uint32_t *address_out)
-{
-    uint32_t address;
-
-    if (location == NULL || location->valid != 1u)
-        return 0;
-
-    address = ((uint32_t)location->segment << 4) + location->offset;
-    *address_out = address;
-    return 1;
-}
-
 int mvdm_guest_location_copy_to_guest(mvdm_guest_location const *location,
     uint8_t const *bytes, uint32_t byte_count)
 {
@@ -2162,8 +2126,9 @@ int mvdm_guest_location_acquire_vm(mvdm_guest_location const *location,
     uint32_t address;
 
     memset(lease_out, 0, sizeof(*lease_out));
-    if (!mvdm_guest_location_linear_address(location, &address) ||
-        linear_base > UINT32_MAX - address) return 0;
+    if (location == NULL || location->valid != 1u) return 0;
+    address = ((uint32_t)location->segment << 4) + location->offset;
+    if (linear_base > UINT32_MAX - address) return 0;
     address += linear_base;
 
     return acquire(instance, address, byte_count, access,

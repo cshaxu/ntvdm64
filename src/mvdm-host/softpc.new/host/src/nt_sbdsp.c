@@ -578,11 +578,11 @@ lib_status DspServiceTransfer(void)
     return DspTransferStatus;
 }
 
-static IBOOL StartDspTransfer(DSP_MODE mode)
+static void StartDspTransfer(DSP_MODE mode)
 {
     lib_status status;
     if (DspTransferStatus != LIB_STATUS_OK)
-        return FALSE;
+        return;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();
     DspCancelTransfer();
@@ -596,13 +596,12 @@ static IBOOL StartDspTransfer(DSP_MODE mode)
     if (status != LIB_STATUS_OK) {
         StopDspTransfer(TRUE);
         DspTransferStatus = status;
-        return FALSE;
+        return;
     }
     bDspActive = TRUE;
     bDspPaused = FALSE;
     DspMode = mode;
-    if (DmaDataToDsp(mode)) return DspServiceTransfer() == LIB_STATUS_OK;
-    return TRUE;
+    if (DmaDataToDsp(mode)) DspServiceTransfer();
 }
 
 lib_status DspCloseOutput(void)
@@ -662,7 +661,7 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
         DspCompletionRate + 1ull) * 1000ull;
     DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
-    if (DspCompletionEvent == 0 || DspCompletionEvent == 1) {
+    if (DspCompletionEvent == 1) {
         DspCompletionEvent = 0;
         return LIB_STATUS_IO_ERROR;
     }

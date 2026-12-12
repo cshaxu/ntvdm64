@@ -3405,3 +3405,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S14 P4 breakpoint ordering](evidence/t495-s14-p4-result.json) records dual publication and both CPU profiles.
 - [T495 S14 P5 C-VID](evidence/t495-s14-p5-cvid.md) records local initialization, CHAIN4 writes and Large delivery.
 - [T495 S14 P6 C-VID templates](evidence/t495-s14-p6-templates.md) covers generated worker sources, mirror accounting and Small delivery.
+- [T495 S15 XP residual review](evidence/t495-s15-xp.md) records reductions, retained boundaries and final package evidence.
