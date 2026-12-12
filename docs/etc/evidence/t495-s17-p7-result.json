@@ -1,0 +1,85 @@
+{
+  "package": "BBD4BDBE-1D4B-43BF-9896-6C529E7C7B0C",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "3BB0A601886224992E1AF4F28E48F8E559845C8ED054B2E32E41BB7E1006C1F5",
+  "base": "712158c94",
+  "units": {
+    "passed": 881,
+    "byCpu": {
+      "spc486": 623,
+      "spc386": 258
+    },
+    "lanes": {
+      "test-support": 43,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 270,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 73
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3460,
+    35487
+  ],
+  "review": [
+    1917,
+    9509
+  ],
+  "reviewState": {
+    "proven": 8,
+    "pending": 1885,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiselr.c": {
+      "sections": 18,
+      "machineSHA": "15bcd9aa0877be7fd1c8143c6cd790852ddf53c59b5294e755c9d9f25290de9f",
+      "candidate": "30029f53c0a50f56fcbbd9fd436638244c54aeeda687ec6feec8d25ad0b8f7a5"
+    },
+    "src/mvdm-host/wow32/wmdisp32.c": {
+      "sections": 71,
+      "machineSHA": "bbe3dcf9be27b79915bd54e2e7de7e5faa837b00af79cbbb38cad0b910e02146",
+      "candidate": "0c9855286af0b04c803edb8e7c1b939b0fd2c9011ccce6f7488421a2d7eaa3f6"
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": {
+      "sections": 16,
+      "machineSHA": "e6f90c5d50d59cef3cdfa53a7b3459e314421a5ce2a3b0d9eb3dd837490128d6",
+      "candidate": "0a1372e65770d5925e6cb4c362bb93dc8b6b7f518d179432832ab79157ee44f3"
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/userk.h": {
+      "sections": 15,
+      "machineSHA": "9f618aef728978d444c916a0bbf2333912a7b017028e5e381bb26f61a57af827",
+      "candidate": "01e4348dd1527f6c7be492f6b596e4aead5d691a5aa254b6abe600a97ce23c99"
+    },
+    "src/mvdm-host/dpmi32/dpmiint.c": {
+      "sections": 24,
+      "machineSHA": "a7645259c88bf0561d9fd861c0576a51ee85f2cac913ba5457eb158f202b0b54",
+      "candidate": "f89867b3082773b23e1f7503cb0e759f4c928c469a7488f987cc8c2abb367178"
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_reset.c": {
+      "sections": 5,
+      "machineSHA": "a649f54f325a0a824e8ccc0cba6f7239327ea8c42dde7418eac83033691c9bf8",
+      "candidate": "461bf6e1cd4433f2d0a5dbabfaf27803ef1c48a313da651b629044f28767bd21"
+    }
+  },
+  "abiPoints": [
+    "X06566",
+    "X06607",
+    "X06608",
+    "X06609",
+    "X06624",
+    "X06670",
+    "X06688",
+    "X07164"
+  ]
+}

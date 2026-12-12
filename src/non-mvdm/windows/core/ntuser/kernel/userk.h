@@ -6236,7 +6236,6 @@ BOOL FAnyShadows(VOID);
 /*
  * QUEUE.C
  */
-
 #line 6309
 
 __inline DWORD GetAppCompatFlags2ForPti(

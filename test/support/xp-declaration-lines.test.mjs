@@ -44,3 +44,11 @@ test('XP declaration comments retain original bytes and diagnostic lines', () =>
         assert.equal(createHash('sha256').update(block, 'latin1').digest('hex'), digest, file);
     }
 });
+
+test('XP whitespace around the memory header and USER queue boundaries', () => {
+    const source = file => fs.readFileSync(new URL('../../src/' + file, import.meta.url), 'latin1');
+    assert.match(source('mvdm-host/softpc.new/host/src/nt_mem.c'),
+        /    }\n\n(?:#line 252\n)?    \/\*\n     \* Initialise linked list with pointers/);
+    const queue = source('non-mvdm/windows/core/ntuser/kernel/userk.h');
+    assert.match(queue, / \* QUEUE\.C\n \*\/\n(?:#line 6309\n\n__inline DWORD GetAppCompatFlags2ForPti\(|__inline BOOL IsShellProcess\()/);
+});

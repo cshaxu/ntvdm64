@@ -245,7 +245,6 @@ GLOBAL IU8 *InitIntelMemory IFN1(IU32, MaxIntelMemorySize)
         return((IU8 *) NULL);
     }
 
-
 #line 252
     /*
      * Initialise linked list with pointers to initial 1M and remaining free

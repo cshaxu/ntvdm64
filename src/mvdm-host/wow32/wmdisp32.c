@@ -3609,11 +3609,6 @@ Err:
 
 /* DIVERGENCE(MVDM-HOST-DIV-903): original message lifetime ownership. */
 #include "compat/include/wow_worker_state.h"
-/* Original wcall16.h aliases these names but its referenced winntwow.h
- * declarations are absent from this selected SDK facade. Exact x86 ABI. */
-extern VPVOID WINAPI WOWGlobalLockSize16(HMEM16, LPDWORD);
-extern HMEM16 WINAPI WOWGlobalUnlockFree16(VPVOID);
-
 /* ADAPTER-WOW-101: use the original allocators, not a second resource map.
  * dwTmp[1] is the captured heap token except in CREATE/MDICREATE/COPYDATA.
  * No other original converter uses that slot (CB_GETLBTEXT uses dwTmp[0]). */

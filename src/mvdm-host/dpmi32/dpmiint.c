@@ -43,6 +43,7 @@ Comments:
 extern ULONG c_getCS_BASE(void), c_getCS_LIMIT(void);
 extern USHORT c_getCS_AR(void);
 extern int c_getCPL(void);
+extern unsigned char *c_GetPhyAdd(unsigned long);
 extern VOID IN8(PULONG, ULONG), IN16(PULONG, ULONG), IN32(PULONG, ULONG);
 extern VOID OUT8(ULONG, ULONG), OUT16(ULONG, ULONG), OUT32(ULONG, ULONG);
 extern void ccpu386CompleteInstruction(void);
@@ -1228,7 +1229,6 @@ static BOOL
 DpmiMappedCodeByte(ULONG Base, ULONG Offset, PUCHAR Value)
 {
     extern int xtrn2phy(unsigned long, unsigned char, unsigned long *);
-    extern unsigned char *c_GetPhyAdd(unsigned long);
     ULONG physical = Base + Offset;
 
     if ((getCR0() & 0x80000000UL) &&
@@ -1297,7 +1297,6 @@ Return Value:
         case 0xfa:
         case 0xfb:
         {
-            extern unsigned char *c_GetPhyAdd(unsigned long);
             volatile LONG *State = (volatile LONG *)c_GetPhyAdd(FIXED_NTVDMSTATE_LINEAR);
             if (Opcode == 0xfb)
                 InterlockedOr(State, VIRTUAL_INTERRUPT_BIT);

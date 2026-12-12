@@ -48,7 +48,7 @@
 #include "nt_uis.h"
 #include "nt_com.h"
 #include "nt_reset.h"
-extern void ntvdm_worker_lifecycle_authorize_exit(void);
+#include "compat/include/mvdm_softpc_worker_exit.h"
 #line 51
 #include "nt_event.h"
 #include "nt_fulsc.h"

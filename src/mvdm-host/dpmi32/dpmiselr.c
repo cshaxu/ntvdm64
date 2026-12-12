@@ -33,7 +33,6 @@ Revision History:
 #include "softpc.h"
 #include "malloc.h"
 
-extern BOOL VdmFlushCache(USHORT seg, ULONG off, ULONG size, VDM_MODE mode);
 extern VOID setLDT_SELECTOR(USHORT val);
 extern int setLDT_BASE_LIMIT(ULONG base, ULONG limit);
 

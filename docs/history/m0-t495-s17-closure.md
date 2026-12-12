@@ -44,3 +44,7 @@ selected Small. No integration results are claimed. T495 remains open.
 [Original declaration comments](../etc/evidence/t495-s17-p6.md) restore eight
 blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 1919 / 9518. S17 continues in P7. No Full closure claimed.
+
+## Reopened P7
+
+[Declaration controls](../etc/evidence/t495-s17-p7.md) restore spacing and remove duplicate prototypes. Ledger 3460 / 35487, retained scope 1917 / 9509. S17 continues in P8. No Full closure claimed.
