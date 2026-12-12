@@ -210,6 +210,15 @@ against their defect contract, not presented as performance optimizations.
 
 ## Original mirrors
 
+For C-VID sevid000..030 and sinit011..013, count mirror differences once
+between src/mvdm-templates/original and src/mvdm-templates/new, including
+all fragments and rule bodies. Compare with zero context, without whitespace
+filters or rename detection. Generated C files stay under build/ and add no
+points. Keep historical physical counts as provenance. This requires
+byte-exact reconstruction of the pinned XP blobs and the validated worker
+inputs. The common renderer cannot carry variant-specific edits. See
+tools/mvdm-templates/README.md for the verification steps.
+
 Owner clarification: diagnostic line-number drift is not an independent
 reason to retain a mirror difference. Retention requires a functional repair
 or a demonstrated boundary needed to integrate original MVDM with the modern

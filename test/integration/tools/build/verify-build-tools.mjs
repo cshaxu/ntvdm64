@@ -1,3 +1,4 @@
+import { renderCvid } from '../../../support/cvid-render.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +53,7 @@ for (const name of Suite === 'all' ? suites : [Suite]) {
         Object.assign(result, { romSha256: romHash, headerSha256: expected, sourcePreserved: true });
     } else if (name === 'cvidc') {
         const relative = 'src/mvdm-host/softpc.new/base';
-        const base = path.join(repo, relative);
+        const base = path.join(root, 'source', relative);
         const generated = path.join(root, 'generated');
         const header = path.join(generated, 'cvidc_cpu_binding.inc');
         const expected = {
@@ -61,6 +62,18 @@ for (const name of Suite === 'all' ? suites : [Suite]) {
             'cvidc_accessor_cases.inc': 'F69B1244CD763084239D4775C76A6D5414009DDAC7B1AD2C02BF926616CF3A49',
             'v7_selected_plane.h': '4B29B95AE0C805B0383A73F42306E60CBE16177B7F3D46A67BDC48B50BC0F856'
         };
+
+        const input = path.join(root, 'source');
+        const sources = ['cvidc/c2cpusad.h','cvidc/cpu4gen.h','cvidc/evidgen.h','inc/sas.h',
+            'cpu/src/evid/vglob.c','inc/egaports.h']
+            .map(file => path.join(relative, file));
+        sources.push('src/compat/include/generated/x86/prod/sas4gen.h');
+        for (const source of sources) {
+            const output = path.join(input, source);
+            fs.mkdirSync(path.dirname(output), { recursive: true });
+            fs.copyFileSync(path.join(repo, source), output);
+        }
+        renderCvid('new', path.join(base, 'cvidc'));
         await run('production-projection', [header, base]);
         for (const [file, hash] of Object.entries(expected)) {
             const output = path.join(generated, file);
@@ -69,23 +82,12 @@ for (const name of Suite === 'all' ? suites : [Suite]) {
         }
         await run('unchanged-output', [header, base]);
         for (const [file, hash] of Object.entries(expected)) verify(path.join(generated, file), hash);
-        const input = path.join(root, 'source');
-        const copy = path.join(input, relative);
-        const sources = ['cvidc/c2cpusad.h','cvidc/cpu4gen.h','cvidc/evidgen.h','inc/sas.h',
-            'cpu/src/evid/vglob.c','cvidc/sinit011.c','cvidc/sinit012.c','cvidc/sinit013.c','inc/egaports.h']
-            .map(file => path.join(relative, file));
-        sources.push('src/compat/include/generated/x86/prod/sas4gen.h');
-        for (const source of sources) {
-            const output = path.join(input, source);
-            fs.mkdirSync(path.dirname(output), { recursive: true });
-            fs.copyFileSync(path.join(repo, source), output);
-        }
-        const cpu = path.join(copy, 'cvidc/cpu4gen.h');
+        const cpu = path.join(base, 'cvidc/cpu4gen.h');
         const text = fs.readFileSync(cpu, 'utf8');
         const changed = text.replace(/^\s*IMPORT[^\r\n;]*\bc_[A-Za-z0-9_]+[^\r\n;]*;/m, '');
         assert.notEqual(changed, text, 'Missing negative-test declaration');
         fs.writeFileSync(cpu, changed);
-        await run('changed-metadata-rejected', [header, copy], false);
+        await run('changed-metadata-rejected', [header, base], false);
         for (const [file, hash] of Object.entries(expected)) verify(path.join(generated, file), hash);
         result.outputs = expected;
     } else {

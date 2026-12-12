@@ -2,12 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S14 P5 is closed. T495 remains open.
+**No active M/T/S packet.** T495 S14 P6 is closed. T495 remains open.
 [Closure](../history/m0-t495-s14-closure.md) and
-[P5 evidence](../etc/evidence/t495-s14-p5-cvid.md) record the Large delivery.
-C-VID frame and CHAIN4 repairs bring the XP inventory to 5400 points and
-37404 lines. Package E641E06E matched all 26 hashes and passed 875 units
-across SPC486/SPC386 and 36 Full gates. No next S is admitted.
+[P6 evidence](../etc/evidence/t495-s14-p6-templates.md) record the Small
+delivery. The template-based XP inventory is 3253 points and 34204 lines.
+Package 885D814D matched 26 hashes and passed 878 units across SPC486
+and SPC386. The last Full result belongs to P5, not P6. No next S is admitted.
 
 ## S14 P2 Closure Record
 

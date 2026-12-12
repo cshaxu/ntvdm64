@@ -484,7 +484,9 @@ const profiles = {
     'ccpu-shared-xp-video': {
         component: 'mvdm-host', testKind: 'unit', worker: true, target: 'cvidc-vector-binding-fixture.exe',
         inOutput: true, evidence: true, timeout: 60000,
-        frozenInputs: ['base/cvidc/sevid000.c', 'base/cvidc/sevid024.c', 'base/cvidc/sevid025.c', 'base/video/egwrtm12.c'].map(file => 'src/mvdm-host/softpc.new/' + file),
+        frozenInputs: ['src/mvdm-host/softpc.new/base/video/egwrtm12.c', 'tools/mvdm-templates/render.cmake',
+            ...fs.readdirSync(path.join(repo, 'src/mvdm-templates/new/cvidc'))
+                .map(file => 'src/mvdm-templates/new/cvidc/' + file)],
         cases: [{ image: 'cvidc-vector-binding-fixture', markerOnStderr: true, markers: [
             /CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000/,
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/ ] }]

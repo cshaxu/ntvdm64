@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import test from 'node:test';
+import { temporaryCvid } from './cvid-render.mjs';
+import test, { after } from 'node:test';
 
-const directory = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
-    '../../src/mvdm-host/softpc.new/base/cvidc');
+const directory = temporaryCvid('new', after);
 // These DWORD readers consume a complete slot after writing only its low word.
 const partialWordReaders = new Set([2089, 2093, 2097, 2101, 2105, 2109, 2117]);
 function verify(source) {

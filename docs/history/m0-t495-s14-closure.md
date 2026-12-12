@@ -95,3 +95,11 @@ Seven entry clears and twelve corrected plane selections were delivered
 with the comment cleanup. The non-error XP inventory grew by 12 points
 and 24 lines. The Large delivery of E641E06E passed 875 unit cases and
 36 Full gates. S14 P5 closes here. T495 remains open.
+
+## P6 C-VID templates
+
+Owner-selected Small replaced 34 checked-in generated units with
+[paired templates](../etc/evidence/t495-s14-p6-templates.md).
+Package 885D814D passed 878 units including both CPU configurations.
+The reduction of 2147 points and 3200 lines reflects the new counting
+boundary. Expanded C is unchanged. S14 P6 closes here. T495 remains open.

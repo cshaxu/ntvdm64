@@ -36,3 +36,13 @@ test('package coverage requires its exact provider witness and keeps original gu
     cases.push({...wrongCase, architecture: 'x86'});
     assert.deepEqual(unitComponentCoverage(tracked, cases).uncovered, []);
 });
+
+test('C-VID templates require the generated worker device fixture', () => {
+    const tracked = ['src/mvdm-templates/new/cvidc/frame.tpl', 'src/mvdm-host/softpc.new/base/cvidc/ev_glue.c'];
+    const device = {lane: 'native-contracts', component: 'mvdm-host', architecture: 'x86',
+        profile: 'ccpu-shared-xp-video', case: 'cvidc-vector-binding-fixture', passed: true};
+    const cases = [{...device, case: 'other'}, {...device, passed: false}];
+    assert.deepEqual(unitComponentCoverage(tracked, cases).uncovered, ['mvdm-templates']);
+    cases.push(device);
+    assert.deepEqual(unitComponentCoverage(tracked, cases).uncovered, []);
+});
