@@ -704,7 +704,6 @@ setMarkPointers IFN1(IUH, markset)
 		setVideomark_string(chain4_mark_evid.str_mark);
 		break;
 
-#line 705
 	}
 }
 

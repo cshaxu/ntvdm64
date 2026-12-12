@@ -327,61 +327,76 @@ static int check_chain4_mode2_writes(IU8 *planes)
     return 0;
 }
 
-static int check_chain4_word_reads(IU8 *planes)
+static int check_chain4_reads(IU8 *planes)
 {
-    const IU8 bytes[] = {0, 0x55, 0xaa, 0xff};
     READ_STATE saved_read = read_state;
     IU8 *saved_planes = EGA_planes;
-    IU8 saved_chain = EGA_CPU.chain;
+    IU8 saved_chain = EGA_CPU.chain, saved_video_chain = getVideochain();
     ULONG saved_ram = EGA_CPU.ram_enabled;
-    IU8 saved_video_chain = getVideochain();
-    unsigned offset, compare, care, lo, hi, failures = 0, cases = 0;
-    EGA_planes = planes;
-    EGA_CPU.chain = CHAIN4; EGA_CPU.ram_enabled = 1;
-    setVideochain(CHAIN_4); read_state.mode = 1;
-    for (compare = 0; compare < 2; ++compare)
-    for (care = 0; care < 2; ++care) {
-        read_state.colour_compare = compare;
-        read_state.colour_dont_care = care;
+    unsigned prior, compare, care, offset, i, bwd, dest, cases = 0;
+    unsigned bad[7] = {0};
+    EGA_planes = planes; EGA_CPU.ram_enabled = 1;
+    for (i=0; i<32; ++i) planes[0x100+i]=(IU8)(i*47u+9u);
+    for (prior=0; prior<3; ++prior)
+    for (compare=0; compare<16; ++compare)
+    for (care=0; care<16; ++care) {
+        EGA_CPU.chain = prior==0 ? UNCHAINED : prior==1 ? CHAIN2 : CHAIN4;
+        setVideochain(prior==0 ? UNCHAINED : prior==1 ? CHAIN_2 : CHAIN_4);
+        read_state.mode = prior==2 ? 0 : 1;
         ega_read_routines_update();
-        CHECK(getVideorplane() == planes);
-        CHECK(getVideocolour_comp() == (compare ? 0 : 0xffffffffu));
-        CHECK(getVideodont_care() == (care ? 0 : 0xffffffffu));
-        for (offset = 0x100; offset < 0x108; ++offset)
-        for (lo = 0; lo < 4; ++lo)
-        for (hi = 0; hi < 4; ++hi) {
-            IU16 value;
-            planes[offset] = bytes[lo]; planes[offset + 1] = bytes[hi];
-            r1 = (IUH)Gdp; r3 = offset; c_ev_read_ptr.b_read(offset);
-            value = (IU8)r2;
-            r1 = (IUH)Gdp; r3 = offset + 1; c_ev_read_ptr.b_read(offset + 1);
-            value |= (IU16)((IU8)r2 << 8);
-            r1 = (IUH)Gdp; r3 = offset; c_ev_read_ptr.w_read(offset);
-            if ((IU16)r2 != value) ++failures;
-            {
-                IU32 want = 0;
-                unsigned lane;
-                for (lane=0; lane<4; ++lane) {
-                    IU8 byte = bytes[(lo + lane + hi) & 3u];
-                    planes[offset+lane] = byte;
-                    want |= (IU32)(care ? (compare ? byte : (byte ^ 0xffu)) : 0xffu) << (8u*lane);
-                }
-                r1=(IUH)Gdp; r3=offset;
-                c_ev_read_ptr.d_read(offset);
-                CHECK((IU32)r2 == want);
+        vga_gc_compare(0x3cf,compare^15u);
+        vga_gc_dont_care(0x3cf,care^15u);
+        EGA_CPU.chain = CHAIN4; setVideochain(CHAIN_4);
+        read_state.mode = 1;
+        ega_read_routines_update();
+        if (getVideocolour_comp()!=((compare&1u) ? 0xffffffffu : 0) ||
+            getVideodont_care()!=((care&1u) ? 0xffffffffu : 0)) ++bad[0];
+        vga_gc_compare(0x3cf,compare);
+        vga_gc_dont_care(0x3cf,care);
+        CHECK(getVideorplane()==planes && c_ev_read_ptr.b_read==read_mode1_evid[2].b_read);
+        if (getVideocolour_comp()!=((compare&1u) ? 0 : 0xffffffffu) ||
+            getVideodont_care()!=((care&1u) ? 0 : 0xffffffffu)) ++bad[0];
+        for (offset=0x100; offset<0x108; ++offset) {
+            IU8 output[16], expected[16];
+            IU32 want=0;
+            for (i=0; i<4; ++i) {
+                IU32 source=planes[offset+i];
+                IU32 result=!(care&1u) ? 0xffu : (compare&1u) ? source : (source^0xffu);
+                want |= (IU32)result << (8*i);
             }
+            r1=(IUH)Gdp; r3=offset; c_ev_read_ptr.b_read(offset);
+            if ((IU8)r2!=(IU8)want) ++bad[1];
+            r1=(IUH)Gdp; r3=offset; c_ev_read_ptr.w_read(offset);
+            if ((IU16)r2!=(IU16)want) ++bad[2];
+            r1=(IUH)Gdp; r3=offset; c_ev_read_ptr.d_read(offset);
+            if ((IU32)r2!=want) ++bad[3];
+            for (bwd=0; bwd<2; ++bwd)
+            for (dest=0; dest<2; ++dest) {
+                memset(expected,0xcc,sizeof(expected)); memset(output,0xcc,sizeof(output));
+                for (i=0; i<4; ++i)
+                    expected[dest==bwd ? 8+i : 8-i]=(IU8)(want >> (8*(bwd ? 3-i : i)));
+                r1=(IUH)Gdp; r2=(IUH)(output+8); r3=offset+3*bwd; r4=4; r5=dest;
+                if (bwd) c_ev_read_ptr.str_bwd_read(output+8,offset+3,4);
+                else c_ev_read_ptr.str_fwd_read(output+8,offset,4);
+                if (memcmp(expected,output,sizeof(output))) ++bad[4+bwd];
+            }
+            if (Sas.Sas_hw_at(0xa0000+offset)!=(IU8)want ||
+                Sas.Sas_w_at(0xa0000+offset)!=(IU16)want ||
+                Sas.Sas_dw_at(0xa0000+offset)!=want) ++bad[6];
             ++cases;
         }
     }
-    read_state = saved_read; EGA_CPU.chain = saved_chain;
-    EGA_CPU.ram_enabled = saved_ram; setVideochain(saved_video_chain);
+    vga_gc_compare(0x3cf,saved_read.colour_compare);
+    vga_gc_dont_care(0x3cf,saved_read.colour_dont_care);
+    read_state=saved_read; EGA_CPU.chain=saved_chain; EGA_CPU.ram_enabled=saved_ram;
+    setVideochain(saved_video_chain); EGA_planes=saved_planes;
     ega_read_routines_update();
-    EGA_planes = saved_planes;
-    fprintf(stderr, "CHAIN4 mode1 word cases=%u mismatches=%u\n", cases, failures);
-    CHECK(cases == 512 && failures == 0);
+    fprintf(stderr,"CHAIN4 reads=%u errors mask/byte/word/dword/fwd/bwd/sas=%u/%u/%u/%u/%u/%u/%u\n",
+        cases,bad[0],bad[1],bad[2],bad[3],bad[4],bad[5],bad[6]);
+    CHECK(cases==6144);
+    for (i=0;i<7;++i) CHECK(!bad[i]);
     return 0;
 }
-/* GC register contract: compare each participating plane independently. */
 static IU8 chain2_compare_expected(const IU8 *planes, IU32 address,
                                   unsigned compare, unsigned care)
 {
@@ -532,22 +547,65 @@ static int check_chain2_rules(IU8 *planes)
         for (i = 0; i < sizeof(output); ++i)
             if (i < 24 || i >= 28) CHECK(output[i] == 0xcc);
     }
-    /* Direct string entries, including reverse reads not selected by SAS. */
-    for (mode=0; mode<2; ++mode)
-    for (parity=0; parity<2; ++parity)
-    for (flag=0; flag<2; ++flag) {
-        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
-        offset = flag ? 0x107u-parity : 0x100u+parity;
-        for (i=0; i<6; ++i) {
-            IU32 address = flag ? offset-i : offset+i;
-            r1=(IUH)Gdp; r3=address; reader.b_read(address);
-            first[i]=(IU8)r2;
+    /* Exercise both destination directions and all unchained read maps. */
+    {
+        unsigned map, dest, chain,failures=0,cases=0;
+        IU32 saved_plane=getVideoread_mapped_plane();
+        IU32 orig_comp=getVideocolour_comp(), orig_care=getVideodont_care();
+        for (chain=0; chain<3; ++chain)
+        for (mode=0; mode<2; ++mode)
+        for (parity=0; parity<4; ++parity)
+        for (map=0; map<(chain==0 && mode ? 4u:1u); ++map)
+        for (dest=0; dest<2; ++dest)
+        for (flag=0; flag<2; ++flag) {
+            EVID_READ_POINTERS reader=mode?read_mode1_evid[chain]:read_mode0_evid[chain];
+            setVideorplane(planes);
+            setVideoread_mapped_plane(map);
+            setVideocolour_comp(chain==2 ? 0xffffffffu : 0x00ff00ffu);
+            setVideodont_care(chain==2 ? 0 : 0xff000000u);
+            for(i=0;i<0x800;++i) planes[i]=(IU8)(i*23+(i>>1));
+            offset=0x100+parity+(flag?5:0);
+            for(i=0;i<6;++i) {
+                IU32 a=flag?offset-i:offset+i;
+                r1=(IUH)Gdp; r3=a; reader.b_read(a); first[i]=(IU8)r2;
+                if (!chain && mode) {
+                    IU8 want=(IU8)(~planes[4*a] & planes[4*a+1] & ~planes[4*a+2]);
+                    CHECK(first[i]==want);
+                }
+            }
+            memset(output,0xcc,sizeof(output));
+            r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=6; r5=dest;
+            if(flag) reader.str_bwd_read(output+24,offset,6);
+            else reader.str_fwd_read(output+24,offset,6);
+            ++cases;
+            for(i=0; i<6; ++i)
+                if (first[i]!=output[(flag==dest) ? 24+i : 24-i]) break;
+            if(i<6 || output[18]!=0xcc || output[30]!=0xcc) {
+                fprintf(stderr,"string chain=%u m=%u offset=%x bwd=%u want=%02x got=%02x\n",chain,mode,offset,flag,first[0],output[24]);
+                ++failures;
+            }
         }
-        memset(output,0xcc,sizeof(output));
-        r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=6; r5=flag;
-        if (flag) reader.str_bwd_read(output+24,offset,6);
-        else reader.str_fwd_read(output+24,offset,6);
-        CHECK(!memcmp(first,output+24,6) && output[23]==0xcc && output[30]==0xcc);
+        setVideoread_mapped_plane(saved_plane);
+        setVideocolour_comp(orig_comp); setVideodont_care(orig_care);
+        fprintf(stderr,"strings=%u failures=%u\n",cases,failures);
+        CHECK(!failures);
+    }
+    /* EVID's RAM source runs opposite the guest destination direction. */
+    for (i=0; i<sizeof(input); ++i) input[i]=(IU8)(i*13u+5u);
+    for (flag=0; flag<2; ++flag)
+    for (parity=0; parity<4; ++parity)
+    for (pass=1; pass<=8; ++pass) {
+        offset=0x100+parity;
+        memset(expected,0x5a,sizeof(expected));
+        memset(planes,0x5a,sizeof(expected));
+        for (i=0; i<pass; ++i) {
+            IU32 a=flag ? offset-i : offset+i;
+            expected[4u*(a&~1u)+(a&1u)]=input[flag ? 32+i : 32-i];
+        }
+        r1=(IUH)Gdp; r2=offset; r3=(IUH)(input+32); r4=pass; r5=1;
+        if (flag) c_ev_write_ptr.b_bwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {
@@ -918,7 +976,7 @@ int main(void)
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
         __try { CHECK(check_chain2_rules(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
-        __try { CHECK(check_chain4_word_reads(planes)==0); }
+        __try { CHECK(check_chain4_reads(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
         __try { CHECK(check_chain4_mode2_writes(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }

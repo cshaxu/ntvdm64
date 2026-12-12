@@ -11,13 +11,13 @@ const records = JSON.parse(fs.readFileSync(path.join(root,
     'docs/etc/evidence/t495-s14-p5-result.json'), 'utf8')).files;
 
 const adapted = {
-    "sevid000.c": "e0786a6e175010ac9eb0a60817e9691cac4a32e762564188588986cec991dbab",
-    "sevid001.c": "c99d71b0dda3d72eaf99d6ad40e94b45c69ff5ea683f42bfff6f8c5696cada4b",
-    "sevid016.c": "5b1b12d4940d7460f08d7c5002cce4e9153f0e5c582193bdaa28105b8577999c",
-    "sevid017.c": "dda97b11b675843a53b52193d485ada043af1f880b68bea89e803590f7133997",
-    "sevid018.c": "03cfca855139bdb388c9a1f0974aa88040b0ed508c987a287cf8c49dc42e0d02",
-    "sevid019.c": "b0d47aa5e76e904bb12753f91ee82f662154bbd0acc694d29c7bd2b18c941d23",
-    "sevid020.c": "ad996293242df536c89ac70c047de3cf892aa7dce8c761e5257d57a45ad7afa6"
+    "sevid000.c": "ae591dac7892c4c548a3ae2b217f969305af4af92fb4cf48c148f67cce945c38",
+    "sevid001.c": "ece1b4c5d53374d8df0f5e7150afa396e2e7bffa3e69cb6445f72ecc651f746a",
+    "sevid016.c": "b85fbbc40981a6f5391faeb008ab07a1d27d399f65bb28c6c9e96c942ae09eab",
+    "sevid017.c": "5d2f0740351c5efaebefd03deed8dd18686c489557fc179dced5eea4479a8212",
+    "sevid018.c": "58ba806190a3fa26d11c5de8125a5c91cc0421053b7300b0355cb9d7d0fe14cb",
+    "sevid019.c": "72ad4a372d50289737f33359fb6f5923955bb6eea830b2e0ee62fa2d3e9262c7",
+    "sevid020.c": "227343e4f8d3c73d61f1b22c14b43e854466f3be8f742823bfebf168b158c102"
 };
 
 for (const variant of ['original', 'new']) {
