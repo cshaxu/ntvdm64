@@ -91,7 +91,6 @@ struct	VideoVector	{
 extern	struct	VideoVector	Video;
 
 #define	getVideolatches()	(*(Video.GetVideolatches))()
-#define	setVideolatches(value)	(*(Video.SetVideolatches))(value)
 #ifndef CPU_40_STYLE
 #line 94
 #define	getVideorplane()	(*(Video.GetVideorplane))()
@@ -132,7 +131,7 @@ extern	struct	VideoVector	Video;
 #define	getVideowrmode()	(*(Video.GetVideowrmode))()
 #define	getVideochain()	(*(Video.GetVideochain))()
 #define	getVideowrstate()	(*(Video.GetVideowrstate))()
-#line 133
+#define	setVideolatches(value)	(*(Video.SetVideolatches))(value)
 #define	setVideorplane(value)	(*(Video.SetVideorplane))(value)
 #define	setVideowplane(value)	(*(Video.SetVideowplane))(value)
 #define	setVideoscratch(value)	(*(Video.SetVideoscratch))(value)

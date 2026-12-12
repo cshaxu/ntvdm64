@@ -1,0 +1,244 @@
+{
+  "package": "69516950-56A1-44F8-B424-E82E810BB039",
+  "base": "585cee928",
+  "publication": [
+    "assets/release",
+    "O:/WINNT/system32"
+  ],
+  "releaseManifestSha256": "E68968E01E9A78B9D40947BED319664291B22C6E46E3EEAE37F46FFE0D281852",
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "softpc": "692f23d0",
+  "templateGeneratedLines": [
+    2198,
+    2201,
+    2307,
+    2311
+  ],
+  "spanCasesPerVariant": 3400,
+  "preprocessorNonblankSHA256AndSetterCount": {
+    "386": [
+      "58dd023c2aa5f3e4313d6d83807d32b82b60af2577b2f1a94f54f8bdfb2adad4",
+      8
+    ],
+    "486": [
+      "58dd023c2aa5f3e4313d6d83807d32b82b60af2577b2f1a94f54f8bdfb2adad4",
+      8
+    ]
+  },
+  "controlPass": [
+    "HALT stale PIC SPC386",
+    "HALT stale PIC SPC486",
+    "profile missing",
+    "profile existing",
+    "WOW task",
+    "task order",
+    "init notification",
+    "window borrow"
+  ],
+  "units": {
+    "passed": 879,
+    "byCpu": {
+      "spc486": 621,
+      "spc386": 258
+    },
+    "outsideSelection": 198,
+    "lanes": {
+      "test-support": 41,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 270,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 73
+    }
+  },
+  "full": {
+    "passed": 36,
+    "runs": {
+      "full": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 11170,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-monitor",
+          "ElapsedMs": 9989,
+          "Status": "passed"
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 25094,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 578,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 20276,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 67122,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 21795,
+          "Status": "passed"
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 2006,
+          "Status": "passed"
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12573,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "ElapsedMs": 92242,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 98679,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 100092,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 55037,
+          "Status": "passed"
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 41570,
+          "Status": "passed"
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 40622,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 5203,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 48679,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "ElapsedMs": 70878,
+          "Status": "passed"
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 8013,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 82025,
+          "Status": "passed"
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 10037,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "ElapsedMs": 36563,
+          "Status": "passed"
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 32281,
+          "Status": "passed"
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 8019,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 129509,
+          "Status": "passed"
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 7846,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "ElapsedMs": 42313,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 21027,
+          "Status": "passed"
+        },
+        {
+          "Gate": "patch-relocation",
+          "ElapsedMs": 12505,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 92336,
+          "Status": "passed"
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "ElapsedMs": 42070,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 43250,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 29852,
+          "Status": "passed"
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 147420,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 195244,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 29779,
+          "Status": "passed"
+        }
+      ]
+    }
+  }
+}

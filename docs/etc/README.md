@@ -3413,3 +3413,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S14 P6 C-VID templates](evidence/t495-s14-p6-templates.md) covers generated worker sources, mirror accounting and Small delivery.
 - [T495 S16 C-VID](evidence/t495-s16-cvid.md) records template decisions and x86 controls.
 - [T495 S15 XP residual review](evidence/t495-s15-xp.md) records reductions, retained boundaries and final package evidence.
+- [T495 S17 P3](evidence/t495-s17-p3.md) records the XP reductions, interrupt controls, WOW provider retirement and dual publication.

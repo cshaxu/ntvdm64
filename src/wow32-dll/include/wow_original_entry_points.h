@@ -36,7 +36,6 @@ BOOL WINAPI wow_original_get_class_info(HINSTANCE, LPCSTR, WNDCLASSA *);
 PVOID WINAPI wow_original_button_data(struct tagWND *);
 const wow_button_resource_provider *WINAPI wow_original_button_resources(void);
 VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
-UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
 void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const struct _LARGE_STRING *);

@@ -15,7 +15,6 @@
 #include "wow_native_environment.h"
 #include "wow_menu_client_bindings.h"
 #include "wow_menu_native_bindings.h"
-#include "wow_task_profile_bindings.h"
 #include "wow_idle_hook_binding.h"
 #include "compat/include/wow_worker_state.h"
 #include "compat/include/thread_start_compat.h"
@@ -362,7 +361,7 @@ static void WINAPI start_cursor(wow_task_order_process *process, DWORD timeout)
 }
 
 static const wow_task_init_ops init_ops = {
-    journal_hooked, reattach, start_cursor, wow_task_profile
+    journal_hooked, reattach, start_cursor
 };
 
 static BOOL WINAPI cleanup_destroy_class(wow_cleanup_context *context,

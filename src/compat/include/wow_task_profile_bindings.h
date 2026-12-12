@@ -2,15 +2,12 @@
 #define WOW_TASK_PROFILE_BINDINGS_H
 #include <windows.h>
 #include <winternl.h>
-typedef struct wow_task_order_process wow_task_order_process;
 #include <stddef.h>
 #include "wow_profile_native.h"
 #include <wchar.h>
-typedef UINT (WINAPI *wow_profile_string_provider)(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 typedef UINT (WINAPI *wow_profile_int_provider)(UINT, LPCWSTR, UINT);
-BOOL WINAPI wow_profile_bind(wow_profile_string_provider, wow_profile_int_provider);
+BOOL WINAPI wow_profile_bind(wow_profile_int_provider);
 UINT WINAPI wow_profile_int(UINT, LPCWSTR, UINT);
-UINT WINAPI wow_task_profile(wow_task_order_process *, UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 DWORD WINAPI FastGetProfileStringW(PUNICODE_STRING, UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD, DWORD);
 BOOL WINAPI FastGetProfileIntW(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
 UINT WINAPI wow_original_profile_int(UINT, LPCWSTR, UINT);

@@ -18,7 +18,6 @@ extern PVOID WINAPI wow_original_button_data(struct tagWND *);
 extern const wow_button_resource_provider *WINAPI wow_original_button_resources(void);
 extern VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 #include "compat/include/wow_task_profile_bindings.h"
-extern UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 #include "compat/include/wow_cleanup_bindings.h"
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 #include "compat/include/wow_native_text_descriptor.h"
@@ -7114,7 +7113,7 @@ int main(int argc, char **argv)
             !wow_control_extent_bind(wow_control_registered_extent) ||
             !wow_control_brush_bind(fixture_GetControlBrush) ||
             !wow_control_draw_bind(fixture_DrawStateW)) return 13;
-    if (!wow_profile_bind(wow_original_task_profile, wow_original_profile_int) ||
+    if (!wow_profile_bind(wow_original_profile_int) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider) ||
             !wow_button_resources_bind(wow_original_button_resources()) ||
             !wow_button_bind(wow_original_button_data, FreeLookasideEntry) ||

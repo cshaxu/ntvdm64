@@ -8,6 +8,10 @@
 #include "compat/include/mvdm_vm_bridge.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 
+typedef int IBOOL;
+typedef unsigned long IUH;
+#include "../../../src/mvdm-host/softpc.new/base/ccpu386/cpuint_c.h"
+
 /* Formal original CCPU/SAS providers, not replacement decode/reset bodies. */
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
@@ -15,7 +19,7 @@ extern void sas_init(uint32_t);
 extern void sas_term(void);
 extern void c_cpu_init(void);
 extern void c_cpu_simulate(void);
-extern void c_cpu_interrupt(int, unsigned short);
+extern void c_cpu_interrupt(enum CPU_INT_TYPE, unsigned short);
 extern uint32_t c_cpu_q_ev_get_count(void);
 extern void c_setIP(unsigned short);
 extern unsigned short c_getAX(void);
@@ -212,7 +216,7 @@ static int stale_pic_notification(void)
     ica1_init();
     if (ica_intack(&hook) != -1) return 0;
     CopyMemory(c_GetPhyAdd(0xf1000), program, sizeof(program));
-    c_cpu_interrupt(3, 0); /* original CPU_INT_TYPE::CPU_HW_INT */
+    c_cpu_interrupt(CPU_HW_INT, 0);
     c_setIP(0x1000);
     c_cpu_simulate();
     return c_getAX() == 0xbeef;
@@ -236,7 +240,7 @@ static DWORD WINAPI raise_reset(void *context)
     /* Guest writes marker immediately before HLT; allow it to enter wait. */
     Sleep(delay);
     halt_quick_count_before_reset = c_cpu_q_ev_get_count();
-    c_cpu_interrupt(0, 0); /* original CPU_HW_RESET enum */
+    c_cpu_interrupt(CPU_HW_RESET, 0);
     return 0;
 }
 

@@ -705,13 +705,17 @@ static int check_chain2_rules(IU8 *planes)
         static const IU32 bases[] = {0x100, 0x3fe0, 0x7fe0, 0xbfe0, 0xffd0};
         unsigned group, width, count, bytes, bank, j;
         unsigned bad = 0, dirty = 0, cases = 0;
-        const IU32 pattern = 0x89abcdefu;
+        static const IU32 patterns[] = {0x89abcdefu, 0x89ab00efu, 0x89abffefu};
+        unsigned variant;
         setVideovideo_copy(marks);
         for (group = 0; group < 5; ++group)
         for (mode = 0; mode < 5; ++mode)
         for (parity = 0; parity < 4; ++parity)
         for (slot = 0; slot < 6; ++slot)
+        /* Mode 1 WORD write/fill must depend only on latches, even with a different high byte. */
+        for (variant = 0; variant < (mode == 1 && (slot == 1 || slot == 4) ? 3u : 1u); ++variant)
         for (count = 1; count <= (slot < 3 ? 1 : 9); ++count) {
+            const IU32 pattern = patterns[variant];
             width = 1u << (slot % 3);
             bytes = count * width;
             offset = bases[group] + parity;

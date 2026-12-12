@@ -697,8 +697,7 @@ static void registration(void)
 
 typedef struct init_test {
     wow_task_order_thread *thread;
-    unsigned journal,attached,cursor,profile;
-    BOOL long_value;
+    unsigned journal,attached,cursor;
 } init_test;
 static BOOL WINAPI init_journal(wow_task_order_process *p,BOOL playback)
 {
@@ -722,30 +721,6 @@ static void WINAPI init_cursor(wow_task_order_process *p,DWORD timeout)
     }
     ++v->cursor;
 }
-static UINT WINAPI init_profile(wow_task_order_process *p,UINT section,
-    LPCWSTR key,LPCWSTR fallback,LPWSTR output,DWORD capacity)
-{
-    init_test *v=p->init_context;
-    DWORD i;
-    CHECK(v->cursor==1 && section==14 && !lstrcmpW(key,L"APP"));
-    /* Original caller owns WCHAR szHex[80]. Reject an oversized promise
-     * before writing: the red test must not corrupt its stack. */
-    CHECK(!*fallback && capacity==80);
-    if(capacity>80) {
-        printf("PROFILE_CAPACITY_MISMATCH declared=80 requested=%lu\n",capacity);
-        return 0;
-    }
-    CHECK(v->thread->dwExpWinVer==v->thread->pClientInfo->dwExpWinVer);
-    ++v->profile;
-    if(v->long_value) {
-        /* Model a 199-character value truncated by the requested capacity;
-         * like original FastGetProfileStringW, return its full data length. */
-        for(i=0;i<capacity-1;++i)output[i]=L'0';
-        output[capacity-1]=0;
-        return 200;
-    }
-    lstrcpyW(output,L"0x200");return 5;
-}
 VOID WINAPI _AllowForegroundActivation(VOID);
 VOID WINAPI ClearWakeMask(VOID);
 BOOL WINAPI _GetInputState(VOID);
@@ -765,10 +740,9 @@ static void native_input_state(void)
 }
 static void initialization(void)
 {
-    const wow_task_init_ops ops={init_journal,init_attach,init_cursor,init_profile};
-    const wow_task_init_ops native_profile_ops={init_journal,init_attach,init_cursor,wow_task_profile};
+    const wow_task_init_ops ops={init_journal,init_attach,init_cursor};
     unsigned mode;
-    for(mode=0;mode<8;++mode) {
+    for(mode=0;mode<6;++mode) {
         wow_task_order_shared shared={0};
         wow_task_order_process process={NULL,&shared};
         wow_task_order_thread thread={0};
@@ -784,8 +758,7 @@ static void initialization(void)
         wow_task_order_waiter *waiter=NULL;
         CHECK(xxxRegisterUserHungAppHandlers(end_task,event,&process));
         test.thread=&thread;test.journal=(mode==3 ? 1 : mode==4 ? 2 : 0);
-        test.long_value=(mode==6);
-        process.init=(mode==7 ? &native_profile_ops : &ops);process.init_context=&test;
+        process.init=&ops;process.init_context=&test;
         process.usi.dwFlags=STARTF_USESHOWWINDOW|STARTF_USEPOSITION|STARTF_USESIZE;
         thread.ppi=&process;thread.pClientInfo=&client;
         CHECK(wow_user_runtime_bind(&binding,&runtime,&thread,NULL));
@@ -799,7 +772,7 @@ static void initialization(void)
             CHECK(invalid!=NULL);name.Buffer=invalid;
             CHECK(zzzInitTask(version,0x200u,0xffffffffu,&name,NULL,0x80001234,7,0,position,20,position,40)==(NTSTATUS)0xc0000033);
             CHECK(thread.pstrAppName==NULL && thread.ptdb==NULL && shared.ppiStarting==NULL);
-            CHECK(!test.attached && !test.cursor && !test.profile);
+            CHECK(!test.attached && !test.cursor);
             CHECK(VirtualFree(invalid,0,MEM_RELEASE));name.Buffer=L"APP.EXE";
         }
         CHECK(zzzInitTask(version,0x200u,0xffffffffu,&name,NULL,0x80001234,7,task_id,position,20,position,40)==0);
@@ -815,7 +788,7 @@ static void initialization(void)
         CHECK(client.dwCompatFlags==thread.dwCompatFlags);
         CHECK(thread.dwCompatFlags2==COMPATFLAGS2_FORWOW);
         CHECK(client.dwCompatFlags2==thread.dwCompatFlags2);
-        CHECK(test.profile==0 && test.cursor==2);
+        CHECK(test.cursor==2);
         CHECK(test.attached==(test.journal ? 0u : 1u));
         CHECK(shared.ppiStarting==&process && process.dwHotkey==7);
         CHECK(!(process.usi.dwFlags&STARTF_USESHOWWINDOW));
@@ -860,7 +833,6 @@ static void reserved_parameters(void)
     CHECK(!wcscmp(text,L"other=7 value=123 tail=4"));
 }
 
-UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 
 int __cdecl main(void)
 {
@@ -868,7 +840,7 @@ int __cdecl main(void)
     wow_task_order_state state={0};
     wow_task_order_process process={&state};
     wow_task_order_entry *expected[4];
-    CHECK(wow_profile_bind(wow_original_task_profile, wow_original_profile_int));
+    CHECK(wow_profile_bind(wow_original_profile_int));
     InsertTask(&process,&a); InsertTask(&process,&b);
     InsertTask(&process,&c); InsertTask(&process,&d);
     expected[0]=&c;expected[1]=&a;expected[2]=&b;expected[3]=&d;order(&state,expected,4);
@@ -892,6 +864,6 @@ int __cdecl main(void)
     native_input_state();
     initialization();
     reserved_parameters();
-    printf("WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=8\n",errors);
+    printf("WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",errors);
     return errors!=0;
 }

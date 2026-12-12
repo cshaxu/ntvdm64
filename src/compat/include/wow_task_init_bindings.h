@@ -3,7 +3,7 @@
 #include "wow_task_order_bindings.h"
 
 /* ADAPTER-WOW-041: explicit original initialization views. Required native
- * queue/profile/presentation operations have no default implementations.
+ * queue/presentation operations have no default implementations.
  * These callbacks must not invent task selection or compatibility policy. */
 typedef struct wow_task_client_info {
     DWORD dwTIFlags, dwExpWinVer, dwCompatFlags, dwCompatFlags2;
@@ -25,8 +25,6 @@ typedef struct wow_task_init_ops {
     BOOL (WINAPI *journal_hooked)(wow_task_order_process *, BOOL playback);
     BOOL (WINAPI *reattach)(wow_task_order_process *, BOOL journal);
     void (WINAPI *start_cursor)(wow_task_order_process *, DWORD timeout);
-    UINT (WINAPI *profile)(wow_task_order_process *, UINT section,
-        LPCWSTR key, LPCWSTR fallback, LPWSTR output, DWORD capacity);
 } wow_task_init_ops;
 NTSTATUS WINAPI zzzInitTask(UINT, DWORD, DWORD, PUNICODE_STRING, PUNICODE_STRING, DWORD, DWORD, DWORD,
     DWORD, DWORD, DWORD, DWORD);
@@ -80,8 +78,6 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #define FJOURNALPLAYBACK() ppi->init->journal_hooked(ppi,TRUE)
 #define zzzReattachThreads(journal) ppi->init->reattach(ppi,journal)
 #define zzzCalcStartCursorHide(process, timeout) (process)->init->start_cursor(process,timeout)
-#define UT_FastGetProfileStringW(section,key,fallback,out,capacity) \
-    pti->ppi->init->profile(pti->ppi,section,key,fallback,out,capacity)
 #ifndef try
 #define try __try
 #define except __except

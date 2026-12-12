@@ -72,8 +72,9 @@ static void irq_consumer(void) {
 /* Serial replay of the producer interval after the consumer's snapshot.
  * This proves the source-order counterexample, not its frequency in a guest
  * or the maximum delay before a later quick-event tick. */
-typedef enum { CPU_HW_RESET, CPU_TIMER_TICK, CPU_SIGIO_EVENT,
-  CPU_HW_INT, CPU_SAD_INT } CPU_INT_TYPE;
+typedef unsigned long IUH;
+#include "../../../../../src/mvdm-host/softpc.new/base/ccpu386/cpuint_c.h"
+typedef enum CPU_INT_TYPE CPU_INT_TYPE;
 static unsigned signals;
 static void mvdm_softpc_ccpu_wait_signal(void) { ++signals; }
 #include "event-producer.inc"
@@ -160,13 +161,13 @@ int main(void) {
   assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
   timer_consumer(); assert(ticks == 1);
   timer_consumer(); assert(ticks == 1);
-  c_cpu_raise_event(CPU_SAD_EXCEPTION_MASK); timer_consumer(); assert(sad == 1);
-  c_cpu_raise_event(CPU_HW_INT_MASK); interrupt_enabled = 1;
+  c_cpu_interrupt(CPU_SAD_INT, 0); timer_consumer(); assert(sad == 1);
+  c_cpu_interrupt(CPU_HW_INT, 0); interrupt_enabled = 1;
   steps = 0; halt_consumer(); assert(steps == 0);
   assert(c_cpu_event_snapshot() & CPU_HW_INT_MASK);
   assert(c_cpu_take_event(CPU_HW_INT_MASK));
   assert(!c_cpu_take_event(CPU_HW_INT_MASK));
-  c_cpu_raise_event(CPU_HW_INT_MASK); interrupt_enabled = 0;
+  c_cpu_interrupt(CPU_HW_INT, 0); interrupt_enabled = 0;
   irq_consumer(); assert(acknowledges == 0 && c_cpu_event_snapshot() & CPU_HW_INT_MASK);
   interrupt_enabled = 1; ack_result = -1; irq_consumer();
   assert(acknowledges == 1 && deliveries == 0);
@@ -178,7 +179,7 @@ int main(void) {
   hook_handled = 1; c_cpu_raise_event(CPU_HW_INT_MASK);
   irq_consumer(); assert(hook_calls == 3 && deliveries == 2);
   cpu_interrupt_map=0;
-  c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); reset_consumer();
+  c_cpu_interrupt(CPU_SIGIO_EVENT, 0); reset_consumer();
   assert(io_calls==1 && !(c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
   reset_consumer(); assert(io_calls==1);
   io_reassert=1; c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); reset_consumer();

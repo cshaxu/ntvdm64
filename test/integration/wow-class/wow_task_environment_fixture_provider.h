@@ -12,7 +12,6 @@ INT WINAPI GetStdClassNumber(LPSTR);
 LPCSTR WINAPI wow_original_class_name(UINT);
 ATOM WINAPI wow_original_class_atom(UINT);
 BOOL WINAPI wow_original_class_capture(LPCSTR, PUNICODE_STRING);
-UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD);
 VOID WINAPI wow_original_task_retire_async(void);
@@ -38,7 +37,7 @@ static BOOL wow_fixture_bind_task_environment(void)
         wow_window_access_bind(&wow_fixture_window_access_provider) &&
         wow_class_client_bind(&wow_fixture_class_client_provider) &&
         wow_standard_class_bind(&classes) &&
-        wow_profile_bind(wow_original_task_profile, wow_original_profile_int) &&
+        wow_profile_bind(wow_original_profile_int) &&
         wow_cleanup_bind(&wow_original_cleanup_provider) &&
         wow_task_state_bind(&state) && wow_task_cleanup_bind(&cleanup);
 }

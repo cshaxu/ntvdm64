@@ -112,17 +112,22 @@ static void policy_only(void)
     CHECK(!FastGetProfileStringW(NULL,10,L"Missing",L"x",output,2,0x0010));
     CHECK(output[0]==L'?');
 }
-UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
+static UINT WINAPI other_profile(UINT section, LPCWSTR key, UINT fallback)
+{
+    (void)section;
+    (void)key;
+    return fallback + 1;
+}
 int __cdecl main(void)
 {
     WCHAR output[80];
     DWORD before,after;unsigned i;
     HKEY key=NULL;
     LONG status;
-    CHECK(!wow_profile_bind(NULL, wow_original_profile_int));
-    CHECK(!wow_profile_bind(wow_original_task_profile, NULL));
-    CHECK(wow_profile_bind(wow_original_task_profile, wow_original_profile_int));
-    CHECK(wow_profile_bind(wow_original_task_profile, wow_original_profile_int));
+    CHECK(!wow_profile_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    CHECK(wow_profile_bind(wow_original_profile_int));
+    CHECK(wow_profile_bind(wow_original_profile_int));
+    CHECK(!wow_profile_bind(other_profile) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_profile_int(10, L"S40_PROFILE_MISSING", 123) == 123);
     status=RegOpenKeyExW(HKEY_LOCAL_MACHINE,
         L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Compatibility",
@@ -135,19 +140,15 @@ int __cdecl main(void)
     for(i=0;i<32;++i) {
         CHECK(profile_dword(10,L"S40_PROFILE_MISSING",0x12345678)==0x12345678);
         output[0]=L'?';
-        CHECK(wow_task_profile(NULL,10,L"S40_PROFILE_MISSING",L"",output,80)==1 && !output[0]);
-        CHECK(wow_task_profile(NULL,10,L"S40_PROFILE_MISSING",L"safe",output,80)==5 && !memcmp(output,L"safe",5*sizeof(WCHAR)));
+        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",L"",output,80,0)==1 && !output[0]);
+        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",L"safe",output,80,0)==5 && !memcmp(output,L"safe",5*sizeof(WCHAR)));
         output[0]=L'?';
-        CHECK(wow_task_profile(NULL,10,L"S40_PROFILE_MISSING",NULL,output,80)==0 && output[0]==L'?');
+        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",NULL,output,80,0)==0 && output[0]==L'?');
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));
     printf("profile_handles before=%lu after=%lu\n",before,after);
     CHECK(after==before);
-    CHECK(!wow_task_profile(NULL,13,L"X",L"",output,80));
-    CHECK(!wow_task_profile(NULL,10,L"X",L"too long",output,2));
-    CHECK(!wow_task_profile(NULL,10,L"X",L"",output,MAXDWORD));
-    CHECK(!wow_task_profile(NULL,10,L"X",L"",output,0));
-    printf("WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32 invalid=4\n",errors);
+    printf("WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32 invalid_bindings=2\n",errors);
     return errors!=0;
 }
 #endif

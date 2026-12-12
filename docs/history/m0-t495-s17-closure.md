@@ -15,3 +15,13 @@ declined the KEYB run. The same package passed KEYB and both remaining
 gates separately. All 36 distinct results belong to P2. No P1 results
 substituted. The separate ccpusas4.c /GL trial is outside this delivery.
 T495 remains open.
+
+## Reopened P3
+
+Owner included the existing worker /GL change and two paired latch-mode
+WORD entry restorations alongside the interrupt fixture, latch setter and
+WOW provider review. [P3 controls](../etc/evidence/t495-s17-p3.md) and
+[receipt](../etc/evidence/t495-s17-p3-result.json) supersede P2 totals.
+The ledger drops 8 points and 16 lines to 3461 / 35569. On the retained
+function review scope the reduction is 8 points and 19 lines. Owner
+restored dual publication for the same 69516950 package. T495 stays open.
