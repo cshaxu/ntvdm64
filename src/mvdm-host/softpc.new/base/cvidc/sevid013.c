@@ -1185,7 +1185,7 @@ LOCAL IHPE j_L23_549if_d = (IHPE)L23_549if_d ;
 /* CODE inline section    */
 LOCAL   IUH     crules  IFN5( ID ,id ,IUH ,v1 ,IUH ,v2 ,IUH ,v3 ,IUH, v4 )
 {
-IUH LocalStorage[12]; /* Invocation-owned locals; continuations borrow the caller's frame. */
+IUH LocalStorage[12];
 IUH returnValue = (IUH)0; 
 IUH		 *CopyLocalIUH = (IUH *)0; 
 EXTENDED	*CopyLocalFPH = (EXTENDED *)0 ;

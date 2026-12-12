@@ -87,3 +87,11 @@ Cached x64/x86 build and dual publication passed. All 26 image hashes
 and both manifests matched before and after 874 unit cases, including
 SPC386 and SPC486 coverage. No integration tests ran. P4 closes S14
 with this delivery. T495 remains open.
+
+## P5 C-VID
+
+The owner reopened S14 for [frame initialization and CHAIN4 writes](../etc/evidence/t495-s14-p5-cvid.md).
+Seven entry clears and twelve corrected plane selections were delivered
+with the comment cleanup. The non-error XP inventory grew by 12 points
+and 24 lines. The Large delivery of E641E06E passed 875 unit cases and
+36 Full gates. S14 P5 closes here. T495 remains open.

@@ -2,13 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S14 P4 is closed. T495 remains open.
+**No active M/T/S packet.** T495 S14 P5 is closed. T495 remains open.
 [Closure](../history/m0-t495-s14-closure.md) and
-[P4 receipt](../etc/evidence/t495-s14-p4-result.json) record the owner-selected
-Small delivery. Both breakpoint paths set DR6 before marking a new event.
-XP inventory stays at 5388 points and 37380 lines. Package E6180A68 matched
-26 hashes and passed 874 unit cases across both CPU profiles. No integration
-tests were selected for P4. No next S is admitted.
+[P5 evidence](../etc/evidence/t495-s14-p5-cvid.md) record the Large delivery.
+C-VID frame and CHAIN4 repairs bring the XP inventory to 5400 points and
+37404 lines. Package E641E06E matched all 26 hashes and passed 875 units
+across SPC486/SPC386 and 36 Full gates. No next S is admitted.
 
 ## S14 P2 Closure Record
 

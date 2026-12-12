@@ -1,0 +1,1501 @@
+{
+  "files": [
+    {
+      "file": "sevid000.c",
+      "pre": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587",
+      "post": "7f7d82e8674714302f99517422e2f6eaf9399bd7e5d267720ee422b5b31988e5",
+      "xp_before": [
+        100,
+        104,
+        74
+      ],
+      "xp_after": [
+        100,
+        104,
+        74
+      ],
+      "peer_before": [
+        92,
+        118,
+        124
+      ],
+      "peer_after": [
+        85,
+        111,
+        117
+      ],
+      "xp_blob": "097f86dbefa9850772deb198901e74ec0b26751a",
+      "softpc_sha256": "598b606ed1aee8e7ce0d3522086dc382bcd2fecd3529d4e01241f756caec41fd"
+    },
+    {
+      "file": "sevid001.c",
+      "pre": "1e5d77bc15979714539fcb4fec46307b6ee4a4f4a31c298b62164b68f2daaa61",
+      "post": "c04c195934096cfd152786e31be9f0f2d1fe4d8cb6f2ee9e8b1116fa8c314467",
+      "xp_before": [
+        63,
+        62,
+        32
+      ],
+      "xp_after": [
+        63,
+        62,
+        32
+      ],
+      "peer_before": [
+        44,
+        52,
+        52
+      ],
+      "peer_after": [
+        44,
+        52,
+        52
+      ],
+      "xp_blob": "fc84d966838df06656befcc553281a7e22adde06",
+      "softpc_sha256": "d5eab098940a00283a1c7d54a6703077a5718a0666d25a0e23c2c535b0fc807a"
+    },
+    {
+      "file": "sevid002.c",
+      "pre": "fc0081c2dc0f7c06cf5d34dbabfe13186e3a522e126393b55af5b784b939b149",
+      "post": "f07fb3570236a7b6cfdc5c991f50776a96173d15ab388480142a4be1eff0e2a9",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        4,
+        4,
+        4
+      ],
+      "peer_after": [
+        4,
+        4,
+        4
+      ],
+      "xp_blob": "6d13ef0ad4d7aa6a9258e3a96ff64c0f752ab0f3",
+      "softpc_sha256": "5deb72ae0bc96e360f739b86d290ec0031a8799edc5db1fe03edcde10d374a02"
+    },
+    {
+      "file": "sevid003.c",
+      "pre": "b5dfea40d0ab80828ee9250f1d2ce8679547591a7f403e12ad30cc2e875997a3",
+      "post": "6eb30109d39f4c87e3df4d683aac437bd56dbf37cf189212a133f0a53ecb8889",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        6,
+        6,
+        6
+      ],
+      "peer_after": [
+        6,
+        6,
+        6
+      ],
+      "xp_blob": "6aa5beee31b84342ea77aed865c9ce502eb54204",
+      "softpc_sha256": "766af45456ea1f71505038afc1732e210551c4a3871b7ebf9469a72f44459f2d"
+    },
+    {
+      "file": "sevid004.c",
+      "pre": "63d7b1d51356b5f7c631f922f73bb9955d705a796b1e6988e4225ce09c2ec31a",
+      "post": "e37f171aa808f7b6bd57134044bee2d17f63ae05ecd96b5e918be7d63140da04",
+      "xp_before": [
+        68,
+        67,
+        36
+      ],
+      "xp_after": [
+        68,
+        67,
+        36
+      ],
+      "peer_before": [
+        7,
+        7,
+        7
+      ],
+      "peer_after": [
+        7,
+        7,
+        7
+      ],
+      "xp_blob": "45eac7ededaac3e7fddbdac055935f76e89e9bad",
+      "softpc_sha256": "9197cc403e48fb1de4246ec17c14b5d5ca567167738d2a100a93bae0642b8a6b"
+    },
+    {
+      "file": "sevid005.c",
+      "pre": "09c4994edd18068d4f875cdbdd6fec614d161b82dfb2ec75cf6a38339c73d525",
+      "post": "e537eb95a54a33f42d44dc131922f818b2b280b2a153e9b3c891c67e09b2f6e5",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        2,
+        2,
+        2
+      ],
+      "peer_after": [
+        2,
+        2,
+        2
+      ],
+      "xp_blob": "493a9046f91d7d9f7a63e44f46bffe1d8511a9e7",
+      "softpc_sha256": "9187943fd0cd5e25dc1410360d7075e47dcaffbce95abdafd6ba4f99e3db9754"
+    },
+    {
+      "file": "sevid006.c",
+      "pre": "daad262e44c55bb740ae57f1ac4bad19d0cd5318f1693dbe74d0b0f604d43400",
+      "post": "b163a2a4735fbf9acdcfe8594df73845643a546cb1fea3707f378d0d67a872ee",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        12,
+        12,
+        12
+      ],
+      "peer_after": [
+        12,
+        12,
+        12
+      ],
+      "xp_blob": "821f9ce451eb406bb3224b6f5f7f604d43247bd3",
+      "softpc_sha256": "67a7d21b90009382f941eaf8ecbd60b443ab644bf3c89f25a2cca436a7a2bdd3"
+    },
+    {
+      "file": "sevid007.c",
+      "pre": "e70b26585602641e7568308d3a8957afcac8f9931beba3593658a912aaac1e27",
+      "post": "7c3bdc411f0f12e78607f1ed8b45964c6bdd8bd318bbf8e95a84bcca3d7bae6e",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        6,
+        6,
+        6
+      ],
+      "peer_after": [
+        6,
+        6,
+        6
+      ],
+      "xp_blob": "946cb7ef8ecd0104c187244dbeb33ac9a45177fc",
+      "softpc_sha256": "0fc1e4f8361d6a41af52a0f91b5e9fd9cb1a38c917ee96950815edc8568d91f5"
+    },
+    {
+      "file": "sevid008.c",
+      "pre": "9d4065a974acaf5bc14c549d2e3cfbddd458c8cb6d234ae67542fce131ce3a5c",
+      "post": "a3db2bfd434f4666f46d508ca8b8189be05ee833550e56449e95fdefa50ff4c1",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        8,
+        8,
+        8
+      ],
+      "peer_after": [
+        8,
+        8,
+        8
+      ],
+      "xp_blob": "642266b4c30d1bf0486fe43a802149f50d6bcf79",
+      "softpc_sha256": "2f3e354cbd9121a2d910eb01a07cc6f58d3f9cee95d02d19666f3df3140ca596"
+    },
+    {
+      "file": "sevid009.c",
+      "pre": "2736eb154aa29d403f0d991a7c9469577da3671c7672f0be0cd5ae1e5c23feca",
+      "post": "857042da1ab6f70c4597a2750b52814284e0cacd288d21b5a5027f3e15e50002",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        1,
+        1,
+        1
+      ],
+      "peer_after": [
+        1,
+        1,
+        1
+      ],
+      "xp_blob": "ca3f40e30e73f36de86be85d0c9aac37d67a8683",
+      "softpc_sha256": "904c573d5ed78600863ebb197d222ad16d2f9196ba7da4134accf113d603e1c8"
+    },
+    {
+      "file": "sevid010.c",
+      "pre": "5a42fb8661df8e61cc50717c4b5b5aa03966ebabf883c2f43909d552812e571c",
+      "post": "3a60f37b1e5f526a418a49b2be70bf11553ffa8e70d14bc12307ffdeef4d2e43",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        8,
+        8,
+        8
+      ],
+      "peer_after": [
+        8,
+        8,
+        8
+      ],
+      "xp_blob": "17f98ae2d181c2d765237c6ab732d907db4b3978",
+      "softpc_sha256": "c04722c19ebe21223991cbabd08327e04b5d2ba31cb4404bf001b60fcf89ee82"
+    },
+    {
+      "file": "sevid011.c",
+      "pre": "b3b175b3fb8369d918132ddb7e861bf28a8fc7c7b0d7e85ee20032a5bc898cf1",
+      "post": "087f4b8b7c285067a0fcbbef1a6ada5ed20d3a5341b6f10ad6f9e3c43675d3c5",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        6,
+        6,
+        6
+      ],
+      "peer_after": [
+        6,
+        6,
+        6
+      ],
+      "xp_blob": "138157ed02aed71af8f38aa2731df0b9b2f6f92b",
+      "softpc_sha256": "dd163e849657d4425543a9550de01d335f3ea49bec2727dea8e6b1f0dd41bd3f"
+    },
+    {
+      "file": "sevid012.c",
+      "pre": "da2037b06556e533c48cc74bbd05ead1866b44046f8f73ac16f4b83a30f97385",
+      "post": "96574f74c1fcb84ab24b8d5ec019925275a49a3c621e11d9bcccb2f64f900c4e",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        6,
+        6,
+        6
+      ],
+      "peer_after": [
+        6,
+        6,
+        6
+      ],
+      "xp_blob": "cfbf9fcb9e8e7de747b5d44fe320f6142f8a27ba",
+      "softpc_sha256": "9dbf6aac2a169b96320c5302b23934e43cdeeff57c0f1fc6a3bafa3d22e89a0a"
+    },
+    {
+      "file": "sevid013.c",
+      "pre": "9e716fb14aa6ccf6b86f55df79156e7ed6ed8a2538f1502f51723cc7fe826aeb",
+      "post": "d165e507cfab569644cee0027ed4264338b3676ae2a2f714d66534b286fbf727",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        13,
+        13,
+        13
+      ],
+      "peer_after": [
+        13,
+        13,
+        13
+      ],
+      "xp_blob": "0e5994532eafd4e5e34e611f2119ece5768bd869",
+      "softpc_sha256": "792d3cadf2f3b10240188f04abbbef99f205d75c4c5c01a1f76fd2dd9049b4b2"
+    },
+    {
+      "file": "sevid014.c",
+      "pre": "f0abca2fff2141a83e2d681f48910fc4ee01fb80487c88bda7dded95e3e130d7",
+      "post": "d66ae40fb27087a3c5d54df57cea20b2c429a96c7278a9a19d274611d5a270bd",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        12,
+        12,
+        12
+      ],
+      "peer_after": [
+        12,
+        12,
+        12
+      ],
+      "xp_blob": "1e6e755213c6f28417c3e8634b3c9af0f37125fc",
+      "softpc_sha256": "de7d6b5a50e9fd59fc546d849d02df0815482e1aab6dd23172c1722b826094c4"
+    },
+    {
+      "file": "sevid015.c",
+      "pre": "98ae5c3ce12d9a848b6815a45acd3771196a20495c67806bd7199c4353fd473d",
+      "post": "f812917a440a99d2fd95156ffd2dd1eb489d42e366c91718eaed6d3588b3321f",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        9,
+        9,
+        9
+      ],
+      "peer_after": [
+        9,
+        9,
+        9
+      ],
+      "xp_blob": "3d94c53e8f334083df3ed187724a59d648b4ef12",
+      "softpc_sha256": "0015e4fe84af82c0c0a2407ac89602eef3a0a4ff15fef9e000b267fa4c2fee7e"
+    },
+    {
+      "file": "sevid016.c",
+      "pre": "66778095c170601586cbdbe4569ac7a508bdbeeef915ee0f7874f0cedff2cbef",
+      "post": "ff0aa9502fe83c805343b19d0b0402cc9765bd835be00c8340001b4c633fc08b",
+      "xp_before": [
+        68,
+        68,
+        37
+      ],
+      "xp_after": [
+        68,
+        68,
+        37
+      ],
+      "peer_before": [
+        16,
+        24,
+        67
+      ],
+      "peer_after": [
+        16,
+        24,
+        67
+      ],
+      "xp_blob": "e75c917a00ae839de1cd3d0f45a0914c0a6d88ff",
+      "softpc_sha256": "9af362de251393473e4fd256be5e535178f8633b5a989da9313acee7c61252bd"
+    },
+    {
+      "file": "sevid017.c",
+      "pre": "04fe78d365486833034228c13cc070f3eac2961e123c764366743754ada1ba19",
+      "post": "41c2e9f2c0fe6a411ffbd419eca250733ca8f267bc13b2873e27d391f1f45611",
+      "xp_before": [
+        73,
+        76,
+        45
+      ],
+      "xp_after": [
+        73,
+        76,
+        45
+      ],
+      "peer_before": [
+        20,
+        42,
+        170
+      ],
+      "peer_after": [
+        20,
+        42,
+        170
+      ],
+      "xp_blob": "091fa34917635d1765ece15cd6e123d6fb8f9c6e",
+      "softpc_sha256": "d1ff2a64a4501c1a2865f8826bb57fb71a76e8264ee8f73bab349eec944ab412"
+    },
+    {
+      "file": "sevid018.c",
+      "pre": "0231096ad5dd80e6d0e0989ebb5ddfd5e0813bcc96b3a1ace187387a9b8e75d5",
+      "post": "518fb4ec5b73653e264cd34835be4598bde1674ffab83aa8413479a7287cf070",
+      "xp_before": [
+        70,
+        72,
+        41
+      ],
+      "xp_after": [
+        70,
+        72,
+        41
+      ],
+      "peer_before": [
+        19,
+        45,
+        170
+      ],
+      "peer_after": [
+        19,
+        45,
+        170
+      ],
+      "xp_blob": "c0769d8c617c8dfc07ad267fcc91242046d2484b",
+      "softpc_sha256": "9254d4f592b465baaaa462749f2986f4ebe6a5d604fac15c40622860a05a57be"
+    },
+    {
+      "file": "sevid019.c",
+      "pre": "dca9c28901611a212e1671682c3511b40b4be86fbb7aaf8d11ef456c72f85dd3",
+      "post": "d362e3f2887c459dc5d80567854d4fce77fb32a0668bca0e9aaeb3922b54ef6f",
+      "xp_before": [
+        68,
+        67,
+        36
+      ],
+      "xp_after": [
+        68,
+        67,
+        36
+      ],
+      "peer_before": [
+        68,
+        155,
+        443
+      ],
+      "peer_after": [
+        68,
+        155,
+        443
+      ],
+      "xp_blob": "3e3a01dda6faba25a7909a476082b40c008db73d",
+      "softpc_sha256": "ab02e6d6e7af971f1cbd7d454ba9b3f8c1f5746eb96df5a94c20844567832663"
+    },
+    {
+      "file": "sevid020.c",
+      "pre": "ec6e1589fe704b76245e97dabeca3be0dbd7008ca4105c72c46fce9f9b9cca74",
+      "post": "3ad5bc3b72103303c5f4a5f2e1a38e38ee3fe9c5927c9e3d91d52e3172f5e49e",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        31,
+        45,
+        86
+      ],
+      "peer_after": [
+        31,
+        45,
+        86
+      ],
+      "xp_blob": "559fb80f5108f019e3bc5447b7bfaffca3d979d3",
+      "softpc_sha256": "3d8225b487cf1d9e0933715899d9a428138f8e86c148a305b11e364334bb1040"
+    },
+    {
+      "file": "sevid021.c",
+      "pre": "ecd7262a7b53d1a3ceae1a8c57cc5aadf7e8df1a6d3e883281515c408b2625dd",
+      "post": "8d143347f06aab8eb27e694450da3507cf27b3736fd3d7c286e69da5ca256bc4",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        15,
+        15,
+        15
+      ],
+      "peer_after": [
+        15,
+        15,
+        15
+      ],
+      "xp_blob": "83782c513fa746e4a666967fc3c9a19414dc21fb",
+      "softpc_sha256": "db9b5e9bf761488be6d2c1c12ac9ff8967c69b68fe61c3d64aafc00e630539e0"
+    },
+    {
+      "file": "sevid022.c",
+      "pre": "d65c3b93162c53df490366c026933c6815a719ec125de462519ce4926a13f374",
+      "post": "b251a49197e4fc2eda8e5c0a2710b679a0c66c516d1d03fbec5fcb3fe3c4ae12",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        5,
+        5,
+        5
+      ],
+      "peer_after": [
+        5,
+        5,
+        5
+      ],
+      "xp_blob": "5ebf5242f657bd0ca7aa5b9b1e2ac45c2de2db21",
+      "softpc_sha256": "26e87b24682094e0810ae03a9d8f57988f15b8621c1724213772a833bf5fa536"
+    },
+    {
+      "file": "sevid023.c",
+      "pre": "cae9473354f233547d5bc44f0dcad2f9b3ffcd1485d7cd3c378781382c7a872b",
+      "post": "44c973748bd27f27fc5254352f175315e2704244674a4a8a60050b9d33b128a8",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        1,
+        1,
+        1
+      ],
+      "peer_after": [
+        1,
+        1,
+        1
+      ],
+      "xp_blob": "d13574e9114a0bcf4b40802481c03b1a1ba428b8",
+      "softpc_sha256": "9d6647111636f66c4f17355b7e699a0b1275fe711522efedb14c613bc77871af"
+    },
+    {
+      "file": "sevid024.c",
+      "pre": "d0077795e1c275720251d44f47468cb3421a9dfac29081897cacd063888d70b7",
+      "post": "65e0846db1edf8fdb5c492e41cba2b7057ec80d87231999ec5931feb4fa6cf94",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        69,
+        68,
+        37
+      ],
+      "peer_before": [
+        12,
+        12,
+        12
+      ],
+      "peer_after": [
+        12,
+        12,
+        12
+      ],
+      "xp_blob": "aa8ec217ee42f8988405229dee4d956e2331346e",
+      "softpc_sha256": "e8f117088b79199001e8c422654dd7cab9d2b894d1bef6f7d618c8ab70f7aea2"
+    },
+    {
+      "file": "sevid025.c",
+      "pre": "dd6f9b28322b5cb50983c1b1d79332323c5e1ac940d34e300494c5dadf279d9a",
+      "post": "cd4e0569a4361814c0e0019ceece2b0878cfe61bae733c6c7f31b7a94bbb657d",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        73,
+        72,
+        41
+      ],
+      "peer_before": [
+        15,
+        15,
+        15
+      ],
+      "peer_after": [
+        15,
+        15,
+        15
+      ],
+      "xp_blob": "c1f009f4eecc81f2ea3286fa6a08eef64ae895c3",
+      "softpc_sha256": "42cb0f37bb6600a04474242351cf3375cc9284269f105130c3ae1c7bec93d1eb"
+    },
+    {
+      "file": "sevid026.c",
+      "pre": "b3501d886836b93c1ed56c9c31175a8d2e667edbe1ee9568f8dd2d04889ce8ad",
+      "post": "6ae6fb16ce519713b94f9b4fcb9c7760fd8b71941e2f243878ffd7027c2cbbde",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        11,
+        11,
+        11
+      ],
+      "peer_after": [
+        11,
+        11,
+        11
+      ],
+      "xp_blob": "6be1eb47965bfa98f0c2c4e2014fb5a9bf3fcd5b",
+      "softpc_sha256": "ceea185d7af019999636a92d7a7e77b4e87f324d6dc54c300148b84cdc48c95e"
+    },
+    {
+      "file": "sevid027.c",
+      "pre": "8ceac097951af4927527dbe5f42b5cfe0421487d453fdb519a980f82b394e126",
+      "post": "f400643273fb5b305e389b145f41f00b3d46da999b3fea2018699a97772ca0b2",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        5,
+        5,
+        5
+      ],
+      "peer_after": [
+        5,
+        5,
+        5
+      ],
+      "xp_blob": "4e1203745f264ffc6170fc72a8cb6d7220db185e",
+      "softpc_sha256": "9e03631f9f623278a3d3f462f7f458c68c1d45e8a9e6781d498f518552814a6d"
+    },
+    {
+      "file": "sevid028.c",
+      "pre": "efe665940bc09d4cb5bede04ee57721c283c8abadf66f5d4009840d739e35fbb",
+      "post": "858584633aba3d63a1cffad7633607a5d62a52b916973125ace77e468c654f47",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        3,
+        3,
+        3
+      ],
+      "peer_after": [
+        3,
+        3,
+        3
+      ],
+      "xp_blob": "2e090c8bb59adcbafa3d385fe1ea917f504c8de9",
+      "softpc_sha256": "031fb9f0013801fdc7460e39103dace2208c0d1c7e446baa5ba2f375b90ba71d"
+    },
+    {
+      "file": "sevid029.c",
+      "pre": "d89bcb937191ee75fed28946969c0ce9081ac5159a9d6e7574c75d0c567b2b88",
+      "post": "c77c0b1289d372c2fb709ba54c1a1e7bd472f10ea39cd7d3d92d10a0bb546202",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        4,
+        4,
+        4
+      ],
+      "peer_after": [
+        4,
+        4,
+        4
+      ],
+      "xp_blob": "5ecedd49c5797f75967b199603f62ba08699d932",
+      "softpc_sha256": "2fa0bb8d0dc7b49b7847e223f35561c1712c9391364455fe93c8c0132da1b3a0"
+    },
+    {
+      "file": "sevid030.c",
+      "pre": "17fa8db4f71d8d8697854d89491deda9041a87fc257f57ec5945b77b87e8b7c2",
+      "post": "c0d1a3e61e3137f6af613282bb9d9c64054b94aa6bc0d54569b143cede456d85",
+      "xp_before": [
+        47,
+        46,
+        24
+      ],
+      "xp_after": [
+        47,
+        46,
+        24
+      ],
+      "peer_before": [
+        3,
+        3,
+        3
+      ],
+      "peer_after": [
+        3,
+        3,
+        3
+      ],
+      "xp_blob": "c41864061a67c7e68a27fe21ec5fe9ad8976413c",
+      "softpc_sha256": "df04af5a80371418f48c3dc4f707e61bd2df4845dad4a1ff8251079311ec3cc8"
+    },
+    {
+      "file": "sinit011.c",
+      "pre": "540df0bd4175218d44b66b1665a0f36411fd71b12ea73e254a6307feefd627cd",
+      "post": "3447fa106fcff9bf75f55ae15c54ac2141470d793098e99eb9b80a5c42fde384",
+      "xp_before": [
+        41,
+        40,
+        21
+      ],
+      "xp_after": [
+        41,
+        40,
+        21
+      ],
+      "peer_before": [
+        13,
+        13,
+        13
+      ],
+      "peer_after": [
+        13,
+        13,
+        13
+      ],
+      "xp_blob": "aca1803c430f83ac6475c588d41cfc67105dc430",
+      "softpc_sha256": "7063c9d0f767fc6d217b23401b0e9f82bda9d6613c825629b12e9ed281cbb862"
+    },
+    {
+      "file": "sinit012.c",
+      "pre": "ad0d2b2873f085483bb9e12cdd890f96be90eb22d5cf8560e7ab00bf4040d760",
+      "post": "6dcea1d1c1618e758ef5aab9554687909972b4e0d856f1c31b3f6f3e18b59616",
+      "xp_before": [
+        65,
+        64,
+        33
+      ],
+      "xp_after": [
+        65,
+        64,
+        33
+      ],
+      "peer_before": [
+        10,
+        10,
+        10
+      ],
+      "peer_after": [
+        10,
+        10,
+        10
+      ],
+      "xp_blob": "1e39674a1d4f9380c3b98a492c9eece61d4f15d5",
+      "softpc_sha256": "781ae51603c2f10e5f34cca551dcdf49f524425ca915071d2cd70c657bf70077"
+    },
+    {
+      "file": "sinit013.c",
+      "pre": "c3e0e08e64d2787f3eb811d63e5d8556abcd0b6672a301c320beb0f94db1887a",
+      "post": "097f19baad2fd3497893ec5fab09e43f989f001953c340ddc98df1d5f6893ec2",
+      "xp_before": [
+        59,
+        58,
+        30
+      ],
+      "xp_after": [
+        59,
+        58,
+        30
+      ],
+      "peer_before": [
+        1,
+        1,
+        1
+      ],
+      "peer_after": [
+        1,
+        1,
+        1
+      ],
+      "xp_blob": "f66779e05b01e8ccd798b56fd25c46f8dae8637c",
+      "softpc_sha256": "03f84c5c2b800ec9db798136e5b9dffb300e4a04fac2418b5417b200a517ac04"
+    }
+  ],
+  "new": [
+    [
+      "X12024",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+      "replace",
+      2333,
+      2311,
+      1,
+      1
+    ],
+    [
+      "X12025",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+      "replace",
+      2399,
+      2376,
+      1,
+      1
+    ],
+    [
+      "X12026",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+      "replace",
+      2479,
+      2455,
+      1,
+      1
+    ],
+    [
+      "X12027",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+      "replace",
+      2550,
+      2525,
+      1,
+      1
+    ],
+    [
+      "X12028",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      1793,
+      1787,
+      1,
+      1
+    ],
+    [
+      "X12029",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      1812,
+      1806,
+      1,
+      1
+    ],
+    [
+      "X12030",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      1902,
+      1895,
+      1,
+      1
+    ],
+    [
+      "X12031",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      1906,
+      1899,
+      1,
+      1
+    ],
+    [
+      "X12032",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      2015,
+      2007,
+      1,
+      1
+    ],
+    [
+      "X12033",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      2034,
+      2026,
+      1,
+      1
+    ],
+    [
+      "X12034",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      2134,
+      2125,
+      1,
+      1
+    ],
+    [
+      "X12035",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "replace",
+      2138,
+      2129,
+      1,
+      1
+    ]
+  ],
+  "updates": [
+    [
+      "sevid000.c",
+      858
+    ],
+    [
+      "sevid000.c",
+      1116
+    ],
+    [
+      "sevid000.c",
+      1381
+    ],
+    [
+      "sevid000.c",
+      1764
+    ],
+    [
+      "sevid000.c",
+      2071
+    ],
+    [
+      "sevid000.c",
+      2435
+    ],
+    [
+      "sevid000.c",
+      3065
+    ]
+  ],
+  "base": "1275a12fc9e9910fe19ab21d8932b4c659839f02",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "peer": "21ce93d730f7255f59f775e55ea774560d4c4c9b",
+  "level": "Large",
+  "package": "E641E06E-0C55-461A-81F6-80A2784549BB",
+  "build": "tools/build.cmd",
+  "build_log": "5b439a38da6d04d7711bf8867a7572a9ed4728645b25a034ffb7db99578db4f5",
+  "manifest": "1d2d8c4f4b4e89f95c3b2b0f6c5f26394d6b06922cb7d1aba24e59ab5ce241e2",
+  "publication": [
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "NTVDMD.DLL",
+      "sha256": "FCBA58C25B4FFABFC5CBDC7E1D961EB5D78AA0264B38F42A5548CDEFA39EB79A",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VJOY.DLL",
+      "sha256": "74927523D8C559D2E4FF747625E6A5DC8684D368E1A76CF7369AE06F4B9C13A4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VCDEX.DLL",
+      "sha256": "6BA22605DF37CA3E798F0D1A09A8FB290676CF25403A48320F26B17F17931B24",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "run16.exe",
+      "sha256": "885D06B6998B243A8257A3CE793C12803501C9267EC0F5DD36677D8C6EE3B1CD",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntsrv.exe",
+      "sha256": "080336FC60B6FBB5530A9307BC3B9649648781F8DED3BF1C62C1D749DF563862",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntcon.exe",
+      "sha256": "BBD6EB9A50705969FCEB138FDB4D6AAECF3800AA0F0605C4288F4788CA7BC66E",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntvdm.exe",
+      "sha256": "E6D971B04B7B154CF900F2EF32D701D8EC9F55F7F75C73B6461689223C3B1922",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntvwm.exe",
+      "sha256": "EBC46BC9778C6F657E692DB92D1795F094A6F01AA8E9A929BEA0AE47BE466798",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntmon.exe",
+      "sha256": "585353940DF90E8D1CEE7B224DB2A29689BB8E887038A708F86461C685BC5CF4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "WOW32.DLL",
+      "sha256": "3E70DC1F57804946F6F4FD90510FD84ACD082D06B471A737AE24D435762481D8",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VDMREDIR.DLL",
+      "sha256": "2396820AD60CB653B57BD8FF5BA28DEBC726A01B73A87F4880B4285C9154C9AF",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "nthook32.dll",
+      "sha256": "C8F21F95935BF68EAAD6C258B6B60369B011223ED88FE9AFE678AF5662B808C4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "nthook64.dll",
+      "sha256": "648E8E2C0D8E4B72B9BD662A8F5D94A9930CB2F4C5BF8E26726D6B2090146888",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "NTVDMD.DLL",
+      "sha256": "FCBA58C25B4FFABFC5CBDC7E1D961EB5D78AA0264B38F42A5548CDEFA39EB79A",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VJOY.DLL",
+      "sha256": "74927523D8C559D2E4FF747625E6A5DC8684D368E1A76CF7369AE06F4B9C13A4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VCDEX.DLL",
+      "sha256": "6BA22605DF37CA3E798F0D1A09A8FB290676CF25403A48320F26B17F17931B24",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "run16.exe",
+      "sha256": "885D06B6998B243A8257A3CE793C12803501C9267EC0F5DD36677D8C6EE3B1CD",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntsrv.exe",
+      "sha256": "080336FC60B6FBB5530A9307BC3B9649648781F8DED3BF1C62C1D749DF563862",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntcon.exe",
+      "sha256": "BBD6EB9A50705969FCEB138FDB4D6AAECF3800AA0F0605C4288F4788CA7BC66E",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntvdm.exe",
+      "sha256": "E6D971B04B7B154CF900F2EF32D701D8EC9F55F7F75C73B6461689223C3B1922",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntvwm.exe",
+      "sha256": "EBC46BC9778C6F657E692DB92D1795F094A6F01AA8E9A929BEA0AE47BE466798",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntmon.exe",
+      "sha256": "585353940DF90E8D1CEE7B224DB2A29689BB8E887038A708F86461C685BC5CF4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "WOW32.DLL",
+      "sha256": "3E70DC1F57804946F6F4FD90510FD84ACD082D06B471A737AE24D435762481D8",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VDMREDIR.DLL",
+      "sha256": "2396820AD60CB653B57BD8FF5BA28DEBC726A01B73A87F4880B4285C9154C9AF",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "nthook32.dll",
+      "sha256": "C8F21F95935BF68EAAD6C258B6B60369B011223ED88FE9AFE678AF5662B808C4",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "nthook64.dll",
+      "sha256": "648E8E2C0D8E4B72B9BD662A8F5D94A9930CB2F4C5BF8E26726D6B2090146888",
+      "package": "E641E06E-0C55-461A-81F6-80A2784549BB"
+    }
+  ],
+  "profiles": [
+    "spc486",
+    "spc386"
+  ],
+  "passed": 875,
+  "units_sha256": "7cfcb7c51d47430a3fa313691a614886966451f5985c51517c427a7af3a4ff05",
+  "outside_selection": 198,
+  "times": {
+    "preparationMs": 20068,
+    "buildMs": 194819,
+    "executionMs": 126067,
+    "elapsedMs": 285103
+  },
+  "suites": [
+    {
+      "name": "test-support",
+      "cpuProfile": "spc486",
+      "runs": 37,
+      "status": "passed"
+    },
+    {
+      "name": "ctest",
+      "cpuProfile": "spc486",
+      "runs": 170,
+      "status": "passed"
+    },
+    {
+      "name": "addon",
+      "cpuProfile": "spc486",
+      "runs": 33,
+      "status": "passed"
+    },
+    {
+      "name": "native-contracts",
+      "cpuProfile": "spc486",
+      "runs": 107,
+      "status": "passed"
+    },
+    {
+      "name": "host-objects",
+      "cpuProfile": "spc486",
+      "runs": 270,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "cpuProfile": "spc386",
+      "runs": 170,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-native-spc386",
+      "cpuProfile": "spc386",
+      "runs": 15,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "runs": 73,
+      "status": "passed"
+    }
+  ],
+  "integration": [
+    {
+      "name": "guest-media",
+      "ms": 10538,
+      "source": "full"
+    },
+    {
+      "name": "native-monitor",
+      "ms": 9618,
+      "source": "full"
+    },
+    {
+      "name": "console-input-batch",
+      "ms": 22414,
+      "source": "full"
+    },
+    {
+      "name": "ntvdm-export-ordinals",
+      "ms": 505,
+      "source": "full"
+    },
+    {
+      "name": "ntvdmd-live",
+      "ms": 21524,
+      "source": "full"
+    },
+    {
+      "name": "rpc",
+      "ms": 19741,
+      "source": "full"
+    },
+    {
+      "name": "native-gui",
+      "ms": 20539,
+      "source": "full"
+    },
+    {
+      "name": "version-negatives",
+      "ms": 1866,
+      "source": "full"
+    },
+    {
+      "name": "wow-frontiers",
+      "ms": 66035,
+      "source": "full"
+    },
+    {
+      "name": "strict-dir",
+      "ms": 12267,
+      "source": "full"
+    },
+    {
+      "name": "win30-enhanced",
+      "ms": 79813,
+      "source": "full"
+    },
+    {
+      "name": "dos-install-drivers",
+      "ms": 55099,
+      "source": "full"
+    },
+    {
+      "name": "guest-audio",
+      "ms": 100471,
+      "source": "full"
+    },
+    {
+      "name": "Console-17",
+      "ms": 43557,
+      "source": "full"
+    },
+    {
+      "name": "modern-edit-return",
+      "ms": 36349,
+      "source": "full"
+    },
+    {
+      "name": "dos-redirector-netapi",
+      "ms": 31369,
+      "source": "full"
+    },
+    {
+      "name": "win31-standard",
+      "ms": 61387,
+      "source": "full"
+    },
+    {
+      "name": "Window-17",
+      "ms": 40211,
+      "source": "full"
+    },
+    {
+      "name": "dos-vdd-devices",
+      "ms": 35449,
+      "source": "full"
+    },
+    {
+      "name": "cooked-return",
+      "ms": 40095,
+      "source": "full"
+    },
+    {
+      "name": "rapid-relaunch",
+      "ms": 4129,
+      "source": "full"
+    },
+    {
+      "name": "patch-relocation",
+      "ms": 10882,
+      "source": "full"
+    },
+    {
+      "name": "interactive-relaunch",
+      "ms": 7925,
+      "source": "full"
+    },
+    {
+      "name": "session-isolation",
+      "ms": 9509,
+      "source": "full"
+    },
+    {
+      "name": "compat95-version",
+      "ms": 30314,
+      "source": "full"
+    },
+    {
+      "name": "mixed-batch-hooks",
+      "ms": 39110,
+      "source": "full"
+    },
+    {
+      "name": "retirement-wiring",
+      "ms": 30126,
+      "source": "full"
+    },
+    {
+      "name": "win31-desktop-audio",
+      "ms": 100875,
+      "source": "full"
+    },
+    {
+      "name": "keyb-tsr-exit",
+      "ms": 7531,
+      "source": "full"
+    },
+    {
+      "name": "nested-window-handoff",
+      "ms": 7433,
+      "source": "full"
+    },
+    {
+      "name": "dos4gw-nesticle",
+      "ms": 20682,
+      "source": "full"
+    },
+    {
+      "name": "fatcmp95",
+      "ms": 148623,
+      "source": "full"
+    },
+    {
+      "name": "guest-lfn",
+      "ms": 28866,
+      "source": "full"
+    },
+    {
+      "name": "win95-desktop-audio",
+      "ms": 186043,
+      "source": "full"
+    },
+    {
+      "name": "wow-native-launch",
+      "ms": 23147,
+      "source": "full2"
+    },
+    {
+      "name": "wow-sol-options",
+      "ms": 25615,
+      "source": "full2"
+    }
+  ],
+  "runs": [
+    {
+      "name": "full",
+      "sha256": "96956482fc0ba15d06f38e6a249b3031fdc98c5f1e2a327447b00590f5ee14c2",
+      "elapsed": 436057,
+      "failed": [
+        "wow-native-launch"
+      ]
+    },
+    {
+      "name": "full2",
+      "sha256": "c905ad6d80a46d3705d5dd64c6754a67f6da5c44668360feb1d09ad2995e48a1",
+      "elapsed": 82917,
+      "failed": []
+    }
+  ],
+  "controls": {
+    "oldsites-test.log": [
+      "slot=0 width=2 start=100 data=0 address=101 expected=30 got=1f",
+      "slot=1 width=2 start=100 data=0 address=101 expected=30 got=1f",
+      "slot=2 width=2 start=100 data=0 address=101 expected=30 got=12",
+      "slot=3 width=2 start=100 data=0 address=101 expected=30 got=12",
+      "CHAIN4_MODE2 cases=3072 sites=fff failures=3920 failed_sites=fff slots=336/504/1232/1848"
+    ],
+    "after-test.log": [
+      "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+    ]
+  }
+}

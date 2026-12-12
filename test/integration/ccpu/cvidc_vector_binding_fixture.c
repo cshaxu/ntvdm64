@@ -264,6 +264,68 @@ static int check_chain2_dword_reads(IU8 *planes)
     CHECK(failures == 0);
     return 0;
 }
+static int check_chain4_mode2_writes(IU8 *planes)
+{
+    const IU8 latch[4] = {0x12, 0x34, 0x56, 0x78};
+    unsigned op, mask, enabled, lane, width, data, i, cases = 0, failures = 0;
+    unsigned bad[4] = {0}, covered = 0, failed_sites = 0;
+    EGA_CPU.chain = CHAIN4; EGA_CPU.write_mode = MODE_2;
+    setVideochain(CHAIN_4); setVideowrmode(MODE_2);
+    setVideodither(0); setVideorotate(0); setMarkPointers(0);
+    for (op = 0; op < 4; ++op)
+    for (mask = 15; mask <= 255; mask += 240)
+    for (enabled = 7; enabled <= 15; enabled += 8) {
+        IU32 bits = mask * 0x01010101u;
+        unsigned slot = (op ? 2 : 0) + (enabled == 15);
+        setVideoplane_enable(enabled);
+        setVideoplane_enable_mask(sr_lookup[enabled]);
+        setVideobit_prot_mask(bits);
+        setVideodata_and_mask(op == 2 ? 0 : 0xffffffffu);
+        setVideodata_xor_mask(op < 2 ? ~bits : 0xffffffffu);
+        setVideolatch_xor_mask(op == 1 ? 0 : bits);
+        setVideowrstate((op ? 14 : 8) + (enabled == 15));
+        setWritePointers();
+        CHECK_WRITE_TABLE(&chain4_evid[13 + slot]);
+        for (lane = 0; lane < 4; ++lane)
+        for (data = 0; data < 16; ++data)
+        for (width = 1; width <= 4; width *= 2) {
+            unsigned start = 0x100 + lane;
+            IU32 value = 0;
+            for (i = 0; i < width; ++i)
+                value |= ((data + i) & 15u) << (8 * i);
+            memset(planes + 0xff, 0x5a, 10);
+            setVideolatches(0x78563412u);
+            if (width == 1) write_byte_ev_glue(0xa0000 + start, (IU8)value);
+            if (width == 2) write_word_ev_glue(0xa0000 + start, (IU16)value);
+            if (width == 4) Sas.Sas_storedw(0xa0000 + start, value);
+            ++cases;
+            /* Derive each pixel from the input nibble, independent of sr_lookup. */
+            for (i = 0xff; i < 0x109; ++i) {
+                unsigned p = i & 3, expected = 0x5a;
+                if (i >= start && i < start + width && (enabled & (1u << p))) {
+                    expected = ((data + i - start) & (1u << p)) ? 255 : 0;
+                    if (op == 1) expected &= latch[p];
+                    if (op == 2) expected |= latch[p];
+                    if (op == 3) expected ^= latch[p];
+                    expected = (expected & mask) | (latch[p] & ~mask);
+                    if (width <= 2) covered |= 1u << (slot * 3 + width - 1 + i - start);
+                }
+                if (planes[i] != expected) {
+                    if (width <= 2 && i >= start && i < start + width)
+                        failed_sites |= 1u << (slot * 3 + width - 1 + i - start);
+                    if (!bad[slot]++) fprintf(stderr, "slot=%u width=%u start=%x data=%x address=%x expected=%x got=%x\n",
+                        slot, width, start, data, i, expected, planes[i]);
+                    ++failures;
+                }
+            }
+        }
+    }
+    fprintf(stderr, "CHAIN4_MODE2 cases=%u sites=%03x failures=%u failed_sites=%03x slots=%u/%u/%u/%u\n",
+        cases, covered, failures, failed_sites, bad[0], bad[1], bad[2], bad[3]);
+    CHECK(covered == 0xfff && failures == 0);
+    return 0;
+}
+
 static int check_chain4_word_reads(IU8 *planes)
 {
     const IU8 bytes[] = {0, 0x55, 0xaa, 0xff};
@@ -784,6 +846,8 @@ int main(void)
         __try { CHECK(check_chain2_rules(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
         __try { CHECK(check_chain4_word_reads(planes)==0); }
+        __except(report_rule_exception(GetExceptionInformation())) { return 1; }
+        __try { CHECK(check_chain4_mode2_writes(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
     }
     CHECK(check_original_accessors()==0);
