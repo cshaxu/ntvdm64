@@ -79,9 +79,17 @@ those local files to reproduce the result.
   version tables, actual-version queries and later console-agent notifications.
   Preserve the native COMMAND behavior and distinguish 7.00, 7.10 and 8.00
   when required by the actual consumer.
-- The current 65535 PIF value selects the XP default of 15 MiB. Test the
-  experimental 48 MiB across the three systems and measure effective memory
-  before selecting a shared setting. Do not change the global XP default.
+- Owner-directed work pulled forward. P1 (d63ddfdb8) sets installed WIN.CMD
+  to 49152 KiB for all three systems without changing XP defaults. No P1
+  runtime test was requested. Measure effective memory during system acceptance.
+- P2 selects the three bootstrap SETVER entries from the installed W3/W4
+  header before WININIT. Later agents use INT 2Fh/1605h. The compat95-version
+  gate passed 45 checks in nine isolated DOS sessions including truncated
+  and unknown headers. The instruction fixture covered agent reset and
+  register preservation. These checks do not close the desktop launch gate.
+  A separate run using copies of installed 4.00 W4, 4.10 W4 and 4.90 W3/W4
+  files passed 25 checks in five DOS sessions with the released driver.
+  The executables in this check are version probes under the selected names.
 - **Exit** — record actual version replies, memory and startup sequence for
   initial and subsequent launches. Isolate any next XMS failure from version
   rejection. No manual PIF edits.

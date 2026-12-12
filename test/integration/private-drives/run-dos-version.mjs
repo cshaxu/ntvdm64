@@ -14,7 +14,16 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const rows = [];
 const baseline = new Map();
 const names = ['CONTROL.COM', 'WIN.COM', 'VMM32.VXD', 'WININIT.EXE', 'CONAGENT.EXE'];
-for (const mode of ['native', 'compat', 'duplicate']) {
+const images = new Map([
+    ['win95', ['W4', 0x0400, 0x0007]],
+    ['win98', ['W4', 0x040a, 0x0a07]],
+    ['me-first', ['W3', 0x045a, 0x0008]],
+    ['me-restart', ['W4', 0x045a, 0x0008]],
+    ['truncated', ['W4', 0x045a, 0x0a07]],
+    ['unknown', ['XX', 0x045a, 0x0a07]],
+]);
+const modes = ['native', 'compat', 'duplicate', ...images.keys()];
+for (const mode of modes) {
     const log = path.join(out, mode);
     fs.mkdirSync(log);
     await stageDos(PackageRoot, [probe, exec], async (stage, binary) => {
@@ -33,7 +42,18 @@ for (const mode of ['native', 'compat', 'duplicate']) {
                 fs.copyFileSync(path.join(repo, 'assets/release/SETVER.EXE'), setver);
                 fs.appendFileSync(config, '\r\ndevice=' + setver + '\r\n', 'ascii');
             }
-            fs.appendFileSync(config, '\r\ndevice=' + driver + ' /ROOT=' + stage + '\r\n', 'ascii');
+            if (images.has(mode)) {
+                const [magic, version] = images.get(mode);
+                const system = path.join(drive, 'WINDOWS', 'SYSTEM');
+                fs.mkdirSync(system, { recursive: true });
+                const header = Buffer.alloc(0x104);
+                header.write('MZ');
+                header.writeUInt32LE(0x100, 0x3c);
+                header.write(magic, 0x100);
+                header.writeUInt16LE(version, 0x102);
+                fs.writeFileSync(path.join(system, 'VMM32.VXD'), mode === 'truncated' ? header.subarray(0, -1) : header);
+            }
+            fs.appendFileSync(config, '\r\ndevice=' + driver + ' /ROOT=C:\\WINDOWS\r\n', 'ascii');
         }
         fs.copyFileSync(config, path.join(log, 'CONFIG.NT'));
         saveRuntimeManifest(stage, path.join(log, 'components.json'));
@@ -62,15 +82,16 @@ for (const row of rows) {
     const label = row.mode + '/' + row.name;
     const ah30 = reference.ah30.slice();
     const ax3306 = reference.ax3306.slice();
-    if (row.mode === 'compat' && row.name !== 'CONTROL.COM') {
-        ah30[0] = row.name === 'CONAGENT.EXE' ? 0x0007 : 0x0a07;
+    const active = row.mode === 'compat' || images.has(row.mode);
+    if (active && row.name !== 'CONTROL.COM') {
+        ah30[0] = row.name === 'CONAGENT.EXE' ? 0x0007 : (images.get(row.mode)?.[2] ?? 0x0a07);
         ax3306[1] = ah30[0];
     }
     assert.deepEqual(row.ah30, ah30, 'AH30 version/registers/FLAGS: ' + label);
     assert.deepEqual(row.ax3306, ax3306, 'AX3306 version/registers/FLAGS: ' + label);
-    assert.equal(row.presence === 0, row.mode === 'compat', 'Provider presence: ' + label);
+    assert.equal(row.presence === 0, active, 'Provider presence: ' + label);
 }
-writeJson(path.join(out, 'result.json'), { passed: true, cases: rows.length, sessions: 3,
+writeJson(path.join(out, 'result.json'), { passed: true, cases: rows.length, sessions: modes.length,
     elapsedMs: Math.round(performance.now() - started),
     probe: hashFile(probe), executor: hashFile(exec), driver: hashFile(Driver) });
-console.log('PASS DOS version selection, registers/FLAGS and duplicate-provider rejection (' + rows.length + ' cases in 3 sessions)');
+console.log('PASS DOS version selection, registers/FLAGS and duplicate-provider rejection (' + rows.length + ' cases in ' + modes.length + ' sessions)');

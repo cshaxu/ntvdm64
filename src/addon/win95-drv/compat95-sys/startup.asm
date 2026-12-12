@@ -9,9 +9,12 @@
 a_old_2f: dd 0
 a_old_21: dd 0
 a_versions:
- db 7,'WIN.COM',7,10
- db 9,'VMM32.VXD',7,10
- db 11,'WININIT.EXE',7,10
+ db 7,'WIN.COM'
+a_win_version: dw 0a07h
+ db 9,'VMM32.VXD'
+a_vmm_version: dw 0a07h
+ db 11,'WININIT.EXE'
+a_wininit_version: dw 0a07h
  db 12,'CONAGENT.EXE'
 a_agent_version: db 7,0
  db 0
@@ -70,15 +73,25 @@ a_chain:
     jmp far [cs:a_old_2f]
 ; Windows supplies its version in DI before creating console agents.
 ; Keep bootstrap entries unchanged; only subsequent CONAGENT processes differ.
+; DI = Windows major:minor. DOS returns the major in AL instead.
+a_dos_version:
+    mov ax,0008h
+    cmp di,045ah
+    jae .done
+    mov ax,0a07h
+    cmp di,040ah
+    jae .done
+    mov ax,0007h
+.done:
+    ret
 a_end_windows:
-    mov byte [cs:a_agent_version+1],0
+    mov word [cs:a_agent_version],0007h
     jmp a_chain
 a_observe_startup:
-    mov byte [cs:a_agent_version+1],0
-    cmp di,040ah
-    jb .version_ready
-    mov byte [cs:a_agent_version+1],10
-.version_ready:
+    push ax
+    call a_dos_version
+    mov [cs:a_agent_version],ax
+    pop ax
     inc word [cs:a_startup_record]
     mov [cs:a_startup_record+2],cx
     mov [cs:a_startup_record+8],di
@@ -116,7 +129,7 @@ a_return_observed_flags:
     pop bp
     iret
 ; DOS owns ordinary version selection from a_versions. Extend only its
-; selected 7.00/7.10 processes to the actual-version query; COMMAND retains NTDOS.
+; selected 7.00/7.10/8.00 processes to the actual-version query; COMMAND retains NTDOS.
 a_version:
     pushf
     cmp ax,3306h
@@ -140,6 +153,8 @@ a_version:
     cmp ax,0007h
     je .selected
     cmp ax,0a07h
+    je .selected
+    cmp ax,0008h
     je .selected
     pop bx
     jmp .native

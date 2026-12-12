@@ -25,6 +25,7 @@ init:
  ; Do not replace another driver's version table.
  cmp dword [es:5dh],0
  jne .duplicate
+ call bootstrap_version
  mov ax,4310h
  int 2fh
  mov [a_xms_entry],bx
@@ -85,3 +86,76 @@ init:
 .duplicate:
  les bx,[request]
  jmp interrupt_return
+
+; WININIT runs before Windows broadcasts 1605h. Use the installed VMM's
+; Windows version, shared by the unpacked W3 and packed W4 headers.
+; Missing or unrecognized images leave the existing 7.10 defaults intact.
+bootstrap_version:
+ pushad
+ push es
+ push cs
+ pop es
+ cld
+ mov si,root_path
+ mov di,vmm_buffer
+ mov cx,[root_length]
+ sub cx,12                     ; omit \SYSTEM.DAT and NUL
+ cmp cx,128-vmm_suffix_size
+ ja .done
+ rep movsb
+ mov si,vmm_suffix
+ mov cx,vmm_suffix_size
+ rep movsb
+ mov dx,vmm_buffer
+ mov ax,3d00h
+ int 21h
+ jc .done
+ mov bx,ax
+ mov cx,64
+ call .read
+ jc .close
+ cmp word [vmm_buffer],'MZ'
+ jne .close
+ mov edx,[vmm_buffer+3ch]
+ cmp edx,64
+ jb .close
+ mov cx,[vmm_buffer+3eh]
+ mov ax,4200h
+ int 21h
+ jc .close
+ mov cx,4
+ call .read
+ jc .close
+ mov ax,[vmm_buffer]
+ cmp ax,'W3'
+ je .version
+ cmp ax,'W4'
+ jne .close
+.version:
+ mov di,[vmm_buffer+2]
+ cmp di,0400h
+ jb .close
+ cmp di,045ah
+ ja .close
+ call a_dos_version
+ mov [a_win_version],ax
+ mov [a_vmm_version],ax
+ mov [a_wininit_version],ax
+.close:
+ mov ah,3eh
+ int 21h
+.done:
+ pop es
+ popad
+ ret
+.read:
+ mov dx,vmm_buffer
+ mov ah,3fh
+ int 21h
+ jc .return
+ cmp ax,cx                      ; CF for short read
+.return:
+ ret
+vmm_suffix db '\SYSTEM\VMM32.VXD',0
+vmm_suffix_size equ $-vmm_suffix
+vmm_buffer times 128 db 0

@@ -42,6 +42,12 @@ static void dos_lookup(uc_engine *cpu, uint32_t number, void *context)
             CHECK(0);
         }
     } else {
+        if (number == 0x21 && ax == 0x3d00) {
+            /* No installed VMM in this fixture. Keep the bootstrap defaults. */
+            machine_set(cpu, UC_X86_REG_AX, 2);
+            machine_set(cpu, UC_X86_REG_EFLAGS, flags | 1u);
+            return;
+        }
         CHECK(number == 0x21 && ax == 0x5200);
         machine_set(cpu, UC_X86_REG_ES, 0x70);
         machine_set(cpu, UC_X86_REG_BX, 2);
@@ -89,7 +95,7 @@ static void version_dos(uc_engine *cpu, uint32_t number, void *context)
 static void verify_version(machine_bytes payload, const uint32_t *offset)
 {
     static const char *names[] = {"WIN.COM", "VMM32.VXD", "WININIT.EXE", "CONAGENT.EXE"};
-    static const uint16_t selections[] = {0x0a07, 0x0007, 0x3205};
+    static const uint16_t selections[] = {0x0a07, 0x0007, 0x0008, 0x3205, 0x0008};
     static const uint8_t predecessor[] = {0xcd, 0xfe, 0xcf};
     uint32_t at = offset[VERSIONS];
     for (unsigned i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
@@ -100,15 +106,15 @@ static void verify_version(machine_bytes payload, const uint32_t *offset)
         CHECK(*machine_slice(payload, at++, 1) == (i == 3 ? 0 : 10));
     }
     CHECK(*machine_slice(payload, at, 1) == 0);
-    for (unsigned i = 0; i < 4; ++i) {
-        version_fixture f = {selections[i % 3], 0};
+    for (unsigned i = 0; i < sizeof(selections) / sizeof(selections[0]); ++i) {
+        version_fixture f = {selections[i], 0};
         uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
         uc_hook hook;
         UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
         UC(uc_mem_write(cpu, 0x31100, predecessor, sizeof(predecessor)));
         machine_put(cpu, DRIVER + offset[OLD21], 0x31000100);
         machine_set(cpu, UC_X86_REG_SS, 0x5000);
-        machine_set(cpu, UC_X86_REG_AX, i == 3 ? 0x3305 : 0x3306);
+        machine_set(cpu, UC_X86_REG_AX, i == 4 ? 0x3305 : 0x3306);
         machine_set(cpu, UC_X86_REG_DS, 0x4444);
         machine_set(cpu, UC_X86_REG_ES, 0x5555);
         machine_set(cpu, UC_X86_REG_SI, 0x6666);
@@ -117,9 +123,9 @@ static void verify_version(machine_bytes payload, const uint32_t *offset)
         machine_set(cpu, UC_X86_REG_EFLAGS, 2);
         UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)version_dos, &f, 1, 0));
         invoke(cpu, offset[VERSION_ENTRY], RETURN_IP, 1);
-        CHECK(f.calls == (i == 3 ? 1u : 2u));
+        CHECK(f.calls == (i == 4 ? 1u : 2u));
         CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x1234);
-        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (i < 2 ? selections[i] : 0x3205u));
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (i < 3 ? selections[i] : 0x3205u));
         CHECK(machine_reg(cpu, UC_X86_REG_CX) == 0x4567);
         CHECK(machine_reg(cpu, UC_X86_REG_DX) == 0x89ab);
         CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4444);
@@ -148,10 +154,11 @@ static void startup_predecessor(uc_engine *cpu, uint32_t number, void *context)
 
 static void verify_startup_version(machine_bytes payload, const uint32_t *offset)
 {
-    static const struct { uint16_t function, windows; uint8_t minor; } cases[] = {
-        {0x1605, 0x0400, 0}, {0x1605, 0x040a, 10}, {0x1605, 0x0400, 0},
-        {0x1605, 0x030a, 0}, {0x1605, 0x040a, 10}, {0x1604, 0, 10},
-        {0x1606, 0x040a, 0}, {0x1605, 0x0400, 0}
+    static const struct { uint16_t function, windows, dos; } cases[] = {
+        {0x1605, 0x0400, 7}, {0x1605, 0x040a, 0x0a07}, {0x1605, 0x0400, 7},
+        {0x1605, 0x030a, 7}, {0x1605, 0x040a, 0x0a07}, {0x1604, 0, 0x0a07},
+        {0x1606, 0x040a, 7}, {0x1605, 0x045a, 8}, {0x1606, 0x045a, 7},
+        {0x1605, 0x0400, 7}
     };
     static const uint8_t predecessor[] = {0xcd, 0xfd, 0xcf};
     unsigned calls = 0;
@@ -175,7 +182,7 @@ static void verify_startup_version(machine_bytes payload, const uint32_t *offset
         machine_set(cpu, UC_X86_REG_EFLAGS, 2);
         invoke(cpu, offset[STARTUP_ENTRY], RETURN_IP, 1);
         CHECK(calls == i + 1);
-        CHECK(machine_word(cpu, DRIVER + offset[AGENT_VERSION]) == (7u | (cases[i].minor << 8)));
+        CHECK(machine_word(cpu, DRIVER + offset[AGENT_VERSION]) == cases[i].dos);
         CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0xbeef && machine_reg(cpu, UC_X86_REG_CX) == 0x2468);
         CHECK(machine_reg(cpu, UC_X86_REG_DI) == cases[i].windows && machine_reg(cpu, UC_X86_REG_BX) == 0x1234);
         CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4444 && machine_reg(cpu, UC_X86_REG_ES) == 0x5555);
