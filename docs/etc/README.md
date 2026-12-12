@@ -3419,3 +3419,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 C-VID](evidence/t495-s17-cvid.md) records the earlier XP controls.
 - [T495 S17 P3](evidence/t495-s17-p3.md) records the XP reductions, interrupt controls, WOW provider retirement and dual publication.
 - [T495 S17 P4](evidence/t495-s17-p4.md) reviews the eight deferred mirror sites and isolated XP controls.
+- [T495 S17 P5](evidence/t495-s17-p5.md) records context reductions, XP counts and Small delivery.

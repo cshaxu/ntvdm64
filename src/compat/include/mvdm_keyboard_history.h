@@ -8,7 +8,6 @@
 #define MVDM_KEY_HISTORY_CAPACITY 100u
 #define MVDM_KEY_DEVICE_CAPACITY 512u
 #define MVDM_KEY_HELD_CAPACITY 16u
-#define MVDM_KEY_RECEIPT_BATCH_CAPACITY 40u
 typedef uint64_t mvdm_key_origin;
 typedef struct mvdm_keyboard_history {
     mvdm_key_origin issued,dispatched,active;
@@ -16,18 +15,14 @@ typedef struct mvdm_keyboard_history {
     mvdm_key_origin held[MVDM_KEY_HELD_CAPACITY];
     mvdm_key_origin translated,prefix,output;
     uint64_t receipts[MVDM_KEY_HISTORY_CAPACITY];
-    uint64_t receipt_batch[MVDM_KEY_RECEIPT_BATCH_CAPACITY];
-    unsigned receipt_batch_count,receipt_batch_next;
     unsigned char selected[MVDM_KEY_HISTORY_CAPACITY];
 } mvdm_keyboard_history;
 
 /* Zero is reserved for data not originating in a Console key record.
  * Overflow/refused dispatch leaves state unchanged. */
-int mvdm_keyboard_history_record(mvdm_keyboard_history *state);
 int mvdm_keyboard_history_record_receipt(mvdm_keyboard_history *state,uint64_t receipt);
-/* Stage only the KEY_EVENT receipts from the just-read normalized batch.
- * The original update_key_history consumes them in the same order. */
-int mvdm_keyboard_history_stage_receipts(mvdm_keyboard_history *state,const uint64_t *receipts,unsigned count);
+/* Record all normalized keys in order before XP updates its parallel key ring. */
+int mvdm_keyboard_history_record_batch(mvdm_keyboard_history *state,const uint64_t *receipts,unsigned count);
 int mvdm_keyboard_history_begin(mvdm_keyboard_history *state);
 void mvdm_keyboard_history_end(mvdm_keyboard_history *state);
 void mvdm_keyboard_history_select_begin(mvdm_keyboard_history *state);

@@ -31,3 +31,10 @@ restored dual publication for the same 69516950 package. T495 stays open.
 [Eight-site review](../etc/evidence/t495-s17-p4.md) records the production
 callers, counterexamples and remaining evidence gaps. No code or release
 changed. P3 totals remain unchanged. T495 remains open.
+
+## Reopened P5
+
+[Four context reductions](../etc/evidence/t495-s17-p5.md) supersede the
+P4 decisions for normalized keys, CDS, fax cleanup and the unused LDT
+diagnostic. Ledger 3460 / 35561, retained review 1924 / 9579. Owner
+selected Small. No integration results are claimed. T495 remains open.

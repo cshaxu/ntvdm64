@@ -789,7 +789,7 @@ worker_link("ccpu-debug-match-test.exe" "/nologo /machine:x86 /opt:ref /out:$out
 worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/dpmi_binding_test.c"
   "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("debug-register-binding-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/dpmi_binding_test.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj")
+  INPUTS "obj/tests/dpmi_binding_test.obj" "obj/dpmi/i386_dpmi386.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj")
 worker_unit("obj/tests/debugger_segment_notice_test.obj" "${NTVDM_REPO}/test/mvdm-host/dbgdll/segment-notice-test.c"
   "/I \"${NTVDM_REPO}/src/mvdm-host/dbgdll\" ${profile_1} /Di386 /DWIN_32 /DDEBUG")
 worker_link("debugger-segment-notice-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"

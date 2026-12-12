@@ -27,7 +27,8 @@ int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
     const fixture_memory *memory = context == &first_memory.lease ? &first_memory :
         context == &second_memory.lease ? &second_memory : NULL;
     if (!memory || write || !bytes || !context->active || context->epoch != epoch ||
-        address == fail_address || address > sizeof(memory->bytes) ||
+        (fail_address >= address && fail_address - address < byte_count) ||
+        address > sizeof(memory->bytes) ||
         byte_count > sizeof(memory->bytes) - address) return 0;
     memcpy(bytes, memory->bytes + address, byte_count);
     return 1;
@@ -53,13 +54,18 @@ int main(void)
 
     if (mvdm_command_guest_state_directory_instance(NULL, &directory_bytes) ||
         mvdm_command_guest_state_directory_instance(&directory, NULL)) return 12;
-    fail_address = 0x300u;
-    directory = directory_bytes = 99;
-    if (mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
-        directory || directory_bytes) return 13;
-    fail_address = 0x400u;
-    if (mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
-        directory || directory_bytes) return 14;
+    /* Reject a fault anywhere in the live pointer or target, not unrelated fields. */
+    const uint32_t pointer = 0x300u + offsetof(DOSWOWDATA, lpCDSBuffer);
+    const uint32_t faults[] = {pointer, pointer+3u, 0x400u, 0x400u+sizeof(CDS)-1u};
+    for (unsigned i=0; i<sizeof(faults)/sizeof(faults[0]); ++i) {
+        fail_address = faults[i];
+        directory = directory_bytes = 99;
+        if (mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
+            directory || directory_bytes) return 13;
+    }
+    fail_address = pointer-1u;
+    if (!mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
+        directory != 0x400u || directory_bytes != sizeof(CDS)) return 14;
     fail_address = 0xffffffffu;
     if (!mvdm_command_guest_state_register_doswow(0x10u, 0x200u) ||
         !mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
@@ -92,6 +98,6 @@ int main(void)
     guest_memory_lease_end(second.guest_memory);
     compat_host_context_dispose(&first);
     compat_host_context_dispose(&second);
-    puts("DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=2 owner_isolation=1 epoch_retry=1");
+    puts("DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1");
     return 0;
 }

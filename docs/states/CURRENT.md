@@ -4,6 +4,11 @@
 
 **No active M/T/S packet.**
 
+**M0 T495 S17 P5 closed.** T495 and T496 remain open.
+[Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
+point, seven fewer retained lines and eight fewer ledger lines.
+Dual publication 1679864F and 879 units passed. Small delivery only.
+
 **M0 T495 S17 P4 audit closed.** T495 and T496 remain open.
 [Deferred-point review](../etc/evidence/t495-s17-p4.md) covers all eight
 sites. No mirror change or release. SAD production necessity and the

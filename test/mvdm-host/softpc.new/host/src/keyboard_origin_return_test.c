@@ -25,8 +25,6 @@ static int buff_6805_out_ptr,buff_6805_in_ptr,held_event_count,scanning_disconti
 static int kbd_output_data_read;
 static int output_full,pending_8042,waiting_for_upcode,resets,queue_resets;
 static DWORD sent, write_calls;static BOOL fail_write;
-static void DisplayErrorTerm(int kind,DWORD error,const char *file,int line)
-{ (void)kind;printf("unexpected error=%lu %s:%d\n",error,file,line);exit(1); }
 static void InitQueue(void) { KeyQueue.KeyCount=0;++queue_resets; }
 static BOOL WriteConsoleInputVDMW(HANDLE handle,PINPUT_RECORD records,DWORD count,LPDWORD written)
 {
@@ -55,13 +53,20 @@ static void fresh(void)
     Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=write_calls=0;fail_write=FALSE;
     memset(captured,0,sizeof(captured));first_returned_key.EventType=0;
 }
+/* Model the normalized receipt committed immediately before the XP ring update. */
+static void record_key(INPUT_RECORD *event)
+{
+    uint64_t receipt=0;
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,&receipt,1));
+    update_key_history(event,1);
+}
 static mvdm_key_origin raw(WORD vk,BOOL down)
 {
     INPUT_RECORD record={0};mvdm_key_origin origin;
     record.EventType=KEY_EVENT;record.Event.KeyEvent.wVirtualKeyCode=vk;
     record.Event.KeyEvent.bKeyDown=down;record.Event.KeyEvent.wRepeatCount=1;
     record.Event.KeyEvent.wVirtualScanCode=vk=='M' ? 0x32 : 0x12;
-    update_key_history(&record,1);
+    record_key(&record);
     CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));origin=nt_keyboard_history.active;
     mvdm_keyboard_history_end(&nt_keyboard_history);return origin;
 }
@@ -98,7 +103,7 @@ static void direct_return_cases(void)
             event.EventType = KEY_EVENT;
             event.Event.KeyEvent.wVirtualKeyCode = (WORD)(key + 1);
             event.Event.KeyEvent.wRepeatCount = 1;
-            update_key_history(&event, 1);
+            record_key(&event);
         }
         /* The former test double exposed every recorded event. Select that
          * same set through the actual replay carrier before testing return. */

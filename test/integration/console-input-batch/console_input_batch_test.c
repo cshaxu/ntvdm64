@@ -278,9 +278,11 @@ int main(void)
     queue[0].Event.KeyEvent.wRepeatCount=1;queue[0].Event.KeyEvent.wVirtualKeyCode='A';
     queue[0].Event.KeyEvent.wVirtualScanCode=0x1e;queue[1]=queue[0];
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
-    CHECK(got==2 && nt_keyboard_history.receipt_batch_count==2);
-    CHECK(mvdm_keyboard_history_record(&nt_keyboard_history));
-    CHECK(mvdm_keyboard_history_record(&nt_keyboard_history));
+    CHECK(got==2 && nt_keyboard_history.issued==2);
+    CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history) && nt_keyboard_history.active==1);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
+    CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history) && nt_keyboard_history.active==2);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
     mvdm_keyboard_history_select_begin(&nt_keyboard_history);
     mvdm_keyboard_history_select(&nt_keyboard_history,1);mvdm_keyboard_history_select(&nt_keyboard_history,2);
     CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,1)==1001 &&

@@ -25,7 +25,7 @@ static void *alloc_w(size_t n) {
 }
 static void release_w(void *p) {
     unsigned i;
-    if(!p)return;
+    if(!p){check(0,"unexpected null release");return;}
     for(i=0;i<16;i++)if(blocks[i]==p){free(p);blocks[i]=NULL;--live;return;}
     check(0,"foreign/double heap release");
 }
@@ -117,7 +117,7 @@ static void list_case(int which) {
       check(live==2,"array retains its backing MULTI_SZ");
     }else{
       check(count==0,"empty/failure count zero");
-      /* Old uninitialized pointer is observed but never dereferenced. */
+      check(calls==(which<=3?0u:which==7?2u:1u),"allocation failure stage");
       check(list==NULL,"empty/failure pointer null");
       check(live==0,"empty/failure heap retired");
     }

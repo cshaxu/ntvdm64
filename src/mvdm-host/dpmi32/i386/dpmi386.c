@@ -110,7 +110,6 @@ Return Value:
         Status = NtVdmControl(VdmSetProcessLdtInfo, &ServiceData);
 
         if (!NT_SUCCESS(Status)) {
-            DbgPrint("DPMI: Failed to set selectors %lx\n", Status);
 #line 114
             free(LdtInformation);
             return FALSE;

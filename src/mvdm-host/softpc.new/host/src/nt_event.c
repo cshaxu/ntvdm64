@@ -557,9 +557,6 @@ void update_key_history(register INPUT_RECORD *InputRecords,
         {
 
             //Transfer key event to history buffer
-        if (!mvdm_keyboard_history_record(&nt_keyboard_history))
-            DisplayErrorTerm(EHS_FUNC_FAILED,ERROR_ARITHMETIC_OVERFLOW,__FILE__,__LINE__);
-#line 529
         *key_history_tail = InputRecords->Event.KeyEvent;
 
         //Update ptrs to history buffer

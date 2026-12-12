@@ -1,0 +1,45 @@
+{
+  "package": "1679864F-D438-45C3-8586-570B8E177939",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "70C800A022CB8A5BA12261BC8CB2F187DE06ABDF3CFD2715145A51DCE19B9BE4",
+  "base": "e7988194c",
+  "units": {
+    "passed": 879,
+    "byCpu": {
+      "spc486": 621,
+      "spc386": 258
+    },
+    "lanes": {
+      "test-support": 41,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 270,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 73
+    },
+    "outsideSelection": 198,
+    "witnesses": [
+      "NTVDM_DPMI_BINDING_PASS",
+      "DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1",
+      "PASS normalized receipt batches, ring wrap and overflow refusal",
+      "PASS keyboard-contracts x86",
+      "WOW_FAX_FAILURE checks=142 failures=0"
+    ]
+  },
+  "integration": "Not run. Small delivery. console-input-batch built only.",
+  "ledger": [
+    3460,
+    35561
+  ],
+  "review": [
+    1924,
+    9579
+  ]
+}

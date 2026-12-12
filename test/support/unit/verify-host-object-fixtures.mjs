@@ -518,7 +518,7 @@ Object.assign(profiles, {
     'command-directory': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('ntvdm-command-directory-test',
-            ['DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=2 owner_isolation=1 epoch_retry=1'])],
+            ['DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1'])],
         after: ['src/mvdm-host/dos/dem/demgset.c', 'src/compat/mvdm_command_guest_state.c',
             'test/mvdm-host/dos/dem/command_directory_test.c']
     },

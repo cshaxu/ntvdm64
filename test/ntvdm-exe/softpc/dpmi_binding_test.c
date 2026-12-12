@@ -145,6 +145,20 @@ int mvdm_softpc_guest_memory_copy_to(uint32_t address, const uint8_t *bytes, uin
 { (void)address; (void)bytes; (void)count; abort(); }
 
 #define CHECK(x) do { if (!(x)) { printf("FAIL line=%d\n", __LINE__); return 1; } } while (0)
+/* Exercise the original allocating descriptor path with no native LDT changes. */
+static LDT_ENTRY descriptors[4];
+PLDT_ENTRY Ldt = descriptors;
+static unsigned publications;
+static LONG publication_status;
+LONG __cdecl NtVdmControl(int service, PVOID data)
+{
+    (void)service;
+    if (!data) abort();
+    ++publications;
+    return publication_status;
+}
+extern BOOL DpmiSetX86Descriptor(USHORT, USHORT);
+
 int main(void)
 {
     compat_dpmi_services other = {0};
@@ -177,6 +191,10 @@ int main(void)
     CHECK(!dpmi->reenter_protected());
     dpmi->leave_protected();
     CHECK(dpmi->reenter_protected() == 1 && mode_calls == 3);
+    publication_status = -1;
+    CHECK(!DpmiSetX86Descriptor(8, 3) && publications == 1);
+    publication_status = 0;
+    CHECK(DpmiSetX86Descriptor(8, 3) && publications == 2);
     puts("NTVDM_DPMI_BINDING_PASS");
     return 0;
 }

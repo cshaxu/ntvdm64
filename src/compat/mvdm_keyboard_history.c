@@ -11,22 +11,11 @@ int mvdm_keyboard_history_record_receipt(mvdm_keyboard_history *state,uint64_t r
     ++state->issued;
     return 1;
 }
-int mvdm_keyboard_history_record(mvdm_keyboard_history *state)
+int mvdm_keyboard_history_record_batch(mvdm_keyboard_history *state,const uint64_t *receipts,unsigned count)
 {
-    uint64_t receipt=0;
-    if(!state)return 0;
-    if(state->receipt_batch_next<state->receipt_batch_count)
-        receipt=state->receipt_batch[state->receipt_batch_next];
-    if(!mvdm_keyboard_history_record_receipt(state,receipt))return 0;
-    if(state->receipt_batch_next<state->receipt_batch_count)++state->receipt_batch_next;
-    return 1;
-}
-int mvdm_keyboard_history_stage_receipts(mvdm_keyboard_history *state,const uint64_t *receipts,unsigned count)
-{
-    if(!state || count>MVDM_KEY_RECEIPT_BATCH_CAPACITY || (!receipts && count) ||
-        state->receipt_batch_next!=state->receipt_batch_count)return 0;
-    if(count)memcpy(state->receipt_batch,receipts,count*sizeof(*receipts));
-    state->receipt_batch_count=count;state->receipt_batch_next=0;
+    unsigned i;
+    if(!state || (!receipts && count) || count>UINT64_MAX-state->issued)return 0;
+    for(i=0;i<count;++i)mvdm_keyboard_history_record_receipt(state,receipts[i]);
     return 1;
 }
 int mvdm_keyboard_history_begin(mvdm_keyboard_history *state)

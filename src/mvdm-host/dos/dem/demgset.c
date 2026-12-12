@@ -1018,13 +1018,11 @@ int dem_command_directory_instance(guest_memory_lease_context *memory,
     uint32_t epoch, uint16_t registered_segment, uint16_t offset,
     uint32_t *linear_out, uint32_t *bytes_out)
 {
-    DOSWOWDATA doswow;
     uint32_t far_value, linear;
     uint8_t check[sizeof(CDS)];
     if (!ccpu_guest_memory_copy(memory, epoch,
-            ((uint32_t)registered_segment << 4) + offset,
-            (uint8_t *)&doswow, sizeof(doswow), 0)) return 0;
-    far_value = doswow.lpCDSBuffer;
+            ((uint32_t)registered_segment << 4) + offset + offsetof(DOSWOWDATA, lpCDSBuffer),
+            (uint8_t *)&far_value, sizeof(far_value), 0)) return 0;
     linear = ((far_value >> 16) << 4) + (far_value & 0xffffu);
     if (!ccpu_guest_memory_copy(memory, epoch,
             linear, check, sizeof(check), 0)) return 0;

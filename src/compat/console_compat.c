@@ -179,7 +179,7 @@ BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
     INPUT_RECORD raw[5];
     uint64_t raw_receipts[5],key_receipts[NTVDM_PC_INPUT_RECORDS];
     uint64_t live[MVDM_KEY_HISTORY_CAPACITY];
-    DWORD available, index, used = 0u, limit,key_count=0;BOOL tagged=FALSE;
+    DWORD available, index, used = 0u, limit,key_count=0;
     /* Validate before consuming: every raw record can expand to eight keys.
      * One bounded batch, no hidden carry queue across DOS/native handoff. */
     if (!records || !read || capacity < NTVDM_PC_INPUT_RECORDS ||
@@ -209,13 +209,12 @@ BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
             /* A scan-less character may expand into several synthetic PC
              * transitions. It has no single physical held-key receipt. */
             for(j=first;j<used;++j)if(records[j].EventType==KEY_EVENT) {
-                uint64_t receipt=produced==1 ? raw_receipts[index] : 0;
-                key_receipts[key_count++]=receipt;if(receipt)tagged=TRUE;
+                key_receipts[key_count++]=produced==1 ? raw_receipts[index] : 0;
             }
         } else records[used++] = raw[index];
     }
-    if(tagged && !mvdm_keyboard_history_stage_receipts(&nt_keyboard_history,key_receipts,key_count)) {
-        SetLastError(ERROR_INVALID_STATE);return FALSE;
+    if(!mvdm_keyboard_history_record_batch(&nt_keyboard_history,key_receipts,key_count)) {
+        SetLastError(ERROR_ARITHMETIC_OVERFLOW);return FALSE;
     }
     *read = used;
     return TRUE;
