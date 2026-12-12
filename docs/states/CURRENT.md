@@ -12,7 +12,9 @@ records 3469 non-excluded points and 35585 lines, 879 unit runs and
 [Closure](../history/m0-t496-s1-closure.md) records the verified media
 copies, 878 unit runs and 36 distinct Full gates. The
 [Setup plan](../proposals/proposal-win95-setup-installation-001.md)
-continues with S2 first-stage installation when admitted.
+records owner approval for T496 S5 (XMS and V86MMGR) on 585cee928.
+S5 is next for T496, ahead of the remaining S2–S4 acceptance checks.
+This approval leaves the current execution slot unchanged.
 
 ## T495 S16 Closure Record
 

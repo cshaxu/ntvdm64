@@ -6,7 +6,7 @@ This follow-up extends the Windows 95 installation scope originally
 delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
 preparation and installed launch for 95 and 98. Extend that package to Me.
-[S1 media preparation](../history/m0-t496-s1-closure.md) is closed. Subsequent stages are proposed. Only
+[S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early and the owner authorized S5. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -96,10 +96,33 @@ those local files to reproduce the result.
 
 ### S5 — XMS services and V86MMGR startup
 
-- Check the actual XMS provider first. Preserve native extended operations
-  when supported. Where missing, implement only representable 88h/89h
-  requests using existing 08h/09h services. Honor entry conventions, actual
-  address bounds, register widths, allocation failure and release.
+The owner authorized S5 on 585cee928 ahead of the remaining installation
+checks. S2 and S3 are still open. S4 P1 and P2 cover the installed memory
+request and version selection. Effective memory and complete launches
+remain to be verified. Keep the current local execution slot with its
+existing owner until handoff.
+
+1. **P1 — Verify the provider.** Follow the entry returned through INT 2Fh
+   4300h/4310h from the installed startup profile to HIMEM and the existing
+   XMS allocator. Record native 08h/09h and 88h/89h results, the entry
+   convention expected by V86MMGR, free memory and the source of the highest
+   physical address. A 49152 KiB PIF request alone cannot establish that
+   address. Reproduce the first rejected operation on the released driver.
+2. **P2 — Provide missing services.** Keep working native functions. If
+   necessary, extend COMPAT95.SYS to translate only representable requests
+   to the same allocator. Preserve the register and error contracts, reject
+   overflow before conversion and retain native handle ownership. No second
+   allocator, guest edits, fixed physical ceiling or OS-name dispatch.
+3. **P3 — Verify startup.** Exercise native and fallback paths, memory
+   exhaustion, out-of-range requests, allocation, release and reuse. Use
+   isolated installed copies to verify Me passes the XMS initialization
+   point and that 95 and 98 still launch. Record the first downstream
+   failure separately. IOS and DOSMGR belong to S6.
+
+Read the host XMS dispatch and block providers for evidence. Target zero
+XP mirror changes. Report any required mirror cost before implementation
+under the applicable approval rules. Record driver hashes, register results,
+measured memory, launch evidence and remaining installation gates.
 - **Exit** — exercise native and fallback paths, exhaustion and out-of-range
   requests. Verify the original V86MMGR progresses without a fabricated
   maximum address or a second allocator.
