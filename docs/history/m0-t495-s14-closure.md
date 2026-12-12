@@ -44,3 +44,12 @@ last one-line task-list cleanup. The final package B8DA6AA1 is dual
 published. All 26 component hashes, 874 unit cases and 36 integration
 gates passed with the documented observer correction and continuation.
 S14 P2 closes with this delivery. T495 remains open.
+
+## P3 line-control review
+
+The owner reopened S14 for [97 controls](../etc/evidence/t495-s14-p3-line-controls.md).
+Three removals reduce both the XP inventory and the fixed SoftPC comparison
+by three points and three lines. The other 94 preserve diagnostic locations.
+Small delivery was explicitly requested. Cached build, dual publication
+of 4287128D and 874 unit cases passed. Integration results above belong to
+earlier packages. S14 P3 closes with this delivery and T495 remains open.

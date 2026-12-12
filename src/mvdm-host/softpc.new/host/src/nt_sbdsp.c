@@ -2380,7 +2380,6 @@ Return Value:
         }
         Sleep(0);
 #endif
-#line 2233
 #if 0
 #error "Unsupported SoftPC mirror configuration: constant false"
 #endif

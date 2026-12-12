@@ -2,7 +2,16 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T495 S14 P2 is closed. T495 remains open.
+**No active M/T/S packet.** T495 S14 P3 is closed. T495 remains open.
+[Closure](../history/m0-t495-s14-closure.md) and
+[P3 evidence](../etc/evidence/t495-s14-p3-line-controls.md) record the
+owner-selected Small delivery. Three redundant directives removed, 94 retained.
+XP inventory 5388 points and 37380 lines. Package 4287128D matched all
+26 hashes and passed 874 unit cases across both CPU profiles. No integration
+tests were selected for P3. No next S is admitted.
+
+## S14 P2 Closure Record
+
 [S14 closure](../history/m0-t495-s14-closure.md) covers both the original
 [compression](../etc/evidence/t495-s14-mirror-compression.md) and the
 [shared fixes and defensive cleanup](../etc/evidence/t495-s14-shared-defects.md).
@@ -10,7 +19,7 @@ Final package B8DA6AA1-199A-4DCF-954C-4FA391E26CCD is dual published with
 26 matching hashes. Both CPU profiles passed the full 874-case unit checkpoint.
 Full passed 36/36 through a documented three-gate continuation. Owned short
 copies were cleaned. The reconciled non-error XP inventory is 5391 points
-and 37383 lines. No next S is admitted.
+and 37383 lines.
 
 ## S13 Closure Record
 

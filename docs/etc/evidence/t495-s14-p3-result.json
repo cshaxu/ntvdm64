@@ -1,0 +1,247 @@
+{
+  "base": "b25bf989fd2eeb95d4f3a6fd5c030486daa0b3c6",
+  "level": "Small",
+  "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA",
+  "build": "tools/build.cmd",
+  "build_log": "9590941cae6d786e83376ff5e06af73e10fdb3d65c82770a82b732f4fec667d4",
+  "manifest": "9472ce32bf5b29b759bd83d2084f4908d96369d997af5ffc8063bf73b09c35fc",
+  "publication": [
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "NTVDMD.DLL",
+      "sha256": "96DD029A567AF89D817A5CC4E1A1D6993F65D165160B592EE7379049BE85663C",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VJOY.DLL",
+      "sha256": "FBC6C56AF63F9C5FA647D6EDF7C1387A2E6AD0C6A3D1B4CC70A557CED78819C9",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VCDEX.DLL",
+      "sha256": "1D4C6F8545170645FD21F67F7A8FB0FA46460991E75E5304640AF8CB3C89BEB6",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "run16.exe",
+      "sha256": "1914D8AF57313184F0370A80C48BAADDD78B5E250A6C52737A9D70BB6923520D",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntsrv.exe",
+      "sha256": "31A4BCB648E61211D91BD33D43F61AF6A1433CA94D2F9DF3EE08F92DDA44FD8B",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntcon.exe",
+      "sha256": "2B162D5577773795F49874F764E4DF3D9C5C117C149B50E7B0CA2A6FD8A7D32C",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntvdm.exe",
+      "sha256": "A505D5FCC4CD250D25BBE2C1DA0DDB832E6042EFACF97DA2DA57B9DE3E43209B",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntvwm.exe",
+      "sha256": "9D1F5429DB6C338DD0C751C14F0F54BF5FF7BA4110CEB642F75E6924CD90570A",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "ntmon.exe",
+      "sha256": "11FBC704726B0DA665BEB75A0158FF66A8D193928806BB3F190F3C1C31790CF8",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "WOW32.DLL",
+      "sha256": "BBC11D74AD5D1F9AB14D848AC92A64AC9C4B9FCB696334587336A93ED9FB77C7",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "VDMREDIR.DLL",
+      "sha256": "452AF8B81F395691EA6706E7C6AA73BA0C8BF77336044834BA2D08A284E0ACEC",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "nthook32.dll",
+      "sha256": "70B605F2B2FBA839A7003F618F6500F5B89789138FF2CE83059B011E721FC8B9",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/repos.hobby/ntvdm64/assets/release",
+      "name": "nthook64.dll",
+      "sha256": "1DC3B6C5DA12A6261061E196CD7C1C29275A572F339C19C71236FCE3631D5539",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "NTVDMD.DLL",
+      "sha256": "96DD029A567AF89D817A5CC4E1A1D6993F65D165160B592EE7379049BE85663C",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VJOY.DLL",
+      "sha256": "FBC6C56AF63F9C5FA647D6EDF7C1387A2E6AD0C6A3D1B4CC70A557CED78819C9",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VCDEX.DLL",
+      "sha256": "1D4C6F8545170645FD21F67F7A8FB0FA46460991E75E5304640AF8CB3C89BEB6",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "run16.exe",
+      "sha256": "1914D8AF57313184F0370A80C48BAADDD78B5E250A6C52737A9D70BB6923520D",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntsrv.exe",
+      "sha256": "31A4BCB648E61211D91BD33D43F61AF6A1433CA94D2F9DF3EE08F92DDA44FD8B",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntcon.exe",
+      "sha256": "2B162D5577773795F49874F764E4DF3D9C5C117C149B50E7B0CA2A6FD8A7D32C",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntvdm.exe",
+      "sha256": "A505D5FCC4CD250D25BBE2C1DA0DDB832E6042EFACF97DA2DA57B9DE3E43209B",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntvwm.exe",
+      "sha256": "9D1F5429DB6C338DD0C751C14F0F54BF5FF7BA4110CEB642F75E6924CD90570A",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "ntmon.exe",
+      "sha256": "11FBC704726B0DA665BEB75A0158FF66A8D193928806BB3F190F3C1C31790CF8",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "WOW32.DLL",
+      "sha256": "BBC11D74AD5D1F9AB14D848AC92A64AC9C4B9FCB696334587336A93ED9FB77C7",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "VDMREDIR.DLL",
+      "sha256": "452AF8B81F395691EA6706E7C6AA73BA0C8BF77336044834BA2D08A284E0ACEC",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "nthook32.dll",
+      "sha256": "70B605F2B2FBA839A7003F618F6500F5B89789138FF2CE83059B011E721FC8B9",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    },
+    {
+      "target": "O:/WINNT/system32",
+      "name": "nthook64.dll",
+      "sha256": "1DC3B6C5DA12A6261061E196CD7C1C29275A572F339C19C71236FCE3631D5539",
+      "package": "4287128D-58BD-4593-A0C6-2348FA15A8EA"
+    }
+  ],
+  "source": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "xp_blob": "29d354123cbeeb6ac3d0989169d1c2eda37dd156",
+      "before": "6f8b3c5ffa963b8c6d8c3a114a8d3bbc83b1955befef294cb58ea6c1d9ac71e3",
+      "after": "beb2a54f428a4b58d4b63bb4dc47b43daeceb32fcabbf120091305adebede763",
+      "removed": 714
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "xp_blob": "fd2a5e4ec2332725d03a46a2e38f79fc824b6d80",
+      "before": "8d977956a93dc3e9c9de6c358de020030a88688c7286917e01dda113ab7724fd",
+      "after": "dd6b07dd1b986d2fd02f26e9d3504a641a73987528f92771f36268089ddd2d15",
+      "removed": 446
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "xp_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "before": "857e27a417eef7582e2164edee09e2db7f4052ecc18f8431ac68eee79fd1b014",
+      "after": "849a467df176b776e4b12e25f61a84f1795d392ff4dd3e986dc96653de7de250",
+      "removed": 2233
+    }
+  ],
+  "profiles": [
+    "spc486",
+    "spc386"
+  ],
+  "passed": 874,
+  "units_sha256": "2cfdae20adc241e682b82d02efc1003776b440251c0e4b8bcea18700eb249809",
+  "outside_selection": 198,
+  "suites": [
+    {
+      "name": "test-support",
+      "cpuProfile": "spc486",
+      "runs": 36,
+      "status": "passed"
+    },
+    {
+      "name": "ctest",
+      "cpuProfile": "spc486",
+      "runs": 170,
+      "status": "passed"
+    },
+    {
+      "name": "addon",
+      "cpuProfile": "spc486",
+      "runs": 33,
+      "status": "passed"
+    },
+    {
+      "name": "native-contracts",
+      "cpuProfile": "spc486",
+      "runs": 107,
+      "status": "passed"
+    },
+    {
+      "name": "host-objects",
+      "cpuProfile": "spc486",
+      "runs": 270,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "cpuProfile": "spc386",
+      "runs": 170,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-native-spc386",
+      "cpuProfile": "spc386",
+      "runs": 15,
+      "status": "passed"
+    },
+    {
+      "name": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "runs": 73,
+      "status": "passed"
+    }
+  ],
+  "integration": "not selected"
+}

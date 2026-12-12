@@ -171,7 +171,6 @@ Glue_set_vid_wrt_ptrs IFN1(WRT_POINTERS *, handler )
 }
 #endif /* !(NTVDM && MONITOR) */
 
-#line 446
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
