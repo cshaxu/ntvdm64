@@ -74,7 +74,7 @@ if exist "%ROOT%\WININIT.INI" (
   if not exist "%ROOT%\WININIT.EXE" (echo Pending WININIT.INI requires original WININIT.EXE.& goto cleanup)
   set "NLS_PROGRAMS=WININIT.EXE WIN.COM"
 )
-"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSPATCH%NLSSET.COM" --directory "%DOSROOT%" --arguments "%NLS_COUNTRY% %NLS_CP% %NLS_PROGRAMS%" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
+"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSPATCH%NLSSET.COM" --directory "%DOSROOT%" --arguments "%NLS_COUNTRY% %NLS_CP% %NLS_PROGRAMS%" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 49152 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup
 set "RESULT=0"
