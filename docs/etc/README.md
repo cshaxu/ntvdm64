@@ -3402,3 +3402,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 
 - [T495 S14 P2 shared XP defects](evidence/t495-s14-shared-defects.md) covers mirror cleanup, XP and SoftPC comparisons and final verification.
 - [T495 S14 P3 line controls](evidence/t495-s14-p3-line-controls.md) records all 97 decisions and local verification.
+- [T495 S14 P4 breakpoint ordering](evidence/t495-s14-p4-result.json) records dual publication and both CPU profiles.

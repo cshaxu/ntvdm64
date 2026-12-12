@@ -269,9 +269,9 @@ IFN3(
 	 {
 	 /* Data breakpoint triggered */
 	 trig = p->id;   /* get Intel identifier */
-	 debug_exception_pending = TRUE;
-#line 270
 	 SET_DR(DR_DSR, GET_DR(DR_DSR) | 1 << trig);   /* set B bit */
+	 debug_exception_pending = TRUE;
+#line 271
 
 	 /*
 	    Now all breakpoints are checked regardless of the
@@ -344,9 +344,9 @@ IFN1(
 	 {
 	 /* Inst breakpoint triggered */
 	 trig = p->id;   /* get Intel identifier */
-	 debug_exception_pending = TRUE;
-#line 343
 	 SET_DR(DR_DSR, GET_DR(DR_DSR) | 1 << trig);   /* set B bit */
+	 debug_exception_pending = TRUE;
+#line 344
 	 }
       }
    }

@@ -53,3 +53,37 @@ by three points and three lines. The other 94 preserve diagnostic locations.
 Small delivery was explicitly requested. Cached build, dual publication
 of 4287128D and 874 unit cases passed. Integration results above belong to
 earlier packages. S14 P3 closes with this delivery and T495 remains open.
+
+## P4 breakpoint ordering
+
+The owner reopened S14 for the two c_debug.c matches and selected Small.
+Both data and instruction breakpoints now set the DR6 cause before setting
+debug_exception_pending. The flag still distinguishes a new event from a
+retained DR6 bit. SET_DR is a direct assignment. No runtime failure was
+established for the former order. The two original XP statements stay at
+logical lines 270 and 343. The controls resume at 271 and 344. Register
+anchors X00817 and X00818 move by one line with their sizes unchanged.
+
+The [receipt](../etc/evidence/t495-s14-p4-result.json) binds the XP blob,
+SoftPC reference bytes, sources, package and test counts. Git zero-context
+diff ignoring CR at EOL stays at 4 intervals and 6 lines against XP.
+Against the same SoftPC file it drops from 8/51 to 4/43. The only source
+delta is +4/-4 with no exclusion changes. All 3164 pinned XP blob IDs
+and pre-change hashes were checked against the P2 census with P3 updates.
+The 1746 guest files remain identical. The non-guest census is unchanged.
+
+| Non-guest population | Before | After | Delta |
+| --- | ---: | ---: | ---: |
+| Files | 1418 | 1418 | 0 |
+| Byte-identical | 857 | 857 | 0 |
+| Identical after exclusions | 1054 | 1054 | 0 |
+| Different after exclusions | 364 | 364 | 0 |
+| Remaining points | 5388 | 5388 | 0 |
+| Remaining lines | 37380 | 37380 | 0 |
+| Raw intervals | 11623 | 11623 | 0 |
+| Raw changed lines | 160710 | 160710 | 0 |
+
+Cached x64/x86 build and dual publication passed. All 26 image hashes
+and both manifests matched before and after 874 unit cases, including
+SPC386 and SPC486 coverage. No integration tests ran. P4 closes S14
+with this delivery. T495 remains open.
