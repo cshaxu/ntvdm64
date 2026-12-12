@@ -1,0 +1,81 @@
+{
+  "scope": "Complete pinned-XP diffs and current CPU/mapping providers; targeted cases187/188 use actual CCPU implementation but are not original guest execution.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dpmi32/int31.c",
+      "sha256": "07fd948f627f98a70975d20d0625473e90d942fbf682584e21aa1d70ed573797",
+      "xp_blob": "db0cbf8fa8765bf4a6d0fb7b809623140fed7ec3",
+      "nonerror_points": 2,
+      "nonerror_lines": 5,
+      "ledger_ids": [
+        "X08303",
+        "X08305"
+      ],
+      "finding": "INT31 consumes installed handler frame width rather than client width; real CCPU paired producer/return case188 passes all8 width combinations on both profiles. Breakpoint allocation returns selected Handle in BX after successful DpmiSetDebugRegisters, a missing API result repair; no added defensive rejection."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/modesw.c",
+      "sha256": "feecaf3e6538bc1c22f4056181eed0931832692469ee82e5e0e34397ff8f8f20",
+      "xp_blob": "ffcdfdb86acae2f1daee0686a70b5b190e099fea",
+      "nonerror_points": 16,
+      "nonerror_lines": 54,
+      "ledger_ids": [
+        "X00264",
+        "X00265",
+        "X00266",
+        "X00267",
+        "X00268",
+        "X00269",
+        "X00272",
+        "X00277",
+        "X00278",
+        "X00279",
+        "X00280",
+        "X00281",
+        "X00282",
+        "X00283",
+        "X00284",
+        "X00285"
+      ],
+      "finding": "CCPU needs mode set before segment loads so load_stack_seg/load_data_seg choose real/protected rules; load_pseudo_descr restores64K real-mode cached permissions/width. WOW page-domain leave/reenter owns GDT/CR3 mapping. IDT query failure and shadow check at original231 remain linked to pending X00147 lifecycle audit; not blanket cleared by valid mode tests. Other changes are state ordering/configuration, not arbitrary defense."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/precomp.h",
+      "sha256": "69bc6deeb79757cf2e27d864acc65db9157ee95ab6c848d9db2a1cdaf055b7b3",
+      "xp_blob": "eb50c9f2e37aba6e61b37457d1eb94d3a520f307",
+      "nonerror_points": 1,
+      "nonerror_lines": 7,
+      "ledger_ids": [
+        "X00286"
+      ],
+      "finding": "getMODE accounts for EFLAGS.VM: PE+VM is V86, not protected selector mode. Empty local-context macro and shadow declarations select emulator state rather than kernel TEB. No generic defensive check added."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/stack.c",
+      "sha256": "3ea76966160edd14de62cc211e515b44ac8657c9075e2b7d8bfb8a1ab0c7af77",
+      "xp_blob": "53b1683f878c7d4584330006c4d3d389806dde90",
+      "nonerror_points": 5,
+      "nonerror_lines": 30,
+      "ledger_ids": [
+        "X00288",
+        "X00289",
+        "X00290",
+        "X08306",
+        "X08307"
+      ],
+      "finding": "Width-parameter wrappers preserve old default and permit handler width independent of SS width. VdmMapFlat can return NULL for real paging/backing failure; added false return prevents claiming a valid host frame. Real CCPU case187 tests widths and backing rejection; case188 paired INT31 producer/consumer passes both profiles. Existing segment-limit checks are XP, not cleanup candidates."
+    }
+  ],
+  "control": "dpmi-stack-audit-control.json",
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37399,
+  "modified_file_cadence": "1/10",
+  "source_hashes": {
+    "src/mvdm-host/softpc.new/host/src/sim32.c": "57eed981718640610abdcb2ed110ef7f8ae4dc113b3e936ca4bac74a02ec8249",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_seg.c": "2d6ce1b649d69e2be06ce0981ccab454359bc6da528327a4a82cf7ff2f7f3c7c",
+    "src/compat/mvdm_softpc_wow_page_domain.c": "f8262599f0b374966ded2024360a105c520a1183d09254d50b1b9fed298ef944",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "ebfe2586151ed4be648cb1d5c8aa6effef6205a9b892feb2e22c345e0f55a228"
+  }
+}

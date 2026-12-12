@@ -1,6 +1,6 @@
 # T495 S14 P2: shared fixes and defensive-diff withdrawal
 
-Status: active. Checkpoint5 delivers the accumulated bounded batch; the full
+Status: active. Checkpoint6 delivers the accumulated bounded batch; the full
 defensive audit and S14 closure remain open. Owner extends S14 to withdraw
 defensive mirror differences, and
 explicitly authorizes assets/release-only publication while O:/WINNT is in use.
@@ -365,3 +365,509 @@ retains byte/line-ending/#line differences and identifies absent counterparts.
 No Full integration or whole-audit completion is claimed by this Small batch.
 Next10-file cadence starts from this delivery commit; continue the remaining
 mirror-register review rather than resetting its unresolved entries.
+
+## Ordered register pass: debugger
+
+Start the post-checkpoint5 ordered pass at the first four differing debugger
+files. All25 points are callback ABI annotations or actual CCPU register access,
+not added defensive conditions. The original loader casts callbacks WINAPI;
+the selected non-MONITOR register-pointer provider returns0. Review complete
+XP blob diffs, not merely lexical guard hits. Both registers append this scoped
+conclusion without changing existing dispositions or authorizing future growth.
+See [25-point ordered audit](t495-s14-shared-defects/ordered-debugger-audit.json).
+
+This round removes0 points/0 lines; totals stay5392/37402 exclusion-aware and
+11627/160732 raw. No production change or new runtime claim. Modified-file
+cadence remains0/10 after8c169c1ff; next ordered file is command/cmdconf.c.
+Preliminary cmdenv inspection does not yet approve or remove its unset-variable
+handling or environment capacity condition.
+
+## Ordered pass: command configuration and environment
+
+This round removes0 points/0 lines; totals remain5392/37402 exclusion-aware,
+11627/160732 raw; modified-file cadence0/10. Both registers update10 points.
+Cmdconf's6 non-exclusion points are package/guest-path declarations and routing,
+not additional defensive rejection. Cmdenv's unset repair follows a real empty
+SET record emitted by the original parser: an absent variable's empty-value
+setter result is FALSE without allocation. Named userenv lookup retains the
+original fallback and is an import boundary, not a new guard.
+
+Cmdenv original402 remains pending. The projection helper permits below65535,
+while the mirror rejects at32768 including COMSPEC. Original ENVBIG32768 is
+currently proven only in parser tables; it does not by itself prove the initial
+BOP consumer's exact bound. Do not approve that threshold from the constant
+or tests alone. Next action traces the original initial-environment consumer.
+See [per-point source conclusions](t495-s14-shared-defects/ordered-command-environment-audit.json).
+
+## Initial environment consumer trace
+
+No source change:0 points/0 lines removed;5392/37402 remain, cadence0/10.
+Original rdata adds the BOP requirement to the existing reservation, while
+cmdenv truncates the allocated byte capacity to WORD. Paragraph rounding
+matters: a32767-byte payload plus32768-byte reservation allocates65536 bytes,
+but the host observes capacity0. The present32768 guard allows that case;
+it also rejects40000 bytes with a small160-byte reservation that fits.
+These are source-derived arithmetic examples, not runtime acceptance.
+Both registers keep X08218 pending; do not replace the threshold by another
+constant or remove it before validating the actual two-call handshake.
+See [consumer path and examples](t495-s14-shared-defects/initial-environment-capacity-path.json).
+
+## Initial environment isolated function control
+
+Current extracted BOP body and real projection helper reproduce the source
+examples:40000 is rejected despite fitting;32767 plus32768 reservation returns
+a size accepted by the modeled guest comparison without copying.32752 copies.
+Removing only the guard permits40000 but does not fix the no-copy case.
+All six cases preserve boundary canaries. This is a host function fixture,
+not a guest instruction/startup result. X08218 remains a separate capacity
+protocol issue; no production change or new arbitrary limit.
+[Results and source hashes](t495-s14-shared-defects/initial-environment-capacity-control.json).
+This round removes0 points/0 lines;5392/37402 remain; cadence0/10.
+
+## Ordered COMMAND launch and directory review
+
+Four next files (cmdexec/keyb/misc/redir),20 non-exclusion points/95 lines,
+checked against pinned XP and current service bindings. Capture cleanup,
+SAS copy failures, mapped-image launch and thread ABI adaptations have actual
+provider contracts. MAX_PATH NUL accounting and68-versus261 directory storage
+are capacity repairs. Keyboard and redirection include bindings add no
+defensive branch. Both ledgers record all20 conclusions; no source change.
+[Per-file evidence and hashes](t495-s14-shared-defects/ordered-command-launch-audit.json).
+This round removes0 points/0 lines;5392/37402 remain, cadence0/10.
+Cmdenv capacity protocol stays unresolved independently of this later review.
+
+## Ordered DEM memory and disk review
+
+Five files (dem/demdasd/demgset/demhndl/demioctl),25 non-exclusion points/100
+lines, checked against pinned XP and current providers. Preserve guest-page
+lease acquisition/commit/cleanup, mapped raw-volume isolation and CDS memory
+validation before VMM instance registration. The latter is not a duplicate
+host copy: INSIGNIA consumes the returned address in _AddInstanceItem.
+FileSystemType padding is a wrong-field repair; package directory failure
+checks already exist in XP. No production edit or new runtime acceptance.
+[Per-file findings and hashes](t495-s14-shared-defects/ordered-dem-memory-disk-audit.json).
+Both ledgers updated. Removed0 points/0 lines;5392/37402 remain; cadence0/10.
+Next ordered files:demlfn.c,demlfn.h,demsrch.c. Cmdenv X08218 stays pending.
+
+## Ordered DEM LFN and search review
+
+Three files,8 non-exclusion points/30 lines. Native conversion callbacks use
+NTAPI; WOW callbacks use WINAPI against actual /Gz providers. Search reset is
+a behavior repair: real FileFindLast reaches end with unread buffered entries
+in6 cases. Current host fixture125/125 passes; removing only close status
+reset fails5 reclamation assertions. The fixture establishes natural query
+status separately before its existing injected-status scenarios; it is not
+a guest INT21 or end-to-end SearchFile claim. Sources remain unchanged.
+[Audit](t495-s14-shared-defects/ordered-dem-lfn-search-audit.json),
+[control](t495-s14-shared-defects/search-status-control.json).
+Both ledgers updated;0 points/0 lines removed;5392/37402 remain; cadence0/10.
+Owned files and test executables removed; logs/source remain in ignored build.
+Next ordered differing files are DPMI data.c and dpmi32.c.
+
+## Ordered DPMI declarations and descriptor boundary
+
+Four files,17 points/67 lines inspected.16 points are required CCPU selection,
+SDK/ABI declarations and EBX index correction. data.c X00147 remains partially
+pending: original DOSX publishes a present2047-byte-limit IDT; exhaustive
+synthetic descriptors establish decoding, not necessity of all guards.
+Null shadow can follow allocation failure; Pres/limit require writer and
+initial/final-publication analysis. No production edit or new runtime claim.
+[Per-file evidence](t495-s14-shared-defects/ordered-dpmi-declarations-audit.json).
+Both ledgers updated;0 points/0 lines removed;5392/37402 remain; cadence0/10.
+Next:finish X00147 producer contracts and review dpmiint.c34 points; existing
+cmdenv X08218 remains independently pending.
+
+## DPMI interrupt source contracts
+
+All34 dpmiint points inspected;32 have configuration/provider/frame/decode
+semantics. Two subpoints stay open: X00202 VGA fetch exclusion and X00213
+completion-call lifetime. Registered hooks do not check DOSX GDT/LDT, so the
+owner predicate is not duplicate admission. Preserve failed-frame rollback.
+Original IDT producer fully writes0x88/2047/STD_DATA before descriptor BOP;
+X00147 present/limit guard necessity still needs lifecycle proof.
+[Point dispositions and hashes](t495-s14-shared-defects/ordered-dpmi-interrupt-audit.json).
+No new runtime claim or source edit. Both ledgers updated;0 points/0 lines
+removed;5392/37402 remain, cadence0/10. These open subpoints are not closure.
+
+## VGA-range defensive rejection removed
+
+Selected CCPU instruction fetch uses backing memory, including A/B apertures;
+SAS data reads are a different path. Remove only the3-line physical-range
+rejection from dpmiint.c. Real CCPU permission-fault execution: before,A/B
+fail on both CPUs; after,A/B/F each48/48 pass on SPC386 and SPC486. Corrected
+link maps select the candidate object; initial mislinked control is discarded.
+Permanent fixture adds A/B cases189/190 to existing runner. Formal rebuild
+and targeted runs pending; no publication.
+[Evidence](t495-s14-shared-defects/vga-fetch-cleanup.json).
+Census12:0 points/3 lines removed;5392/37399 remain; cadence1/10.
+
+## Ordered DPMI descriptor and DOS translation review
+
+Four files,32 points/232 lines inspected. CCPU selection, real shadow allocation
+failures, shared mapping provider and emulated debug state require boundaries.
+INT21 conditions select API output semantics (ZF, ES:DI, DS:SI, successful
+load-only results, IOCTL block widths), not arbitrary defensive rejection.
+[Per-file findings](t495-s14-shared-defects/ordered-dpmi-descriptor-translation-audit.json).
+Both ledgers updated; this round0 points/0 lines removed. Current batch still
+removes3 lines in dpmiint.c;5392/37399 remain, cadence1/10. No new runtime claim.
+Data.c IDT, completion lifetime and cmdenv capacity remain pending separately.
+
+## Ordered DPMI mode and stack review
+
+Four files,24 points/96 lines inspected. State-transition ordering and
+handler/stack-width separation match actual CPU descriptor consumers. Null
+frame mapping can be a real backing/page failure. Cached actual CCPU targets
+pass cases187/188 on both profiles (including all8 INT31 width combinations);
+this is direct provider execution, not original guest acceptance. Mode-entry
+IDT failure remains linked to pending X00147 and is not silently cleared.
+[Audit](t495-s14-shared-defects/ordered-dpmi-mode-stack-audit.json),
+[results](t495-s14-shared-defects/dpmi-stack-audit-control.json).
+Both ledgers updated; this round0 points/0 lines removed; batch0 points/3 lines
+removed;5392/37399 remain, cadence1/10. No publication or new source edit.
+
+## Ordered export-header review
+
+Five files,36 points/157 lines inspected. Explicit calling conventions match
+worker providers and WOW /Gz consumers; NTIO literals repair original non-FE_SB
+macro scope. No removable runtime defensive branch found.
+[Per-file evidence](t495-s14-shared-defects/ordered-export-header-audit.json).
+Both ledgers updated. This round removes0 points/0 lines; batch removes0 whole
+points/3 lines. Remaining5392/37399; modified-file cadence1/10. No publication.
+
+## Ordered redirector headers and OEM file review
+
+Four files,24 points/57 lines inspected; ABI, allocator page granularity, async
+request ownership and OEM byte capacities retained. No production edit.
+[Findings](t495-s14-shared-defects/ordered-redirector-oem-audit.json);
+[bounded OEM results](t495-s14-shared-defects/oem-audit-control.json).
+Current cached target rebuilt/no work and existing CP932 fixture passed; native
+API failure injection is not guest acceptance or universal guard necessity.
+process.c query ceilings remain under investigation, not cleared. Both ledgers
+updated; round0 points/0 lines removed; batch0 points/3 lines;5392/37399 remain.
+Cadence1/10; no publication and O:/WINNT untouched.
+
+## Ordered OEM process and BIOS review
+
+Five files,59 points/153 lines inspected.
+[Findings](t495-s14-shared-defects/ordered-oem-bios-audit.json).
+OEM two-query ceilings still need native/mapped producer-bound proof; fixture
+oversize injection does not settle necessity. reset.c CPU40 BOP adjustment
+needs precise resume-contract confirmation. Other BIOS changes contain no new
+runtime defensive predicate. Both ledgers updated, no production edit.
+Round0 points/0 lines removed; batch0 points/3 lines,5392/37399 remain, cadence1/10.
+
+## CPU40 BOP resume-contract follow-up
+
+[Actual CCPU control](t495-s14-shared-defects/bop-resume-control.json) passes
+C4C4 and D6 on SPC386/SPC486: callback sees advanced IP and its redirected
+IP executes unchanged. This resolves the CPU-side prerequisite for retaining
+reset.c exact saved-offset restoration without the historical -2 fudge.
+Complete BIOS shutdown restoration was not executed. OEM query ceilings remain
+pending. No production edit; round0 points/0 lines, batch0 points/3 lines removed;
+5392/37399 remain, cadence1/10. No publication.
+
+## Ordered remaining BIOS and early CPU contracts
+
+Ten files,38 points/53 lines reviewed; no production edit.
+[Per-file contracts](t495-s14-shared-defects/ordered-bios-cpu-contract-audit.json)
+cover PIC command port, failed NIDDB allocation ownership, descriptor width,
+debug-event state and full TSS ESP load. Existing behavior repairs retained;
+no new runtime result claimed. Both ledgers updated. Round0 points/0 lines
+removed; batch0 points/3 lines,5392/37399 remain; modified cadence1/10.
+Owner now ended O:/WINNT hand tests and restored dual publication for all
+five-step deliveries. No publication performed in this read-only audit round.
+
+## CPU operand contracts and interpreter follow-up
+
+Three headers,21 points/39 lines reviewed; c_main.c93-point review remains
+in progress. [Evidence](t495-s14-shared-defects/ordered-cpu-operands-audit.json).
+PIC reject is a real original return; NPX cross-page access cannot retain a
+contiguous physical pointer. Header ledger rows updated; no production edit,
+no new runtime claim. Round0 points/0 lines removed; batch0 points/3 lines;
+5392/37399 remain, cadence1/10. Dual publication authorized at checkpoint.
+
+## Interpreter point-by-point review
+
+c_main.c93 points/253 lines now classified in
+[the point record](t495-s14-shared-defects/ordered-interpreter-audit.json).
+Actual CCPU cases109/112/114/117/177/180 pass both profiles,12 runs total.
+Timer-thread event production, PIC rejection and per-task debug restoration
+provide concrete contracts; no source removal identified. Related ntthread
+no-frame completion predicate remains pending X00213. Both ledgers updated.
+Round0 points/0 lines removed; batch0 points/3 lines,5392/37399 remain, cadence1/10.
+No publication; these are bounded units, not Full integration acceptance.
+
+## Ordered CPU paging, stack and fault review
+
+Ten files,36 points/48 lines reviewed.
+[Per-file record and tests](t495-s14-shared-defects/ordered-cpu-page-fault-audit.json).
+The five exception-hook brace changes fix unconditional CPU continuation;
+actual cases148/149 pass both CPUs, four runs, not all five-path acceptance.
+TSS debug event and diagnostic controls retained. Both ledgers updated; no
+production edit. Round0 points/0 lines removed; batch0 points/3 lines;
+5392/37399 remain, modified cadence1/10. No publication.
+
+## CALL/FPU and SAS boundary investigation
+
+Three files,14 points/21 lines reviewed; correctness and diagnostic changes
+retained. [Evidence](t495-s14-shared-defects/ordered-call-fpu-sas-audit.json).
+ccpusas4.c is not complete: output-pointer entry contracts, zero-byte range
+semantics and low-address external mapping registration still need closure.
+Both ledgers updated for the three completed files. No source edit or new
+test. Round0 points/0 lines removed; batch0 points/3 lines;5392/37399 remain,
+modified cadence1/10. No publication.
+
+## Lease mandatory-output cleanup
+
+Removed null-output defense at owned SAS acquire boundary after named/provider
+consumer review. Failure output clearing retained and asserted.
+[Evidence](t495-s14-shared-defects/lease-output-cleanup.json): final x86 four
+bounded tests pass, coordination59 assertions. Initial runner also selected
+x64 bounded fixtures by default; not product support or CPU acceptance.
+Mirror source+3/-4; round0 complete points/1 line removed. Census13 now
+5392 points/37398 lines; checkpoint batch0 points/4 lines removed, cadence2/10.
+X01101 remains249 inserted lines, not a fully removed point. Remaining SAS
+checks still under review; no publication or full-suite claim.
+
+## Lease duplicate owner-check cleanup
+
+Location acquire now uses the existing common acquire owner check. Intermediate
+address arithmetic has no guest access; output clearing and overflow validation
+remain. [Evidence](t495-s14-shared-defects/lease-owner-cleanup.json): four x86
+units pass, including unbound normal/zero-byte rejection with cleared outputs.
+Round0 points/1 line removed; census14:5392/37397; batch0 points/5 lines removed,
+modified cadence2/10. X01101 now248 inserted lines; not a whole-point deletion.
+No publication or CPU/guest acceptance claimed.
+
+## SAS mapping boundary and stale fixture contract
+
+[Actual allocator control](t495-s14-shared-defects/external-memory-boundary-control.json)
+confirms low/A20 reserved span and first external mapping at0x110000 on both
+SPC386 and SPC486. Keep X01083 direct low-address path. Initial test failed
+an obsolete ordinary-RAM zero-on-recommit assertion; delivered P8 explicitly
+preserves ordinary RAM after logical release. Corrected two test lines only;
+EMS zero-allocation assertions unchanged. Both complete fixtures now exit0,
+including external SAS, EMS reuse and real DIB sharing. Existing fixture
+/FORCE duplicate host-seam warning remains; not full product/guest acceptance.
+No owned process or copied binary remains. Round0 points/0 mirror lines removed;
+batch0 points/5 lines, census14 remains5392/37397, modified cadence2/10.
+
+## Ordered CPU tail and NPX type restoration
+
+[15-file audit](t495-s14-shared-defects/ordered-cpu-tail-audit.json) pairs
+215 cpu4gen non-CCPU exclusions; all1308 retained nonblank lines match XP
+content. Nonclosing retained diagnostic lines match;216 closing #endif
+markers differ in logical number. Raw430 points/1979 lines remains explicit.
+Other declarations/exclusions and shared CR0.WP repair are retained; X00213
+completion lifetime remains unresolved.
+
+[NPX control](t495-s14-shared-defects/npx-original-type-control.json) restores
+XP IU16 variable and aligns SoftPC rejection comparison. PIC masked requests
+can yield -1; keep rejection and NT hardware callback. Before/after exact-body
+controls each pass2056 combinations under each CPU. Existing source-projected
+units pass both profiles, extended with vector0/255; not guest acceptance.
+Mirror patch+3/-3; unit+3/-0. Round1 complete point/2 lines removed;
+census15 now5391/37395; batch1 point/7 lines, cadence3/10. X8388 is restored
+in main ledger and removed from pending. No publication or commit this round.
+
+## Communications and C-VID defensive audit
+
+[Four communications files](t495-s14-shared-defects/ordered-comms-audit.json):
+172 excluded arms paired;2980 retained nonblank lines match fixed XP exactly.
+Only branch-boundary directive diagnostic numbers differ; raw differences
+remain. No added runtime defensive check. Structural pairing resolves false
+COM lock additions suggested by repeated-text diff alignment.
+
+[C-VID audit](t495-s14-shared-defects/cvidc-defensive-audit.json): retained
+zero-count guard converts genuine count/inclusive-endpoint contracts; markset4
+is selected by original CHAIN2 producer. Current cached SPC486 device fixture
+passes dirty spans, read/write oracles, provider binding and scratch checks.
+Survey31 sevid+3 sinit01x files confirms1062 allocation predicates unchanged
+and exact maximum-size x86 local arrays. This is not full semantic approval
+of every generated rule/control-flow change; those remain to review. Historical
+S27 always-zero calibration description is superseded by current counter getter.
+Round0 points/0 lines removed; batch1 point/7 lines; census15:5391/37395,
+cadence3/10. No production edits, publication or commit this round.
+
+## Generated rules and disk-path defensive review
+
+[All34 generated rule/accessor files](t495-s14-shared-defects/cvidc-generated-defensive-audit.json)
+retain8670 conditional lines after explicitly accounting for approved storage
+binding/free removal.28 files have no other non-diagnostic changes; six contain
+data-layout/value and continuation repairs. Same-frame continuation jumps
+preserve invocation-local CopyLocalIUH; not new defensive branches. This is
+defensive-diff classification, not blanket reapproval of every functional
+repair or a normalized-zero claim about raw mirror bytes.
+
+[Seven disk files](t495-s14-shared-defects/ordered-disks-audit.json) retain XP
+content except the existing two read_dasd WORD-half corrections. No new runtime
+defense found. EMM writeback condition has a changed structural arm; generic
+matcher cannot prove it and it remains for caller/owner review. File-level
+anchors update both ledgers without repeating notes for each generated point.
+No new runtime test or production edit this round. Round0 points/0 lines;
+batch1 point/7 lines, census15:5391/37395, modified cadence3/10.
+
+## Base headers and EMM ownership follow-up
+
+[40 base headers](t495-s14-shared-defects/ordered-base-headers-audit.json):
+34 have exact retained content/nonboundary diagnostic agreement with fixed XP.
+Six remaining headers declare event ABI, saved mouse state, opcode/address
+constants or original host_time type; no new runtime defensive predicates.
+Specific mouse/render/sound behavior stays with its owner-file review.
+
+[EMM X02055](t495-s14-shared-defects/emm-writeback-path-audit.json) remains
+open: original NT EMM connects SAS_RAM; named SAS_MM_LIM producers not found,
+while two original SAS branches reference enabled writeback functions. Link
+references alone are not proof of runtime necessity. Close indirect type
+producers and supported tests before choosing original-boundary restoration;
+do not add no-op link stubs. No source/test change this round.
+Round0 points/0 lines; batch1 point/7 lines, census15:5391/37395, cadence3/10.
+
+## Input protocol and EMM type-producer audit
+
+[Five keymouse files](t495-s14-shared-defects/ordered-keymouse-audit.json)
+checked against current selected profiles and consumers. Keyboard read/EOI
+state tracks independent events; mouse active-route painting and saved-background
+erasure have different lifetimes. Guest callback stack preserves reentry.
+Mouse/PPI retained content matches XP exactly outside excluded arms/diagnostics.
+No current guard justified for removal; no new runtime acceptance claimed.
+
+[EMM follow-up](t495-s14-shared-defects/emm-writeback-path-audit.json) now traces
+the local type table, named producers, vector wrapper, assembly/export searches
+and named tests. None selects SAS_MM_LIM; remaining original SAS references
+are a compile/link dependency, not proof of normal runtime use. Caller/callee
+branch minimization remains open; no synthetic stub or additional path added.
+Round0 points/0 lines; batch1 point/7 lines, census15:5391/37395, cadence3/10.
+
+## Support/system defensive cleanup
+
+[13 files](t495-s14-shared-defects/ordered-support-system-audit.json) reviewed.
+Removed the unobserved pargc reset in main.c; original assignment and
+worker prepare/run lifecycle remain. Existing DMA, PIC and ROM correctness
+repairs remain. Eight exclusion/diagnostic-only files preserve retained XP
+content and nonboundary diagnostic positions. Both ledgers updated.
+Round0 points/1 line; batch1 point/8 lines, census16:5391/37394, cadence4/10.
+No guest runtime acceptance claimed for this dead-store cleanup.
+
+## Video defensive audit: first eight dispositions
+
+[Video evidence](t495-s14-shared-defects/ordered-video-audit.json) records five
+exclusion/diagnostic-only files and three declaration/state-update files.
+Rotation reset must switch away from the generic rule table; cursor disable
+must survive the shape update. Neither is redundant defensive validation.
+Return/argument types and read-mode masks retain their actual C-VID contracts.
+Both ledgers updated at file anchors. Ten remaining video files are inventoried
+but not yet fully dispositioned; the video.c branch-key mismatch in the
+structural comparator requires direct inspection, not an equivalence claim.
+No production edit or new runtime acceptance this round. Round0 points/0 lines;
+batch1 point/8 lines, census16:5391/37394, modified cadence4/10.
+
+## Video follow-up: BIOS and CHAIN2
+
+[Four further dispositions](t495-s14-shared-defects/ordered-video-audit.json)
+cover video.c, gfx_updt.c, egawrtm0.c and egwrtm12.c. Down-scroll initializes
+a value consumed when the hardware scroll callback is bypassed; this is
+an original definite-assignment defect, shared with SoftPC. CHAIN2 stride
+and plane-mask changes implement actual plane backing, not validation.
+The structural comparison now handles the three explicit standalone SAS
+condition differences without treating them as zero raw diff. Six video
+files remain pending. Both ledgers updated; no production change or fresh
+runtime acceptance. Round0 points/0 lines; batch1 point/8 lines; cadence4/10.
+
+## Video defensive audit completed; functional boundaries retained
+
+[All18 files](t495-s14-shared-defects/ordered-video-audit.json) now have
+defensive-delta dispositions. Six final files implement dispatch, scanout,
+mode preservation, mouse completion, V86 row derivation and DAC width state.
+No removable defensive addition identified. V86/DAC guest acceptance and
+complete refresh coverage remain explicitly unverified, not blanket-approved.
+Current VGA exact-body unit passes38 checks on each x86/x64 architecture,
+with downstream stubs; this is not CPU-profile or guest acceptance.
+Both ledgers updated. No source change; round0 points/0 lines, batch1 point/8
+lines, census16:5391/37394, modified cadence4/10. Next: host mirror cohort.
+
+## Host headers and first source entries
+
+[Nine files](t495-s14-shared-defects/ordered-host-entry-audit.json) classified.
+Retain little-endian register/FPU layouts, sticky exception semantics,
+interpreter selection, registry projection and byte-sized fill length.
+Four headers retain exact XP content outside exclusion/diagnostic changes.
+No new runtime guards identified; no runtime acceptance claimed. Both
+ledgers updated. Round0 points/0 lines; batch1 point/8 lines; cadence4/10.
+
+## Redirector failure-reset cleanup
+
+[Loader evidence](t495-s14-shared-defects/redirector-reset-cleanup.json):
+removed unobserved failure-path handle clearing. Retained native DLL unload;
+next attempt overwrites handle before use. Corrected a test-only null-state
+assertion while retaining detach/module absence and nine export-failure retry
+cases. Actual-source x86 unit passes77 checks with native test DLL.
+Both ledgers updated. Round0 points/1 line; batch1 point/9 lines,
+census17:5391/37393, modified cadence5/10. No publication/guest claim.
+
+## Host display, CPU, EMS and EOI
+
+[Five files](t495-s14-shared-defects/ordered-host-ems.json) reviewed.
+Removed the unused host alias reset in X08372. Pool and pagemap releases
+retain their ownership checks. Both CPU profiles rebuilt the host library.
+The x86 and x64 mapping suites passed 32 EMS cycles each. These exercise
+the provider. Source review establishes the alias lifetime. Both ledgers
+updated. Round 0 points and 1 line removed. Batch 1 point and 10 lines
+removed, 5391 points and 37392 lines remain. Cadence 6/10.
+
+## Host keyboard and disk controls
+
+[Targeted controls](t495-s14-shared-defects/host-event-controls.json) show
+that X05360 consumes a matching release once per BIOS sequence. X05362
+clears the preceding batch even if the BIOS loop never ran. Removing either
+loses releases. Expanded the actual-body keyboard fixture for the empty BIOS
+transition. All three keyboard fixtures and trapped disk boundary passed on
+x86. Event overflow and thread failure review remain open. Both ledgers
+updated. Round 0 points and 0 lines removed. Batch 1 point and 10 lines
+removed, 5391 points and 37392 lines remain. Cadence 6/10.
+
+[Event dispatch and text geometry](t495-s14-shared-defects/event-dispatch-geometry.json)
+covers X05280 and X05806. Removed 0 points and 1 line in nt_event.c,
+0 points and 0 lines in nt_graph.c. Batch reduction 1 point and 11 lines.
+Census20 leaves 5391 points and 37391 lines. Cadence 8/10.
+
+[Host gates and DDE rollback](t495-s14-shared-defects/host-tail-dde.json)
+records the retained host contracts and the two redundant outer handle
+checks removed from wdde.c. Projected WOW DDE cases passed. Reduction
+0 points and 0 lines. Census21 leaves 5391 points and 37391 lines,
+down 1 point and 11 lines in this batch. Cadence 9/10.
+
+## Checkpoint6 source review
+
+[Ten-file comparison](t495-s14-shared-defects/checkpoint6-comparison.json)
+records per-file XP census and current SoftPC comparisons. X08255 removes
+one duplicate success write. Start cancels the previous block before prepare.
+Preparation failures return before DMA. Auto EOI requires successful prepare.
+QueryDMA only snapshots controller state. PCM wake signals the CPU. Neither
+CPU profile links the legacy StartDspDmaThread caller in the inspected maps.
+Retain cancellation, reset, pending event, mask and failure handling.
+Round reduction 0 points and 1 line. Batch +12/-22 mirror lines, down
+1 point and 12 lines to 5391 points and 37390 lines excluding proven exclusions.
+
+## Checkpoint6 acceptance
+
+Cached build passed. Both assets/release and O:/WINNT/system32 received
+03B039AE-B1D4-4DCD-A903-18773636C538. All 26 hashes and both manifest
+pairs matched after [874 unit runs](t495-s14-shared-defects/units6-summary.json)
+across SPC486 and SPC386. 198 outside-selection cases are excluded,
+including monitor cases 189 and 190 in each CPU profile.
+Small does not include the integration suite. S14 remains open.
+
+Raw XP inventory fell from 11627 points and 160732 lines to 11626 and
+160720. Four current SoftPC counterparts at 52ccb096 have a net reduction
+of 2 points and 5 changed lines. ccpusas4 drops 2 lines and zfrsrvd drops
+2 points and 4 lines. nt_graph stays level. nt_sbdsp gains one difference
+because SoftPC still writes success at DMA entry. Its separate state
+restore is outside this change. Six files lack same-path counterparts.
+
+The previous register reused X08367 through X08369 across EMS and graphics.
+Checkpoint5 rewrote the EMS slots with graphics rows. Restore the pre-batch
+EMS decisions from 8c169c1ff^ as X12020 through X12022. Graphics keeps its
+IDs and current notes. X12023 records the measured four-line DBG deletion
+in ntstubs.c without assuming exclusion proof. All 364 differing files
+match the pending register in both counts. No source savings from bookkeeping.

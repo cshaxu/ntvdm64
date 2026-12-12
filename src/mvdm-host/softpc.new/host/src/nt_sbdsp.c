@@ -1597,7 +1597,6 @@ Return Value:
     DspTransferSize = SBBlockSize + 1;
     DspTransferQueued = 0;
     DspTransferMode = Mode;
-    DspTransferStatus = LIB_STATUS_OK;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     bWriteBurstStarted = FALSE;
     address = StartingDmaAddr;

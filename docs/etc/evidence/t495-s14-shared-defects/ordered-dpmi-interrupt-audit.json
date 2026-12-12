@@ -1,0 +1,228 @@
+{
+  "scope": "Complete current/pinned-XP diff review with actual hook registration and CPU fallback source. No new runtime experiment this round.",
+  "path": "src/mvdm-host/dpmi32/dpmiint.c",
+  "source_sha256": "d5562074badd153c8276d3cb3576e937ab3bb5cf2cdceb8808fdd3441e52713d",
+  "point_findings": [
+    {
+      "id": "X00167",
+      "original_line": "42",
+      "finding": "Monitor provider exposes actual VdmTib printer fields to shared host consumer; declarations and provider binding add no defensive predicate.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00168",
+      "original_line": "116",
+      "finding": "Conditional selection routes x86 CCPU through emulator implementation rather than absent kernel VDM TEB/fast-return paths; no arbitrary rejection added.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00170",
+      "original_line": "313",
+      "finding": "32-bit saved FLAGS belongs at frame+8; XP wrote it over saved CS at+4. Keep concrete frame-layout repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00171",
+      "original_line": "469",
+      "finding": "Conditional selection routes x86 CCPU through emulator implementation rather than absent kernel VDM TEB/fast-return paths; no arbitrary rejection added.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00173",
+      "original_line": "475",
+      "finding": "DpmiInit installs callbacks globally; selected nt_inthk hardware/software/exception hooks test registration only, not current descriptor owner. DpmiOwnsContext supplies DOSX GDT/LDT and VM-mode ownership, including valid WOW page-domain GDT. Preserve fallback to CPU for foreign context; existing tests exercise changed-table/absent-table states, no new runtime acceptance claimed.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00174",
+      "original_line": "521",
+      "finding": "DpmiInit installs callbacks globally; selected nt_inthk hardware/software/exception hooks test registration only, not current descriptor owner. DpmiOwnsContext supplies DOSX GDT/LDT and VM-mode ownership, including valid WOW page-domain GDT. Preserve fallback to CPU for foreign context; existing tests exercise changed-table/absent-table states, no new runtime acceptance claimed.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00175",
+      "original_line": "525",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00176",
+      "original_line": "530",
+      "finding": "Handler frame width and SS address width are independent: handler VDM_INT_32 selects frame entries; set_current_SP applies actual SS width. Keep matching frame-builder call and state updates.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00177",
+      "original_line": "534",
+      "finding": "Handler frame width and SS address width are independent: handler VDM_INT_32 selects frame entries; set_current_SP applies actual SS width. Keep matching frame-builder call and state updates.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00178",
+      "original_line": "541",
+      "finding": "Handler frame width and SS address width are independent: handler VDM_INT_32 selects frame entries; set_current_SP applies actual SS width. Keep matching frame-builder call and state updates.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00179",
+      "original_line": "549",
+      "finding": "Handler frame width and SS address width are independent: handler VDM_INT_32 selects frame entries; set_current_SP applies actual SS width. Keep matching frame-builder call and state updates.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00180",
+      "original_line": "552",
+      "finding": "Handler frame width and SS address width are independent: handler VDM_INT_32 selects frame entries; set_current_SP applies actual SS width. Keep matching frame-builder call and state updates.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00183",
+      "original_line": "607",
+      "finding": "DpmiInit installs callbacks globally; selected nt_inthk hardware/software/exception hooks test registration only, not current descriptor owner. DpmiOwnsContext supplies DOSX GDT/LDT and VM-mode ownership, including valid WOW page-domain GDT. Preserve fallback to CPU for foreign context; existing tests exercise changed-table/absent-table states, no new runtime acceptance claimed.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00184",
+      "original_line": "610",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00185",
+      "original_line": "618",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00186",
+      "original_line": "682",
+      "finding": "Conditional selection routes x86 CCPU through emulator implementation rather than absent kernel VDM TEB/fast-return paths; no arbitrary rejection added.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00190",
+      "original_line": "790",
+      "finding": "Conditional selection routes x86 CCPU through emulator implementation rather than absent kernel VDM TEB/fast-return paths; no arbitrary rejection added.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00194",
+      "original_line": "851",
+      "finding": "Conditional selection routes x86 CCPU through emulator implementation rather than absent kernel VDM TEB/fast-return paths; no arbitrary rejection added.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00195",
+      "original_line": "903",
+      "finding": "DpmiInit installs callbacks globally; selected nt_inthk hardware/software/exception hooks test registration only, not current descriptor owner. DpmiOwnsContext supplies DOSX GDT/LDT and VM-mode ownership, including valid WOW page-domain GDT. Preserve fallback to CPU for foreign context; existing tests exercise changed-table/absent-table states, no new runtime acceptance claimed.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00196",
+      "original_line": "909",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00198",
+      "original_line": "941",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00199",
+      "original_line": "943",
+      "finding": "Defer FLAGS mutation until frame/handler acceptance; failed fault frame restores pre-reservation ESP after original0x20 subtraction. Source failure paths otherwise leak flags/stack state into CPU fallback. Preserve rollback repair.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00202",
+      "original_line": "1159",
+      "finding": "CheckEIP uses cached CS limit and subtraction rather than XP TODO unconditional success; page translation uses actual CPL. Pending subpoint: physical VGA aperture exclusion needs its own alias/fallback proof; do not clear entire point from architectural checks alone.",
+      "disposition": "pending-subpoint"
+    },
+    {
+      "id": "X00203",
+      "original_line": "1163",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00204",
+      "original_line": "1190",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00205",
+      "original_line": "1194",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00206",
+      "original_line": "1202",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00207",
+      "original_line": "1205",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00208",
+      "original_line": "1209",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00209",
+      "original_line": "1219",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00210",
+      "original_line": "1221",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00211",
+      "original_line": "1226",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00212",
+      "original_line": "1229",
+      "finding": "Instruction decode honors segment/page access and15-byte length, consumes repeated size prefixes relative to default width, rejects LOCK/unsupported opcodes, and shares existing IN/OUT providers. DOSX FS/GS special case preserved; instruction length advances once in caller. These are emulation semantics, not generic defensive input checks; no new test claim.",
+      "disposition": "retain-contract-or-behavior-repair"
+    },
+    {
+      "id": "X00213",
+      "original_line": "1236",
+      "finding": "Pending completion-lifetime subpoint: final EIP update and STI one-instruction delay match decoder intent, but ccpu386CompleteInstruction no-frame/lifetime behavior remains a separate unresolved audit. Do not approve entire point solely from valid instruction tests.",
+      "disposition": "pending-subpoint"
+    }
+  ],
+  "idt_producer_update": "Original dxboot InitDosxRM precedes InitGlobalDscrTable and InitIntrDscrTable. IDT producer publishes selector0x88,2047,STD_DATA via NSetSegmentDscr; that routine writes full descriptor then invokes SetDescriptorTableEntries. X00147 Pres/limit checks remain pending supported-lifecycle necessity; synthetic malformed descriptors are not sufficient evidence.",
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_cadence": "0/10",
+  "source_hashes": {
+    "src/mvdm-host/softpc.new/host/src/nt_inthk.c": "feb85b006de02f9c81c9bd2c8f6ec448ae084dbd9c4df9b27b9f5bf38a5ed61a",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c": "041d144382d87c9896e95f1a2662a16d1d39a0f3b8f29cf4e847bc9e04c65046",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df",
+    "src/mvdm-host/dpmi32/dpmi32.c": "1f4a6831e530a8621b01311b8f1889a959cd1d98b8ffd7384d4d3cc898ede2a9",
+    "src/compat/mvdm_softpc_wow_page_domain.c": "f8262599f0b374966ded2024360a105c520a1183d09254d50b1b9fed298ef944",
+    "src/mvdm-guest/dpmi/dxboot.asm": "e0c3b8fa848fd5261657a534bc4358c2fdbc42a626fb885fd392c7b71d1c7c5f",
+    "src/mvdm-guest/dpmi/dxutil.asm": "264001a0436a903a2b7bc6d9fee0bd471322256df84411c74532c4d284472072",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "4800ab1d90f6acc3e3c4f57d3dc3670305b685068801db6200ae499fd64b565b",
+    "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c": "e46dbc270ce89420b30b3618d949efee494a49366f4419f572c42076c9ec1d58"
+  }
+}

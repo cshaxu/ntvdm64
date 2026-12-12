@@ -1,0 +1,34 @@
+{
+  "file": {
+    "order": 750,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_bop.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_bop.c",
+    "original_blob": "032f570d1358f43bd5be1c041a73a244a29227c6",
+    "original_sha256": "b857b43805ad2eecc2edd9d9be7aa639857a2fbc6828a8ea6b9897dce04fbbdf",
+    "current_sha256": "b36ecd269d960c2152499763a80949b65b03f510e863a1cbd6041dbd34feba7e",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 60,
+    "raw_lines": 244,
+    "nonerror_points": 13,
+    "nonerror_lines": 32,
+    "exclusions": 32,
+    "unresolved_exclusions": 0
+  },
+  "change": "Remove unobserved hVdmRedir=NULL after failure; retain non-null FreeLibrary cleanup.",
+  "contract": "Only nt_bop loader reads this global in this module; failure callers consume BOOL. Every subsequent attempt assigns SafeLoadLibrary result before reading handle. No export/assembly reference found. wow32 wkfileio has separate same-named loader/global in another module.",
+  "test_change": "Remove missing-export assertion of internal null value; preserve actual DLL detach, GetModuleHandle absence, nine missing-export cases and retry success.",
+  "unit": {
+    "command": "node test/support/unit/verify-native-contracts.mjs --suite redir-contracts --only redir-loader --output-root build/s14-shared-defects/redir-loader-reset",
+    "exit_code": 0,
+    "output": "REDIR_LOADER_RESULT checks=77 failures=0 missing_exports=9 native_unload=1 no_bop_retry=1\n",
+    "scope": "x86 exact source projection with native test DLL; no guest integration claim"
+  },
+  "round_removed_points": 0,
+  "round_removed_lines": 1,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 9,
+  "remaining_points": 5391,
+  "remaining_lines": 37393,
+  "modified_mirror_files": 5
+}

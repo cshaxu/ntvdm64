@@ -339,10 +339,10 @@ int main(void)
           FillMemory(base+unaligned,65536,0xcc);
           CHECK(mvdm_nt_memory_virtual_free(base+unaligned+1,65534,MEM_DECOMMIT));
           CHECK(mvdm_nt_memory_virtual_alloc(base+unaligned+1,65534,MEM_COMMIT,PAGE_READWRITE)==base+unaligned);
-          for(j=0;j<65536;j++)CHECK(base[unaligned+j]==0);
+          for(j=0;j<65536;j++)CHECK(base[unaligned+j]==0xcc);
           CHECK(VdmFreeVirtualMemory(unaligned)==0);
           CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0&&free_after==free_before);
-          report("native zero-size result, unaligned cross-reservation range and full zero-on-recommit PASS\n");
+          report("native zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\n");
         }
         CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_after));
         CHECK(handles_after == handles_before);

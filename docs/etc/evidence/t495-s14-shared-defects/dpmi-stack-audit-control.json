@@ -1,0 +1,33 @@
+{
+  "scope": "Real CCPU descriptor/frame providers, targeted direct DPMI producer/return calls in isolated fixture; not DOSX guest execution. Case187 includes outside backing mapping rejection; case188 pairs handler frame producer and INT31 consumer.",
+  "runs": [
+    {
+      "cpu": "386",
+      "case": 187,
+      "exit": 0,
+      "output": "PASS shared DPMI frame widths, original wrapper and rejection contract",
+      "binary_sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "cpu": "386",
+      "case": 188,
+      "exit": 0,
+      "output": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+      "binary_sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "cpu": "486",
+      "case": 187,
+      "exit": 0,
+      "output": "PASS shared DPMI frame widths, original wrapper and rejection contract",
+      "binary_sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "cpu": "486",
+      "case": 188,
+      "exit": 0,
+      "output": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+      "binary_sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    }
+  ]
+}

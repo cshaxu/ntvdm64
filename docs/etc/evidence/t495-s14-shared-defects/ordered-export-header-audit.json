@@ -1,0 +1,97 @@
+{
+  "scope": "Complete fixed-XP diffs; current declarations, build flags and provider/consumer sources checked. Read-only source audit; no new runtime test claimed.",
+  "files": [
+    {
+      "path": "src/mvdm-host/inc/dbgexp.h",
+      "sha256": "dc3d1a67832acdcb17672e1534023a43ac93b86cdbfca4bf0b10222f64aff9a2",
+      "xp_blob": "02c47d2df20ecdfa6286aba1b0b042c976f9939f",
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "ledger_ids": [
+        "X00298"
+      ],
+      "finding": "Three explicit cdecl declarations match worker DBG exports consumed by WOW /Gz; no added runtime defensive branch."
+    },
+    {
+      "path": "src/mvdm-host/inc/demexp.h",
+      "sha256": "81334ff0fe5aa501d29e88463f2291123f34a79d6d80ce6f00d3450f49d41c5e",
+      "xp_blob": "1cc3e1c370227c4d516dce2b154eaf3052d5f966",
+      "nonerror_points": 3,
+      "nonerror_lines": 13,
+      "ledger_ids": [
+        "X00299",
+        "X00300",
+        "X00301"
+      ],
+      "finding": "Five cdecl declarations preserve DEM provider ABI under WOW /Gz. Original demmisc.c demLoadDos uses sizeof(NTIO_409/411) outside FE_SB, while original definitions are inside FE_SB; two unconditional original literals repair that scope. Not removable duplicate guards."
+    },
+    {
+      "path": "src/mvdm-host/inc/doswow.h",
+      "sha256": "66153abc079f6b455bd89296f16fd2d1600a3acbdb8028daa118135a014af240",
+      "xp_blob": "7bb94d59b250246be2a61e407c8f501471ddb841",
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "ledger_ids": [
+        "X00302"
+      ],
+      "finding": "Three WINAPI callback types match WOW /Gz definitions and wkman registration through demWOWLFNInit. No new validation branch."
+    },
+    {
+      "path": "src/mvdm-host/inc/memapi.h",
+      "sha256": "26515fc97789f77e6e1632d3d3c19e810ade63539650de1b7dcbf6056688d546",
+      "xp_blob": "62b01cac902766108c7f42058c6fcc964f2c36f6",
+      "nonerror_points": 5,
+      "nonerror_lines": 10,
+      "ledger_ids": [
+        "X00303",
+        "X00304",
+        "X00305",
+        "X00306",
+        "X00307"
+      ],
+      "finding": "Five cdecl memory/descriptor entry declarations preserve worker provider ABI for WOW consumers, including wdib VdmAddDescriptorMapping. No added defensive branch."
+    },
+    {
+      "path": "src/mvdm-host/inc/softpc.h",
+      "sha256": "af4376b5b1c59a3a71b446731a69e3abdede1dfe4d7a51d07ad77e506c3e8530",
+      "xp_blob": "daa838641bdfcc26b65d249ce1b602cf11732348",
+      "nonerror_points": 26,
+      "nonerror_lines": 122,
+      "ledger_ids": [
+        "X00309",
+        "X00310",
+        "X00311",
+        "X00312",
+        "X00313",
+        "X00314",
+        "X00315",
+        "X00316",
+        "X00317",
+        "X00318",
+        "X00319",
+        "X00320",
+        "X00321",
+        "X00322",
+        "X00323",
+        "X00324",
+        "X00325",
+        "X00326",
+        "X00327",
+        "X00328",
+        "X00329",
+        "X00330",
+        "X00331",
+        "X00332",
+        "X00333",
+        "X00334"
+      ],
+      "finding": "Declarations distinguish cdecl worker interfaces from stdcall exported register setters. Current wow32 wkman and worker profile10 define NTVDM_EXPORTED_SETTER=__stdcall; default remains cdecl. Forward PVDM_TIB typedef supplies declaration scope. Preprocessor default is an ABI selection, not runtime defensive rejection. This review does not assert all existing ABI boundaries can never be redesigned."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399,
+  "modified_mirror_files_since_checkpoint": 1,
+  "prior_contract_record": "docs/etc/evidence/t485-s1/s23-export-headers-review.md"
+}

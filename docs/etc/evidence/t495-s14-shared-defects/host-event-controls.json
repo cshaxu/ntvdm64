@@ -1,0 +1,81 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "original_blob": "03401b1a7138401fc55f790dba59510b1fe3369f",
+      "current_sha256": "650235ffb81936ee56f8eb05967ee81b3e9b98515b79e9a7184f4176372f5c8b",
+      "raw_points": 11,
+      "raw_lines": 52,
+      "nonerror_points": 4,
+      "nonerror_lines": 8,
+      "finding": "DOS dialog and WOW hard-error routing preserve distinct edit and message paths. The extra branch selects the dialog owner."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "original_blob": "5a6edc2531892467b556b26027128a4b45b7bb2f",
+      "current_sha256": "b1d54768579bee4f93f55b2dd9756e2a9460be5ac0e133a0fce5e288a758b0b2",
+      "raw_points": 91,
+      "raw_lines": 769,
+      "nonerror_points": 37,
+      "nonerror_lines": 143,
+      "finding": "Key origins select raw records. An unmatched ordinal returns age zero and must stop replay. Event-thread join covers final worker unbinding. Keyboard reset controls recorded separately."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "original_blob": "c97ca957724745fc3ea3fc177fdf41326e2ab94f",
+      "current_sha256": "2be6b005d3b94fd0b8b5ed6db1c1d676980d7b9f9311b57f08fb95b1fe9e219f",
+      "raw_points": 8,
+      "raw_lines": 120,
+      "nonerror_points": 3,
+      "nonerror_lines": 8,
+      "finding": "Mapping policy checked before physical query and separately before open or cached reuse. Trapped fixed/floppy fixture passed without real disk access."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fulsc.c",
+      "original_blob": "f5841ae4619b212e1fa95cdb6f6f410ce40973b6",
+      "current_sha256": "1423b8cd00b03b00c95b0098eff1b4501c87d3c881b0afbc1d24ec9c95b7dd10",
+      "raw_points": 209,
+      "raw_lines": 6215,
+      "nonerror_points": 13,
+      "nonerror_lines": 56,
+      "finding": "Resume retains a duplicate native thread handle for the corresponding shutdown join. Font height change selects an actual EGA font before text geometry update. Graphics resize and CHAIN2 stride follow display state."
+    }
+  ],
+  "control_results": {
+    "original": {
+      "exit": 0,
+      "failures": []
+    },
+    "unused_key_return": {
+      "exit": 1,
+      "failures": [
+        "FAIL subsequent-empty-hardware records=1 expected=2 E-make/up=1/0 drained=1"
+      ]
+    },
+    "keyboard_bios_return": {
+      "exit": 1,
+      "failures": [
+        "FAIL only-newest-overlaps records=3 expected=4 E-make/up=2/1 drained=1",
+        "FAIL odd-batch-flush records=21 expected=40 E-make/up=20/1 drained=1",
+        "FAIL untranslated-newest records=2 expected=3 E-make/up=1/1 drained=1"
+      ]
+    }
+  },
+  "control_method": "x86 projected ReturnUnusedKeyEvents and ReturnBiosBufferKeys, controlled BIOS memory, translation and console. Original denotes current product projection. Other variants omit only the named projection reset. First standalone compile failed before execution due to /TC treating user32.lib as source. Corrected with /link.",
+  "points": {
+    "X05360": "Keep per-entry reset. Removing it drops 19 releases across 20 repeated keys and fails three BIOS cases.",
+    "X05362": "Keep batch reset. Empty BIOS skips loop reset. Next batch loses its only release without this reset."
+  },
+  "unit_suites": [
+    "keyboard-contracts x86 passed all three fixtures",
+    "raw-disk-boundary x86 passed with trapped I/O"
+  ],
+  "scope": "Targeted only. Event history overflow, full mouse routing and thread failure paths require separate review. No guest acceptance.",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 10,
+  "remaining_points": 5391,
+  "remaining_lines": 37392,
+  "modified_mirror_files": 6
+}

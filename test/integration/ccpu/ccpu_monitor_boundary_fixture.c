@@ -674,12 +674,18 @@ static int dpmi_scalar_matrix(void)
         UCHAR code[20]; unsigned n=0,width,expected_calls;
         ULONG mask,expected; BOOL ok; char line[220];
         dpmi_scalar_setup(big,0xffff);
+        /* Match the CPU instruction backing, including the VGA aperture. */
+        if(test_case==189 || test_case==190) {
+            Ldt[3].HighWord.Bytes.BaseMid=test_case==189 ? 0x0a : 0x0b;
+            c_setCS(0x1f);
+        }
         if(prefix) code[n++]=0x66;
         if(prefix==2) {code[n++]=0x66;code[n++]=0x67;code[n++]=0x2e;}
         code[n++]=opcodes[k]; if(k<4) code[n++]=0x80;
         dpmi_escape_ip=0x1000+n;
         code[n++]=0xd6;code[n++]=0xfe;
-        CopyMemory(c_GetPhyAdd(0xf1000),code,n);
+        CopyMemory(c_GetPhyAdd(test_case==189 ? 0xa1000 :
+            test_case==190 ? 0xb1000 : 0xf1000),code,n);
         c_setEFLAGS(c_getEFLAGS()|0x100);
         VdmInstallFaultHandler((void *)dpmi_completion_witness);
         c_cpu_simulate(); VdmInstallFaultHandler(NULL);
@@ -980,7 +986,8 @@ int main(int argc, char **argv) {
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
-    if(test_case==188) ok=dpmi_int31_return_frame();
+    if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
+    else if(test_case==188) ok=dpmi_int31_return_frame();
     else if(test_case==187) ok=dpmi_shared_stack_frame();
     else if(test_case==186) ok=dosx_bios_selector();
     else if(test_case==185) ok=dpmi_ownership_rejection();

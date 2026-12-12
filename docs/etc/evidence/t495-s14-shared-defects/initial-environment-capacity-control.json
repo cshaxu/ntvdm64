@@ -1,0 +1,89 @@
+{
+  "scope": "Extracted current cmdGetInitEnvironment body plus real guest_environment.c; synthetic ASCII environment, register/memory seams and modeled original guest paragraph addition. Not an executed guest instruction or startup test.",
+  "source_hashes": {
+    "src/mvdm-host/dos/command/cmdenv.c": "708ee1903f96a4901d8db99355e1b68d8cd43e0a1ed86d5f774f61193a292125",
+    "src/compat/guest_environment.c": "850560bdd6093811c804723b88f1f4ed9c5174ed0d3d7ba7c26ce0d32381328f"
+  },
+  "fixture_hashes": {
+    "body-control.h": "fe4fab56b5e99cdcd096b4ad87067d0e50c5cb5ea8ae1326bf2852d8370d041a",
+    "body.h": "5807e068191ae600dd393c9c81079cd4a523e5e4b601f2a8cf8c314d3064d2eb",
+    "probe.c": "5492224a6971582278cff3be5f76cd7b284b84d05d12b31a9f0380ba225a8712",
+    "run.cmd": "60ade7fa6caa7fc6848451b1b564d7dedf5bdc8aaf4dbbc971eddd8e70f7d62b"
+  },
+  "baseline": [
+    {
+      "total": 40000,
+      "reserve": 160,
+      "terminated": 1,
+      "required_paras": 0,
+      "allocated_paras": 0,
+      "returned_paras": 0,
+      "copied": 0,
+      "guest_compare_accepts": 0,
+      "canaries": 1
+    },
+    {
+      "total": 32767,
+      "reserve": 32768,
+      "terminated": 0,
+      "required_paras": 2048,
+      "allocated_paras": 4096,
+      "returned_paras": 2048,
+      "copied": 0,
+      "guest_compare_accepts": 1,
+      "canaries": 1
+    },
+    {
+      "total": 32752,
+      "reserve": 32768,
+      "terminated": 0,
+      "required_paras": 2047,
+      "allocated_paras": 4095,
+      "returned_paras": 2047,
+      "copied": 1,
+      "guest_compare_accepts": 1,
+      "canaries": 1
+    }
+  ],
+  "guard_removed_control": [
+    {
+      "total": 40000,
+      "reserve": 160,
+      "terminated": 0,
+      "required_paras": 2500,
+      "allocated_paras": 2510,
+      "returned_paras": 2500,
+      "copied": 1,
+      "guest_compare_accepts": 1,
+      "canaries": 1
+    },
+    {
+      "total": 32767,
+      "reserve": 32768,
+      "terminated": 0,
+      "required_paras": 2048,
+      "allocated_paras": 4096,
+      "returned_paras": 2048,
+      "copied": 0,
+      "guest_compare_accepts": 1,
+      "canaries": 1
+    },
+    {
+      "total": 32752,
+      "reserve": 32768,
+      "terminated": 0,
+      "required_paras": 2047,
+      "allocated_paras": 4095,
+      "returned_paras": 2047,
+      "copied": 1,
+      "guest_compare_accepts": 1,
+      "canaries": 1
+    }
+  ],
+  "conclusion": "Current32768 rejection is neither necessary for every fitting allocation nor sufficient to prevent WORD capacity wrap. Removing it alone does not fix the protocol. Retain pending disposition; no production edit.",
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "cadence_modified_files": 0
+}

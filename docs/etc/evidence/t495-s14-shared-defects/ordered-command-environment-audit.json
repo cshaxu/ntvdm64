@@ -1,0 +1,93 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "sha256": "bdf0ecb9fd3ce109d66dbce6cb1bc6d3858ee1cd3a510e203acc32b18bce7bc9",
+      "xp_blob": "aaaedd655e0288dede2da234a48e59b5ade65cb4"
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "sha256": "708ee1903f96a4901d8db99355e1b68d8cd43e0a1ed86d5f774f61193a292125",
+      "xp_blob": "d521f6a68b6b82ebfaea280424c3b1b6997fad98"
+    }
+  ],
+  "rows": [
+    {
+      "id": "X00035",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 12,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X00037",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 302,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X00042",
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "original_line": 589,
+      "state": "reviewed-not-defensive",
+      "conclusion": "Named userenv import replaces version-specific ordinal; original missing-module/export fallback remains."
+    },
+    {
+      "id": "X08217",
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "original_line": 22,
+      "state": "reviewed-not-defensive",
+      "conclusion": "Declarations and guest TEMP operation bindings, not added failure checks."
+    },
+    {
+      "id": "X08218",
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "original_line": 402,
+      "state": "pending-boundary-proof",
+      "conclusion": "WOW-only environment-root projection is required by initial guest PDB. Exact >=0x8000 capacity rejection is still unproved: helper permits <65535; ENVBIG32768 is parser range evidence, not yet proof for initial BOP environment capacity."
+    },
+    {
+      "id": "X08338",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 15,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X08339",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 185,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X08340",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 195,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X08341",
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "original_line": 359,
+      "state": "reviewed-not-defensive",
+      "conclusion": "No added defensive rejection: declarations, package root and guest-namespace file calls; original failure handling retained. DBG excluded bodies are separate configuration compression."
+    },
+    {
+      "id": "X08378",
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "original_line": 883,
+      "state": "reviewed-not-defensive",
+      "conclusion": "Behavioral unset repair: original parser emits empty SET values; valid-block setter returns FALSE for absent empty value without allocating. Caller must not treat already-absent deletion as fatal."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_files_since_checkpoint5": 0,
+  "next": "cmdenv.c original402: trace initial environment BOP consumer and exact capacity contract",
+  "scope": "Source/caller review only; no new runtime or whole-file cmdenv clearance claim."
+}

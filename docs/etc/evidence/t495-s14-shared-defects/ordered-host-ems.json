@@ -1,0 +1,84 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_cga.c",
+      "original_blob": "760859e5773c729db81ef64a2ffffed5dfd8f34f",
+      "current_sha256": "41f722a2f1be6157d19ed95087d7b0348ae964363ba13254537285f259e6746c",
+      "raw_points": 24,
+      "raw_lines": 1969,
+      "nonerror_points": 14,
+      "nonerror_lines": 41,
+      "finding": "Text backing uses eight-byte CHAIN2 cell stride, alternating increments 1 and 7, and destination now_width. These are address corrections."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_cpu.c",
+      "original_blob": "7720c9ee623972a66580e1916df4fb118928d7fc",
+      "current_sha256": "fedf6c3180ca4272fe1a76d9d49b8ce8ee5a087db134f89ef8474be991de58f1",
+      "raw_points": 18,
+      "raw_lines": 176,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "finding": "Selected GDP symbols at 563 and 3099 replace hardcoded 631 and 4355 for CPU debugger views."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_ega.c",
+      "original_blob": "a140c8869f3716b46213ed622ed442f577960d8a",
+      "current_sha256": "7c6029cff04fdb15a5a4037df5c1ec32b09ba7152cf7b23f9c2ae88ae4e5e4c4",
+      "raw_points": 15,
+      "raw_lines": 531,
+      "nonerror_points": 8,
+      "nonerror_lines": 8,
+      "finding": "Only diagnostic and exclusion differences found."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "original_blob": "0c127c8e074f40e6f1c2842f4078df9354a705a7",
+      "current_sha256": "04622061e444b456d28dc51f1a8805693b35ec2ef2230da3aeb19c790c3e2d45",
+      "raw_points": 12,
+      "raw_lines": 50,
+      "nonerror_points": 7,
+      "nonerror_lines": 14,
+      "finding": "X08372 drops the host alias reset. Copy and exchange use the alias only after initialization. Teardown tests the pool and pagemap for release, never the alias. Keep both ownership resets and pagemap failure cleanup."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_eoi.c",
+      "original_blob": "9f4e9dae836b054e3b43a179923cc0da20fb2ab1",
+      "current_sha256": "afb27b6c0e46c577fa67bc7006aa94ce9306f01cf5c428ec777d1e458ef53cf8",
+      "raw_points": 19,
+      "raw_lines": 143,
+      "nonerror_points": 1,
+      "nonerror_lines": 5,
+      "finding": "IrqLine is a bitmask. High byte selects slave and low byte selects master. Slave success already signals the CPU. XP shift by three misclassifies master IRQ3 through IRQ7."
+    }
+  ],
+  "build": {
+    "spc386": {
+      "target": "original-softpc-host-roots.lib",
+      "exit": 0,
+      "log_sha256": "c1fcba88c618e6ed2ab139996029a26172bca6eddd0383fd78d6e6e5deec1c31"
+    },
+    "spc486": {
+      "target": "original-softpc-host-roots.lib",
+      "exit": 0,
+      "log_sha256": "e37e10fda658c779b75ad0eced616b194f5afde2eeaed9e10fe452a865f1b214"
+    }
+  },
+  "unit_scope": "Physical mapping provider, x86 and x64. No direct guest or post-release alias access test.",
+  "unit_results": {
+    "x86": [
+      "NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS\nNATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS\nEMS lifecycle: cycles=32 zero_bytes=524288 retained_alias=1 redirect=1 handle_balance=1 PASS",
+      "NATIVE_MAPPING_LIFETIME allocation_failures=2 registry_full=1 reuse=3 release_twice=1 leaked_blocks=0 handles_balanced=1 PASS"
+    ],
+    "x64": [
+      "NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS\nNATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS\nEMS lifecycle: cycles=32 zero_bytes=524288 retained_alias=1 redirect=1 handle_balance=1 PASS",
+      "NATIVE_MAPPING_LIFETIME allocation_failures=2 registry_full=1 reuse=3 release_twice=1 leaked_blocks=0 handles_balanced=1 PASS"
+    ]
+  },
+  "round_removed_points": 0,
+  "round_removed_lines": 1,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 10,
+  "remaining_points": 5391,
+  "remaining_lines": 37392,
+  "modified_mirror_files": 6
+}

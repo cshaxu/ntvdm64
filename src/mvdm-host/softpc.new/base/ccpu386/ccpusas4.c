@@ -1993,10 +1993,9 @@ int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
 {
     guest_memory_lease *lease;
     uint8_t *bytes;
-    if (lease_out != NULL) *lease_out = NULL;
-    if (bytes_out != NULL) *bytes_out = NULL;
-    if (lease_out == NULL || bytes_out == NULL ||
-        !guest_memory_lease_prepare(context, address, byte_count, access, &lease, &bytes)) return 0;
+    *lease_out = NULL;
+    *bytes_out = NULL;
+    if (!guest_memory_lease_prepare(context, address, byte_count, access, &lease, &bytes)) return 0;
     if (byte_count != 0u && !mvdm_softpc_guest_memory_read(context, address, bytes, byte_count)) {
         guest_memory_lease_discard(lease);
         return 0;
@@ -2163,8 +2162,7 @@ int mvdm_guest_location_acquire_vm(mvdm_guest_location const *location,
     uint32_t address;
 
     memset(lease_out, 0, sizeof(*lease_out));
-    if (instance == NULL ||
-        !mvdm_guest_location_linear_address(location, &address) ||
+    if (!mvdm_guest_location_linear_address(location, &address) ||
         linear_base > UINT32_MAX - address) return 0;
     address += linear_base;
 

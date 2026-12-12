@@ -1,0 +1,45 @@
+{
+  "scope": "Actual cached SPC386 and SPC486 original allocator/SAS/external-memory fixture; no guest or disk I/O.",
+  "source_sha256": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "2a5edf7daed6413abbaa92e50a5f9c6cd4df906fd4fece3a4cb0e52415e8acee",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+    "src/compat/physical_mapping.c": "004aafac4dec4230b5c8565fcecd50c5b8f128bd228103dcc7b2169a75229d7b",
+    "test/integration/ccpu/original_external_memory_test.c": "1dd575912c8f71a746632531744781f4a0458b92d9254303173d61276058a3d4"
+  },
+  "mapping_boundary": "Original allocator reserves ONE_MEG+A20_WRAP_SIZE; first external allocation is 0x110000. c_GetPhyAdd low fast path preserves native RAM/A20 mapping and avoids an unnecessary resolver lookup. Keep X01083.",
+  "initial_run": {
+    "exit_code": 1,
+    "failure": "base[unaligned+j]==0",
+    "passed_before_failure": "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\ninitial wrap upper boundary and first external registration PASS\noriginal low-region free/reallocate rejection and boundary PASS\noriginal DPMI allocation outside reserved XMS span PASS\nafter original add\nexternal crossing=00110ffe direct=11,12,13,14\nexternal SAS=11,12,13,14\noriginal SAS external reversed-page loads/stores/move PASS\noriginal allocation grow/shrink content PASS\noriginal memory exported name/ordinal query and reallocate PASS\ncanonical EMS direct address, original allocator, coexistence, zero, recreate and cross-reservation reuse PASS\nfour original allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nfailed: base[unaligned+j]==0\n"
+  },
+  "test_correction": {
+    "lines_added": 2,
+    "lines_removed": 2,
+    "reason": "Committed P8 2d97258d8 keeps ordinary RAM after logical decommit. Old fixture incorrectly required zero-on-recommit; expect preserved 0xcc. EMS zero-on-reallocation assertions unchanged. No production RAM change.",
+    "prior_design": "docs/etc/evidence/t495-s5-memory-timing.md"
+  },
+  "spc486": {
+    "exit_code": 0,
+    "exe_sha256": "4ac90155e753321e0c9e587d7db230744ecd50a966ef390b09c42531ed434a3a",
+    "stdout": "",
+    "stderr": "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\ninitial wrap upper boundary and first external registration PASS\noriginal low-region free/reallocate rejection and boundary PASS\noriginal DPMI allocation outside reserved XMS span PASS\nafter original add\nexternal crossing=00110ffe direct=11,12,13,14\nexternal SAS=11,12,13,14\noriginal SAS external reversed-page loads/stores/move PASS\noriginal allocation grow/shrink content PASS\noriginal memory exported name/ordinal query and reallocate PASS\ncanonical EMS direct address, original allocator, coexistence, zero, recreate and cross-reservation reuse PASS\nfour original allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n"
+  },
+  "limitations": [
+    "Fixture links host seams with existing /FORCE duplicate mvdm_vm_command_enter warning. Not complete product or guest acceptance.",
+    "cpu4gen.h inspection started but no full disposition recorded yet."
+  ],
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 0,
+  "batch_removed_lines": 5,
+  "remaining_points": 5392,
+  "remaining_lines": 37397,
+  "modified_mirror_files": 2,
+  "spc386": {
+    "exit_code": 0,
+    "exe_sha256": "e3f7ce3776e2fe76baea249bbefa3a1f3bfbaa1478873544cb200869e1d91c1a",
+    "stdout": "",
+    "stderr": "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\ninitial wrap upper boundary and first external registration PASS\noriginal low-region free/reallocate rejection and boundary PASS\noriginal DPMI allocation outside reserved XMS span PASS\nafter original add\nexternal crossing=00110ffe direct=11,12,13,14\nexternal SAS=11,12,13,14\noriginal SAS external reversed-page loads/stores/move PASS\noriginal allocation grow/shrink content PASS\noriginal memory exported name/ordinal query and reallocate PASS\ncanonical EMS direct address, original allocator, coexistence, zero, recreate and cross-reservation reuse PASS\nfour original allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n"
+  },
+  "cleanup": "Both owned processes exited. Run directory contains six text logs only; normal build-cache executables retained. No copied package, media or guest process."
+}

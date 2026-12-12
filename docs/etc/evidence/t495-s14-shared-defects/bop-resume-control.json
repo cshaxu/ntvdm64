@@ -1,0 +1,35 @@
+{
+  "scope": "Authored probe copied from current fixture under ignored build, actual linked CCPU on both profiles; no production edits, no complete BIOS shutdown restoration claim.",
+  "source_contract": "c_main.c C4C4 and D6 paths UPDATE_INTEL_IP before bop, CANCEL_HOST_IP after callback. reset.c restores exact saved offset; host_def.h HOST_BOP_IP_FUDGE=-2 belongs to other execution profiles. Applying it to CPU40 shifts target backward.",
+  "results": [
+    {
+      "cpu": "386",
+      "exit_code": 0,
+      "output": "PASS C4C4 and D6 BOP preadvance and exact callback redirect, no post-callback IP increment\n",
+      "sha256": "f8e859070ba47c979dcbb8431f9c637809fc45db1139c4eed7a8c4e55003ccc6",
+      "cpu_symbol_owner": [
+        "0001:00129d10       _c_cpu_simulate            0052ad10 f   original-ccpu386:c_main.obj",
+        "0002:00032718       __sehtable$_c_cpu_simulate 005ab718     original-ccpu386:c_main.obj"
+      ]
+    },
+    {
+      "cpu": "486",
+      "exit_code": 0,
+      "output": "PASS C4C4 and D6 BOP preadvance and exact callback redirect, no post-callback IP increment\n",
+      "sha256": "e00d069dfaafa2b246fe194efa749dc51cb700156487ba91a32ae83219b1248a",
+      "cpu_symbol_owner": [
+        "0001:00129d10       _c_cpu_simulate            0052ad10 f   original-ccpu386:c_main.obj",
+        "0002:00032798       __sehtable$_c_cpu_simulate 005ac798     original-ccpu386:c_main.obj"
+      ]
+    }
+  ],
+  "inputs": {
+    "build\\s14-shared-defects\\bop-resume-control\\probe.c": "f8835e1329864e6e14e3a00397dcf05692f98e11cd4f42d6799b09606b8637a5",
+    "src\\mvdm-host\\softpc.new\\base\\ccpu386\\c_main.c": "06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df",
+    "src\\mvdm-host\\softpc.new\\base\\bios\\reset.c": "a0b9b6825cef8ff63ae7350eeb0a554c55d62ce80f2cc935585234343ba4ec43"
+  },
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

@@ -1,0 +1,118 @@
+{
+  "scope": "Fixed-XP full difference review; unresolved necessity is explicitly pending. No new test or code modification.",
+  "files": [
+    {
+      "path": "src/mvdm-host/oemuni/process.c",
+      "sha256": "a9c8d70aa6bfa61295d7fddb8a275c6393177c294486c413203f32c2fa93b21f",
+      "xp_blob": "7a2299bb156643ce0d27d49f289ee0a5949cc496",
+      "nonerror_points": 30,
+      "nonerror_lines": 122,
+      "ledger_ids": [
+        "X00500",
+        "X00501",
+        "X00502",
+        "X00503",
+        "X00504",
+        "X00505",
+        "X00506",
+        "X00507",
+        "X00508",
+        "X00510",
+        "X00511",
+        "X00512",
+        "X00513",
+        "X00514",
+        "X00515",
+        "X00516",
+        "X00517",
+        "X00518",
+        "X00519",
+        "X00520",
+        "X00521",
+        "X00522",
+        "X00523",
+        "X00524",
+        "X00525",
+        "X00526",
+        "X00527",
+        "X00528",
+        "X00529",
+        "X08355"
+      ],
+      "finding": "OEM conversions require byte lengths independent of ANSI/UTF16 source lengths; second query may fail or report growth before conversion. Expand uses borrowed lpDst then allocated OEM Value; Value.Buffer=NULL prevents freeing caller memory on conversion failure. SearchPath/ShortPath resolve through guest_fs but fall back to native APIs with no mapping. Existing injected oversize tests prove handling, not producer reachability. Query ceilings 32767 and environment65535 remain pending producer-bound audit, not approved solely by passing fixtures."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/cmos_bis.c",
+      "sha256": "5514176b3a41b0aee4066ddaa9ba14f8a3de481651fb301885c7a05f40a19f3a",
+      "xp_blob": "9365906dc04d1704dbc7cd70944b0bb7a24c54ba",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X10553",
+        "X10554"
+      ],
+      "finding": "Only excluded-configuration bodies and diagnostic #line changes; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/equipmnt.c",
+      "sha256": "b1d8eafda8b4ba7defa5fa9375eca17c8e71285095f1cbece43bb1eedc338059",
+      "xp_blob": "c6be40b0075ca168fe071af6300009e97c55de1e",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10555"
+      ],
+      "finding": "Only excluded-configuration bodies and diagnostic #line changes; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/mem_size.c",
+      "sha256": "8daa668f134d8dd609ed9d8c235beb763a2ab66559641945bc82cab5aafc3dbb",
+      "xp_blob": "1a6d69c4b4a4347722d5dd755585ee3f76957810",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10556"
+      ],
+      "finding": "Only excluded-configuration bodies and diagnostic #line changes; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/reset.c",
+      "sha256": "a0b9b6825cef8ff63ae7350eeb0a554c55d62ce80f2cc935585234343ba4ec43",
+      "xp_blob": "50bc67377477675d2670fc3387ac8863b2e01f43",
+      "nonerror_points": 25,
+      "nonerror_lines": 27,
+      "ledger_ids": [
+        "X00688",
+        "X00692",
+        "X10557",
+        "X10558",
+        "X10559",
+        "X10560",
+        "X10561",
+        "X10562",
+        "X10563",
+        "X10564",
+        "X10565",
+        "X10566",
+        "X10567",
+        "X10568",
+        "X10569",
+        "X10570",
+        "X10571",
+        "X10572",
+        "X10573",
+        "X10574",
+        "X10575",
+        "X10576",
+        "X10577",
+        "X10578",
+        "X10579"
+      ],
+      "finding": "Two CPU40 exclusions of HOST_BOP_IP_FUDGE are execution-profile changes, not runtime defensive checks. Fudge is -2; precise CPU40 BOP resume contract still needs focused confirmation before any restoration. Other changes are excluded branches and diagnostic lines."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

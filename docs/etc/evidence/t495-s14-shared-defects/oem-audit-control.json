@@ -1,0 +1,19 @@
+{
+  "exit_code": 0,
+  "executable_sha256": "5eaa2687a303bd0426f5ba7b250c4a6cdebe07744fa8d0f303004f6b40ac468d",
+  "scope": "Existing source-including OEM fixture, CP932 conversion and injected native API results, plus real mapped SearchPath core. Not guest execution or proof all guards necessary.",
+  "sources": {
+    "src\\mvdm-host\\oemuni\\file.c": "ad1d84c349b02f21615814dc9fd3ddbc9b9e7a87d5e194c92b87ef7ec8ff022a",
+    "src\\mvdm-host\\oemuni\\process.c": "a9c8d70aa6bfa61295d7fddb8a275c6393177c294486c413203f32c2fa93b21f",
+    "test\\mvdm-host\\oemuni\\oemuni_dbcs_fixture.c": "e7b450311e003fc7d5daf512ef4f17f0770754ab078b67b1309ba892f8c9c857"
+  },
+  "stdout": "S37_DBCS_FULLPATH actual_length=11 expected_length=11 part=6 expected_part=6 terminator=0\r\nS37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK\r\nS37_DBCS_CURRENT_SEARCH_CAPACITY_OK\r\nS37_VOLUME_BOUNDARY side=0 result=0 error=234 canary=90 outstanding=0\r\nS37_VOLUME_BOUNDARY side=1 result=0 error=234 canary=90 outstanding=0\r\nS37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK\r\nS37_SIZE_MATRIX api=current cap=0 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=current cap=1 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=current cap=10 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=current cap=11 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=current cap=12 actual=11 expected=11 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=current cap=65536 actual=11 expected=11 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=0 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=1 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=10 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=11 actual=12 expected=12 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=12 actual=11 expected=11 error=0 contract=PASS\r\nS37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS\r\nS37_SIZE_MATRIX_ALL_12_PASS\r\nS37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK\r\nS37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK\r\nS37_ENV_DBCS cap=0 actual=3 expected=3 failures=0\r\nS37_ENV_DBCS cap=1 actual=3 expected=3 failures=0\r\nS37_ENV_DBCS cap=2 actual=3 expected=3 failures=0\r\nS37_ENV_DBCS cap=3 actual=2 expected=2 failures=0\r\nS37_ENV_DBCS cap=65536 actual=2 expected=2 failures=0\r\nS37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK\r\nS37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK\r\nMAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS\r\n",
+  "stderr": "",
+  "temporary_files": [
+    "run\\search-backing",
+    "run\\search.ini",
+    "run\\search-backing\\\u8868",
+    "run\\search-backing\\\u8868\\x.txt"
+  ],
+  "cleanup": "Isolated run directory under build removed after process exit; no runtime package or guest process launched."
+}

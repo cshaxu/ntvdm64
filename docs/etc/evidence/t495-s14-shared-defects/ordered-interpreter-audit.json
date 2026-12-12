@@ -1,0 +1,562 @@
+{
+  "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+  "sha256": "06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df",
+  "scope": "93 ledger points classified by fixed-XP diff and current producers/consumers. Targeted tests use existing cached actual-CCPU fixtures; not a full suite or original guest acceptance. Related ntthread no-frame completion check remains pending.",
+  "points": [
+    {
+      "id": "X00834",
+      "original_line": 38,
+      "finding": "Typed provider declarations/includes for CPU address, segment, device and wait contracts; no runtime guard."
+    },
+    {
+      "id": "X00835",
+      "original_line": 41,
+      "finding": "Typed provider declarations/includes for CPU address, segment, device and wait contracts; no runtime guard."
+    },
+    {
+      "id": "X00836",
+      "original_line": 52,
+      "finding": "Typed provider declarations/includes for CPU address, segment, device and wait contracts; no runtime guard."
+    },
+    {
+      "id": "X00844",
+      "original_line": 251,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00851",
+      "original_line": 546,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00852",
+      "original_line": 547,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00858",
+      "original_line": 770,
+      "finding": "Host-emulated instruction completion enters interrupt/trap boundary rather than reexecution; cases177/180 pass both CPUs. Related no-active-frame predicate in ntthread remains pending X00213."
+    },
+    {
+      "id": "X00915",
+      "original_line": 3987,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00916",
+      "original_line": 3991,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00917",
+      "original_line": 3995,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00918",
+      "original_line": 3997,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00920",
+      "original_line": 4011,
+      "finding": "HLT waits only with no CPU/quick events; interrupt producer signals wake event. Startup/teardown ownership in mvdm_softpc_ccpu_wait.c."
+    },
+    {
+      "id": "X00923",
+      "original_line": 4332,
+      "finding": "Host-emulated instruction completion enters interrupt/trap boundary rather than reexecution; cases177/180 pass both CPUs. Related no-active-frame predicate in ntthread remains pending X00213."
+    },
+    {
+      "id": "X00924",
+      "original_line": 4338,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00925",
+      "original_line": 4340,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00926",
+      "original_line": 4356,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00927",
+      "original_line": 4358,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00928",
+      "original_line": 4362,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00929",
+      "original_line": 4364,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00930",
+      "original_line": 4382,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00931",
+      "original_line": 4393,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00933",
+      "original_line": 4403,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00934",
+      "original_line": 4412,
+      "finding": "ica_intack can return -1 for master/slave rejection; do not narrow to interrupt vector. host_hwint_hook retains NT DPMI ownership."
+    },
+    {
+      "id": "X00935",
+      "original_line": 4413,
+      "finding": "ica_intack can return -1 for master/slave rejection; do not narrow to interrupt vector. host_hwint_hook retains NT DPMI ownership."
+    },
+    {
+      "id": "X00938",
+      "original_line": 4492,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00940",
+      "original_line": 4524,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00948",
+      "original_line": 4710,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00949",
+      "original_line": 4713,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00950",
+      "original_line": 4716,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00951",
+      "original_line": 4719,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00952",
+      "original_line": 4722,
+      "finding": "Atomic event snapshot/set/consume: nt_timer independently posts CPU_TIMER_TICK; plain read-modify-write loses concurrent bits."
+    },
+    {
+      "id": "X00953",
+      "original_line": 4726,
+      "finding": "HLT waits only with no CPU/quick events; interrupt producer signals wake event. Startup/teardown ownership in mvdm_softpc_ccpu_wait.c."
+    },
+    {
+      "id": "X00956",
+      "original_line": 4783,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00960",
+      "original_line": 4833,
+      "finding": "Typed jmp_buf dereference and SEH cleanup of acquired simulate frame. Existing frame-identity lifecycle evidence applies; no extra null/frame defense added here."
+    },
+    {
+      "id": "X00961",
+      "original_line": 4839,
+      "finding": "Typed jmp_buf dereference and SEH cleanup of acquired simulate frame. Existing frame-identity lifecycle evidence applies; no extra null/frame defense added here."
+    },
+    {
+      "id": "X00963",
+      "original_line": 4847,
+      "finding": "Typed jmp_buf dereference and SEH cleanup of acquired simulate frame. Existing frame-identity lifecycle evidence applies; no extra null/frame defense added here."
+    },
+    {
+      "id": "X00964",
+      "original_line": 4855,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X00968",
+      "original_line": 4941,
+      "finding": "Per-task debugger captures/restores register state and pending event separately from sticky DR6; dbg_registers selects task; resume evaluates RESET before breakpoint. Targeted actual CCPU cases109/112/114/117 pass both profiles."
+    },
+    {
+      "id": "X08280",
+      "original_line": 585,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08281",
+      "original_line": 1334,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08282",
+      "original_line": 2316,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08283",
+      "original_line": 2362,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08284",
+      "original_line": 3691,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08285",
+      "original_line": 3694,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08286",
+      "original_line": 3698,
+      "finding": "Conditional branch separates sequential IP width from operand-sized taken target; architectural instruction behavior, not defensive rejection."
+    },
+    {
+      "id": "X08287",
+      "original_line": 3990,
+      "finding": "SIGIO delivery invokes queued host work on CPU execution thread; event-consumption integration, no arbitrary validation."
+    },
+    {
+      "id": "X08288",
+      "original_line": 4351,
+      "finding": "SIGIO delivery invokes queued host work on CPU execution thread; event-consumption integration, no arbitrary validation."
+    },
+    {
+      "id": "X8381",
+      "original_line": 1714,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X8382",
+      "original_line": 1715,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X8383",
+      "original_line": 1735,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X8384",
+      "original_line": 1736,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X8385",
+      "original_line": 1745,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X8386",
+      "original_line": 1746,
+      "finding": "XADD must write back source operand as well as destination, including byte/word/dword forms; correctness repair."
+    },
+    {
+      "id": "X08391",
+      "original_line": 468,
+      "finding": "Calibration counter counts executed quick-event ticks and resets at sample consumption; timing behavior, no rejection guard."
+    },
+    {
+      "id": "X08392",
+      "original_line": 502,
+      "finding": "Calibration counter counts executed quick-event ticks and resets at sample consumption; timing behavior, no rejection guard."
+    },
+    {
+      "id": "X10608",
+      "original_line": 53,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10609",
+      "original_line": 164,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10610",
+      "original_line": 205,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10611",
+      "original_line": 213,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10612",
+      "original_line": 306,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10613",
+      "original_line": 336,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10614",
+      "original_line": 498,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10615",
+      "original_line": 538,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10616",
+      "original_line": 598,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10617",
+      "original_line": 607,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10618",
+      "original_line": 639,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10619",
+      "original_line": 768,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10620",
+      "original_line": 775,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10621",
+      "original_line": 783,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10622",
+      "original_line": 808,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10623",
+      "original_line": 1254,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10624",
+      "original_line": 1717,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10625",
+      "original_line": 1749,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10626",
+      "original_line": 1752,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10627",
+      "original_line": 2387,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10628",
+      "original_line": 2848,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10629",
+      "original_line": 3324,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10630",
+      "original_line": 3340,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10631",
+      "original_line": 3513,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10632",
+      "original_line": 3681,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10633",
+      "original_line": 3724,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10634",
+      "original_line": 3806,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10635",
+      "original_line": 4009,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10636",
+      "original_line": 4016,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10637",
+      "original_line": 4203,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10638",
+      "original_line": 4444,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10639",
+      "original_line": 4488,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10640",
+      "original_line": 4499,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10641",
+      "original_line": 4684,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10642",
+      "original_line": 4817,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10643",
+      "original_line": 4843,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10644",
+      "original_line": 4887,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    },
+    {
+      "id": "X10645",
+      "original_line": 4924,
+      "finding": "Diagnostic #line after excluded/configured code; no runtime defensive predicate. Existing diagnostic controls retained."
+    }
+  ],
+  "tests": [
+    {
+      "profile": "msvc-x86-release",
+      "case": 109,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 112,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 114,
+      "exit_code": 0,
+      "output": "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 117,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 177,
+      "exit_code": 0,
+      "output": "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 180,
+      "exit_code": 0,
+      "output": "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 109,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 112,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 114,
+      "exit_code": 0,
+      "output": "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 117,
+      "exit_code": 0,
+      "output": "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 177,
+      "exit_code": 0,
+      "output": "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 180,
+      "exit_code": 0,
+      "output": "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

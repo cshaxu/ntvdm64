@@ -1,0 +1,104 @@
+{
+  "scope": "Seven host headers and two first host source entries; defensive-diff classification, no production changes.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "original_blob": "3a9ee41d883447f2e24ff74f981caaddffa000a9",
+      "raw_points": 18,
+      "raw_lines": 78,
+      "nonerror_points": 16,
+      "nonerror_lines": 38,
+      "sha256": "ebaf6e166a12d5fd9e51884715dad9db0d77a8ffe2800771b9c4d4a73fb69c00",
+      "finding": "Little-endian IEEE field/word ordering and sticky-status versus control-mask corrections. FPU arithmetic consumers query results and clear/mask native exceptions for guest emulation. No added runtime predicate. Existing x87 layout fixture checks actual byte images; no fresh execution claimed."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/error.h",
+      "original_blob": "bd7272bd33a2d9b3fe0f8c931ec75653cdbc8cd8",
+      "raw_points": 3,
+      "raw_lines": 15,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "sha256": "dbd8e005b93b9ff72aa893c5c389bfba2280e513a2ff4021f07cb80350d83e4e",
+      "finding": "Retained source exact outside excluded arms and diagnostics; no defensive runtime delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/host_cpu.h",
+      "original_blob": "1d4ef6f9ba04bbeff5e68ec329c1fa50ceb90828",
+      "raw_points": 18,
+      "raw_lines": 202,
+      "nonerror_points": 10,
+      "nonerror_lines": 13,
+      "sha256": "a7910ffba584d688fd694e92821ec3bafa7e5d016c74d564bbc5052abd478df2",
+      "finding": "Byte order matches x86 word-port register union. Removing host_simulate macro exposes original nt_cpu host_simulate wrapper/cpu_simulate binding. Not an input guard; do not restore obsolete function-pointer macro without owning dispatch review."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/host_def.h",
+      "original_blob": "071804128d605731ac46fe325b21b07626d0479e",
+      "raw_points": 6,
+      "raw_lines": 14,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "sha256": "94e20165b8dac31cdf860a72eb4aa91aeeae54a13372618f97149f498fdda8dc",
+      "finding": "CPU40 uses original cpu4.h even when MONITOR is selected, and no longer defines CPU30. These are actual interpreter branch selection differences, not defensive checks; standalone software CPU cannot be replaced by kernel-monitor register access."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/insignia.h",
+      "original_blob": "7cb62fc4914d2399bb5f7f9adec7b1836cae3400",
+      "raw_points": 13,
+      "raw_lines": 32,
+      "nonerror_points": 6,
+      "nonerror_lines": 6,
+      "sha256": "0ebdbd037aa38921b348d3fcb8d53f5009fd68f26511413e221bd7e10a6487df",
+      "finding": "Retained source exact outside excluded arms and diagnostics; no defensive runtime delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/nt_fulsc.h",
+      "original_blob": "3f6557d2985e6d8b2dd211044624e8a1bf43737b",
+      "raw_points": 12,
+      "raw_lines": 95,
+      "nonerror_points": 4,
+      "nonerror_lines": 4,
+      "sha256": "ab30c08b572355d5ba3770db82dcb8a9c8b3c20454a837b3b220040450c0246b",
+      "finding": "Retained source exact outside excluded arms and diagnostics; no defensive runtime delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/inc/nt_graph.h",
+      "original_blob": "92198e1fe89fba937cef0b5eada3ba5eb50604ef",
+      "raw_points": 15,
+      "raw_lines": 115,
+      "nonerror_points": 7,
+      "nonerror_lines": 7,
+      "sha256": "fded5650c9776a0797de7c4dabd320cdb18cfdcaf7e964a83315c0e8666a3197",
+      "finding": "Retained source exact outside excluded arms and diagnostics; no defensive runtime delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/config.c",
+      "original_blob": "bdbea36390eae9f33be151a518c1dcebd7046cb3",
+      "raw_points": 108,
+      "raw_lines": 1292,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "sha256": "c33540019a54b4a0e43824e78c8afeb2a157ae4242beff8f266dbef872e41478",
+      "finding": "Only retained-code addition is wow_registry include, redirecting original registry calls to worker read-only projection. Existing RegOpenKeyEx/QueryValueEx/CloseKey consumers require the provider binding. No new runtime guard in this file."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/copy_fnc.c",
+      "original_blob": "a7e4382df393cfb1dc607074646bcf4a49ec5cb9",
+      "raw_points": 7,
+      "raw_lines": 54,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "sha256": "02bb1a82b4382c8a11a7e1a6d73e514b297acb0fecde38d76f5ed24f75b45529",
+      "finding": "RtlFillMemoryUlong length is bytes; original unsigned-int pointer subtraction counts words. Cast operands to byte pointers preserves actual fill extent; no defensive check added."
+    }
+  ],
+  "comparison": "Pinned XP blobs; excluded bodies and diagnostic lines omitted only for retained-code analysis, raw counts kept separately. host_def condition-key change examined directly.",
+  "runtime": "No fresh execution; inspected actual consumers and existing x87/register-union fixtures.",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 8,
+  "remaining_points": 5391,
+  "remaining_lines": 37394,
+  "modified_mirror_files": 4
+}

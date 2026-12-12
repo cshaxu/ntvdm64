@@ -1,0 +1,91 @@
+{
+  "scope": "Fixed-XP full diffs plus current producers and consumers; original debug exclusions not treated as functional defense. No new runtime run this round.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dpmi32/dpmimscr.c",
+      "sha256": "3b08968f43235b1a3291a309e39cb4520c920f8dbbf9b93a48a25a2d0901b117",
+      "xp_blob": "5054639bf1a45674dc2f45be031f812a105c223e",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00221"
+      ],
+      "finding": "One configuration gate chooses XP zero-register unsupported fast-BOP result for CCPU instead of native kernel TEB pointer. No extra input validation."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiselr.c",
+      "sha256": "2df014fc78864f6ff229b76bb593488fd61a9bf1f5ca922373fe9ca81cb3ca7a",
+      "xp_blob": "e8641305844f909e98746e223cd577272c6437b6",
+      "nonerror_points": 8,
+      "nonerror_lines": 51,
+      "ledger_ids": [
+        "X00222",
+        "X00223",
+        "X00224",
+        "X00225",
+        "X00227",
+        "X00228",
+        "X00229",
+        "X00230"
+      ],
+      "finding": "CCPU selects emulator descriptor mapping/cache paths. Shadow allocation has real failure return; later publication can occur with shadows absent, so nullable shadow writes are ownership/lifecycle checks. GDT selector0x40 preserves BIOS descriptor while LDT receives DOSX data. Distinct GDT/LDT needed by selected CPU. No arbitrary generic bounds predicate added; data.c IDT guard audit remains separate."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/i386/dpmi386.c",
+      "sha256": "6180584be6c11b9ef86b30402c4bd4604f8d1946be571b42cc6074b557c81304",
+      "xp_blob": "2d55fb7da5272e46bc20f8e53580b244e95b7eea",
+      "nonerror_points": 4,
+      "nonerror_lines": 131,
+      "ledger_ids": [
+        "X00231",
+        "X00232",
+        "X00233",
+        "X08219"
+      ],
+      "finding": "Remove duplicate native-flat mapping definitions in favor of selected sim32 guest-memory implementation. New headers provide boundary types; debug snapshot calls bound CCPU capture_debug, not host thread debug registers. Diagnostic printer replacement affects reporting only. No added defensive rejection; sim32 residual checks remain separately auditable."
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/int21map.c",
+      "sha256": "acbd6410ce71bd9983ea9d3103df07855ccf7a449c7985acb684f7a72d2d8af2",
+      "xp_blob": "f796bbff2c998c5fe87a226253054498d832e261",
+      "nonerror_points": 19,
+      "nonerror_lines": 48,
+      "ledger_ids": [
+        "X00234",
+        "X00237",
+        "X00238",
+        "X00239",
+        "X00240",
+        "X00241",
+        "X00242",
+        "X00244",
+        "X00245",
+        "X00246",
+        "X00248",
+        "X00249",
+        "X00250",
+        "X00257",
+        "X00258",
+        "X00259",
+        "X00261",
+        "X00262",
+        "X00263"
+      ],
+      "finding": "Differences encode DOS API translation: AH59 ES:DI, AX6300 DS:SI, AH06/0C06 ZF, visible-selector cache reload, AL1 load result copied only on success, missing DX offset, additional IOCTL parameter lengths, and read-track selector sourced from caller block rather than translated buffer. LoadResult NULL represents other EXEC functions; CF means DOS failure. New branches select valid service/output contracts, not generic defense. No new guest acceptance asserted."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37399,
+  "modified_file_cadence": "1/10",
+  "source_hashes": {
+    "src/mvdm-host/dpmi32/dpmi32.c": "1f4a6831e530a8621b01311b8f1889a959cd1d98b8ffd7384d4d3cc898ede2a9",
+    "src/mvdm-host/dpmi32/data.c": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087",
+    "src/mvdm-host/dpmi32/modesw.c": "feecaf3e6538bc1c22f4056181eed0931832692469ee82e5e0e34397ff8f8f20",
+    "src/mvdm-host/softpc.new/host/src/sim32.c": "57eed981718640610abdcb2ed110ef7f8ae4dc113b3e936ca4bac74a02ec8249",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df",
+    "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c": "f0a78c12c852e762449ed3f34cf5b015d064aa5291074d6df787c46150bc60a0",
+    "test/integration/observation/dpmi_int21_state.asm": "fb03472ac18c245d5f5b77cd561d9192f5ec59aba3745aafaabc4ea326542a49"
+  }
+}

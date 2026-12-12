@@ -123,6 +123,12 @@ int main(void)
                     &lease) || lease.lease || lease.bytes) return 24;
     }
     if (!compat_host_context_unbind(&instance)) return 11;
+    memset(&lease, 0xa5, sizeof(lease));
+    if (mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
+            &lease) || lease.lease || lease.bytes) return 25;
+    memset(&lease, 0xa5, sizeof(lease));
+    if (mvdm_guest_location_acquire_vm(&location, 0u, 0u,
+            GUEST_MEMORY_ACCESS_READ, &lease) || lease.lease || lease.bytes) return 26;
     guest_memory_lease_end(&leases);
     compat_host_context_dispose(&instance);
     return 0;

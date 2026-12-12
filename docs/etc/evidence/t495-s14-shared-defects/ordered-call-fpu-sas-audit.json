@@ -1,0 +1,40 @@
+{
+  "scope": "Three complete file diffs; ccpusas4.c partial provider/caller audit, not a retention approval. No new tests.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/call.c",
+      "sha256": "c0b5ade15e32f1a13e7c421fc45441c0ed109096dcae9d5100375e1afa0bd4e0",
+      "xp_blob": "961f4be68c266d70e0a7e0a9939958af3f94d8f7",
+      "nonerror_points": 8,
+      "nonerror_lines": 12,
+      "finding": "Full TSS ESP load must not depend on gate operand width; retain SET_ESP shared repair. Other changes are excluded profiles and diagnostic lines."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/fpu.c",
+      "sha256": "43fa10c58f06a0919e4eb4825650c68bf95b57aa68e763d14f98821d09ef6d31",
+      "xp_blob": "ab96f47eadc4908634c83490bd38974522301abf",
+      "nonerror_points": 4,
+      "nonerror_lines": 7,
+      "finding": "M64I conversion rounds using npx_rint before converting integer, matching current rounding mode; not a defensive predicate. Other changes exclude unavailable host profiles and restore diagnostic lines."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/in.c",
+      "sha256": "1c4f3df5d699778d6f5cdeba7e2d6be220738fbd1bcfd78f6f058cd114174cd5",
+      "xp_blob": "5e17b9b496ae591223aea42b86d1b4c2ba07792b",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded SFELLOW path and diagnostic line restoration; no new runtime defensive predicate."
+    }
+  ],
+  "sas_pending": {
+    "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+    "sha256": "14f63bddba44c165dae37d85bdcba8d18aa9b59910dea11c17779d3ef775047e",
+    "output_pointers": "ccpu_guest_memory_acquire reached via session provider, static acquire and exported mvdm_softpc_guest_memory_acquire. Named current direct callers supply output addresses; exported contract/function-pointer consumers still to close before deleting null checks.",
+    "range_checks": "Lease prepare checks context/access/wrap but does not prove guest paging permissions; SAS range preflight checks each translated page before copies. Zero-byte semantics differ from nonzero read/write and need explicit preservation.",
+    "mapping": "c_GetPhyAdd tests >=0x110000 before external remap resolver. Resolver itself accepts any mapped page; do not call lower-bound predicate redundant before proving registrations and A20/backing rules."
+  },
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

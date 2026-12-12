@@ -66,6 +66,7 @@ int main(void)
     ma.fail_read = 1;
     CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(a.leases[0].active == 0u && a.leases[0].bounce == NULL);
+    CHECK(lease == NULL && bytes == NULL);
     ma.fail_read = 0;
     CHECK(ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     bytes[0] = 0x99u;

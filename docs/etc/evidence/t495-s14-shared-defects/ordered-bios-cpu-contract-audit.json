@@ -1,0 +1,147 @@
+{
+  "scope": "Fixed-XP differences and current providers/consumers. No new runtime execution claimed; existing tests located, not rerun this round.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/rom_basc.c",
+      "sha256": "45dd3d82b6628d86860b87749ef3a184f1286d9b1fceea62e4fb6f73272ad5d8",
+      "xp_blob": "25b534921b8730062d5c78882868bbf686510895",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10580"
+      ],
+      "finding": "Excluded configuration and diagnostic line only."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/slave_bs.c",
+      "sha256": "aa62b99f6fb26ca907f89361d474ba7fa9112bd8bd249577b3f18b54c24b1149",
+      "xp_blob": "adad257050880566077cc7c4db8e8b64ba8428a7",
+      "nonerror_points": 2,
+      "nonerror_lines": 3,
+      "ledger_ids": [
+        "X00782",
+        "X10581"
+      ],
+      "finding": "Slave PIC EOI goes to command port0, not mask/data port1. Actual device register semantics; existing slave_bios_eoi_test exercises it. No new defensive rejection."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/tape_io.c",
+      "sha256": "2d77845838f0d3537f2da460073760b9b6339e24b1f6a3a37fcf843816c047c9",
+      "xp_blob": "cd3a49ebc1e2f9e74fcf9b54cd7bb7d55e262d22",
+      "nonerror_points": 14,
+      "nonerror_lines": 15,
+      "ledger_ids": [
+        "X00787",
+        "X10582",
+        "X10583",
+        "X10584",
+        "X10585",
+        "X10586",
+        "X10587",
+        "X10588",
+        "X10589",
+        "X10590",
+        "X10591",
+        "X10592",
+        "X10593",
+        "X10594"
+      ],
+      "finding": "Limit output is sys_addr*, matching ULONG* retrieve_descr_fields provider and source_limit/target_limit consumers; not a speculative width check. Other differences are excluded branches and diagnostic restoration."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/virtual.c",
+      "sha256": "a1d8c1e51f045fa3ad9ca8c26c9f24aaa3cfc077eb383512eb72fb4cd69f71d4",
+      "xp_blob": "19cd34034b25adc8cdd8cc36105e650159619781",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00807"
+      ],
+      "finding": "Failure inside per-instance block allocation frees allocated blocks but XP omitted the enclosing table. Added host_free releases the still-owned calloc result before return; no transfer to vrecs has happened. Real leak repair, not an extra validation branch."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/bound.c",
+      "sha256": "64ec0fe1aa44611249060c42e83b213a5f149761dee5187a535f7fd0843800ce",
+      "xp_blob": "a1b59ae66c4285056aca32bfeb90948004e066a7",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10595"
+      ],
+      "finding": "Excluded non-ANSI body and diagnostic line only."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c",
+      "sha256": "7ca64d65614cf1ab6e92b2bdd637391e848d760b771ed12e7786eb32ebc0acf2",
+      "xp_blob": "ca248fee81399bf4493ea728e46492fed98df126",
+      "nonerror_points": 1,
+      "nonerror_lines": 10,
+      "ledger_ids": [
+        "X00814"
+      ],
+      "finding": "Exports existing read_descriptor_linear decoding through a small field accessor, consumed by mvdm_dpmi_binding and INT15 move-block bridge; no second decoder or extra guard."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h",
+      "sha256": "f8420248c92c444969ffacf554e8128976533ca1fca5c62ea2f0fb5935a1f18c",
+      "xp_blob": "ba656c371b4926052a49fbdfb315d82c5a660d71",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00815",
+        "X10596"
+      ],
+      "finding": "c_getEFLAGS declaration supplies existing CPU accessor contract; no executable check."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_debug.c",
+      "sha256": "ddf625d909b2c2bf611778cea8c6f3a1dcbdf08b8389e774b99612f2d67ddcff",
+      "xp_blob": "e3fc7f26d59e139e326f3696897948200c0ea2a4",
+      "nonerror_points": 4,
+      "nonerror_lines": 6,
+      "ledger_ids": [
+        "X00816",
+        "X00817",
+        "X00818",
+        "X10597"
+      ],
+      "finding": "Pending-event state is set when instruction/data breakpoint matches; c_main consumes it for Int1, separating new event from sticky DR6 diagnostic bits. No defensive predicate added in this file."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_debug.h",
+      "sha256": "2ee4df624d5ad1b5be982dab4e6c500bb22952849ffec1b701d98456b3345765",
+      "xp_blob": "82790e62224d871c8960b4438a3612f1679b88aa",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00819",
+        "X10598"
+      ],
+      "finding": "Declares the pending debug-event state consumed by c_main; no executable check."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_intr.c",
+      "sha256": "6a0ecb7f686fa37c2c9e6f28026fc21654505368ad1e0747c19c9920140e1163",
+      "xp_blob": "f4084cfcca093086885df21efc480d46791a8fce",
+      "nonerror_points": 10,
+      "nonerror_lines": 11,
+      "ledger_ids": [
+        "X10552",
+        "X10599",
+        "X10600",
+        "X10601",
+        "X10602",
+        "X10603",
+        "X10604",
+        "X10605",
+        "X10606",
+        "X10607"
+      ],
+      "finding": "Loads full new ESP from TSS after loading SS cache. Stack address width must not truncate architectural ESP assignment. Retain approved shared CPU correctness repair, not a defensive guard; other differences are excluded bodies/diagnostic lines."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

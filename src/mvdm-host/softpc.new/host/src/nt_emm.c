@@ -225,7 +225,6 @@ int host_deinitialise_EM()
  		free(EM_pagemap_address);
 
 	EM_base_address = 0;
-	EM_host_base_address = 0;
 	EM_pagemap_address = 0;
 	EM_size = 0;
 

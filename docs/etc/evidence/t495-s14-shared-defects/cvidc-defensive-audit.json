@@ -1,0 +1,314 @@
+{
+  "scope": "C-VID glue/guard audit and unchanged generated allocation predicate/capacity survey. Not a full semantic audit of all generated rule fixes.",
+  "sources": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "635adf782c65fce2b52c13389fcbf2b4e82b12b9acc7f24e30c5b42d288e87e4",
+    "src/mvdm-host/softpc.new/base/cvidc/evidgen.h": "a217cffa426a8bbbea109b3e0d1a5e329668d7df78a97e7640f597f95735d2d0",
+    "src/mvdm-host/softpc.new/base/cvidc/sevid001.c": "1e5d77bc15979714539fcb4fec46307b6ee4a4f4a31c298b62164b68f2daaa61",
+    "src/mvdm-host/softpc.new/base/cvidc/sevid004.c": "63d7b1d51356b5f7c631f922f73bb9955d705a796b1e6988e4225ce09c2ec31a",
+    "src/mvdm-host/softpc.new/base/cvidc/sinit012.c": "ad0d2b2873f085483bb9e12cdd890f96be90eb22d5cf8560e7ab00bf4040d760",
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "effab3633011fa7933702faee7c61352c6828138521fd20eb84ce4d9a999f243"
+  },
+  "glue": {
+    "marking": "Current gfx_updt CHAIN2 selects markset4; original switch stops at3. Original S_2134_UnchainedMarkString marks inclusive start+second-parameter endpoints. Adapter converts count to inclusive byte span; count0 must not mark and must not underflow last-byte arithmetic. Keep zero-count branch.",
+    "producer": "Public fill/move glue forwards count without rejecting zero. Generated sevid004 S_2215 calls GDP1364 marker with count shifted by one before its data-loop decision. sinit012 getter identifies GDP1364 as mark_string. Thus empty-span semantics are a caller contract, not only an invented test expectation.",
+    "vectors": "Keep selected original provider assembly and direct external accessors; original vector accessors mutate shared EDL scratch. Actual fixture covers concurrent scratch preservation. Current calibration getter reads/resets cpu_calibration_count, superseding old S27 report that calibration was always zero.",
+    "softpc_difference": "Current SoftPC glue lacks markset4/chain2 adapter. Do not remove required NTVDM original gfx_updt consumer repair merely for textual agreement."
+  },
+  "storage_survey": {
+    "scope": "Ordered original/current positive-constant allocation predicates match, and each x86 four-byte IUH local array equals its maximum byte requirement. Does not prove all continuation/index/data-fix semantics. Existing S11 optimization is not reverted as defensive programming.",
+    "sevid": [
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+        "sha256": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587",
+        "xp_blob": "097f86dbefa9850772deb198901e74ec0b26751a",
+        "allocation_predicates_unchanged": 31,
+        "array_words": 9,
+        "required_words": 9
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+        "sha256": "1e5d77bc15979714539fcb4fec46307b6ee4a4f4a31c298b62164b68f2daaa61",
+        "xp_blob": "fc84d966838df06656befcc553281a7e22adde06",
+        "allocation_predicates_unchanged": 31,
+        "array_words": 9,
+        "required_words": 9
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid002.c",
+        "sha256": "fc0081c2dc0f7c06cf5d34dbabfe13186e3a522e126393b55af5b784b939b149",
+        "xp_blob": "6d13ef0ad4d7aa6a9258e3a96ff64c0f752ab0f3",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid003.c",
+        "sha256": "b5dfea40d0ab80828ee9250f1d2ce8679547591a7f403e12ad30cc2e875997a3",
+        "xp_blob": "6aa5beee31b84342ea77aed865c9ce502eb54204",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid004.c",
+        "sha256": "63d7b1d51356b5f7c631f922f73bb9955d705a796b1e6988e4225ce09c2ec31a",
+        "xp_blob": "45eac7ededaac3e7fddbdac055935f76e89e9bad",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid005.c",
+        "sha256": "09c4994edd18068d4f875cdbdd6fec614d161b82dfb2ec75cf6a38339c73d525",
+        "xp_blob": "493a9046f91d7d9f7a63e44f46bffe1d8511a9e7",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid006.c",
+        "sha256": "daad262e44c55bb740ae57f1ac4bad19d0cd5318f1693dbe74d0b0f604d43400",
+        "xp_blob": "821f9ce451eb406bb3224b6f5f7f604d43247bd3",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid007.c",
+        "sha256": "e70b26585602641e7568308d3a8957afcac8f9931beba3593658a912aaac1e27",
+        "xp_blob": "946cb7ef8ecd0104c187244dbeb33ac9a45177fc",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid008.c",
+        "sha256": "9d4065a974acaf5bc14c549d2e3cfbddd458c8cb6d234ae67542fce131ce3a5c",
+        "xp_blob": "642266b4c30d1bf0486fe43a802149f50d6bcf79",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid009.c",
+        "sha256": "2736eb154aa29d403f0d991a7c9469577da3671c7672f0be0cd5ae1e5c23feca",
+        "xp_blob": "ca3f40e30e73f36de86be85d0c9aac37d67a8683",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 6,
+        "required_words": 6
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid010.c",
+        "sha256": "5a42fb8661df8e61cc50717c4b5b5aa03966ebabf883c2f43909d552812e571c",
+        "xp_blob": "17f98ae2d181c2d765237c6ab732d907db4b3978",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid011.c",
+        "sha256": "b3b175b3fb8369d918132ddb7e861bf28a8fc7c7b0d7e85ee20032a5bc898cf1",
+        "xp_blob": "138157ed02aed71af8f38aa2731df0b9b2f6f92b",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid012.c",
+        "sha256": "da2037b06556e533c48cc74bbd05ead1866b44046f8f73ac16f4b83a30f97385",
+        "xp_blob": "cfbf9fcb9e8e7de747b5d44fe320f6142f8a27ba",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid013.c",
+        "sha256": "9e716fb14aa6ccf6b86f55df79156e7ed6ed8a2538f1502f51723cc7fe826aeb",
+        "xp_blob": "0e5994532eafd4e5e34e611f2119ece5768bd869",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid014.c",
+        "sha256": "f0abca2fff2141a83e2d681f48910fc4ee01fb80487c88bda7dded95e3e130d7",
+        "xp_blob": "1e6e755213c6f28417c3e8634b3c9af0f37125fc",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid015.c",
+        "sha256": "98ae5c3ce12d9a848b6815a45acd3771196a20495c67806bd7199c4353fd473d",
+        "xp_blob": "3d94c53e8f334083df3ed187724a59d648b4ef12",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+        "sha256": "66778095c170601586cbdbe4569ac7a508bdbeeef915ee0f7874f0cedff2cbef",
+        "xp_blob": "e75c917a00ae839de1cd3d0f45a0914c0a6d88ff",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 12,
+        "required_words": 12
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+        "sha256": "04fe78d365486833034228c13cc070f3eac2961e123c764366743754ada1ba19",
+        "xp_blob": "091fa34917635d1765ece15cd6e123d6fb8f9c6e",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 9,
+        "required_words": 9
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+        "sha256": "0231096ad5dd80e6d0e0989ebb5ddfd5e0813bcc96b3a1ace187387a9b8e75d5",
+        "xp_blob": "c0769d8c617c8dfc07ad267fcc91242046d2484b",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 9,
+        "required_words": 9
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid019.c",
+        "sha256": "dca9c28901611a212e1671682c3511b40b4be86fbb7aaf8d11ef456c72f85dd3",
+        "xp_blob": "3e3a01dda6faba25a7909a476082b40c008db73d",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 10,
+        "required_words": 10
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid020.c",
+        "sha256": "ec6e1589fe704b76245e97dabeca3be0dbd7008ca4105c72c46fce9f9b9cca74",
+        "xp_blob": "559fb80f5108f019e3bc5447b7bfaffca3d979d3",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 10,
+        "required_words": 10
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid021.c",
+        "sha256": "ecd7262a7b53d1a3ceae1a8c57cc5aadf7e8df1a6d3e883281515c408b2625dd",
+        "xp_blob": "83782c513fa746e4a666967fc3c9a19414dc21fb",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid022.c",
+        "sha256": "d65c3b93162c53df490366c026933c6815a719ec125de462519ce4926a13f374",
+        "xp_blob": "5ebf5242f657bd0ca7aa5b9b1e2ac45c2de2db21",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid023.c",
+        "sha256": "cae9473354f233547d5bc44f0dcad2f9b3ffcd1485d7cd3c378781382c7a872b",
+        "xp_blob": "d13574e9114a0bcf4b40802481c03b1a1ba428b8",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+        "sha256": "d0077795e1c275720251d44f47468cb3421a9dfac29081897cacd063888d70b7",
+        "xp_blob": "aa8ec217ee42f8988405229dee4d956e2331346e",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+        "sha256": "dd6f9b28322b5cb50983c1b1d79332323c5e1ac940d34e300494c5dadf279d9a",
+        "xp_blob": "c1f009f4eecc81f2ea3286fa6a08eef64ae895c3",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid026.c",
+        "sha256": "b3501d886836b93c1ed56c9c31175a8d2e667edbe1ee9568f8dd2d04889ce8ad",
+        "xp_blob": "6be1eb47965bfa98f0c2c4e2014fb5a9bf3fcd5b",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid027.c",
+        "sha256": "8ceac097951af4927527dbe5f42b5cfe0421487d453fdb519a980f82b394e126",
+        "xp_blob": "4e1203745f264ffc6170fc72a8cb6d7220db185e",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid028.c",
+        "sha256": "efe665940bc09d4cb5bede04ee57721c283c8abadf66f5d4009840d739e35fbb",
+        "xp_blob": "2e090c8bb59adcbafa3d385fe1ea917f504c8de9",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid029.c",
+        "sha256": "d89bcb937191ee75fed28946969c0ce9081ac5159a9d6e7574c75d0c567b2b88",
+        "xp_blob": "5ecedd49c5797f75967b199603f62ba08699d932",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 11,
+        "required_words": 11
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sevid030.c",
+        "sha256": "17fa8db4f71d8d8697854d89491deda9041a87fc257f57ec5945b77b87e8b7c2",
+        "xp_blob": "c41864061a67c7e68a27fe21ec5fe9ad8976413c",
+        "allocation_predicates_unchanged": 23,
+        "array_words": 11,
+        "required_words": 11
+      }
+    ],
+    "sinit01x": [
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sinit011.c",
+        "sha256": "540df0bd4175218d44b66b1665a0f36411fd71b12ea73e254a6307feefd627cd",
+        "xp_blob": "aca1803c430f83ac6475c588d41cfc67105dc430",
+        "allocation_predicates_unchanged": 20,
+        "array_words": 1,
+        "required_words": 1
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sinit012.c",
+        "sha256": "ad0d2b2873f085483bb9e12cdd890f96be90eb22d5cf8560e7ab00bf4040d760",
+        "xp_blob": "1e39674a1d4f9380c3b98a492c9eece61d4f15d5",
+        "allocation_predicates_unchanged": 32,
+        "array_words": 1,
+        "required_words": 1
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/base/cvidc/sinit013.c",
+        "sha256": "c3e0e08e64d2787f3eb811d63e5d8556abcd0b6672a301c320beb0f94db1887a",
+        "xp_blob": "f66779e05b01e8ccd798b56fd25c46f8dae8637c",
+        "allocation_predicates_unchanged": 29,
+        "array_words": 2,
+        "required_words": 2
+      }
+    ]
+  },
+  "test": {
+    "target": "cvidc-vector-binding-fixture.exe",
+    "profile": "SPC486 x86",
+    "build": "Cached target rebuilt current original-ccpu386 including NPX type cleanup, then linked existing selected original C-VID objects.",
+    "exit_code": 0,
+    "exe_sha256": "fefd701476694d2486d4764b5afc701b5cdc5eb6ab5672d19b92df8856509ef9",
+    "stdout": "PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\n",
+    "stderr": "DWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nCHAIN4 mode1 word cases=512 mismatches=0\n",
+    "limitations": "Native device/provider test, not guest drawing or full acceptance. Existing duplicate host-seam /FORCE linker warning remains."
+  },
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 7,
+  "remaining_points": 5391,
+  "remaining_lines": 37395,
+  "modified_mirror_files": 3,
+  "cleanup": "Own process exited; only two text logs in run directory. No copied guest/package or publication."
+}

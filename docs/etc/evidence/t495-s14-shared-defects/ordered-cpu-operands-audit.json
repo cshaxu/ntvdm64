@@ -1,0 +1,66 @@
+{
+  "scope": "Three header diffs reviewed; c_main.c remains in progress. Source contracts only; no new runtime result.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.h",
+      "sha256": "e0bc1b81c19b111a39cb311917023443554bf6c27a571583309eb4dd22016e1f",
+      "xp_blob": "77d245ad7e539b63ad37a26412b0a885b4000d71",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10646"
+      ],
+      "finding": "Only excluded profiles/unused declarations and diagnostic line restoration; no new runtime guard."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_mem.h",
+      "sha256": "f271b6ebcabd852a8467b40634f88db6a0886e5b6cc78d3fa4a71cbcf366e57b",
+      "xp_blob": "e32c388260c2795502a888632c37df11d9f757c3",
+      "nonerror_points": 4,
+      "nonerror_lines": 4,
+      "ledger_ids": [
+        "X10647",
+        "X10648",
+        "X10649",
+        "X10650"
+      ],
+      "finding": "Only excluded PIG/BACK_M paths and diagnostic restoration; retained fetch behavior unchanged."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "sha256": "4e7c9cf73812cfd30059217091fc21049cc25669c47867e63f858e835081dd6f",
+      "xp_blob": "191b07629bf74712f0c2debcea5341b59ac6aece",
+      "nonerror_points": 16,
+      "nonerror_lines": 34,
+      "ledger_ids": [
+        "X00977",
+        "X00978",
+        "X00980",
+        "X00982",
+        "X00984",
+        "X00985",
+        "X00986",
+        "X00991",
+        "X00992",
+        "X10651",
+        "X10652",
+        "X10653",
+        "X10654",
+        "X10655",
+        "X10656",
+        "X10657"
+      ],
+      "finding": "D_NPX_PAGES selects per-linear-byte translation across pages; c_page.c vir_read/write_bytes otherwise use contiguous physical addresses for nonzero mapping. End-page permission preflight belongs to operand access; environment108/94 widths match FPU data format. Bit-string signed index and address_add preserve signed offset/address-width semantics. These are behavior repairs, not optional defenses."
+    }
+  ],
+  "c_main_partial": {
+    "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+    "sha256": "06c124258f31f7ae4dcb9455e2e43e327c9f058f0d049f5b5766d0482f2a09df",
+    "confirmed": "ica_intack original CPU40/NTVDM branch returns rejection when master/slave accept has no IRQ; caller must not dispatch -1. AbandonSimulate frame identity and completed-instruction paths connect to existing thread-lifetime/DPMI evidence.",
+    "pending": "Complete review of93 nonerror points, including event concurrency, restored-debug resume checks, conditional transfers and completed-instruction lifetime."
+  },
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

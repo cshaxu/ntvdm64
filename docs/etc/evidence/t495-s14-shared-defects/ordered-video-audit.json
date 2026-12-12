@@ -1,0 +1,375 @@
+{
+  "scope": "All18 video files with nonerror differences classified for defensive additions. No removable defensive addition found. Source classification does not prove every existing functional adaptation minimal or every guest path tested.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/cga.c",
+      "original_blob": "154f277a2bb478958c22a599f8d026ec6416c6cf",
+      "excluded_arms": 19,
+      "retained_nonblank_lines": 1062,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 11,
+      "nonerror_lines": 11,
+      "raw_points": 28,
+      "raw_lines": 318,
+      "nonboundary_mismatches": [],
+      "boundary_line_mismatches": 11,
+      "finding": "No runtime defensive delta; retained nonblank XP code exact. Excluded bodies and numeric diagnostics separately accounted, not raw zero diff.",
+      "sha256": "7103ba607287a6ecae4b11315ec4aedacb62cbfaba80ba53c1bc9718129af8ec"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_dmmy.c",
+      "original_blob": "30c761618f942eef9752fa1a658c205604a4cddd",
+      "excluded_arms": 1,
+      "retained_nonblank_lines": 28,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "raw_points": 2,
+      "raw_lines": 8,
+      "nonboundary_mismatches": [],
+      "boundary_line_mismatches": 1,
+      "finding": "No runtime defensive delta; retained nonblank XP code exact. Excluded bodies and numeric diagnostics separately accounted, not raw zero diff.",
+      "sha256": "d360497071c46596cecc8f85d7faf3605364154f99d975c2310a5f5c60f6f158"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_mode.c",
+      "original_blob": "b144a67d8237443b5251c6d53e8b92dbd1baf576",
+      "excluded_arms": 3,
+      "retained_nonblank_lines": 506,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "raw_points": 5,
+      "raw_lines": 135,
+      "nonboundary_mismatches": [],
+      "boundary_line_mismatches": 3,
+      "finding": "No runtime defensive delta; retained nonblank XP code exact. Excluded bodies and numeric diagnostics separately accounted, not raw zero diff.",
+      "sha256": "b6d44fb7d9ba1a560a66d41d4e0705e99bbc2ebb3a335622bec3daf8fb1a108f"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gvi.c",
+      "original_blob": "03e403b6db22fd6956c828de76b48f331fc2d969",
+      "excluded_arms": 21,
+      "retained_nonblank_lines": 265,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 13,
+      "nonerror_lines": 13,
+      "raw_points": 34,
+      "raw_lines": 95,
+      "nonboundary_mismatches": [],
+      "boundary_line_mismatches": 13,
+      "finding": "No runtime defensive delta; retained nonblank XP code exact. Excluded bodies and numeric diagnostics separately accounted, not raw zero diff.",
+      "sha256": "a012954e47161b6c327e626325be931e393befc914d0fd359ee689ed5b80c9e9"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/video_io.c",
+      "original_blob": "4ce1cc9e1e371915b71ced7c1bdaea7e73613da6",
+      "excluded_arms": 2,
+      "retained_nonblank_lines": 56,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "raw_points": 4,
+      "raw_lines": 56,
+      "nonboundary_mismatches": [],
+      "boundary_line_mismatches": 3,
+      "finding": "No runtime defensive delta; retained nonblank XP code exact. Excluded bodies and numeric diagnostics separately accounted, not raw zero diff.",
+      "sha256": "27a61c6c22bad4c515d1a34949ac65dfa8dbd6b831a95664771c6efcb91da9c6"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_read.c",
+      "original_blob": "29d354123cbeeb6ac3d0989169d1c2eda37dd156",
+      "raw_points": 47,
+      "raw_lines": 393,
+      "nonerror_points": 22,
+      "nonerror_lines": 29,
+      "sha256": "6f8b3c5ffa963b8c6d8c3a114a8d3bbc83b1955befef294cb58ea6c1d9ac71e3",
+      "finding": "Declaration-only return types match ev_glue. GDP compare/care masks are prepared before CPU40 SetReadPointers, consumed by C-VID mode1 reads. Existing binding fixture asserts mask values and read results; no defensive predicate added."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "original_blob": "fd2a5e4ec2332725d03a46a2e38f79fc824b6d80",
+      "raw_points": 33,
+      "raw_lines": 366,
+      "nonerror_points": 17,
+      "nonerror_lines": 22,
+      "sha256": "8d977956a93dc3e9c9de6c358de020030a88688c7286917e01dda113ab7724fd",
+      "finding": "fill_word glue IU16 declaration matches definition. ROTATION update must reselect pointers even when count becomes zero: ega_gc_rotate updates both transitions; ev_glue chooses generic table for positive counts and ordinary table for zero. Existing fixture explicitly exercises 1 then 0. Not redundant defense."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+      "original_blob": "c75cc93797c12f197b273c8813d3dacb1171d9da",
+      "raw_points": 59,
+      "raw_lines": 553,
+      "nonerror_points": 24,
+      "nonerror_lines": 29,
+      "sha256": "08749dd0fd2669364dd0484997a41b560cc34075ae7523e079a232ec15585b24",
+      "finding": "Cursor-start full-byte update preserves cursor_off changes even when start scanline is unchanged. do_new_cursor sets visible true in shape paths, so final cursor_off check implements hardware disable, not redundant range defense. Write-pointer update is selected C-VID dispatch, not new validation. No fresh runtime test claimed."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/video.c",
+      "original_blob": "fe51b40385ee122c42bef3edf8ef9c97bd6eb478",
+      "raw_points": 106,
+      "raw_lines": 1197,
+      "nonerror_points": 46,
+      "nonerror_lines": 61,
+      "sha256": "e390b11d0663c94c927bf554dfb156c90526c3d97918376fe81bcfd6d89081bf",
+      "finding": "screen_updated FALSE closes an original uninitialized read when source < get_screen_base; screen start is independently programmable through CRTC high/low ports. Upward path already initializes FALSE; current SoftPC down path does too. Original BDA/SAS mode-table text aperture replaces hardware cache in BIOS caller accesses. Three MONITOR guards select original SAS branch for actual standalone profile6, avoiding direct guest-address casts. No extra runtime guard introduced; precise same-file diagnostic/exclusion differences remain separately counted."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gfx_updt.c",
+      "original_blob": "94d399a08c6e5288855917d0eec8de856251c38c",
+      "raw_points": 172,
+      "raw_lines": 2916,
+      "nonerror_points": 102,
+      "nonerror_lines": 182,
+      "sha256": "effab3633011fa7933702faee7c61352c6828138521fd20eb84ce4d9a999f243",
+      "finding": "Residual changes select CHAIN2 mark state4 and correct text/scroll/cursor physical strides. Original C-VID CHAIN2 guest a maps to 4*(a&~1)+(a&1); callers pass doubled logical offsets, so gvi conversion preserves low2 bits and doubles remaining bits. The independent existing binding fixture writes real C-VID plane memory and checks separated cells. No added runtime defensive predicate in residual diff. This audit does not claim fresh guest refresh/scroll acceptance or blanket minimality for every renderer change."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egawrtm0.c",
+      "original_blob": "b3341844c8312e1b54ec619d8e6be864740f8fd2",
+      "raw_points": 22,
+      "raw_lines": 103,
+      "nonerror_points": 8,
+      "nonerror_lines": 12,
+      "sha256": "26a388d1c5f322c03b488c7d9b487211a9cf0ea7b3bcd2466717932c9e56949d",
+      "finding": "CHAIN2 base (offset&~1)<<2 and odd-word next cell +8 follow actual original C-VID plane backing; old >>1 then <<2 selects compact stride incorrectly. Residual consists of four address arithmetic replacements, no defensive check."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/egwrtm12.c",
+      "original_blob": "dae209a7e26fdd8e62315b1159f253a64f082d47",
+      "raw_points": 27,
+      "raw_lines": 111,
+      "nonerror_points": 16,
+      "nonerror_lines": 27,
+      "sha256": "0d2a88d538cf684db8950a3444b39dce820c04b311fac93c1aecb6bc7ef9ced6",
+      "finding": "CHAIN2 stride/odd-word +8 changes follow original C-VID plane layout. Plane2 enable mask4 fixes actual plane-select mismatch; mask8 belongs to plane3. Remaining residuals are address/plane selection corrections, not defensive programming. Existing earlier S14 plane tests are separate evidence; not rerun here."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "original_blob": "b2a2b8741ba297d69c11e7f7a4c0fd3dba39baca",
+      "raw_points": 40,
+      "raw_lines": 675,
+      "nonerror_points": 18,
+      "nonerror_lines": 19,
+      "sha256": "87bfcbd6bb58eebc325894db22c5a1dea23e9e7f31c3cc12f7c6fc70d538f28a",
+      "finding": "Bit-protection update uses selected SetWritePointers instead of legacy callback table. Actual C-VID fixture checks mask transitions and restored unmasked selection. No defensive predicate added; preserve selected vector owner."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_vide.c",
+      "original_blob": "1f4d88806cb88cbcd1c0bc58a14bd5e0558d9260",
+      "raw_points": 70,
+      "raw_lines": 438,
+      "nonerror_points": 28,
+      "nonerror_lines": 40,
+      "sha256": "658bc0390dcb8083dec5952ed4598878c60535182afce89c042b274a32af643e",
+      "finding": "VGA V86 recalc_text reads CRTC 12/7/17 through guest I/O, restores the original index, then derives rows using current character height. This replaces reliance on hardware display-cache state for a virtualized caller. Not input validation. Current SoftPC has corresponding sequence; fresh guest I/O virtualization/row acceptance and minimality of exact sequence are not established by this source audit."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/v7_ports.c",
+      "original_blob": "96a2130f8e41fa3aeba9ed845b3bdab8ca8752e7",
+      "raw_points": 3,
+      "raw_lines": 10,
+      "nonerror_points": 2,
+      "nonerror_lines": 3,
+      "sha256": "c0c285bf96b16b755cfe8da87a43e510b140b976fa03a93cd46a3b9ce6e0eb68",
+      "finding": "Pointer scaling tests 256-colour scanout plus sequential-display bit rather than CPU chain4 aperture. Accessors are independent EGA_GRAPH/PCDisplay fields. One operand replacement, no extra validation. Historical source-derived controls are supplementary, not new guest evidence."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/v7_video.c",
+      "original_blob": "286b4218d83e98da5d1a6cd688314ae510ddaa0d",
+      "raw_points": 9,
+      "raw_lines": 21,
+      "nonerror_points": 5,
+      "nonerror_lines": 7,
+      "sha256": "579cf2097ab3c941dbceaec981323019bb1c681aa7461df7100f2e54b9a23524",
+      "finding": "V7 mode predicate does not mask bit7, whereas common bad-mode predicate and later mode extraction do. Passing masked mode admits no-clear requests such as E7 for67. Completion mouse notification covers V7 forwarding early return and BIOS6F direct entry; no redundant defensive guard."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_mode.c",
+      "original_blob": "a545e2e407a1c8a25666d7120e3424c5ab4a9baa",
+      "raw_points": 48,
+      "raw_lines": 292,
+      "nonerror_points": 20,
+      "nonerror_lines": 23,
+      "sha256": "3945a4d8796c029a263288c54b99764d8f3c433c6d392aa2980c211407262a7c",
+      "finding": "Three existing condition changes separate scanout colour/sequential layout from CPU aperture for stride and wrap. Current exact-body unit passed38 checks per x86/x64, eight mode cases; downstream effects are stubs, not real guest screen acceptance. No new defensive validation."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_vide.c",
+      "original_blob": "22d60c7b0a432be45940623723fc5da9c2cf1409",
+      "raw_points": 29,
+      "raw_lines": 146,
+      "nonerror_points": 14,
+      "nonerror_lines": 30,
+      "sha256": "e8c52e4963a44ada364a5fdf5b04e7d47cc7dc9aeea54972f1c78267101468d3",
+      "finding": "init_vga_dac selects six-bit interpretation before loading six-bit BIOS tables. Original V7 C1 handler sets DAC_data_bits/mask according to bit0; prior eight-bit mode otherwise scales same bytes differently. Saved sequencer index/extension enable restored; DAC width intentionally reset. This is state preparation, not a guard. Exact SoftPC sequence exists; no fresh DAC guest regression claimed."
+    }
+  ],
+  "softpc_reference": {
+    "head": "88c9d2774bdd81d09592d427f83fb3706fee4b26",
+    "read_only": true,
+    "files": [
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\cga.c",
+        "sha256": "de0ed5609ddb5d298a4270d594b012a73daa494903012732db1ceeaecb6f0d45",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_dmmy.c",
+        "sha256": "baa9dc29007ec98d9f91ef80112688ceb38e31c50726aa59e2293f97472dab6f",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_mode.c",
+        "sha256": "24a5f3f2382517d65c0646015b8fe109e6b7a0e98135623164270d170716490c",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\gvi.c",
+        "sha256": "86930755bd7c2b3101e7c8f5fcc476c47c62733abac55e8c090be08f41e2a4da",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\video_io.c",
+        "sha256": "d21794cf4bf5470930d8980a0f0ca0ab11f98a8aa1c428c69bade48490103d4b",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_read.c",
+        "sha256": "684711efefc0509086609242d792dd59a695d62c089753f25de589b0a4d77a0d",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_writ.c",
+        "sha256": "8c5301cd6659c5decb89810e90b1c9c44939bfcfb3b3a369bc20555dca5f4eca",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\vga_prts.c",
+        "sha256": "7703ed399d793619a025dbb89d178f7ce374e38cb3b836e42260f5f7c4b4a9cb",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\video.c",
+        "sha256": "f4cdef03cbb57ae8532f94e2c6889265f6a1c580fbbacd0bba0f2995589ff7e3",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\gfx_updt.c",
+        "sha256": "7ba4322bac6043f4002a0084dbfb9f4d00ac84b6335ebcfd29c1bfc854e35490",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\egawrtm0.c",
+        "sha256": "f249818d2055196c4919191ea925465195761837f9f9ed4c73919afbbfa75227",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\egwrtm12.c",
+        "sha256": "e847c12e446e81eaf05e59aff680b5805665ba8c73a11ee01650da5184d4e44a",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_prts.c",
+        "sha256": "593709612ed37ef49c9175cd6818b96a082be2d6fb6924ee455ac45e82c38eec",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\ega_vide.c",
+        "sha256": "f0d2873bf29e715f91aa2868bf10fab1fe5cc1656d1b0f054b90eee0d65c5bc0",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\v7_ports.c",
+        "sha256": "a08433017a46f571dcaa7f108e2960de0e776f78f6c6618707592ffc0eb91895",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\v7_video.c",
+        "sha256": "e3ab231c34892548c6987e6c48ffb5ba13521ec6bfcc985859e73bf52fc5b859",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\vga_mode.c",
+        "sha256": "846d248737a6cbc721a754629a09b267683c920bf2c67f156a7f2920ad25331e",
+        "working_tree_only_not_delivery_claim": true
+      },
+      {
+        "path": "O:\\repos.hobby\\softpc\\src\\app-softpc\\softpc.new\\base\\video\\vga_vide.c",
+        "sha256": "cddce02db3cccaba3b52655e8f07d0320cda68dbcf5db62dc4c4060f0fa0e1f4",
+        "working_tree_only_not_delivery_claim": true
+      }
+    ]
+  },
+  "runtime": "No new runtime acceptance. Existing fixture source inspected; preceding C-VID fixture receipt is separate.",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 8,
+  "remaining_points": 5391,
+  "remaining_lines": 37394,
+  "modified_mirror_files": 4,
+  "pending_video": [],
+  "video_c_comparison": "Structural comparator initially rejected three changed condition keys. Analysis-only canonicalization removes precisely the standalone predicate for pairing, preserving the three guard edits as explicit functional differences; never used in build or raw counts.",
+  "source_contracts": {
+    "screen_base": "gvi.h: (get_screen_start()<<1)+gvi_pc_low_regen; vga_prts CRTC cases0xc/0xd update start independently",
+    "fixture": "test/integration/ccpu/cvidc_vector_binding_fixture.c; existing actual C-VID plane writes/independent expected bytes. No new execution claimed.",
+    "reference_review": "docs/etc/evidence/t485-s1/s23-video-gvi-review.md and s23-memory-video-headers-review.md; current call sites rechecked, historical assertions not new acceptance."
+  },
+  "unverified_functional_boundaries": [
+    "ega_vide V86 virtual I/O row derivation end-to-end",
+    "vga_vide DAC mode transition guest acceptance",
+    "complete gfx_updt guest refresh/scroll coverage"
+  ],
+  "mode_unit": {
+    "command": "node test/support/unit/verify-host-object-fixtures.mjs --suite vga-mode-contract --output-root build/s14-shared-defects/video-mode-audit",
+    "exit_code": 0,
+    "scope": "extracted actual bodies, downstream stubs; x86/x64 not separate CPU386/486 execution",
+    "results": [
+      {
+        "architecture": "x86",
+        "stdout": "VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1\n",
+        "result": {
+          "suite": "vga-mode-contract",
+          "architecture": "x86",
+          "exit": 0,
+          "runs": [
+            {
+              "pid": 15776,
+              "exit": 0,
+              "started": "2026-12-12T01:40:10.691Z",
+              "finished": "2026-12-12T01:40:10.749Z",
+              "name": "vga-mode-contract",
+              "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\vga-mode-contract.exe",
+              "sha256": "73C566F84EE85CC03D604932318E8F6D7090A9C7F30D8C3FA6EF073D2AC159A3",
+              "sources": []
+            }
+          ]
+        }
+      },
+      {
+        "architecture": "x64",
+        "stdout": "VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1\n",
+        "result": {
+          "suite": "vga-mode-contract",
+          "architecture": "x64",
+          "exit": 0,
+          "runs": [
+            {
+              "pid": 6064,
+              "exit": 0,
+              "started": "2026-12-12T01:40:10.763Z",
+              "finished": "2026-12-12T01:40:10.801Z",
+              "name": "vga-mode-contract",
+              "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\vga-mode-contract.exe",
+              "sha256": "1054323BD39296E3717E046F7B2CBD92825A6B2FDEF5EC18F3792DB8A7D66992",
+              "sources": []
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

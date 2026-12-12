@@ -382,7 +382,7 @@ Object.assign(profiles, {
         kind: 'host-integration',
         after: ['test/integration/ccpu/ccpu_monitor_boundary_fixture.c'],
         cases: [...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
-            ...range(160, 183), ...range(185, 188)]
+            ...range(160, 183), ...range(185, 190)]
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
     },

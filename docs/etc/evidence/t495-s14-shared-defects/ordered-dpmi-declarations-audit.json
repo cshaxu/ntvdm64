@@ -1,0 +1,82 @@
+{
+  "scope": "Complete fixed-XP diffs for four files, current provider/consumer inspection. dpmiint.c34 points not cleared by declaration review. No new runtime test.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dpmi32/data.c",
+      "sha256": "29d5410d12565e739256bae01e9e9be401eebcc6cbe2a8f14a314db6f2d76087",
+      "xp_blob": "324beba1456cb37f9d9ca461a23158cf50e5d34d",
+      "nonerror_points": 1,
+      "nonerror_lines": 32,
+      "ledger_ids": [
+        "X00147"
+      ],
+      "finding": "Pending predicate necessity: CCPU shadow storage and final DOSX IDT publication have concrete consumers. Null shadow can follow allocation failure. Original dxboot InitIntrDscrTable publishes SEL_IDT0x88 with2047 limit and STD_DATA. Existing exhaustive descriptor fixture proves decoding but not production reachability of absent/short descriptors. Trace initial/final rebinding and SetShadowDescriptorEntries writers before deciding Pres/limit checks; no new blanket retention approval.",
+      "disposition": "pending-guard-contract"
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmi32.c",
+      "sha256": "1f4a6831e530a8621b01311b8f1889a959cd1d98b8ffd7384d4d3cc898ede2a9",
+      "xp_blob": "d6b31d643eed21c87f84996d85104fbe0a24a7ee",
+      "nonerror_points": 4,
+      "nonerror_lines": 8,
+      "ledger_ids": [
+        "X00154",
+        "X00155",
+        "X00156",
+        "X00158"
+      ],
+      "finding": "Actual DpmiInitDosExt loads initial DOSX table then binds CCPU descriptors; DpmiGetFastBopEntry selects existing zero-register unsupported result instead of unavailable kernel VDM TEB. Conditional differences select emulator globals/interrupt handlers for x86 CCPU; original max BOP-index check is unchanged. No added defensive predicate in these four points.",
+      "disposition": "not-redundant-defense"
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmi32.h",
+      "sha256": "7244029ce5741d3ac9f8ea7ff89b2dc014285b2f532fb45264750ae5e87d41bb",
+      "xp_blob": "48f7629d2d40005a89ff21f20476bfc09c876923",
+      "nonerror_points": 9,
+      "nonerror_lines": 21,
+      "ledger_ids": [
+        "X00159",
+        "X00160",
+        "X00161",
+        "X00162",
+        "X00163",
+        "X00164",
+        "X00165",
+        "X00166",
+        "X08304"
+      ],
+      "finding": "Conditional differences avoid kernel TEB/native LSL and no-op selector-cache paths in CCPU; select actual emulator descriptor/cache functions. SDK x86 LDT_ENTRY prevents duplicate typedef. Width-aware frame/iret declarations have actual callers in dpmiint/int31 and definitions in stack.c; declarations add no defensive policy. Behavioral checks in those implementations remain separately auditable.",
+      "disposition": "not-redundant-defense"
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiint.h",
+      "sha256": "f14452e77c840364afacb1b4cf4a6eb87f291ab2a0e1adf3a0f889999f0e3ce4",
+      "xp_blob": "888670dbd19438fdbba88196e8bcf0e8dcb8adb6",
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "ledger_ids": [
+        "X00214",
+        "X00215",
+        "X00216"
+      ],
+      "finding": "Selected CCPU path uses Get/SetRegisterByIndex in DpmiOp0f. ModRM index3 denotes EBX; XP duplicates ECX there. Keep EBX getter/setter correction and CCPU branch selection; no added defensive condition.",
+      "disposition": "not-redundant-defense"
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_cadence": "0/10",
+  "source_hashes": {
+    "src/mvdm-host/dpmi32/dpmiselr.c": "2df014fc78864f6ff229b76bb593488fd61a9bf1f5ca922373fe9ca81cb3ca7a",
+    "src/mvdm-host/dpmi32/modesw.c": "feecaf3e6538bc1c22f4056181eed0931832692469ee82e5e0e34397ff8f8f20",
+    "src/mvdm-host/dpmi32/dpmimscr.c": "3b08968f43235b1a3291a309e39cb4520c920f8dbbf9b93a48a25a2d0901b117",
+    "src/mvdm-host/dpmi32/stack.c": "3ea76966160edd14de62cc211e515b44ac8657c9075e2b7d8bfb8a1ab0c7af77",
+    "src/mvdm-host/dpmi32/int31.c": "07fd948f627f98a70975d20d0625473e90d942fbf682584e21aa1d70ed573797",
+    "src/mvdm-host/dpmi32/dpmiint.c": "d5562074badd153c8276d3cb3576e937ab3bb5cf2cdceb8808fdd3441e52713d",
+    "src/mvdm-guest/dpmi/dxboot.asm": "e0c3b8fa848fd5261657a534bc4358c2fdbc42a626fb885fd392c7b71d1c7c5f",
+    "src/mvdm-guest/dpmi/pmdefs.inc": "52197722a8be4229b9ae7ef66ff66fc6a6f88b7ad1e7d8bdce863cb9181445b8",
+    "test/integration/ccpu/cpu40_descriptor_domain_fixture.c": "6152cb734c8e66c61a03f80e3e097232da35f56c9a1ba05a9c166af8f6a304e2"
+  }
+}

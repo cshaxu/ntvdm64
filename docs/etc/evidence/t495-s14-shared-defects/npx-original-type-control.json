@@ -1,0 +1,53 @@
+{
+  "scope": "Restore XP IU16 NPX interrupt temporary, align SoftPC sentinel comparison and remove redundant dispatch cast. No change to NT hook or PIC handling.",
+  "source_sha256": "f3f7704eea0092468172fe5e03ab1ba9c53401c62a94960142ac7780556491fc",
+  "producer": "Selected NTVDM ica_intack -> ica_accept -> ica_scan_irr excludes IMR bits and returns ICA_INTACK_REJECT (-1) if no vector. Successful vector range is 0..255. IU16 conversion maps -1 to 65535, checked before hook/dispatch.",
+  "comparison": {
+    "softpc_head": "4f1966a0d23c0cf524c4e673be84186f18612357",
+    "shared": "XP IU16 declaration; (IU16)-1 comparison; original do_intrupt argument.",
+    "retained_nt_difference": "nt_inthk.h and host_hwint_hook to honor VdmInstallHardwareIntHandler."
+  },
+  "synthetic_controls": {
+    "after-SPC386.log": "PASS 2056 exact-function stubbed-PIC/callback cases",
+    "after-SPC486.log": "PASS 2056 exact-function stubbed-PIC/callback cases",
+    "before-SPC386.log": "PASS 2056 exact-function stubbed-PIC/callback cases",
+    "before-SPC486.log": "PASS 2056 exact-function stubbed-PIC/callback cases"
+  },
+  "formal_units": {
+    "passed": [
+      {
+        "suite": "ccpu-npx-dispatch",
+        "architecture": "x86",
+        "nativeRuns": 2
+      }
+    ]
+  },
+  "unit_cases": "Current source projector: IF clear, masked/no vector, host/guest ownership, vectors 0 and 255, plus SPC486 NE non-returning numeric-fault path. Both profiles passed.",
+  "limitations": [
+    "Source-body tests use stubbed PIC/NT callback, not full guest instruction execution. Synthetic exhaustive NE stub returns whereas formal unit models numeric fault via longjmp.",
+    "Original IU16 assignment emits C4244 in /W4 synthetic compile; defined conversion for valid signed producer range, not an unchecked wider-vector contract.",
+    "Initial runner invocation with unsupported --architecture rejected before testing; corrected invocation passed."
+  ],
+  "mirror_patch": {
+    "added": 3,
+    "removed": 3
+  },
+  "unit_patch": {
+    "added": 3,
+    "removed": 0
+  },
+  "round_removed_points": 1,
+  "round_removed_lines": 2,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 7,
+  "remaining_points": 5391,
+  "remaining_lines": 37395,
+  "modified_mirror_files": 3,
+  "cleanup": "Owned test processes exited; temporary binaries/objects removed after hash capture. No runtime/media copy used.",
+  "binary_sha256": {
+    "after-SPC386.exe": "8e3c15af3f978fe2ead03bcbb9544117eda5a6a592f83875c1e7f9d79ca484a5",
+    "after-SPC486.exe": "9bc8a5bbd37f900fecdfd9c3e5bc3a2d2554132a51ec5ae8b413d5bdadc31a37",
+    "before-SPC386.exe": "a21a35fa65191178ab537db92c0efa56b25335b5aa5155ae3d207fe1d61154e6",
+    "before-SPC486.exe": "817a8b957bb8903a721572c609445edb63f0c352ec754b10a580a47310fa81d2"
+  }
+}

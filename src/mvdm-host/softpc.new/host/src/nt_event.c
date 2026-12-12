@@ -502,8 +502,7 @@ DWORD nt_event_loop(void)
                                return (0);
                            }
 
-                       if (!mvdm_keyboard_history_begin(&nt_keyboard_history))
-                           DisplayErrorTerm(EHS_FUNC_FAILED,ERROR_INVALID_DATA,__FILE__,__LINE__);
+                       mvdm_keyboard_history_begin(&nt_keyboard_history);
 #line 478
                        nt_process_keys(&InputRecord[loop].Event.KeyEvent);
                        mvdm_keyboard_history_end(&nt_keyboard_history);

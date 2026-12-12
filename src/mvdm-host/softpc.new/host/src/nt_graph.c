@@ -2516,8 +2516,8 @@ int original_text_video_copy(mvdm_softpc_text_video *copy)
     if (height <= 0 || height > FONT_MAX_HEIGHT) return 0;
     memset(copy, 0, sizeof(*copy));
     copy->font_height = (unsigned)height;
-    copy->columns = now_width > 0 ? (unsigned)now_width : 0;
-    copy->rows = now_height > 0 ? (unsigned)now_height : 0;
+    copy->columns = (unsigned)now_width;
+    copy->rows = (unsigned)now_height;
     copy->attribute_font_select = get_attrib_font_select();
     copy->cursor_column = get_cur_x();
     copy->cursor_row = get_cur_y();

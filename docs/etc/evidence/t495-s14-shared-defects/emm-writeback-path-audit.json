@@ -1,0 +1,22 @@
+{
+  "scope": "EMM enabled writeback original branch: investigation remains open.",
+  "path": "src/mvdm-host/softpc.new/base/dos/emm_mngr.c",
+  "sha256": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+  "ledger_id": "X02055",
+  "observations": [
+    "Only nonerror point enables original writeback functions under CCPU through #elif defined(CCPU). Not an added entry check.",
+    "Original NTVDM EMM initialization connects physical pages as SAS_RAM. Current source-wide SAS_MM_LIM token search finds enum/trace plus two SAS byte/word consumers, but no named production setter.",
+    "SAS LIM cases reference LIM_b_write/LIM_w_write. Presence in the linkage does not itself prove runtime necessity. Existing canonical native EMS tests exercise shared mapping, not software patch_pages."
+  ],
+  "remaining": "Close indirect/dynamic memory-type producers and supported test routes before deciding whether to restore original branch. If unreachable, compare removal of dead caller branches against retaining enabled callee; do not introduce stubs/second path solely to satisfy linking.",
+  "status": "pending-owner-path-proof",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "followup": {
+    "type_writer": "memory_type is local to ccpusas4.c. c_sas_connect_memory writes it; write_self_mod macro has no call site.",
+    "named_producers": "ROM, video, UMB/VDD, EMM init and sas_init pass only RAM/ROM/VIDEO/VDD(IN IO)/INACCESSIBLE. accessfn/vector wrapper forwards type without creating a new type. Export metadata/assembly search found no separate setter reference.",
+    "tests": "Named test calls use RAM,ROM,VIDEO and numeric4 (SAS_IO), not numeric5 SAS_MM_LIM.",
+    "interpretation": "Evidence supports current software LIM writeback being unused by normal native mapping; retained original SAS branches still form a compile/link dependency. This is a build-branch adaptation, not a runtime defensive predicate.",
+    "minimality_limit": "Restoring callee condition alone leaves original selected SAS references unresolved. Removing both caller branches adds new XP departures; no stub or new runtime branch introduced. Full original-branch minimization decision remains pending; do not use prior link-only rationale as runtime proof."
+  }
+}

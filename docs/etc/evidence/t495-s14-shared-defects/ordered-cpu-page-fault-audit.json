@@ -1,0 +1,175 @@
+{
+  "scope": "Ten fixed-XP file diffs, current task/debug and fault-hook consumers. No source edits.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_page.c",
+      "sha256": "9dbf65793c41400525cc757e080a51cd106df2b631aca8b40182b6dd29c0653c",
+      "xp_blob": "540e554f0cb54c8984fd302b0658362c0e7b6a24",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10658"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_page.h",
+      "sha256": "4a6df14622e8b7c36e84d6fd97984caa66b6b3120a1c279712226865049c6b7b",
+      "xp_blob": "1fa17eefba1717c4554a0bc61fb695b192a64359",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10659"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_reg.c",
+      "sha256": "f961ebdc80ef89ac9a13f74d7c79fc9b37936fbd3a12e25139e8a557837f349a",
+      "xp_blob": "d6541729aa583b84a33d506bfdfd3e39b96f9b9a",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10660"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_reg.h",
+      "sha256": "e8748b6ea3eddcc6244f928f126cd5744b7eb2249b7335e6594bc5ca6e6c137a",
+      "xp_blob": "705b73030fd272c5ec490ec126ff3dc4b7c75ed5",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X10661"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_stack.c",
+      "sha256": "d637321b1576ee291cd93b8b72bacac47da9c39e7324fd05ed7eb29a9d4f492b",
+      "xp_blob": "1e6d95e082d401b9a619dd39ccb3559d0e4a3a57",
+      "nonerror_points": 3,
+      "nonerror_lines": 3,
+      "ledger_ids": [
+        "X10662",
+        "X10663",
+        "X10664"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_stack.h",
+      "sha256": "96b7a2df79684caa2339e322cf4e16c6b749e2617bbfff5d262a77fde4dae6a2",
+      "xp_blob": "e1722d75da242726729c8107b159be0d695c5e53",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X10665",
+        "X10666"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c",
+      "sha256": "e11fe4428fb59b8747c7c954cff0d0c4f094e5d089427c31a014234b907bda43",
+      "xp_blob": "bbf9cabe5a821a42e0fa8870a6490d3e362fdcba",
+      "nonerror_points": 4,
+      "nonerror_lines": 4,
+      "ledger_ids": [
+        "X10667",
+        "X10668",
+        "X10669",
+        "X10670"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c",
+      "sha256": "b35540e1a8d3ef7bd67b26e2c0b53e530498f1254fcfe35d2b7a052776dbd14d",
+      "xp_blob": "9247748adf41ed72ac3d377485d269e52381a822",
+      "nonerror_points": 5,
+      "nonerror_lines": 7,
+      "ledger_ids": [
+        "X01031",
+        "X01034",
+        "X10671",
+        "X10672",
+        "X10673"
+      ],
+      "finding": "TSS trap bit sets architectural DR6.BT and the separate pending event consumed by c_main; header supplies that state. No new rejection check. Other differences are excluded paths/diagnostic lines."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c",
+      "sha256": "041d144382d87c9896e95f1a2662a16d1d39a0f3b8f29cf4e847bc9e04c65046",
+      "xp_blob": "69fe8c7670caaa76717d442c9b4ec4454de9ef20",
+      "nonerror_points": 16,
+      "nonerror_lines": 26,
+      "ledger_ids": [
+        "X01038",
+        "X01039",
+        "X01040",
+        "X01041",
+        "X01042",
+        "X01043",
+        "X01044",
+        "X01045",
+        "X01046",
+        "X01047",
+        "X10674",
+        "X10675",
+        "X10676",
+        "X10677",
+        "X10678",
+        "X10679"
+      ],
+      "finding": "Five hook-condition brace repairs keep c_cpu_continue and fault-state clearing conditional on actual host acceptance. XP lacked braces and continued even when hook declined; restore would bypass guest exception delivery. Cases148/149 execute actual CCPU guest-handler continuation on both profiles; do not claim coverage of all five branches."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c",
+      "sha256": "e78cde94a16db1463fd19bbbcdebc765d4c880b0ab7f4ce0d02200dc6486b3fd",
+      "xp_blob": "4d5980331142e72b3a2924e1b7cbbc51098c5db5",
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X10680",
+        "X10681"
+      ],
+      "finding": "Diff contains excluded configuration bodies and #line restoration only; no added runtime defensive predicate."
+    }
+  ],
+  "tests": [
+    {
+      "profile": "msvc-x86-release",
+      "case": 148,
+      "exit_code": 0,
+      "output": "PROTECTED_FAULT_DECLINE_CPU case=148 pass=1 sp=7fa saved_flags=3202 bx=beef\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-release",
+      "case": 149,
+      "exit_code": 0,
+      "output": "PROTECTED_FAULT_DECLINE_CPU case=149 pass=1 sp=7fa saved_flags=202 bx=beef\n",
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 148,
+      "exit_code": 0,
+      "output": "PROTECTED_FAULT_DECLINE_CPU case=148 pass=1 sp=7fa saved_flags=3202 bx=beef\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    },
+    {
+      "profile": "msvc-x86-spc386-release",
+      "case": 149,
+      "exit_code": 0,
+      "output": "PROTECTED_FAULT_DECLINE_CPU case=149 pass=1 sp=7fa saved_flags=202 bx=beef\n",
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df"
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

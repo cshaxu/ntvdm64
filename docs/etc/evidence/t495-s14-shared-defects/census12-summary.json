@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 4966,
+      "nonerror_lines": 11075
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 426,
+      "nonerror_lines": 26324
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "status": "lexical census complete; semantic review and decisions remain pending"
+}

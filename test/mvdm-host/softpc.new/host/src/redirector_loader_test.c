@@ -72,7 +72,7 @@ int main(int argc,char **argv)
     CHECK(load_calls==1 && proc_calls==0 && bad_close_calls==0);
     for(i=1;i<=9;++i){
         reset_fixture();fail_export=i;
-        CHECK(!LoadVdmRedir());CHECK(!IsVdmRedirLoaded());CHECK(!hVdmRedir);
+        CHECK(!LoadVdmRedir());CHECK(!IsVdmRedirLoaded());
         CHECK(detached==1);CHECK(!GetModuleHandleA(dll_path));
         CHECK(load_calls==1 && proc_calls==i && bad_close_calls==0);
         fail_export=0;

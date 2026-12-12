@@ -1,0 +1,57 @@
+{
+  "scope": "Complete pinned-XP diffs plus current providers and isolated directory control.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.c",
+      "sha256": "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548",
+      "xp_blob": "ce344ab413db946c9a02908a1468b25ec69c6458",
+      "nonerror_points": 2,
+      "nonerror_lines": 8,
+      "ledger_ids": [
+        "X08220",
+        "X08349"
+      ],
+      "finding": "Only guest filesystem/NT-path bindings and three callback pointer types differ outside exclusions. doswow.h types are WINAPI; actual WOW wdos provider compiles /Gz and wkman passes those callbacks in LFNInit. Current worker callers must use matching callback ABI. No defensive predicate added."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.h",
+      "sha256": "c76518c83f6d0b9d97d4c6e4808c08cdfd1a0e1660b185576bb6d302abdf78ee",
+      "xp_blob": "0bc515eea516615736e03b9f94411bca4ba70f39",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00127"
+      ],
+      "finding": "PFNSRCSTRINGTOUNICODESTRING targets macro aliases RtlAnsiStringToUnicodeString/RtlOemStringToUnicodeString; NTAPI preserves actual native x86 calling convention. Not a defensive input branch."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demsrch.c",
+      "sha256": "cabaa09ea09a57ab2960ce7800262c192e16d0b59656fad6cd57e52fb7c71a40",
+      "xp_blob": "b420fd2cc504a85d01175956f8162588d41c6a14",
+      "nonerror_points": 5,
+      "nonerror_lines": 20,
+      "ledger_ids": [
+        "X00130",
+        "X00131",
+        "X00138",
+        "X00139",
+        "X00140"
+      ],
+      "finding": "Restart hint preserves buffered successor when original remembered directory entry disappears during buffer reclamation. Real FileFindLast query can return end while unread buffer exists; SearchFile checks LastQueryStatus before reopen. Build-only current-body control125/125; removing only close status reset yields5 failed reclamation assertions. Six natural query-end cases pass in both. Evidence is actual host directory functions, not guest INT21 acceptance. Keep algorithm repair and mapped-path binding."
+    }
+  ],
+  "control": "search-status-control.json",
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_cadence": "0/10",
+  "provider_hashes": {
+    "src/compat/dem_restart_hint.c": "215eb2a4bd8977741a0f86440f452e2307798a0d35617a9172ab587a280079f9",
+    "src/mvdm-host/inc/doswow.h": "66153abc079f6b455bd89296f16fd2d1600a3acbdb8028daa118135a014af240",
+    "src/mvdm-host/wow32/wdos.c": "cda779b0d128004849fe1595e89af8410a74e4e9227a338e643d4e79893f1e76",
+    "src/mvdm-host/wow32/wkman.c": "ba1aaed2622a4acf80eb4e757ceffcac1007e65e17a706c1b411eb3ccf000b8f",
+    "test/integration/dem_directory_reset_test.c": "9184918a04bf9a6aecf99471985d3bfbac13e6ec7f41ff0617c293efa9edbda1",
+    "build/.ninja/msvc-x86-release/wow32/build.ninja": "613c1767a79a6e9188baa8c6d77df394361a752996fc71b9fc0e9e11b4f77b46"
+  }
+}

@@ -590,7 +590,6 @@ closeAndReturnError:
 #endif
 
     if (hVdmRedir != NULL) FreeLibrary(hVdmRedir);
-    hVdmRedir = NULL;
 #line 584
     return FALSE;
 }

@@ -1,0 +1,34 @@
+{
+  "scope": "Actual demsrch FileFindLast/FileFindClose/FileFindReset with real NT directory queries in build-owned directories. Not guest INT21 or end-to-end SearchFile acceptance. Baseline existing scenarios still assign LastQueryStatus after separately establishing natural query end with unread buffer.",
+  "baseline": {
+    "exit": 0,
+    "summary": "assertions=125 failures=0",
+    "natural_query_cases": 6,
+    "failures": [],
+    "files_cleaned": true
+  },
+  "remove_status_reset_only": {
+    "exit": 1,
+    "summary": "assertions=125 failures=5",
+    "natural_query_cases": 6,
+    "failures": [
+      "FAIL reclamation preserves errors and reopens normal end",
+      "FAIL reclamation preserves errors and reopens normal end",
+      "FAIL reclamation preserves errors and reopens normal end",
+      "FAIL reclamation preserves errors and reopens normal end",
+      "FAIL reclamation preserves errors and reopens normal end"
+    ],
+    "files_cleaned": true
+  },
+  "source_hashes": {
+    "src/mvdm-host/dos/dem/demsrch.c": "cabaa09ea09a57ab2960ce7800262c192e16d0b59656fad6cd57e52fb7c71a40",
+    "src/compat/dem_restart_hint.c": "215eb2a4bd8977741a0f86440f452e2307798a0d35617a9172ab587a280079f9",
+    "test/integration/dem_directory_reset_test.c": "9184918a04bf9a6aecf99471985d3bfbac13e6ec7f41ff0617c293efa9edbda1"
+  },
+  "fixture_hashes": {
+    "control.c": "c0b2b0caed953c98ca2cb4a81ed13038e6e56295b6b77630be094f00c079bf84",
+    "old-body.h": "9c1456b1536143554e77b5ec17b9195723320315d4ff84589bbc55be09fa6f8f",
+    "probe.c": "5d50a25164ad8d6ae9250d7e1b42c6aa0cb5a9d4dc0239362b5ceb31e7744512"
+  },
+  "conclusion": "Natural NtQuery end status can coexist with unread entries. Current close resets status before discarding buffer; removing it violates five reclamation assertions. SearchFile source consumes that status before reopen. Retain repair, do not classify as redundant defensive branch."
+}

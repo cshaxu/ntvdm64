@@ -1,0 +1,84 @@
+{
+  "head": "8c169c1ff9c87e3882300cc4487ed096e69eeae7",
+  "ordering": "First four raw-differing files in mirror census and corresponding register entries; include all points for each file, not only lexical if hits.",
+  "rows": [
+    {
+      "path": "src/mvdm-host/dbgdll/dbgdll.c",
+      "sha256": "057c24011cf361cdf936d5f6f7410db17a8ff5bbee6d59866ae57660a6d5f50f",
+      "xp_blob": "7dc1d44905a37a9bafca7626da9bdf9bf86a4e5a",
+      "nonerror_points": 3,
+      "nonerror_lines": 6,
+      "disposition": "No added defensive condition; retain ABI/register-provider adaptation.",
+      "reason": "Three WINAPI annotations match original WINAPI loader callbacks and DLL entry."
+    },
+    {
+      "path": "src/mvdm-host/dbgdll/excptn.c",
+      "sha256": "d16f40925c205ac054abf82ff211ba39295432b7a2f8bce8ccdc8d50518e698a",
+      "xp_blob": "8703e3377f306ba9e1285197d49f95fa4b4d7c84",
+      "nonerror_points": 20,
+      "nonerror_lines": 66,
+      "disposition": "No added defensive condition; retain ABI/register-provider adaptation.",
+      "reason": "Register access uses live CCPU getters/setters; non-MONITOR getIntelRegistersPointer returns0. Final WINAPI matches original loader callback."
+    },
+    {
+      "path": "src/mvdm-host/dbgdll/module.c",
+      "sha256": "10ce44567f8532b4f246ffdea2751855e4fb0fcc3ff849700ae04014d6e6996f",
+      "xp_blob": "9cade39f5c41873eac5c1b029be355e317e0ab07",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "disposition": "No added defensive condition; retain ABI/register-provider adaptation.",
+      "reason": "One WINAPI callback annotation matches original dbg.c GetProcAddress cast."
+    },
+    {
+      "path": "src/mvdm-host/dbgdll/segment.c",
+      "sha256": "90dbb013d4a4465770db248ec6e7b35dd4e8c556b90e49fba45e4442aed45db1",
+      "xp_blob": "b0c687042ad0980755e1f479a31423fd97f31515",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "disposition": "No added defensive condition; retain ABI/register-provider adaptation.",
+      "reason": "One WINAPI callback annotation matches original dbg.c GetProcAddress cast."
+    }
+  ],
+  "updated_ledger_ids": [
+    "X00001",
+    "X00002",
+    "X00003",
+    "X00004",
+    "X00005",
+    "X00006",
+    "X00007",
+    "X00008",
+    "X00009",
+    "X00010",
+    "X00011",
+    "X00012",
+    "X00013",
+    "X00014",
+    "X00015",
+    "X00016",
+    "X00017",
+    "X00018",
+    "X00019",
+    "X00020",
+    "X00021",
+    "X00022",
+    "X00023",
+    "X00024",
+    "X00026"
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "remaining_raw_points": 11627,
+  "remaining_raw_lines": 160732,
+  "modified_mirror_files_since_checkpoint5": 0,
+  "next_file": "src/mvdm-host/dos/command/cmdconf.c",
+  "evidence": [
+    "src/ntvdmd-dll/target.cmake: actual x86 imports and DbgDllInitialize@12 entry",
+    "src/mvdm-host/dbg/dbg.c: WINAPI casts for all five exported callbacks",
+    "src/mvdm-host/softpc.new/host/src/stubs.c: non-MONITOR register-pointer provider returns0",
+    "src/mvdm-host/inc/softpc.h: selected register accessor declarations"
+  ],
+  "validation": "Read-only complete fixed-XP blob diff and actual consumer/producer review. No new runtime test or debugger runtime behavior claim."
+}

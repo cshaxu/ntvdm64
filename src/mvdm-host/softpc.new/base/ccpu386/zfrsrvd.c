@@ -4838,7 +4838,7 @@ VOID DoNpxException() {
 void TakeNpxExceptionInt()
 {
 	IU32 hook_address;	
-	IS32 cpu_hw_interrupt_number;
+	IU16 cpu_hw_interrupt_number;
 
 	NpxIntrNeeded = FALSE;
 	NpxFIP = NpxExceptionEIP;
@@ -4865,12 +4865,12 @@ void TakeNpxExceptionInt()
 	if (GET_IF())
 	{
 		cpu_hw_interrupt_number = ica_intack(&hook_address);
-		if (cpu_hw_interrupt_number == -1)
+		if (cpu_hw_interrupt_number == (IU16)-1)
 			return;
 #line 4866
 		EXT = EXTERNAL;
 		if (!host_hwint_hook(cpu_hw_interrupt_number))
-			do_intrupt((IU16)cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
+			do_intrupt(cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
 #line 4868
 		CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
 	}

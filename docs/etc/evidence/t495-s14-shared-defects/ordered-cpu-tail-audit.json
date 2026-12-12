@@ -1,0 +1,193 @@
+{
+  "scope": "Ordered remaining CPU mirror audit; ntthread lifetime remains partially unresolved. Source checks are not runtime acceptance.",
+  "softpc_head": "88c9d2774bdd81d09592d427f83fb3706fee4b26",
+  "softpc_state": "Read-only working source; includes concurrent uncommitted changes, per-file hashes identify compared bytes. Not a delivered-baseline claim.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h",
+      "sha256": "c7f29a0126499fb05a1a32620c43f3580f1ce56a1cad5b02fe126b1de8e77145",
+      "xp_blob": "9bf724ac3e5e45c976e4ecce35acbec6609905ee",
+      "raw_points": 430,
+      "raw_lines": 1979,
+      "nonerror_points": 215,
+      "nonerror_lines": 215,
+      "finding": "215 paired non-CCPU arms; 1308 retained nonblank lines have exact content equality. Nonclosing retained logical lines match XP. 216 closing #endif markers retain shifted diagnostic numbers; restore occurs before next retained code. Raw diff is not zero.",
+      "softpc_sha256": "c4479cc4caee0f8016a534aea274b31ced6ab7b2a866c89f10c93d98732a48cd"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/iret.c",
+      "sha256": "ecea707db5d78db6362313e38fdc53fc493cb489ea981ba3144f0d0048384621",
+      "xp_blob": "26d8af112674caa594f18ecc4b7fc46c2b42497e",
+      "raw_points": 2,
+      "raw_lines": 7,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "2fa4a5d11aa873b8b91c310705389486d0fa7bfddf6ee47977d2988dcd2dc098"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/jmp.c",
+      "sha256": "2c45f2261b096b320908ed5229bc087efcc17940b77bdafb87685035ce8d58c3",
+      "xp_blob": "5df44e451743bebdc6e747c94dc04482e1caba29",
+      "raw_points": 6,
+      "raw_lines": 21,
+      "nonerror_points": 3,
+      "nonerror_lines": 3,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "9674820a67e72fef6b1b513d235577d0da5733987aa617b90780747246f1c7a8"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/lgdt.c",
+      "sha256": "fd1c4f19f46fc9f156699dca48bf7be10034df973a701e52a3972cf133019a88",
+      "xp_blob": "95ab828cdc15ae95f2fb08d4de66771e8601b72e",
+      "raw_points": 6,
+      "raw_lines": 12,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "f18d8ff77f434c55c006fdf8b0193aa9bb8bc6fbc3addb195f00e7a8457897c1"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/lidt.c",
+      "sha256": "fd2618e821827bf4997c2c713257bac15c3defa8c132af6fab41b6bf059eec6d",
+      "xp_blob": "0943553baedc4b37ba13883b9166f8cac43268ce",
+      "raw_points": 4,
+      "raw_lines": 8,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "cba8d5ffcc18b7f077ef787f3f2ec99dc921952c900192185345ac6be8e7e216"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/localfm.c",
+      "sha256": "3d572057f37ab640cda3d921b9231471801e21d0deb39dd672e442ed8027529a",
+      "xp_blob": "6e84bc46c53c9d29793586419c87c6b02499abfa",
+      "raw_points": 1,
+      "raw_lines": 3,
+      "nonerror_points": 1,
+      "nonerror_lines": 3,
+      "finding": "Original Cpu/Sas/Video vector storage selected by worker source-groups; added evidgen.h and sas.h provide complete VideoVector/SasVector definitions. No defensive predicate.",
+      "softpc_sha256": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/lxs.c",
+      "sha256": "c134c41e4753fac57e0da60cd86ec88c4d82b792e91c95538a5e482ace0aec43",
+      "xp_blob": "7e8f22dad977f32962d7b2a8c92f8ebd00191aa7",
+      "raw_points": 10,
+      "raw_lines": 25,
+      "nonerror_points": 5,
+      "nonerror_lines": 5,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "8afbafb96ce9f89e7fd5b8f9762c6d4db2e652dbfd02b85512b403d2bcc98ffa"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/mov.c",
+      "sha256": "a102e4630896db7b0cd748e3db58f7e5be32a02c4157ddef41d6a9babaa78fc9",
+      "xp_blob": "b7929b455dda9fc899cff11acb78c2be0482b7bc",
+      "raw_points": 1,
+      "raw_lines": 5,
+      "nonerror_points": 1,
+      "nonerror_lines": 5,
+      "finding": "SPC486 CR0.WP change invalidates cached write permissions. Same source repair as current SoftPC; keep, not a defensive check. No new runtime test in this round.",
+      "softpc_sha256": "c0bc6ad6946c0b89b698d396fb81d4595691f7fb3940d7ac5c3c9952dcbbb4a3"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "sha256": "67c62b300f8650fd286010d09fa0b68658939c39f340a456219f2c7721e72595",
+      "xp_blob": "48f79d8d9c712347e0f6ce44d1f5693a24457ac1",
+      "raw_points": 6,
+      "raw_lines": 36,
+      "nonerror_points": 6,
+      "nonerror_lines": 36,
+      "finding": "Frame-identity unwind retained per prior lifetime control. Completion no-frame guard X00213 remains pending; not approved by this pass.",
+      "softpc_sha256": "bb64ccf2a407476eab23e4c67632e645035859548e34070fc13427123c3ad5dd"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.h",
+      "sha256": "e9801f25759a41d1bc0fbdf47aa4dd5bc080d508fbd8a969d11fd9de04cf7639",
+      "xp_blob": "a78d7bb5edca6cf72aa107275ea8915cac8589b0",
+      "raw_points": 1,
+      "raw_lines": 3,
+      "nonerror_points": 1,
+      "nonerror_lines": 3,
+      "finding": "Declarations of retained completion/unwind mechanism; linked to ntthread.c unresolved lifetime item, no independent new branch.",
+      "softpc_sha256": "a30d41e57c90bc0b27366debdaa1e6a23c214cc07d757e9f46c7b43fa636328e"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/out.c",
+      "sha256": "0fbbb2931428b47bccf67349d1761bec8f066183d25375feddb3934f3fb19975",
+      "xp_blob": "21ab73939296910c223a06a51f641602ba0eed6a",
+      "raw_points": 3,
+      "raw_lines": 6,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "c0e05c495ee87de17d8adff7263a8ea433dd96bbb2b65f20782417df0599dc2f"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ret.c",
+      "sha256": "576cb5b1b21fb5d38216d22d8f47c6d32db7e3be3cd80ed16d7b6bfa1f538920",
+      "xp_blob": "1967447370743e140b94663c34fcaecbfdf1511a",
+      "raw_points": 2,
+      "raw_lines": 7,
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "e98e56b920791e30fe5f1e27889056965d05f43bc5afa5d4ed0be43ba9d6e8eb"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/sgdt.c",
+      "sha256": "9d06f12d1961c050b19a5d92a0c0e6b198c7aecd84dfaaa9ac5103c1e4c62bab",
+      "xp_blob": "90012c0e92ff1a97e38fd5ce036fc7e5a9746bb0",
+      "raw_points": 4,
+      "raw_lines": 8,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "3e8cc8222117d1459f6a20b58b4b3584e471b31afb3f35e38a1c9457fb34017f"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/sidt.c",
+      "sha256": "d48c23e5f9a773db3d769036206d57d2e60d75c51f6f36238f83ef0acc0441a3",
+      "xp_blob": "6e1911c1d63db1780253173f2bb3b66383c69abd",
+      "raw_points": 4,
+      "raw_lines": 8,
+      "nonerror_points": 2,
+      "nonerror_lines": 2,
+      "finding": "Only excluded configuration bodies and numeric diagnostic line restoration; no added runtime defensive check.",
+      "softpc_sha256": "be92f65e6e0d6ace5b135e1239e992d6944041afe3e76fe9899a9dffb209dbd9"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "sha256": "f3f7704eea0092468172fe5e03ab1ba9c53401c62a94960142ac7780556491fc",
+      "xp_blob": "ead9baec8e72a39408dd8384af9587131ea0fc4e",
+      "raw_points": 5,
+      "raw_lines": 12,
+      "nonerror_points": 4,
+      "nonerror_lines": 10,
+      "finding": "Retain no-vector rejection: original selected ICA can return -1 when PIC mask excludes a raised request; NT hardware callback remains necessary. Restore XP IU16 temporary and compare (IU16)-1, matching SoftPC; remove unnecessary do_intrupt cast.",
+      "softpc_sha256": "1f2dbb318ef1b23bb9b11f705317a5696d8b8e9fede61e873ff1d84063884d08"
+    }
+  ],
+  "cpu4gen_control": {
+    "path": "src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h",
+    "original_blob": "9bf724ac3e5e45c976e4ecce35acbec6609905ee",
+    "excluded_arms": 215,
+    "retained_nonblank_lines": 1308,
+    "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+    "nonerror_points": 215,
+    "nonerror_lines": 215,
+    "raw_points": 430,
+    "raw_lines": 1979,
+    "content_mismatches": 0,
+    "closing_line_mismatches": 216,
+    "nonclosing_line_mismatches": 0
+  },
+  "round_removed_points": 1,
+  "round_removed_lines": 2,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 7,
+  "remaining_points": 5391,
+  "remaining_lines": 37395,
+  "modified_mirror_files": 3
+}

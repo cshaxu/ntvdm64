@@ -466,7 +466,7 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
 
     if (fFailed) {
         DDERollback16(pConversion, To_hwnd, From_hwnd);
-        if (h16) GlobalUnlockFree16(GlobalLock16(h16, NULL));
+        GlobalUnlockFree16(GlobalLock16(h16, NULL));
         return (0);
     }
 
@@ -671,7 +671,7 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
     FREEMISCPTR(lpMem16);
     if (fFailed) {
         DDERollback32(pConversion, To_hwnd, From_hwnd);
-        if (h32) GlobalFree(h32);
+        GlobalFree(h32);
         return (NULL);
     }
 #line 616

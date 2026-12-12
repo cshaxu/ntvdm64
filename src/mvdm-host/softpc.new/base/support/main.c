@@ -323,7 +323,6 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
     InitialiseDosEmulation(argc, argv);
 #endif	/* NTVDM */
 
-  pargc = NULL;
   return 0;
 }
 

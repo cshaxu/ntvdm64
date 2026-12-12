@@ -100,7 +100,15 @@ int main(void)
     failures+=check("only-newest-overlaps",1,'E',0x12,0,0,0,0,1,0,4);
     failures+=check("odd-batch-flush",1,'E',0x12,0,0,0,0,20,0,40);
     failures+=check("untranslated-newest",1,'E',0x12,0,0,0,0,1,1,3);
-    /* This also follows a matched call: stale boundary state must not survive. */
+    /* A hardware release with an empty BIOS buffer survives the BIOS loop.
+     * The next batch must still synthesize both events for the same key. */
+    sas_storew(BIOS_KB_BUFFER_HEAD,0x20); sas_storew(BIOS_KB_BUFFER_TAIL,0x20);
+    memset(history,0,sizeof(history)); history[0].wRepeatCount=1;
+    output_count=0; available=1; fail_first=0;
+    history[0].wVirtualKeyCode='E'; history[0].wVirtualScanCode=0x12;
+    history[0].bKeyDown=FALSE; history[0].dwControlKeyState=0;
+    ReturnUnusedKeyEvents(1); ReturnBiosBufferKeys();
+    failures+=output_count!=1 || output[0].Event.KeyEvent.bKeyDown;
     failures+=check("subsequent-empty-hardware",0,0,0,0,0,0,0,0,0,2);
     return failures ? 1:0;
 }

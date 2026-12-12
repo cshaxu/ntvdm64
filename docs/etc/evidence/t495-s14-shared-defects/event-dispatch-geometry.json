@@ -1,0 +1,46 @@
+{
+  "files": [
+    {
+      "order": 759,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_event.c",
+      "original_blob": "5a6edc2531892467b556b26027128a4b45b7bb2f",
+      "original_sha256": "f515eee09745f016d9e940caaad89631ffd04f957d713abaaeee38dc661f06cb",
+      "current_sha256": "4470af2afef0f63f7c84686f9dbadcfdf299d3d6efce843f1c2cda8c8781f24d",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 91,
+      "raw_lines": 768,
+      "nonerror_points": 37,
+      "nonerror_lines": 142,
+      "exclusions": 31,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 762,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_graph.c",
+      "original_blob": "c23e8c4069f3fce478dfa6cf0b77f9fc1061a6a9",
+      "original_sha256": "04d2d0046f8b9e4a96f149e02cabf005be941e21a7918aeab6fb80f6eedcbf50",
+      "current_sha256": "c2474bc12d616560eb9dc21cc12d75be76359c7d631080022916f94fd4e10700",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 125,
+      "raw_lines": 931,
+      "nonerror_points": 58,
+      "nonerror_lines": 203,
+      "exclusions": 59,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "event": "update_key_history registers the same buffer before one begin/end per KEY_EVENT including adjacent keys. Keyboard synchronization covers replay and throttle reacquisition. Init precedes resume or follows suspension between batches. Keep issuance overflow detection, thread admission and join failures.",
+  "geometry": "Synchronous NtvdmConsoleUpdateText rejects zero and unsigned values over the owner bounds 160x96. Negative signed inputs exceed these bounds after conversion. Configuration only reads fonts and palette. Keep font slot and mode gates.",
+  "tests": [
+    "x86 worker host roots built SPC386 and SPC486",
+    "x86 event admission and before-resume passed. Keyboard contracts 3 passed",
+    "Projected dispatch with stubbed waits and callbacks, lengths 1..40 and 4096 patterns each, 163840 batches and 1679360 keys passed",
+    "softpc-text-video x86 and blocked-video-tick x86/x64 passed",
+    "Model only: unsigned comparison vs clamp for INT_MIN,-1,0,1,limit,limit+1,INT_MAX for each valid owner extent passed"
+  ],
+  "limits": "No guest run or exhaustive OS failure injection."
+}

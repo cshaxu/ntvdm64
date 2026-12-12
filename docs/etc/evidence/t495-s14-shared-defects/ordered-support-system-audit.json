@@ -1,0 +1,170 @@
+{
+  "scope": "13 support/system files audited; one dead cleanup assignment removed. Other prior shared repairs not changed.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/ios.c",
+      "original_blob": "054af8e7b783ac75b95d9d48bb80db0bc46aedbc",
+      "excluded_arms": 24,
+      "retained_nonblank_lines": 837,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 19,
+      "nonerror_lines": 19,
+      "raw_points": 43,
+      "raw_lines": 168,
+      "nonboundary_mismatches": [],
+      "sha256": "f110780acd0b709fb42a18f7b41e1a159ee586d7395ec236dbdaffce638de7ce",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/time_day.c",
+      "original_blob": "f5563a97aaa2a07e068ad5a5799ca210c76c5ed2",
+      "excluded_arms": 22,
+      "retained_nonblank_lines": 296,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 17,
+      "nonerror_lines": 17,
+      "raw_points": 39,
+      "raw_lines": 693,
+      "nonboundary_mismatches": [],
+      "sha256": "413099edbb7ef0eec4843cb697b84b971234e14f4dcf8fb3944795bed5e202a7",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/dummy_nt.c",
+      "original_blob": "bd9cbd99c3b1944de710fa457fdd777f0bdf6291",
+      "excluded_arms": 2,
+      "retained_nonblank_lines": 22,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "raw_points": 3,
+      "raw_lines": 10,
+      "nonboundary_mismatches": [],
+      "sha256": "b6d229e6fbc4d3c890df79b93ea69f7a3549a1c504f6d49746e467bbb373b002",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/idetect.c",
+      "original_blob": "56f6f2ca9c4c3f37683dabf87f2b06c1a84414da",
+      "excluded_arms": 16,
+      "retained_nonblank_lines": 315,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 9,
+      "nonerror_lines": 9,
+      "raw_points": 25,
+      "raw_lines": 129,
+      "nonboundary_mismatches": [],
+      "sha256": "ec4965260e3d2226c6c137c11efd42566a0c1acd25a0c1d2faf8375bd4a29235",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/illegalp.c",
+      "original_blob": "6ef2b2bbd840b0aa923137d1fa0ff6f5c7cd65bc",
+      "excluded_arms": 8,
+      "retained_nonblank_lines": 100,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 4,
+      "nonerror_lines": 4,
+      "raw_points": 12,
+      "raw_lines": 281,
+      "nonboundary_mismatches": [],
+      "sha256": "b94745990881ed94763779ee2f2b346e96f2ff1a9078ae5610393ccbe7288d16",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/timer.c",
+      "original_blob": "620e98095e408de50b3729189cc28b1f2a07b6d1",
+      "excluded_arms": 89,
+      "retained_nonblank_lines": 1906,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 60,
+      "nonerror_lines": 60,
+      "raw_points": 147,
+      "raw_lines": 1028,
+      "nonboundary_mismatches": [],
+      "sha256": "c028149490fed1c0f8f79dbf8bfb23dcef8f987f88ee5619536d3f5fdd077209",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/timestrb.c",
+      "original_blob": "880f543ade75a6feab2e4454c46c165abf8acebb",
+      "excluded_arms": 6,
+      "retained_nonblank_lines": 82,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 3,
+      "nonerror_lines": 3,
+      "raw_points": 9,
+      "raw_lines": 32,
+      "nonboundary_mismatches": [],
+      "sha256": "577eb291d1408254e78546fd5c45667ee57ece6886513b88b6c08a1c596c99b7",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/unexp_nt.c",
+      "original_blob": "cf18e41f3d157db486c76ca5a5c60f8e8e9ca372",
+      "excluded_arms": 2,
+      "retained_nonblank_lines": 75,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "raw_points": 3,
+      "raw_lines": 10,
+      "nonboundary_mismatches": [],
+      "sha256": "0a914be3b2f15db49060e85a7ff460aa914d43b598f685c0625522176d2606f6",
+      "finding": "Exact retained nonblank XP content and nonboundary logical line numbers; no runtime defensive delta."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/main.c",
+      "sha256": "626d743d36ef150a667d7eab464ac1690d5b20d92c80a47a355562fc1217b175",
+      "xp_blob": "bb4b900df89d983a4ae35a8624f313b92fd7a725",
+      "nonerror_points": 1,
+      "nonerror_lines": 6,
+      "finding": "Remove pargc=NULL: no reader exists in current source/test tree or export/assembly references. Original definition/declaration and initial assignment remain. Preparation return/run entry retained for worker activation after initialization."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/terminat.c",
+      "sha256": "66d7b5c68499026fcfa044f9488ccac419eb48e008983a438770e0ddf6abc23e",
+      "xp_blob": "9763caae32f6f442377eaa38166e81f7de8e4470",
+      "nonerror_points": 1,
+      "nonerror_lines": 3,
+      "finding": "Exit authorization precedes original device destruction; current provider waits for ownership, shuts ingress/rundown and closes producers/frontends. Original devices cannot know these producers. No added defensive predicate in mirror; keep ordering."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/at_dma.c",
+      "sha256": "8ebf9a18ecd47b334315047c2f52fd183982c964cc31baf3accf29d5055bfe9c",
+      "xp_blob": "2216dff4024d333f9c35f801d39254a6db668eae",
+      "nonerror_points": 26,
+      "nonerror_lines": 60,
+      "finding": "Shared repairs translate ports to channel indices, include offset0 transfer unit and reverse transfer units while preserving byte order. Loop bound l>=size is transfer algorithm (size=dma_unit_size(channel)), not unrelated validation. Retain existing verified S14 repair."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/ica.c",
+      "sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a",
+      "xp_blob": "894d5362b31027ea9d34b7f7f67544a097804536",
+      "nonerror_points": 64,
+      "nonerror_lines": 73,
+      "finding": "ICW1 snapshots IRR/ISR and cancels corresponding device EOI waits after reset under ICA lock. Original SWPIC_clear_int also uses host_EOI_hook count -1. Keep reset/callback contract and stdcall export wrapper."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/system/rom.c",
+      "sha256": "3d0b4af801d037f0cdc656539c5b0468357fd6d74a07267250d408fb6d19161e",
+      "xp_blob": "73cc1b2b467e40ab1a3ad0a0a608a598fea182a6",
+      "nonerror_points": 22,
+      "nonerror_lines": 23,
+      "finding": "Only functional residual removes UCHAR narrowing of Option ROM CS, already verified in S14. Exclusions/diagnostics otherwise; not defense."
+    }
+  ],
+  "main_cleanup": {
+    "patch_added": 0,
+    "patch_removed": 1,
+    "contract": "pargc has only xt.h declaration, main.c definition and original initial assignment after cleanup. No observation site; do not invent a regression test that reads the unused global to make reset necessary.",
+    "runtime": "No runtime test claimed for dead-store deletion; actual cached support library compilation recorded separately."
+  },
+  "round_removed_points": 0,
+  "round_removed_lines": 1,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 8,
+  "remaining_points": 5391,
+  "remaining_lines": 37394,
+  "modified_mirror_files": 4
+}

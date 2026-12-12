@@ -1,0 +1,83 @@
+{
+  "scope": "Complete fixed-XP textual diff and current provider/caller inspection for four next ordered COMMAND files. No newly executed runtime tests; previous checkpoint unit results are not additional end-to-end acceptance.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "sha256": "71098fbcb666c5bc217b00fdf7dcce91e6b9342aea0fa40521cba71f660dfddc",
+      "xp_blob": "7a04bd1489d810e2ee4f034817e368a61c630244",
+      "nonerror_points": 12,
+      "nonerror_lines": 62,
+      "ledger_ids": [
+        "X00043",
+        "X00050",
+        "X00053",
+        "X00055",
+        "X00056",
+        "X00057",
+        "X00058",
+        "X00059",
+        "X00060",
+        "X00061",
+        "X00062",
+        "X08204"
+      ],
+      "finding": "Current services table binds copied command/environment/handle state before detached thread; prepare_launch can fail on guest image resolution and capture on SAS mapping or allocation. finish releases owned paths and active capture on both completion and launch failure. Original cdecl VOID thread entry needs WINAPI adapter; child process standard handles use child-local binding. Existing MAX_PATH comparison repair includes terminating NUL, not an invented input constraint."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdkeyb.c",
+      "sha256": "80ef34736d842ea160b6c91a3042eca0baf53fe183cbdb5112eba6cd5a13120a",
+      "xp_blob": "aa28a9333f45a68771fb0f2b767844a54efeeaed",
+      "nonerror_points": 1,
+      "nonerror_lines": 5,
+      "ledger_ids": [
+        "X00063"
+      ],
+      "finding": "Only inserted declarations/macros select package GetSystemDirectory and read-only registry projection; original predicates and keyboard algorithm unchanged."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdmisc.c",
+      "sha256": "4a56c81cf3287ac1f28fc770bcdde8eb620492600631b29c97e0758eee0d9625",
+      "xp_blob": "1d366e5e078eafa7b38cb67074e9cb2deacbe6bf",
+      "nonerror_points": 6,
+      "nonerror_lines": 27,
+      "ledger_ids": [
+        "X00064",
+        "X00065",
+        "X00067",
+        "X00068",
+        "X00069",
+        "X00070"
+      ],
+      "finding": "Original CurDirectoryLen advertises MAX_PATH+1=261 while XP array is MAXIMUM_VDM_CURRENT_DIR+4=68; matching storage is a concrete producer/consumer capacity repair. Remaining changes stage current-directory bytes and commit through actual SAS acquire/release; copy failures are real mapping/commit results. No guard added around guaranteed-success numeric set_real_mode call."
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdredir.c",
+      "sha256": "477cac6aee901711c286d4a7afc323faacf1117a91c44590c13d6d64eeb731e3",
+      "xp_blob": "1e81ed5a7f01d1e2b042a09ef6f9ad1e3152f8fb",
+      "nonerror_points": 1,
+      "nonerror_lines": 1,
+      "ledger_ids": [
+        "X08342"
+      ],
+      "finding": "One guest_file_bindings_a include redirects guest temporary/redirection filesystem operations to mapped namespace; original algorithm and predicates unchanged."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_cadence": "0/10",
+  "pending": "cmdenv X08218 remains separately unresolved; do not equate later-file audit with clearing that capacity protocol.",
+  "provider_hashes": {
+    "src/compat/mvdm_command_native_child.c": "dc10d199e51a05ee943edfa362407386a773ea6f5aaf8a435099f0858aff882f",
+    "src/ntvdm-exe/command/source/mvdm_command_binding.c": "d9febfb83621866087fff269ff435f70e306f405d811fc911b511460ce9e106d",
+    "src/compat/include/thread_start_compat.h": "d4cdfebf095bc36dd888c9e7bb44ef0ca407f89869938926b7300613586455a0",
+    "src/compat/include/command_process_binding.h": "157d34f88feaf9f26d0919e76c9e421780f04fb506a16a47ed6477eac582dc1c",
+    "src/compat/include/wow_registry.h": "7361a514e495aba9e625c2467e72393780920fec192162d4ddcabc6e9978dabf",
+    "src/compat/include/guest_file_bindings_a.h": "32fcb5ecfb25f8b5f2d679f1226eddb42ae0e7e651a56411e7979b8bf273e447",
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "14f63bddba44c165dae37d85bdcba8d18aa9b59910dea11c17779d3ef775047e",
+    "tools/build/worker/source-groups.cmake": "35378bfcb3ab521eff65b30521d70a3759b4808cfa50966c6de2bb9ffc1d173b",
+    "src/mvdm-host/dos/command/sources.inc": "a63276600b3c96d45ef91d0cd0dcaa3c9c8ea397d3cf7edf15e03176fcac260a",
+    "test/ntvdm-exe/command/command_capture.c": "4e8a3ffc41b6c408f8f885fbb5afd30c32821b31db5e61b2e9603726b0767c86"
+  }
+}

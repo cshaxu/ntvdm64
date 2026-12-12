@@ -1,0 +1,73 @@
+{
+  "scope": "Four complete fixed-XP diffs. process.c audit started but not complete; its query-size ceilings and producer contracts require follow-up.",
+  "files": [
+    {
+      "path": "src/mvdm-host/inc/suballoc.h",
+      "sha256": "4ec14f3877b649a94386ec8887e14413f579b5007ea11fd0c5613a63b59972ff",
+      "xp_blob": "92db161af6d38171e5383df58ac3a8c6b869929a",
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "ledger_ids": [
+        "X00335",
+        "X00336"
+      ],
+      "finding": "_M_IX86 selects actual 4096-byte commitment granularity while historical i386 profile stays excluded. Original suballoc.c rounds ranges by COMMIT_GRANULARITY and commits that full extent; not a defensive rejection."
+    },
+    {
+      "path": "src/mvdm-host/inc/vdmredir.h",
+      "sha256": "3f3b422372567084bb077e1d9b092a295045f13f4342fd42d3fc6a4fd6f82e74",
+      "xp_blob": "14823521c63ff766087a0cd13c40f77b208ac77a",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00338"
+      ],
+      "finding": "INT constant difference belongs to packaged REDIR interrupt pairing, not a defensive check. Existing S23/S27 pairing evidence retained. Excluded branches/padding are not newly changed or claimed aligned in this defensive pass."
+    },
+    {
+      "path": "src/mvdm-host/inc/vrnmpipe.h",
+      "sha256": "29c7d39dd5ada63c85beb5bb5cc04183beeb4da611faea90ea78de8e9bb0e3e1",
+      "xp_blob": "bc8854ce90b99b91cf48da7dbb5d0b5c5601861a",
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "ledger_ids": [
+        "X00341"
+      ],
+      "finding": "PrivateAsyncState is per-request host lifetime storage: vrnmpipe prepare before I/O, completion and release on failure/completion. Current mvdm_redirector_async.c owns copied request/buffer state beyond synchronous guest-memory access. Not an added defensive predicate. Adapter internal guards remain subject to their own ordered review."
+    },
+    {
+      "path": "src/mvdm-host/oemuni/file.c",
+      "sha256": "ad1d84c349b02f21615814dc9fd3ddbc9b9e7a87d5e194c92b87ef7ec8ff022a",
+      "xp_blob": "95d3abaa91cc43653f73448a4731207e10ae5d1a",
+      "nonerror_points": 20,
+      "nonerror_lines": 49,
+      "ledger_ids": [
+        "X00484",
+        "X00485",
+        "X00486",
+        "X00487",
+        "X00489",
+        "X00490",
+        "X00491",
+        "X00492",
+        "X00493",
+        "X00494",
+        "X00495",
+        "X00496",
+        "X00497",
+        "X00498",
+        "X00499",
+        "X08350",
+        "X08351",
+        "X08352",
+        "X08353",
+        "X08354"
+      ],
+      "finding": "Guest-context branches choose namespace, not defensive rejection. FullPath allocated MAX_PATH UTF16 buffer needs successful bounded result before string scan; OEM result byte count and file-part offset differ for DBCS. Current-directory USHORT cap avoids wrapping 65536 to zero; volume capacities must not advertise caller size+1. ComputerName queries independent UTF16 storage then converts using OEM byte capacity and reports required size/failure. Existing fixture passed CP932 capacities, conversion failures and allocation cleanup; injected-provider cases do not alone establish every host boundary."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_points": 5392,
+  "remaining_lines": 37399
+}

@@ -1,0 +1,24 @@
+{
+  "scope": "Remove duplicate null-owner test only from mvdm_guest_location_acquire_vm. Common static acquire still rejects null/invalid/nonactive owner before resource access.",
+  "contract": "Output lease is cleared first; mvdm_guest_location_linear_address is pure checked segment/offset arithmetic and linear_base addition is checked. No guest read/allocation occurs before common acquire. Null location still fails safely.",
+  "source_sha256": "2a5edf7daed6413abbaa92e50a5f9c6cd4df906fd4fece3a4cb0e52415e8acee",
+  "tests": {
+    "passed": [
+      {
+        "suite": "guest-memory",
+        "architecture": "x86",
+        "nativeRuns": 4
+      }
+    ]
+  },
+  "test_scope": "Current source-projected x86 lease/location/coordination units, not full CPU/guest execution. Added unbound-owner normal and zero-byte accesses must fail with zero outputs; existing inactive/foreign-owner and lifecycle checks retained.",
+  "round_removed_points": 0,
+  "round_removed_lines": 1,
+  "batch_removed_points": 0,
+  "batch_removed_lines": 5,
+  "remaining_points": 5392,
+  "remaining_lines": 37397,
+  "modified_mirror_files": 2,
+  "ledger_id": "X01101",
+  "remaining_insertion_lines": 248
+}

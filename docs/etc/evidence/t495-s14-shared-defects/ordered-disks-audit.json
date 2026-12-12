@@ -1,0 +1,135 @@
+{
+  "scope": "Seven disk mirrors structural XP arm comparison; no original media or physical drive touched.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/diskbios.c",
+      "original_blob": "05e7caacf50b37a28fda01affebef3708b2b7865",
+      "excluded_arms": 27,
+      "retained_nonblank_lines": 884,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 22,
+      "nonerror_lines": 25,
+      "raw_points": 48,
+      "raw_lines": 1151,
+      "content_changes": [
+        {
+          "xp": {
+            "s": "\tsetCX ((UCHAR)(blocks / 256));",
+            "i": 1662
+          },
+          "current": {
+            "s": "\tsetCX (blocks / 65536);",
+            "i": 885
+          },
+          "logical": 1663
+        },
+        {
+          "xp": {
+            "s": "\tsetDX ((UCHAR)(blocks % 256));",
+            "i": 1663
+          },
+          "current": {
+            "s": "\tsetDX (blocks % 65536);",
+            "i": 886
+          },
+          "logical": 1664
+        }
+      ],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "b96c0683127e8e7b66ae7482b6f6c048c222dc91e272710328b4a9d36edfd7ff"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/fdisk.c",
+      "original_blob": "1622d215d5cfc9188c083f6f649e0f7c0bf39376",
+      "excluded_arms": 20,
+      "retained_nonblank_lines": 1654,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 7,
+      "nonerror_lines": 7,
+      "raw_points": 27,
+      "raw_lines": 100,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "4781a9cfd58a51dab5b772f5bec14259294253814963768f1be298c5687ccce8"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/fla.c",
+      "original_blob": "955fc3c916ac2732c4f825b1d9b540de5b2f453a",
+      "excluded_arms": 8,
+      "retained_nonblank_lines": 878,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 7,
+      "nonerror_lines": 7,
+      "raw_points": 15,
+      "raw_lines": 123,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "ffe91b5787363037b521a3f08e91fd602af11fb141944eac2ebf19977cb63037"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/floppy.c",
+      "original_blob": "e05a2eddebacd0bd2582b9d4e9453e92fc72c4f4",
+      "excluded_arms": 33,
+      "retained_nonblank_lines": 2791,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 31,
+      "nonerror_lines": 31,
+      "raw_points": 64,
+      "raw_lines": 2753,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "a6e3a5c0b9ad5d435a2dcd1c54724cca4a8c490644340dcbbbd19a6b54ea1586"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/floppy_i.c",
+      "original_blob": "64937afffcc6dfb2bd2dd58a9d72ca4aa406e670",
+      "excluded_arms": 20,
+      "retained_nonblank_lines": 215,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 15,
+      "nonerror_lines": 15,
+      "raw_points": 35,
+      "raw_lines": 947,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "0c0f2cc0ec1b187d517b722170e398e4e9b5a7d75cc034cca65623753129a32c"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/gfi.c",
+      "original_blob": "2d1e1447c076c85a9e9586d5e9cdd3c90c38b495",
+      "excluded_arms": 14,
+      "retained_nonblank_lines": 264,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 13,
+      "nonerror_lines": 13,
+      "raw_points": 27,
+      "raw_lines": 84,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "0620ecc00bdcbd3c9375156531dd7c925dec4c0032be9022a7aee29ec4b3b446"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/disks/gfi_mpty.c",
+      "original_blob": "6767698205cce6da3a586b2283283c417bf7093a",
+      "excluded_arms": 12,
+      "retained_nonblank_lines": 221,
+      "comparison": "Exact retained line content and logical line numbers; blank lines and EOL encodings omitted only for this analysis, not raw diff accounting.",
+      "nonerror_points": 11,
+      "nonerror_lines": 11,
+      "raw_points": 23,
+      "raw_lines": 52,
+      "content_changes": [],
+      "nonboundary_diagnostic_mismatches": [],
+      "sha256": "42719f414170a4703feed100ba43ca03a7fdd8672bafc3074b9bc1e414c799f9"
+    }
+  ],
+  "finding": "Only retained content changes are read_dasd CX/DX full 16-bit halves already repaired in S14 checkpoint. Other residual census entries are diagnostics; not runtime defensive checks.",
+  "emm_mngr_pending": "Generic structural matcher cannot pair changed #ifndef NTVDM -> #elif defined(CCPU) LIM writeback arm. Current original SAS LIM_b_write/LIM_w_write calls and enabled original definitions inspected; no edit or blanket retention proof from matcher failure. Continue owner/caller audit.",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 7,
+  "remaining_points": 5391,
+  "remaining_lines": 37395,
+  "modified_mirror_files": 3
+}

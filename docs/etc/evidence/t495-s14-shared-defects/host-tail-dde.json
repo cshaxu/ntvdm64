@@ -1,0 +1,52 @@
+{
+  "points": {
+    "X05813": "Disable QuickEdit with extended flags for console input.",
+    "X05834": "Scan code equal to table size is outside byte array.",
+    "X05835": "Scan code equal to table size is outside byte array.",
+    "X08373": "Arena ownership and shrink accounting are functional.",
+    "X08334": "Arena ownership and shrink accounting are functional.",
+    "X05913": "Mouse bridge route is synchronized mutable state. Keep suspend and input queue semantics.",
+    "X05918": "Mouse bridge route is synchronized mutable state. Keep suspend and input queue semantics.",
+    "X05919": "Mouse bridge route is synchronized mutable state. Keep suspend and input queue semantics.",
+    "X05926": "Mouse bridge route is synchronized mutable state. Keep suspend and input queue semantics.",
+    "X05948": "Mouse bridge route is synchronized mutable state. Keep suspend and input queue semantics.",
+    "X05957": "Missing optional registry key differs from access failure.",
+    "X05958": "Missing optional registry key differs from access failure.",
+    "X05974": "Zero would underflow dw-1. OEM expansion can return required length exceeding capacity.",
+    "X05975": "Zero would underflow dw-1. OEM expansion can return required length exceeding capacity.",
+    "X05987": "Console close authorizes worker exit.",
+    "X05990": "Embedded ROM resource route.",
+    "X08360": "Keep raw disk policy on mapped directories including cache paths.",
+    "X08361": "Keep raw disk policy on mapped directories including cache paths.",
+    "X08362": "Keep raw disk policy on mapped directories including cache paths.",
+    "X06105": "Zero height cannot enter decrementing do loop.",
+    "X06134": "Keep V86 base query, released arena and failed translation contracts.",
+    "X06135": "Keep V86 base query, released arena and failed translation contracts.",
+    "X08235": "Retain PCM transfer gates. Reset writes under separate review.",
+    "X08253": "Retain PCM transfer gates. Reset writes under separate review.",
+    "X08255": "Retain PCM transfer gates. Reset writes under separate review.",
+    "X06537": "Removed repeated outer handle checks after successful allocation. See host-tail-dde.json.",
+    "X06545": "Removed repeated outer handle checks after successful allocation. See host-tail-dde.json."
+  },
+  "files": [
+    {
+      "order": 898,
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/wow32/wdde.c",
+      "original_blob": "02166f930961ef50603e0dda676d190b4549b680",
+      "original_sha256": "41fbc37c8a98c9714def3700d8b268f7c8b1197b67e054f66ac270c5851d4800",
+      "current_sha256": "f82e69604db0fbd49b6aa28a59bbf649f70f5552c8c6c21fdaf681c51b53a9df",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 24,
+      "raw_lines": 155,
+      "nonerror_points": 24,
+      "nonerror_lines": 155,
+      "exclusions": 0,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "proof": "Every fFailed assignment is inside the successful outer allocation. WOW16GlobalAllocLock only locks nonzero GLOBALALLOC and restores the handle. WOWGlobalAllocLock16 supplies it on vp success. Reverse conversion explicitly tests h32 before either nested path. No reassignment before rollback.",
+  "tests": "wow-dde x86 projected alias 95, execute 38 and four cases per direction passed. All six conversion failures left zero live and invalid handles. No guest run.",
+  "limits": "Source review for host gates. No claim that PCM resets or all WOW paths have closed."
+}

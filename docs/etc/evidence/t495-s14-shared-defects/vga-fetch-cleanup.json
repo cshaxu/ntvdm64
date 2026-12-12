@@ -1,0 +1,223 @@
+{
+  "scope": "Real CCPU instruction execution and DPMI permission-fault callback; same isolated fixture at F1000/A1000/B1000. No guest OS desktop or display-device execution claim.",
+  "runs": [
+    {
+      "cpu": "386",
+      "mode": "baseline",
+      "case": 181,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "386",
+      "mode": "baseline",
+      "case": 189,
+      "exit": 1,
+      "pass_lines": 0,
+      "fail_lines": 1,
+      "tail": "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+    },
+    {
+      "cpu": "386",
+      "mode": "baseline",
+      "case": 190,
+      "exit": 1,
+      "pass_lines": 0,
+      "fail_lines": 1,
+      "tail": "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+    },
+    {
+      "cpu": "386",
+      "mode": "candidate",
+      "case": 181,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "386",
+      "mode": "candidate",
+      "case": 189,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "386",
+      "mode": "candidate",
+      "case": 190,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "baseline",
+      "case": 181,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "baseline",
+      "case": 189,
+      "exit": 1,
+      "pass_lines": 0,
+      "fail_lines": 1,
+      "tail": "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "baseline",
+      "case": 190,
+      "exit": 1,
+      "pass_lines": 0,
+      "fail_lines": 1,
+      "tail": "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "candidate",
+      "case": 181,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "candidate",
+      "case": 189,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    },
+    {
+      "cpu": "486",
+      "mode": "candidate",
+      "case": 190,
+      "exit": 0,
+      "pass_lines": 48,
+      "fail_lines": 0,
+      "tail": "prefix=2 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+    }
+  ],
+  "invalid_initial_control": "First candidate link accidentally selected archived dpmiint object; discarded. Corrected link maps select candidate386.obj/candidate486.obj; only results-valid counted.",
+  "change": "Remove physical A0000-BFFFF reject from DpmiMappedCodeByte; retain paging/CPL/CS-limit checks. Instruction backing matches selected c_main SETUP_HOST_IP, unlike SAS data reads.",
+  "removed_points": 0,
+  "removed_lines": 3,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37399,
+  "cadence_modified_files": 1,
+  "source_sha256": "a79fb7dd10df989bf8f9ee514246af89e6d11d1bfcffc601b8600efaa39ab063",
+  "fixture_sha256": "728fdb884e00fa19c4e8bd1e5d0b299892eae10e6bd8dbba7b01ff8f189a145b",
+  "formal_validation": {
+    "386": {
+      "sha256": "ab407e660b005be05b620badd328f10c54d2790cf0fcdf66e303a23df33877df",
+      "cases": [
+        {
+          "case": 181,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        },
+        {
+          "case": 182,
+          "exit": 0,
+          "pass_lines": 16,
+          "tail": "e=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+        },
+        {
+          "case": 185,
+          "exit": 0,
+          "pass_lines": 0,
+          "tail": "PASS DPMI three-entry ownership rejection and frame rollback\n"
+        },
+        {
+          "case": 189,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        },
+        {
+          "case": 190,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        }
+      ]
+    },
+    "486": {
+      "sha256": "621855d8448b3f6873153ac5f29e5204bbbd61118759f138e1b6773c60576446",
+      "cases": [
+        {
+          "case": 181,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        },
+        {
+          "case": 182,
+          "exit": 0,
+          "pass_lines": 16,
+          "tail": "e=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+        },
+        {
+          "case": 185,
+          "exit": 0,
+          "pass_lines": 0,
+          "tail": "PASS DPMI three-entry ownership rejection and frame rollback\n"
+        },
+        {
+          "case": 189,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        },
+        {
+          "case": 190,
+          "exit": 0,
+          "pass_lines": 48,
+          "tail": "ass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1005\nDPMI_SCALAR big=1 prefix=2 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1005\n"
+        }
+      ]
+    }
+  },
+  "selected_symbols": {
+    "386": [
+      "0001:00001c20       _DpmiEmulateInstruction    00402c20 f   candidate386.obj"
+    ],
+    "486": [
+      "0001:00001c20       _DpmiEmulateInstruction    00402c20 f   candidate486.obj"
+    ]
+  },
+  "formal_validation_scope": "Both actual cached targets built successfully; cases181,182,185,189,190 pass. No full Small, integration closure, or publication claim.",
+  "final_test_source_sha256": "ebfe2586151ed4be648cb1d5c8aa6effef6205a9b892feb2e22c345e0f55a228",
+  "cleanup": {
+    "owned_processes": "All subprocesses returned",
+    "removed_executables_objects_maps": [
+      "baseline386.exe",
+      "baseline386.map",
+      "baseline486.exe",
+      "baseline486.map",
+      "candidate386.exe",
+      "candidate386.map",
+      "candidate386.obj",
+      "candidate486.exe",
+      "candidate486.map",
+      "candidate486.obj",
+      "formal386.exe",
+      "formal486.exe",
+      "probe386.obj",
+      "probe486.obj"
+    ]
+  }
+}

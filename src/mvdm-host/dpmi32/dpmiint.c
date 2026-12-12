@@ -1234,9 +1234,6 @@ DpmiMappedCodeByte(ULONG Base, ULONG Offset, PUCHAR Value)
     if ((getCR0() & 0x80000000UL) &&
         !xtrn2phy(physical, c_getCPL() == 3 ? 6 : 4, &physical))
         return FALSE;
-    /* Device memory is not a host instruction alias. */
-    if (physical >= 0xa0000UL && physical <= 0xbffffUL)
-        return FALSE;
     *Value = *c_GetPhyAdd(physical);
     return TRUE;
 }

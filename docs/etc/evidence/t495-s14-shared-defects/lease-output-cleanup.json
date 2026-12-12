@@ -1,0 +1,36 @@
+{
+  "scope": "Remove redundant null-output defense from private owned acquire boundary; mandatory host output parameters in all named and provider-table consumers. Guest addresses, permissions, access flags, context/epoch/lease validation unchanged.",
+  "source_sha256": "5e0c2e73163954d0ec1bd48ef2826f45b03040544cedd95e20b5875c1173e962",
+  "caller_contract": [
+    "mvdm_vm_capture.c acquire_memory passes &lease/&bytes",
+    "mvdm_redirector_guest_copy.c transfer_guest passes &lease/&guest_bytes",
+    "wow_callback_frame_lease.c passes &lease/&bytes",
+    "mvdm_guest_location_acquire_vm passes address of lease fields",
+    "session_guest_memory_acquire forwards required outputs; known consumers pass addresses",
+    "worker private export148 is project intercomponent ABI, not optional-output query API"
+  ],
+  "change": {
+    "source_added": 3,
+    "source_deleted": 4,
+    "xp_points_removed": 0,
+    "xp_lines_removed": 1,
+    "ledger_id": "X01101",
+    "remaining_insertion_lines": 249
+  },
+  "test": {
+    "passed": [
+      {
+        "suite": "guest-memory",
+        "architecture": "x86",
+        "nativeRuns": 4
+      }
+    ]
+  },
+  "test_scope": "x86 four bounded resource/location/coordination tests, including59 coordination assertions. Source projection uses current SAS lease coordination, not a complete CPU or original guest run. First runner invocation also ran its default x64 bounded fixtures; those are not a supported-product claim. Final explicitly x86.",
+  "remaining_points": 5392,
+  "remaining_lines": 37398,
+  "batch_removed_points": 0,
+  "batch_removed_lines": 4,
+  "modified_mirror_files": 2,
+  "pending": "Remainder of ccpusas4.c lease/mapping audit still open; no blanket approval."
+}

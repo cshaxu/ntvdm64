@@ -1,0 +1,95 @@
+{
+  "scope": "Fixed-XP complete diffs plus current actual provider/consumer source inspection; no new runtime acceptance claimed. Exclusion placeholders are outside this defensive-code disposition.",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/dem/dem.c",
+      "sha256": "0b2d52a29b49003b4430002ff046770e28f69883b39ec61c837720b02d94f71d",
+      "xp_blob": "3b31fa4e16cd888591b03c20db83f0f95898e998",
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "ledger_ids": [
+        "X00072",
+        "X00074"
+      ],
+      "finding": "Only package-system-directory provider plus declaration changes. The allocation and length failure conditions already exist in pinned XP; not added defensive checks."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demdasd.c",
+      "sha256": "c757fb6d71091d9c4bca7536861620e035138df635d2729a13193147199b22e3",
+      "xp_blob": "619eeb9da69a7c6648d19f396c074f869a41b776",
+      "nonerror_points": 2,
+      "nonerror_lines": 5,
+      "ledger_ids": [
+        "X08343",
+        "X08344"
+      ],
+      "finding": "Mapped-directory raw-disk policy suppresses the host-volume dialog after demGetBDS fails; original DOS error remains. The selected guest_fs predicate rejects mapped volumes and selection failures. Owner explicitly requires raw-host-volume isolation; this is product policy, not removable defense."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demgset.c",
+      "sha256": "aa3e4b94a81d569a481ca4ceaac9dd48a8580f00fc3001d7d7ab4945cb5a5720",
+      "xp_blob": "3d93465b80f86cac35a3b820c9d16577ca763d16",
+      "nonerror_points": 4,
+      "nonerror_lines": 28,
+      "ledger_ids": [
+        "X00106",
+        "X00107",
+        "X00108",
+        "X00109"
+      ],
+      "finding": "FileSystemType NUL-padding writes the intended field rather than VolumeID (concrete XP wrong-field fix). DOSWOW registration records numeric address. Directory owner resolves current lpCDSBuffer and verifies readable CDS before exposing address/extent through bridge op6 to INSIGNIA _AddInstanceItem; that guest VMM consumer does not perform the same host lease read. Keep boundary and memory failure propagation; no claim of new VMM runtime validation."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demhndl.c",
+      "sha256": "0421194b7ea8c9c44a6a28831685f61ac88bf31e5ad43d6fb40cdd0e8565b63c",
+      "xp_blob": "76259e7f80d39a4d20c169c1cc8a0244463a931e",
+      "nonerror_points": 13,
+      "nonerror_lines": 54,
+      "ledger_ids": [
+        "X00110",
+        "X00111",
+        "X00112",
+        "X00113",
+        "X00114",
+        "X00115",
+        "X00116",
+        "X00117",
+        "X00118",
+        "X00119",
+        "X00120",
+        "X00121",
+        "X00122"
+      ],
+      "finding": "Read/write replace one flat GetVDMAddr pointer with range-aware SAS lease. Acquisition and read commit may fail. acquire_vm zeroes lease output before failure, release clears it, so failed-acquire and repeated cleanup are defined. Named pipe, EOF extension, seek error, disk-full and normal paths each release ownership. These branches enforce actual lease lifetime rather than additional arbitrary input checks."
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demioctl.c",
+      "sha256": "195aa03bc14407e8a854efbc2dd230010ee6869af442ba99ce54708ee48f6705",
+      "xp_blob": "6d245666061019407ee9624040ae97597b814b21",
+      "nonerror_points": 4,
+      "nonerror_lines": 9,
+      "ledger_ids": [
+        "X08345",
+        "X08346",
+        "X08347",
+        "X08348"
+      ],
+      "finding": "Predicates prevent mapped guest drive from opening the same-letter physical host volume and suppress host-volume dialogs. guest_fs_raw_disk_allowed sets DOS-translatable errors for mapped/out-of-range/selection failure. Preserve required disk isolation; no host raw-disk experiment performed."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_cadence": "0/10",
+  "provider_hashes": {
+    "src/compat/guest_fs.c": "ac9f51651b93770f18ebe2924bdcf2e6be71599e77aaa0062b8b4f63d49a4e5d",
+    "src/compat/mvdm_command_guest_state.c": "ebbdc83202ecde780a77a5ddc3611dda403e52f9024ba35679d344b6e160f9db",
+    "src/compat/mvdm_vm_bridge.c": "16829bcd7b99a588b02443cdaa13ca59d5179b37525316f00fc55ad3bdff30bb",
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "14f63bddba44c165dae37d85bdcba8d18aa9b59910dea11c17779d3ef775047e",
+    "src/addon/win3x-win95-drv/insignia-386/insignia.asm": "d3c2e05139b67a9e43ffecbbc987d7d6d469242b1fef69bd77d4f85e7a4e7a8f",
+    "src/ntvdm-exe/command/source/mvdm_command_binding.c": "d9febfb83621866087fff269ff435f70e306f405d811fc911b511460ce9e106d",
+    "test/mvdm-host/dos/dem/command_directory_test.c": "aa287e77018947fdd0c6995ed4d9668e71fd4997506dddd8ebe701c00dd9b242",
+    "tools/build/worker/source-groups.cmake": "35378bfcb3ab521eff65b30521d70a3759b4808cfa50966c6de2bb9ffc1d173b"
+  }
+}

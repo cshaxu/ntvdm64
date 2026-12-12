@@ -1,0 +1,64 @@
+{
+  "scope": "Five current keymouse file deltas and concrete producer/consumer review. Prior S27 input reports used as leads, not new runtime evidence.",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/keyba.c",
+      "sha256": "ed97f7fcc374d1648b62c17d9309a566fbcce8cc010f4cdd34f7dd790640d432",
+      "xp_blob": "79e78c31d06f1d0e47f3564288938e76744fe437",
+      "nonerror_points": 94,
+      "nonerror_lines": 142,
+      "finding": "Keep separate data-read and IRQ-acknowledged state: do_q_int clears both; port60 marks read; KbdEOIHook marks acknowledgement/cancel and advances only after both or cancellation. Pending guard prevents duplicate issue while data remains. Input provenance accompanies ring/held/output slots; response entries are cleared. These are device protocol/state repairs, not generic validation."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/keybd_io.c",
+      "sha256": "cee217cbb71548d03e527adf1501a51bbc5d12c84b4bec59c63482495447752e",
+      "xp_blob": "010cc41adc69f0be515d4d57db52f66b9c8a8ed9",
+      "nonerror_points": 22,
+      "nonerror_lines": 28,
+      "finding": "Actual worker profile_4 selects MONITOR table/STREAM_IO path; numeric guest effective_addr must be rebased for native table/buffer pointers, but sas_loadw remains numeric. No new guard."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/mouse.c",
+      "sha256": "f119576545c39368467e27f6531dbf374fa7c1ecd8d82f746ea4077bd7d947b2",
+      "xp_blob": "bc2e767b5a6c4793a9f636feab931291f547407d",
+      "nonerror_points": 24,
+      "nonerror_lines": 24,
+      "finding": "All retained content matches original XP; only excluded configuration/diagnostic differences.",
+      "retained_control": {
+        "excluded_arms": 26,
+        "nonblank_lines": 311,
+        "nonboundary_mismatches": 0
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c",
+      "sha256": "74fa374d1ffa5535dc638c15debc6159f419636006a187fdeecbdba52c5bfe27",
+      "xp_blob": "51547e36d6b55391b0941d79fb59b43e91184eaf",
+      "nonerror_points": 46,
+      "nonerror_lines": 193,
+      "finding": "Active-route conditions restrict newly enabled CCPU original guest painter/update, while inactive native-host positioning keeps original NT path. Undisplay must remain allowed after deactivation, gated by save_area_in_use and saved painter/address. Callback registers and condition mask are stored on guest stack for reentry; saved-state restoration is lifecycle logic. No guard removal justified by current caller evidence."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/ppi.c",
+      "sha256": "7823067af1c7a4beaeeb73d518a27976d1360e2ffffb628f7ef9752dd1549253",
+      "xp_blob": "13602ec369da73f6a520d712cdfb2fe229b2e49d",
+      "nonerror_points": 4,
+      "nonerror_lines": 4,
+      "finding": "All retained content matches original XP; only excluded configuration/diagnostic differences.",
+      "retained_control": {
+        "excluded_arms": 6,
+        "nonblank_lines": 151,
+        "nonboundary_mismatches": 0
+      }
+    }
+  ],
+  "runtime": "No new runtime test or product acceptance in this round; no source edit.",
+  "remaining": "Full direct-route transition native graph remains outside current source-only proof; no claim of new guest cursor/keyboard acceptance.",
+  "round_removed_points": 0,
+  "round_removed_lines": 0,
+  "batch_removed_points": 1,
+  "batch_removed_lines": 7,
+  "remaining_points": 5391,
+  "remaining_lines": 37395,
+  "modified_mirror_files": 3
+}

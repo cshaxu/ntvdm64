@@ -1,0 +1,312 @@
+{
+  "head": "8c169c1ff9c87e3882300cc4487ed096e69eeae7",
+  "softpc_head": "52ccb096815518d4c34ac8e7532d7471cfbdcf89",
+  "softpc_dirty": [
+    " M docs/etc/evidence/softpc/xp-sp1-current-manifest.tsv",
+    " M src/app-softpc/softpc.new/base/cvidc/sinit012.c",
+    " M src/app-softpc/softpc.new/base/inc/cpu_vid.h",
+    " M src/app-softpc/softpc.new/base/inc/egamode.h",
+    " M src/app-softpc/softpc.new/base/inc/gfx_upd.h",
+    " M src/app-softpc/softpc.new/base/inc/rs232.h",
+    " M src/app-softpc/softpc.new/base/inc/sas.h",
+    " M src/app-softpc/softpc.new/base/inc/video.h",
+    " M src/app-softpc/softpc.new/base/video/vga_prts.c",
+    " M src/app-softpc/softpc.new/host/inc/host_inc.h",
+    " M src/app-softpc/softpc.new/host/src/nt_sbmid.c"
+  ],
+  "xp_pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "xp_fields": "raw points, raw lines, nonerror points, nonerror lines from project inventory",
+  "other_fields": "patch and SoftPC: points, deletions, additions using byte splitlines SequenceMatcher without autojunk. Null means no corresponding source.",
+  "before": [
+    11627,
+    160732,
+    5392,
+    37402
+  ],
+  "after": [
+    11626,
+    160720,
+    5391,
+    37390
+  ],
+  "rows": [
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiint.c",
+      "xp_blob": "0893ad911182976ad213fba7f9917236cbb741a3",
+      "sha256": "a79fb7dd10df989bf8f9ee514246af89e6d11d1bfcffc601b8600efaa39ab063",
+      "patch": [
+        1,
+        3,
+        0
+      ],
+      "xp_before": [
+        55,
+        352,
+        34,
+        224
+      ],
+      "xp_after": [
+        55,
+        349,
+        34,
+        221
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "xp_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+      "sha256": "2a5edf7daed6413abbaa92e50a5f9c6cd4df906fd4fece3a4cb0e52415e8acee",
+      "patch": [
+        2,
+        6,
+        4
+      ],
+      "xp_before": [
+        31,
+        348,
+        21,
+        289
+      ],
+      "xp_after": [
+        31,
+        346,
+        21,
+        287
+      ],
+      "softpc": {
+        "sha256": "9556f4770c52ebcebe55d8bb6fa08d0460e822a9962bee184f501e464a100802",
+        "before": [
+          19,
+          60,
+          271
+        ],
+        "after": [
+          19,
+          60,
+          269
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "xp_blob": "ead9baec8e72a39408dd8384af9587131ea0fc4e",
+      "sha256": "f3f7704eea0092468172fe5e03ab1ba9c53401c62a94960142ac7780556491fc",
+      "patch": [
+        3,
+        3,
+        3
+      ],
+      "xp_before": [
+        6,
+        14,
+        5,
+        12
+      ],
+      "xp_after": [
+        5,
+        12,
+        4,
+        10
+      ],
+      "softpc": {
+        "sha256": "1f2dbb318ef1b23bb9b11f705317a5696d8b8e9fede61e873ff1d84063884d08",
+        "before": [
+          9,
+          23,
+          10
+        ],
+        "after": [
+          7,
+          21,
+          8
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/support/main.c",
+      "xp_blob": "bb4b900df89d983a4ae35a8624f313b92fd7a725",
+      "sha256": "626d743d36ef150a667d7eab464ac1690d5b20d92c80a47a355562fc1217b175",
+      "patch": [
+        1,
+        1,
+        0
+      ],
+      "xp_before": [
+        38,
+        151,
+        1,
+        7
+      ],
+      "xp_after": [
+        38,
+        150,
+        1,
+        6
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_bop.c",
+      "xp_blob": "032f570d1358f43bd5be1c041a73a244a29227c6",
+      "sha256": "b36ecd269d960c2152499763a80949b65b03f510e863a1cbd6041dbd34feba7e",
+      "patch": [
+        1,
+        1,
+        0
+      ],
+      "xp_before": [
+        60,
+        245,
+        13,
+        33
+      ],
+      "xp_after": [
+        60,
+        244,
+        13,
+        32
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "xp_blob": "0c127c8e074f40e6f1c2842f4078df9354a705a7",
+      "sha256": "04622061e444b456d28dc51f1a8805693b35ec2ef2230da3aeb19c790c3e2d45",
+      "patch": [
+        1,
+        1,
+        0
+      ],
+      "xp_before": [
+        12,
+        51,
+        7,
+        15
+      ],
+      "xp_after": [
+        12,
+        50,
+        7,
+        14
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "xp_blob": "5a6edc2531892467b556b26027128a4b45b7bb2f",
+      "sha256": "4470af2afef0f63f7c84686f9dbadcfdf299d3d6efce843f1c2cda8c8781f24d",
+      "patch": [
+        1,
+        2,
+        1
+      ],
+      "xp_before": [
+        91,
+        769,
+        37,
+        143
+      ],
+      "xp_after": [
+        91,
+        768,
+        37,
+        142
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "xp_blob": "c23e8c4069f3fce478dfa6cf0b77f9fc1061a6a9",
+      "sha256": "c2474bc12d616560eb9dc21cc12d75be76359c7d631080022916f94fd4e10700",
+      "patch": [
+        1,
+        2,
+        2
+      ],
+      "xp_before": [
+        125,
+        931,
+        58,
+        203
+      ],
+      "xp_after": [
+        125,
+        931,
+        58,
+        203
+      ],
+      "softpc": {
+        "sha256": "52420556b0e0dd42d4e0cbd107f1905ee3616719ae9c1896a6c2ce4224fa3f39",
+        "before": [
+          92,
+          86,
+          196
+        ],
+        "after": [
+          92,
+          86,
+          196
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c",
+      "xp_blob": "2ef226261fef08f9d406a79f8877cc3490bb19f6",
+      "sha256": "857e27a417eef7582e2164edee09e2db7f4052ecc18f8431ac68eee79fd1b014",
+      "patch": [
+        1,
+        1,
+        0
+      ],
+      "xp_before": [
+        50,
+        596,
+        47,
+        535
+      ],
+      "xp_after": [
+        50,
+        595,
+        47,
+        534
+      ],
+      "softpc": {
+        "sha256": "446f37e8621f132f686b61e17982c0ca1e3b642278d61d068c0c5b9f62e47971",
+        "before": [
+          78,
+          248,
+          885
+        ],
+        "after": [
+          78,
+          249,
+          885
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "xp_blob": "02166f930961ef50603e0dda676d190b4549b680",
+      "sha256": "f82e69604db0fbd49b6aa28a59bbf649f70f5552c8c6c21fdaf681c51b53a9df",
+      "patch": [
+        2,
+        2,
+        2
+      ],
+      "xp_before": [
+        24,
+        155,
+        24,
+        155
+      ],
+      "xp_after": [
+        24,
+        155,
+        24,
+        155
+      ],
+      "softpc": null
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "source_hashes": {
+    "src/mvdm-host/dos/command/cmdenv.c": "708ee1903f96a4901d8db99355e1b68d8cd43e0a1ed86d5f774f61193a292125",
+    "src/compat/guest_environment.c": "850560bdd6093811c804723b88f1f4ed9c5174ed0d3d7ba7c26ce0d32381328f",
+    "src/mvdm-guest/dos/v86/cmd/command/rdata.asm": "d76537c127b8980dfca9c043687a44a3aa0cd5c1182cc156faa9dc9e5f2451e5",
+    "src/mvdm-guest/dos/v86/cmd/command/init.asm": "56b1c05b00cb037a6feaa3ad999a6009026dceabe3466c8d0326369ea4b2c445",
+    "src/mvdm-guest/dos/v86/cmd/command/uinit.asm": "1b394c7a6b9e19c4ca8498df338a6c3755905d2d229d39160f13da77bbe846ec"
+  },
+  "point": "X08218",
+  "state": "pending-runtime-boundary-validation",
+  "facts": [
+    "rdata.asm queries SVC_GETINITENVIRONMENT with BX0, then adds returned paragraphs to its existing BX reservation and allocates that sum.",
+    "Host computes cchEnvBuffer as WORD(getBX()<<4), so allocation at4096 paragraphs wraps the reported byte capacity to0.",
+    "Guest accepts the subsequent BOP result when returned required paragraphs are <= allocated paragraphs; that comparison does not itself prove the host copied.",
+    "ENVBIG32768 is an inclusive parser bound; init.asm environment scan separately uses4096-1 paragraphs.",
+    "Existing >=32768 guard can reject a 40000-byte payload with a small reservation, yet still admit a near32768 payload whose rounded sum with a32768 reservation reaches65536."
+  ],
+  "arithmetic_examples": [
+    {
+      "reserve_bytes": 160,
+      "projected_plus_comspec": 40000,
+      "needed_paragraphs": 2500,
+      "allocated_paragraphs": 2510,
+      "host_word_capacity": 40160,
+      "current_guard_allows": false,
+      "host_copies": true,
+      "guest_accepts_return": true
+    },
+    {
+      "reserve_bytes": 32768,
+      "projected_plus_comspec": 32767,
+      "needed_paragraphs": 2048,
+      "allocated_paragraphs": 4096,
+      "host_word_capacity": 0,
+      "current_guard_allows": true,
+      "host_copies": false,
+      "guest_accepts_return": true
+    },
+    {
+      "reserve_bytes": 32768,
+      "projected_plus_comspec": 32752,
+      "needed_paragraphs": 2047,
+      "allocated_paragraphs": 4095,
+      "host_word_capacity": 65520,
+      "current_guard_allows": true,
+      "host_copies": true,
+      "guest_accepts_return": true
+    },
+    {
+      "reserve_bytes": 160,
+      "projected_plus_comspec": 65500,
+      "needed_paragraphs": 4094,
+      "allocated_paragraphs": 4104,
+      "host_word_capacity": 128,
+      "current_guard_allows": false,
+      "host_copies": false,
+      "guest_accepts_return": true
+    }
+  ],
+  "qualification": "Source-derived arithmetic, not a live guest run. No experiment or production-source change; do not claim installer/startup acceptance.",
+  "next": "Exercise the actual two-call BOP handshake for default and maximum reservations before choosing a minimal owner-boundary fix.",
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining_nonerror_points": 5392,
+  "remaining_nonerror_lines": 37402,
+  "modified_file_count": 0
+}

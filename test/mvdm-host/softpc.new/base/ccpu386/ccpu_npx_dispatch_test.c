@@ -104,6 +104,9 @@ int main(void)
     run_case("masked IRQ has no vector", 1, -1, 0, 0);
     run_case("host owns acknowledged IRQ", 1, 0x75, 1, 0);
     run_case("guest owns acknowledged IRQ", 1, 0x75, 0, 0);
+    run_case("lowest vector reaches guest", 1, 0, 0, 0);
+    run_case("highest vector reaches guest", 1, 255, 0, 0);
+    run_case("highest vector reaches host", 1, 255, 1, 0);
 #ifdef SPC486
     run_case("NE selects numeric fault", 1, 0x75, 1, 1);
 #endif
