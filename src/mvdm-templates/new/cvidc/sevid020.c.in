@@ -888,7 +888,8 @@ switch ( id )
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_233w_t;	
 	case	L21_234w_d_id	:
 		L21_234w_d:	;	
-	goto L21_231if_d;
+	{	extern	IUH	L21_231if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_231if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_230if_f_id	:
 		L21_230if_f:	;	
@@ -1131,7 +1132,8 @@ switch ( id )
 	*((IUH	*)&(r20))	=	*((IUH	*)&(r20))	+	*((IUH	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;		
 	*((IUH	*)(LocalIUH+6))	=	*((IUH	*)&(r20))	;	
 	*((IUH	*)(LocalIUH+7))	=	(IS32)(1)	;	
-	goto L21_241if_d;
+	{	extern	IUH	L21_241if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_241if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_240if_f_id	:
 		L21_240if_f:	;	
@@ -1172,7 +1174,8 @@ switch ( id )
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_242w_t;	
 	case	L21_243w_d_id	:
 		L21_243w_d:	;	
-	goto L21_239if_d;
+	{	extern	IUH	L21_239if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_239if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_238if_f_id	:
 		L21_238if_f:	;	
@@ -1201,7 +1204,8 @@ switch ( id )
 	*((IUH	*)&(r21))	=	*((IUH	*)&(r21))	+	*((IUH	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;		
 	*((IUH	*)(LocalIUH+6))	=	*((IUH	*)&(r21))	;	
 	*((IUH	*)(LocalIUH+7))	=	(IS32)(1)	;	
-	goto L21_245if_d;
+	{	extern	IUH	L21_245if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_245if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_244if_f_id	:
 		L21_244if_f:	;	
@@ -1229,7 +1233,8 @@ switch ( id )
 	else
 	if	((*((IUH	*)(LocalIUH+1))	&	(1	<<	*((IUH	*)&(r20))))	==	0)	goto	L21_246if_f;	
 	*((IUH	*)(LocalIUH+8))	=	(IS32)(1)	;	
-	goto L21_247if_d;
+	{	extern	IUH	L21_247if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_247if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_246if_f_id	:
 		L21_246if_f:	;	

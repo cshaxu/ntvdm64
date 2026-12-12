@@ -607,6 +607,20 @@ static int check_chain2_rules(IU8 *planes)
         else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
         CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
+    /* Odd and even video sources, even end destination. Check the entire
+       touched range and neighbors without encoding the odd-destination bug. */
+    for (parity=0; parity<2; ++parity) {
+        IU32 source=0x700u+parity;
+        for (i=0; i<sizeof(expected); ++i)
+            expected[i]=planes[i]=(IU8)(i*37u+(i>>3));
+        for (i=0; i<6; ++i) {
+            IU32 a=0x108u-i, from=source-(i/2u)*8u-(i&1u)*(parity ? 1u : 7u);
+            expected[4u*(a&~1u)+(a&1u)]=planes[from];
+        }
+        r1=(IUH)Gdp; r2=0x108; r3=source; r4=6; r5=0;
+        c_ev_write_ptr.b_bwd_move(0x108,source,6,FALSE);
+        CHECK(!memcmp(planes,expected,sizeof(expected)));
+    }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {
         for (i = 0; i < sizeof(input); ++i) input[i] = (IU8)(0x31u + i);
@@ -690,11 +704,13 @@ static int check_chain2_rules(IU8 *planes)
             rule_mode=mode; rule_parity=parity; rule_slot=slot;
             c_ev_write_ptr = chain2_evid[mode];
             setMarkPointers(0);
+            setVideolatches(mode == 1 ? 0xd4c3b2a1u : 0);
             memset(planes, 0x5a, sizeof(image));
             for (i = 0; i < bytes; ++i) {
                 IU32 a = offset+i;
                 IU8 data = (IU8)(pattern >> (8 * (i % width)));
-                if (mode == 4) planes[4u * (a & ~1u) + (a & 1u)] = data;
+                if (mode == 1 || mode == 4)
+                    planes[4u * (a & ~1u) + (a & 1u)] = mode == 1 ? 0xa1 : data;
                 else {
                     r1=(IUH)Gdp; r2=a; r3=data;
                     c_ev_write_ptr.b_write(a, data);
@@ -718,6 +734,7 @@ static int check_chain2_rules(IU8 *planes)
             case 4: c_ev_write_ptr.w_fill(offset,(IU16)pattern,count); break;
             case 5: c_ev_write_ptr.d_fill(offset,pattern,count); break;
             }
+            if (mode == 1) CHECK(getVideolatches() == 0xd4c3b2a1u);
             ++cases;
             if (memcmp(planes,image,sizeof(image))) {
                 if (++bad<5) fprintf(stderr,"VRAM mode=%u offset=%x slot=%u count=%u\n",mode,offset,slot,count);

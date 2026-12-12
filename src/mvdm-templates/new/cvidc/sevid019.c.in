@@ -2236,7 +2236,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_171if_f_id	:
 		L21_171if_f:	;	
-	goto L21_167if_d;
+	{	extern	IUH	L21_167if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_167if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_166if_f_id	:
 		L21_166if_f:	;	
@@ -2494,7 +2495,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_179w_t;	
 	case	L21_180w_d_id	:
 		L21_180w_d:	;	
-	goto L21_177if_d;
+	{	extern	IUH	L21_177if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_177if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_176if_f_id	:
 		L21_176if_f:	;	
@@ -2828,7 +2830,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_189if_f_id	:
 		L21_189if_f:	;	
-	goto L21_185if_d;
+	{	extern	IUH	L21_185if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_185if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_184if_f_id	:
 		L21_184if_f:	;	
@@ -3086,7 +3089,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_197w_t;	
 	case	L21_198w_d_id	:
 		L21_198w_d:	;	
-	goto L21_195if_d;
+	{	extern	IUH	L21_195if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_195if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_194if_f_id	:
 		L21_194if_f:	;	
@@ -3420,7 +3424,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_207if_f_id	:
 		L21_207if_f:	;	
-	goto L21_203if_d;
+	{	extern	IUH	L21_203if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_203if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_202if_f_id	:
 		L21_202if_f:	;	
@@ -3678,7 +3683,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_215w_t;	
 	case	L21_216w_d_id	:
 		L21_216w_d:	;	
-	goto L21_213if_d;
+	{	extern	IUH	L21_213if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_213if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_212if_f_id	:
 		L21_212if_f:	;	
@@ -4012,7 +4018,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
 	case	L21_225if_f_id	:
 		L21_225if_f:	;	
-	goto L21_221if_d;
+	{	extern	IUH	L21_221if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_221if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_220if_f_id	:
 		L21_220if_f:	;	

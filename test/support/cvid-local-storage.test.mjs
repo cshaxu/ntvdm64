@@ -63,3 +63,27 @@ test('C-VID: partial DWORD slots require exactly the owning entry range', () => 
     }
     assert.throws(() => verify(source.replace(/(IUH LocalStorage\[\d+\];)/, '$1 /* extra */')));
 });
+
+test('C-VID: backward move callers retire without reading a released frame', () => {
+    const sources = ['019', '020'].map(n =>
+        fs.readFileSync(path.join(directory, 'sevid' + n + '.c'), 'utf8')).join('\n');
+    function verifyReturns(code) {
+        const sections = code.split(/case\s+S_(\d+)_\w+_id\s*:/);
+        let calls = 0;
+        for (let i = 1; i < sections.length; i += 2) {
+            const section = sections[i + 1].replace(/\/\*[\s\S]*?\*\//g, '');
+            for (const call of section.matchAll(/returnValue\s*=\s*S_(\d+)_\w+\([^;]*\);/g)) {
+                if (+call[1] < 2705 || +call[1] > 2731) continue;
+                const tail = section.slice(call.index + call[0].length);
+                const exit = tail.search(/LocalIUH\s*=\s*CopyLocalIUH|return\s*\(\s*returnValue\s*\)/);
+                assert(exit >= 0, 'missing return in S_' + sections[i]);
+                assert.doesNotMatch(tail.slice(0, exit), /\bLocalIUH\b/, 'live frame in S_' + sections[i]);
+                ++calls;
+            }
+        }
+        assert.equal(calls, 19);
+    }
+    verifyReturns(sources);
+    assert.throws(() => verifyReturns(sources.replace(
+        /returnValue\s*=\s*S_2706_\w+\([^;]*\);/, '$& r2 = LocalIUH[0];')), /live frame/);
+});

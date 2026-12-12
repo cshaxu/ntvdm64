@@ -2,6 +2,29 @@
 
 ## Current Work
 
+**Active: M0 T495 S17**
+
+## Active Packet
+
+| Field | Decision |
+| --- | --- |
+| Candidate Proposal | C-VID XP restoration following S16 |
+| Identifier Mode | T495 S17 ordinary mode |
+| Admission And Approval | Owner authorized the 18 point controls and delivery. |
+| Objective | Restore proven latch operand and terminal continuation intervals only. |
+| Non-goals | P2 owner adds forward and backward video copy counts. No peer edits. |
+| Reference Baseline | 855ce9848, XP a2f6d7c93 and read-only SoftPC 01e07bd8 |
+| Files And ABI Surface | Adapted 017, 019, 020 and worker tests. ABI unchanged. |
+| Applicable Rules | Execution, architecture, coding, document and source policy |
+| Verification | Single, paired and combined controls, cached build, both CPUs, units and Full |
+| Expected Markers | Match full planes, latch and dirty state with live callers intact. |
+| Asset Needs | Build-local controls and isolated Full copies. Release assets only per owner. |
+| Reporting Requirements | Per-point evidence, actual XP and peer counts, delivery identities |
+| Stop Conditions | Unexpected state changes or ownership conflict |
+| Exit Criteria | Verified minimal templates and published package, commit and push |
+| Original Owner Request | Restore the remaining 18 XP intervals where independently proved. |
+| Similar-Issue Sweep | Separate forward frame consumers and the S_2729 video-source symptom. |
+
 **M0 T495 S16 closed.** T496 S1 is closed. T496 and T495 remain open.
 [Closure](../history/m0-t496-s1-closure.md) records the verified media
 copies, 878 unit runs and 36 distinct Full gates. The

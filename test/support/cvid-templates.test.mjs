@@ -14,10 +14,10 @@ const adapted = {
     "sevid000.c": "ae591dac7892c4c548a3ae2b217f969305af4af92fb4cf48c148f67cce945c38",
     "sevid001.c": "ece1b4c5d53374d8df0f5e7150afa396e2e7bffa3e69cb6445f72ecc651f746a",
     "sevid016.c": "b85fbbc40981a6f5391faeb008ab07a1d27d399f65bb28c6c9e96c942ae09eab",
-    "sevid017.c": "5d2f0740351c5efaebefd03deed8dd18686c489557fc179dced5eea4479a8212",
+    "sevid017.c": "3a074c8d186dcc0d4feae9d04a8345e17b3b7e8ec0bb5b32ec2dbae7213e7655",
     "sevid018.c": "58ba806190a3fa26d11c5de8125a5c91cc0421053b7300b0355cb9d7d0fe14cb",
-    "sevid019.c": "72ad4a372d50289737f33359fb6f5923955bb6eea830b2e0ee62fa2d3e9262c7",
-    "sevid020.c": "227343e4f8d3c73d61f1b22c14b43e854466f3be8f742823bfebf168b158c102"
+    "sevid019.c": "6b28f939bab07b83e80defe945e6002fcea52b617f135eb72275721061e4f19a",
+    "sevid020.c": "91e71f6d19bcbd6db25c9b9128a4308f18dda600c45508115e711b56f4a9183d"
 };
 
 for (const variant of ['original', 'new']) {
