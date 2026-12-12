@@ -652,8 +652,8 @@ ega_read_routines_update IFN0()
 
 #ifdef	VGG
 			case CHAIN4:
-				setVideodont_care(( read_state.colour_dont_care & 1 ) ? 0 : 0xff);
-				setVideocolour_comp(( read_state.colour_compare & 1 ) ? 0 : 0xff);
+				setVideodont_care(( read_state.colour_dont_care & 1 ) ? 0 : 0xffffffff);
+				setVideocolour_comp(( read_state.colour_compare & 1 ) ? 0 : 0xffffffff);
 
 #ifdef CPU_40_STYLE
 				SetReadPointers(1);

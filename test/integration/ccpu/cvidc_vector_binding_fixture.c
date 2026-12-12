@@ -176,17 +176,18 @@ static int check_chain2_marks(void)
     ((IUH *)Gdp)[4]=(IUH)&trace[7];
     setVideovideo_copy(marks);
     setVideov7_bank_vid_copy_off(0);
-    setMarkPointers(4);
+    setMarkPointers(2);
     CHECK(getVideomark_byte()==(IHP)unchained_mark_evid.b_mark);
     CHECK(getVideomark_word()==(IHP)unchained_mark_evid.w_mark);
     for(entry=0;entry<sizeof(offsets)/sizeof(offsets[0]);++entry)
-    for(count=0;count<=4 && offsets[entry]+count<=65536;++count) {
+    for(count=0;count<=16 && offsets[entry]+count<=65536;++count) {
         IU32 offset=offsets[entry];
         memset(marks,0,sizeof(marks));
         setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
         jccc_gdp=(IUH)Gdp; jccc_parm1=offset; jccc_parm2=count;
         ((IUH (*)())getVideomark_string())(0,0,0,0);
         CHECK(jccc_parm1==offset && jccc_parm2==count);
+        CHECK(getVideodirty_total()==count);
         /* Independent byte-span oracle: only cells containing written bytes
          * are dirty, including an odd last byte and the final aperture byte. */
         for(i=0;i<sizeof(marks);++i)
@@ -344,8 +345,8 @@ static int check_chain4_word_reads(IU8 *planes)
         read_state.colour_dont_care = care;
         ega_read_routines_update();
         CHECK(getVideorplane() == planes);
-        CHECK(getVideocolour_comp() == (compare ? 0 : 0xff));
-        CHECK(getVideodont_care() == (care ? 0 : 0xff));
+        CHECK(getVideocolour_comp() == (compare ? 0 : 0xffffffffu));
+        CHECK(getVideodont_care() == (care ? 0 : 0xffffffffu));
         for (offset = 0x100; offset < 0x108; ++offset)
         for (lo = 0; lo < 4; ++lo)
         for (hi = 0; hi < 4; ++hi) {
@@ -357,6 +358,18 @@ static int check_chain4_word_reads(IU8 *planes)
             value |= (IU16)((IU8)r2 << 8);
             r1 = (IUH)Gdp; r3 = offset; c_ev_read_ptr.w_read(offset);
             if ((IU16)r2 != value) ++failures;
+            {
+                IU32 want = 0;
+                unsigned lane;
+                for (lane=0; lane<4; ++lane) {
+                    IU8 byte = bytes[(lo + lane + hi) & 3u];
+                    planes[offset+lane] = byte;
+                    want |= (IU32)(care ? (compare ? byte : (byte ^ 0xffu)) : 0xffu) << (8u*lane);
+                }
+                r1=(IUH)Gdp; r3=offset;
+                c_ev_read_ptr.d_read(offset);
+                CHECK((IU32)r2 == want);
+            }
             ++cases;
         }
     }
@@ -519,6 +532,23 @@ static int check_chain2_rules(IU8 *planes)
         for (i = 0; i < sizeof(output); ++i)
             if (i < 24 || i >= 28) CHECK(output[i] == 0xcc);
     }
+    /* Direct string entries, including reverse reads not selected by SAS. */
+    for (mode=0; mode<2; ++mode)
+    for (parity=0; parity<2; ++parity)
+    for (flag=0; flag<2; ++flag) {
+        EVID_READ_POINTERS reader = mode ? read_mode1_evid[1] : read_mode0_evid[1];
+        offset = flag ? 0x107u-parity : 0x100u+parity;
+        for (i=0; i<6; ++i) {
+            IU32 address = flag ? offset-i : offset+i;
+            r1=(IUH)Gdp; r3=address; reader.b_read(address);
+            first[i]=(IU8)r2;
+        }
+        memset(output,0xcc,sizeof(output));
+        r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=6; r5=flag;
+        if (flag) reader.str_bwd_read(output+24,offset,6);
+        else reader.str_fwd_read(output+24,offset,6);
+        CHECK(!memcmp(first,output+24,6) && output[23]==0xcc && output[30]==0xcc);
+    }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {
         for (i = 0; i < sizeof(input); ++i) input[i] = (IU8)(0x31u + i);
@@ -581,26 +611,69 @@ static int check_chain2_rules(IU8 *planes)
         }
     }
     for (i = 0; i < sizeof(input); ++i) input[i] = (IU8)(i * 17u + 0x35u);
-    for (mode = 0; mode < 4; ++mode)
-    for (parity = 0; parity < 4; ++parity) {
-        rule_mode=mode; rule_parity=parity; rule_slot=99;
-        offset = 0x100u + parity;
-        c_ev_write_ptr = chain2_evid[mode];
-        /* The former crash: an odd word continuation returns into dword.
-           Compare with ModeX's actual two-word decomposition, stride 4.
-           Copy has an independent inline four-byte algorithm; exercise its
-           continuation below without assuming this ModeX decomposition.
-           Upper bytes are zero: no change to legacy value-width semantics. */
-        memset(planes, 0x5a, sizeof(expected));
-        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
-        c_ev_write_ptr.d_write(offset, 0xa5);
-        memcpy(expected, planes, sizeof(expected));
-        memset(planes, 0x5a, sizeof(expected));
-        r1 = (IUH)Gdp; r2 = offset; r3 = 0xa5;
-        c_ev_write_ptr.w_write(offset, 0xa5);
-        r1 = (IUH)Gdp; r2 = offset + 4u; r3 = 0;
-        c_ev_write_ptr.w_write(offset + 4u, 0);
-        CHECK(memcmp(expected, planes, sizeof(expected)) == 0);
+
+    /* Compare compound entries with byte transactions over the entire aperture.
+       For Copy, derive the physical plane independently of every writer. */
+    {
+        static IU8 image[4 * 65536], marks[65536], bitmap[65536];
+        static const IU32 bases[] = {0x100, 0x3fe0, 0x7fe0, 0xbfe0, 0xffd0};
+        unsigned group, width, count, bytes, bank, j;
+        unsigned bad = 0, dirty = 0, cases = 0;
+        const IU32 pattern = 0x89abcdefu;
+        setVideovideo_copy(marks);
+        for (group = 0; group < 5; ++group)
+        for (mode = 0; mode < 5; ++mode)
+        for (parity = 0; parity < 4; ++parity)
+        for (slot = 0; slot < 6; ++slot)
+        for (count = 1; count <= (slot < 3 ? 1 : 9); ++count) {
+            width = 1u << (slot % 3);
+            bytes = count * width;
+            offset = bases[group] + parity;
+            rule_mode=mode; rule_parity=parity; rule_slot=slot;
+            c_ev_write_ptr = chain2_evid[mode];
+            setMarkPointers(0);
+            memset(planes, 0x5a, sizeof(image));
+            for (i = 0; i < bytes; ++i) {
+                IU32 a = offset+i;
+                IU8 data = (IU8)(pattern >> (8 * (i % width)));
+                if (mode == 4) planes[4u * (a & ~1u) + (a & 1u)] = data;
+                else {
+                    r1=(IUH)Gdp; r2=a; r3=data;
+                    c_ev_write_ptr.b_write(a, data);
+                }
+            }
+            memcpy(image, planes, sizeof(image));
+            memset(planes, 0x5a, sizeof(image));
+            bank = group & 1 ? 0x4000 : 0;
+            setMarkPointers(2);
+            setVideov7_bank_vid_copy_off(bank);
+            memset(marks,0,sizeof(marks));
+            memset(bitmap,0,sizeof(bitmap));
+            for (j=0; j<bytes; ++j) bitmap[bank+(offset+j)/4]=1;
+            setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
+            r1=(IUH)Gdp; r2=offset; r3=pattern; r4=count;
+            switch(slot) {
+            case 0: c_ev_write_ptr.b_write(offset,(IU8)pattern); break;
+            case 1: c_ev_write_ptr.w_write(offset,(IU16)pattern); break;
+            case 2: c_ev_write_ptr.d_write(offset,pattern); break;
+            case 3: c_ev_write_ptr.b_fill(offset,(IU8)pattern,count); break;
+            case 4: c_ev_write_ptr.w_fill(offset,(IU16)pattern,count); break;
+            case 5: c_ev_write_ptr.d_fill(offset,pattern,count); break;
+            }
+            ++cases;
+            if (memcmp(planes,image,sizeof(image))) {
+                if (++bad<5) fprintf(stderr,"VRAM mode=%u offset=%x slot=%u count=%u\n",mode,offset,slot,count);
+            }
+            if (memcmp(marks,bitmap,sizeof(bitmap)) || getVideodirty_low()!=bank+offset/4 ||
+                getVideodirty_high()!=bank+(offset+bytes-1)/4 || getVideodirty_total()!=bytes) {
+                if (++dirty<5) fprintf(stderr,"MARK mode=%u offset=%x slot=%u count=%u lo=%x hi=%x total=%u\n",
+                    mode,offset,slot,count,getVideodirty_low(),getVideodirty_high(),getVideodirty_total());
+            }
+        }
+        setVideov7_bank_vid_copy_off(0);
+        setMarkPointers(0);
+        fprintf(stderr,"CVID spans=%u VRAM=%u dirty=%u\n",cases,bad,dirty);
+        CHECK(bad==0 && dirty==0);
     }
     for (mode = 0; mode < 5; ++mode)
     for (parity = 0; parity < 4; ++parity) {

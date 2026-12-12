@@ -3664,7 +3664,7 @@ set_mark_funcs IFN0()
 					break;
 
 				case CHAIN2:
-					SetMarkPointers(4);
+					SetMarkPointers(2);
 
 					break;
 

@@ -53,21 +53,6 @@ IHP Gdp;
 
 #ifdef C_VID
 #include <mvdm_cvidc_vector_binding.h>
-LOCAL IUH chain2_mark_string IFN4(IUH, v1, IUH, v2, IUH, v3, IUH, v4)
-{
-	IUH offset = jccc_parm1, count = jccc_parm2;
-
-	UNUSED(v1); UNUSED(v2); UNUSED(v3); UNUSED(v4);
-	if (count != 0)
-	{
-		jccc_parm1 = offset & ~1u;
-		jccc_parm2 = ((offset + count - 1) & ~1u) - (offset & ~1u) + 1;
-		((IUH (*)())unchained_mark_evid.str_mark)(0, 0, 0, 0);
-		jccc_parm1 = offset;
-		jccc_parm2 = count;
-	}
-	return 0;
-}
 #line 55
 IHPE modeLookup;	/* CEvid extern */
 IHPE EvidPortFuncs;	/* CEvid extern */
@@ -719,11 +704,6 @@ setMarkPointers IFN1(IUH, markset)
 		setVideomark_string(chain4_mark_evid.str_mark);
 		break;
 
-	case 4:	/* CHAIN2 EGA bitmap */
-		setVideomark_byte(unchained_mark_evid.b_mark);
-		setVideomark_word(unchained_mark_evid.w_mark);
-		setVideomark_string(chain2_mark_string);
-		break;
 #line 705
 	}
 }

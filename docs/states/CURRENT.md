@@ -2,11 +2,24 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T496 S1 is closed. T496 and T495 remain open.
+**Active: M0 T495 S16 P2.** T496 S1 is closed. T496 and T495 remain open.
 [Closure](../history/m0-t496-s1-closure.md) records the verified media
 copies, 878 unit runs and 36 distinct Full gates. The
 [Setup plan](../proposals/proposal-win95-setup-installation-001.md)
 continues with S2 first-stage installation when admitted.
+
+## Active Packet
+
+[P1 and P2](../etc/evidence/t495-s16-cvid.md) cover shared rules and the unchained read correction.
+
+Owner admits the C-VID template and marker review alongside T496 S1.
+Baseline 99f58576d, XP a2f6d7c93 and read-only SoftPC 5d78ddd3 plus
+working changes. Audit all seven adapted templates before editing. Verify
+frame lifetime, reads, CHAIN2 writes and exact dirty spans in the worker.
+Preserve original templates, generator, ABI and other sessions. No guest
+changes. Use cached build, dual publication, both CPUs, units and Full.
+Report actual XP and peer deltas. Stop on unverified output or ownership
+conflict. T496 retains its own setup work and verification.
 
 ## T495 S15 Closure Record
 

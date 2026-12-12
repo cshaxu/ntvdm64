@@ -730,7 +730,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+1)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r21))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r21))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r21)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -784,7 +784,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r22)	+	REGLONG)	=	(IU32)((*((IU32	*)&(r22)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r23)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r23)	+	REGLONG));	
-	*((IUH	*)&(r20))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r20))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -800,7 +800,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+0)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r22))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r22))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -815,12 +815,11 @@ switch ( id )
 	*((IU32	*)&(r22)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
 	*((IUH	*)&(r21))	=	(IS32)(1284)	;	
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21))))	)	+	*((IHPE	*)&(r22)))	)	;	
-	*((IUH	*)&(r20))	=	(IS32)(8) /* T99: next odd/even plane pair. */	;	
+	*((IUH	*)&(r20))	=	(IS32)(8) /* next odd/even plane pair. */	;	
 	*((IU32	*)&(r22)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
 	*((IUH	*)&(r20))	=	(IS32)(1284)	;	
 	*(UOFF_15_8(	(LocalIUH+2)	))	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20))))	)	+	*((IHPE	*)&(r22)))	)	;	
 	goto L26_1if_d; /* keep this activation's saved locals. */
-#line 829	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_0if_f_id	:
 		L26_0if_f:	;	
@@ -919,9 +918,8 @@ switch ( id )
 	CrulesRuntimeError("Bad	Bit	No");
 	else
 	if	((*((IU32	*)(LocalIUH+1)	+	REGLONG)	&	(1	<<	*((IU32	*)&(r20)	+	REGLONG)))	==	0)	goto	L26_2if_f;	
-	*((IUH	*)(LocalIUH+4))	=	(IS32)(3)	;	
-	{	extern	IUH	L26_3if_d()	;	
-	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_3if_d(v1,v2,v3,v4);	return(returnValue);	}	
+	*((IUH	*)(LocalIUH+4))	=	(IS32)(7) /* odd/even plane stride. */	;	
+	goto L26_3if_d; /* keep this activation's saved locals. */
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_2if_f_id	:
 		L26_2if_f:	;	
@@ -934,12 +932,12 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+1)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r22))	=	(IS32)(2)	;	
+	*((IUH	*)&(r22))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	<<	*((IU32	*)&(r22)	+	REGLONG)	;	
-	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG)	;	
+	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)&(r20)	+	REGLONG) + (*((IU32	*)(LocalIUH+1)	+	REGLONG) & 1u) /* retain the selected odd/even lane. */	;	
 	*((IUH	*)&(r21))	=	(IS32)(1372)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;		
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -959,14 +957,13 @@ switch ( id )
 	*((IUH	*)&(r24))	=	*((IUH	*)(LocalIUH+5))	;	
 	*((IU8	*)((*((IHPE	*)&(r20)))	+	*((IHPE	*)&(r22)))	)	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r23))))	)	+	*((IHPE	*)&(r24)))	)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)(LocalIUH+4)	+	REGLONG)	;		
-	*((IUH	*)&(r21))	=	(IS32)(2)	;	
+	*((IUH	*)&(r21))	=	(IS32)(6) /* alternate plane strides 1/7. */	;	
 	*((IUH	*)(LocalIUH+4))	=	*((IUH	*)(LocalIUH+4))	^	*((IUH	*)&(r21))	;	
 	*((IUH	*)&(r20))	=	(IS32)(0)	;	
 	if	(*((IU32	*)(LocalIUH+6)	+	REGLONG)	>	*((IU32	*)&(r20)	+	REGLONG))	goto	L26_6w_t;	
 	case	L26_7w_d_id	:
 		L26_7w_d:	;	
-	{	extern	IUH	L26_5if_d()	;	
-	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_5if_d(v1,v2,v3,v4);	return(returnValue);	}	
+	goto L26_5if_d; /* keep this activation's saved locals. */
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_4if_f_id	:
 		L26_4if_f:	;	
@@ -984,7 +981,7 @@ switch ( id )
 	*((IUH	*)&(r24))	=	*((IUH	*)(LocalIUH+5))	;	
 	*((IU8	*)((*((IHPE	*)&(r20)))	+	*((IHPE	*)&(r22)))	)	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r23))))	)	+	*((IHPE	*)&(r24)))	)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)(LocalIUH+4)	+	REGLONG)	;		
-	*((IUH	*)&(r21))	=	(IS32)(2)	;	
+	*((IUH	*)&(r21))	=	(IS32)(6) /* alternate plane strides 1/7. */	;	
 	*((IUH	*)(LocalIUH+4))	=	*((IUH	*)(LocalIUH+4))	^	*((IUH	*)&(r21))	;	
 	*((IUH	*)&(r20))	=	(IS32)(0)	;	
 	if	(*((IU32	*)(LocalIUH+6)	+	REGLONG)	>	*((IU32	*)&(r20)	+	REGLONG))	goto	L26_8w_t;	
@@ -994,7 +991,7 @@ switch ( id )
 		L26_5if_d:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(-4)	;	
+	*((IUH	*)&(r20))	=	(IS32)(-8) /* align the final odd/even cell. */	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	&	*((IU32	*)&(r20)	+	REGLONG);	
 	*((IUH	*)&(r21))	=	*((IU32	*)(LocalIUH+5)	+	REGLONG);	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
@@ -1511,7 +1508,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+0)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r21))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r21))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r21)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -1532,12 +1529,12 @@ switch ( id )
 	case	L26_22if_f_id	:
 		L26_22if_f:	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1376) + (*((IU32 *)(LocalIUH+0) + REGLONG) & 1)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+1))	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1380) + (*((IU32 *)(LocalIUH+0) + REGLONG) & 1)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
@@ -1545,10 +1542,10 @@ switch ( id )
 	*((IUH	*)&(r20))	=	(IS32)(1284)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20))))	)	+	*((IHPE	*)&(r22)))	)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r21))	=	(IS32)(1378) + (*((IU32 *)(LocalIUH+0) + REGLONG) & 1)	;	
-	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	^	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	;	
-	*((IUH	*)&(r21))	=	(IS32)(1382) + (*((IU32 *)(LocalIUH+0) + REGLONG) & 1)	;	
-	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;	
+	*((IUH	*)&(r21))	=	(IS32)(1376)	;	
+	*((IU8	*)&(r20)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) >> (8 * (r22 & 3u)))	^	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	;
+	*((IUH	*)&(r21))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) >> (8 * (r22 & 3u)))	;
 	*((IU8	*)(LocalIUH+1)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	&	*((IU8	*)(LocalIUH+1)	+	REGBYTE);	
@@ -1586,7 +1583,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r22)	+	REGLONG)	=	(IU32)((*((IU32	*)&(r22)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r23)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r23)	+	REGLONG));	
-	*((IUH	*)&(r20))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r20))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -1602,7 +1599,7 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r20)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+0)	+	REGLONG)	<<	(32-(*((IU32	*)&(r21)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r22))	=	(IS32)(3) /* T99: retain the plane address A0 gap. */	;	
+	*((IUH	*)&(r22))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
@@ -1616,47 +1613,46 @@ switch ( id )
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(1)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1377)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1381)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(3)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	&	*((IU8	*)(LocalIUH+3)	+	REGBYTE);	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r20))	=	(IS32)(8)	;	
+	*((IUH	*)&(r20))	=	(IS32)(8) /* next odd/even group retains the A0 gap. */	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
 	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
 	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*(UOFF_15_8(	(LocalIUH+2)	))	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r20))	=	(IS32)(10)	;	
+	*((IUH	*)&(r20))	=	(IS32)(10) /* next odd/even group retains the A0 gap. */	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1378)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1382)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*(UOFF_15_8(	(LocalIUH+2)	))	=	*(UOFF_15_8(	(LocalIUH+2)	))	&	*((IU8	*)(LocalIUH+3)	+	REGBYTE);	
 	goto L26_24if_d; /* keep this activation's saved locals. */
-#line 1713	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_23if_f_id	:
 		L26_23if_f:	;	
@@ -1664,40 +1660,40 @@ switch ( id )
 	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+1))	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
 	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1378)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1382)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	=	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	&	*((IU8	*)(LocalIUH+3)	+	REGBYTE);	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(1)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1377)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1381)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*(UOFF_15_8(	(LocalIUH+2)	))	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(3)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+1)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r21))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r21))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r21))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;	
+	*((IU8	*)&(r20)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r21))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r20)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r20)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*(UOFF_15_8(	(LocalIUH+2)	))	=	*(UOFF_15_8(	(LocalIUH+2)	))	&	*((IU8	*)(LocalIUH+3)	+	REGBYTE);	
@@ -1789,9 +1785,8 @@ switch ( id )
 	CrulesRuntimeError("Bad	Bit	No");
 	else
 	if	((*((IU32	*)(LocalIUH+1)	+	REGLONG)	&	(1	<<	*((IU32	*)&(r21)	+	REGLONG)))	==	0)	goto	L26_25if_f;	
-	*((IUH	*)(LocalIUH+4))	=	(IS32)(3)	;	
-	{	extern	IUH	L26_26if_d()	;	
-	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_26if_d(v1,v2,v3,v4);	return(returnValue);	}	
+	*((IUH	*)(LocalIUH+4))	=	(IS32)(7) /* odd/even plane stride. */	;	
+	goto L26_26if_d; /* keep this activation's saved locals. */
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_25if_f_id	:
 		L26_25if_f:	;	
@@ -1804,12 +1799,12 @@ switch ( id )
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
 	*((IU32	*)&(r21)	+	REGLONG)	=	(IU32)((*((IU32	*)(LocalIUH+1)	+	REGLONG)	<<	(32-(*((IU32	*)&(r20)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)))))	>>	(32	-	*((IU32	*)&(r22)	+	REGLONG));	
-	*((IUH	*)&(r22))	=	(IS32)(2)	;	
+	*((IUH	*)&(r22))	=	(IS32)(3) /* retain the plane address A0 gap. */	;	
 	if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	CrulesRuntimeError("Bad	Bit	No");
 	else
 	*((IU32	*)&(r21)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	<<	*((IU32	*)&(r22)	+	REGLONG)	;	
-	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
+	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG) + (*((IU32	*)(LocalIUH+1)	+	REGLONG) & 1u) /* retain the selected odd/even lane. */	;	
 	*((IUH	*)&(r20))	=	(IS32)(1372)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	;		
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -1822,23 +1817,23 @@ switch ( id )
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)(LocalIUH+6)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+5))	;	
-	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)&(r22)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	;	
+	*((IU8	*)&(r22)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r20))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)&(r22)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	;
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+0))	;	
 	*((IU8	*)(*((IHPE	*)&(r21)))	)	=	*((IU8	*)&(r22)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+7)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
@@ -1849,14 +1844,13 @@ switch ( id )
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+0))	-	*((IUH	*)&(r20));	
 	*((IUH	*)(LocalIUH+0))	=	*((IUH	*)&(r21))	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)(LocalIUH+4)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(2)	;	
+	*((IUH	*)&(r20))	=	(IS32)(6) /* alternate plane strides 1/7. */	;	
 	*((IUH	*)(LocalIUH+4))	=	*((IUH	*)(LocalIUH+4))	^	*((IUH	*)&(r20))	;	
 	*((IUH	*)&(r21))	=	(IS32)(0)	;	
 	if	(*((IU32	*)(LocalIUH+6)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L26_29w_t;	
 	case	L26_30w_d_id	:
 		L26_30w_d:	;	
-	{	extern	IUH	L26_28if_d()	;	
-	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_28if_d(v1,v2,v3,v4);	return(returnValue);	}	
+	goto L26_28if_d; /* keep this activation's saved locals. */
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_27if_f_id	:
 		L26_27if_f:	;	
@@ -1867,23 +1861,23 @@ switch ( id )
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)(LocalIUH+6)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+5))	;	
-	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)&(r22)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	;	
+	*((IU8	*)&(r22)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r20))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r22)	+	REGBYTE)	=	*((IU8	*)&(r22)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	;
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+0))	;	
 	*((IU8	*)(*((IHPE	*)&(r21)))	)	=	*((IU8	*)&(r22)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16230)	;	
 	*((IUH	*)&(r20))	=	(IS32)(2)	;	
 	*((IU32	*)&(r23)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1383)	;	
-	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	) >> (8 * (r23 & 3u)))	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	)	+	*((IHPE	*)&(r23)))	)	;
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
+	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	(*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	) >> (8 * (r23 & 3u)))	;
 	*((IU8	*)(LocalIUH+7)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16231)	;	
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	;	
@@ -1894,7 +1888,7 @@ switch ( id )
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+0))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)(LocalIUH+0))	=	*((IUH	*)&(r20))	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	+	*((IU32	*)(LocalIUH+4)	+	REGLONG)	;		
-	*((IUH	*)&(r21))	=	(IS32)(2)	;	
+	*((IUH	*)&(r21))	=	(IS32)(6) /* alternate plane strides 1/7. */	;	
 	*((IUH	*)(LocalIUH+4))	=	*((IUH	*)(LocalIUH+4))	^	*((IUH	*)&(r21))	;	
 	*((IUH	*)&(r20))	=	(IS32)(0)	;	
 	if	(*((IU32	*)(LocalIUH+6)	+	REGLONG)	>	*((IU32	*)&(r20)	+	REGLONG))	goto	L26_31w_t;	
@@ -1904,7 +1898,7 @@ switch ( id )
 		L26_28if_d:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(-4)	;	
+	*((IUH	*)&(r20))	=	(IS32)(-8) /* align the final odd/even cell. */	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	&	*((IU32	*)&(r20)	+	REGLONG);	
 	*((IUH	*)&(r21))	=	*((IU32	*)(LocalIUH+5)	+	REGLONG);	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
@@ -1994,9 +1988,9 @@ switch ( id )
 	*((IUH	*)&(r20))	=	(IS32)(1280)	;	
 	*((IU32	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	=	*((IU32	*)(*((IHPE	*)&(r22)))	)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1376)	;	
-	*((IU16	*)&(r20)	+	REGWORD	)	=	((IU16)*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) * 0x0101u)	^	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
+	*((IU16	*)&(r20)	+	REGWORD	)	=	*((IU16	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	^	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1380)	;	
-	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	|	((IU16)*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	) * 0x0101u)	;	
+	*((IU16	*)&(r20)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	|	*((IU16	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;	
 	*((IU16	*)(LocalIUH+1)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD	)	;	
 	*((IU16	*)&(r2)	+	REGWORD	)	=	*((IU16	*)(LocalIUH+1)	+	REGWORD)	;	
 /*J_KILL__*/
@@ -2045,8 +2039,8 @@ switch ( id )
 	*((IU32	*)&(r22)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	;		
 	*((IUH	*)&(r20))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r21))	=	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20))))	)	+	*((IHPE	*)&(r22)))	);	
-	*((IUH	*)&(r22))	=	(IS32)(23)	;	
-	*((IUH	*)&(r23))	=	(IS32)(9)	;	
+	*((IUH	*)&(r22))	=	(IS32)(24)	;	
+	*((IUH	*)&(r23))	=	(IS32)(8)	;	
 	if	(*((IU32	*)&(r23)	+	REGLONG)	+	*((IU32	*)&(r22)	+	REGLONG)	>	32)
 	CrulesRuntimeError("Bad	long	bitfield");
 	else
@@ -2104,11 +2098,11 @@ switch ( id )
 		L26_35w_t:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r22))	=	*((IUH	*)(LocalIUH+4))	;	
 	*((IU8	*)&(r23)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21))))	)	+	*((IHPE	*)&(r22)))	)	;	
-	*((IUH	*)&(r21))	=	(IS32)(1383)	;	
+	*((IUH	*)&(r21))	=	(IS32)(1380)	;	
 	*((IU8	*)&(r23)	+	REGBYTE)	=	*((IU8	*)&(r23)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21)))	)	;	
 	*((IUH	*)&(r20))	=	(IS32)(1)	;	
 	*((IUH	*)(LocalIUH+0))	=	*((IUH	*)(LocalIUH+0))	-	*((IUH	*)&(r20))	;	
@@ -2132,11 +2126,11 @@ switch ( id )
 		L26_37w_t:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r22))	=	*((IUH	*)(LocalIUH+4))	;	
 	*((IU8	*)&(r23)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r21))))	)	+	*((IHPE	*)&(r22)))	)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1383)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1380)	;	
 	*((IU8	*)&(r23)	+	REGBYTE)	=	*((IU8	*)&(r23)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IUH	*)(LocalIUH+0))	=	*((IUH	*)(LocalIUH+0))	+	*((IUH	*)&(r21))	;		
@@ -2618,11 +2612,11 @@ switch ( id )
 		L26_41w_t:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+4))	;	
 	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1383)	;	
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
 	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
 	*((IUH	*)&(r21))	=	*((IU8	*)&(r21)	+	REGBYTE);	
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
@@ -2677,11 +2671,11 @@ switch ( id )
 		L26_43w_t:	;	
 	*((IUH	*)&(r21))	=	(IS32)(1)	;	
 	*((IU32	*)(LocalIUH+5)	+	REGLONG)	=	*((IU32	*)(LocalIUH+5)	+	REGLONG)	-	*((IU32	*)&(r21)	+	REGLONG)	;	
-	*((IUH	*)&(r20))	=	(IS32)(1379)	;	
+	*((IUH	*)&(r20))	=	(IS32)(1376)	;	
 	*((IUH	*)&(r22))	=	(IS32)(1284)	;	
 	*((IUH	*)&(r23))	=	*((IUH	*)(LocalIUH+4))	;	
 	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r20)))	)	^	*((IU8	*)((*((IHPE	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22))))	)	+	*((IHPE	*)&(r23)))	)	;	
-	*((IUH	*)&(r22))	=	(IS32)(1383)	;	
+	*((IUH	*)&(r22))	=	(IS32)(1380)	;	
 	*((IU8	*)&(r21)	+	REGBYTE)	=	*((IU8	*)&(r21)	+	REGBYTE)	|	*((IU8	*)((*((IHPE	*)&(r1)))	+	*((IHPE	*)&(r22)))	)	;	
 	*((IUH	*)&(r21))	=	*((IU8	*)&(r21)	+	REGBYTE);	
 	*((IU32	*)(LocalIUH+6)	+	REGLONG)	=	*((IU32	*)&(r21)	+	REGLONG)	;	
