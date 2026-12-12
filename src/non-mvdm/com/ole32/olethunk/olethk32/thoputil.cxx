@@ -139,7 +139,8 @@ void TaskFree32(LPVOID pv)
 }
 #endif
 
-#line 168
+#line 167
+// List of 16/32 HRESULT mappings for mapping functions
 struct SHrMapping
 {
     HRESULT hr16;

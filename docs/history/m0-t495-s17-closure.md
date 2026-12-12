@@ -38,3 +38,9 @@ changed. P3 totals remain unchanged. T495 remains open.
 P4 decisions for normalized keys, CDS, fax cleanup and the unused LDT
 diagnostic. Ledger 3460 / 35561, retained review 1924 / 9579. Owner
 selected Small. No integration results are claimed. T495 remains open.
+
+## Reopened P6
+
+[Original declaration comments](../etc/evidence/t495-s17-p6.md) restore eight
+blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
+1919 / 9518. S17 continues in P7. No Full closure claimed.

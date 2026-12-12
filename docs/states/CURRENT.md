@@ -2,7 +2,30 @@
 
 ## Current Work
 
-**No active M/T/S packet.**
+**Active: M0 T495 S17 P7 in progress.** T495 and T496 remain open.
+
+## Active Packet
+
+| Field | Scope |
+|---|---|
+| Identifier Mode | Ordinary T495 S17 P7 |
+| Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
+| Objective | Review residual whitespace and declarations in context |
+| Non-goals | No functional changes, guest changes or altered counting |
+| Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
+| Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
+| Applicable Rules | Execution, coding, document, source and mirror rules |
+| Verification | Isolated MSVC controls, cached build, dual publication, all units |
+| Expected Markers | Unchanged code sections, XP alignment, consistent declarations and diagnostic lines |
+| Asset Needs | Thirteen host images and two manifests |
+| Reporting Requirements | Point review, full scan and statistics after each P |
+| Stop Conditions | Defer disputes and keep investigating other sites |
+| Exit Criteria | P7 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
+| Similar-Issue Sweep | All retained comments and whitespace, including alignment artifacts |
+
+[P6](../etc/evidence/t495-s17-p6.md) restored eight comment groups.
+Retained scope 1919 / 9518. Package 51855DE6 dual-published with 880 units.
 
 **M0 T496 S5 P4 closed.** [Win98 client-frame repair](../etc/evidence/t496-s5-xms.md)
 restores the drivec98 desktop at 48 MiB. Win95 also reached the desktop.

@@ -319,7 +319,14 @@ __inline int AnimDec(int x, int y, int z)
 }
 
 
-#line 1803
+#line 1796
+/***************************************************************************\
+* SmoothScrollWindowEx
+*
+* History:
+* 24-Sep-1996   vadimg      wrote
+\***************************************************************************/
+
 #define MINSCROLL 10
 #define MAXSCROLLTIME 200
 

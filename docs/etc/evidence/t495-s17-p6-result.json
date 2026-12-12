@@ -1,0 +1,148 @@
+{
+  "package": "51855DE6-1C4B-49CD-845B-FF880EDFE64D",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "D89E5A46545BE31EEE5B3461020F7F9B6350F5CA3971F7DDC9AC36C9C763673B",
+  "base": "ab8c620da",
+  "units": {
+    "passed": 880,
+    "byCpu": {
+      "spc486": 622,
+      "spc386": 258
+    },
+    "lanes": {
+      "test-support": 42,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 270,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 73
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3460,
+    35496
+  ],
+  "review": [
+    1919,
+    9518
+  ],
+  "reviewState": {
+    "proven": 0,
+    "pending": 1894,
+    "held": 25
+  },
+  "isolated": {
+    "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx": {
+      "sha": "575f6e9f57e69704b1aa73b7f6799c5dfefa1f62bf290f479260189c94013aca",
+      "candidate": "25fb53371d25a0b87e9b716352a1b880179020906b9196b4a6cf0c5fc9a5ec61",
+      "blob": "685af99f8b30bdfb9c440e72aca4cf8b271e2e5e",
+      "witnesses": [
+        [
+          167,
+          167,
+          "c0e45b12b8b59d68ed80bbc2a38c96cf22d9a9c04351e24326fd3a6c3c7fb2e7",
+          "struct SHrMapping"
+        ]
+      ],
+      "preprocessedNonblank": "0fc27abf0618e37d721cd32d91b40ad815f53965d5d97ac95a9a5a42c14dc378",
+      "codeSections": 58,
+      "codeBytes": 5620,
+      "codeSha256": "bbf50f557a14bb6f0eebf02431c015711eadb25cfa0b97e2f21e50b321e421aa"
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clmsg.c": {
+      "sha": "25d35af92db97bd40638fb69bb95678b0b24602d37d5e267b532b7e9884f3c3f",
+      "candidate": "9b0933781f6354b71f82a3209c1fbf3864a7244c4770fa11a702709375054764",
+      "blob": "a46279e99539cd7780f574cadfba70b4f0e05c1d",
+      "witnesses": [
+        [
+          1262,
+          1270,
+          "65f1f28acd6bc030cdae70fed13ccb75e42d235675c8ad71f49d033c75d6bf3c",
+          "LRESULT DefWindowProcWorker("
+        ],
+        [
+          240,
+          251,
+          "922f64314d2b8343e76a086b760836565898b122b0ec51e44c461b8f38d0fc9b",
+          "WORD"
+        ]
+      ],
+      "preprocessedNonblank": "c0e5fa5e2036e20e51048456f209210dd4484b8cf1d6428f541ec98f41b8b797",
+      "codeSections": 9,
+      "codeBytes": 3646,
+      "codeSha256": "43fb74b7a79ce8b060699ecac235f3c90e77fb706b3d7c7dc5ab7409c5bf1033"
+    },
+    "src/non-mvdm/windows/core/ntuser/client/winmgrc.c": {
+      "sha": "d1dd337fd5b81a131d88c7a67cab2b748d37b0495b3832cc91ef1701771e5c31",
+      "candidate": "46eb273bdbef0289617e6f0a5bb11870b6b9ad32c76639ef576a1e4a1ba96e86",
+      "blob": "998e102edb1d8a72d7e8f0038e8e196f77e19e1a",
+      "witnesses": [
+        [
+          1796,
+          1802,
+          "afa13bbcfd63b3e4d09dfaf7e22b385d9ae921a2861dacf00723538aa9ef2a6d",
+          "#define MINSCROLL 10"
+        ]
+      ],
+      "preprocessedNonblank": "1f8a928354d529d7b28e695dce2043db039a98e26ca826ec41538af756d881b1",
+      "codeSections": 11,
+      "codeBytes": 793,
+      "codeSha256": "cc3d5d19b33ae9d60037fe62e8812434c7fbd2d270d1b0c8f1107d29be2ed1d6"
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/queue.c": {
+      "sha": "1dc56d3a03c7f6e975749fe5fdaf0a87b537660f4bdef55d9fd067d68829d989",
+      "candidate": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+      "blob": "acb3619e95949290c2ad8b9174f86a6ed58aa3b1",
+      "witnesses": [
+        [
+          1441,
+          1452,
+          "fdcbc0ee2defb74b4bf639d273f103577ea00c46fd71fb304f89d9b65b613665",
+          "VOID ClearQueueServerEvent("
+        ],
+        [
+          1047,
+          1056,
+          "8cf5f18720e453a7ddb66a966aef89d73908daddd19121c3927e06f3a61aa2d1",
+          "VOID SetAppStarting("
+        ]
+      ],
+      "preprocessedNonblank": "46b43735c5efc79efcd16419796f0ff05b160b5cfb94e26dd5521688d1eab80b",
+      "codeSections": 15,
+      "codeBytes": 1844,
+      "codeSha256": "9f618aef728978d444c916a0bbf2333912a7b017028e5e381bb26f61a57af827"
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/server.c": {
+      "sha": "4a3e8208a450d0d9c86054b6d4afb8b684f1ade9c5c41cb61c102be899930772",
+      "candidate": "65decd4c80e11f80a3f533c47ce63a21a523a1b185474e68c6273b1e946a9277",
+      "blob": "508bcc9ca7b813e1a8235d98ecf5ae09ccf37eff",
+      "witnesses": [
+        [
+          2922,
+          2929,
+          "98dcde35ae9bd93b0623d28f2c5975bebc0fecfc50a8550456da72aefd83a1c6",
+          "BOOL TellGdiToGetReady();"
+        ],
+        [
+          2305,
+          2311,
+          "3d25696851116eca4ed1492ed441daeff1b0c975ef787a410cb6e6bea46c5f32",
+          "BOOL IsDBCSEnabledSystem()"
+        ]
+      ],
+      "preprocessedNonblank": "43347fc25ed5d8af79d2f3c3cac02f60aa8dfa877903584ab7cdc5f8a80be42c",
+      "codeSections": 6,
+      "codeBytes": 251,
+      "codeSha256": "7e53370d778033d2d2894baeb7dbca6ee298ec77e41364a2d1e0131aaec74c0c"
+    }
+  }
+}

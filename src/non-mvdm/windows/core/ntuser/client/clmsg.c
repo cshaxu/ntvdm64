@@ -60,7 +60,19 @@
     }
 
 
-#line 252
+#line 240
+
+
+/***************************************************************************\
+* GetMouseKeyState
+*
+* Returns the state of mouse and keyboard keys that are sent
+* in a mouse message.
+*
+* History:
+* 12-Nov-1998 adams     Created.
+\***************************************************************************/
+
 WORD
 GetMouseKeyState(void)
 {
@@ -163,8 +175,16 @@ BOOL CALLBACK DefaultOWP(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, 
     return FALSE;
 }
 
+#line 1262
+/***************************************************************************\
+* DefWindowProcWorker
+*
+* Handles any messages that can be dealt with wholly on the client and
+* passes the rest to the server.
+*
+* 03-31-92 DarrinM      Created.
+\***************************************************************************/
 
-#line 1271
 LRESULT DefWindowProcWorker(
     PWND pwnd,
     UINT message,

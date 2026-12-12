@@ -298,7 +298,17 @@ DWORD GetAppImeCompatFlags(
 }
 
 
-#line 1057
+#line 1047
+/***************************************************************************\
+* SetAppStarting
+*
+* Add a process to the starting list and mark it as such. The process will
+* remain in the list until it activates a window, our timer goes off or the
+* process goes away, whichever happens first.
+*
+* History:
+* 08/26/97 GerardoB     Created
+\***************************************************************************/
 VOID SetAppStarting(
     PPROCESSINFO ppi)
 {
@@ -645,7 +655,19 @@ VOID zzzShowStartGlass(
     zzzCalcStartCursorHide((PW32PROCESS)ppi, dwTimeout);
 }
 
-#line 1453
+#line 1441
+/***************************************************************************\
+* ClearQueueServerEvent
+*
+* This function should be called when a thread needs to wait for some kind of
+* input. This clears pEventQueueServer which means we won't return from the
+* wait until new input of the required type arrives. Setting the wake mask
+* controls what input will wake us up. WOW apps skip this since their
+* scheduler controls when they wake up.
+*
+* History:
+* 09/12/97 GerardoB     Created
+\***************************************************************************/
 VOID ClearQueueServerEvent(
     WORD wWakeMask)
 {

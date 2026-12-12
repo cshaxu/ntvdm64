@@ -1048,7 +1048,14 @@ WCHAR* glpSetupPrograms;
         ((PBYTE)gSharedInfo.element -         \
         (PBYTE)gpvSharedBase))
 
-#line 2312
+#line 2305
+/**************************************************************************\
+* IsDBCSEnabledSystem
+*
+* check if the system is configured as FE Enabled
+*
+* 07-Feb-1997 HiroYama  Created
+\**************************************************************************/
 BOOL IsDBCSEnabledSystem()
 {
     return !!NLS_MB_CODE_PAGE_TAG;
@@ -1095,5 +1102,13 @@ BOOL IsMidEastEnabledSystem()
     return FALSE;
 }
 
-#line 2930
+#line 2922
+
+/**************************************************************************\
+* NtUserInitialize
+*
+* 01-Dec-1993 andreva created.
+* 01-Dec-1995 BradG   Modified to return handle to Media Change Event
+\**************************************************************************/
+
 BOOL TellGdiToGetReady();
