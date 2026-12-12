@@ -45,8 +45,13 @@ HGDIOBJ WINAPI draw_state_select_object(HDC dc, HGDIOBJ object)
             dc == wow_control_draw_current->gray_dc && GetObjectType(object) == OBJ_BITMAP) {
         ++select_calls;
         failed_bitmap = object;
+        if (select_failure == 2) {
+            HGDIOBJ result = SelectObject(NULL, object);
+            if (result != NULL) ++failures;
+            return result;
+        }
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return select_failure == 1 ? NULL : HGDI_ERROR;
+        return NULL;
     }
     return SelectObject(dc, object);
 }

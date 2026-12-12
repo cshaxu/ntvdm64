@@ -1,0 +1,294 @@
+{
+  "head": "4df0e211921613891337458b60a63d7d63af47ef",
+  "softpc_head": "2cc8ef830fc300214df1f3b4fbb1fb2485d9449f",
+  "softpc_dirty": [
+    " M docs/etc/evidence/softpc/xp-sp1-current-manifest.tsv",
+    " M src/app-softpc/softpc.new/base/bios/reset.c",
+    " M src/app-softpc/softpc.new/base/comms/com.c",
+    " M src/app-softpc/softpc.new/base/comms/printer_.c",
+    " M src/app-softpc/softpc.new/base/comms/rs232_io.c",
+    " M src/app-softpc/softpc.new/base/disks/diskbios.c",
+    " M src/app-softpc/softpc.new/base/disks/floppy.c",
+    " M src/app-softpc/softpc.new/base/disks/floppy_i.c",
+    " M src/app-softpc/softpc.new/base/keymouse/keybd_io.c",
+    " M src/app-softpc/softpc.new/base/keymouse/mouse.c",
+    " M src/app-softpc/softpc.new/base/keymouse/ppi.c"
+  ],
+  "xp_pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "xp_fields": "raw points, raw lines, nonerror points, nonerror lines from project inventory",
+  "other_fields": "patch and SoftPC: points, deletions, additions using byte splitlines SequenceMatcher without autojunk. Null means no corresponding source.",
+  "before": [
+    11626,
+    160720,
+    5391,
+    37390
+  ],
+  "after": [
+    11626,
+    160714,
+    5391,
+    37384
+  ],
+  "rows": [
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiselr.c",
+      "xp_blob": "e8641305844f909e98746e223cd577272c6437b6",
+      "sha256": "9cf36e1df698d34c7d91a6ac6371faf6ca22c51a8aca1c05c7529f4039eb3c58",
+      "patch": [
+        1,
+        2,
+        2
+      ],
+      "xp_before": [
+        9,
+        59,
+        8,
+        51
+      ],
+      "xp_after": [
+        9,
+        59,
+        8,
+        51
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "xp_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+      "sha256": "88945da7d205faedcfdb644c6197ed45819918261611023b609ca3b1fb336aee",
+      "patch": [
+        1,
+        1,
+        1
+      ],
+      "xp_before": [
+        31,
+        346,
+        21,
+        287
+      ],
+      "xp_after": [
+        31,
+        346,
+        21,
+        287
+      ],
+      "softpc": {
+        "sha256": "9556f4770c52ebcebe55d8bb6fa08d0460e822a9962bee184f501e464a100802",
+        "before": [
+          19,
+          60,
+          269
+        ],
+        "after": [
+          19,
+          60,
+          269
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "xp_blob": "02166f930961ef50603e0dda676d190b4549b680",
+      "sha256": "6c7c608fbb30fb5dde8ec5b9acb381a9928f5db1496ede1a7a479dc4b619f4dd",
+      "patch": [
+        5,
+        5,
+        5
+      ],
+      "xp_before": [
+        24,
+        155,
+        24,
+        155
+      ],
+      "xp_after": [
+        24,
+        155,
+        24,
+        155
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "xp_blob": "4fa4a3f5c00e158cf835cb8209c47cfb7a32c72e",
+      "sha256": "474c713b3840e103ade74eaf010aeb4f1bbddeb538290cf787dee8ec23ed8134",
+      "patch": [
+        1,
+        1,
+        1
+      ],
+      "xp_before": [
+        43,
+        183,
+        39,
+        169
+      ],
+      "xp_after": [
+        43,
+        183,
+        39,
+        169
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/mvdm-host/xms.486/xmsblock.c",
+      "xp_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+      "sha256": "62b2ee9a0fb1d3066f6da97b4ffef9bcb555c44b0b42de6f5b7c1a0af0be67b2",
+      "patch": [
+        1,
+        1,
+        1
+      ],
+      "xp_before": [
+        7,
+        40,
+        6,
+        38
+      ],
+      "xp_after": [
+        7,
+        40,
+        6,
+        38
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgr.c",
+      "xp_blob": "9dde726a0a75d848e89389629aaf760a7b472b89",
+      "sha256": "00cd098a934a7016b54e21ce3b1ea8537d84f9fa951926f9332c89a9bd8e90c2",
+      "patch": [
+        1,
+        2,
+        1
+      ],
+      "xp_before": [
+        10,
+        189,
+        9,
+        173
+      ],
+      "xp_after": [
+        10,
+        188,
+        9,
+        172
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/editec.c",
+      "xp_blob": "315c6d8b28544566cca0dd7599b51ef1b1fa80db",
+      "sha256": "3dcf4da4bfd714723f04979c3a78d59e6ddce60b2fbe17b727d138b35c8a2527",
+      "patch": [
+        1,
+        4,
+        0
+      ],
+      "xp_before": [
+        22,
+        132,
+        4,
+        58
+      ],
+      "xp_after": [
+        22,
+        128,
+        4,
+        54
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/mngrayc.c",
+      "xp_blob": "a0107f672ad707b0c02448c26e71ce8af3d7405a",
+      "sha256": "8e49445782573a800ed0e4fd6ba12cdf7352f80eed0ae743c4dc76e1cfc0cc56",
+      "patch": [
+        1,
+        1,
+        1
+      ],
+      "xp_before": [
+        5,
+        31,
+        3,
+        9
+      ],
+      "xp_after": [
+        5,
+        31,
+        3,
+        9
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+      "xp_blob": "7f721d604212d819d13255fc59bd402ed98370e6",
+      "sha256": "e9172d3feff47eb3f78780550127f626f452a7e872305fc7a8b274e0056b43a7",
+      "patch": [
+        1,
+        2,
+        1
+      ],
+      "xp_before": [
+        17,
+        883,
+        10,
+        737
+      ],
+      "xp_after": [
+        17,
+        882,
+        10,
+        736
+      ],
+      "softpc": null
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/profile.c",
+      "xp_blob": "b9f10cb901fd5eed0ecb35cffd46c439c86df844",
+      "sha256": "bb7705b99f5967f9a9136872b202a74c184e827cfed07f3f8929721223bd7a21",
+      "patch": [
+        1,
+        1,
+        1
+      ],
+      "xp_before": [
+        11,
+        783,
+        9,
+        775
+      ],
+      "xp_after": [
+        11,
+        783,
+        9,
+        775
+      ],
+      "softpc": null
+    }
+  ],
+  "bind_tests": {
+    "bind7-after-msvc-x86-release.log": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+    ],
+    "bind7-after-msvc-x86-spc386-release.log": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+    ],
+    "bind7-before-msvc-x86-release.log": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+    ],
+    "bind7-before-msvc-x86-spc386-release.log": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+    ]
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "notes": {
+    "X01101": "Drop repeated null lease-slot check at location release. Keep unbound owner exit to preserve outstanding lease. See lease-slot-control.json."
+  },
+  "tests": {
+    "before-x86": [
+      {
+        "name": "guest_memory_lease_boundary_test",
+        "sha256": "4CB7B61E606D3774EEDDC953265B32BE9860E0E869D54AA8EABF1A5E377B814A",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_lease_test",
+        "sha256": "D230B08535672EACB9C4863B91051D31D7389B85574828C7963ADAE9D6BAEB7B",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_coordination_test",
+        "sha256": "03B9C60E69D5D5A85D4472FBF3CA8119DE2A24FC1D81611DEDFDEBC45AC36E3F",
+        "exit": 0
+      },
+      {
+        "name": "guest_location_test",
+        "sha256": "DDDB7EE88595216B912036D0F9924ECD0863CBC957FA93072EF7250300E5A22C",
+        "exit": 0
+      }
+    ],
+    "before-x64": [
+      {
+        "name": "guest_memory_lease_boundary_test",
+        "sha256": "0DA975B704CEC12AA8355325D22D2A3E0AFE4C3F5C63C2414468CB95AD831D3D",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_lease_test",
+        "sha256": "F97CA709E65440770BC5F58B1809D972603319E509177057AF996C94271EDED8",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_coordination_test",
+        "sha256": "89D59945A875F45C379E8084E9D1E894DD3E135483D516AE65001A1F958236CC",
+        "exit": 0
+      },
+      {
+        "name": "guest_location_test",
+        "sha256": "D63CD299D5404392085BA0F1416940E8454CCEA564245997D247431EB979FA1B",
+        "exit": 0
+      }
+    ],
+    "after-x86": [
+      {
+        "name": "guest_memory_lease_boundary_test",
+        "sha256": "4CB7B61E606D3774EEDDC953265B32BE9860E0E869D54AA8EABF1A5E377B814A",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_lease_test",
+        "sha256": "461090C348D82C089BBD22EBDC44F757BE7DBBF3D5A7BBDCB784597D78426962",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_coordination_test",
+        "sha256": "1385E112E026596AE0644A3E7BBA0144CD425C1CCEBE4A68D1BA807282853227",
+        "exit": 0
+      },
+      {
+        "name": "guest_location_test",
+        "sha256": "C536883862F7E99CC4A04BEE79107F1CE969C071BDCCC5ECC0FE058975C2F643",
+        "exit": 0
+      }
+    ],
+    "after-x64": [
+      {
+        "name": "guest_memory_lease_boundary_test",
+        "sha256": "0DA975B704CEC12AA8355325D22D2A3E0AFE4C3F5C63C2414468CB95AD831D3D",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_lease_test",
+        "sha256": "3190BA1B2133C7CFF76EC67635449B3137412D3E8CB2FB31F090BD17182A55E2",
+        "exit": 0
+      },
+      {
+        "name": "guest_memory_coordination_test",
+        "sha256": "A0A8502F95369DC6F6623AC77DDF41341F34E692A2A566E4B4183DF26D823862",
+        "exit": 0
+      },
+      {
+        "name": "guest_location_test",
+        "sha256": "E7FB9606424223BCF1887765A59FD892823DFFB4017F05A21901FAEC6A672E97",
+        "exit": 0
+      }
+    ]
+  }
+}

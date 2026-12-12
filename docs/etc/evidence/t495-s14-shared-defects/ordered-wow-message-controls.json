@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wkman.h",
+      "original_blob": "0adcded7f2b330697889768e629ab38552234687",
+      "sha256": "9d09d40022a03fd2ae4f597ae010a36412e4414507e548b2d17c83a8792d98b3",
+      "ids": [
+        "X06694"
+      ],
+      "lines": 4,
+      "finding": "WOW idle registration and blocking require cdecl declarations."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmdisp32.h",
+      "original_blob": "1b0498438ffc34a15cde6d656819d15d7227adda",
+      "sha256": "611a72c0606601ffc4bd7282a54d4fbe6c0707f86d40300aea29da40a77283cb",
+      "ids": [
+        "X06809",
+        "X06812"
+      ],
+      "lines": 4,
+      "finding": "MDI and DDE paths use dwTmp[2] and [3]. DDE thunk flag follows its thread."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmsgcb.c",
+      "original_blob": "3f032c86c815fbf6039d40d733908ab5ae7e7b5e",
+      "sha256": "01b9662f6d91ef055cba4d14d2dae7fff9c5ded796e84c66ca9b95cb1d7f8359",
+      "ids": [
+        "X06879",
+        "X06885",
+        "X06886",
+        "X06887"
+      ],
+      "lines": 23,
+      "finding": "OLDCB_DIR decrements the parameter map only when AddParamMap acquired a reference."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmsgem.c",
+      "original_blob": "384c1b87c9381898d7782389c7f67a42a902a6c3",
+      "sha256": "feba1f643f9e79b015611a92e2cc8e59c7b2585b414ed9038179b8363c2d8339",
+      "ids": [
+        "X06890",
+        "X06891",
+        "X06892"
+      ],
+      "lines": 6,
+      "finding": "LocalAlloc and tab array allocation can fail. Release mirrors the signed positive count used for allocation."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmsglb.c",
+      "original_blob": "f1de367bbeaf8913f3a12141fa994e0bc9e972ef",
+      "sha256": "0b3474b06e53f3895e0419a08c5e70857553abe64b996debae8e5428dfd6c625",
+      "ids": [
+        "X06895",
+        "X06896",
+        "X06897"
+      ],
+      "lines": 6,
+      "finding": "Selection and tab array allocation can fail. Negative signed tab counts allocate nothing and must not free the raw parameter."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wole2.c",
+      "original_blob": "584fae8bddee0b7803ddb6b3e13ff1c3c1a6b556",
+      "sha256": "846274f6ef01a7bfcf6bcd6fc2862bb94dc760a3b9d3449164b9c43b6fdc7072",
+      "ids": [
+        "X06907",
+        "X06908",
+        "X06909",
+        "X06910"
+      ],
+      "lines": 31,
+      "finding": "Use actual converted byte count on success and share VirtualFree across loop exits."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison and consumer review only."
+}

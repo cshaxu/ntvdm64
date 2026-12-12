@@ -1,0 +1,241 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wkman.c",
+      "blob": "25fed1d6614ac12094077bbae2d9d092fec389bf",
+      "sha256": "ba1aaed2622a4acf80eb4e757ceffcac1007e65e17a706c1b411eb3ccf000b8f",
+      "review": {
+        "Local include architecture selection.": [
+          "X06617",
+          "X06618"
+        ],
+        "Worker authorization, startup or environment ABI.": [
+          "X06619",
+          "X06624",
+          "X06625",
+          "X06626"
+        ],
+        "Idle hook registration belongs to the current worker. Preserve XP coordinates.": [
+          "X06627",
+          "X06628",
+          "X06629"
+        ],
+        "Task teardown entry or idle hook owner. Preserve cleanup ABI.": [
+          "X06670",
+          "X06671",
+          "X06672"
+        ],
+        "Worker and thread exit have distinct lifetimes. Preserve the DEM calling convention.": [
+          "X06683",
+          "X06684",
+          "X06685",
+          "X06686",
+          "X06688",
+          "X06689",
+          "X06690"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "blob": "891be69050fbce885848643750b111c56ee278a6",
+      "sha256": "4a90b892bde24dfb811a93526e647151f89b26ab7c699a27abbe700ffebd0899",
+      "review": {
+        "Message stack completion and thread-local state delimit nested dispatch and unwind. Preserve include coordinates.": [
+          "X06699",
+          "X06700",
+          "X06701",
+          "X06702",
+          "X06705",
+          "X06706",
+          "X06707",
+          "X06708",
+          "X06711",
+          "X06714",
+          "X06727",
+          "X06728"
+        ],
+        "Capture CREATE resources before nested MDI conversion and release by original keys.": [
+          "X06733",
+          "X06735",
+          "X06736",
+          "X06737",
+          "X06738",
+          "X06739",
+          "X06740",
+          "X06741",
+          "X06742"
+        ],
+        "Track acquired text or message token separately from outgoing parameter.": [
+          "X06745",
+          "X06746",
+          "X06747",
+          "X06748",
+          "X06749",
+          "X06751",
+          "X06752",
+          "X06753"
+        ],
+        "Balance partial MDI and message allocations or native locks across exceptions.": [
+          "X06754",
+          "X06755",
+          "X06756",
+          "X06757",
+          "X06758",
+          "X06759",
+          "X06760",
+          "X06761",
+          "X06763",
+          "X06764",
+          "X06765",
+          "X06766",
+          "X06767",
+          "X06768",
+          "X06769",
+          "X06770",
+          "X06771",
+          "X06772"
+        ],
+        "Pair DDE registration with the actual initiating call. Unwind only acquired records and packed parameters.": [
+          "X06773",
+          "X06774",
+          "X06775",
+          "X06776",
+          "X06777",
+          "X06778",
+          "X06779",
+          "X06780",
+          "X06781",
+          "X06782",
+          "X06784",
+          "X06785",
+          "X06786",
+          "X06787",
+          "X06788",
+          "X06790",
+          "X06791"
+        ],
+        "Snapshot COPYDATA before callback. Allocation failure must not fall through XP positive-only branches. Retire only acquired nodes and memory.": [
+          "X06793",
+          "X06794",
+          "X06795",
+          "X06797",
+          "X06799",
+          "X06800",
+          "X06801",
+          "X06802",
+          "X06803",
+          "X06804"
+        ],
+        "Retain original allocation key for WinHelp release.": [
+          "X06806",
+          "X06807"
+        ],
+        "Central release consumes keys once. Distinguish atoms, worker lifetime, protocol-specific ownership and unwind.": [
+          "X06808"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "blob": "7457e666af0625dfe6e4fd09ed3e37a22e568228",
+      "sha256": "c58507cab271d6c781fa92f92f02dbcb4a5712e47b63e233d6f76bb8c672de4e",
+      "review": {
+        "Capture message outcome and acquisition state separately for post and release.": [
+          "X06827",
+          "X06828",
+          "X06831",
+          "X06834",
+          "X06841",
+          "X06842"
+        ],
+        "Nested DDE conversion and EXECUTE ownership require rollback even when packing fails. Unlock only a locked view.": [
+          "X06843",
+          "X06844",
+          "X06845",
+          "X06846",
+          "X06847",
+          "X06848",
+          "X06849",
+          "X06850",
+          "X06851",
+          "X06852",
+          "X06853",
+          "X06854",
+          "X06855",
+          "X06856",
+          "X06857",
+          "X06858",
+          "X06859"
+        ],
+        "COPYDATA acquisition must fail on unmapped payload even if XP would simply skip copying. Track header and payload separately.": [
+          "X06860",
+          "X06862",
+          "X06863",
+          "X06864",
+          "X06866",
+          "X06867",
+          "X06868",
+          "X06869",
+          "X06870"
+        ],
+        "Release only acquired text, initiator or COPYDATA resources using saved keys.": [
+          "X06871",
+          "X06872",
+          "X06873",
+          "X06874"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/wow32/wow32fax.c",
+      "blob": "9b6f7e6fc56b2145f7af889bbeefc9572bc7c27e",
+      "sha256": "3351d4e637e218d87fbe7ba48686c845701f8d785158e83692f24caf995db8bb",
+      "review": {
+        "Driver pointer array may fail after counting strings. Reset count and free only allocated storage.": [
+          "X07057"
+        ],
+        "Printer handles and driver status use different result and already-installed contracts.": [
+          "X07059",
+          "X07060",
+          "X07061"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "wow-copydata-lifetime": {
+      "sha256": "7b8e8c5db289d21ed602774a073debf097b8c12b6b7d3ab10da7cc73f5e6ddae",
+      "exit": 0,
+      "output": "=14 entry_values=2 modes=7 errors=0 guest_proof=0\r\nQUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0\r\nCOPYDATA_LIFETIME errors=0 scenarios=59 directions=2 stages=4 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    },
+    "wow-dde-alias": {
+      "sha256": "e7fbeddb2434bad8b505948e525c98cea5a9790c8460e41ba76a8e6cd14bbe78",
+      "exit": 0,
+      "output": "DDE_ALIAS cases=95 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+    },
+    "wow-dde-conversion16": {
+      "sha256": "aad140f649fc7c69171338db84f1d6a1062c5ed2433ba0ebb76b9bb04d447df7",
+      "exit": 0,
+      "output": "case=0 result=1 live=3 invalid_after_release=0 marks=2\r\ncase=1 result=0 live=0 invalid_after_release=0 marks=1\r\ncase=2 result=0 live=0 invalid_after_release=0 marks=2\r\ncase=3 result=0 live=0 invalid_after_release=0 marks=0\r\nconversion16_errors=0 guest_proof=0"
+    },
+    "wow-dde-conversion32": {
+      "sha256": "89ccd588887f66fdb4672ca74802a376170261106961c3c394f756f2d6a40d5f",
+      "exit": 0,
+      "output": "case=0 result_nonzero=1 live=3 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=1 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\ncase=2 result_nonzero=0 live=0 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=3 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\nconversion32_errors=0 guest_proof=0"
+    },
+    "wow-dde-execute": {
+      "sha256": "9c01659aaffaf5f2732aad1467e0bb9a2d0036f751b139814e7e21f2ffb3116c",
+      "exit": 0,
+      "output": "DDE_EXECUTE cases=38 errors=0 modes=7 guest_proof=0"
+    },
+    "wow-output-fax_failure": {
+      "sha256": "8061442d32ba7da883445bcb1ac326542ccdcb434e40d3758adcce101294e5b7",
+      "exit": 0,
+      "output": "WOW_FAX_FAILURE checks=135 failures=0"
+    }
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

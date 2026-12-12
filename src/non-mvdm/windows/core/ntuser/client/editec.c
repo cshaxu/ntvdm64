@@ -4260,10 +4260,6 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     WORD fnid;
     const wow_control_entry_provider *provider;
     if (!state) return FALSE;
-    if (!state->fnid && !((PEDITWND)state)->ped) {
-        SetLastError(error);
-        return TRUE;
-    }
     fnid = GETFNID(state);
     if (fnid != FNID_EDIT && fnid != FNID_COMBOBOX && fnid != FNID_LISTBOX &&
             fnid != FNID_BUTTON) {

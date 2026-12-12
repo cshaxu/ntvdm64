@@ -1,0 +1,114 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgend.c",
+      "blob": "76805728f6d9bc3e1fcba8f30e155bea12efcde9",
+      "sha256": "8166ccf721aa8e774a73c6d66629838c7015773d42703c0c7f22ee0edf4ee841",
+      "review": {
+        "Owner enable can retire PDLG before EndDialog writes.": [
+          "X07700"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgr.c",
+      "blob": "9dde726a0a75d848e89389629aaf760a7b472b89",
+      "sha256": "00cd098a934a7016b54e21ce3b1ea8537d84f9fa951926f9332c89a9bd8e90c2",
+      "review": {
+        "Initialize native dialog storage before publishing it.": [
+          "X07705"
+        ],
+        "Native WM_NOTIFYFORMAT and result storage own message state.": [
+          "X07706"
+        ],
+        "Native DWL_DLGPROC determines procedure presence.": [
+          "X07707"
+        ],
+        "Call the registered native dialog procedure with its ABI.": [
+          "X08308"
+        ],
+        "A callback can retire the target before the PDLG result write.": [
+          "X07708"
+        ],
+        "Native MessageBox does not expose XP private MB_DlgProc.": [
+          "X07709"
+        ],
+        "Read the authoritative native DWL_MSGRESULT.": [
+          "X07710"
+        ],
+        "Capture cancellation sends WM_CANCELMODE before modal access.": [
+          "X07711"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c",
+      "blob": "4da9947dcfba77bf869f8cde8b9c35d69b125b91",
+      "sha256": "9dec02babef85ba39ec825e29a026b0cd83e4f79fd06b98d80b45f8ddec1087e",
+      "review": {
+        "The keyboard query can retire the target. Release the window lock before leaving.": [
+          "X07721"
+        ],
+        "Pin button storage across focus callbacks and restore BST_DONTCLICK on unwind. Retired targets must not be reused.": [
+          "X07722",
+          "X07723"
+        ],
+        "Balanced exit from the retired keyboard target path.": [
+          "X07724"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/dmmnem.c",
+      "blob": "96342c274a7edbce5d9c391b3c8719c61be7c3d9",
+      "sha256": "1d762934b0d10d3e8918bbd4ee05e873ee3616475b9fdf4f0997e2411db74c33",
+      "review": {
+        "Pin button storage across focus callbacks and restore BST_DONTCLICK on unwind. Retired targets must not be reused.": [
+          "X07735",
+          "X07736",
+          "X07737"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "end_original": {
+      "sha256": "272232f49b8cb65b20f649f00b1ff10f853456e77f4edf558f164cfc7cb0b326",
+      "exit": 0,
+      "output": "dialog-end-original cases=22 failures=0"
+    },
+    "getset": {
+      "sha256": "0d0147471f6aeb4865cc4c46463e1cde9ac555d2eb2a5471469e0495f6111600",
+      "exit": 0,
+      "output": "dialog_getset_failures=0 conversions=4 style_writes=4"
+    },
+    "initialization": {
+      "sha256": "c5c7e4089cd1b75b8099104ca1c0457cb3dbe247f925a3042b0186b12c615ea8",
+      "exit": 0,
+      "output": "nsi=1 mode=0 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=1 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=2 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=3 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=4 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=5 errors=0\r\nDIALOG_INITIALIZATION ansi=1 mode=6 errors=0\r\nWOW_DIALOG_INITIALIZATION errors=0 cases=14 depth=0"
+    },
+    "keyboard_lifetime": {
+      "sha256": "7995c4bed3aa966ba02bfd161f822ce7099bf53a5f48919b1654a3787b819aeb",
+      "exit": 0,
+      "output": "original-keyboard-lifetime failures=0"
+    },
+    "lifetime": {
+      "sha256": "aa5001d96add38f40af68989eb99cc03d5ae8773286b0505952b41e8ec9934b7",
+      "exit": 0,
+      "output": "dialog_lifetime_failures=0"
+    },
+    "navigation": {
+      "sha256": "03032bf32d1ea5ee44546abddce734734480e8027141c774dab68e805e337f93",
+      "exit": 0,
+      "output": "GROUP_RETIRED_SENTINEL remaining-member-repeats\r\nWOW_DIALOG_NAVIGATION_OK"
+    },
+    "mnemonic_lifetime": {
+      "sha256": "f90829b95f0bb2474af014a7489cd45d1d69f5844c5e3fd7527678e76eabfa84",
+      "exit": 0,
+      "output": "original-mnemonic-lifetime failures=0"
+    }
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

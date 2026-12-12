@@ -1566,8 +1566,7 @@ BOOL WINAPI wow_original_dialog_set_pointer(PWND state, PDLG dialog)
 /* Original-layout operations; caller retains its task and window borrow. */
 BOOL WINAPI wow_original_dialog_owned(PWND state)
 {
-    return state && (GETFNID(state) == FNID_DIALOG ||
-        TestWF(state, WFDIALOGWINDOW));
+    return GETFNID(state) == FNID_DIALOG || TestWF(state, WFDIALOGWINDOW);
 }
 
 BOOL WINAPI wow_original_dialog_finalize(PWND state,

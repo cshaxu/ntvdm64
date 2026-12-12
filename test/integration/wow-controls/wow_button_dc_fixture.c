@@ -33,6 +33,12 @@ static HWND expected, parent;
 static HBRUSH (WINAPI *native_color)(HWND,HWND,HDC,UINT);
 #define CHECK(x) do { if (!(x)) { ++failures; printf("failure=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
 
+BOOL WINAPI PaintRect(HWND p, HWND w, HDC d, HBRUSH b, LPRECT r)
+{
+    if(mode!=12 || p!=parent || w!=expected) ExitProcess(99);
+    return FillRect(d,r,b);
+}
+
 static void retire(void)
 {
     ++fired;
@@ -49,7 +55,7 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l)
     if(w==parent && m==WM_COMMAND) {
         ++notifications;
         if(!IsWindow((HWND)l))++after_death;
-        if(mode==8 && !fired)retire();
+        if((mode==8 || (mode==12 && HIWORD(p)==BN_PAINT)) && !fired)retire();
         return 0;
     }
     if (m == WM_CTLCOLORBTN) {
@@ -211,6 +217,17 @@ int __cdecl main(void)
     other=CreateWindowW(cls.lpszClassName,L"",WS_CHILD,0,0,16,16,parent,NULL,cls.hInstance,NULL);
     CHECK(other); parent_view.head.h=parent; parent_view.style=WS_POPUP;
     for(i=1;i<=9;++i)run(i);
+    /* The parent destroys a focused user button inside BN_PAINT. */
+    setup(); control.wnd.style=WS_VISIBLE|WS_CHILD|BS_USERBUTTON;
+    control.wnd.spwndParent=&parent_view;
+    data.buttonState=BST_FOCUS;
+    dc=CreateCompatibleDC(NULL); CHECK(dc);
+    mode=12; fired=logical_frees=notifications=after_death=exception=0;
+    __try { ButtonWndProcWorker(&control.wnd,WM_PRINTCLIENT,(WPARAM)dc,0,FALSE); }
+    __except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
+    CHECK(fired==1 && notifications==1 && !exception && !data.spwnd && !after_death);
+    CHECK(DeleteDC(dc));mode=0;ReleaseCapture();expected=NULL;
+
     /* Native UI-state is authoritative; retained WND private bits cannot
      * substitute for it. Exercise both transitions and the XP flag binding. */
     fired=logical_frees=0;

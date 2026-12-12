@@ -1,9 +1,8 @@
 # T495 S14 P2: shared fixes and defensive-diff withdrawal
 
-Status: active. Checkpoint6 delivers the accumulated bounded batch; the full
+Status: active. Checkpoint7 delivers the accumulated bounded batch; the full
 defensive audit and S14 closure remain open. Owner extends S14 to withdraw
-defensive mirror differences, and
-explicitly authorizes assets/release-only publication while O:/WINNT is in use.
+defensive mirror differences, and has restored dual publication.
 
 ## Previous package4 and evidence
 
@@ -871,3 +870,116 @@ EMS decisions from 8c169c1ff^ as X12020 through X12022. Graphics keeps its
 IDs and current notes. X12023 records the measured four-line DBG deletion
 in ntstubs.c without assuming exclusion proof. All 364 differing files
 match the pending register in both counts. No source savings from bookkeeping.
+
+## Checkpoint7 bitmap selection
+
+[Bitmap control](t495-s14-shared-defects/draw-bitmap-control.json) records
+X07804 and the scoped WOW review. The [SelectObject contract](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-selectobject)
+distinguishes bitmap and region failures. Keep NULL failure cleanup. Replace
+fabricated region failure with a real bitmap selection on a null DC. Both
+x86 DrawState runs passed. Mirror +1/-1. Reduction 0 points and 0 lines,
+census23 remains 5391 points and 37390 lines. Cadence 1/10.
+
+[Task profile and class removal](t495-s14-shared-defects/task-profile-control.json)
+separates the original queue IME query from direct adapter tests. Keep
+optional menu output and profile bounds. Both profile fixtures passed.
+Round reduction 0 points and 0 lines, cadence 1/10. Census23 unchanged.
+
+[Window extent control](t495-s14-shared-defects/window-extent-control.json)
+covers X07968. Private creator rejects negative sizes before allocation.
+The same native creation fixture passed before and after removing the
+duplicate predicate. Round and batch reduction 0 points and 1 line.
+Census24 leaves 5391 points and 37389 lines. Cadence 2/10.
+
+[Descriptor publication and instruction completion](t495-s14-shared-defects/shadow-retirement-control.json)
+records SPC386 and SPC486 cases 186, 177 through 180 and 182. Rebinding
+retains the prior GDT until the descriptor writer runs. Cases with short
+and absent descriptors use controlled inputs. Direct decoding has no
+simulation frame to retire. Keep the distinct callback contract. X02055
+is a compile-time dependency with runtime LIM use still unproved.
+No production change. Reduction 0 points and 0 lines. Cadence 2/10.
+
+X08218 retained. [Consumer controls](t495-s14-shared-defects/initial-environment-consumers.json) ran unchanged guest instructions on SPC386 and SPC486 (36/36). At 32768 bytes msproc.asm Exec_Scan_Env accepts the block while tcode.asm retry and tenv.asm growth reject that capacity. At 32769 all reject. These are downstream limits, not a claim of initial launch failure. The independent 4096-paragraph WORD wrap remains open. Removed 0 points and 0 lines.
+
+Reviewed nine remaining host and redirector files against XP. The selected copy, conversion and completion branches handle distinct failures. No new live network or audio result claimed. [Review](t495-s14-shared-defects/ordered-host-redirector-tail.json). Removed 0 points and 0 lines.
+
+WOW32 through wkgthunk.c, previously unmarked files. A refused callback leaves the size in vp. In wstruc.c the zero-count kerning copy still calls GETVDMPTR and FLUSHVDMPTR outside the loop. GetPModeVDMPointerAssert can request selector loading and Sim32FlushVDMPointer calls sas_overwrite_memory. The font fixture substitutes copy_pairs and does not exercise those effects. [Review](t495-s14-shared-defects/ordered-wow-provider-head.json). Removed 0 points and 0 lines.
+
+Six WOW message and conversion files. Allocation, cleanup and signed counts were checked together. No additional execution claimed. [Review](t495-s14-shared-defects/ordered-wow-message-controls.json). Removed 0 points and 0 lines.
+
+X07318 drops the second zero-length test. ccpusas4.c c_sas_move_bytes_forward loops while offset < len. Keep the preflight exemption because unpaged range validation checks address even for zero bytes. The [XMS controls](t495-s14-shared-defects/xms-zero-control.json) count bytes instead of calls. Source and destination 0xffffffff with length zero leave the 104-byte total unchanged and return AX=1. Real caller with test memory and termination seams, 8 move and 48 allocation assertions passed before and after in each configuration. No live guest claim. Batch 7 at 3/10. Removed one condition, 0 XP points and 0 XP lines.
+
+Remaining sixteen previously unmarked WOW32 files. The class and window paths share procedure identity requirements. Clipboard conversion failure differs from requested delayed rendering. Parameter failure and asynchronous retirement have separate ownership consequences. Existing fixture binaries rerun locally with test providers, no live printing or network and no full guest claim. [Review](t495-s14-shared-defects/ordered-wow-provider-tail.json). Removed 0 points and 0 lines.
+
+Native base, OLE and public headers. The CSR invalid-thread control at test/integration/broker/original_server_lifecycle.c uses a non-null thread with no Process. Caller pointer checks cannot replace this provider condition. The reservation fixture distinguishes a missing record from a signaled wait. These fixture sources were inspected only. [Review](t495-s14-shared-defects/ordered-native-base-headers.json). Removed 0 points and 0 lines.
+
+Census25 reconciliation matched all 5391 live IDs uniquely by path, kind, XP line, additions and deletions. Both ledgers agree on the 37389 lines. [C-VID storage index](t495-s14-shared-defects/cvid-storage-point-reconciliation.json) lists all 2158 S11 points across 34 files, including 28 storage rows already marked in this pass. Each of the 1062 assignment predicates is byte-identical to the fixed XP predicate and retains the original allocation size as its operand. Each removed statement is the matching conditional free. Every per-file array holds the original maximum byte request in four-byte IUH slots. These are storage changes. The index leaves unrelated reads, writes and continuation edits outside this count. Removed 0 points and 0 lines.
+
+USER interfaces and scheduler. In cleanup.c the class callback delegates to wow_class_words_destroy_native and cannot guarantee link advancement after failure. In taskman.c posting to a null HWND would queue a thread message. The separate dialog and button callback review remains open. [Review](t495-s14-shared-defects/ordered-native-user-interfaces.json). Removed 0 points and 0 lines.
+
+X07760 removes the zero-FNID success branch from editec.c. In wow_window_words_binding.c mark_destroyed sets WFDESTROYED and returns GETFNID. Only edit, combo, list and button IDs call wow_control_finalize_bound. The production provider maps those four nonzero IDs. edit_entry acquires the binding and borrow scope, then calls wow_control_finalize_window without creating a control. Missing state, wrong kind, deleted, already cleaned and missing cleanup after dispatch remain distinct. A direct unsupported provider call with zero FNID and no edit data would now report invalid state. [Controls](t495-s14-shared-defects/control-finalizer-entry.json) check zero FNID before and after actual DestroyWindow on retained states in four creation cases. The before/after native suite and subsequent dialog lifecycle passed. No claim of all control callbacks exercised. Removed 0 points and 4 lines.
+
+Dialog creation [single-condition controls](t495-s14-shared-defects/creator-terminal-conditions.json) use the same x86 fixture objects, changing only dlgbegin.c in build. Each variant retains only WFDESTROYED (wf) or only FNID_STATUS_BITS (fn) at one line. Actual hidden HWNDs are destroyed. The private state is controlled separately (destroyed, cleaned, both). Baseline passed. Eight variants exited 0xc0000005. Four continued to a child call after parent retirement and failed four assertions each at line 117. This does not establish independent occurrence of each flag combination in guest runs. Removed 0 points and 0 lines.
+
+X07714 removes the duplicate state test from wow_original_dialog_owned. Both calls through owns in wow_dialog_finalization_binding.c short circuit on NULL. The private provider now requires a valid state. [Checks](t495-s14-shared-defects/dialog-owner-control.json) exercise both callers with an enrolled binding lacking client state. The default message passes through without changing its result or error. EndDialog uses the native test double once. Before and after passed. Real dialog lifecycle also passed after the change. Removed 0 points and 1 line. Batch 7 at 5/10, down 0 points and 6 lines.
+
+X07113 removes one initializer. W32GetHookStateData reads only the assigned iIndex before replacing *lpData on success. A failed lookup short circuits InUse. The creation fixture projects the original query with a lookup double. Both builds passed failed lookup, unused slot, active slot and existing callback tests. This does not exercise every message converter. Batch 7 at 6/10. [Point index](t495-s14-shared-defects/hook-query-control.json). Removed 0 points and 0 lines.
+
+Reviewed residual ledger entries against pinned blobs, separately from the S11 local storage index. Existing x86 input and thread fixture binaries rerun. The device tests do not establish guest execution or full display coverage. Other entries are source comparisons only. [Point index](t495-s14-shared-defects/remaining-device-points.json). Removed 0 points and 0 lines.
+
+X07978. The only unchanged-output return from FastGetProfileIntW requires POLICY_ONLY. The provider passes zero. Before and after, existing-key controls compared a numeric build string with independent integer parsing and checked missing-value fallback. The other fixture covers native absence and unchanged output on policy-only failure. Other files were inspected statically. Batch 7 at 7/10. [Point index](t495-s14-shared-defects/profile-int-control.json). Removed 0 points and 0 lines.
+
+Real HWND parent callbacks with controlled private state and a FillRect paint substitute exercised WM_KILLFOCUS and focused BS_USERBUTTON WM_PRINTCLIENT. Without direct dead-entry calls the baseline passed and each single omission produced C0000005. The permanent fixture also passed. This does not establish full guest traversal. [Point index](t495-s14-shared-defects/button-live-entry-control.json). Removed 0 points and 0 lines.
+
+Seven native dialog fixtures passed. The end and lifetime controls distinguish retirement markers. Host slots and callback scopes are separate contracts. Fixture results are group coverage, not individual mutation or guest proof. [Point index](t495-s14-shared-defects/dialog-native-ownership.json). Removed 0 points and 0 lines.
+
+Removed five caller-side null predicates inside existing XP differences. DDETrackhandle calls the original DDEAddhandle before appending. Its null path can now issue the original debug log. Exact registration tested with each missing side and an existing peer. Both conversion bodies use service doubles. Four pre/post outputs match. Batch 7 now has eight mirrors. [Point index](t495-s14-shared-defects/dde-handle-control.json). Removed 0 points and 0 lines.
+
+Reviewed active WOW worker, dispatch and fax differences by fixed XP interval. Retain ownership transfer, protocol failure propagation, native handles and thread exits. Six local fixtures cover selected paths including 59 COPYDATA scenarios. They do not establish guest transport or all worker exit paths. [Point index](t495-s14-shared-defects/wow-dispatch-review.json). Removed 0 points and 0 lines.
+
+X01101. A failed acquire and a consumed location have both fields clear. The shared guest_memory_lease_validate rejects an empty slot before dereference. A bound release now also clears any stray bytes field on an artificially inconsistent empty wrapper. An unbound release must preserve both fields for the actual owner. Added that control before the existing wrong-owner and rebind cases. Keep zero-byte exceptions at lease acquire/commit because the unpaged range check still rejects addresses above memory size. Raw SAS loops form end pointers, so they cannot assume null plus zero is valid. [Both fixture architectures](t495-s14-shared-defects/lease-slot-control.json) passed before and after. Census31 5391/37384. Removed 0 points and 0 lines.
+
+## Checkpoint7 source review
+
+[Comparison and controls](t495-s14-shared-defects/checkpoint7-comparison.json).
+X00230. Both production bind callers use one allocation. The only product
+assignments publish GDT base and LDT base one table apart after success.
+VdmAllocateVirtualMemory and fallback SAAllocate write the address on success.
+A failed allocation returns before use. Keep the independent tests in other
+consumers that have distinct descriptor domains. No supported bind caller
+supplies a nonzero GDT with a missing LDT. An externally constructed partial
+pair would no longer trigger recovery. Case 186 verifies first publication,
+contiguous tables and stable bases on rebind, before and after on both CPUs.
+No new allocation failure injection is claimed.
+
+Ten mirrors +14/-20. Removed 0 points and 6 lines relative to XP this batch,
+including 0 points and 0 lines in this last round. Raw 11626/160720 to
+11626/160714, excluding proven exclusions 5391/37390 to 5391/37384.
+The only same-path SoftPC comparison is ccpusas4.c, unchanged at 19
+intervals with 60 deletions and 269 additions relative to that project.
+The host location lease does not exist in the standalone CPU.
+
+[Register reconciliation](t495-s14-shared-defects/checkpoint7-register.json).
+Re-read 364 current mirrors and pinned XP blobs. The 3261 IDs with S14 notes
+match in both registers. The remaining 2130 are covered by the earlier
+[storage index](t495-s14-shared-defects/cvid-storage-point-reconciliation.json)
+which also includes 28 annotated storage points. Refreshed 46 current-line
+coordinates in nt_bop, nt_event and nt_sbdsp from the previous batch. The
+original coordinates and patch sizes are unchanged.
+
+An x86 native process used only its own ASCII values. ACP1252 returned
+32767 for 32766 characters and error 8 for the longer samples. No ANSI
+capacity above 65535 was reproduced. This does not bound every supported
+host. Mapped path_result adds a terminator to the required length. A buffer
+of 32768 WCHARs need not fit an NT string's USHORT byte capacity. A real
+maximum-length search hit was not demonstrated. Retain conversion guards
+at these narrowing boundaries. No mirror reduction (0 points, 0 lines).
+
+## Checkpoint7 acceptance
+
+Cached x64 and x86 build passed. Published package
+3EF57FB5-7807-49F5-AB6A-337C101DCEE8 to assets/release and O:/WINNT/system32.
+Rechecked 26 hashes and both manifest pairs after [874 passing unit runs](t495-s14-shared-defects/units7-summary.json)
+including SPC386 and SPC486. The 198 outside-selection cases are not counted.
+This Small checkpoint does not establish Full integration or S14 closure.
+All 5391 current coordinates now match the fresh XP inventory.

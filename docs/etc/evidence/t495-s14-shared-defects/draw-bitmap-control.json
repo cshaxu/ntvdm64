@@ -1,0 +1,34 @@
+{
+  "notes": {
+    "X07804": "Bitmap selection failure is NULL. Removed region error comparison. See draw-bitmap-control.json.",
+    "X07790": "ValidateHwnd reacquires a borrowed state and may fail. Lookaside installation and the second borrow are separate operations.",
+    "X06693": "Head checks precede gcsWOW entry. Do not assume initialization before startup callback admission without timing proof.",
+    "X06798": "Preserve XP positive branch. Failed allocation must not add a COPYDATA header node.",
+    "X06865": "Preserve XP positive branch. Failed guest mapping must not expose uncopied payload.",
+    "X06805": "GlobalAllocLock16 only supplies the output handle on success. WinHelp reads it on either result.",
+    "X07056": "Registry failure before allocation can reach shared cleanup. Keep initializer.",
+    "X07080": "Finally reads vp even on early conversion failure. Keep initializer."
+  },
+  "file": {
+    "order": 1369,
+    "path": "src/non-mvdm/windows/core/ntuser/client/mngrayc.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/client/mngrayc.c",
+    "original_blob": "a0107f672ad707b0c02448c26e71ce8af3d7405a",
+    "original_sha256": "4a47e8036193a0d9405942cc1a8c917993848e09e6cdc49adadf3b97b46d1345",
+    "current_sha256": "8e49445782573a800ed0e4fd6ba12cdf7352f80eed0ae743c4dc76e1cfc0cc56",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 5,
+    "raw_lines": 31,
+    "nonerror_points": 3,
+    "nonerror_lines": 9,
+    "exclusions": 2,
+    "unresolved_exclusions": 0
+  },
+  "reference": "https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-selectobject",
+  "producer": "CreateBitmap supplies a bitmap. wow_control_draw_select forwards the GDI result unchanged. HGDI_ERROR describes region failures. The general wrapper is unchanged.",
+  "control": "x86 original-state-drawing-boundaries with real GDI. Synthetic NULL and actual SelectObject with null HDC and the scratch bitmap both test disposal. Existing GdiFlush, GetObjectW and GDI resource count checks remain.",
+  "before": "control_draw_state_failures=0",
+  "after": "control_draw_state_failures=0",
+  "limits": "No guest or published package test for this round. Existing C4701 warnings on oldAlign and ptOrg remain."
+}

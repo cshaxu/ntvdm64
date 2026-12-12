@@ -1,0 +1,344 @@
+{
+  "files": [
+    {
+      "path": "src/non-mvdm/base/ntdll/csrutil.c",
+      "original_blob": "67eb0460c076964707662b5483d2df4980747c1b",
+      "sha256": "3ab98028695e2fb322c167857d953dcfa477b534a1128ddfaf73a20471265c83",
+      "ids": [
+        "X07322",
+        "X07323",
+        "X07324",
+        "X07325",
+        "X07326"
+      ],
+      "lines": 237,
+      "finding": "Pointer-size capture alignment and GetSystemInfo supply the XP address bound."
+    },
+    {
+      "path": "src/non-mvdm/base/ntos/ex/probe.c",
+      "original_blob": "7e945f1167eb589f1d451d54b9a561877feceea9",
+      "sha256": "1990265817a8c4662e55e0afcf2276ea25939f818afc4dd57c6aeacebd8af289",
+      "ids": [
+        "X07327"
+      ],
+      "lines": 4,
+      "finding": "USER probe binding only."
+    },
+    {
+      "path": "src/non-mvdm/base/ntos/rtl/generr.c",
+      "original_blob": "f50890804c0ea66b3eb68f44dab4f7b9b9255275",
+      "sha256": "8bf3e701178d237dfa433c3d212414fa681a3d05540747c198369df77f4764c0",
+      "ids": [
+        "X07331"
+      ],
+      "lines": 5,
+      "finding": "RTL error binding only."
+    },
+    {
+      "path": "src/non-mvdm/base/ntos/rtl/i386/movemem.asm",
+      "original_blob": "801c6486eee1e250330720684088e9c0c75926e4",
+      "sha256": "2285b072e0e3e141c759e6a39b94a5edbb0a9bfd842052d4449f6e8eaa5faa94",
+      "ids": [
+        "X07332"
+      ],
+      "lines": 1,
+      "finding": "Assembler keyword selection only."
+    },
+    {
+      "path": "src/non-mvdm/base/win32/client/vdm.c",
+      "original_blob": "3286f88c2d8079d5e789bde9e866e4f6773dc243",
+      "sha256": "04d1c7e5c9a8c277b296c9015b738a28f0a87bccc38cda7321c516f2ccd15202",
+      "ids": [
+        "X07333",
+        "X07334",
+        "X07336",
+        "X07338",
+        "X07341",
+        "X07342",
+        "X07343",
+        "X07344",
+        "X07345",
+        "X07346",
+        "X07347",
+        "X07348",
+        "X08290",
+        "X08291"
+      ],
+      "lines": 126,
+      "finding": "Compile-time client partition and command image resolution. Startup no-op selects the console sentinel."
+    },
+    {
+      "path": "src/non-mvdm/base/win32/server/basesrv.h",
+      "original_blob": "3026b6f8ea3b1ff542bae79250fd21c6402d9d52",
+      "sha256": "8bb9f690a9606f6a7e121b84c062d19f3b371e6ae74b8f6b5ce2c0db6257b935",
+      "ids": [
+        "X07349",
+        "X07350"
+      ],
+      "lines": 3,
+      "finding": "Native server declarations."
+    },
+    {
+      "path": "src/non-mvdm/base/win32/server/srvvdm.c",
+      "original_blob": "c9ade98c7d96bee55bf094ee4fd116844e918893",
+      "sha256": "000ece9abbc99a7412e6831c008209b5885a6fff3561fefbc548f9ad8c520a3b",
+      "ids": [
+        "X07351",
+        "X07352",
+        "X07356",
+        "X07357",
+        "X07360",
+        "X07363"
+      ],
+      "lines": 78,
+      "finding": "Early completion persists until consumed. Event lookup needs a console and event. Zeroed CSR_THREAD in original_server_lifecycle lacks Process. Capture fields exist only with a capture buffer."
+    },
+    {
+      "path": "src/non-mvdm/base/win32/server/srvvdm.h",
+      "original_blob": "f9e38f674a58fe2725d4febb2427ee40f2b47fd2",
+      "sha256": "7f8f02dc03dd08357477125c5242c439a2851cecbe27b2e875b5852f4fed4683",
+      "ids": [
+        "X07364",
+        "X07365"
+      ],
+      "lines": 4,
+      "finding": "Reentry state and shared WOW sequence lookup contract."
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/alias.cxx",
+      "original_blob": "0f60dd98904978e79ad85a9e7aa87edaa7d8909d",
+      "sha256": "70e6000f3e10302b8ee1ea15baa3dfa98d6dc02ca944fd843dc89df200173732",
+      "ids": [
+        "X08336"
+      ],
+      "lines": 4,
+      "finding": "OLE descriptor and alias declarations."
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/iidtothi.cxx",
+      "original_blob": "54c250227f50cf23991d7be20072b9d40dae485f",
+      "sha256": "02d0d80d2ef3eed92da2b7ee291e6fd221de041be7c5e14be4e4af42abb997a9",
+      "ids": [
+        "X08337"
+      ],
+      "lines": 7,
+      "finding": "OLE descriptor and thunk type dependencies."
+    },
+    {
+      "path": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+      "original_blob": "685af99f8b30bdfb9c440e72aca4cf8b271e2e5e",
+      "sha256": "575f6e9f57e69704b1aa73b7f6799c5dfefa1f62bf290f479260189c94013aca",
+      "ids": [
+        "X07367",
+        "X08292",
+        "X07374",
+        "X07377",
+        "X07381",
+        "X08293",
+        "X07385"
+      ],
+      "lines": 1412,
+      "finding": "Resolve through WOW pointer provider instead of assuming a fixed VDM base."
+    },
+    {
+      "path": "src/non-mvdm/public/internal/base/inc/vdm.h",
+      "original_blob": "10880392902878fffd1335b371459799b682f564",
+      "sha256": "b69bbf6b7b70fddbe8dda3cc172c55c0c5665bc779d52fc3d6490cb1d612274e",
+      "ids": [
+        "X07443",
+        "X07447"
+      ],
+      "lines": 4,
+      "finding": "Architecture selection."
+    },
+    {
+      "path": "src/non-mvdm/public/internal/termsrv/inc/tsappcmp.h",
+      "original_blob": "ef284569faa75ed30b2c5cbc19abd30ec4589e41",
+      "sha256": "06c8fee9aadd28aff0c47293c676a1e0f77c8f21672eaf967003cca20665fbbe",
+      "ids": [
+        "X07475"
+      ],
+      "lines": 9,
+      "finding": "Public suite query replaces private shared data access."
+    },
+    {
+      "path": "src/non-mvdm/public/internal/windows/inc/shimdb.h",
+      "original_blob": "44f9c33dee0f78ae5a732a9c6b626c8a05aa4ecd",
+      "sha256": "30434cf8e85a9348b615892e2e3692a80de8e3e18d43a2a4f2e6645463fe8f28",
+      "ids": [
+        "X07476",
+        "X07477"
+      ],
+      "lines": 8,
+      "finding": "APPHELP structure and call signature."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/nt.h",
+      "original_blob": "44268dc13f0d6a201611989fd0d662a685e8314c",
+      "sha256": "90aca9fc2e4d76f43200e333ce41d71f1dafe228f5c36050c9682453c7b62fa3",
+      "ids": [
+        "X07483",
+        "X07485",
+        "X07486",
+        "X07488",
+        "X07489",
+        "X07490",
+        "X07491",
+        "X07492",
+        "X07493",
+        "X07494"
+      ],
+      "lines": 34,
+      "finding": "SDK entry and NT import selection."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/nt_vdd.h",
+      "original_blob": "00821b561abf0edfba44701440eef70848ed8a89",
+      "sha256": "6d0ab4c8f546c7351ed74ed50f454e0b06059616c8cd6e47af373191fe7d642a",
+      "ids": [
+        "X07497",
+        "X07498"
+      ],
+      "lines": 4,
+      "finding": "VdmMapFlat ABI and CCPU selection."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/ntexapi.h",
+      "original_blob": "b9bfabc459a343f84701fc619118f2e0a7940f95",
+      "sha256": "35810f344d541cb8a7cd0311ed7e68d9b744a5818f7c7a4a2422fca974db7e02",
+      "ids": [
+        "X07501",
+        "X07502",
+        "X07503",
+        "X07504",
+        "X07505",
+        "X07506",
+        "X07507",
+        "X07508",
+        "X07509",
+        "X07510",
+        "X07511",
+        "X07512",
+        "X07513",
+        "X07514"
+      ],
+      "lines": 267,
+      "finding": "SDK declaration conflicts, no new runtime branch."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/ntpsapi.h",
+      "original_blob": "3bf8c5fb976bba9e331743966b9d75c68cafad3e",
+      "sha256": "c7faef135bff4ba963fb1e01c2a382796fa9fbbde67a51e85ae2157d7fbf74cf",
+      "ids": [
+        "X07522",
+        "X07523",
+        "X07524",
+        "X07525",
+        "X07526",
+        "X07527",
+        "X07528",
+        "X07529",
+        "X07530",
+        "X07532",
+        "X07533",
+        "X07534",
+        "X07535",
+        "X07536",
+        "X07538",
+        "X07539",
+        "X07540",
+        "X07541",
+        "X07542",
+        "X07543",
+        "X07544",
+        "X07545",
+        "X07546",
+        "X07547",
+        "X07548",
+        "X07549",
+        "X07550",
+        "X07551",
+        "X07552",
+        "X07553"
+      ],
+      "lines": 238,
+      "finding": "SDK type ownership and NTAPI callback."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/ntregapi.h",
+      "original_blob": "77f3cae0ad7cc82aaa4dc65e5f3ed11d11602a6d",
+      "sha256": "64066ac8c83eab0783f3362c29e4a53a7739ad7ee6a98b761ea1c3ea29969458",
+      "ids": [
+        "X07554",
+        "X07555",
+        "X07556",
+        "X07557",
+        "X07558",
+        "X07559"
+      ],
+      "lines": 20,
+      "finding": "Registry declaration coexistence, no new runtime branch."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/ntrtl.h",
+      "original_blob": "81d18c586d38412ec8351fdecd31cfe2170e2703",
+      "sha256": "0c62e28893ff4738fa52ff5e35c04da791685ed6e0fafee25dce3c44dab44161",
+      "ids": [
+        "X07560",
+        "X07565",
+        "X07566",
+        "X07567",
+        "X07568",
+        "X07569",
+        "X07570",
+        "X07573",
+        "X07574",
+        "X07575",
+        "X07576",
+        "X07577",
+        "X07578"
+      ],
+      "lines": 130,
+      "finding": "RTL declaration and calling convention compatibility."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/nturtl.h",
+      "original_blob": "978808f498bcfc4924079ec737192ef740c79a43",
+      "sha256": "1c094e636f3b9a65165ef6b2b4ac5cee45fdd0b60d1351b2f264dd2d799a91fd",
+      "ids": [
+        "X07581",
+        "X07582",
+        "X07583",
+        "X07584",
+        "X07585",
+        "X07586",
+        "X07587",
+        "X07588"
+      ],
+      "lines": 99,
+      "finding": "SDK declaration coexistence, no new runtime branch."
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/vddsvc.h",
+      "original_blob": "20ca93a34504dda189533846770592f583e626d2",
+      "sha256": "14a82c9a8fc5876651ffe3873e0da2b72b97ba22eada17b5c4cf3a7787e0ecda",
+      "ids": [
+        "X07593",
+        "X07594",
+        "X07595",
+        "X07596",
+        "X07597",
+        "X07598",
+        "X07599",
+        "X07600",
+        "X07601",
+        "X07602"
+      ],
+      "lines": 22,
+      "finding": "CPU macro selection and WINAPI register access declarations."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison and consumer review only."
+}

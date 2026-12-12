@@ -36,7 +36,7 @@ static int end_result;
 static BOOL fail_borrow, fail_worker, fail_ready;
 static BOOL native_success, native_raise;
 static BOOL fail_context;
-static BOOL validation_sets_error, validation_rejects_owner;
+static BOOL no_client_state, validation_sets_error, validation_rejects_owner;
 static BOOL fail_graph;
 static unsigned graph_calls;
 static unsigned callback_publications;
@@ -95,7 +95,7 @@ void WINAPI wow_window_words_release(wow_window_words_binding *words)
 wow_cleanup_window *WINAPI wow_window_words_cleanup_value(wow_window_words_binding *words)
 { CHECK(words == WORDS); return &owner; }
 struct tagWND *WINAPI wow_window_words_client_state_value(wow_window_words_binding *words)
-{ CHECK(words == WORDS && references); return &dialog.wnd; }
+{ CHECK(words == WORDS && references); return no_client_state ? NULL : &dialog.wnd; }
 BOOL WINAPI wow_window_words_owns_client_state(wow_window_words_binding *words, PWND state)
 { CHECK(words == WORDS && references); return state == &dialog.wnd; }
 BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call, HWND window)
@@ -206,6 +206,7 @@ static void reset(void)
     fail_borrow = fail_worker = fail_ready = FALSE;
     native_success = native_raise = FALSE;
     api_raise = FALSE;
+    no_client_state = FALSE;
     fail_context = validation_sets_error = validation_rejects_owner = FALSE; captures = 0;
     calls = cleanup_entries = ensures = end_calls = native_begins = 0;
 }
@@ -302,6 +303,12 @@ int main(void)
     CHECK(graph_calls != 0 && callback_publications != 0);
     CHECK(wow_dialog_window_procW(WINDOW, WM_USER + 1, 17, 29) == 0x1234);
     CHECK(calls == 2 && ensures == 2 && !last_ansi);
+    reset(); no_client_state = TRUE; result = -1; SetLastError(0x4473);
+    CHECK(!wow_dialog_default_message(WINDOW, WM_USER, 17, 29, &result));
+    CHECK(result == -1 && GetLastError() == 0x4473 && !references && !calls);
+    native_success = TRUE;
+    CHECK(wow_user_end_dialog(WINDOW, 7));
+    CHECK(native_begins == 1 && !end_calls && !references);
     reset(); fail_worker = TRUE; result = -1;
     CHECK(wow_dialog_default_message(WINDOW, WM_USER, 17, 29, &result));
     CHECK(result == 0 && calls == 1); /* Handled zero, no native retry. */

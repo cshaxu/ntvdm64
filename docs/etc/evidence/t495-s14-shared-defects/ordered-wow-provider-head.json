@@ -1,0 +1,217 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/precomp.h",
+      "original_blob": "48928c788fa8d565405293dc4ca48ef2d0b628e0",
+      "sha256": "9f4df8c1a123a71bdd24c4d3cb683dfa7205620d654192804c458855d5ec9ef6",
+      "ids": [
+        "X06453",
+        "X06454"
+      ],
+      "lines": 12,
+      "finding": "Private provider declarations and original thunk bindings. Compile-time selection only."
+    },
+    {
+      "path": "src/mvdm-host/wow32/walias.c",
+      "original_blob": "0918bb2c9085bdb974c7998927155a2cb13da540",
+      "sha256": "31cc79fe3ebcf63f7b31508a5201c6b110544d53558ab4d05de0941464522f9c",
+      "ids": [
+        "X06463"
+      ],
+      "lines": 11,
+      "finding": "Lazy class atom lookup matches the original stdClasses registration protocol."
+    },
+    {
+      "path": "src/mvdm-host/wow32/walias.h",
+      "original_blob": "f434718cc4ed76144f9b088ca1d5cf9721bde7ba",
+      "sha256": "6f374e197288d63f029dfc07afe77a0051a9749d41eaee7c4cce0fd122dc4a32",
+      "ids": [
+        "X06464",
+        "X06466",
+        "X06467",
+        "X06468"
+      ],
+      "lines": 13,
+      "finding": "GDI handle conversion and per-message lifetime fields."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wcall16.c",
+      "original_blob": "a21a33595afbd7a75cd429286fb9aef071f85e36",
+      "sha256": "6a78916aac93cbe1d5da9d1f4d5474b0e3277f3a3a1fa6f11f65461f0c820bf7",
+      "ids": [
+        "X06470",
+        "X06473",
+        "X06474",
+        "X06476",
+        "X06480"
+      ],
+      "lines": 66,
+      "finding": "CallBack16 can reject scope entry without writing output. Do not return the input argument size as a callback result. Preserve resource cleanup dispatch."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "original_blob": "d7c72bb1b5da147e3704e728acbb64fd9c73c6e5",
+      "sha256": "1bec32bc9a08f08aa0ed58ead814b91fc694b417e7a065b2aeb28add7d58e2d6",
+      "ids": [
+        "X06481",
+        "X06482",
+        "X06483",
+        "X06484",
+        "X06485",
+        "X06486",
+        "X06487",
+        "X06488",
+        "X06489",
+        "X06490",
+        "X06491",
+        "X06492",
+        "X06493",
+        "X06494",
+        "X06495",
+        "X06496",
+        "X06497",
+        "X06498",
+        "X06499",
+        "X06500",
+        "X06501",
+        "X06502",
+        "X06503",
+        "X06504",
+        "X06505",
+        "X06506",
+        "X06507",
+        "X06508",
+        "X06509",
+        "X06510",
+        "X06511",
+        "X06512",
+        "X06513"
+      ],
+      "lines": 75,
+      "finding": "Record and release message-owned 16-bit control buffers once."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wcommdlg.c",
+      "original_blob": "0ea8a8caca58cf5d38058eb1523e100d49f1f640",
+      "sha256": "2f3df689382d6dd964422cb1e9509f75548b2d4d27ddac79873a100286409c61",
+      "ids": [
+        "X06514",
+        "X06517",
+        "X06518",
+        "X06519",
+        "X06520",
+        "X06521",
+        "X06522",
+        "X06523",
+        "X06526",
+        "X06527"
+      ],
+      "lines": 24,
+      "finding": "Per-call message stack, shared allocation ownership and finally cleanup across callback exits."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdde.h",
+      "original_blob": "6cbfe7f6cfdff12bccfc922547bd9d8172addf07",
+      "sha256": "85114841b76f1bbac0776b80376ee06b8b3a70b04d5730db33ea0ee67193df9c",
+      "ids": [
+        "X06553",
+        "X06554",
+        "X06555",
+        "X06556"
+      ],
+      "lines": 26,
+      "finding": "DDE conversion pairing, copy ownership and checked provider signatures."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdib.c",
+      "original_blob": "272feb1cd56e1b1d41e1f1be205b603cd8d77c70",
+      "sha256": "b0ec201e050c2c437c1f48487312d92f81232d60d2011a01c5ebf828f07c7381",
+      "ids": [
+        "X06559"
+      ],
+      "lines": 2,
+      "finding": "Release a bitmap as a GDI object on the existing failure path."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdos.c",
+      "original_blob": "b41d2dd22846a314e60d4126eb89d967a5eb7be3",
+      "sha256": "cda779b0d128004849fe1595e89af8410a74e4e9227a338e643d4e79893f1e76",
+      "ids": [
+        "X06562",
+        "X06566"
+      ],
+      "lines": 4,
+      "finding": "DEM provider declaration and explicit cdecl linkage."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wgdi31.c",
+      "original_blob": "d16f66ffb1e430b36567e48eed5be4eb8e497dd9",
+      "sha256": "5d6ad909b4843b540c3e561d632e5e6a243a23297a66fde2ba70d451e5dd2fb1",
+      "ids": [
+        "X06572"
+      ],
+      "lines": 5,
+      "finding": "Use returned count. Even zero-count putkerningpairs16 unconditionally maps and flushes one record. Mapping can force selector loading."
+    },
+    {
+      "path": "src/mvdm-host/wow32/winsockp.h",
+      "original_blob": "187a7c78f458cfaa69481a523644de69153051e9",
+      "sha256": "4abfea1b9561f0700338f6000ac526d2e49c47bcf29ca8e0c297a19141943fe7",
+      "ids": [
+        "X06580",
+        "X06581",
+        "X06582"
+      ],
+      "lines": 20,
+      "finding": "Thread serial and asynchronous retirement and cancellation state for handle ownership."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkernel.c",
+      "original_blob": "b4d4ab3b84029490cdb9c57315f048c5bcf3c90d",
+      "sha256": "c38dda55bd04edefa30bddfafa66aac806b295f269e171b249dcf0ea67d53e90",
+      "ids": [
+        "X06584",
+        "X06585",
+        "X06586",
+        "X06588",
+        "X06591",
+        "X06592",
+        "X06593",
+        "X06595",
+        "X06596",
+        "X06597"
+      ],
+      "lines": 34,
+      "finding": "Profile binding and directory selection. INT32 sign extends INT16, so nonpositive capacity must not reach the unsigned filename API or guest flush."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkfileio.c",
+      "original_blob": "181c39560c3b010a3d37327f01e677fcac68810f",
+      "sha256": "3d4fa436d65bbe2ed39cb6ee0b8c5741bd01490b4cd5e01c63d1068ca1691cde",
+      "ids": [
+        "X06602",
+        "X06603",
+        "X06604",
+        "X06607",
+        "X06608",
+        "X06609"
+      ],
+      "lines": 18,
+      "finding": "Save successor before releasing the file cache node. DEM declarations specify calling convention."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkgthunk.c",
+      "original_blob": "214623420af4f31fdb0859b9e45668f1ef4fd193",
+      "sha256": "c299bccacde4bac0d5eaed5c37733614989fe5547c12c6175fea63500ea8f058",
+      "ids": [
+        "X06610",
+        "X06615"
+      ],
+      "lines": 4,
+      "finding": "Select the generic x86 call implementation at compile time."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison and consumer review only."
+}

@@ -1,0 +1,80 @@
+{
+  "lines": {
+    "1099": "X07690",
+    "1207": "X07691",
+    "1291": "X07694",
+    "1316": "X07695",
+    "1324": "X07696",
+    "1406": "X07697"
+  },
+  "results": {
+    "full0": {
+      "source": "15b8b24dbce5d8e8955027676afaf9dd233aa42e84ddf3fed5a3f059461a860e",
+      "exit": 0,
+      "tail": "promotion-failed result=00000000 creates=1 destroys=1\r\nslot-failed result=00000000 creates=1 destroys=1\r\noriginal-creator-lifetime failures=0\r\n"
+    },
+    "wf1099": {
+      "source": "abf64ce9b0888fab222a9704bff5dd260bfae9aa4a78e95507c71af4e8b9dee0",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "fn1099": {
+      "source": "a686fc6122e5f63addeebfc66cbdb91d54c4934a672a3f94c85aa1aefb022b4d",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "wf1207": {
+      "source": "6c5eb94b111a47186c01c3be309dde040239c12358c0531968bfe96caa61f735",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "fn1207": {
+      "source": "b9754185625d74e1339e4b76c8253c297ba83642b0e4d6f08e935b024b11974b",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "wf1291": {
+      "source": "7067c1505efbdeeb9d831ef85e613ab39cf9a3533eab0bcd6c2b1d62b5b535fb",
+      "exit": 1,
+      "tail": "creates=1 destroys=1\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\noriginal-creator-lifetime failures=4\r\n"
+    },
+    "fn1291": {
+      "source": "3c3783d0070c6d3ddf49765beb48d167fafce46a0d596f81096e70e6312ce625",
+      "exit": 1,
+      "tail": "creates=1 destroys=1\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\nFAIL line=117 edge=3 child=0\r\noriginal-creator-lifetime failures=4\r\n"
+    },
+    "wf1316": {
+      "source": "cc73193254e241bdbe3d8deed9e8d72b4ff22d4e592c6de8d87ef9a7af83504a",
+      "exit": 1,
+      "tail": "creates=1 destroys=1\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\noriginal-creator-lifetime failures=4\r\n"
+    },
+    "fn1316": {
+      "source": "38a5836e5c4512b7632d8f262428fa789ecac1fb6a670deecead59af0faee337",
+      "exit": 1,
+      "tail": "creates=1 destroys=1\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\nFAIL line=117 edge=4 child=0\r\noriginal-creator-lifetime failures=4\r\n"
+    },
+    "wf1324": {
+      "source": "20e879aa3adfa1c68c774078f6cbaf7ed18f0148f44cebc33f803e167b268332",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "fn1324": {
+      "source": "2baa9db758ce7143713068fa09f2d0020194edbad9713c10b2be3c163f2d1eb9",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "wf1406": {
+      "source": "fc587077af0705259a91daeaa39ba1b253aa74114e8f861cd71ff0db2e66a98d",
+      "exit": 3221225477,
+      "tail": ""
+    },
+    "fn1406": {
+      "source": "717a89e2e6c77c9a9226709ddcf34edb6e1fc6990bf26e3561e9b78e7b8c1cc2",
+      "exit": 3221225477,
+      "tail": ""
+    }
+  },
+  "fixture_sha256": "9da34dbf06637bc693748a3df479bc7531068d7e06b7babfb7e909513af8d1c1",
+  "removed_points": 0,
+  "removed_lines": 0
+}

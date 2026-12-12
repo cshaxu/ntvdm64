@@ -1,0 +1,124 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_sbmid.c",
+      "original_blob": "4e47c9ead86e9c0fd5728eb7ed455f4c47cbda6c",
+      "sha256": "123e99a2e3f12ebe60c3a0e4231787ddb3a8f21276cc50ef8272be72242c8e90",
+      "ids": [
+        "X08221"
+      ],
+      "lines": 4,
+      "finding": "Running status records and aligns the MIDI command index. No added rejection."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_unix.c",
+      "original_blob": "e89b10b8173aaf0db138553a8ea10569c76044be",
+      "sha256": "8a5456d98810a9fe78ef96a61162795fd6a254872cc8f1bc3bc6b3d1d8745233",
+      "ids": [
+        "X06087"
+      ],
+      "lines": 2,
+      "finding": "Obsolete _sys_errlist declaration removed for UCRT. No runtime condition."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/stubs.c",
+      "original_blob": "568c16a3f40649c3df57b04bedb38a786114241d",
+      "sha256": "7796351b7b390d6d9e88df46ce5c741c64e7d4d06bf115a13479e14f4b395834",
+      "ids": [
+        "X06155",
+        "X08277",
+        "X08278"
+      ],
+      "lines": 6,
+      "finding": "VDM declarations and PCM service call implement the host interface. No added predicate."
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/obj.vdm/ntvdm.c",
+      "original_blob": "c31ff248800686e36a844a8b2e7c65e26158c9fa",
+      "sha256": "98b9eb3cd72c95484e21b94fe7c3805e98fc66585849a0a6deb5b845256dd85c",
+      "ids": [
+        "X06164",
+        "X06170",
+        "X06171",
+        "X06175"
+      ],
+      "lines": 8,
+      "finding": "Registry provider, preparation entry, NTAPI and TEB ownership changes. No new guard."
+    },
+    {
+      "path": "src/mvdm-host/vdd/mscdex/vdd/vcdex.c",
+      "original_blob": "744f142132e3137239a8f0b1dca617c3ece5642e",
+      "sha256": "4517c915b541d28b2f380f074cd9bfb9181a3556ae5284120df0fa57ce4d57bc",
+      "ids": [
+        "X06186"
+      ],
+      "lines": 2,
+      "finding": "WINAPI DLL entry calling convention."
+    },
+    {
+      "path": "src/mvdm-host/vdmredir/vrica.h",
+      "original_blob": "7282e3d4d764c169a364901b842d161575d6059e",
+      "sha256": "60bd0afff609a12a71b7b3d185f308bc13df4496fc436f183957285112461369",
+      "ids": [
+        "X06228"
+      ],
+      "lines": 2,
+      "finding": "Explicit void stdcall interrupt callback declaration."
+    },
+    {
+      "path": "src/mvdm-host/vdmredir/vrnetapi.c",
+      "original_blob": "809bfe55d0b71fb2c204522e02b4765cbb0d017c",
+      "sha256": "01f8b6e352b9314b555894983bb887c906166510495e030ee785a8156ef05800",
+      "ids": [
+        "X06268",
+        "X06271",
+        "X06273",
+        "X06274",
+        "X06275",
+        "X06276",
+        "X06277",
+        "X06278",
+        "X06279",
+        "X06280",
+        "X06281",
+        "X06282",
+        "X06286",
+        "X06293"
+      ],
+      "lines": 60,
+      "finding": "Descriptor reads and guest copies can fail. OEM encoded byte count including NUL can exceed the existing wide character fit check."
+    },
+    {
+      "path": "src/mvdm-host/vdmredir/vrnmpipe.c",
+      "original_blob": "5c9adaa0b1b9f06bdf9d21387865388374ec0adf",
+      "sha256": "23183dc7c99f46d7fb5a0dcb77d41671ae4e713930b12aee1d36920ecda9ce9b",
+      "ids": [
+        "X06350",
+        "X06364",
+        "X06376",
+        "X06384",
+        "X06388",
+        "X06393",
+        "X06407",
+        "X06410",
+        "X06412"
+      ],
+      "lines": 50,
+      "finding": "GetOverlappedResult can change completion status. Preparation can fail to allocate or acquire guest storage. Failed owner epoch or payload commit must suppress ANR and release request state."
+    },
+    {
+      "path": "src/mvdm-host/vdmredir/vrremote.c",
+      "original_blob": "3b50d7fec734d4174cc452ce6381c617399f1f61",
+      "sha256": "b41a6fce8f0f2701034e9994540453fe1d9978a9edc3317aa4fe5440bce7a23c",
+      "ids": [
+        "X06442",
+        "X06443"
+      ],
+      "lines": 14,
+      "finding": "ACP conversion into computerName after the two leading slashes has only CNLEN-1 bytes. A zero return leaves no valid server string. Keep owned buffer cleanup."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison and consumer review only."
+}

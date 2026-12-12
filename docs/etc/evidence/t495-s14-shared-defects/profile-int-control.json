@@ -1,0 +1,163 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/mngrayc.c",
+      "blob": "a0107f672ad707b0c02448c26e71ce8af3d7405a",
+      "sha256": "8e49445782573a800ed0e4fd6ba12cdf7352f80eed0ae743c4dc76e1cfc0cc56",
+      "review": {
+        "Button blit compilation boundary, not an execution check.": [
+          "X07800",
+          "X07808"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/ntstubs.c",
+      "blob": "1debffc3f0955d76831a892d7205451c2341e3dd",
+      "sha256": "62873aeee73ba3244f66c916298e9e7d2790fbd1145d819fd9507a38f19962b9",
+      "review": {
+        "Compile-time control text, class and dialog partitions. Native USER owns the omitted services. Dialog slots use the existing host provider.": [
+          "X07823",
+          "X07824",
+          "X07825",
+          "X07826",
+          "X07828",
+          "X07830",
+          "X07831",
+          "X07833",
+          "X07834",
+          "X07835",
+          "X07842",
+          "X07844",
+          "X07846",
+          "X07847",
+          "X07848",
+          "X07850",
+          "X07852"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/class.c",
+      "blob": "1eee60a947dfce9c76531988782d5cdd0dbc4082",
+      "sha256": "2fdf49e0bbb4fa55242b5a46c44093f1310879398b9184d6cb04c944b66fa3ee",
+      "review": {
+        "Class lookup binding. Native class removal can fail and must report failure to the caller.": [
+          "X07917",
+          "X07918",
+          "X07921",
+          "X07922",
+          "X07923",
+          "X07924",
+          "X07925",
+          "X07926",
+          "X07927",
+          "X07929"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+      "blob": "7f721d604212d819d13255fc59bd402ed98370e6",
+      "sha256": "e9172d3feff47eb3f78780550127f626f452a7e872305fc7a8b274e0056b43a7",
+      "review": {
+        "Native dialog slot access and private kernel routine exclusions. Separate client state extent change recorded in window-extent-control.": [
+          "X07949",
+          "X07952",
+          "X07953",
+          "X07959",
+          "X07960",
+          "X07964",
+          "X07966",
+          "X08314",
+          "X08315"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/profile.c",
+      "blob": "b9f10cb901fd5eed0ecb35cffd46c439c86df844",
+      "sha256": "bb7705b99f5967f9a9136872b202a74c184e827cfed07f3f8929721223bd7a21",
+      "review": {
+        "Profile entry, section constants and kernel registry exclusions. String fallback capacity is a separate contract.": [
+          "X07969",
+          "X07970",
+          "X07974",
+          "X07976",
+          "X07977",
+          "X07979",
+          "X08316"
+        ],
+        "Drop local fallback initialization. With policy zero FastGetProfileIntW writes either nDefault or ReturnValue before returning.": [
+          "X07978"
+        ]
+      }
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "blob": "7ee4335799af86fa2de42c04c883cf60abd48ffa",
+      "sha256": "cdecfad884a19e9467063b2a3e98208cfe777268bfe1f1e9f7c6d7fb4c7efae0",
+      "review": {
+        "Private kernel declarations, unused inline exclusions and task ABI projections. No additional runtime guard.": [
+          "X08037",
+          "X08071",
+          "X08072",
+          "X08073",
+          "X08074",
+          "X08076",
+          "X08078",
+          "X08081",
+          "X08082",
+          "X08083",
+          "X08084",
+          "X08087",
+          "X08088",
+          "X08089",
+          "X08090",
+          "X08092",
+          "X08093",
+          "X08095",
+          "X08096",
+          "X08098",
+          "X08100",
+          "X08101",
+          "X08102",
+          "X08105",
+          "X08107",
+          "X08109",
+          "X08115",
+          "X08117",
+          "X08119",
+          "X08120",
+          "X08121",
+          "X08122",
+          "X08123",
+          "X08124",
+          "X08130",
+          "X08131",
+          "X08140",
+          "X08141"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "profile7-after-wow_task_profile_existing_fixture": [
+      "WOW_PROFILE_EXISTING errors=0 repeats=32 success=1 truncation=2 missing=2 dword_success=1 dword_missing=1"
+    ],
+    "profile7-after-wow_task_profile_fixture": [
+      "profile_handles before=88 after=88",
+      "WOW_TASK_PROFILE errors=0 native_absence=1 repeats=32 invalid=4"
+    ],
+    "profile7-before-wow_task_profile_existing_fixture": [
+      "WOW_PROFILE_EXISTING errors=0 repeats=32 success=1 truncation=2 missing=2 dword_success=1 dword_missing=1"
+    ],
+    "profile7-before-wow_task_profile_fixture": [
+      "profile_handles before=88 after=88",
+      "WOW_TASK_PROFILE errors=0 native_absence=1 repeats=32 invalid=4"
+    ]
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

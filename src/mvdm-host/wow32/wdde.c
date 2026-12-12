@@ -329,7 +329,7 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
                     pDdeInfo->Format = lpMem32->cfFormat;
                     pDdeInfo->Flags = 0;
                     pDdeInfo->h16 = 0;
-                    if (!hDib16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,
+                    if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                         (HAND16)hDib16, hDib32, pDdeInfo)) {
                         if (hDib16) GlobalUnlockFree16(GlobalLock16(hDib16, NULL));
                         fFailed = TRUE;
@@ -390,7 +390,7 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
                             pDdeInfo->Format = lpMem32->cfFormat;
                             pDdeInfo->h16 = 0;
                             pDdeInfo->Flags = DDE_METAFILE;
-                            if (!hMF16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,
+                            if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                                 (HAND16)hMF16, hMF32, pDdeInfo)) {
                                 if (hMF16) GlobalUnlockFree16(GlobalLock16(hMF16, NULL));
                                 fFailed = TRUE;
@@ -429,7 +429,7 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
                             if (hMF32) {
                                 hMF16 = WinMetaFileFromHMF(hMF32, FALSE);
                                 pDdeInfo->Flags = DDE_METAFILE;
-                                if (!hMF16 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,
+                                if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                                     (HAND16)hMF16, hMF32, pDdeInfo)) {
                                     if (hMF16) GlobalUnlockFree16(GlobalLock16(hMF16, NULL));
                                     fFailed = TRUE;
@@ -570,7 +570,7 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
                     pDdeInfo->Format = lpMem16->cfFormat;
                     pDdeInfo->Flags = 0;
                     pDdeInfo->h16 = 0;
-                    if (!hDib32 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,
+                    if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                         (HAND16)hDib16, hDib32, pDdeInfo)) {
                         if (hDib32) GlobalFree(hDib32);
                         fFailed = TRUE;
@@ -641,7 +641,7 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
                             if (!fFailed && hMF16) {
                                 hMF32 = (HMETAFILE) HMFFromWinMetaFile(hMF16, FALSE);
                                 pDdeInfo->Flags = DDE_METAFILE;
-                                if (!hMF32 || !DDETrackhandle(pConversion, To_hwnd, From_hwnd,
+                                if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                                     (HAND16)hMF16, hMF32, pDdeInfo)) {
                                     if (hMF32) DeleteMetaFile(hMF32);
                                     fFailed = TRUE;

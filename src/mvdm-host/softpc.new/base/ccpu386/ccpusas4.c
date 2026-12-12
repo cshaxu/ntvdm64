@@ -2176,7 +2176,7 @@ int mvdm_guest_location_release(mvdm_guest_location_lease *lease,
     compat_host_context *instance = compat_host_context_current();
     int result;
 
-    if (instance == NULL || lease->lease == NULL) return 0;
+    if (instance == NULL) return 0;
     result = release(instance, lease->lease, commit);
     memset(lease, 0, sizeof(*lease));
     return result;

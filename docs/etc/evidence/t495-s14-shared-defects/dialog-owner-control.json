@@ -1,0 +1,28 @@
+{
+  "id": "X07714",
+  "point_before": 144,
+  "point_after": 143,
+  "runs": {
+    "before": [
+      "dialog-carriers failures=0 full=1 zero16=1 signed16=1 stale_full_rejected=1",
+      "dialog-finalization failures=0"
+    ],
+    "after": [
+      "dialog-carriers failures=0 full=1 zero16=1 signed16=1 stale_full_rejected=1",
+      "dialog-finalization failures=0"
+    ],
+    "dialog": [
+      "WOW_REAL_DIALOG_LIFECYCLE errors=0 init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 pdlg_retired=1 dying_callback_denied=1",
+      "WOW_ORIGINAL_MODAL_SCOPE real_ccpu=1 registered_owner=1 normal_cleanup=1",
+      "WOW_FIXTURE_OK case=window-borrow"
+    ]
+  },
+  "removed_points": 0,
+  "removed_lines": 1,
+  "remaining_points": 5391,
+  "remaining_lines": 37384,
+  "raw": [
+    11626,
+    160714
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "blob": "4fa4a3f5c00e158cf835cb8209c47cfb7a32c72e",
+      "sha256": "474c713b3840e103ade74eaf010aeb4f1bbddeb538290cf787dee8ec23ed8134",
+      "review": {
+        "Hook provider identity and per-thread callback state. XP initializers retained.": [
+          "X07063",
+          "X07064",
+          "X07065",
+          "X07066"
+        ],
+        "Each call owns conversion, stack completion and reentrant restoration. Callback refusal and early returns reach cleanup before complete output.": [
+          "X07067",
+          "X07068",
+          "X07069",
+          "X07072",
+          "X07074",
+          "X07075",
+          "X07077",
+          "X07078",
+          "X07079",
+          "X07081",
+          "X07083",
+          "X07084",
+          "X07085",
+          "X07086",
+          "X07087",
+          "X07088",
+          "X07089",
+          "X07091",
+          "X07093",
+          "X07096",
+          "X07097",
+          "X07098",
+          "X07099"
+        ],
+        "Keep vp short circuit. A failed conversion reaches finally before fUseOld is assigned.": [
+          "X07090"
+        ],
+        "Reverse conversion status is independent of null HWND. Unwind partial output on return or exception.": [
+          "X07100",
+          "X07102",
+          "X07104",
+          "X07105",
+          "X07106",
+          "X07107",
+          "X07108",
+          "X07110",
+          "X07112"
+        ],
+        "Remove unused local zero initialization. Success overwrites the whole record. Slot zero is reserved, byte narrowing aliases out-of-range indices, and an unused slot can still be returned.": [
+          "X07113"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "before": [
+      "WOW_HOOK_CREATION_GUARD errors=0 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=0 calls=9 denied/normal/nested/exception checked"
+    ],
+    "after": [
+      "WOW_HOOK_CREATION_GUARD errors=0 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=0 calls=9 denied/normal/nested/exception checked"
+    ]
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

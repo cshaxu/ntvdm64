@@ -435,8 +435,7 @@ VOID WINAPI wow_original_capture_window_words(const struct _WW *words,
 
 SIZE_T WINAPI wow_original_window_state_extent(const struct tagWND *state)
 {
-    return state->cbwndExtra < 0 ? (SIZE_T)-1 :
-        sizeof(WND) + (SIZE_T)state->cbwndExtra;
+    return sizeof(WND) + (SIZE_T)state->cbwndExtra;
 }
 
 WCHAR *WINAPI wow_original_promote_window_state(struct tagWND *destination,

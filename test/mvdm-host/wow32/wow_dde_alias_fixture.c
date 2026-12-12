@@ -319,6 +319,9 @@ int __cdecl main(void)
         info.Msg = WM_DDE_DATA; info.Flags = DDE_PACKET;
         CHECK("rollback-peer-add", add(3, 4, 30, 130, WM_DDE_DATA, DDE_PACKET));
         conversion.Count = 0;
+        CHECK("missing-guest", !DDETrackhandle(&conversion, 1, 2, 0, H(131), &info));
+        CHECK("missing-native", !DDETrackhandle(&conversion, 1, 2, 30, NULL, &info));
+        CHECK("missing-untracked", !conversion.Count && live_nodes == 1 && marked[30]);
         CHECK("rollback-track", DDETrackhandle(&conversion, 1, 2, 30, H(131), &info));
         CHECK("rollback-mark-before", marked[30] && live_nodes == 2);
         DDERollback32(&conversion, 1, 2);

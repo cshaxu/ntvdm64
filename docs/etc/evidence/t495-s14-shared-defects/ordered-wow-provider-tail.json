@@ -1,0 +1,303 @@
+{
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wow32.c",
+      "original_blob": "b1246c391d22f03bb2bfbddf5e9f32b086f8d553",
+      "sha256": "e53dde2ee39d94f9bfee518ad55cb3b52c57e7958f15cd6a10a603cd985af07e",
+      "ids": [
+        "X06911",
+        "X06913",
+        "X06928",
+        "X06932",
+        "X06933",
+        "X06934",
+        "X06935",
+        "X06936",
+        "X06956",
+        "X06961",
+        "X06966",
+        "X06971",
+        "X06999",
+        "X07002"
+      ],
+      "lines": 77,
+      "finding": "Package system directory can be missing. Only missing WOW key permits fallback. Exception filter may run before stack publication."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wparam.c",
+      "original_blob": "19f17d2fa9517dbce84b69ea368e0aafbafc5112",
+      "sha256": "82d807748f0d8ba33cf8a5b6eb870d0dc9693b4f20842f9dc91e1a989dc5e019",
+      "ids": [
+        "X07120",
+        "X07121",
+        "X07128"
+      ],
+      "lines": 16,
+      "finding": "Null input cannot own a reference. FlatAddress can later return NULL. Roll back the extra reference on failed or exceptional rebind."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wsdata.c",
+      "original_blob": "df261b04df40de43605eb2479ad45bb5a18cab44",
+      "sha256": "35bf3a9784b25ce6d9a8ca51f5a118931c745c67876ae69784ca52759f8dd061",
+      "ids": [
+        "X07142",
+        "X07143",
+        "X07144",
+        "X07145",
+        "X07146",
+        "X07147",
+        "X07148",
+        "X07149",
+        "X07150",
+        "X07151",
+        "X07152",
+        "X07153",
+        "X07154",
+        "X07155",
+        "X07156",
+        "X07157",
+        "X07158",
+        "X07159",
+        "X07160"
+      ],
+      "lines": 177,
+      "finding": "Second allocation must check buffer32. Completion can find no context after cancellation. Thread serial and cancellation state gate removal."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wsext.c",
+      "original_blob": "7d35fd95a3dad7c372362402a8fa11aa1ace0d80",
+      "sha256": "316df4f902fa9357f99470c93d802321caeb60de3d24de5b509a1cea47a4cc8e",
+      "ids": [
+        "X07161",
+        "X07162",
+        "X07163"
+      ],
+      "lines": 9,
+      "finding": "Task retirement initiates cancellation. Protect shared Winsock list and release on unwind."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wshell.c",
+      "original_blob": "b4b322ec0b29f65fc9a1610aaa93bc470723cd39",
+      "sha256": "b9cea5c6df29f9d599818673781cc0f6b689ef6b7ca1a2819230f07f0e61718a",
+      "ids": [
+        "X07164"
+      ],
+      "lines": 4,
+      "finding": "Explicit DEM cdecl directory provider linkage."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wshimdb.c",
+      "original_blob": "504b8627248efc55352253c71ad8f99d35ef5a48",
+      "sha256": "65f105339c799a83bf03e046a23499dc208b8f73575955699707d7938256314e",
+      "ids": [
+        "X07166",
+        "X07167",
+        "X07168",
+        "X07169"
+      ],
+      "lines": 16,
+      "finding": "HeapAlloc may fail, so failed status must suppress conversion. Preserve RTL heap ownership, block length and APPHELP signature."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wspool.c",
+      "original_blob": "b1fe86fffaa8c60a42b547c48a8b2a8fe4b51c1e",
+      "sha256": "3b2e2d476eca1c729b19696930dbad547238f8956fb2d3e417ca16346d9ed222",
+      "ids": [
+        "X07172",
+        "X07173"
+      ],
+      "lines": 6,
+      "finding": "After OpenPrinter succeeds, StartDocPrinter or LocalAlloc16 in GetPrn16 can fail. Both exits must close the native printer."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wstruc.c",
+      "original_blob": "50ef7f8ae8602aa1144ae837be9e0b24e6186db2",
+      "sha256": "fa45888b87be750fcb09a4b92d7087829e49b09a5be539801d2352f398c97080",
+      "ids": [
+        "X07179",
+        "X07180",
+        "X07181"
+      ],
+      "lines": 6,
+      "finding": "COPYDATA and DDE need conversion and release. fThunkSucceeded distinguishes a successful message with no HWND from failure."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wuclass.c",
+      "original_blob": "c88df15036340e81c74717c44d8a0f17d001a4ab",
+      "sha256": "3122206fe941729cbbf4f6809684fb0bc71ffc317fd0a4ea5a0197ee92c5ebdc",
+      "ids": [
+        "X07187",
+        "X07188",
+        "X07189",
+        "X07190",
+        "X07191",
+        "X07192",
+        "X07193"
+      ],
+      "lines": 22,
+      "finding": "Guest procedure tags require provider identity to distinguish native handles from marked callbacks on both query and replacement."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wuclip.c",
+      "original_blob": "2659506ee7be917625f0c5fd42a1441757f1b671",
+      "sha256": "6395415f9d8a4856e8d6a854047bceabd340afb3da2ed9b6b690fdeec133bf76",
+      "ids": [
+        "X07194",
+        "X07195",
+        "X07196",
+        "X07197",
+        "X07199",
+        "X07201",
+        "X07203",
+        "X07204",
+        "X07206",
+        "X07207",
+        "X07208",
+        "X07209",
+        "X07210",
+        "X07211",
+        "X07212",
+        "X07213",
+        "X07216"
+      ],
+      "lines": 75,
+      "finding": "Null input permits delayed rendering. Nonzero input with failed conversion must not trigger it or publish a handle. Release untransferred data. Preserve native HWND translation."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wudlg.c",
+      "original_blob": "e0ef7f22eb08db03413ca5ef65aa51ba7ba1872b",
+      "sha256": "e3e790745a50b3bfd2e8a72dad7b2c0752161038f8ecbf154ad784f354035cd3",
+      "ids": [
+        "X07220",
+        "X07221",
+        "X07222",
+        "X07223",
+        "X07225"
+      ],
+      "lines": 23,
+      "finding": "Callback entry creation can fail. Reject failed message conversion before dispatch and unwind call-owned data."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wuman.c",
+      "original_blob": "6a593ab153461ee925d1fc5c2ba3c7d0be6ab5f1",
+      "sha256": "f3abb6f1ae503c6153fe805d0bcd91b70e36f0fbe54abab8969e45858f7bdff5",
+      "ids": [
+        "X07226",
+        "X07228",
+        "X07229",
+        "X07230",
+        "X07231"
+      ],
+      "lines": 22,
+      "finding": "Use shared guest page and CSR projections and public system information provider."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "original_blob": "b679a693bfec2f34675901e82b7dec7c5e7d8082",
+      "sha256": "8cd3603ab355463ded12196a95adfca807fa40c093846538589a5b4233d4452f",
+      "ids": [
+        "X07233",
+        "X07234",
+        "X07235",
+        "X07237",
+        "X07239",
+        "X07240",
+        "X07242",
+        "X07244",
+        "X07245",
+        "X07246",
+        "X07247",
+        "X07248",
+        "X07250",
+        "X07251",
+        "X07253",
+        "X07254",
+        "X07256",
+        "X07258",
+        "X07260",
+        "X07263",
+        "X07264",
+        "X07265",
+        "X07267",
+        "X07268",
+        "X07269",
+        "X07270",
+        "X07271",
+        "X07272",
+        "X07273",
+        "X07275",
+        "X07276",
+        "X07277"
+      ],
+      "lines": 138,
+      "finding": "Per-thread dispatch state and per-call ownership. Partial conversions unwind, successful posts transfer DDE ownership, failed thunks cannot dispatch."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wumsg.h",
+      "original_blob": "28f6a6e01133a9de6923c5b849642bab7e3ee92f",
+      "sha256": "782c2f32cf45e7ce97d00672337633b5afa894c55de246681221d0cb6f607d07",
+      "ids": [
+        "X07278"
+      ],
+      "lines": 2,
+      "finding": "Thread storage declaration matches fWhoCalled definition."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wuser.c",
+      "original_blob": "c016f1ad0d790357df269b5b240d3c67530c8851",
+      "sha256": "568ebb8689a33b0c858156c016c99b5c642a7800b4ed89e4e0bdd1a102348349",
+      "ids": [
+        "X07279",
+        "X07283"
+      ],
+      "lines": 11,
+      "finding": "Publish guest system color changes to the WOW page domain."
+    },
+    {
+      "path": "src/mvdm-host/wow32/wuwind.c",
+      "original_blob": "5eeb3ca29ccd771a0a4ce0ef43791d03fad226b1",
+      "sha256": "9cc2905cbcb3414da623f85796bc6312ee610b881ebea7f9e3bd09e13c403a2c",
+      "ids": [
+        "X07290",
+        "X07293",
+        "X07294",
+        "X07295",
+        "X07296",
+        "X07297",
+        "X07298",
+        "X07299",
+        "X07300",
+        "X07302",
+        "X07303",
+        "X07304"
+      ],
+      "lines": 70,
+      "finding": "Separate guest and native procedures, dialog slot creation failure and balanced text-map retirement after callbacks."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison with four existing fixture reruns. No fresh binary build or coverage inference for other points.",
+  "fixtures": {
+    "wow-parameter-map": {
+      "sha256": "55f4086ec87a12bdc51e78ff4f8e3e0a647a068ec759fd4ad7c1ca4aff13e05c",
+      "rc": 0,
+      "output": "PARAMETER_MAP failures=0 scenarios=55 reverse=148 buffer=84 forward=72"
+    },
+    "wow-provider-spool_failure": {
+      "sha256": "8f9dbfeaef4b35ffd913b1f4747f5c50b7a4330396b459288145e3ee4e9818c0",
+      "rc": 0,
+      "output": "WOW_SPOOL_FAILURE checks=72 failures=0"
+    },
+    "wow-provider-winsock_rundown": {
+      "sha256": "d94f70693e82ad663a79f8447cbf3e3b338aec0545cc3842f19c71131bca4bbe",
+      "rc": 0,
+      "output": "WOW_WINSOCK_RUNDOWN checks=353 failures=0"
+    },
+    "wow-environment-clone": {
+      "sha256": "1c053b1bf1a36d70fca071cf0a4d36c494ef3af7c943bf19371f4568ce21e7c5",
+      "rc": 0,
+      "output": "WOW_ENVIRONMENT checks=16 failures=0"
+    }
+  }
+}

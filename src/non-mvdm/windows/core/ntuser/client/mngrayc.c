@@ -312,7 +312,7 @@ BOOL DrawStateW(
                 HBITMAP hbmGray;
 
                 hbmGray = SelectObject(ghdcGray, hbmpT);
-                if (!hbmGray || hbmGray == HGDI_ERROR) {
+                if (!hbmGray) {
                     DeleteObject(hbmpT);
                     goto CDS_Leave;
                 }

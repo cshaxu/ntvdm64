@@ -1,0 +1,460 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "blob": "097f86dbefa9850772deb198901e74ec0b26751a",
+      "sha256": "1ecb3207cbf606c0091e5cc3cca8908584e35c2809adc94ceaf481cc3a996587",
+      "review": {
+        "Plane address, latch, lane or data combination in the selected rule. No new conditional rejection.": [
+          "X01756",
+          "X01757",
+          "X01758",
+          "X01769",
+          "X01770",
+          "X01771",
+          "X01772",
+          "X01773",
+          "X01774",
+          "X01775",
+          "X01776",
+          "X01777",
+          "X01780",
+          "X01781",
+          "X01782",
+          "X01783",
+          "X01784",
+          "X01785",
+          "X01787",
+          "X01788",
+          "X01789",
+          "X01790",
+          "X01791",
+          "X01792",
+          "X01811",
+          "X01812",
+          "X01813"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid004.c",
+      "blob": "45eac7ededaac3e7fddbdac055935f76e89e9bad",
+      "sha256": "63d7b1d51356b5f7c631f922f73bb9955d705a796b1e6988e4225ce09c2ec31a",
+      "review": {
+        "Rotate field at the x86 GDP offset, not a guard.": [
+          "X01845",
+          "X01846"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "blob": "e75c917a00ae839de1cd3d0f45a0914c0a6d88ff",
+      "sha256": "66778095c170601586cbdbe4569ac7a508bdbeeef915ee0f7874f0cedff2cbef",
+      "review": {
+        "Continuation uses the current activation. No new failure guard.": [
+          "X01848"
+        ],
+        "Plane address, latch, lane or data combination in the selected rule. No new conditional rejection.": [
+          "X01849"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "blob": "091fa34917635d1765ece15cd6e123d6fb8f9c6e",
+      "sha256": "04fe78d365486833034228c13cc070f3eac2961e123c764366743754ada1ba19",
+      "review": {
+        "Plane address, latch, lane or data combination in the selected rule. No new conditional rejection.": [
+          "X01853",
+          "X01855",
+          "X01859",
+          "X01861"
+        ],
+        "Continuation uses the current activation. No new failure guard.": [
+          "X01854",
+          "X01857",
+          "X01860"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "blob": "c0769d8c617c8dfc07ad267fcc91242046d2484b",
+      "sha256": "0231096ad5dd80e6d0e0989ebb5ddfd5e0813bcc96b3a1ace187387a9b8e75d5",
+      "review": {
+        "Plane address, latch, lane or data combination in the selected rule. No new conditional rejection.": [
+          "X01865",
+          "X01867"
+        ],
+        "Continuation uses the current activation. No new failure guard.": [
+          "X01866",
+          "X01869"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/cvidc/sevid019.c",
+      "blob": "3e3a01dda6faba25a7909a476082b40c008db73d",
+      "sha256": "dca9c28901611a212e1671682c3511b40b4be86fbb7aaf8d11ef456c72f85dd3",
+      "review": {
+        "Plane address, latch, lane or data combination in the selected rule. No new conditional rejection.": [
+          "X01872",
+          "X01873"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c",
+      "blob": "51547e36d6b55391b0941d79fb59b43e91184eaf",
+      "sha256": "74fa374d1ffa5535dc638c15debc6159f419636006a187fdeecbdba52c5bfe27",
+      "review": {
+        "Capture scale mode per operation so restoration uses the draw geometry even when the display predicate changes.": [
+          "X02658",
+          "X02715",
+          "X03004",
+          "X03005",
+          "X03006",
+          "X03009",
+          "X03010"
+        ],
+        "Selected CPU_40_STYLE cursor route and coordinate ownership. No additional input validation.": [
+          "X02728",
+          "X02742",
+          "X02805",
+          "X02831",
+          "X02837",
+          "X02852",
+          "X02855",
+          "X02856",
+          "X02960",
+          "X02962",
+          "X02969",
+          "X02970"
+        ],
+        "Callback saves guest registers and condition mask on its own stack. Restore the mask before testing movement.": [
+          "X02811",
+          "X02815",
+          "X02816",
+          "X02819",
+          "X02820",
+          "X03035",
+          "X03037"
+        ],
+        "Separate entry points. Gate absolute position mutation, coordinate update and cursor painting when the guest route is inactive.": [
+          "X02846",
+          "X02959",
+          "X02963"
+        ],
+        "The first display may have nothing to erase. Consume only an existing saved cursor once, by saved kind and address across mode changes.": [
+          "X02981",
+          "X02984",
+          "X02985",
+          "X02986",
+          "X02987",
+          "X02988",
+          "X02991",
+          "X02995",
+          "X02998",
+          "X03024",
+          "X03030",
+          "X08222",
+          "X08223",
+          "X08224",
+          "X08225",
+          "X08226"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_bop.c",
+      "blob": "032f570d1358f43bd5be1c041a73a244a29227c6",
+      "sha256": "b36ecd269d960c2152499763a80949b65b03f510e863a1cbd6041dbd34feba7e",
+      "review": {
+        "DLL call types, protected versus VM86 mode or command dispatch selection. XP lookup checks retained.": [
+          "X05126",
+          "X05127",
+          "X05128",
+          "X05130",
+          "X05134",
+          "X05136",
+          "X05138",
+          "X05141",
+          "X05146",
+          "X05147"
+        ],
+        "Page domain creation can fail. Stop before WOW dispatch, matching XP initialization failure exits.": [
+          "X05129",
+          "X05131"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_cpu.c",
+      "blob": "7720c9ee623972a66580e1916df4fb118928d7fc",
+      "sha256": "fedf6c3180ca4272fe1a76d9d49b8ce8ee5a087db134f89ef8474be991de58f1",
+      "review": {
+        "Expose the actual CCPU stack width owner.": [
+          "X05196"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "blob": "0c127c8e074f40e6f1c2842f4078df9354a705a7",
+      "sha256": "04622061e444b456d28dc51f1a8805693b35ec2ef2230da3aeb19c790c3e2d45",
+      "review": {
+        "Imported EMS pool ownership, no added rejection.": [
+          "X05224",
+          "X08370",
+          "X08371"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_error.c",
+      "blob": "03401b1a7138401fc55f790dba59510b1fe3369f",
+      "sha256": "650235ffb81936ee56f8eb05967ee81b3e9b98515b79e9a7184f4176372f5c8b",
+      "review": {
+        "Route DOS and WOW errors to their respective UI providers.": [
+          "X05253",
+          "X05254",
+          "X05255"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "blob": "5a6edc2531892467b556b26027128a4b45b7bb2f",
+      "sha256": "4470af2afef0f63f7c84686f9dbadcfdf299d3d6efce843f1c2cda8c8781f24d",
+      "review": {
+        "Preserve key pairing and publish only successfully prepended records. No first record exists for an empty write.": [
+          "X05263",
+          "X05358",
+          "X05359",
+          "X05363",
+          "X05364",
+          "X05365"
+        ],
+        "Event thread startup, join, input wait ordering, per-event dispatch and receipt history ownership.": [
+          "X05269",
+          "X05270",
+          "X05271",
+          "X05272",
+          "X05274",
+          "X05276",
+          "X05281",
+          "X05284",
+          "X05286"
+        ],
+        "Distinguish terminal shutdown from an input read failure or failed wait before displaying an error.": [
+          "X05273",
+          "X05275"
+        ],
+        "Age zero means no selected history event. The observer also requests ordinals beyond the last selection.": [
+          "X05285"
+        ],
+        "Relative input has an independent pending queue to query and cancel.": [
+          "X05320",
+          "X05323"
+        ],
+        "Display transition and lifecycle operations with real console failure results.": [
+          "X05328",
+          "X05331",
+          "X05332",
+          "X05336",
+          "X05337",
+          "X05342",
+          "X05346",
+          "X05349"
+        ],
+        "Flush with one free slot because the next BIOS key can emit a make and a release using i-1.": [
+          "X05361"
+        ],
+        "Worker exit and pending history accounting before queue reset.": [
+          "X05366",
+          "X05367",
+          "X05368",
+          "X05369"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "blob": "c97ca957724745fc3ea3fc177fdf41326e2ab94f",
+      "sha256": "2be6b005d3b94fd0b8b5ed6db1c1d676980d7b9f9311b57f08fb95b1fe9e219f",
+      "review": {
+        "Mapped drives must not reach a real raw volume at either access point.": [
+          "X08357",
+          "X08358"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fulsc.c",
+      "blob": "f5841ae4619b212e1fa95cdb6f6f410ce40973b6",
+      "sha256": "1423b8cd00b03b00c95b0098eff1b4501c87d3c881b0afbc1d24ec9c95b7dd10",
+      "review": {
+        "Console screen state, font selection and interleaved planes. Resume failure must not leave input suspended.": [
+          "X05410",
+          "X05415",
+          "X05426",
+          "X05429",
+          "X05483",
+          "X05570",
+          "X05587",
+          "X05598",
+          "X05619",
+          "X08227",
+          "X08228"
+        ],
+        "Conservative census of excluded X86GFX locals, no selected guard.": [
+          "X08369"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+      "sha256": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+      "review": {
+        "Original allocation failure exits now release the physical mapping through its owner.": [
+          "X05884",
+          "X08374",
+          "X08375",
+          "X08376",
+          "X05887",
+          "X05888",
+          "X08377"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+      "blob": "745764812667cc615c45e226439b8b35b30ffc2f",
+      "sha256": "c3344adbe8d365156ef2d9a9bfb8ee35b61f30dbaf1a3dedb60fc8e8294c7f3b",
+      "review": {
+        "Bridge input and publish current cursor to the WOW domain.": [
+          "X05904",
+          "X05929"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_msscs.c",
+      "blob": "e8cc6d20ec4a77ed21e7f9f1f4870b92bda872c8",
+      "sha256": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+      "review": {
+        "Package path, registry and original host boot-drive isolation.": [
+          "X05949",
+          "X05953",
+          "X05954"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_pif.c",
+      "blob": "897aae9b84f5a2fbbd8ab6519e286587a8bea04c",
+      "sha256": "2e0ee78b85472051f5075931caffa295ab9a708547dc4d275fdf8307806a8546",
+      "review": {
+        "Resolve package directory and release configuration strings.": [
+          "X05977",
+          "X05978",
+          "X08229"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_reset.c",
+      "blob": "37c7bf61b539942bf9eb87d8e5d12940ed06930b",
+      "sha256": "1d7e67513b2f92b0d96ca38d696feab07b55ebd53768452ab6976ace7bf73a52",
+      "review": {
+        "Worker exit authorization declaration.": [
+          "X05980"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+      "blob": "983117bd8e8d42b08695d4af40333f589ac0f398",
+      "sha256": "62a3c5e573052efb0fe380fec8f86d7eb9d05fc1aacbc44a56bf393100c34e5d",
+      "review": {
+        "Thread start ABI and mapped-volume policy header.": [
+          "X05991",
+          "X06000",
+          "X06001",
+          "X08359"
+        ]
+      }
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "blob": "c2582be9168102ddf2045a091cec57b48ab460a7",
+      "sha256": "57eed981718640610abdcb2ed110ef7f8ae4dc113b3e936ca4bac74a02ec8249",
+      "review": {
+        "Full GDT/LDT descriptor read and existing XP selector rejection. Session termination and WINAPI linkage retained.": [
+          "X06124",
+          "X06132",
+          "X06133",
+          "X06139",
+          "X06140",
+          "X06143",
+          "X06144",
+          "X06145",
+          "X06148",
+          "X06153"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "original-mouse-display_mode": {
+      "sha256": "be937a246b730dcac7402a1f75e7cda1de5094408f87a3cc043ce01fc10fa5db",
+      "exit": 0,
+      "output": "PASS 8 mode cases and bidirectional VDD transitions without INT33"
+    },
+    "original-mouse-ega_restore": {
+      "sha256": "6ce4b5f7010a2be8429d379981c5b194df351e6f771b1cebeb1d9d5fc30be471",
+      "exit": 0,
+      "output": "PASS EGA cursor temporary geometry restored: off-screen, excluded, drawn, mode change, non-virtual"
+    },
+    "original-mouse-cursor-state": {
+      "sha256": "d55141a49fba3214b254b3071e642ceea28ba35790827a3a466b9175c4f6a42d",
+      "exit": 0,
+      "output": "PASS original software text cursor: masks, saved-position restore, page offset, conditional exclusion, off-screen exclusion; memory/geometry mocked\r\nPASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained"
+    },
+    "original-mouse-coordinates": {
+      "sha256": "909851aa8de026f702e903e6dec77242d1ca2a14aaac7a1d0c35d97edc7dc5aa",
+      "exit": 0,
+      "output": "39,199\r\nPASS mode12-limit: 639,479\r\nPASS guest-text-range: 20,90\r\nPASS guest-graphics-range: 120,10\r\nPASS pending-position-consumes-this-sample: 100,50\r\nPASS sync-then-motion-preserves-first-delta: 107,59\r\nPASS reset-sync-then-motion: 326,108\r\nPASS signed-short-wrap-before-clamp: 0,50\r\nPASS original-coordinate-contract checks=17; no guest/IRQ claim"
+    },
+    "keyboard_bios_join": {
+      "sha256": "2a63564b3c3dd06aa82425569bb9b3ea43f5698cfad7f00820433271f3fa5d87",
+      "exit": 0,
+      "output": "S wrapped-bios records=2 expected=2 E-make/up=1/1 drained=1\r\nPASS only-newest-overlaps records=4 expected=4 E-make/up=2/2 drained=1\r\nPASS odd-batch-flush records=40 expected=40 E-make/up=20/20 drained=1\r\nPASS untranslated-newest records=3 expected=3 E-make/up=1/2 drained=1\r\nPASS subsequent-empty-hardware records=2 expected=2 E-make/up=1/1 drained=1"
+    },
+    "keyboard_origin_device": {
+      "sha256": "aea69ab8cc3c305207aff8ec958d76bb87280118f984379e554ab68ca4346a99",
+      "exit": 0,
+      "output": " actual split-prefix translation keeps pending origin until output retirement\r\nPASS actual internal response has no raw origin and buffer clear discards pending metadata\r\nPASS original full hardware reset clears device provenance but preserves captured return selection\r\nPASS original suspend reset erases host held-key state before later release-all"
+    },
+    "keyboard_origin_return": {
+      "sha256": "0251368c07b5474e3e7b9c14e5e161e0be7174acd024d500abfa58786eed2c1d",
+      "exit": 0,
+      "output": "ce metadata retains paired original order\r\nPASS held/output/prefix duplicate identity survives hardware reset once\r\nPASS original history ring wrap rejects overwritten identities without aliasing\r\nPASS excess device history selects only the latest 100 returnable records\r\nPASS failed Console prepend keeps original cleanup and no fabricated BIOS join"
+    },
+    "softpc-event-thread-shutdown-fixture": {
+      "sha256": "5af4023ceb66c7c1ac4533af746a1e6fc2db60ab9efcdd956059292c111254c2",
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    },
+    "softpc-event-thread-shutdown-fixture:--before-resume": {
+      "sha256": "5af4023ceb66c7c1ac4533af746a1e6fc2db60ab9efcdd956059292c111254c2",
+      "exit": 0,
+      "output": "EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1"
+    }
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

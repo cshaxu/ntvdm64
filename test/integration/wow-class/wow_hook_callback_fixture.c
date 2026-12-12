@@ -23,7 +23,8 @@ static wow_user_runtime_thread runtime;
  * scheduler are deliberately not replaced in the production DLL. */
 BOOL W32GetHookStateData(LPHOOKSTATEDATA hook)
 {
-    hook->InUse = TRUE;
+    if (hook->iIndex == 5) return FALSE;
+    hook->InUse = hook->iIndex != 4;
     hook->iHook = hook->iIndex == 3 ? WH_CBT : WH_KEYBOARD;
     return TRUE;
 }
@@ -148,6 +149,9 @@ int __cdecl main(void)
     CHECK(!wow_hook_bind(&replacement));
     CHECK(!wow_hook_query_type(0, &kind) && kind == 123);
     CHECK(!wow_hook_query_type(256, &kind) && kind == 123);
+    CHECK(!wow_hook_query_type(5, &kind) && kind == 123);
+    CHECK(!wow_hook_query_type(4, &kind) && kind == 123);
+    CHECK(wow_hook_query_type(3, &kind) && kind == WH_CBT);
     deny_task = TRUE;
     CHECK(!WU32StdHookProc(1, 2, 3, 1) && !original_calls && !task_depth);
     deny_task = FALSE; deny_borrow = TRUE;

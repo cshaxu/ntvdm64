@@ -2182,7 +2182,7 @@ void WINAPI wow_hook_restore_context(const wow_hook_context *value)
 }
 BOOL WINAPI wow_hook_query_type(INT index, INT *type)
 {
-    HOOKSTATEDATA hook = {0};
+    HOOKSTATEDATA hook;
     if (index <= 0 || index > 255) return FALSE;
     hook.iIndex = (BYTE)index;
     if (!W32GetHookStateData(&hook) || !hook.InUse) return FALSE;

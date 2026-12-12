@@ -1,0 +1,46 @@
+{
+  "path": "src/mvdm-host/xms.486/xmsblock.c",
+  "original_blob": "d88b7c3cf7dc6a69823401fa47e377d9518411fb",
+  "ids": [
+    "X07314",
+    "X07315",
+    "X07316",
+    "X07317",
+    "X07318",
+    "X07320"
+  ],
+  "sha256": "62b2ee9a0fb1d3066f6da97b4ffef9bcb555c44b0b42de6f5b7c1a0af0be67b2",
+  "runs": {
+    "before-msvc-x86-release": {
+      "move": 8,
+      "allocation": 48,
+      "failed": 0,
+      "log_sha256": "3ffc2ce912032cafe69c72686cf67b3693288d1d6be78b2da20203e913ca695e"
+    },
+    "before-msvc-x86-spc386-release": {
+      "move": 8,
+      "allocation": 48,
+      "failed": 0,
+      "log_sha256": "0fee39423232fb13568caf4b62b8a09a6e3b9afa562b8372a71d3297379c04c0"
+    },
+    "after-msvc-x86-release": {
+      "move": 8,
+      "allocation": 48,
+      "failed": 0,
+      "log_sha256": "c6e903f78f61a854b3ed01e87ce763c40882e12482e9981d674a358bc89d3ff7"
+    },
+    "after-msvc-x86-spc386-release": {
+      "move": 8,
+      "allocation": 48,
+      "failed": 0,
+      "log_sha256": "2a286a18c3b3fcb26679a4a542a0aacec78764598b208bfb8b3675040eab2591"
+    }
+  },
+  "removed_conditions": 1,
+  "removed_points": 0,
+  "removed_lines": 0,
+  "remaining": [
+    5391,
+    37389
+  ]
+}

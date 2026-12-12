@@ -601,7 +601,7 @@ UINT WINAPI wow_original_task_profile(UINT section, LPCWSTR key, LPCWSTR fallbac
 
 UINT WINAPI wow_original_profile_int(UINT section, LPCWSTR key, UINT fallback)
 {
-    UINT value = fallback;
+    UINT value;
     FastGetProfileIntW(NULL, section, key, fallback, &value, 0);
     return value;
 }

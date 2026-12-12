@@ -1,0 +1,26 @@
+{
+  "file": {
+    "order": 1394,
+    "path": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+    "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/getset.c",
+    "original_blob": "7f721d604212d819d13255fc59bd402ed98370e6",
+    "original_sha256": "5887d54fec0c1f400a4bbd10bc79ed48b39b3443ce8e8ae27178c71740416400",
+    "current_sha256": "e9172d3feff47eb3f78780550127f626f452a7e872305fc7a8b274e0056b43a7",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 17,
+    "raw_lines": 882,
+    "nonerror_points": 10,
+    "nonerror_lines": 736,
+    "exclusions": 7,
+    "unresolved_exclusions": 0
+  },
+  "producer": "wow_window_client_create_state rejects negative int before allocation. The input and WND cbwndExtra are int. initialize_state writes this unchanged into an unpublished object immediately before attachment. Only production state_extent call is in attach_client_state before promotion. The separate capacity comparison remains.",
+  "other_paths": "promote_state explicitly accepts NULL for first install. publish_links receives NULL class for owned clients. refresh_state may be passed no name. Keep these cases.",
+  "test": "x86 verify-wow-task-lifecycle native-creation, negative size rejected with ERROR_INVALID_PARAMETER, real MDI child class size preserved, provider extent equals sizeof WND plus class bytes.",
+  "results": [
+    "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=208 nested=1 rejected=1 vetoed=1 destroyed=13 table_empty=1",
+    "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=208 nested=1 rejected=1 vetoed=1 destroyed=13 table_empty=1"
+  ],
+  "limits": "Native fixture only. Does not claim a guest application run."
+}

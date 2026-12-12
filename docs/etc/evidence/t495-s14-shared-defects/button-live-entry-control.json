@@ -1,0 +1,108 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "blob": "8e51fc19006730db78acf2de4635ebe31eacbbd6",
+      "sha256": "6b3a3b985ecc689bce2256902269ac65466a2ba11b62133dc77a5768f08d154a",
+      "review": {
+        "Private button projection and image provider replace unavailable USER state.": [
+          "X07607"
+        ],
+        "Focus notification can retire the window before DC acquisition. Removing this check faults in case 8.": [
+          "X07608"
+        ],
+        "Color callback can retire the owner after DC acquisition. Release the acquired DC.": [
+          "X07609"
+        ],
+        "RTL flags need a live owner even during cleanup.": [
+          "X07610"
+        ],
+        "Cleanup still releases the DC with a nullable window projection.": [
+          "X07611"
+        ],
+        "Skip notification to a retired button after reentry.": [
+          "X07613"
+        ],
+        "BM_SETSTATE can retire the capture owner.": [
+          "X07615"
+        ],
+        "BM_SETCHECK can retire the capture owner.": [
+          "X07616"
+        ],
+        "WM_GETDLGCODE can retire the owner. Balance the traversal lock. Earlier exit 99 only hit the fixture boundary.": [
+          "X07617"
+        ],
+        "Focused BS_USERBUTTON can lose its owner during BN_PAINT. Removing the text check faults.": [
+          "X07618"
+        ],
+        "Recheck the button association after color dispatch before painting.": [
+          "X07619"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "variants": {
+      "base": {
+        "exit": 0,
+        "output": [
+          "paint_color_cleanup_exception=00000000",
+          "settext_color_cleanup_exception=00000000",
+          "case=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0",
+          "paint fired=1 exception=00000000 notified=1 dead=1 focus=1",
+          "ui_state_cleanup_exception=00000000",
+          "button_dc_failures=0 colors=5 cleanup=1 acquired=3 released=3"
+        ],
+        "source": "6b3a3b985ecc689bce2256902269ac65466a2ba11b62133dc77a5768f08d154a"
+      },
+      "dc": {
+        "exit": 1,
+        "output": [
+          "paint_color_cleanup_exception=00000000",
+          "failure=198 error=1400",
+          "settext_color_cleanup_exception=c0000005",
+          "case=8 fired=1 exception=c0000005 foreign_capture=1 notifications=1 after_death=0",
+          "failure=165 error=1400",
+          "paint fired=1 exception=00000000 notified=1 dead=1 focus=1",
+          "failure=229 error=1400",
+          "ui_state_cleanup_exception=c0000005",
+          "button_dc_failures=3 colors=5 cleanup=1 acquired=3 released=3"
+        ],
+        "source": "4ad9075442dab2056b730a97fa460eff39a34790624a5b2f1c3c235558993440"
+      },
+      "text": {
+        "exit": 1,
+        "output": [
+          "paint_color_cleanup_exception=00000000",
+          "settext_color_cleanup_exception=00000000",
+          "case=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0",
+          "paint fired=1 exception=c0000005 notified=1 dead=1 focus=1",
+          "failure=212 error=1400",
+          "ui_state_cleanup_exception=00000000",
+          "button_dc_failures=1 colors=5 cleanup=1 acquired=3 released=3"
+        ],
+        "source": "0777455c4d63c1c1e5a1f535bd99c6def3d802b092a1bd844d017b7e67ccd9e2"
+      }
+    },
+    "final": [
+      "dead_dc_entry_exception=00000000",
+      "dead_text_entry_exception=00000000",
+      "paint_color_cleanup_exception=00000000",
+      "settext_color_cleanup_exception=00000000",
+      "case=1 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=2 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=3 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=4 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=5 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=6 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=7 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "case=8 fired=1 exception=00000000 foreign_capture=1 notifications=1 after_death=0",
+      "case=9 fired=1 exception=00000000 foreign_capture=1 notifications=0 after_death=0",
+      "ui_state_cleanup_exception=00000000",
+      "button_dc_failures=0 colors=5 cleanup=1 acquired=3 released=3"
+    ]
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

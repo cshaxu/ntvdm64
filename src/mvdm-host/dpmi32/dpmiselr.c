@@ -495,8 +495,8 @@ Return Value:
 
 VOID DpmiCpu40BindDescriptorTables(VOID)
 {
-    if (!Cpu40GdtShadowAddress || !Cpu40LdtShadowAddress) {
-        ULONG Address = 0;
+    if (!Cpu40GdtShadowAddress) {
+        ULONG Address;
         ULONG Size = 2u * LDT_SIZE * sizeof(LDT_ENTRY);
         NTSTATUS Status = DpmiAllocateVirtualMemory((PVOID)&Address, &Size);
 

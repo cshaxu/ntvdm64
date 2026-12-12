@@ -1,5 +1,6 @@
 #include "wow_window_creation_binding.h"
 #include "wow_window_words_binding.h"
+#include "wow_window_access_provider.h"
 #include "../../support/wow_creation_owner_fixture.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_runtime.h"
@@ -486,6 +487,9 @@ static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borr
         CHECK(FALSE);
         return;
     }
+    SetLastError(ERROR_SUCCESS);
+    CHECK(!wow_window_client_create_state(child, 0x030a, 0, -1));
+    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_window_client_create_state(child, 0x030a, 0,
         (int)GetClassLongA(child, GCL_CBWNDEXTRA)));
     state = wow_window_words_client_state_value(borrow);
@@ -494,6 +498,8 @@ static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borr
         wow_user_borrow_leave_required(&scope);
         return;
     }
+    CHECK(state->cbwndExtra == (int)GetClassLongA(child, GCL_CBWNDEXTRA));
+    CHECK(wow_window_access_current()->state_extent(state) == sizeof(*state) + (SIZE_T)state->cbwndExtra);
     parent_state = state->spwndParent;
     for (i = 0; i < ARRAYSIZE(ids); ++i) {
         WINDOWINFO info = {sizeof(info)};
@@ -575,8 +581,10 @@ static void verify_counted_dialog_creation(void)
                 CHECK(!!TestWF(state, WFANSICREATOR) == ((i & 1) != 0));
                 if (!i) name_concurrency_case(window, borrow);
             }
+            CHECK(state && !state->fnid);
             CHECK(DestroyWindow(window));
             CHECK(wow_window_words_cleanup_value(borrow)->thread == NULL);
+            CHECK(state && TestWF(state, WFDESTROYED) && !state->fnid);
             CHECK(wow_window_words_acquire(window) == NULL);
             if (!i) {
                 PWND held_name = wow_window_words_lock_client_name(borrow);

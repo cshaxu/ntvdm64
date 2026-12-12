@@ -1,0 +1,89 @@
+{
+  "point": "X08218",
+  "guest_file_sha256_offset_hex": {
+    "execenv": [
+      "NTDOS.SYS",
+      "66cdd0ab42e21058926a946ded7f19e080404dd703f801b4003deafeac93be85",
+      13101,
+      "33ffb9008032c0f2ae757049786dae75f6"
+    ],
+    "retry": [
+      "COMMAND.COM",
+      "1a06fd74cead8820da111c42312a517aa239931f6bdc8c5fe8f586bc7e1a4ace",
+      10308,
+      "3d00807357"
+    ],
+    "grow": [
+      "COMMAND.COM",
+      "1a06fd74cead8820da111c42312a517aa239931f6bdc8c5fe8f586bc7e1a4ace",
+      20739,
+      "81fb00807203"
+    ]
+  },
+  "sizes": [
+    32,
+    32752,
+    32767,
+    32768,
+    32769,
+    40000
+  ],
+  "accepted": {
+    "SPC486": {
+      "execenv": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "retry": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "grow": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "SPC386": {
+      "execenv": [
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "retry": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "grow": [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "script_sha256": "dd3ff33bf76e7a9ad9bf8616b268b340bd314dc2a4ed28f50964161023148da3",
+  "method": "CCPU instruction slices with branch markers. EXEC scans a single double-NUL terminated variable in ES, retry compares AX, grow compares BX. No guest edits or full launch.",
+  "removed_points": 0,
+  "removed_lines": 0
+}

@@ -24,6 +24,7 @@ static BOOL child_only, fail_child, fail_promotion, fail_slot;
 enum edge { NONE, ROOT_FONT, ALLOCATE, CREATE_CHILD, CHILD_FONT, CHILD_CODE,
     INITIALIZE, FOCUS_CHILD, DEFAULT_BUTTON, UISTATE, FOREGROUND, SHOW, UPDATE };
 static enum edge fault;
+static unsigned retirement = 3;
 static DWORD version;
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL line=%d edge=%u child=%u\n", __LINE__, fault, child_only); } } while (0)
 static BOOL dead(PWND w) { return TestWF(w, WFDESTROYED) || (w->fnid & FNID_STATUS_BITS); }
@@ -36,7 +37,8 @@ static void retire(enum edge at)
     PWND target;
     if (fault != at) return;
     target = child_only ? &child : &root.wnd;
-    SetWF(target, WFDESTROYED); target->fnid |= FNID_CLEANEDUP_BIT;
+    if (retirement & 1) SetWF(target, WFDESTROYED);
+    if (retirement & 2) target->fnid |= FNID_CLEANEDUP_BIT;
     CHECK(DestroyWindow(child_only ? native_child : native_root));
     SetLastError(ERROR_ACCESS_DENIED);
     CHECK(wow_window_client_revalidate_window(target->head.h) == NULL);
@@ -212,6 +214,8 @@ int __cdecl main(void)
     setup(NONE, FALSE, 0x30a); CHECK(create(0, TRUE, TRUE, FALSE) == native_root);
     CHECK(creates == 2 && allocations == 1 && queries == 1 && shows == 1 && updates == 1);
     release_transferred(); CHECK(releases == 1);
+    /* Separate destruction from private cleanup at every parent callout. */
+    for (retirement = 1; retirement <= 3; ++retirement)
     for (edge = ROOT_FONT; edge <= UPDATE; ++edge) {
         for (legacy = 0; legacy < 2; ++legacy) for (exempt = 0; exempt < 2; ++exempt) {
             setup((enum edge)edge, FALSE, legacy ? 0x30a : 0x400);
@@ -227,6 +231,7 @@ int __cdecl main(void)
             release_transferred();
         }
     }
+    retirement = 3;
     for (edge = CHILD_FONT; edge <= CHILD_CODE; ++edge) for (exempt = 0; exempt < 2; ++exempt) {
         setup((enum edge)edge, TRUE, 0x30a);
         result = create(0, TRUE, TRUE, exempt);

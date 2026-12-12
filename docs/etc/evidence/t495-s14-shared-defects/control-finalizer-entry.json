@@ -1,0 +1,37 @@
+{
+  "id": "X07760",
+  "point_before": 40,
+  "point_after": 36,
+  "runs": {
+    "before": {
+      "lines": [
+        "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=208 nested=1 rejected=1 vetoed=1 destroyed=13 table_empty=1",
+        "WOW_FIXTURE_OK case=native-creation"
+      ],
+      "sha256": "4739988116c9af246f806f22704657b9efa4756486d448c354aceb92a61bdc38"
+    },
+    "after": {
+      "lines": [
+        "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=208 nested=1 rejected=1 vetoed=1 destroyed=13 table_empty=1",
+        "WOW_FIXTURE_OK case=native-creation"
+      ],
+      "sha256": "274cd7afdbb0af3d6abd034eda64da3bc14748470eb2cacdc396c529b10f483b"
+    },
+    "dialog": {
+      "lines": [
+        "WOW_REAL_DIALOG_LIFECYCLE errors=0 init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 pdlg_retired=1 dying_callback_denied=1",
+        "WOW_ORIGINAL_MODAL_SCOPE real_ccpu=1 registered_owner=1 normal_cleanup=1",
+        "WOW_FIXTURE_OK case=window-borrow"
+      ],
+      "sha256": "985454e901cfa8c1cc083ce8c148248f6d18f2edbe7bb59cbcd036d3599b0fd2"
+    }
+  },
+  "removed_points": 0,
+  "removed_lines": 4,
+  "remaining_points": 5391,
+  "remaining_lines": 37385,
+  "raw": [
+    11626,
+    160715
+  ]
+}

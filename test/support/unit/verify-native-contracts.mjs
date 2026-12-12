@@ -509,7 +509,7 @@ const profiles = {
         component: 'mvdm-host', testKind: 'unit',
         cases: Object.entries({
             // The invalid empty-list deletion case was retired in 277ca306a.
-            alias: /DDE_ALIAS cases=95 errors=0 nodes=0 guest_proof=0 transport_proof=0/,
+            alias: /DDE_ALIAS cases=98 errors=0 nodes=0 guest_proof=0 transport_proof=0/,
             execute: /DDE_EXECUTE cases=38 errors=0 modes=7 guest_proof=0/,
             conversion16: /conversion16_errors=0 guest_proof=0/,
             conversion32: /conversion32_errors=0 guest_proof=0/

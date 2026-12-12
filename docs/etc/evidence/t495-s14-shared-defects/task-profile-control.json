@@ -1,0 +1,10 @@
+{
+  "review": "X07919 and X07975",
+  "class_menu": "wow_class_words_unregister sets menu_output_available from menu. Null output is used by class and dialog tests. Preserve optional publication and do not forward null as the private result.",
+  "profile": "The WOW entry bridge binds wow_original_task_profile. wow_task_profile forwards the five original parameters. The wrapper limits sections to 10. FastGetProfileStringW computes bytes from capacity and copies the fallback length without clipping. The tests directly exercise the wrapper. SetAppImeCompatFlags instead calls FastGetProfileStringW with PMAP_IMECOMPAT (31), NULL fallback and ARRAY_SIZE(szHex). wow_profile_open_key has separate branches for sections 10 and 31.",
+  "tests": [
+    "WOW_TASK_PROFILE errors=0 native_absence=1 repeats=32 invalid=4 handles 88 to 88",
+    "WOW_PROFILE_EXISTING errors=0 repeats=32 success=1 truncation=2 missing=2 dword_success=1 dword_missing=1"
+  ],
+  "limits": "No runtime proof of an indirect task string request during normal guest launch. No change to private provider interfaces or registry behavior."
+}

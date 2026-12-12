@@ -1,0 +1,412 @@
+{
+  "files": [
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/classc.c",
+      "original_blob": "13ee43d5ccdcae28f5c8114b0de1a6c52f26bb60",
+      "sha256": "2fbcc0a33af9f2353bd0fcb6bc8b677afb7e5d1d83f7aedce184202588c682fe",
+      "ids": [
+        "X07622"
+      ],
+      "lines": 51,
+      "finding": "GetClassWord API ownership, no inserted guard."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/clglobal.c",
+      "original_blob": "6cbb445357c5944f6112900df64c8bb5a9a8c389",
+      "sha256": "3e407629ff60bdf407658b3f95dc295521f4aae3660ce846b84b9b0d21acbe04",
+      "ids": [
+        "X07626",
+        "X07629",
+        "X07630",
+        "X07631"
+      ],
+      "lines": 154,
+      "finding": "Registration exchanges handlers. Only tagged procedures can use the installed GetProcModule16 callback."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/clmenu.c",
+      "original_blob": "c55123fd3f0a97de7ebeece02234b44cda614c5a",
+      "sha256": "76bdf92017a523e9fa41a8762673ddb10a1d1db9f16f0c385b0473154a5087e4",
+      "ids": [
+        "X07634"
+      ],
+      "lines": 36,
+      "finding": "GetMenuInfo belongs to native USER, no inserted guard."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+      "original_blob": "a46279e99539cd7780f574cadfba70b4f0e05c1d",
+      "sha256": "25d35af92db97bd40638fb69bb95678b0b24602d37d5e267b532b7e9884f3c3f",
+      "ids": [
+        "X07638",
+        "X07639",
+        "X07641",
+        "X07642",
+        "X07643",
+        "X07645",
+        "X07646",
+        "X07647",
+        "X08294",
+        "X08295",
+        "X08296"
+      ],
+      "lines": 1815,
+      "finding": "WM_MOVE can destroy the window before subsequent WM_SIZE processing."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+      "original_blob": "8085809158b0e31f60058823bb36bc71f524c85c",
+      "sha256": "e4c2fd3aff8f2545156f19e5c95127e4677bdd2282cc0c82e985524ee08e5ebe",
+      "ids": [
+        "X07657",
+        "X07660",
+        "X07662",
+        "X07663",
+        "X07664",
+        "X07665",
+        "X07666",
+        "X07667",
+        "X07668",
+        "X07669",
+        "X07670",
+        "X07672",
+        "X07673",
+        "X08297",
+        "X08298",
+        "X08299",
+        "X08300",
+        "X08301",
+        "X08302"
+      ],
+      "lines": 2274,
+      "finding": "Resource API ownership and diagnostic line boundaries. No added rejection."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/combo.c",
+      "original_blob": "f79ac6886fbdfe6b6022d1004565272f9b45bef6",
+      "sha256": "bb271de3c2e64d35ca16ba4acb335a477a04dafea98123e759476439a94178b1",
+      "ids": [
+        "X07675",
+        "X07677",
+        "X07680"
+      ],
+      "lines": 3,
+      "finding": "Logical XP source line resets, no runtime branch."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/csenda.c",
+      "original_blob": "85811a87bb6c275342c9c299919080745bdbf5f7",
+      "sha256": "7593e8bc86851b0f62a020cf5f78a514e31b58124db113ff330c5d9b34682720",
+      "ids": [
+        "X08379"
+      ],
+      "lines": 8,
+      "finding": "ANSI client binding header in place of unavailable private declarations."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/getsetc.c",
+      "original_blob": "80f807d508f07cd92db35c3995e4cb5055dcd080",
+      "sha256": "3f82ba4446725a902c75f3eb156848e945bcd0b60b25477e58189cffb8b43310",
+      "ids": [
+        "X07777",
+        "X07778",
+        "X07779",
+        "X07780"
+      ],
+      "lines": 12,
+      "finding": "DWL reads use the dialog slot provider."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/hdata.c",
+      "original_blob": "8db5b7465fb5279dd420d5fd4995b7a5da645ac5",
+      "sha256": "4417b5ec13f74ebad4d412645d009cea645512a535c57af9c0b06889af06336a",
+      "ids": [
+        "X07788",
+        "X07789"
+      ],
+      "lines": 465,
+      "finding": "Private declaration and table boundaries, no added runtime check."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/lboxctl2.c",
+      "original_blob": "a89e42eceed8263fac946ed2b818c42e8c388bd8",
+      "sha256": "08952e71770c90be9b21ee5074b34421689e020319dca6f992a4e4bc234900a2",
+      "ids": [
+        "X07793"
+      ],
+      "lines": 6,
+      "finding": "Omission depends on absent kernel last-input state. No added conditional."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h",
+      "original_blob": "e1fad45a3432fb5b1f3dfd59e74ed9163958738b",
+      "sha256": "c025dc619eb974fdb41ac4eac772b20261c24d8a7bd7aadcecbc3e61c1145593",
+      "ids": [
+        "X07812",
+        "X07813",
+        "X07817",
+        "X07818",
+        "X07819",
+        "X07820",
+        "X07821",
+        "X07822",
+        "X08309",
+        "X08310"
+      ],
+      "lines": 1305,
+      "finding": "API ownership and allocated menu string release. No new failure filter."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/res.rc",
+      "original_blob": "7bb09bbd3738d83a1eaad30f9701adbec57ee574",
+      "sha256": "ea8d74d4d1525e883acb26c70114aaa0199986c7bc894e667241f1939eac8819",
+      "ids": [
+        "X07853",
+        "X07854",
+        "X07855"
+      ],
+      "lines": 12,
+      "finding": "Resource ABI include."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/rtlinit.c",
+      "original_blob": "6ebeb702a753755f12092737569b02ec29f5c908",
+      "sha256": "af2e98db22953ec0e962e4428bc42e9407179f704ef50e6ad66ef27ba2733b0f",
+      "ids": [
+        "X07857",
+        "X07858"
+      ],
+      "lines": 6,
+      "finding": "Lookaside and capture binding declarations."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/usercli.h",
+      "original_blob": "07145f7769ad44c7c0df715c8009323e4bf9230c",
+      "sha256": "3963af698671ced9ba6bec355ae5f47ce516aa82ca000601f4e99b309853a97d",
+      "ids": [
+        "X07866",
+        "X07887"
+      ],
+      "lines": 23,
+      "finding": "USER and IMM declaration ownership."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/winmgrc.c",
+      "original_blob": "998e102edb1d8a72d7e8f0038e8e196f77e19e1a",
+      "sha256": "d1dd337fd5b81a131d88c7a67cab2b748d37b0495b3832cc91ef1701771e5c31",
+      "ids": [
+        "X07892",
+        "X07893",
+        "X07895",
+        "X07896",
+        "X07897",
+        "X07898",
+        "X08312",
+        "X08313"
+      ],
+      "lines": 1798,
+      "finding": "Native window services and RealAdjustWindowRectEx delegation."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c",
+      "original_blob": "838700d18570bea632435b911711ba91fb7633fb",
+      "sha256": "ba596df810e24abe790425ef013842a6044ce127af2071fc4c07679ce63c26ba",
+      "ids": [
+        "X07930",
+        "X07931",
+        "X07932",
+        "X07933",
+        "X07934",
+        "X07935",
+        "X07936",
+        "X07937",
+        "X07938",
+        "X07939",
+        "X07941",
+        "X07942",
+        "X07943"
+      ],
+      "lines": 98,
+      "finding": "Native class destruction can fail. Stop traversal on the unchanged link and propagate object_release_failed. Preserve guest procedure identity."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/exitwin.c",
+      "original_blob": "675433e732790375b7d6c9bb01a55bebf86ca84f",
+      "sha256": "a9b9dc1d5ccf711d90a39d21f4c8161377a7324866142a56e5edaf7f247d633a",
+      "ids": [
+        "X07944",
+        "X07945",
+        "X07946",
+        "X07947",
+        "X07948"
+      ],
+      "lines": 546,
+      "finding": "Current process and shared WOW state replace global task list."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+      "original_blob": "acb3619e95949290c2ad8b9174f86a6ed58aa3b1",
+      "sha256": "1dc56d3a03c7f6e975749fe5fdaf0a87b537660f4bdef55d9fd067d68829d989",
+      "ids": [
+        "X07980",
+        "X07984",
+        "X07987",
+        "X07988",
+        "X07989",
+        "X07990",
+        "X07991",
+        "X07992",
+        "X07995",
+        "X07996",
+        "X07998",
+        "X07999",
+        "X08001",
+        "X08002",
+        "X08317",
+        "X08318",
+        "X08319"
+      ],
+      "lines": 6164,
+      "finding": "Explicit task initialization bindings and private kernel routine exclusions."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/server.c",
+      "original_blob": "508bcc9ca7b813e1a8235d98ecf5ae09ccf37eff",
+      "sha256": "4a3e8208a450d0d9c86054b6d4afb8b684f1ade9c5c41cb61c102be899930772",
+      "ids": [
+        "X08003",
+        "X08004",
+        "X08005",
+        "X08016",
+        "X08017",
+        "X08018",
+        "X08019",
+        "X08320",
+        "X08321",
+        "X08322",
+        "X08323",
+        "X08324",
+        "X08325",
+        "X08326"
+      ],
+      "lines": 2298,
+      "finding": "Message table reset runs after partial initialization. Unallocated entries are not heap blocks."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "original_blob": "45a98a808bbbd24bb14810bb9a023fc7caedadc2",
+      "sha256": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+      "ids": [
+        "X08020",
+        "X08021",
+        "X08022",
+        "X08023",
+        "X08024",
+        "X08025",
+        "X08027",
+        "X08029",
+        "X08030",
+        "X08033",
+        "X08034",
+        "X08035",
+        "X08327",
+        "X08328"
+      ],
+      "lines": 43,
+      "finding": "Null scheduler callback supplied at WOW startup. Avoid posting to the caller when shell HWND is absent. A suspended continuation is not runnable."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/chartran.c",
+      "original_blob": "94f249e87adcc8d0edf60cc753eab8cac18ad173",
+      "sha256": "f2144c76c53f51aae06d624288dfc1350581f25842f0aa1cfe700282a0662a55",
+      "ids": [
+        "X08142"
+      ],
+      "lines": 14,
+      "finding": "Compile-time layout assertions for shared LARGE_STRING representations."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/draw.c",
+      "original_blob": "16f15ca95b18b7efd7d05dd89e75f252bde85885",
+      "sha256": "b8864efaae115da007cfc2aa8337b8f03dce8392740b8941a57948f59a4ea594",
+      "ids": [
+        "X08158",
+        "X08159",
+        "X08160",
+        "X08161",
+        "X08329"
+      ],
+      "lines": 55,
+      "finding": "Gray brush handle projection and native drawing API ownership."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/drawtext.c",
+      "original_blob": "0e96779bab9c64ac44fad85d6a597ab021247659",
+      "sha256": "b24dc0e80f3d31f0787ff6b34b29380ee391f0e6b76caca7d551538bd201002b",
+      "ids": [
+        "X08174"
+      ],
+      "lines": 2,
+      "finding": "Use captured system font character set."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/help.c",
+      "original_blob": "babea63c932a4097f8379d2d17e932d8583797a5",
+      "sha256": "4c55c4c667bd799e71714b09dd0eb68471cc68fcd23493bebc5f73e606528cfa",
+      "ids": [
+        "X08180"
+      ],
+      "lines": 4,
+      "finding": "Client help context provider keeps parent walk."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/userrtl.h",
+      "original_blob": "2ac1105055b9a24e7abd551e3a07bc81403576d3",
+      "sha256": "e33c1340ade9dfeba768d105994afb02a542c9743871fa1a955b7d8cc66f451a",
+      "ids": [
+        "X08183",
+        "X08184",
+        "X08185"
+      ],
+      "lines": 11,
+      "finding": "Private USER pointer representation macros."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/winmgr.c",
+      "original_blob": "efd422a0aea67e344381fca2a73b11bcb107b42f",
+      "sha256": "c22ba454595538690707ed74388b575986f4f9fd1d0d50519f6818df7c14f300",
+      "ids": [
+        "X08189",
+        "X08192"
+      ],
+      "lines": 352,
+      "finding": "Current default message server projection."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/rtl/wow.c",
+      "original_blob": "f41bc305fe60cec39e1cd7859c801ef31b859433",
+      "sha256": "8ac6b0e8e8a2176bc1c2f01ca01d409004a44d8305716917b2d157421c93fd20",
+      "ids": [
+        "X08199",
+        "X08330",
+        "X08331",
+        "X08332"
+      ],
+      "lines": 204,
+      "finding": "Native handle validation replaces unavailable kernel handle tables."
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/server/exports.c",
+      "original_blob": "a11a1362c2b3ff8dc220761f0f23ee62fdccb52a",
+      "sha256": "6689d74e48acadfdeef2101082c2cf682be8479012750aceb8c8c362dde6b57a",
+      "ids": [
+        "X08201"
+      ],
+      "lines": 2,
+      "finding": "Interactive scope declarations."
+    }
+  ],
+  "removed_points": 0,
+  "removed_lines": 0,
+  "scope": "Static XP comparison and consumer review only."
+}

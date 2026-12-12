@@ -1,0 +1,35 @@
+{
+  "notes": {
+    "X00147": "DOSX shadow rebind is not publication. Case 186 exercises actual writer, query, absent and short entries. See shadow-retirement-control.json.",
+    "X00213": "Preserve STI delay and explicit instruction retirement. See shadow-retirement-control.json.",
+    "X01349": "No active retirement target in direct decoder calls. Case 182 contrasts with simulated 177-180. See shadow-retirement-control.json.",
+    "X02055": "Classify as compile-time LIM writeback dependency, not a runtime defensive check. No assertion of active MM_LIM mapping.",
+    "X08103": "Keep optional host transfer per wow_task_order_bindings.h. Native init fixture models owner without guest client context.",
+    "X08104": "DestroyTask includes native owner without provider. Keep conditional client exit. See shadow-retirement-control.json."
+  },
+  "results": {
+    "spc486": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership",
+      "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000",
+      "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000",
+      "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003",
+      "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000",
+      "DPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f",
+      "DPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001"
+    ],
+    "spc386": [
+      "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+      "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership",
+      "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000",
+      "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000",
+      "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003",
+      "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000",
+      "DPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f",
+      "DPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001"
+    ]
+  },
+  "source": "dxboot InitIntrDscrTable publishes a 2047 limit. dpmi32.c binds a temporary LDT. dpmiselr copies it once. Subsequent DpmiInitLDT binding reuses GDT storage. SetShadowDescriptorEntries updates both shadows except the BIOS GDT selector. Access and size updates are distinct in int31.c. modesw only installs IDTR after descriptor lookup succeeds.",
+  "boundary": "186 exercises real CCPU storage and publication with constructed descriptor states. Not evidence that ordinary DOSX launches with a short IDT. 182 calls DpmiFaultHandler without c_cpu_simulate and completes two instructions. 177-180 use simulation and 179 checks the single-step boundary. No guest OS startup inference. Fixture link uses /FORCE and reports LNK4088.",
+  "models": "wow_user_task_lifecycle installs host_ops before task initialization. wow_task_order_fixture also has native-only owners. wow_task_order_bindings.h expressly permits no client handoff for those models."
+}

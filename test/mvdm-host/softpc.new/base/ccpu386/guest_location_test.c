@@ -105,6 +105,8 @@ int main(void)
                 GUEST_MEMORY_ACCESS_READ, &lease)) return 18;
         saved = lease;
         if (!compat_host_context_unbind(&instance)) return 19;
+        if (mvdm_guest_location_release(&lease, 0) || lease.lease != saved.lease ||
+                lease.bytes != saved.bytes || !saved.lease->active) return 27;
         other.state = COMPAT_HOST_CONTEXT_ACTIVE;
         other.guest_memory = &other_leases;
         if (!fixture_lease_memory_begin(&other_leases, &memory, read_memory, write_memory) ||

@@ -938,6 +938,8 @@ static int dosx_bios_selector(void)
     extern USHORT LdtMaxSel;
     extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
     extern ULONG c_getDS_BASE(void), c_getDS_LIMIT(void);
+    extern ULONG c_getLDT_BASE(void), c_getLDT_LIMIT(void);
+    ULONG firstGdt, firstLdt;
     ULONG *guest=(ULONG *)c_GetPhyAdd(0x4000);
     ZeroMemory(guest,0x100);
     guest[0x40/4]=0x00001234; guest[0x44/4]=0x0000f205;
@@ -956,6 +958,8 @@ static int dosx_bios_selector(void)
     if(!ExtMemSA)return 0;
     DpmiCpu40BindDescriptorTables();
     if(!Cpu40GdtShadowAddress)return 0;
+    firstGdt=Cpu40GdtShadowAddress; firstLdt=Cpu40LdtShadowAddress;
+    if(firstLdt!=firstGdt+c_getLDT_LIMIT()+1 || c_getLDT_BASE()!=firstLdt)return 0;
     c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,0xff);c_setCPL(3);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff ||
@@ -970,6 +974,38 @@ static int dosx_bios_selector(void)
     c_setGDT_BASE_LIMIT(0x4000,0xff);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x50000 || c_getDS_LIMIT()!=0x1234)return 0;
+    /* DOSX republishes SEL_IDT through the descriptor writer after binding.
+     * The second bind retains the existing GDT until explicit publication. */
+    {
+        extern BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG, PUSHORT);
+        LDT_ENTRY *idt = &Ldt[0x88 >> 3];
+        ULONG base;
+        USHORT limit;
+        if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 0;
+        idt->BaseLow = 0x9000;
+        idt->LimitLow = 0x7ff;
+        idt->HighWord.Bytes.Flags1 = 0xf2;
+        SetShadowDescriptorEntries(0x88, 1);
+        if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) ||
+            base != 0x9000 || limit != 0x7ff) return 0;
+        idt->BaseLow = 0xa000;
+        DpmiCpu40BindDescriptorTables();
+        if(Cpu40GdtShadowAddress!=firstGdt || Cpu40LdtShadowAddress!=firstLdt ||
+            c_getLDT_BASE()!=firstLdt)return 0;
+        if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) || base != 0x9000) return 0;
+        idt->HighWord.Bits.Pres = 0;
+        SetShadowDescriptorEntries(0x88, 1);
+        if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 0;
+        idt->HighWord.Bits.Pres = 1;
+        idt->LimitLow = 0x7fe;
+        SetShadowDescriptorEntries(0x88, 1);
+        if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 0;
+        idt->LimitLow = 0x7ff;
+        SetShadowDescriptorEntries(0x88, 1);
+        if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) ||
+            base != 0xa000 || limit != 0x7ff) return 0;
+        report("PASS DOSX IDT bind, rebind, absent, short and republished descriptor\n");
+    }
     report("PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n");
     return 1;
 }

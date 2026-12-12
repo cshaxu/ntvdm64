@@ -69,6 +69,13 @@ int __cdecl main(void)
     CHECK(dword_type==REG_DWORD && dword_bytes==sizeof(expected_dword));
     if(errors){RegCloseKey(key);return 1;}
     bytes=sizeof(output);
+    CHECK(RegQueryValueExW(key,L"CurrentBuildNumber",NULL,&type,(BYTE *)output,&bytes)==ERROR_SUCCESS);
+    if (errors || type!=REG_SZ || bytes<4 || bytes>sizeof(output) || output[bytes/sizeof(WCHAR)-1]) {
+        RegCloseKey(key);return 1;
+    }
+    CHECK(wow_original_profile_int(10,L"CurrentBuildNumber",0xffffffffu)==(UINT)_wtoi(output));
+    CHECK(wow_original_profile_int(10,L"S40_41865857_MISSING_VALUE",357)==357);
+    bytes=sizeof(output);
     CHECK(RegQueryValueExW(key,L"S40_41865857_MISSING_VALUE",NULL,NULL,(BYTE *)output,&bytes)==ERROR_FILE_NOT_FOUND);
     RegCloseKey(key);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));

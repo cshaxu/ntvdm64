@@ -1,0 +1,92 @@
+{
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "files": [
+    {
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "blob": "02166f930961ef50603e0dda676d190b4549b680",
+      "sha256": "6c7c608fbb30fb5dde8ec5b9acb381a9928f5db1496ede1a7a479dc4b619f4dd",
+      "review": {
+        "Return initiator acquisition status to its cleanup owner.": [
+          "X06528",
+          "X06529"
+        ],
+        "Keep nested conversion status and acquired-resource rollback distinct from top-level failure.": [
+          "X06530",
+          "X06531",
+          "X06534",
+          "X06536",
+          "X06538",
+          "X06539",
+          "X06541",
+          "X06542",
+          "X06544"
+        ],
+        "Removed duplicate null operand. DDEAddhandle rejects either missing handle before marking or tracking. Free only a converted resource.": [
+          "X06532",
+          "X06533",
+          "X06535",
+          "X06540",
+          "X06543"
+        ],
+        "Track only marked handle pairs. Propagate mark failure and unwind per conversion.": [
+          "X06546",
+          "X06547",
+          "X06549",
+          "X06550"
+        ],
+        "Header-only lookup excludes embedded data with matching numeric keys.": [
+          "X06551",
+          "X06552"
+        ]
+      }
+    }
+  ],
+  "extra": {
+    "before": {
+      "wow-dde-alias": {
+        "sha256": "166a60ee320422976e74f1bfbb2b1be8285f365a82f5e696aede978764e5256b",
+        "exit": 0,
+        "output": "DDE_ALIAS cases=98 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+      },
+      "wow-dde-conversion16": {
+        "sha256": "aad140f649fc7c69171338db84f1d6a1062c5ed2433ba0ebb76b9bb04d447df7",
+        "exit": 0,
+        "output": "case=0 result=1 live=3 invalid_after_release=0 marks=2\r\ncase=1 result=0 live=0 invalid_after_release=0 marks=1\r\ncase=2 result=0 live=0 invalid_after_release=0 marks=2\r\ncase=3 result=0 live=0 invalid_after_release=0 marks=0\r\nconversion16_errors=0 guest_proof=0"
+      },
+      "wow-dde-conversion32": {
+        "sha256": "89ccd588887f66fdb4672ca74802a376170261106961c3c394f756f2d6a40d5f",
+        "exit": 0,
+        "output": "case=0 result_nonzero=1 live=3 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=1 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\ncase=2 result_nonzero=0 live=0 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=3 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\nconversion32_errors=0 guest_proof=0"
+      },
+      "wow-dde-execute": {
+        "sha256": "9c01659aaffaf5f2732aad1467e0bb9a2d0036f751b139814e7e21f2ffb3116c",
+        "exit": 0,
+        "output": "DDE_EXECUTE cases=38 errors=0 modes=7 guest_proof=0"
+      }
+    },
+    "after": {
+      "wow-dde-alias": {
+        "sha256": "166a60ee320422976e74f1bfbb2b1be8285f365a82f5e696aede978764e5256b",
+        "exit": 0,
+        "output": "DDE_ALIAS cases=98 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+      },
+      "wow-dde-conversion16": {
+        "sha256": "67abe04e1ad43f0f2be70e72dbb1b81d75029d81bdeca48e1fb7cce0f9772a7d",
+        "exit": 0,
+        "output": "case=0 result=1 live=3 invalid_after_release=0 marks=2\r\ncase=1 result=0 live=0 invalid_after_release=0 marks=1\r\ncase=2 result=0 live=0 invalid_after_release=0 marks=2\r\ncase=3 result=0 live=0 invalid_after_release=0 marks=0\r\nconversion16_errors=0 guest_proof=0"
+      },
+      "wow-dde-conversion32": {
+        "sha256": "2574c59d83deafbff24e5429a7d1d42d0615dbf0d0326b23e977e741de135bd0",
+        "exit": 0,
+        "output": "case=0 result_nonzero=1 live=3 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=1 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\ncase=2 result_nonzero=0 live=0 invalid=0 marks=2 hMF_read_after_marks=1\r\ncase=3 result_nonzero=0 live=0 invalid=0 marks=1 hMF_read_after_marks=1\r\nconversion32_errors=0 guest_proof=0"
+      },
+      "wow-dde-execute": {
+        "sha256": "9c01659aaffaf5f2732aad1467e0bb9a2d0036f751b139814e7e21f2ffb3116c",
+        "exit": 0,
+        "output": "DDE_EXECUTE cases=38 errors=0 modes=7 guest_proof=0"
+      }
+    }
+  },
+  "removed_points": 0,
+  "removed_lines": 0
+}

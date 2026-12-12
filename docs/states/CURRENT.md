@@ -32,13 +32,13 @@ for the eight shared-XP defect candidates. P1 remains delivered in 3249c52e6:
 Owner expands S14 to audit defensive differences across all non-guest mirrors.
 Confirmed common repairs and contract-proven redundant-check removals are
 recorded in the linked audit; initial TLS hardening is withdrawn. Original
-C-VID conditions are unchanged at1062 storage-adaptation leads. Remaining
+C-VID conditions are unchanged at 1062 storage-adaptation leads. Remaining
 mapping, callback and lifecycle checks are not blanket-approved.
 
 Owner restored dual publication: assets/release and O:/WINNT; hand tests ended.
-Checkpoint6 cached build, dual publication 03B039AE, 26 hashes and
+Checkpoint7 cached build, dual publication 3EF57FB5, 26 hashes and
 874/874 units passed including both CPUs. Audit and Full remain open.
-Pending: X02055 EMM; X08218 capacity; X00147 IDT; X00213 completion lifetime. VGA guard removed3 lines.
+X08218 cap retained. WORD wrap separate. X00147 controlled IDT only. X00213 frame and X02055 build retained.
 Batch6 removed1 point/12 lines. Census22:5391/37390 raw11626/160720.
 Follow-up removes two button entry checks, private guest-location
 pointer checks and a repeated private DPMI segment-limit check. Checkpoint5 census:
@@ -50,7 +50,7 @@ artificial entry tests; native graph coverage remains pending. Eight lease units
 per CPU pass. Ledgers are reconciled. Server thread-view
 cleanup passes its lifecycle fixture. Both CPU frame-ownership controls prove
 MAXDEPTH must not pop a caller. Flat-map wrap and WALIAS range cleanup pass.
-Next10-file cadence starts at checkpoint6.
+Batch7 delivered 10/10. Census32 5391/37384. Removed 0 points/6 lines.
 See [S14 shared audit](../etc/evidence/t495-s14-shared-defects.md).
 
 ## S13 Closure Record
