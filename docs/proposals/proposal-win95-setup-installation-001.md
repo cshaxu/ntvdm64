@@ -119,6 +119,11 @@ existing owner until handoff.
    point and that 95 and 98 still launch. Record the first downstream
    failure separately. IOS and DOSMGR belong to S6.
 
+4. **P4 — Restore Win98 startup at 48 MiB.** Delivered the
+   [LFNCMP95 client-frame correction](../etc/evidence/t496-s5-xms.md).
+   Both installed 95 and 98 controls reached their desktops. Keep the
+   common memory request and validate Me separately after IOS.
+
 Read the host XMS dispatch and block providers for evidence. Target zero
 XP mirror changes. Report any required mirror cost before implementation
 under the applicable approval rules. Record driver hashes, register results,

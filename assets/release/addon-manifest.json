@@ -229,10 +229,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "61D79C650DEA784E59FF0B9B2F3EAFDF496A7004707C8BE95101023DD761C048",
+  "sourceSha256" : "A326F6F7531A1A6E2F2287A74465CBB1856EBF2B29DEDE7A7F381AD5005976DE",
   "validation" : "Win95 protected-mode LFN namespace and Unicode ABI verified with matching worker; see t495-s5-lfn-api-audit.md"
 ,
-"sha256":"0F26BB921F5C5F1256BEC1ECA09846CC5EB57F505C96E7988130DA6E9C79EE46"}
+"sha256":"732C21CF1F318761856A9EA7D8A5CB55EB9638E414BAB5B2FE6C792894B8BE6D"}
 ,
 {
   "acceptance" : "candidate",

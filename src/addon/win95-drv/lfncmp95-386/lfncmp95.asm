@@ -3,6 +3,7 @@ bits 32
 ; Win95 DDK TCB.extErr, corroborated by the installed VWIN32 read/write
 ; failure return. VMM owns this storage and its thread lifetime.
 TCB_EXTERR equ 34h
+CB_CLIENT_POINTER equ 8
 VMM_CREATE_MUTEX equ 101h
 VMM_DESTROY_MUTEX equ 102h
 VMM_GET_MUTEX_OWNER equ 103h
@@ -1538,6 +1539,7 @@ jft_call:
  mov edi,esp
  vmm_call 8dh
  vmm_call 1
+ mov ebp,[ebx+CB_CLIENT_POINTER]  ; pushad preserves the service caller's EBP.
  vmm_call 82h
  mov esi,[esp+112]
  mov ax,[esp+136]
@@ -1577,7 +1579,13 @@ jft_dos_exit:
  pushfd
  cmp eax,21h
  jne .chain
+ ; Exec_Int callers may use EBP for their own stack. Read AH from the
+ ; same VM client frame that Save_Client_State saves for nested calls.
+ pushad
+ vmm_call 1
+ mov ebp,[ebx+CB_CLIENT_POINTER]
  cmp byte [ebp+1dh],4ch
+ popad
  jne .chain
  popfd
  lea esp,[esp-20]

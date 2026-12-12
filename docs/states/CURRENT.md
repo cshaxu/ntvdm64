@@ -4,6 +4,11 @@
 
 **No active M/T/S packet.**
 
+**M0 T496 S5 P4 closed.** [Win98 client-frame repair](../etc/evidence/t496-s5-xms.md)
+restores the drivec98 desktop at 48 MiB. Win95 also reached the desktop.
+Addon-only release and targeted tests passed. Integrated Me validation
+remains open pending IOS. T495 work is independent.
+
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
 point, seven fewer retained lines and eight fewer ledger lines.
@@ -27,7 +32,7 @@ copies, 878 unit runs and 36 distinct Full gates. The
 records owner approval for T496 S5 (XMS and V86MMGR) on 585cee928.
 [S5 XMS delivery](../etc/evidence/t496-s5-xms.md) records the released
 driver, native control and guest tests. S5 remains open pending the
-drivec98 protection error at 48 MiB and integrated Me validation after
+integrated Me validation after
 the IOS boundary. S2–S4 acceptance remains open. No S6 admission.
 
 ## T495 S16 Closure Record

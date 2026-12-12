@@ -1,5 +1,5 @@
 #include "machine.h"
-enum { CLIENT=0x40000, VM=0x48000 };
+enum { CLIENT=0x40000, VM=0x48000, CALLER=0x49000 };
 typedef struct {
  unsigned scenario, query, retire, prior, nested;
  uint32_t vm;
@@ -114,20 +114,29 @@ static void initialization(uc_engine *cpu,uint32_t vector,void *context)
 void run_jft_vxd(machine_bytes blob)
 {
  uint32_t symbols[7]; memcpy(symbols,blob.data+blob.size-sizeof(symbols),sizeof(symbols));
- for(unsigned scenario=0;scenario<8;++scenario) {
+ for(unsigned scenario=0;scenario<10;++scenario) {
   uc_engine *cpu=machine_open(UC_MODE_32,0x100000);
   UC(uc_mem_write(cpu,0x10000,blob.data,blob.size));
   machine_put(cpu,symbols[1],0x12345678);machine_put(cpu,symbols[2],symbols[3]);
+  /* A file open with a 4Ch byte in the caller's stack, then the inverse. */
+  const uint32_t owner=scenario>=8?CALLER:CLIENT;
+  const uint32_t local=scenario==8?0xc5d94c88u:0xc5d93c88u;
+  machine_put(cpu,CALLER+0x1c,local);
+  machine_put(cpu,CALLER+0x10,0xc0250e9a);
   fixture f={0};f.scenario=scenario;f.vm=VM;
+  machine_put(cpu,VM+8,CLIENT);
   uc_hook hook;UC(uc_hook_add(cpu,&hook,UC_HOOK_INTR,(void *)(uintptr_t)services,&f,1,0));
-  machine_set(cpu,UC_X86_REG_EBP,CLIENT);
+  machine_set(cpu,UC_X86_REG_EBP,owner);
   machine_set(cpu,UC_X86_REG_EAX,scenario==4?0x22:0x21);
   machine_set(cpu,UC_X86_REG_EFLAGS,0x247);
-  machine_put_word(cpu,CLIENT+0x1c,scenario==5?0x3100:0x4c00);
+  machine_put_word(cpu,CLIENT+0x1c,scenario==5?0x3100:scenario==8?0x3da0:0x4c00);
   machine_call32(cpu,symbols[0]);
   CHECK(f.prior==1 && f.nested==0);
-  CHECK(f.query==(scenario==4||scenario==5?0u:1u));
-  CHECK(f.retire==(scenario==0||scenario==3||scenario==7?1u:0u));
+  CHECK(machine_reg(cpu,UC_X86_REG_EBP)==owner);
+  CHECK(machine_get(cpu,CALLER+0x1c)==local);
+  CHECK(machine_get(cpu,CALLER+0x10)==0xc0250e9a);
+  CHECK(f.query==(scenario==4||scenario==5||scenario==8?0u:1u));
+  CHECK(f.retire==(scenario==0||scenario==3||scenario==7||scenario==9?1u:0u));
   CHECK(machine_reg(cpu,UC_X86_REG_EAX)==0xdeadbeef);
   CHECK(machine_reg(cpu,UC_X86_REG_EBX)==0xbad123);
   CHECK(machine_reg(cpu,UC_X86_REG_EDX)==0xabcdef);
@@ -139,6 +148,7 @@ void run_jft_vxd(machine_bytes blob)
   uc_engine *cpu=machine_open(UC_MODE_32,0x100000);
   UC(uc_mem_write(cpu,0x10000,blob.data,blob.size));
   fixture f={0};f.scenario=scenario;f.vm=VM;
+  machine_put(cpu,VM+8,CLIENT);
   uc_hook hook;UC(uc_hook_add(cpu,&hook,UC_HOOK_INTR,(void *)(uintptr_t)initialization,&f,1,0));
   machine_set(cpu,UC_X86_REG_EBP,CLIENT);
   machine_set(cpu,UC_X86_REG_EFLAGS,0x202);

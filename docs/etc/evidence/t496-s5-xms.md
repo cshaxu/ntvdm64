@@ -99,3 +99,41 @@ boot-prior98, boot-low98, boot-finalme, boot-ioscontrol and normalized-publicati
 After normalizing local source line endings to the tracked LF convention,
 the publisher refreshed source hashes. The tested binary remained identical.
 The installer, NTDOS, loader and registry inputs were never edited in place.
+
+## P4 | Win98 Exec_Int client ownership
+
+The owner requested a formal fix and small delivery on 8c1f99f0c.
+During the MSSBLST.VXD open, VMM Exec_Int supplied interrupt 21h.
+The VM client at C27F4F70 had AX=3DA0h. The service caller used EBP
+C5D94A94 for its stack. The pointer at EBP+1Ch was C5D94C88, whose
+second byte falsely selected function 4Ch. The JFT callback wrote zero
+at EBP+10h, changing the return address from C0250E9A to C0250000.
+This preceded the invalid list traversal and protection error.
+The trace is in build/t496-s5/w98/bad12/x98.txt. Allocation layout
+explains why a different hive or memory size could mask the fault.
+
+Both JFT classification and nested requests now obtain CB_Client_Pointer
+from the current VM, matching Save_Client_State. The original caller's
+registers and the predecessor's result survive. The distinct PM interrupt
+entry retains its supplied frame. No version, filename or size checks.
+No mirror, host, guest archive or installed-system edits.
+
+The cached tools/publish-addons.cmd build and release verified 16 drivers
+and 12 utilities. Only LFNCMP95.386 changed binary bytes. SHA-256
+732C21CF1F318761856A9EA7D8A5CB55EB9638E414BAB5B2FE6C792894B8BE6D.
+The prior assembly failed the expanded machine test. The release source
+passed all 10 exit cases and 9 initialization cases, including a decoy
+4Ch on open and real exit with unrelated EBP. LFNCMP95 request routing,
+COMPAT95 JFT migration and the VDD filesystem contract passed. The
+initialization fixture now populates the VM client pointer. The VDD
+test used a canonical Windows directory after a mixed-separator input
+failed its path-prefix check.
+
+Isolated installed copies of O:/drivec98 and O:/drivec95 used the
+13 verified components of 1679864F-D438-45C3-8586-570B8E177939 and the
+released addon. The Win98 SYSTEM.DAT hash remained 11B200D11899EFB38246BAD8EA34686741E26927A19BAA8F6F5F69F74F81DF48.
+At the shared 49152 KiB request, DESKRDY.BIN recorded 0124h and 00A8h
+respectively. Both observations ended on the timer after desktop entry.
+Neither tests shutdown. Both scoped runtimes were removed. See local
+build/t496-s5/p4/{release98,release95}, unit logs and build-release.log.
+Me past IOS and Full were outside this targeted delivery.
