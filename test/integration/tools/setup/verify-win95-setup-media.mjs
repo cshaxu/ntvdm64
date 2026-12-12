@@ -4,7 +4,8 @@ import { crc32 } from 'node:zlib';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
 
-const { Source, Payload, Output, Scripts, Media = '95' } = fixtureOptions(['Source', 'Payload', 'Output'], ['Scripts', 'Media']);
+const { Source, Payload, Output, Scripts, Media = '95', RetainPrepared = '0' } = fixtureOptions(['Source', 'Payload', 'Output'], ['Scripts', 'Media', 'RetainPrepared']);
+assert(['0', '1'].includes(RetainPrepared));
 const source = fs.realpathSync(Source);
 const payload = fs.realpathSync(Payload);
 const scripts = fs.realpathSync(Scripts ?? path.join(repo, 'tools/win95-setup'));
@@ -54,7 +55,7 @@ async function command(name, script, args, expectedSuccess = true) {
     }
     const cmd = cmdLine(scriptFile(script), args);
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmd], {
-        timeout: 180000, windowsVerbatimArguments: true, stdin, env: commandEnvironment,
+        timeout: 360000, windowsVerbatimArguments: true, stdin, env: commandEnvironment,
         stdout: path.join(output, name + '.log'), stderr: path.join(output, name + '.err')
     });
     steps.push({ name, exit: result.exit, expectedSuccess });
@@ -245,6 +246,41 @@ async function rejectRestore(name, member) {
         fs.writeFileSync(member, before);
     }
 }
+// These copies contain only files used by recovery. Recreate each rename
+// boundary from the actual published payload and real cabinet bytes.
+await command('repeat', 'APPLY.CMD', [media, payload], false);
+for (const [name, digest] of adapted) assert.equal(hashFile(file(name)), digest);
+const order = fs.readFileSync(path.join(patch, 'CABNEW.TXT'), 'ascii').trim().split(/\r?\n/).map(row => row.split('|')[1]);
+assert.deepEqual(order.map(n => n.toUpperCase()).sort(), changedNames);
+for (const phase of ['apply', 'restore']) {
+    const interrupted = path.join(output, 'interrupted-' + phase);
+    const kit = path.join(interrupted, 'PATCH');
+    fs.cpSync(patch, kit, { recursive: true });
+    for (const [index, name] of order.entries()) {
+        const current = path.join(interrupted, name);
+        const old = file(name + '.BAK');
+        if (phase === 'apply' && index > 0) {
+            fs.copyFileSync(file(name), path.join(kit, name));
+            fs.copyFileSync(old, index === 1 ? current + '.BAK' : current);
+        } else if (phase === 'restore' && index === 0) {
+            fs.copyFileSync(old, current);
+        } else {
+            fs.copyFileSync(old, current + '.BAK');
+            fs.copyFileSync(file(name), current);
+        }
+    }
+    if (phase === 'apply') {
+        const pending = path.join(kit, order[1]);
+        fs.appendFileSync(pending, 'changed');
+        await command('reject-staged', 'UNAPPLY.CMD', [interrupted], false);
+        assert.equal(hashFile(path.join(interrupted, order[0])), hashFile(file(order[0])));
+        assert(!fs.existsSync(path.join(interrupted, order[1])));
+        fs.copyFileSync(file(order[1]), pending);
+    }
+    await command('resume-' + phase, 'UNAPPLY.CMD', [interrupted]);
+    for (const name of order) assert.equal(hashFile(path.join(interrupted, name)), hashFile(file(name + '.BAK')));
+    assert.deepEqual(fs.readdirSync(interrupted).map(n => n.toUpperCase()).sort(), changedNames);
+}
 await rejectRestore('reject-backup', file(backups[0]));
 await rejectRestore('reject-current', file(backups[0].slice(0, -4)));
 fs.writeFileSync(path.join(patch, 'USER.TXT'), 'keep', { flag: 'wx' });
@@ -257,6 +293,20 @@ assert(!fs.readdirSync(media).some(name => /\.BAK$/i.test(name)));
 assert.deepEqual(fs.readdirSync(patch), ['USER.TXT']);
 assert.equal(fs.readFileSync(path.join(patch, 'USER.TXT'), 'utf8'), 'keep');
 assert(!fs.existsSync(file('SETUP.CMD')), 'Legacy setup entry appeared');
-writeJson(path.join(output, 'result.json'), { passed: true, logo, files: originals.size, cabinets: preparedCabinets,
+// Remove only the sentinel created by this fixture. A clean reapply should
+// produce exactly the same changed set with intact originals.
+fs.unlinkSync(path.join(patch, 'USER.TXT'));
+fs.rmdirSync(patch);
+await command('reapply', 'APPLY.CMD', [media, payload]);
+for (const [name, digest] of adapted) assert.equal(hashFile(file(name)), digest, 'Reapply differs: ' + name);
+for (const name of order) assert.equal(hashFile(file(name + '.BAK')), hashFile(path.join(source, name)));
+assert.equal(hashFile(path.join(patch, 'SETUP.CMD')), hashFile(scriptFile('SETUP.CMD')));
+assert(!fs.readdirSync(media).some(n => /^CABWORK-/i.test(n)));
+if (RetainPrepared === '0') {
+    await command('restore-again', 'UNAPPLY.CMD', [media]);
+    for (const [name, digest] of originals) assert.equal(hashFile(file(name)), digest);
+    assert(!fs.existsSync(patch));
+}
+writeJson(path.join(output, 'result.json'), { passed: true, retained: RetainPrepared === '1', logo, files: originals.size, cabinets: preparedCabinets,
     members, changedNames, crcTable, steps, sourceUnchanged: true, unrelatedPatchPreserved: true });
 console.log('PASS setup preparation, stream preservation and media recovery (' + members.length + ' members)');

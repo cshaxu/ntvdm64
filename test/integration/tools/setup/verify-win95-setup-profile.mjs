@@ -151,6 +151,19 @@ fs.writeFileSync(path.join(mediaPatch, 'CABNEW.TXT'), adaptedHash + '|MINI.CAB\r
 fs.writeFileSync(path.join(mediaPatch, 'KEEP.TXT'), 'owner content');
 fs.writeFileSync(path.join(mediaPatch, 'TEMP/KEEP.TXT'), 'nested owner');
 fs.writeFileSync(path.join(mediaPatch, 'PIF.EXE'), 'patch payload');
+const list = path.join(mediaPatch, 'CABNEW.TXT');
+const recoveryRows = fs.readFileSync(list, 'ascii');
+for (const [id, corrupt] of [
+    ['empty', ''], ['duplicate', recoveryRows.repeat(2)],
+    ['unpaired', recoveryRows.replace('MINI.CAB', 'OTHER.CAB')],
+    ['short', recoveryRows.slice(1)]
+]) {
+    fs.writeFileSync(list, corrupt);
+    await run('unapply-' + id, unapply, [], media + '\r\n', 4);
+    assert.equal(hashFile(cabinet), adaptedHash);
+    assert.equal(hashFile(backup), originalHash);
+}
+fs.writeFileSync(list, recoveryRows);
 fs.writeFileSync(cabinet, 'unexpected cabinet bytes');
 const changed = hashFile(cabinet);
 await run('unapply-mismatch', unapply, [], media + '\r\n', 4);

@@ -14,9 +14,12 @@ for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
 for %%F in ("%~dp0WIN.CMD" "%~dp0..\common\DRVCFG.CMD") do if not exist "%%~F" exit /b 2
 set "PATCH=%TARGET%\PATCH"
 if exist "%PATCH%" (echo Existing PATCH directory requires inspection.& exit /b 3)
-mkdir "%PATCH%" || exit /b 3
-set "WORK=%PATCH%\CABWORK"
+rem Stage beside the media CABs. No live file changes until the recovery kit is complete.
+set "WORK=%TARGET%\CABWORK-%RANDOM%-%RANDOM%"
+set "PATCH=%WORK%\PATCH"
+if exist "%WORK%" exit /b 3
 call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\CAB.EXE" "%PAYLOAD%\MOUSE.DRV" "%PAYLOAD%\INI.EXE" "%PAYLOAD%\COMMAND.COM" "%PAYLOAD%\winlogo.exe" || goto fail
+mkdir "%PATCH%" || goto fail
 if exist "%WORK%\LOGO.SYS" copy /b "%WORK%\LOGO.SYS" "%PATCH%\LOGO.SYS" >nul || goto fail
 for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
 for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail
@@ -24,15 +27,18 @@ copy /b "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b "%~dp0..\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 >"%PATCH%\CABORIG.TXT" type nul
 >"%PATCH%\CABNEW.TXT" type nul
->"%WORK%\CHANGED.TXT" type nul
-rem Plan and validate every replacement before changing any cabinet.
 for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do call :record "%%~fF" || goto fail
-for /f "usebackq delims=" %%F in ("%WORK%\CHANGED.TXT") do (
-  move "%TARGET%\%%~nxF" "%TARGET%\%%~nxF.BAK" >nul || goto rollback
-  copy /b "%%~fF" "%TARGET%\%%~nxF" >nul || goto rollback
-  fc /b "%%~fF" "%TARGET%\%%~nxF" >nul || goto rollback
+for %%I in ("%PATCH%\CABORIG.TXT") do if %%~zI==0 goto fail
+if exist "%TARGET%\PATCH" goto fail
+move "%PATCH%" "%TARGET%\PATCH" >nul || goto fail
+set "PATCH=%TARGET%\PATCH"
+call :clean_work || goto rollback
+rem Each rename is local. A stop between them leaves the verified backup
+rem and the complete staged CAB, never a partial copy at the original name.
+for /f "usebackq tokens=2 delims=|" %%F in ("%PATCH%\CABNEW.TXT") do (
+  ren "%TARGET%\%%F" "%%F.BAK" || goto rollback
+  move /-y "%PATCH%\%%F" "%TARGET%\%%F" <nul >nul || goto rollback
 )
-call :clean_work || exit /b 5
 echo Cabinet media prepared. Original cabinets are preserved beside each file as .BAK.
 echo Run PATCH\SETUP.CMD without a media-path argument; it prepares the installed PATCH after file copying.
 exit /b 0
@@ -42,12 +48,9 @@ set "ORIGINAL=%DIGEST%"
 call :hash "%~1" || exit /b 1
 if /i "%ORIGINAL%"=="%DIGEST%" exit /b 0
 if exist "%TARGET%\%~nx1.BAK" (echo Preserve existing %~nx1.BAK& exit /b 1)
->>"%WORK%\CHANGED.TXT" echo %~1
+move "%~1" "%PATCH%\%~nx1" >nul || exit /b 1
+>>"%PATCH%\CABORIG.TXT" echo %ORIGINAL%^|%~nx1
 if errorlevel 1 exit /b 1
-set "DIGEST=%ORIGINAL%"
->>"%PATCH%\CABORIG.TXT" echo %DIGEST%^|%~nx1
-if errorlevel 1 exit /b 1
-call :hash "%~1" || exit /b 1
 >>"%PATCH%\CABNEW.TXT" echo %DIGEST%^|%~nx1
 exit /b %errorlevel%
 :hash
@@ -57,16 +60,19 @@ set /p "DIGEST="<"%WORK%\hash.txt"
 if not defined DIGEST exit /b 1
 exit /b 0
 :rollback
-rem Only the names produced by this invocation can have been moved.
-for /f "usebackq delims=" %%F in ("%WORK%\CHANGED.TXT") do if exist "%TARGET%\%%~nxF.BAK" (
-  move /y "%TARGET%\%%~nxF.BAK" "%TARGET%\%%~nxF" >nul || goto fail
-)
+if not exist "%WORK%" mkdir "%WORK%" || exit /b 4
+setlocal EnableDelayedExpansion
+>"!WORK!\target.txt" echo(!TARGET!
+endlocal
+call "%~dp0UNAPPLY.CMD" <"%WORK%\target.txt"
+if errorlevel 1 echo Check PATCH and run UNAPPLY again after removing the obstruction.
 :fail
-echo Preparation failed; remaining staging and records are retained in %PATCH%.
+if exist "%WORK%" call :clean_work
+echo Preparation failed.
 exit /b 4
 :clean_work
-rem PATCH was absent on entry and created here; delete only its fixed staging child.
-for %%I in ("%WORK%") do if /i not "%%~fI"=="%TARGET%\PATCH\CABWORK" exit /b 1
+rem Only the fresh scratch directory created for this invocation.
+for %%I in ("%WORK%") do if /i not "%%~dpI"=="%TARGET%\" exit /b 1
 rmdir /s /q "%WORK%"
 if exist "%WORK%" exit /b 1
 exit /b 0

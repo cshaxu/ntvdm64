@@ -50,15 +50,24 @@ all its prior layout edits and the resulting set is checked again before
 any backup or replacement. Missing tables require no edit. Inconsistent
 inputs and circular changes stop staging.
 
-All native preparation outputs are new directories. APPLY finishes preparation
-before replacing media and preserves only actually changed original CABs as adjacent `.CAB.BAK`
-files, with original/adapted hash records in PATCH. Existing PATCH or backup
-files cause refusal. No root SETUP.CMD wrapper is added or removed.
-`UNAPPLY.CMD` verifies every current cabinet and backup before restoring the
-original bytes. A corrupt backup or changed cabinet stops recovery. Failed
-preparation retains staging; interrupted recovery may require inspection of
-its retained hashes and backups. Unrelated PATCH files
-are preserved. Use a media copy; never apply to the original external source.
+Use a writable copy of the installation media. APPLY refuses an existing
+PATCH or a conflicting backup. It prepares complete replacements and both
+SHA-256 lists in a fresh CABWORK directory on the media volume. It publishes
+PATCH before renaming any original CAB to its adjacent .BAK name. No root
+SETUP.CMD wrapper is created. Only changed CABs are backed up.
+
+For a failed replacement APPLY calls UNAPPLY. After an interruption, run
+UNAPPLY against the media directory before retrying APPLY. It checks the
+paired lists and every current, staged and backup cabinet before restoring
+any. A verified original needs no action. A missing or adapted cabinet needs
+its verified backup. Each restoration moves one backup back to its original
+name. An interrupted restore can therefore resume. Unknown bytes or missing
+originals stop recovery. Preserve the remaining kit for inspection.
+
+If interrupted before PATCH appears, no CAB has been replaced. An abandoned
+CABWORK scratch directory may need inspection. Unrelated files in PATCH and
+TEMP are preserved. Move those files aside yourself before reapplying to a
+clean copy. Never patch the original external source.
 
 ## Installation handoff
 

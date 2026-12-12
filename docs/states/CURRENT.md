@@ -2,33 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T496 S1**
-
-## Active Packet
-
-| Field | Decision |
-| --- | --- |
-| Candidate Proposal | [Unified Win9x Setup](../proposals/proposal-win95-setup-installation-001.md) |
-| Identifier Mode | M0 T496 S1, Ordinary Mode. T495 remains open after [S15](../history/m0-t495-s15-closure.md). |
-| Admission And Approval | Owner approved P2 post-edit CAB checksums and Medium delivery. |
-| Objective | Reconcile PREDRV.INF cabinet checksums against the final staged media. |
-| Non-goals | No guest edits, version switches or full OS installation claims. |
-| Reference Baseline | 4179f7562 and the P1 media results. |
-| Files And ABI Surface | win95-setup, INI and HASH utilities, tests and release receipts. |
-| Applicable Rules | Execution, coding, architecture, documentation and source policy. |
-| Verification | Medium cached build, publication, both CPU unit profiles, targeted media and recovery checks, commit and push. |
-| Expected Markers | CRC32 low words match final bytes. Absent files or sections require no edit. |
-| Asset Needs | Isolated copies of supplied 95, 98 and Me media. |
-| Reporting Requirements | Report hashes, actual runtime checks and remaining stage scope. |
-| Stop Conditions | Unexpected guest mutation, inconsistent metadata or unrelated publication changes. |
-| Exit Criteria | Verify checksum correction and unchanged unrelated data on all three media. |
-| Original Owner Request | After CAB changes update the corresponding Setup.CABS.CRC rows in packed PREDRV.INF. |
-| Similar-Issue Sweep | Verify missing sections, comments, catalogues sharing a CAB, recovery and stale checksums. |
-
-[P1 artwork](../etc/evidence/t496-s1-p1-logo.md) passed Medium validation.
-[P2 cabinet checksums](../etc/evidence/t496-s1-p2-crc.md) passed Medium
-validation on all three media. S1 remains open for interruption and
-reapplication checks before handing off clean prepared copies to S2.
+**No active M/T/S packet.** T496 S1 is closed. T496 and T495 remain open.
+[Closure](../history/m0-t496-s1-closure.md) records the verified media
+copies, 878 unit runs and 36 distinct Full gates. The
+[Setup plan](../proposals/proposal-win95-setup-installation-001.md)
+continues with S2 first-stage installation when admitted.
 
 ## T495 S15 Closure Record
 

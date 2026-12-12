@@ -40,10 +40,28 @@ fs.writeFileSync(alternate, second);
 await prepare('fallback', second);
 fs.writeFileSync(boot, stream(first));
 await prepare('preferred', first);
+// An existing owner backup must survive even when there is no PATCH yet.
+const cabName = fs.readdirSync(media).find(n => /\.cab$/i.test(n));
+const saved = fs.readFileSync(path.join(media, cabName));
+const collision = path.join(media, cabName + '.BAK');
+fs.writeFileSync(collision, 'owner file', {flag: 'wx'});
+fs.writeFileSync(path.join(media, 'SETUP.EXE'), 'fixture');
+const stdin = path.join(root, 'collision.in');
+fs.writeFileSync(stdin, media + '\r\n');
+const apply = cmdLine(path.join(repo, 'tools/win95-setup/APPLY.CMD'), []);
+const refused = await runOwned(process.env.ComSpec, ['/d', '/v:off', '/s', '/c', apply], {
+    timeout: 30000, windowsVerbatimArguments: true, stdin,
+    stdout: stdin + '.log', stderr: stdin + '.err'
+});
+assert.equal(refused.exit, 4);
+assert.match(fs.readFileSync(stdin + '.log', 'utf8'), /Preserve existing .*\.BAK/i);
+assert.equal(fs.readFileSync(collision, 'ascii'), 'owner file');
+assert(fs.readFileSync(path.join(media, cabName)).equals(saved));
+assert(!fs.readdirSync(media).some(n => /^(PATCH$|CABWORK-)/i.test(n)));
 fs.writeFileSync(path.join(media, 'bad.cab'), 'Not a cabinet or signed catalogue');
 await prepare('bad-cab', null, false);
 const stale = path.join(root, 'stale');
-const cabName = fs.readdirSync(media).find(n => /\.cab$/i.test(n) && n !== 'bad.cab');
+
 fs.writeFileSync(path.join(input, 'PREDRV.INF'), '[Setup.CABS.CRC]\r\n' + cabName + ',65536\r\n');
 const badPack = await runOwned(bin('CAB.EXE'), ['pack', input, stale], {
     timeout: 30000, stdout: stale + '.log', stderr: stale + '.err'
@@ -51,4 +69,4 @@ const badPack = await runOwned(bin('CAB.EXE'), ['pack', input, stale], {
 assert.equal(badPack.exit, 0);
 await prepare('bad-crc', null, false, stale);
 assert.match(fs.readFileSync(path.join(root, 'bad-crc.log'), 'utf8'), /Source checksum mismatch/);
-console.log('PASS absent, invalid, fallback, preferred, malformed CAB and stale CRC');
+console.log('PASS absent, invalid, fallback, preferred, backup collision, malformed CAB and stale CRC');

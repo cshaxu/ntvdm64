@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S1 P3 recovery](evidence/t496-s1-p3-recovery.md) records rollback, reapplication, three prepared media copies and S1 verification.
+
 [T496 S1 P2 cabinet checksums](evidence/t496-s1-p2-crc.md) records original and applied CRC verification and media recovery.
 
 [T496 S1 P1 artwork](evidence/t496-s1-p1-logo.md) records media selection, recovery and DOS display checks for Windows 95, 98 and Me.

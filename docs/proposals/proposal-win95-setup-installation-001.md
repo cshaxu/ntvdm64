@@ -6,7 +6,7 @@ This follow-up extends the Windows 95 installation scope originally
 delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
 preparation and installed launch for 95 and 98. Extend that package to Me.
-The owner admitted S1 P1 for boot artwork. Subsequent stages are proposed. Only
+[S1 media preparation](../history/m0-t496-s1-closure.md) is closed. Subsequent stages are proposed. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
