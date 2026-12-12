@@ -229,6 +229,12 @@ async function runDesktopAndStorageGates(gate, failures) {
         await node(integration + 'private-drives/run-dos-version.mjs', ['--package-root', sourceRuntime,
             '--driver', path.join(release, 'compat95.sys'), '--output-root', report('compat95-version')], { stdout: report('compat95-version.txt') });
     });
+    await gate('compat95-xms', async () => {
+        verifyAddon('win95-compat');
+        await batch('tools/build-addon.cmd', ['compat95-tests'], { stdout: report('compat95-xms-build.txt') });
+        await node(integration + 'private-drives/run-xms.mjs', ['--package-root', sourceRuntime,
+            '--driver', path.join(release, 'compat95.sys'), '--output-root', report('compat95-xms')], { stdout: report('compat95-xms.txt') });
+    });
     await gate('fatcmp95', async () => {
         for (const id of ['fatcmp95-sys', 'fatcmp95-dll']) verifyAddon(id);
         await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatcmp95-build.txt') });

@@ -52,6 +52,7 @@ interrupt_return:
 %include "bootlogo.asm"
 %endif
 %include "root.asm"
+%include "xms.asm"
 resident_end:
 %include "init.asm"
 %include "ios-init.asm"

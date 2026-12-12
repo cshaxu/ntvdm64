@@ -20,8 +20,10 @@ resumed with 69516950.
 copies, 878 unit runs and 36 distinct Full gates. The
 [Setup plan](../proposals/proposal-win95-setup-installation-001.md)
 records owner approval for T496 S5 (XMS and V86MMGR) on 585cee928.
-S5 is next for T496, ahead of the remaining S2–S4 acceptance checks.
-This approval leaves the current execution slot unchanged.
+[S5 XMS delivery](../etc/evidence/t496-s5-xms.md) records the released
+driver, native control and guest tests. S5 remains open pending the
+drivec98 protection error at 48 MiB and integrated Me validation after
+the IOS boundary. S2–S4 acceptance remains open. No S6 admission.
 
 ## T495 S16 Closure Record
 

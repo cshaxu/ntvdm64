@@ -5,6 +5,16 @@ root_length dw 22
 root_suffix db '\SYSTEM.DAT',0
 root_dispatch:
  pushf
+ cmp ax,4b29h
+ je a_registry_cache
+ cmp ax,4310h
+ jne .root
+ push cs
+ pop es
+ mov bx,a_xms
+ popf
+ iret
+.root:
  cmp ax,1613h
  jne .chain
  cmp cx,[cs:root_length]

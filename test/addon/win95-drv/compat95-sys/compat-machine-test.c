@@ -3,7 +3,7 @@
 enum {
     REQUEST, IOS_PREPARE, K_COUNTER, K_RETURN, MULTIPLEX, READ_VECTOR, SWAP_VECTOR,
     INT19, LPT_STRATEGY, LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD,
-    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, LOGO_VALIDATE, LOGO_HEADER, SYMBOLS
+    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, LOGO_VALIDATE, LOGO_HEADER, XMS, XMS_ENTRY, ROOT_DISPATCH, SYMBOLS
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
@@ -192,6 +192,87 @@ static void verify_startup_version(machine_bytes payload, const uint32_t *offset
     UC(uc_close(cpu));
 }
 
+/* A native provider can return values beyond the 16-bit ABI. Preserve
+   them and its errors without issuing a second request. */
+typedef struct { uint16_t fn; uint32_t ax, bx, cx, dx; } xms_reply;
+
+static void xms_provider(uc_engine *cpu, uint32_t number, void *context)
+{
+    const xms_reply *reply = context;
+    CHECK(number == 0xfc);
+    CHECK((machine_reg(cpu, UC_X86_REG_AX) & 0xff00) == reply->fn);
+    CHECK(machine_reg(cpu, UC_X86_REG_EDX) == 65537);
+    machine_set(cpu, UC_X86_REG_EAX, reply->ax);
+    machine_set(cpu, UC_X86_REG_EBX, reply->bx);
+    machine_set(cpu, UC_X86_REG_ECX, reply->cx);
+    machine_set(cpu, UC_X86_REG_EDX, reply->dx);
+}
+
+static void verify_xms(machine_bytes payload, const uint32_t *offset)
+{
+    static const uint8_t prologue[] = {0xeb, 3, 0x90, 0x90, 0x90};
+    static const uint8_t provider[] = {0xcd, 0xfc, 0xcb};
+    xms_reply tests[] = {
+        {0x8800, 0x12345, 0, 0x123fffff, 0x23456},
+        {0x8800, 0, 0xa0, 0x123fffff, 0},
+        {0x8900, 1, 0, 0x12345678, 0x3456},
+        {0x8900, 0, 0xa1, 0x12345678, 0},
+        {0x0800, 300, 0, 0x12345678, 500},
+        {0x0800, 500, 0, 0x12345678, 300}
+    };
+    CHECK(!memcmp(machine_slice(payload, offset[XMS], sizeof(prologue)), prologue, sizeof(prologue)));
+    for (unsigned i = 0; i < sizeof(tests) / sizeof(tests[0]); ++i) {
+        uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+        uc_hook hook;
+        UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)xms_provider, &tests[i], 1, 0));
+        UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+        UC(uc_mem_write(cpu, 0x31100, provider, sizeof(provider)));
+        machine_put(cpu, DRIVER + offset[XMS_ENTRY], 0x31000100);
+        machine_set(cpu, UC_X86_REG_SS, 0x5000);
+        machine_set(cpu, UC_X86_REG_AX, tests[i].fn);
+        machine_set(cpu, UC_X86_REG_EDX, 65537);
+        invoke(cpu, offset[XMS], RETURN_IP, 0);
+        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == (i == 5 ? 300 : tests[i].ax));
+        CHECK(machine_reg(cpu, UC_X86_REG_EBX) == tests[i].bx);
+        CHECK(machine_reg(cpu, UC_X86_REG_ECX) == tests[i].cx);
+        CHECK(machine_reg(cpu, UC_X86_REG_EDX) == (i == 5 ? 500 : tests[i].dx));
+        UC(uc_close(cpu));
+    }
+}
+
+static void verify_cache_query(machine_bytes payload, const uint32_t *offset)
+{
+    static const uint8_t unchanged[] = {0xcf};
+    static const uint8_t answered[] = {0xb8, 1, 0, 0xcf};
+    static const uint8_t pointer[] = {0xbb, 0x78, 0x56, 0xcf};
+    static const uint8_t segment[] = {0x0e, 0x07, 0xcf};
+    static const struct {
+        const uint8_t *code;
+        size_t length;
+        uint16_t ax, es, bx;
+    } cases[] = {
+        {unchanged, sizeof(unchanged), 0, 0x4444, 0x1234},
+        {answered, sizeof(answered), 1, 0x4444, 0x1234},
+        {pointer, sizeof(pointer), 0x4b29, 0x4444, 0x5678},
+        {segment, sizeof(segment), 0x4b29, 0x3100, 0x1234}
+    };
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+        UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+        UC(uc_mem_write(cpu, 0x31100, cases[i].code, cases[i].length));
+        machine_put(cpu, DRIVER + offset[OLD2F], 0x31000100);
+        machine_set(cpu, UC_X86_REG_SS, 0x5000);
+        machine_set(cpu, UC_X86_REG_AX, 0x4b29);
+        machine_set(cpu, UC_X86_REG_BX, 0x1234);
+        machine_set(cpu, UC_X86_REG_ES, 0x4444);
+        invoke(cpu, offset[ROOT_DISPATCH], RETURN_IP, 1);
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == cases[i].ax);
+        CHECK(machine_reg(cpu, UC_X86_REG_ES) == cases[i].es);
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == cases[i].bx);
+        UC(uc_close(cpu));
+    }
+}
+
 static void verify_logo(machine_bytes payload, const uint32_t *offset)
 {
     static const struct { uint32_t actual, declared, field, value; int valid; } cases[] = {
@@ -324,6 +405,8 @@ void run_compat(machine_bytes payload, machine_bytes offsets)
     CHECK(offsets.size == sizeof(offset) && payload.size < 65536);
     memcpy(offset, offsets.data, sizeof(offset));
     verify_version(payload, offset);
+    verify_xms(payload, offset);
+    verify_cache_query(payload, offset);
     verify_startup_version(payload, offset);
     verify_logo(payload, offset);
     for (i = 0; i < SYMBOLS; ++i) CHECK(offset[i] < payload.size);

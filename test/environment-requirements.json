@@ -8,6 +8,7 @@
     "win95": ["private-desktop", "wave-output"],
     "fatcmp95": ["private-desktop", "wave-output"],
     "compat95-version": ["private-desktop"],
+    "compat95-xms": ["private-desktop"],
     "guest-lfn": ["private-desktop"],
     "guest-audio": ["private-desktop", "wave-output", "midi-output"],
     "win31-audio": ["private-desktop", "wave-output", "midi-output"],

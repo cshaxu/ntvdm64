@@ -1,5 +1,8 @@
 # Supporting Material
 
+[T496 S5 XMS](evidence/t496-s5-xms.md) records the free-space contract,
+extended queries and allocations, registry cache, and isolated launch controls.
+
 [T496 S1 P3 recovery](evidence/t496-s1-p3-recovery.md) records rollback, reapplication, three prepared media copies and S1 verification.
 
 [T496 S1 P2 cabinet checksums](evidence/t496-s1-p2-crc.md) records original and applied CRC verification and media recovery.

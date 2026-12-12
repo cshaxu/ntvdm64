@@ -12,6 +12,19 @@ host components or original NTIO/NTDOS to build/use it.
 Original VMM32 runs with the separate IOSCMP95, PDBCMP95 and RMMCMP95
 external adapters. This driver is not a complete DOS 7 implementation.
 
+## Extended memory
+
+INT 2Fh/4310h exposes a five-byte XMS entry prefix and delegates to
+the HIMEM entry captured at initialization. Queries preserve the
+largest-free / total-free order. Unsupported 88h and 89h calls use
+08h and 09h with the original allocator and handle lifetime. The
+highest address comes from the XP XMS_EXTMEM service, including when
+no free blocks remain. The driver does not advertise XMS 3.0.
+
+An unchanged INT 2Fh/4B29h response indicates no preloaded registry
+cache under NTDOS. Return zero so the loader opens SYSTEM.DAT normally.
+Keep a predecessor's explicit response or changed cache pointer intact.
+
 ## DOS version selection
 
 Before WININIT runs, discardable initialization reads the Windows version
