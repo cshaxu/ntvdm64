@@ -27,10 +27,11 @@
 [P7](../etc/evidence/t495-s17-p7.md) removed duplicate declarations and padding.
 Retained scope 1917 / 9509. Package BBD4BDBE dual-published with 881 units.
 
-**M0 T496 S5 P4 closed.** [Win98 client-frame repair](../etc/evidence/t496-s5-xms.md)
-restores the drivec98 desktop at 48 MiB. Win95 also reached the desktop.
-Addon-only release and targeted tests passed. Integrated Me validation
-remains open pending IOS. T495 work is independent.
+**M0 T496 S5 closed. S6 admitted for T496 by the owner.**
+[S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98
+recovery. [S6](../proposals/proposal-win95-setup-installation-001.md)
+takes IOS, DOSMGR and integrated Me verification at the next handoff.
+T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
@@ -52,11 +53,7 @@ resumed with 69516950.
 [Closure](../history/m0-t496-s1-closure.md) records the verified media
 copies, 878 unit runs and 36 distinct Full gates. The
 [Setup plan](../proposals/proposal-win95-setup-installation-001.md)
-records owner approval for T496 S5 (XMS and V86MMGR) on 585cee928.
-[S5 XMS delivery](../etc/evidence/t496-s5-xms.md) records the released
-driver, native control and guest tests. S5 remains open pending the
-integrated Me validation after
-the IOS boundary. S2–S4 acceptance remains open. No S6 admission.
+records the remaining S2–S4 acceptance work.
 
 ## T495 S16 Closure Record
 

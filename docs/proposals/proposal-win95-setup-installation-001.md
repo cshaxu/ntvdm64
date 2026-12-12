@@ -6,7 +6,8 @@ This follow-up extends the Windows 95 installation scope originally
 delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
 preparation and installed launch for 95 and 98. Extend that package to Me.
-[S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early and the owner authorized S5. Only
+[S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
+[S5](../history/m0-t496-s5-closure.md) is closed and the owner approved S6. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -96,11 +97,7 @@ those local files to reproduce the result.
 
 ### S5 — XMS services and V86MMGR startup
 
-The owner authorized S5 on 585cee928 ahead of the remaining installation
-checks. S2 and S3 are still open. S4 P1 and P2 cover the installed memory
-request and version selection. Effective memory and complete launches
-remain to be verified. Keep the current local execution slot with its
-existing owner until handoff.
+S5 closed after P4. S6 carries the integrated Me verification.
 
 1. **P1 — Verify the provider.** Follow the entry returned through INT 2Fh
    4300h/4310h from the installed startup profile to HIMEM and the existing
@@ -134,12 +131,15 @@ measured memory, launch evidence and remaining installation gates.
 
 ### S6 — IOS and DOSMGR initialization
 
-- Trace the paired disk-vector exchange in COMPAT95 and the current IOS
+1. **P1 — IOS.** Trace the paired disk-vector exchange in COMPAT95 and the current IOS
   provider. Preserve NTDOS keyboard data on success, error and interrupted
   exchange. The experimental write to 70:106 is not a production design.
-- In PDBCMP95 validate the real DOSMGR registration and destination semantics.
+2. **P2 — DOSMGR.** In PDBCMP95 validate the real DOSMGR registration and destination semantics.
   The observed instruction distances of 35h and 2Ah differ. Do not substitute
   one constant for the other or accept an ambiguous match.
+3. **P3 — Integrated startup.** Recheck Me V86MMGR with the released drivers
+   and shared 48 MiB configuration. Record the first downstream boundary
+   separately. Repeat installed 95 and 98 controls on isolated copies.
 - **Exit** — verify device readiness, keyboard, disk and DOS handle behavior
   on all three systems. Reject incompatible layouts before partial changes.
 

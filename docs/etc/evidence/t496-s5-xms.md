@@ -91,7 +91,7 @@ w98s8e/C file (8D0FA80E). It reached the desktop, handle 012Ch. This
 isolates an installation-dependent effect. It does not distinguish the
 hive contents from the cache allocation layout. Neither changing the
 user's registry nor lowering the deployed memory budget is an accepted fix.
-S5 remains open for this regression and integrated Me acceptance.
+P4 resolved this regression. [S5 closure](../../history/m0-t496-s5-closure.md) assigns integrated Me verification to S6.
 
 Local evidence under build/t496-s5 includes native2, nt4b29b, boot-trace2,
 boot-cache, final-machine, final-xms, boot-final95, boot-known98, boot-final98,
