@@ -25,3 +25,9 @@ WOW provider review. [P3 controls](../etc/evidence/t495-s17-p3.md) and
 The ledger drops 8 points and 16 lines to 3461 / 35569. On the retained
 function review scope the reduction is 8 points and 19 lines. Owner
 restored dual publication for the same 69516950 package. T495 stays open.
+
+## Reopened P4
+
+[Eight-site review](../etc/evidence/t495-s17-p4.md) records the production
+callers, counterexamples and remaining evidence gaps. No code or release
+changed. P3 totals remain unchanged. T495 remains open.

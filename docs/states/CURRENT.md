@@ -2,11 +2,18 @@
 
 ## Current Work
 
+**No active M/T/S packet.**
+
+**M0 T495 S17 P4 audit closed.** T495 and T496 remain open.
+[Deferred-point review](../etc/evidence/t495-s17-p4.md) covers all eight
+sites. No mirror change or release. SAD production necessity and the
+minimal diagnostic and validation contracts remain open for decisions.
+
 **M0 T495 S17 P3 closed.** T495 and T496 remain open.
 [Closure](../history/m0-t495-s17-closure.md) and
 [P3 controls](../etc/evidence/t495-s17-p3.md) record 3461 ledger points
 and 35569 lines, 879 unit runs and 36 Full gates. Dual publication
-resumed with 69516950. Section-four review remains deferred.
+resumed with 69516950.
 
 **M0 T495 S16 closed.** T496 S1 is closed. T496 and T495 remain open.
 [Closure](../history/m0-t496-s1-closure.md) records the verified media
