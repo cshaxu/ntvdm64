@@ -1,0 +1,162 @@
+{
+  "package": "6F7B24FB-2CFC-4A07-A5C1-9D931A552874",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "AD792BDA392AA1D093BD1A1FD937A5B7017BDDA8EBCCB3D2B429C278874374A0",
+  "base": "99699db45",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Targeted controller/PIC both profiles, console input batch x86",
+  "ledger": [
+    3457,
+    35421
+  ],
+  "review": [
+    1914,
+    9441
+  ],
+  "reviewState": {
+    "proven": 267,
+    "pending": 1623,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/keymouse/keyba.c": "23d616daf073fd4083476e759cc3df25255f5a078f04da6f6b16d9f7b9145d25",
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "91e7b2c31997231072e4454258dda951723dae1e401bb6f2a5389d8d9912c13f",
+    "src/compat/console_compat.c": "6535bfee3f5d59e286f97e38e6e04b4b47af3467118e2e8efdcbf82787d700f6",
+    "src/compat/console_legacy.c": "cbf0efe14d37ff66fb13abb25cf6c50128be5caa1f762ca776d80a8f731ac327",
+    "test/integration/ccpu/keyboard_controller_pic_test.c": "cdd38bf45d6e661fbecebd127d765be896d449eca07a177f3a46dc0fbd55d59b",
+    "test/integration/console-input-batch/console_input_batch_test.c": "9d0aa25f5f44f04ab1dda4f2132f91f068120851c886411d6499ca6e6d6aeabc",
+    "test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c": "2888c0d3a97997be2828a8af131aacb9202fda4cdd7182dd1677c842ad042d6f",
+    "test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c": "4f94e270b1519ed4e688a883e01364f86dfdbdbff8823bd0e836e3f3f6ab8db8",
+    "src/compat/include/mvdm_keyboard_history.h": "d3423b7261d14b6ce533fb6f31387cf390429b578afa9cf8a5077f3f8abd7ddb",
+    "test/compat/keyboard_origin_test.c": "32fb7a1adeec8db73fbc7687845d4227d3251ae5c1481c43ba51dce179b3bab3"
+  },
+  "controls": {
+    "vectors": {
+      "s17p25/current386": [
+        "KIO cases=6 failures=0"
+      ],
+      "s17p25/current486": [
+        "KIO cases=6 failures=0"
+      ],
+      "s17p25/direct386": [
+        "KIO cases=6 failures=0"
+      ],
+      "s17p25/direct486": [
+        "KIO cases=6 failures=0"
+      ],
+      "s17p25/xp2025386": [
+        "FAIL counter width=0 CPL=0 PTE=0",
+        "FAIL polls width=0 CPL=0 PTE=0",
+        "FAIL min width=0 CPL=0 PTE=0",
+        "KIO cases=6 failures=3"
+      ],
+      "s17p25/xp2025486": [
+        "FAIL counter width=0 CPL=0 PTE=0",
+        "FAIL polls width=0 CPL=0 PTE=0",
+        "FAIL min width=0 CPL=0 PTE=0",
+        "KIO cases=6 failures=3"
+      ],
+      "s17p25/xp2103386": [
+        "FAIL buffer width=0 CPL=0 PTE=0",
+        "FAIL dirty width=0 CPL=0 PTE=0",
+        "KIO cases=6 failures=2"
+      ],
+      "s17p25/xp2103486": [
+        "FAIL buffer width=0 CPL=0 PTE=0",
+        "FAIL dirty width=0 CPL=0 PTE=0",
+        "KIO cases=6 failures=2"
+      ],
+      "paged/current386": [
+        "KIO cases=7 failures=0"
+      ],
+      "paged/current486": [
+        "KIO cases=7 failures=0"
+      ],
+      "paged/direct386": [
+        "FAIL counter width=0 CPL=0 PTE=0",
+        "FAIL polls width=0 CPL=0 PTE=0",
+        "FAIL min width=0 CPL=0 PTE=0",
+        "KIO cases=7 failures=3"
+      ],
+      "paged/direct486": [
+        "FAIL counter width=0 CPL=0 PTE=0",
+        "FAIL polls width=0 CPL=0 PTE=0",
+        "FAIL min width=0 CPL=0 PTE=0",
+        "KIO cases=7 failures=3"
+      ]
+    },
+    "declarations": {
+      "clients": [
+        "src/mvdm-host/softpc.new/base/keymouse/keyba.c",
+        "src/mvdm-host/softpc.new/host/src/nt_event.c",
+        "src/compat/console_compat.c",
+        "src/compat/console_legacy.c"
+      ],
+      "profiles": [
+        386,
+        486
+      ],
+      "present": 8,
+      "omittedC2065": 8,
+      "paired": 8
+    },
+    "ledger": {
+      "X02604": "Guest CS:SI is a linear offset, not a worker pointer. Dereference needs the published RAM base.",
+      "X02605": "Use SAS on the guest address. XP passes the host pointer, direct indexing loses page translation in the nonidentity control.",
+      "X02609": "Guest stream segment and dirty offset require linear to host conversion. Two wrong pointers per profile with XP.",
+      "X02329": "Use the history owner header for the shared object. Reset declaration separately pending.",
+      "X05260": "Use the history owner header for the shared object. Other declarations separately pending."
+    },
+    "386": {
+      "pic": {
+        "result": "pass",
+        "profile": "x86 /MT NTVDM CCPU40",
+        "assertions": 90,
+        "executable_sha256": "2cd8fd90af587979284b718646ba78156820d7f7bb8f67c8a1cbc597d5dd622e",
+        "keyba_sha256": "23d616daf073fd4083476e759cc3df25255f5a078f04da6f6b16d9f7b9145d25",
+        "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+      }
+    },
+    "486": {
+      "pic": {
+        "result": "pass",
+        "profile": "x86 /MT NTVDM CCPU40",
+        "assertions": 90,
+        "executable_sha256": "9da4b5fea167e5b96d5a4c3972d1acfbfe62b2d14395e819db594892aa508702",
+        "keyba_sha256": "23d616daf073fd4083476e759cc3df25255f5a078f04da6f6b16d9f7b9145d25",
+        "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+      }
+    },
+    "batchX86": [
+      "BATCH-PRESSURE full queue consumes nothing; partial capacity and recovery PASS",
+      "BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS",
+      "BATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS",
+      "BATCH-SCANLESS-TEXT punctuation/case/modifiers/key-up PASS",
+      "BATCH-KEY expansion/mixed-order/capacity/Alt-Enter PASS",
+      "BATCH-RECEIPT identical keys remain distinct through normalization and original history PASS",
+      "PASS registration, unregister backing lifetime and invalidation fallback"
+    ]
+  }
+}

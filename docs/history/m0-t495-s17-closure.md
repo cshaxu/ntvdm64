@@ -116,3 +116,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P24
 
 [SIM32 controls](../etc/evidence/t495-s17-p24.md) verify SAS publication and teardown. Ledger 3457 / 35423, retained scope 1914 / 9443. S17 continues in P25. No Full closure claimed.
+
+## Reopened P25
+
+[Keyboard controls](../etc/evidence/t495-s17-p25.md) verify declaration ownership and address conversion. Ledger 3457 / 35421, retained scope 1914 / 9441. S17 continues in P26. No Full closure claimed.

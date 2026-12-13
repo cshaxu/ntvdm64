@@ -7,6 +7,9 @@
 int main(void)
 {
     mvdm_keyboard_history state={0};unsigned index;
+    CHECK(!nt_keyboard_history.issued && !nt_keyboard_history.active && !nt_keyboard_history.dispatched);
+    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,42) && nt_keyboard_history.issued==1);
+    CHECK(!state.issued);
     CHECK(!mvdm_keyboard_history_begin(&state));
     for(index=0;index<3;++index)CHECK(mvdm_keyboard_history_record_receipt(&state,0));
     CHECK(mvdm_keyboard_history_begin(&state) && state.active==1);

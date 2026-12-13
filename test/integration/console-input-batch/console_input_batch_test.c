@@ -10,7 +10,6 @@ typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
     DWORD, LPDWORD, PVOID *, LPWSTR, DWORD, COORD, PVOID *);
 _Static_assert(_Generic(&RegisterConsoleVDM, xp_register_console_vdm: 1, default: 0),
     "XP RegisterConsoleVDM signature");
-static mvdm_keyboard_history nt_keyboard_history;
 static INPUT_RECORD queue[1024];
 static DWORD queued, position, reads, peeks;static BOOL use_receipts;
 static uint64_t returned_receipts[100];static DWORD returned_count;static BOOL returned_tagged;

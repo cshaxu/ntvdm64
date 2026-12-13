@@ -10,7 +10,6 @@
 #include <limits.h>
 #include <stdlib.h>
 
-extern mvdm_keyboard_history nt_keyboard_history;
 
 /*
  * The original Console Server owned this operation.  SoftPC's nt_text()

@@ -26,7 +26,6 @@
 #define sure_note_trace1(a,b,c) ((void)0)
 typedef unsigned char half_word;
 typedef uint16_t word;
-static mvdm_keyboard_history nt_keyboard_history;
 static half_word buff_6805[512],trans_8042[256];
 static unsigned char key_marker_buffer[512],key_marker_value;
 static int buff_6805_out_ptr,buff_6805_in_ptr,free_6805_buff_size=511;

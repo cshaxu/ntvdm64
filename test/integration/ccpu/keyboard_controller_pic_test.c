@@ -8,7 +8,6 @@
 #include <ica.h>
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/mvdm_keyboard_history.h"
-extern mvdm_keyboard_history nt_keyboard_history;
 extern void Reset6805and8042(void);
 extern BOOL ntvdm_dpmi_initialize(void);
 

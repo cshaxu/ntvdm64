@@ -97,7 +97,6 @@ extern BOOL ntvdm_console_set_active(BOOL active);
 extern void mouse_pointer_route_changed(int);
 extern unsigned PendingKeyboardHistory(void);
 extern void Reset6805and8042(void);
-extern mvdm_keyboard_history nt_keyboard_history;
 #line 89
 /*================================================================
 External references.

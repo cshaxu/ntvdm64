@@ -13,7 +13,6 @@
 #include "compat/include/mvdm_keyboard_history.h"
 #include "compat/include/console_io.h"
 typedef char keyboard_live_capacity_check[(MVDM_KEY_HISTORY_CAPACITY<=CONSOLE_IO_INPUT_LIVE_CAPACITY) ? 1 : -1];
-extern mvdm_keyboard_history nt_keyboard_history;
 
 
 BOOL WINAPI ReadConsoleInputExW(HANDLE input, PINPUT_RECORD records, DWORD count,

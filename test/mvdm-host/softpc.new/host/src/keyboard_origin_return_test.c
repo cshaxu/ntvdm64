@@ -16,7 +16,6 @@
 static KEY_EVENT_RECORD history_store[MAX_KEY_EVENTS];
 static PKEY_EVENT_RECORD key_history=history_store,key_history_head,key_history_tail;
 static int key_history_count;
-static mvdm_keyboard_history nt_keyboard_history;
 static KEY_EVENT_RECORD first_returned_key;
 static INPUT_RECORD captured[MAX_KEY_EVENTS];
 static struct { HANDLE InputHandle; } sc;

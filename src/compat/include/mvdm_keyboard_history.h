@@ -17,6 +17,7 @@ typedef struct mvdm_keyboard_history {
     uint64_t receipts[MVDM_KEY_HISTORY_CAPACITY];
     unsigned char selected[MVDM_KEY_HISTORY_CAPACITY];
 } mvdm_keyboard_history;
+extern mvdm_keyboard_history nt_keyboard_history;
 
 /* Zero is reserved for data not originating in a Console key record.
  * Overflow/refused dispatch leaves state unchanged. */

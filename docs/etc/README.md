@@ -3445,3 +3445,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P22](evidence/t495-s17-p22.md) records the VDD ABI and SIM32 selector controls.
 - [T495 S17 P23](evidence/t495-s17-p23.md) records the SIM32 translation lifetime controls.
 - [T495 S17 P24](evidence/t495-s17-p24.md) records the SAS lifecycle and physical bounds controls.
+- [T495 S17 P25](evidence/t495-s17-p25.md) records keyboard ownership and vector controls.
