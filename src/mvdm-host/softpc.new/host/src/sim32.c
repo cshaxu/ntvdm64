@@ -224,7 +224,7 @@ VdmMapFlat(
     sys_addr iaddr;
 	BOOL pm = (mode == VDM_PM);
 
-    if (!Start_of_M_area || !Length_of_M_area) return NULL;
+    if (!Length_of_M_area) return NULL;
     if (!pm && !seg && !off) return Start_of_M_area;
 #line 222
     if (pm && (seg == 0) && (off == 0))

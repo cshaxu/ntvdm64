@@ -1,0 +1,97 @@
+{
+  "package": "DA391E0F-4494-4C5E-8141-D0D787ECE469",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "510DC23CD4E5E2C04F6A1B992838836BE4DB5035658B7FD5FC5083EA121C9D5E",
+  "base": "317803c41",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3457,
+    35423
+  ],
+  "review": [
+    1914,
+    9443
+  ],
+  "reviewState": {
+    "proven": 264,
+    "pending": 1626,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/sim32.c": "b79524ff6dd27790db9b387aa2cfc253dd9288c94150e8e157f6b090c88a1cd4",
+    "test/integration/ccpu/ccpu_bios_access_test.c": "ca9b716f4e496ae197e8ff29ab2c9df9a8cc9423e2064a350fb084d8a39dd656"
+  },
+  "controls": {
+    "cases": {
+      "current386": [
+        "CCPU_BIOS_ACCESS cases=142 failures=0"
+      ],
+      "base386": [
+        "FAIL host-release-base width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=142 failures=1"
+      ],
+      "length386": [
+        "CCPU_BIOS_ACCESS cases=142 failures=0"
+      ],
+      "edge386": [
+        "CCPU_BIOS_ACCESS cases=141 failures=0"
+      ],
+      "old386": [
+        "FAIL physical-last-byte width=1 CPL=0 PTE=0",
+        "FAIL physical-last-word width=2 CPL=0 PTE=0",
+        "FAIL physical-last-dword width=4 CPL=0 PTE=0",
+        "FAIL physical-dword-split width=4 CPL=0 PTE=0",
+        "FAIL physical-overflow-fault width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=140 failures=5"
+      ],
+      "current486": [
+        "CCPU_BIOS_ACCESS cases=142 failures=0"
+      ],
+      "base486": [
+        "FAIL host-release-base width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=142 failures=1"
+      ],
+      "length486": [
+        "CCPU_BIOS_ACCESS cases=142 failures=0"
+      ],
+      "edge486": [
+        "CCPU_BIOS_ACCESS cases=141 failures=0"
+      ],
+      "old486": [
+        "FAIL physical-last-byte width=1 CPL=0 PTE=0",
+        "FAIL physical-last-word width=2 CPL=0 PTE=0",
+        "FAIL physical-last-dword width=4 CPL=0 PTE=0",
+        "FAIL physical-dword-split width=4 CPL=0 PTE=0",
+        "FAIL physical-overflow-fault width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=140 failures=5"
+      ]
+    },
+    "review": {
+      "X06134": "Use published length. Host release zeros it before the base is reset. Base alone failed the release test. Both architectures retain V86 debugger base semantics.",
+      "X11990": "CCPU physical reads pass byte counts. XP fails final byte, word, DWORD and split reads plus wrapping controls on both CPUs. Keep the same exclusive subtraction bound as SoftPC."
+    }
+  }
+}

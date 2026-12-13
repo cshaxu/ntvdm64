@@ -51,6 +51,7 @@ int main(void)
     if (!ntvdm_dpmi_initialize()) return 2;
     session_initialize(&owner, 1);
     if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
+    check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "before-init", 0, 0, 0);
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
     /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
@@ -60,6 +61,7 @@ int main(void)
     check(phy_r16(0x1ffffe) == 0x1234, "physical-last-word", 2, 0, 0);
     check(phy_r32(0x1ffffc) == 0x12345678, "physical-last-dword", 4, 0, 0);
     check(phy_r8(0x200000) == 0xfe, "physical-byte-outside", 1, 0, 0);
+    check(phy_r32(0x1ffffe) == 0xfefe1234, "physical-dword-split", 4, 0, 0);
     check(phy_r16(0x1fffff) == 0xfefe, "physical-word-crosses-end", 2, 0, 0);
     /* Catch an old wrapped guard dereference, rather than killing the suite. */
     __try {
@@ -174,6 +176,7 @@ int main(void)
     c_setPG(0);
     mvdm_softpc_guest_memory_end(&owner);
     sas_term();
+    check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "released-nonzero", 0, 0, 0);
     check(VdmMapFlat(0, 0, VDM_V86) == NULL, "released-map", 0, 0, 0);
     sas_init(0x200000);
     {
