@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo } from '../../support/fixture-process.mjs';
+import { x87Cases } from '../../support/unit/ccpu-x87-cases.mjs';
 import { CoffObject } from './ccpu-link-image.mjs';
 
 const workerCache = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
@@ -164,9 +165,7 @@ function x87() {
     const owners = [/original-ccpu386:zfrsrvd\.obj/i, pages ? /ccpu_x87_page_fixture\.obj/i : /ccpu_x87_span_fixture\.obj/i];
     const { image, fixture_sha256, map_sha256 } = inspect(Fixture, owners);
     const cases = [];
-    for (let number = 0; number < (pages ? 128 : 8); ++number) {
-        if (pages && ((number & 32 && number & 4) || (number & 64 && number & 36))) continue;
-        const expected = pages ? 'case=' + number + ' ' : (number & 4 ? 'vector=13 error=0 ip=8002' : 'vector=-1 error=0');
+    for (const { number, expected } of x87Cases(pages)) {
         const result = run(image, [number], { timeout: 30000, expected: [expected] });
         cases.push({ case: number, exit: result.exit, stderr: result.output });
     }

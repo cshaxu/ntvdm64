@@ -1,0 +1,651 @@
+{
+  "base": "e88681d7e5bcc08e2426e6e8c52a97f78a6b6e08",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "884e86e2",
+  "package": "97A3C991-2A70-4FD9-9B18-3622C4DD493D",
+  "publication": "Both destinations matched staged 13 images + 2 manifests each",
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h": "1fb5f72d6be4c71084f8259a68020e5387ccc92cdb3fa5bad9e8f50049d67530",
+    "test/integration/ccpu/ccpu_x87_page_fixture.c": "177e70c2f2abc695eb154aaf2a780e6a275c32fd359ed23b5aee5ce89f80ee6f",
+    "test/integration/observation/verify-ccpu-execution-fixtures.mjs": "fbb847b1a0e8629eac18fc2dfd64352ca31c45c0cdb23b28819e256554e37366",
+    "test/support/unit/verify-native-contracts.mjs": "c926b5e54074ee4ab2a8bdbe304242e55e83ac2526d44317618fcfbd683d5134",
+    "test/support/unit/ccpu-x87-cases.mjs": "c97326ea3cd1116b07c1b9c776099c2604455ca1114e920535c122d18ccb6c1f"
+  },
+  "units": {
+    "total": 1064,
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 196,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 104,
+      "cpu-host-spc386": 75
+    },
+    "x87": {
+      "spc486 ccpu-x87-page-test": 80,
+      "spc486 ccpu-x87-span-test": 8,
+      "spc486 ccpu-fist64": 1,
+      "spc386 ccpu-x87-page-test": 80,
+      "spc386 ccpu-x87-span-test": 8,
+      "spc386 ccpu-fist64": 1
+    }
+  },
+  "controls": {
+    "386livespan": {
+      "runs": 8,
+      "failed": []
+    },
+    "386livepage": {
+      "runs": 80,
+      "failed": []
+    },
+    "386candidatespan": {
+      "runs": 8,
+      "failed": []
+    },
+    "386candidatepage": {
+      "runs": 80,
+      "failed": []
+    },
+    "386bytepage": {
+      "runs": 16,
+      "failed": [
+        "128",
+        "129",
+        "130",
+        "131",
+        "132",
+        "133",
+        "134",
+        "135",
+        "136",
+        "137",
+        "138",
+        "139",
+        "140",
+        "141",
+        "142",
+        "143"
+      ]
+    },
+    "386xpspan": {
+      "runs": 8,
+      "failed": [
+        "0",
+        "2",
+        "5",
+        "7"
+      ]
+    },
+    "386xppage": {
+      "runs": 80,
+      "failed": [
+        "0",
+        "1",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "40",
+        "41",
+        "48",
+        "49",
+        "50",
+        "51",
+        "56",
+        "57"
+      ]
+    },
+    "486livespan": {
+      "runs": 8,
+      "failed": []
+    },
+    "486livepage": {
+      "runs": 80,
+      "failed": []
+    },
+    "486candidatespan": {
+      "runs": 8,
+      "failed": []
+    },
+    "486candidatepage": {
+      "runs": 80,
+      "failed": []
+    },
+    "486bytepage": {
+      "runs": 16,
+      "failed": [
+        "128",
+        "129",
+        "130",
+        "131",
+        "132",
+        "133",
+        "134",
+        "135",
+        "136",
+        "137",
+        "138",
+        "139",
+        "140",
+        "141",
+        "142",
+        "143"
+      ]
+    },
+    "486xpspan": {
+      "runs": 8,
+      "failed": [
+        "0",
+        "2",
+        "5",
+        "7"
+      ]
+    },
+    "486xppage": {
+      "runs": 80,
+      "failed": [
+        "0",
+        "1",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "40",
+        "41",
+        "48",
+        "49",
+        "50",
+        "51",
+        "56",
+        "57"
+      ]
+    },
+    "386fpulive": {
+      "runs": 1,
+      "failed": [],
+      "result": "[0, 'FIST64 cases=16 failures=0\\r\\n']"
+    },
+    "386fpuxp": {
+      "runs": 1,
+      "failed": [
+        "-1"
+      ],
+      "result": "[1, 'ected=-3\\r\\nFAIL mode=1 value=-2.75 vector=-1 result=80000000:00000000 expected=-3\\r\\nFAIL mode=2 value=2.75 vector=-1 result=80000000:00000000 expected=3\\r\\nFIST64 cases=16 failures=4\\r\\n']"
+    },
+    "386c_mainlive": {
+      "runs": 118,
+      "failed": []
+    },
+    "386c_mainxp16": {
+      "runs": 118,
+      "failed": [
+        "0",
+        "2",
+        "6",
+        "7",
+        "8",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70"
+      ]
+    },
+    "386c_mainxp32": {
+      "runs": 118,
+      "failed": [
+        "11",
+        "21",
+        "23",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "47",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "65",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "83",
+        "84",
+        "86",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115"
+      ]
+    },
+    "486fpulive": {
+      "runs": 1,
+      "failed": [],
+      "result": "[0, 'FIST64 cases=16 failures=0\\r\\n']"
+    },
+    "486fpuxp": {
+      "runs": 1,
+      "failed": [
+        "-1"
+      ],
+      "result": "[1, 'ected=-3\\r\\nFAIL mode=1 value=-2.75 vector=-1 result=80000000:00000000 expected=-3\\r\\nFAIL mode=2 value=2.75 vector=-1 result=80000000:00000000 expected=3\\r\\nFIST64 cases=16 failures=4\\r\\n']"
+    },
+    "486movlive": {
+      "runs": 1,
+      "failed": [],
+      "result": "[0, 's=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1\\r\\nCCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3\\r\\nCCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3\\r\\n']"
+    },
+    "486movxp": {
+      "runs": 1,
+      "failed": [
+        "-1"
+      ],
+      "result": "[9, 'Supervisor write translation did not follow MOV CR0.WP\\r\\nSPC486 fixture returned 9\\r\\n']"
+    },
+    "486c_mainlive": {
+      "runs": 118,
+      "failed": []
+    },
+    "486c_mainxp16": {
+      "runs": 118,
+      "failed": [
+        "0",
+        "2",
+        "6",
+        "7",
+        "8",
+        "9",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70"
+      ]
+    },
+    "486c_mainxp32": {
+      "runs": 118,
+      "failed": [
+        "11",
+        "21",
+        "23",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "47",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "65",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "83",
+        "84",
+        "86",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115"
+      ]
+    },
+    "386c_maincast": {
+      "runs": 118,
+      "failed": []
+    },
+    "486c_maincast": {
+      "runs": 118,
+      "failed": []
+    }
+  },
+  "points": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c",
+      "original": "370",
+      "current": "370",
+      "added": "10",
+      "removed": "0",
+      "ids": "X00814",
+      "group": "other",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "202",
+      "current": "202",
+      "added": "7",
+      "removed": "0",
+      "ids": "X00977",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "209",
+      "current": "217",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00978",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "224",
+      "current": "232",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00980",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "243",
+      "current": "251",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00982",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "265",
+      "current": "273",
+      "added": "2",
+      "removed": "0",
+      "ids": "X00984",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "266",
+      "current": "276",
+      "added": "0",
+      "removed": "2",
+      "ids": "X00985",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "270",
+      "current": "278",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00986",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "1085",
+      "current": "1093",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00991",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h",
+      "original": "1110",
+      "current": "1118",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00992",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/fpu.c",
+      "original": "3252",
+      "current": "3218",
+      "added": "2",
+      "removed": "1",
+      "ids": "X01322",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/mov.c",
+      "original": "127",
+      "current": "127",
+      "added": "4",
+      "removed": "0",
+      "ids": "X08380",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "8",
+      "current": "8",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01346",
+      "group": "declaration-or-configuration",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "17",
+      "current": "19",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01347",
+      "group": "other",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "184",
+      "current": "188",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01348",
+      "group": "other",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "185",
+      "current": "191",
+      "added": "24",
+      "removed": "0",
+      "ids": "X01349",
+      "group": "declaration-or-configuration",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "252",
+      "current": "283",
+      "added": "4",
+      "removed": "0",
+      "ids": "X01350",
+      "group": "other",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.h",
+      "original": "10",
+      "current": "10",
+      "added": "3",
+      "removed": "0",
+      "ids": "X01351",
+      "group": "declaration-or-configuration",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "original": "28",
+      "current": "28",
+      "added": "1",
+      "removed": "0",
+      "ids": "X8387",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "original": "4866",
+      "current": "4868",
+      "added": "2",
+      "removed": "0",
+      "ids": "X8389",
+      "group": "guard-or-dispatch",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "original": "4867",
+      "current": "4872",
+      "added": "2",
+      "removed": "1",
+      "ids": "X8390",
+      "group": "other",
+      "review": "proven"
+    }
+  ],
+  "raw": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7389
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "scope": {
+    "verify": 1402,
+    "proven": 457,
+    "held": 26
+  }
+}

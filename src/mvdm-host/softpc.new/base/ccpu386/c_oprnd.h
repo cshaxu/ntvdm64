@@ -200,6 +200,7 @@ operand)
    ops[ARG].mlt[1] = immed;
 
 #define D_NPX_PAGES(ARG, PAGE, SIZE)				\
+      m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       if (GET_PG() && ((m_la[ARG] & 0xfff) + (SIZE) > 0x1000)) { \
          (VOID)usr_chk_byte(m_la[ARG] + (SIZE) - 1, PAGE);	\
          m_pa[ARG] = NO_PHYSICAL_MAPPING;			\
@@ -213,10 +214,8 @@ operand)
       TYPE							\
       limit_check(m_seg[ARG], m_off[ARG], (INT)1, (INT)8);	\
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
-      m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, 8)
 
-#line 211
 #define F_E08(ARG)						\
       vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x08);
 
@@ -230,10 +229,8 @@ operand)
       TYPE							\
       limit_check(m_seg[ARG], m_off[ARG], (INT)1, (INT)10);	\
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
-      m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, 10)
 
-#line 226
 #define F_E0a(ARG)						\
       vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x0a);
 
@@ -251,10 +248,8 @@ operand)
       limit_check(m_seg[ARG], m_off[ARG], (INT)1, (INT)14);	\
       }								\
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
-      m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, (NPX_ADDRESS_SIZE_32 ? 28 : 14))
 
-#line 245
 #define F_E0e(ARG)						\
       if (NPX_ADDRESS_SIZE_32) {				\
 	vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x1c);	\
@@ -280,10 +275,8 @@ operand)
       limit_check(m_seg[ARG], m_off[ARG], (INT)1, (INT)94);	\
       }								\
       m_la[ARG] = GET_SR_BASE(m_seg[ARG]) + m_off[ARG];		\
-      m_pa[ARG] = usr_chk_word(m_la[ARG], PAGE);		\
       D_NPX_PAGES(ARG, PAGE, (NPX_ADDRESS_SIZE_32 ? 108 : 94))
 
-#line 272
 #define F_E5e(ARG)						\
       if (NPX_ADDRESS_SIZE_32) {				\
 	vir_read_bytes(&ops[ARG].npxbuff[0], m_la[ARG], m_pa[ARG], 0x6c);	\

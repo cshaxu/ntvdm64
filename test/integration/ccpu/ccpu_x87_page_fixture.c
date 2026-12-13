@@ -39,11 +39,14 @@ int main(int argc, char **argv)
     unsigned index = 2, i, group, span;
     int which = argc == 2 ? atoi(argv[1]) : -1;
     int is32, is_restore, absent, readonly, first_supervisor, fault;
-    if (which < 0 || which >= 128 || ((which & 32) && (which & 4)) ||
+    /* Cases 128..143 start at the last byte of the page. The first
+     * word faults on the missing next page before the full span check. */
+    int split_word = which >= 128;
+    if (which < 0 || which >= 144 || ((which & 32) && (which & 4)) ||
             ((which & 64) && (which & (32 | 4)))) return 2;
-    group = ((unsigned)which >> 3) & 3u;
+    group = split_word ? (unsigned)(which - 128) >> 2 : ((unsigned)which >> 3) & 3u;
     is32 = (which & 1) != 0; is_restore = (which & 2) != 0;
-    absent = (which & 4) != 0;
+    absent = split_word || (which & 4) != 0;
     readonly = (which & 32) != 0;
     first_supervisor = (which & 64) != 0;
     fault = first_supervisor || absent || (readonly && !is_restore);
@@ -54,7 +57,7 @@ int main(int argc, char **argv)
     program[index++] = group == 1 ? 0xd9 : group == 3 ? 0xdb : 0xdd;
     program[index++] = group == 0 || group == 1 ? (is_restore ? 0x25 : 0x35) :
         group == 2 ? (is_restore ? 0x05 : 0x15) : (is_restore ? 0x2d : 0x3d);
-    program[index++] = 0xfc; program[index++] = 0x0f;
+    program[index++] = split_word ? 0xff : 0xfc; program[index++] = 0x0f;
     program[index++] = 0xfe; program[index++] = 0x7f;
     if (group == 2 && is_restore && !fault) {
         program[index++] = 0xdd; program[index++] = 0x1e; /* FSTP qword [1200h] */
@@ -90,7 +93,7 @@ int main(int argc, char **argv)
     if (fault) {
         if (vector != 14 || error_code != (first_supervisor ? (is_restore ? 5 : 7) :
                 (is_restore ? 4 : (readonly ? 7 : 6))) ||
-                fault_address != (first_supervisor ? 0x7ffe0ffcu : 0x7ffe0ffcu + span - 1u)) return 1;
+                fault_address != (split_word ? 0x7ffe1000u : first_supervisor ? 0x7ffe0ffcu : 0x7ffe0ffcu + span - 1u)) return 1;
         if (!is_restore && phy_r32(first + 4092) != 0) return 1;
     } else {
         if (vector != -1) return 1;

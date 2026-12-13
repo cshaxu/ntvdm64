@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { x87Cases } from './ccpu-x87-cases.mjs';
 import { buildUnitGroups, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
 import { verifyWowRegistration } from '../../integration/observation/verify-wow32-registration-surface.mjs';
@@ -490,6 +491,22 @@ const profiles = {
         cases: [{ image: 'cvidc-vector-binding-fixture', markerOnStderr: true, markers: [
             /CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000/,
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/ ] }]
+    },
+    ...Object.fromEntries(['page', 'span'].map(kind => {
+        const image = 'ccpu-x87-' + kind + '-test';
+        return [image, {
+            component: 'mvdm-host', testKind: 'unit', worker: true, target: image + '.exe',
+            inOutput: true, timeout: 30000,
+            cases: Array.from(x87Cases(kind === 'page'), ({ number, expected }) => ({
+                image, name: kind + '-' + number, args: [String(number)],
+                markerOnStderr: true, marker: new RegExp(expected)
+            }))
+        }];
+    })),
+    'ccpu-fist64': {
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-fist64-test.exe',
+        inOutput: true, timeout: 30000,
+        cases: [{ image: 'ccpu-fist64-test', markerOnStderr: true, marker: /FIST64 cases=16 failures=0/ }]
     },
     'ccpu-dma-transfer': {
         component: 'mvdm-host', testKind: 'unit', worker: true,

@@ -260,3 +260,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P60
 
 [Device reductions](../etc/evidence/t495-s17-p60.md) restored 21 points and 71 retained lines. Ledger 3427 / 35251, retained scope 1885 / 9273. Full passed with a targeted continuation. S17 continues in P61.
+
+## Reopened P61
+
+[Shared operand checks](../etc/evidence/t495-s17-p61.md) reduced three retained lines. Ledger 3423 / 35244, retained 1885 / 9270. Small passed. S17 continues in P62.
