@@ -972,14 +972,11 @@ BOOL WINAPI wow_original_callback_guarded(INT id, PPARM16 parameters,
     VPPROC procedure, PVPVOID output)
 {
     BOOL result;
-    PTD ptd;
-    VPVOID callerStack, callerCallbackStack;
-    INT callerAllocations;
-    wow_callback_control control = {0};
-    ptd = CURRENTPTD();
-    callerStack = ptd->vpStack;
-    callerCallbackStack = ptd->vpCBStack;
-    callerAllocations = ptd->cStackAlloc16;
+    PTD ptd = CURRENTPTD();
+    VPVOID callerStack = ptd->vpStack;
+    VPVOID callerCallbackStack = ptd->vpCBStack;
+    INT callerAllocations = ptd->cStackAlloc16;
+    wow_callback_control control;
     wow_callback_control_capture(&control);
     __try { result = wow_original_CallBack16(id, parameters, procedure, output); }
     __finally {

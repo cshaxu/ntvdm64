@@ -34,7 +34,6 @@ void __cdecl wow_callback_control_capture(wow_callback_control *control)
     control->pe = c_getPE();
     control->vm = c_getVM();
     control->cpl = c_getCPL();
-    control->captured = 1;
 }
 
 int __cdecl wow_callback_control_restore(const wow_callback_control *control,
@@ -42,17 +41,15 @@ int __cdecl wow_callback_control_restore(const wow_callback_control *control,
 {
     DWORD error = GetLastError();
     if (!wow_user_worker_active()) { SetLastError(error); return 0; }
-    if (control->captured) {
-        /* Reload against current descriptor/memory authorities. In particular
-         * no saved CR3, descriptor cache, video or NPX value is reinstated. */
-        c_setPE(control->pe);
-        c_setVM(control->vm);
-        c_setCPL(control->cpl);
-        if (c_setCS(control->cs) || c_setSS((uint16_t)(caller_stack >> 16)))
-            wow_user_native_call_failed("callback-control-selector", ERROR_INVALID_ADDRESS);
-        setSP((uint16_t)caller_stack);
-        setIP(control->ip);
-    }
+    /* Reload against current descriptor/memory authorities. In particular
+     * no saved CR3, descriptor cache, video or NPX value is reinstated. */
+    c_setPE(control->pe);
+    c_setVM(control->vm);
+    c_setCPL(control->cpl);
+    if (c_setCS(control->cs) || c_setSS((uint16_t)(caller_stack >> 16)))
+        wow_user_native_call_failed("callback-control-selector", ERROR_INVALID_ADDRESS);
+    setSP((uint16_t)caller_stack);
+    setIP(control->ip);
     SetLastError(error);
     return 1;
 }

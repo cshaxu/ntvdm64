@@ -136,10 +136,13 @@ static BOOL fixture_native_unlock(HGLOBAL handle){(void)handle;--native_locks;re
 #ifdef TRANSACTION_GROUP
 #define WOWCLASS_EDIT 4 /* Original walias.h, not a native private class. */
 static BOOL notification_fault;
+VPVOID FASTCALL stackalloc16(UINT);
+VOID FASTCALL StackFree16(UINT);
 static LRESULT CALLBACK notification_proc(HWND w,UINT m,WPARAM p,LPARAM l){
  (void)w;(void)m;(void)p;(void)l;
- current_task->vpCBStack-=4;
+ (void)stackalloc16(4);
  if(notification_fault)RaiseException(fault_code,0,0,NULL);
+ StackFree16(4);
  return 42;
 }
 #define GetStdClassWndProc(c) ((WNDPROC)notification_proc)
@@ -571,16 +574,17 @@ static void stack_transactions(void){
   if(mode==2)expect(task.cStackAlloc16==0 && (task.dwFlags & TDF_IGNOREINPUT),"TRANSACTION_SIGNAL_FLAGS_RETAINED");
   if(mode==1)expect(task.dwFlags & 0x80,"TRANSACTION_OTHER_FLAGS_RETAINED");
  }
- reset_case();old=task.vpCBStack;notification_fault=FALSE;
- expect(fixture_notification_current(NULL,EM_SCROLLCARET,0,0)==0 && task.vpCBStack==old-4,
-  "TRANSACTION_NORMAL_NATIVE_BYPASS");
- reset_case();old=task.vpCBStack;
- expect(fixture_notification_omitted(NULL,EM_SCROLLCARET,0,0)==0 && task.vpCBStack==old,
-  "TRANSACTION_NATIVE_BYPASS_OMISSION_CONTROL");
+ /* A balanced first allocation refreshes the selector checked by W32HungAppNotifyThread. */
+ reset_case();task.vpCBStack=0;notification_fault=FALSE;
+ expect(fixture_notification_current(NULL,EM_SCROLLCARET,0,0)==0 &&
+  HIWORD(task.vpCBStack)==HIWORD(task.vpStack) && !task.cStackAlloc16,"TRANSACTION_NORMAL_NATIVE_BYPASS");
+ reset_case();task.vpCBStack=0;
+ expect(fixture_notification_omitted(NULL,EM_SCROLLCARET,0,0)==0 &&
+  HIWORD(task.vpCBStack)!=HIWORD(task.vpStack) && !task.cStackAlloc16,"TRANSACTION_NATIVE_BYPASS_OMISSION_CONTROL");
  reset_case();old=task.vpCBStack;notification_fault=TRUE;
  __try{fixture_notification_current(NULL,EM_SCROLLCARET,0,0);}
  __except(fault_filter(GetExceptionCode())){}
- expect(task.vpCBStack==old,"TRANSACTION_NATIVE_BYPASS_FAILURE");notification_fault=FALSE;
+ expect(task.vpCBStack==old && !task.cStackAlloc16,"TRANSACTION_NATIVE_BYPASS_FAILURE");notification_fault=FALSE;
  reset_case();{wow_message_stack inner;old=task.vpCBStack;wow_message_stack_enter(&scope);(void)stackalloc16(8);
   wow_message_stack_enter(&inner);(void)stackalloc16(8);wow_message_stack_leave(&inner,FALSE);
   expect(task.vpCBStack==inner.cursor,"TRANSACTION_NESTED_STACK_INNER");wow_message_stack_leave(&scope,FALSE);

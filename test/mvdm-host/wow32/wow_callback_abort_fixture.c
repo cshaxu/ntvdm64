@@ -79,7 +79,13 @@ void WINAPI wow_callback_frame_trace(const char *phase, uint32_t ret_id,
 }
 int32_t __cdecl c_getPE(void) {return pe_value;}
 int32_t __cdecl c_getVM(void) {return vm_value;}
-int32_t __cdecl c_getCPL(void) {return cpl_value;}
+int32_t __cdecl c_getCPL(void) {
+    if (variant == 5) {
+        cs_value = 0x3347;
+        RaiseException(0xe4470002,0,0,NULL);
+    }
+    return cpl_value;
+}
 void __cdecl c_setPE(int32_t value) {pe_value=value;}
 void __cdecl c_setVM(int32_t value) {vm_value=value;}
 void __cdecl c_setCPL(int32_t value) {cpl_value=value;}
@@ -196,6 +202,16 @@ int __cdecl main(int argc,char **argv)
     returned=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
     if(!caller || !outbound || !returned)return 1;
     teb.WOW32Reserved=&task;
+    {
+        PARM16 args={0};
+        VPVOID output=0xdeadbeef;
+        BOOL caught=FALSE;
+        reset_abort(FALSE);
+        variant=5;
+        __try { (void)CallBack16(RET_ENUMWINDOWPROC,&args,0x15070020,&output); }
+        __except(GetExceptionCode()==0xe4470002 ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught=TRUE; }
+        if(!caught || callback_scopes || output!=0xdeadbeef || cs_value!=0x3347 || resolutions || simulations) return 96;
+    }
     if(!strcmp(argv[1],"--verify-abort") || !strcmp(argv[1],"--verify-all"))
         for(i=0;i<ARRAYSIZE(cases);++i)result|=abort_case(cases[i]);
     else if(!strncmp(argv[1],"--abort-",8))result=abort_case(argv[1]+8);

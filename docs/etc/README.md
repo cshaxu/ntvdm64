@@ -3509,3 +3509,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P76](evidence/t495-s17-p76.md) covers DDE post ownership.
 - [T495 S17 P77](evidence/t495-s17-p77.md) covers notification and heap ownership.
 - [T495 S17 P78](evidence/t495-s17-p78.md) covers nested MDI construction.
+- [T495 S17 P79](evidence/t495-s17-p79.md) covers callback state.

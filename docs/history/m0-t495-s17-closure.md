@@ -332,3 +332,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P78
 
 [MDI controls](../etc/evidence/t495-s17-p78.md) covered eighteen points. Ledger 3374 / 34846, retained 1837 / 8882. Single publication by owner instruction. S17 continues in P79.
+
+## Reopened P79
+
+[Callback controls](../etc/evidence/t495-s17-p79.md) covered five points. Ledger 3374 / 34843, retained 1837 / 8879. Single publication by owner instruction. S17 continues in P80.

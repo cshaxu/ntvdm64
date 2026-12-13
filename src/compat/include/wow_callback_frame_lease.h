@@ -22,7 +22,6 @@ typedef struct wow_callback_frame_lease {
 typedef struct wow_callback_control {
     uint16_t cs, ip;
     int32_t pe, vm, cpl;
-    int captured;
 } wow_callback_control;
 void __cdecl wow_callback_control_capture(wow_callback_control *control);
 /* Zero means terminal worker abandonment: do not touch even the old TD.
