@@ -194,6 +194,9 @@ int main(void)
     RtlInitUnicodeString(&name, L"__CD__");
     status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
     if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"C:\\WORK")) return 110;
+    RtlInitUnicodeString(&fixture_parameters()->CurrentDirectory.DosPath, L"D:\\NEXT");
+    status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
+    if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"D:\\NEXT")) return 113;
     RtlInitUnicodeString(&name, L"__APPDIR__");
     status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
     if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"C:\\APP\\")) return 111;

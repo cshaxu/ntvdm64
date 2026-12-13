@@ -746,7 +746,7 @@ NtTerminateProcess(
 
 #if defined(RTL_USE_KERNEL_PEB_RTN) || defined(NTOS_KERNEL_RUNTIME)
 
-#line 879
+#define NtCurrentPeb() (PsGetCurrentProcess ()->Peb)
 
 #else
 
