@@ -52,3 +52,13 @@ test('XP whitespace around the memory header and USER queue boundaries', () => {
     const queue = source('non-mvdm/windows/core/ntuser/kernel/userk.h');
     assert.match(queue, / \* QUEUE\.C\n \*\/\n(?:#line 6309\n\n__inline DWORD GetAppCompatFlags2ForPti\(|__inline BOOL IsShellProcess\()/);
 });
+
+test('XP CCPU 32-bit setters keep native defaults separately from debugger imports', () => {
+    const source = fs.readFileSync(new URL('../../src/mvdm-host/inc/softpc.h', import.meta.url), 'latin1');
+    for (const reg of ['EAX', 'ECX', 'EDX', 'EBX', 'ESP', 'EBP', 'ESI', 'EDI', 'EIP', 'EFLAGS']) {
+        assert.ok(source.includes(`extern VOID set${reg}(ULONG val);`), reg);
+        assert.ok(source.includes(`extern VOID WINAPI set${reg}(ULONG);`), reg);
+    }
+    for (const reg of ['AX', 'ES'])
+        assert.ok(source.includes(`extern VOID NTVDM_EXPORTED_SETTER set${reg}(USHORT val);`), reg);
+});

@@ -750,15 +750,15 @@ extern ULONG getESI(VOID);
 extern ULONG getEDI(VOID);
 extern ULONG getEIP(VOID);
 
-extern VOID NTVDM_EXPORTED_SETTER setEAX(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setECX(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setEDX(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setEBX(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setESP(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setEBP(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setESI(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setEDI(ULONG val);
-extern VOID NTVDM_EXPORTED_SETTER setEIP(ULONG val);
+extern VOID setEAX(ULONG val);
+extern VOID setECX(ULONG val);
+extern VOID setEDX(ULONG val);
+extern VOID setEBX(ULONG val);
+extern VOID setESP(ULONG val);
+extern VOID setEBP(ULONG val);
+extern VOID setESI(ULONG val);
+extern VOID setEDI(ULONG val);
+extern VOID setEIP(ULONG val);
 
 extern USHORT __cdecl getES(VOID);
 extern USHORT __cdecl getCS(VOID);
@@ -801,7 +801,7 @@ extern VOID setZF(ULONG val);
 extern VOID setIOPL(ULONG val);
 extern VOID setNT(ULONG val);
 extern VOID setSTATUS(USHORT val);
-extern VOID NTVDM_EXPORTED_SETTER setEFLAGS(ULONG val);
+extern VOID setEFLAGS(ULONG val);
 extern VOID setMSW(USHORT val);
 
 extern ULONG getCR0(VOID);

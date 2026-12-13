@@ -37,6 +37,7 @@ async function verifyCallback() {
         assert.equal(receipt.exit, 0, name + ' failed');
     }
     assert(output(fixtureNames[1], 'stderr').includes('CCPU_CALLF_RETF_OK'), 'Missing CALLF/RETF witness');
+    assert(output(fixtureNames[1]).includes('CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK'), 'Missing high-page witness');
     writeJson(path.join(root, 'inputs.json'), fingerprints([map, fileURLToPath(import.meta.url)]));
     return 'Original CALLF callback owner and high-linear-page CALLF/RETF register and stack witness.';
 }

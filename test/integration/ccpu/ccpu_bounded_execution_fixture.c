@@ -282,7 +282,7 @@ static DWORD WINAPI fixture_native_clock_writer(void *context)
     return 1;
 }
 
-static int fixture_high_linear_page(void)
+static int fixture_high_linear_page(session *owner)
 {
     ULONG allocation = 0;
     IU32 directory, table, first, second, pde, pte;
@@ -307,7 +307,6 @@ static int fixture_high_linear_page(void)
     };
     IU32 translated = 0;
     IU8 bytes[4] = {0};
-    session memory_owner;
     guest_memory_lease *lease = NULL;
     uint8_t *lease_bytes = NULL;
     int memory_bound = 0;
@@ -330,11 +329,8 @@ static int fixture_high_linear_page(void)
     second = allocation + 5u * 4096u;
     pde = directory + ((linear >> 22) * 4u);
     pte = table + (((linear >> 12) & 1023u) * 4u);
-    session_initialize(&memory_owner, 40u);
-    if (!session_activate(&memory_owner) ||
-        !session_thread_bind(&memory_owner)) goto done;
+    if (!mvdm_softpc_guest_memory_begin(owner)) goto done;
     memory_bound = 1;
-    if (!mvdm_softpc_guest_memory_begin(&memory_owner)) goto done;
     /* Start with empty tables, then one read-only user page and an adjacent
      * writable user page with deliberately noncontiguous physical backing. */
     c_sas_fills(directory, 0, 6u * 4096u);
@@ -680,11 +676,7 @@ done:
     if (external_registered &&
         VdmRemoveVirtualMemory(external_address) != STATUS_SUCCESS) passed = 0;
     if (external_page != NULL) VirtualFree(external_page, 0, MEM_RELEASE);
-    if (memory_bound) {
-        mvdm_softpc_guest_memory_end(&memory_owner);
-        if (!session_thread_unbind(&memory_owner) ||
-            !session_dispose(&memory_owner)) passed = 0;
-    }
+    if (memory_bound) mvdm_softpc_guest_memory_end(owner);
     if (VdmFreeVirtualMemory(allocation) != STATUS_SUCCESS) passed = 0;
     if (passed && !fixture_stdout("CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\r\n")) passed = 0;
     return passed;
@@ -1223,10 +1215,10 @@ int main(void)
         sas_term(); return 0;
     }
 #endif
-    if (fixture_host_close_calls != 1u || !fixture_high_linear_page()) {
+    {
+        int passed = fixture_host_close_calls == 1u && fixture_high_linear_page(&physical_owner);
         sas_term();
-        return 1;
+        if (!session_thread_unbind(&physical_owner) || !session_dispose(&physical_owner)) return 1;
+        return passed ? 0 : 1;
     }
-    sas_term();
-    return 0;
 }

@@ -1,0 +1,122 @@
+{
+  "package": "DB191330-B39E-448A-B951-F2ED491366BA",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "DA5DB5C9CA39CE34CE339566EFF9CA08AAAE9975D2BE87214859FBDA68953369",
+  "base": "1af06d8ba",
+  "units": {
+    "passed": 884,
+    "byCpu": {
+      "spc486": 625,
+      "spc386": 259
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 271,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 74
+    },
+    "outsideSelection": 198
+  },
+  "integration": {
+    "firstCallbackExit": 1,
+    "callback": "pass",
+    "cases": 3
+  },
+  "ledger": [
+    3458,
+    35458
+  ],
+  "review": [
+    1915,
+    9480
+  ],
+  "reviewState": {
+    "proven": 53,
+    "pending": 1838,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/inc/softpc.h": {
+      "candidate": "54c1b7b28dfd6ae7bf2d53bdaa65d06d80afd08905a43403a0972fb7eb5a9c69"
+    }
+  },
+  "isolatedTargets": 190,
+  "nonGLCodeSections": 2699,
+  "publicDebuggerImports": [
+    "_setAX@4",
+    "_setEAX@4",
+    "_setEBP@4",
+    "_setEBX@4",
+    "_setECX@4",
+    "_setEDI@4",
+    "_setEDX@4",
+    "_setEFLAGS@4",
+    "_setEIP@4",
+    "_setES@4",
+    "_setESI@4",
+    "_setESP@4"
+  ],
+  "abiReferenceSample": {
+    "_BlockWOWIdle": "wkman.c",
+    "_DBGNotifyDebugged": "wow32.c",
+    "_DBGNotifyNewTask": "wkman.c",
+    "_DBGNotifyRemoteThreadAddress": "wkman.c",
+    "_RegisterWOWIdle": "wkman.c",
+    "_ResumeTimerThread": "wkman.c",
+    "_SetWOWforceIncrAlloc": "wkman.c",
+    "_Sim32FlushVDMPointer": "wstruc.c",
+    "_Sim32pGetVDMPointer": "wow32.c",
+    "_SuspendTimerThread": "wkman.c",
+    "_VdmAddDescriptorMapping": "wdib.c",
+    "_VdmAddVirtualMemory": "wdib.c",
+    "_VdmAllocateVirtualMemory": "wkmem.c",
+    "_VdmFreeVirtualMemory": "wkmem.c",
+    "_VdmRemoveVirtualMemory": "wdib.c",
+    "_WOWSysErrorBox": "walias.c",
+    "_cpu_createthread": "wkman.c",
+    "_demClientErrorEx": "wdos.c",
+    "_demFileDelete": "wkman.c",
+    "_demFileFindFirst": "wkfileio.c",
+    "_demFileFindNext": "wkfileio.c",
+    "_demWOWLFNEntry": "wkman.c",
+    "_getAX": "wkman.c",
+    "_getBP": "wkman.c",
+    "_getBX": "wkman.c",
+    "_getCS": "wkman.c",
+    "_getCX": "wkman.c",
+    "_getDI": "wkman.c",
+    "_getDS": "wkman.c",
+    "_getDX": "wkman.c",
+    "_getES": "wkman.c",
+    "_getIP": "wcall16.c",
+    "_getMSW": "wow32.c",
+    "_getSI": "wkman.c",
+    "_getSP": "wcall16.c",
+    "_getSS": "wcall16.c",
+    "_host_com_close": "wkman.c",
+    "_host_simulate": "wcall16.c",
+    "_setAX@4": "vrmslot.c",
+    "_setBP": "wkman.c",
+    "_setBX": "wkman.c",
+    "_setCS": "wkman.c",
+    "_setCX": "wkman.c",
+    "_setDI": "wkman.c",
+    "_setDS": "wkman.c",
+    "_setDX": "wkman.c",
+    "_setES@4": "vrmslot.c",
+    "_setIP": "wcall16.c",
+    "_setSI": "wkman.c",
+    "_setSP": "wcall16.c",
+    "_setSS": "wcall16.c",
+    "_wow_user_sys_error_box": "wudlg.c"
+  }
+}

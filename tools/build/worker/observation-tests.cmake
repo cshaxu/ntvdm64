@@ -105,7 +105,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
 endforeach()
 add_custom_target(host-thread-boundaries DEPENDS "${CMAKE_BINARY_DIR}/softpc-delay-heartbeat.exe"
   "${CMAKE_BINARY_DIR}/softpc-ica-lock.exe")
-set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
+set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" /I\"${NTVDM_REPO}/tools/build/wow32/include\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
 set(callback_objects)
 foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_unreachable_seams t335_s3_callback_test_boundary)
   set(extra)
