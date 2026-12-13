@@ -1226,24 +1226,18 @@ Return Value:
 
 #if !defined(_X86_) || defined(CCPU)
 static BOOL
-DpmiMappedCodeByte(ULONG Base, ULONG Offset, PUCHAR Value)
+DpmiNextCodeByte(ULONG Offset, PULONG Length, PUCHAR Value)
 {
     extern int xtrn2phy(unsigned long, unsigned char, unsigned long *);
-    ULONG physical = Base + Offset;
+    ULONG physical;
 
+    if (*Length >= 15 || !CheckEIP(*Length))
+        return FALSE;
+    physical = c_getCS_BASE() + Offset + *Length;
     if ((getCR0() & 0x80000000UL) &&
         !xtrn2phy(physical, c_getCPL() == 3 ? 6 : 4, &physical))
         return FALSE;
     *Value = *c_GetPhyAdd(physical);
-    return TRUE;
-}
-
-static BOOL
-DpmiNextCodeByte(ULONG Offset, PULONG Length, PUCHAR Value)
-{
-    if (*Length >= 15 || !CheckEIP(*Length) ||
-        !DpmiMappedCodeByte(c_getCS_BASE(), Offset + *Length, Value))
-        return FALSE;
     ++*Length;
     return TRUE;
 }
@@ -1273,14 +1267,16 @@ Return Value:
 
 {
     DECLARE_LocalVdmContext;
-    PUCHAR pCode;
-    UCHAR Opcode, Operands[2];
-    ULONG SegCS = getCS(), Length = 0;
+    UCHAR pCode[2];
+    ULONG Length = 0;
     BOOL Big = (c_getCS_AR() & 0x4000) != 0, Operand32 = Big;
     ULONG Offset = Big ? getEIP() : getIP();
-#line 1192
+#line 1190
+    UCHAR Opcode;
+    ULONG SegCS;
     BOOL bReturn = FALSE;
 
+    SegCS = getCS();
     for (;;) {
         if (!DpmiNextCodeByte(Offset, &Length, &Opcode))
             return FALSE;
@@ -1311,9 +1307,9 @@ Return Value:
         {
             ULONG Port = getDX(), Value;
             if (Opcode < 0xe8) {
-                if (!DpmiNextCodeByte(Offset, &Length, &Operands[0]))
+                if (!DpmiNextCodeByte(Offset, &Length, pCode))
                     return FALSE;
-                Port = Operands[0];
+                Port = pCode[0];
             }
             switch (Opcode & 3) {
             case 0: IN8(&Value, Port); setAL((UCHAR)Value); break;
@@ -1331,13 +1327,13 @@ Return Value:
             break;
         }
         case 0xf:
-            if (!DpmiNextCodeByte(Offset, &Length, &Operands[0]) ||
-                (Operands[0] != 0x20 && Operands[0] != 0x22) ||
-                !DpmiNextCodeByte(Offset, &Length, &Operands[1])) {
+            if (!DpmiNextCodeByte(Offset, &Length, pCode) ||
+                (pCode[0] != 0x20 && pCode[0] != 0x22) ||
+                !DpmiNextCodeByte(Offset, &Length, &pCode[1])) {
 #line 1207
                 break;
             }
-            bReturn = DpmiOp0f(Operands);
+            bReturn = DpmiOp0f(pCode);
             break;
 
         case 0x8e:
@@ -1347,15 +1343,15 @@ Return Value:
             // then zero them out.
             // BUGBUG currently only looking for FS, GS
             //
-            if (!DpmiNextCodeByte(Offset, &Length, &Operands[0])) {
+            if (!DpmiNextCodeByte(Offset, &Length, pCode)) {
                 break;
             }
             //
             // Look for code in dxutil.asm EnterProtectedMode
             //
             if ((SegCS == DosxRmCodeSelector) &&
-                ((Operands[0] == 0xe0) ||          // mov fs, ax
-                 (Operands[0] == 0xe8))            // mov gs, ax
+                ((*pCode == 0xe0)  ||               // mov fs, ax
+                 (*pCode == 0xe8))                  // mov gs, ax
                     ) {
 #line 1230
                 bReturn = TRUE;

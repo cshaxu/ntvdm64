@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P54 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P55 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P54 |
+| Identifier Mode | Ordinary T495 S17 P55 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review DPMI instruction emulation and its dispatch consumers |
+| Objective | Review DPMI prefixes, port dispatch and instruction completion |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P54 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P55 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P53](../etc/evidence/t495-s17-p53.md) restored XP IRETD spacing and strengthened nested fault rollback coverage.
-Retained scope 1907 / 9361. Package 44A6CD96 dual-published with 886 units and dual CPU descriptor controls.
+[P54](../etc/evidence/t495-s17-p54.md) consolidated DPMI code fetch and restored XP operand comparisons.
+Retained scope 1906 / 9347. Package 964CB121 dual-published with 886 units and dual CPU descriptor controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

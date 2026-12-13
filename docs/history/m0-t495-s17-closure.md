@@ -232,3 +232,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P53
 
 [CPU controls](../etc/evidence/t495-s17-p53.md) verify nested rollback and DOSX return routing. Ledger 3449 / 35334, retained scope 1907 / 9361. S17 continues in P54. No Full closure claimed.
+
+## Reopened P54
+
+[CPU controls](../etc/evidence/t495-s17-p54.md) verify prefixed operands and noncontiguous instruction reads. Ledger 3448 / 35320, retained scope 1906 / 9347. S17 continues in P55. No Full closure claimed.

@@ -3478,3 +3478,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P51](evidence/t495-s17-p51.md) records DPMI frame width controls.
 - [T495 S17 P52](evidence/t495-s17-p52.md) records DPMI stack crossing and rejection controls.
 - [T495 S17 P53](evidence/t495-s17-p53.md) records DPMI IRET and rollback controls.
+- [T495 S17 P54](evidence/t495-s17-p54.md) records DPMI mapped instruction fetch controls.

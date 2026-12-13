@@ -716,6 +716,18 @@ static int dpmi_decode_boundaries(void)
         {0x0f,0x0b,0},{0x0f,0x20,0}};
     UCHAR code[17]; unsigned k,i; BOOL handled,ok;
     ULONG before,offset; char line[160];
+    {
+        extern USHORT DosxRmCodeSelector;
+        const UCHAR prefixed[]={0x66,0x8e,0xe8};
+        for(k=0;k<2;k++) {
+            dpmi_scalar_setup(FALSE,0x1001+k);
+            DosxRmCodeSelector=0x1f;
+            CopyMemory(c_GetPhyAdd(0xf1000),prefixed,sizeof(prefixed));
+            handled=DpmiEmulateInstruction();
+            if(handled!=(BOOL)k || c_getEIP()!=(k ? 0x1003 : 0x1000))return 0;
+        }
+        report("PASS prefixed GS operand at and beyond CS limit\n");
+    }
     for(k=0;k<16;++k) {
         dpmi_scalar_setup(FALSE,k==9 ? 0x1000 : 0xffff);
         ZeroMemory(code,sizeof(code));offset=0x1000;
