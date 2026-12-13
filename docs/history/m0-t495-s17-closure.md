@@ -72,3 +72,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P13
 
 [EMS and exception controls](../etc/evidence/t495-s17-p13.md) verify page-map rollback and five CCPU condition pairs. Ledger 3458 / 35453, retained scope 1915 / 9475. S17 continues in P14. No Full closure claimed.
+
+## Reopened P14
+
+[Dialog lifetime controls](../etc/evidence/t495-s17-p14.md) verify cursor placement, native creation and six callback boundaries. Ledger 3458 / 35451, retained scope 1915 / 9473. S17 continues in P15. No Full closure claimed.

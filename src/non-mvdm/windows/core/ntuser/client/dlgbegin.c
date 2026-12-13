@@ -1003,9 +1003,10 @@ DeleteFontAndMenuAndFail:
      */
     if (pwnd == NULL || !ValidateDialogPwnd(pwnd))
     {
+DestroyDialogAndFail:
         if (pwnd != NULL) {
             NtUserDestroyWindow(hwnd);
-            hMenu = NULL;
+            hMenu = NULL; /* DestroyWindow owns its attached menu. */
         }
 #line 1003
         goto DeleteFontAndMenuAndFail;
@@ -1051,11 +1052,8 @@ DeleteFontAndMenuAndFail:
     SetLastError(0);
     wow_dialog_host_set(hwnd, DWL_DLGPROC, (LONG)lpfnDialog,
         (fSCDLGFlags & SCDLG_ANSI) != 0);
-    if (GetLastError()) {
-        NtUserDestroyWindow(hwnd);
-        hMenu = NULL; /* DestroyWindow owns its attached menu. */
-        goto DeleteFontAndMenuAndFail;
-    }
+    if (GetLastError())
+        goto DestroyDialogAndFail;
 #line 1042
     PDLG(pwnd)->fEnd = FALSE;
     PDLG(pwnd)->result = IDOK;

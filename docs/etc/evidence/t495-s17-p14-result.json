@@ -1,0 +1,112 @@
+{
+  "package": "8AB905EC-B7C8-4601-A280-0E4954556EED",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "8DEE74BE0CB8D979951AE854227EACE0303BBC8D5A0D6B1BDC617C497B57B6FC",
+  "base": "ed2d10db8",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75,
+      "addon": 33
+    },
+    "outsideSelection": 198
+  },
+  "integration": {
+    "controls": 40,
+    "exit": 0
+  },
+  "ledger": [
+    3458,
+    35451
+  ],
+  "review": [
+    1915,
+    9473
+  ],
+  "reviewState": {
+    "proven": 94,
+    "pending": 1797,
+    "held": 24
+  },
+  "isolated": {
+    "src/non-mvdm/windows/core/ntuser/client/dlgbegin.c": {
+      "candidate": "c5b243a24cab93ac8345281cc520111449602e50228f8e25e0edfd4dd8ff0a1f"
+    }
+  },
+  "firstCheckpointPassed": false,
+  "failedLane": "addon",
+  "baselineAddonPassed": [
+    "lfncmp95-vdd-request",
+    "tmrcmp98-vdd-clock",
+    "winlogo",
+    "locale",
+    "cab",
+    "grp",
+    "lnk",
+    "pif",
+    "ini",
+    "reg-shared-values",
+    "reg-creg",
+    "pif-hash",
+    "szdd",
+    "winpath",
+    "compat-instructions",
+    "ios-instructions",
+    "mouse-real",
+    "mouse-reflector",
+    "mouse-reentry",
+    "mouse-previous-owner",
+    "fatcmp95-device-request",
+    "sftcon-device-request",
+    "pehook-instructions",
+    "insignia-instructions",
+    "mltitask-instructions",
+    "tmrcmp-instructions",
+    "lfncmp-instructions",
+    "jft-instructions",
+    "lfnjft-instructions",
+    "rmm-instructions",
+    "pdb-instructions",
+    "krnl-instructions",
+    "nlsset-instructions"
+  ],
+  "creatorExits": {
+    "originalPromotion": 1,
+    "present": 0,
+    "candidate": 0,
+    "unconditional": 1
+  },
+  "guardRestorations": {
+    "1081": "access violation",
+    "1186": "access violation",
+    "1265": "retired parent destroy attempted",
+    "1287": "detached WM_GETDLGCODE returned 256",
+    "1292": "access violation",
+    "1372": "access violation"
+  },
+  "cursorPlacement": [
+    [
+      -80,
+      -40
+    ],
+    [
+      370,
+      310
+    ]
+  ]
+}

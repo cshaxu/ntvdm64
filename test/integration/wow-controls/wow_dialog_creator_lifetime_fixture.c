@@ -20,7 +20,7 @@ static PFNWOWHANDLERSIN handlers;
 __declspec(thread) wow_dialog_context *wow_dialog_current;
 static unsigned failures, creates, allocations, releases, queries, updates, shows, destroys;
 static HFONT transferred_font;
-static BOOL child_only, fail_child, fail_promotion, fail_slot;
+static BOOL child_only, fail_child, fail_promotion, fail_slot, fail_validation;
 enum edge { NONE, ROOT_FONT, ALLOCATE, CREATE_CHILD, CHILD_FONT, CHILD_CODE,
     INITIALIZE, FOCUS_CHILD, DEFAULT_BUTTON, UISTATE, FOREGROUND, SHOW, UPDATE };
 static enum edge fault;
@@ -66,7 +66,7 @@ int WINAPI wow_edit_native_GetTextFaceAliasW(HDC dc, int count, LPWSTR face)
     return alias ? alias(dc, count, face) : 0;
 }
 PWND WINAPI wow_window_client_validate_window(HWND w)
-{ return !IsWindow(w) ? NULL : w == native_root ? &root.wnd : w == native_child ? &child : NULL; }
+{ return fail_validation || !IsWindow(w) ? NULL : w == native_root ? &root.wnd : w == native_child ? &child : NULL; }
 /* Identity-only continuation: no graph refresh, and never revive a retired
  * retained view. This fixture owns one HWND lifetime, not HWND reuse. */
 PWND WINAPI wow_window_client_revalidate_window(HWND w)
@@ -201,6 +201,10 @@ int __cdecl main(void)
     context.server.bKeyboardPref = TRUE;
     context.server.rcWork.right = 1024; context.server.rcWork.bottom = 768;
     wow_dialog_current = &context;
+    setup(NONE, FALSE, 0x30a); fail_validation = TRUE;
+    result = create(0, TRUE, TRUE, FALSE);
+    CHECK(!result && creates == 1 && !destroys);
+    fail_validation = FALSE;
     setup(NONE, FALSE, 0x30a); fail_promotion = TRUE;
     result = create(0, TRUE, TRUE, FALSE);
     printf("promotion-failed result=%p creates=%u destroys=%u\n", result, creates, destroys);

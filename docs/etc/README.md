@@ -3428,3 +3428,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P11](evidence/t495-s17-p11.md) records DPMI INT21 dispatch controls and the ongoing review.
 - [T495 S17 P12](evidence/t495-s17-p12.md) records DPMI table ownership controls and the ongoing review.
 - [T495 S17 P13](evidence/t495-s17-p13.md) records EMS lifetime and CPU exception controls and the ongoing review.
+- [T495 S17 P14](evidence/t495-s17-p14.md) records dialog lifetime controls and the ongoing review.
