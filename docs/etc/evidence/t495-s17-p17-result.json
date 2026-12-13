@@ -1,0 +1,79 @@
+{
+  "package": "90041A1F-7615-46C3-B041-0D95908D72F7",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "C5E35A5E4A7234A9B49333DDE588377EBAF00A1772D2D904FE210EC6F848B5DC",
+  "base": "993e7dc7b",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3459,
+    35438
+  ],
+  "review": [
+    1916,
+    9457
+  ],
+  "reviewState": {
+    "proven": 131,
+    "pending": 1761,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": {
+      "candidate": "3dd857d5508d5918f94f6dd16ffd09e7a4a073ddb0bf5df662e5537e22f3cf1a"
+    }
+  },
+  "controls": {
+    "selected": [],
+    "current": [],
+    "xpBios": [
+      "FAIL matching-release records=3 expected=2 E-make/up=1/2 drained=1",
+      "FAIL physical-release-modifiers records=3 expected=2 E-make/up=1/2 drained=1",
+      "FAIL wrapped-bios records=3 expected=2 E-make/up=1/2 drained=1",
+      "FAIL only-newest-overlaps records=5 expected=4 E-make/up=2/3 drained=1",
+      "FAIL odd-batch-flush records=41 expected=40 E-make/up=20/21 drained=1"
+    ],
+    "noReset": [
+      "FAIL subsequent-empty-hardware records=1 expected=2 E-make/up=1/0 drained=1"
+    ],
+    "noConsume": [
+      "FAIL only-newest-overlaps records=3 expected=4 E-make/up=2/1 drained=1",
+      "FAIL odd-batch-flush records=21 expected=40 E-make/up=20/1 drained=1",
+      "FAIL untranslated-newest records=2 expected=3 E-make/up=1/1 drained=1"
+    ],
+    "noScan": [
+      "FAIL no-hardware records=1 expected=2 E-make/up=1/0 drained=1",
+      "FAIL zero-scan-release records=2 expected=3 E-make/up=1/1 drained=1",
+      "FAIL different-scan records=2 expected=3 E-make/up=1/1 drained=1",
+      "FAIL only-newest-overlaps records=3 expected=4 E-make/up=2/1 drained=1",
+      "FAIL odd-batch-flush records=21 expected=40 E-make/up=20/1 drained=1",
+      "FAIL untranslated-newest records=2 expected=3 E-make/up=1/1 drained=1",
+      "FAIL subsequent-empty-hardware records=1 expected=2 E-make/up=1/0 drained=1"
+    ],
+    "noVk": [
+      "FAIL same-scan-different-key records=2 expected=3 E-make/up=1/0 drained=1"
+    ]
+  }
+}

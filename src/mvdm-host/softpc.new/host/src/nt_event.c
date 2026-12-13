@@ -137,7 +137,7 @@ extern DWORD ConsoleNlsMode;
 static PKEY_EVENT_RECORD key_history_head, key_history_tail;
 static PKEY_EVENT_RECORD key_history;
 static key_history_count;
-static INPUT_RECORD first_returned_key;
+static KEY_EVENT_RECORD first_returned_key;
 #line 127
 
 int GetHistoryKeyEvent(PKEY_EVENT_RECORD LastKeyEvent, int KeyNumber);
@@ -2153,11 +2153,10 @@ VOID ReturnBiosBufferKeys(VOID)
 
                   // normal case
          else if (InputRecord[i].Event.KeyEvent.wVirtualScanCode)  {
-             if (first_returned_key.EventType != KEY_EVENT ||
-                 first_returned_key.Event.KeyEvent.bKeyDown ||
-                 first_returned_key.Event.KeyEvent.wVirtualScanCode != InputRecord[i].Event.KeyEvent.wVirtualScanCode ||
-                 first_returned_key.Event.KeyEvent.wVirtualKeyCode != InputRecord[i].Event.KeyEvent.wVirtualKeyCode ||
-                 ((first_returned_key.Event.KeyEvent.dwControlKeyState ^ InputRecord[i].Event.KeyEvent.dwControlKeyState) & ENHANCED_KEY)) {
+             if (first_returned_key.bKeyDown ||
+                 first_returned_key.wVirtualScanCode != InputRecord[i].Event.KeyEvent.wVirtualScanCode ||
+                 first_returned_key.wVirtualKeyCode != InputRecord[i].Event.KeyEvent.wVirtualKeyCode ||
+                 ((first_returned_key.dwControlKeyState ^ InputRecord[i].Event.KeyEvent.dwControlKeyState) & ENHANCED_KEY)) {
 #line 2102
              InputRecord[i].Event.KeyEvent.bKeyDown = FALSE;
              InputRecord[i-1] = InputRecord[i];
@@ -2251,8 +2250,7 @@ VOID ReturnBiosBufferKeys(VOID)
 
 
 
-        first_returned_key.EventType = 0;
-
+        first_returned_key.wVirtualScanCode = 0;
 #line 2192
              /*  If buffer is full or
               *     bios buffer is empty and got stuff in buffer
@@ -2287,8 +2285,7 @@ void ReturnUnusedKeyEvents(int UnusedKeyEvents)
     DWORD RecsWrt;
     int KeyToRtn, KeyInx;
 
-    first_returned_key.EventType = 0;
-
+    first_returned_key.wVirtualScanCode = 0;
 #line 2225
     /* Return keys to console input buffer */
 
@@ -2314,7 +2311,7 @@ void ReturnUnusedKeyEvents(int UnusedKeyEvents)
         &InputRecords[KeyInx+1],KeyToRtn-1,&RecsWrt))
 #line 2245
             always_trace0("Console write failed\n");
-    else if(RecsWrt) first_returned_key = InputRecords[KeyInx+1];
+    else if(RecsWrt) first_returned_key = InputRecords[KeyInx+1].Event.KeyEvent;
     }
 #line 2246
     }

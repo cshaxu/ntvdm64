@@ -15,7 +15,8 @@ typedef unsigned short word;
 #define BIOS_VAR_START 0x400
 static word bios[1024];
 static KEY_EVENT_RECORD history[MAX_KEY_EVENTS];
-static INPUT_RECORD first_returned_key,output[256];
+static KEY_EVENT_RECORD first_returned_key;
+static INPUT_RECORD output[256];
 static struct { HANDLE InputHandle; } sc;
 static DWORD output_count;
 static int available,fail_first,calls;
@@ -89,6 +90,8 @@ int main(void)
 {
     int failures=check("matching-release",1,'E',0x12,0,0,0,0,0,0,2);
     failures+=check("no-hardware",0,0,0,0,0,0,0,0,0,2);
+    failures+=check("same-scan-different-key",1,'M',0x12,0,0,0,0,0,0,3);
+    failures+=check("zero-scan-release",1,'E',0,0,0,0,0,0,0,3);
     failures+=check("different-key",1,'M',0x32,0,0,0,0,0,0,3);
     failures+=check("different-scan",1,'E',0x20,0,0,0,0,0,0,3);
     failures+=check("different-extended",1,'E',0x12,ENHANCED_KEY,0,0,0,0,0,3);

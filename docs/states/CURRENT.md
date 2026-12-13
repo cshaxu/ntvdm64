@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P17 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P18 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P17 |
+| Identifier Mode | Ordinary T495 S17 P18 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review keyboard history and BIOS release reconciliation |
+| Objective | Review saved mouse cursor ownership and geometry |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | One returned key release at the BIOS and hardware boundary |
+| Expected Markers | Restore exactly the saved framebuffer, even after mode changes |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P17 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P18 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Keyboard history, prepend and BIOS queue state |
+| Similar-Issue Sweep | Cursor dispatch, saved text cells and EGA geometry |
 
-[P16](../etc/evidence/t495-s17-p16.md) simplified OEM empty reads and restored XP scopes.
-Retained scope 1916 / 9460. Package 14485D69 dual-published with 886 units.
+[P17](../etc/evidence/t495-s17-p17.md) reduced keyboard join state.
+Retained scope 1916 / 9457. Package 90041A1F dual-published with 886 units.
 
 **M0 T496 S6 reopened by the owner. P2 in progress.**
 [Reopening](../history/m0-t496-s6-closure.md) preserves P1 at 1342ba32a.

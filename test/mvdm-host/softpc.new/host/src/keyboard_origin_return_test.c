@@ -17,7 +17,8 @@ static KEY_EVENT_RECORD history_store[MAX_KEY_EVENTS];
 static PKEY_EVENT_RECORD key_history=history_store,key_history_head,key_history_tail;
 static int key_history_count;
 static mvdm_keyboard_history nt_keyboard_history;
-static INPUT_RECORD first_returned_key,captured[MAX_KEY_EVENTS];
+static KEY_EVENT_RECORD first_returned_key;
+static INPUT_RECORD captured[MAX_KEY_EVENTS];
 static struct { HANDLE InputHandle; } sc;
 static struct { int KeyCount; } KeyQueue;
 static unsigned char key_marker_buffer[BUFF_6805_PMAX];
@@ -51,7 +52,7 @@ static void Reset6805and8042(void)
 static void fresh(void)
 {
     Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=write_calls=0;fail_write=FALSE;
-    memset(captured,0,sizeof(captured));first_returned_key.EventType=0;
+    memset(captured,0,sizeof(captured));first_returned_key.wVirtualScanCode=0;
 }
 /* Model the normalized receipt committed immediately before the XP ring update. */
 static void record_key(INPUT_RECORD *event)
@@ -173,7 +174,7 @@ int main(void)
     CHECK(captured[MAX_KEY_EVENTS-1].Event.KeyEvent.wVirtualKeyCode==203);
     puts("PASS excess device history selects only the latest 100 returnable records");
     fresh();make=raw('M',TRUE);slot(make);fail_write=TRUE;returned(1,'M',TRUE);
-    CHECK(!first_returned_key.EventType);
+    CHECK(!first_returned_key.wVirtualScanCode);
     puts("PASS failed Console prepend keeps original cleanup and no fabricated BIOS join");
     return 0;
 }

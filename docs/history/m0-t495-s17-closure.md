@@ -84,3 +84,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P16
 
 [OEM length controls](../etc/evidence/t495-s17-p16.md) verify empty queries, path growth and expansion. Ledger 3459 / 35441, retained scope 1916 / 9460. S17 continues in P17. No Full closure claimed.
+
+## Reopened P17
+
+[Keyboard controls](../etc/evidence/t495-s17-p17.md) verify release identity and batch lifetime. Ledger 3459 / 35438, retained scope 1916 / 9457. S17 continues in P18. No Full closure claimed.
