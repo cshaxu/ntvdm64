@@ -614,7 +614,7 @@ Return Value:
     setEIP(DpmiRmcb[i].ProcOffset);
     setCS(DpmiRmcb[i].ProcSeg);
 
-#if !defined(_X86_) || defined(CCPU)
+#ifndef _X86_
     // preserve iopl
     setEFLAGS(getEFLAGS() | 0x3000);
 #endif

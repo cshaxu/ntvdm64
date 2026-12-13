@@ -216,3 +216,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P49
 
 [CPU controls](../etc/evidence/t495-s17-p49.md) verify WOW reentry on internal and BOP returns. Ledger 3451 / 35353, retained scope 1909 / 9377. S17 continues in P50. No Full closure claimed.
+
+## Reopened P50
+
+[CPU controls](../etc/evidence/t495-s17-p50.md) verify callback PUSHF and frame restoration. Ledger 3450 / 35351, retained scope 1908 / 9375. S17 continues in P51. No Full closure claimed.

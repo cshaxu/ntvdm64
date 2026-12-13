@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <windows.h>
+#include <dpmi.h>
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
@@ -825,6 +826,42 @@ static int dpmi_irq_boundary(void)
 extern const mvdm_monitor_provider mvdm_original_monitor_provider;
 extern BOOL ntvdm_dpmi_initialize(void);
 
+/* RMCallBackCall enters the client at CPL 3. Capture actual flags in ES
+ * before BOP FE returns control to the real-mode frame restorer. */
+static int dpmi_callback_flags(void)
+{
+    extern void DpmiSwitchToRealMode(void), DpmiRMCallBackCall(void);
+    extern USHORT DosxRmCodeSegment, DosxStackSegment, DosxRmCodeSelector;
+    extern USHORT RMCallBackBopSeg, LdtMaxSel;
+    extern RMCB_INFO DpmiRmcb[];
+    /* pushf / pop ax / mov es:[1300h],ax / BOP FE */
+    static const BYTE code[]={0x9c,0x58,0x26,0xa3,0,0x13,0xd6,0xfe};
+    unsigned app, level;
+    for(app=0;app<2;++app) for(level=0;level<4;++level) {
+        USHORT *saved, flags;
+        dpmi_scalar_setup(FALSE,0xffff);
+        LdtMaxSel=0x28; LockedPMStackSel=0x27; LockedPMStackCount=0;
+        CurrentAppFlags=(USHORT)app;
+        DosxRmCodeSegment=RMCallBackBopSeg=0x1600;
+        DosxStackSegment=0; DosxRmCodeSelector=0x1f;
+        DpmiRmcb[0].bInUse=TRUE;
+        DpmiRmcb[0].StackSel=DpmiRmcb[0].StrucSeg=0x27;
+        DpmiRmcb[0].StrucOffset=0x1200;
+        DpmiRmcb[0].ProcSeg=0x1f; DpmiRmcb[0].ProcOffset=0x1500;
+        CopyMemory(c_GetPhyAdd(0xf1500),code,sizeof(code));
+        saved=(USHORT *)c_GetPhyAdd(0x1300);
+        *saved=0;
+        DpmiSwitchToRealMode();
+        c_setSS(0); c_setESP(0x800); c_setIP(0x104); c_setIOPL(level);
+        flags=(USHORT)c_getEFLAGS();
+        DpmiRMCallBackCall();
+        if((flags&0x3000)!=(level<<12) || *saved!=flags ||
+            (USHORT)c_getEFLAGS()!=flags || LockedPMStackCount || (c_getCR0()&1))return 0;
+    }
+    report("PASS DPMI callback PUSHF across both frame widths and four IOPLs\n");
+    return 1;
+}
+
 /* Exercise the shared original calculator, independent frame/stack widths,
  * original ABI wrapper, and rejected frames without CPU state mutation. */
 static int dpmi_shared_stack_frame(void)
@@ -1138,7 +1175,7 @@ int main(int argc, char **argv) {
     setup_vga_globals();c_cpu_init();
     if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
     else if(test_case==188) ok=dpmi_int31_return_frame();
-    else if(test_case==187) ok=dpmi_shared_stack_frame();
+    else if(test_case==187) ok=dpmi_shared_stack_frame() && dpmi_callback_flags();
     else if(test_case==186) ok=dosx_bios_selector();
     else if(test_case==185) ok=dpmi_ownership_rejection();
     else if(test_case==183) ok=dpmi_irq_boundary();
