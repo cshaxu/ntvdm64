@@ -3449,3 +3449,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P26](evidence/t495-s17-p26.md) records keyboard reset and PIC controls.
 - [T495 S17 P27](evidence/t495-s17-p27.md) records production keyboard resume controls.
 - [T495 S17 P28](evidence/t495-s17-p28.md) records DPMI operand controls.
+- [T495 S17 P29](evidence/t495-s17-p29.md) records mouse state controls.

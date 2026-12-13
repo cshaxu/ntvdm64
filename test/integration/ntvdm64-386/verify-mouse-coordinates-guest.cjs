@@ -16,7 +16,7 @@ const bytes = fs.readFileSync(sourcePath);
 const source = bytes.toString('utf8');
 const names = ['TextScale', 'LimitCoordinates', 'EmulateCoordinates', 'mvdm_softpc_mouse_apply'];
 const bodies = names.map(name => {
-    const signature = (name === 'mvdm_softpc_mouse_apply' ? '^BOOL ' : '^void ') + name + '\\([^;{]*\\)';
+    const signature = (name === 'mvdm_softpc_mouse_apply' ? '^static BOOL ' : '^void ') + name + '\\([^;{]*\\)';
     const matches = [...source.matchAll(new RegExp(signature + '\\s*\\{[\\s\\S]*?^\\}', 'gm'))];
     if (matches.length !== 1) throw new Error('Ambiguous source boundary: ' + name);
     return matches[0][0];

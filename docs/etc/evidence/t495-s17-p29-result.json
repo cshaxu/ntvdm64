@@ -1,0 +1,135 @@
+{
+  "package": "78A85FC5-2ECA-4D8A-A744-3F0DA30BD698",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "BB78ED6BD18B64074F111D95F7AA94808A002C6B4F4781D9F55DE1F9DEBD98A8",
+  "base": "6204ac569",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small plus isolated x86 coordinates observer, no guest",
+  "ledger": [
+    3453,
+    35412
+  ],
+  "review": [
+    1911,
+    9434
+  ],
+  "reviewState": {
+    "proven": 280,
+    "pending": 1607,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/nt_mouse.c": "d7229b50427cdb37028721c21f65e52fca8c190e2d8acd54b7eadb2228eed90d",
+    "test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c": "6addee202b620850ff1b713f8687657bc01da6b7d385f24f7a0724f846d79b90",
+    "test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c": "951320da5e4688120e3d789e7899f0c0967be5981a5b7bdea2e82ea483f36da2",
+    "test/integration/ntvdm64-386/verify-mouse-coordinates-guest.cjs": "6a3238961d279f75a7b180c41be24d5f50b4295a7a967a2d23ffae15e29779c3"
+  },
+  "controls": {
+    "ledger": {
+      "X05904": "The sole worker caller now uses a private two-argument prototype. Other dependencies under review.",
+      "X05926": "Caller owns the ICA lock. Pass cursor and delta only. Suspension and fallback under review.",
+      "X05948": "Use the existing seven file-owned fields directly. ENTER must respect pending positioning and reset. Remaining packet handling under review.",
+      "X02658": "Read actual EGA text state and live BIOS/emulated modes. XP and no-text-bit controls chose graphics in hardware text. Cached corrected predicate missed VDD transitions.",
+      "X02715": "XP INT33 assignment cannot cover device or route transitions between INT33 calls. Remaining blank under review.",
+      "X03004": "One captured scale decision avoids a second potentially virtualized BDA read. In-draw mode change still synthetic.",
+      "X03005": "The initial and final branches share a captured decision. Alternate expression still open.",
+      "X03009": "Drawing can be skipped for clipping or an exclusion region after temporary scale. Restore outside draw-success. Later predicate reevaluation is a separate control.",
+      "X03010": "XP closing brace at 5920 would keep restoration inside successful painting. Even with a snapshot this fails the offscreen control."
+    },
+    "geometry": {
+      "current": [
+        0,
+        "PASS EGA cursor temporary geometry restored: off-screen, excluded, drawn, mode change, non-virtual"
+      ],
+      "xp_group": [
+        1,
+        "FAIL 55"
+      ],
+      "recheck": [
+        1,
+        "FAIL 66"
+      ],
+      "snapshot_inside": [
+        1,
+        "FAIL 55"
+      ]
+    },
+    "mode": {
+      "currentMode": [
+        0,
+        "PASS 8 mode cases and bidirectional VDD transitions without INT33"
+      ],
+      "xpMode": [
+        1,
+        "FAIL case 0: painter=1 expected=0"
+      ],
+      "cachedMode": [
+        1,
+        "FAIL stale graphics painter after VDD text restore"
+      ],
+      "noText": [
+        1,
+        "FAIL case 0: painter=1 expected=0"
+      ]
+    },
+    "coordinates": {
+      "source": "src\\mvdm-host\\softpc.new\\host\\src\\nt_mouse.c",
+      "sourceSha256": "d7229b50427cdb37028721c21f65e52fca8c190e2d8acd54b7eadb2228eed90d",
+      "functions": [
+        {
+          "name": "TextScale",
+          "sha256": "b1a22325ae76a7e012b0126075a7e34311c34830bd95aed4f7d0a1f7a78c0800"
+        },
+        {
+          "name": "LimitCoordinates",
+          "sha256": "32ce79726fc093ebbfc17cc438bffb2e202f4e3f55306d94567c1de604c42621"
+        },
+        {
+          "name": "EmulateCoordinates",
+          "sha256": "6fe001791eb15e23c3caa534dd0815b60301bb58e8b114f5a12a85eb4a16234a"
+        },
+        {
+          "name": "mvdm_softpc_mouse_apply",
+          "sha256": "2ed6dbf2cb983a9f25b7897200750dfeb1ac87d04021f9de2cc3a374721ad1dd"
+        }
+      ],
+      "scope": "Original coordinates and relative mouse bridge with controlled memory and IRQ providers",
+      "architecture": "x86 /MT; CCPU40 profile; no CPU execution",
+      "exitCode": 0,
+      "stdout": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested\r\n",
+      "stderr": ""
+    },
+    "profilePredicates": {
+      "386": "IBOOL scaled_mouse = (!((EGA_GRAPH.display_state.as_byte & 0x80) == 0x80) && (c_sas_hw_at(0x449) != Currently_emulated_video_mode) && (c_sas_hw_at(0x449) < 4 || c_sas_hw_at(0x449) == 7));",
+      "486": "IBOOL scaled_mouse = (!((EGA_GRAPH.display_state.as_byte & 0x80) == 0x80) && (c_sas_hw_at(0x449) != Currently_emulated_video_mode) && (c_sas_hw_at(0x449) < 4 || c_sas_hw_at(0x449) == 7));"
+    },
+    "enter": {
+      "baseline": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested",
+      "paired": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested",
+      "ignoreSet": "FAIL 107",
+      "ignoreReset": "FAIL 111"
+    }
+  }
+}

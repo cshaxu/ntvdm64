@@ -32,8 +32,7 @@
 #include "nt_fulsc.h"
 #include "compat/include/mvdm_softpc_mouse_guest.h"
 extern void mouse_pointer_route_changed(int); /* DIVERGENCE(MVDM-HOST-DIV-906): mouse state owner. */
-BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *,MOUSE_VECTOR *,int *,int *,BOOL *,
-    BOOL,BOOL *,IS16 *,IS16 *);
+static BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *,MOUSE_VECTOR *);
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 #line 33
 
@@ -587,8 +586,7 @@ if(bSuspendMouseInterrupts) {
     host_ica_unlock();
     return;
 }
-if(!mvdm_softpc_mouse_apply(mcs,counter,&old_x,&old_y,&bPointerInSamePlace,
-                          bFunctionZeroReset,&bFunctionFour,&newF4x,&newF4y))
+if(!mvdm_softpc_mouse_apply(mcs,counter))
 {
 #line 570
 GetNextMouseEvent();
@@ -2746,9 +2744,7 @@ VOID MouseEoiHook(int IrqLine, int CallCount)
        }
 }
 
-BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *counter,
-    int *old_x,int *old_y,BOOL *unchanged,BOOL resetting,BOOL *position_set,
-    IS16 *new_x,IS16 *new_y)
+static BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *counter)
 {
     mvdm_mouse_bridge *state=mvdm_softpc_mouse_current();
     mvdm_mouse_input_sample input;
@@ -2759,18 +2755,18 @@ BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *counter,
     if(!mvdm_softpc_mouse_next(state,&input))return FALSE;
     /* These original reset calculations must use the selected instance too. */
     VirtualX=virtual_screen.bottom_right.x;VirtualY=virtual_screen.bottom_right.y;
-    if(input.action==CONSOLE_MOUSE_ENTER && !resetting && !*position_set) {
+    if(input.action==CONSOLE_MOUSE_ENTER && !bFunctionZeroReset && !bFunctionFour) {
         /* The base INT33 owner may have changed position since the last IRQ.
          * Its current guest position, not the host IRQ cache, seeds the route. */
-        *new_x=cursor->position.x;*new_y=cursor->position.y;*position_set=TRUE;
+        newF4x=cursor->position.x;newF4y=cursor->position.y;bFunctionFour=TRUE;
     }
     /* Synchronize reset/guest-set-position before consuming real movement. */
     EmulateCoordinates(mode,0,0,&cursor->position.x,&cursor->position.y);
     EmulateCoordinates(mode,mvdm_mouse_coordinate_delta(cursor->position.x,input.dx),
         mvdm_mouse_coordinate_delta(cursor->position.y,input.dy),&cursor->position.x,&cursor->position.y);
     counter->x=(IS16)input.dx;counter->y=(IS16)input.dy;
-    *unchanged=*old_x==cursor->position.x && *old_y==cursor->position.y;
-    *old_x=cursor->position.x;*old_y=cursor->position.y;
+    bPointerInSamePlace=old_x==cursor->position.x && old_y==cursor->position.y;
+    old_x=cursor->position.x;old_y=cursor->position.y;
     os_pointer_data.button_l=(SHORT)(input.buttons&1);
     os_pointer_data.button_r=(SHORT)((input.buttons>>1)&1);
     if(input.action==CONSOLE_MOUSE_LEAVE) {

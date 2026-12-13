@@ -11,15 +11,13 @@ typedef struct { MOUSE_VECTOR position; unsigned short button_status; } MOUSE_CU
 static struct { unsigned button_l,button_r; } os_pointer_data;
 static int bSuspendMouseInterrupts,bMseEoiPending,bPointerInSamePlace=1;
 static unsigned MseIntLazyCount;
-static int old_x,old_y,bFunctionZeroReset,bFunctionFour;
-static short newF4x,newF4y;
 static int locked,queued,route,consumed,published,scheduled;
 static void check(int ok){if(!ok){puts("FAIL mouse consume lifecycle");exit(1);}}
 static void host_ica_lock(void){check(!locked);locked=1;}
 static void host_ica_unlock(void){check(locked);locked=0;}
 static void consume(void){check(locked && queued);--queued;++consumed;os_pointer_data.button_l=0;}
-static int mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS*c,MOUSE_VECTOR*v,int*x,int*y,int*u,int z,int*f,short*a,short*b){
- (void)c;(void)v;(void)x;(void)y;(void)u;(void)z;(void)f;(void)a;(void)b;
+static int mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS*c,MOUSE_VECTOR*v){
+ (void)c;(void)v;
  if(route)consume();return route;
 }
 static void GetNextMouseEvent(void){consume();}
