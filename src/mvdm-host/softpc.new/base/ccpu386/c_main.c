@@ -231,7 +231,7 @@ LOCAL IU16 cpu_hw_interrupt_number;
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
-LOCAL IUM32	cpu_interrupt_map = 0;
+LOCAL volatile IUM32	cpu_interrupt_map = 0;
 #endif	/* SFELLOW */
 
 
@@ -254,12 +254,6 @@ LOCAL IBOOL single_instruction_delay_enable ;
 GLOBAL VOID clear_any_thingies IFN0()
 {
 	cpu_interrupt_map &= ~CPU_SIGALRM_EXCEPTION_MASK;
-}
-
-LOCAL IUM32 c_cpu_event_snapshot IFN0()
-{
-   return (IUM32)InterlockedCompareExchange(
-      (volatile LONG *)&cpu_interrupt_map, 0, 0);
 }
 
 LOCAL VOID c_cpu_raise_event IFN1(IUM32, mask)
@@ -3857,14 +3851,14 @@ TYPEE8:
        while ( TRUE )
 	 {
 	 /* RESET ends the halt state. */
-	 if ( c_cpu_event_snapshot() & CPU_RESET_EXCEPTION_MASK )
+	 if ( cpu_interrupt_map & CPU_RESET_EXCEPTION_MASK )
 	    break;
 
 	 if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
 	    host_sigio_event();
 #line 3990
 	 /* An enabled INTR ends the halt state. */
-	 if ( GET_IF() && (c_cpu_event_snapshot() & CPU_HW_INT_MASK) )
+	 if ( GET_IF() && cpu_interrupt_map & CPU_HW_INT_MASK )
 	    break;
 
 	 /* As time goes by. */
@@ -3882,7 +3876,7 @@ TYPEE8:
          SYNCH_TICK();
          QUICK_EVENT_TICK();
 
-	 if (c_cpu_event_snapshot() == 0 && c_cpu_q_ev_get_count() == 0)
+	 if (cpu_interrupt_map == 0 && c_cpu_q_ev_get_count() == 0)
 	    mvdm_softpc_ccpu_wait_for_event();
 #line 4011
 	 }
@@ -4362,7 +4356,7 @@ NEXT_INST:
    start_trap = GET_TF();
 
    /* Determine if we can go into quick mode */
-   if ( c_cpu_event_snapshot() == 0 &&
+   if ( cpu_interrupt_map == 0 &&
 	start_trap == 0 &&
 	nr_inst_break == 0
 #ifdef PIG

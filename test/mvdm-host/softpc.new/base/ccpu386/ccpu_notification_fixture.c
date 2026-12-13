@@ -10,7 +10,6 @@ typedef int IBOOL;
 #define VOID void
 #define IFN0() (void)
 #define IFN1(type, name) (type name)
-static volatile IUM32 cpu_interrupt_map;
 #include "notification_body.inc"
 
 typedef struct lane {
@@ -47,13 +46,13 @@ int main(void)
     /* The XP helper has no concurrent caller. Timer delivery uses take_event. */
     clear_any_thingies();
     clear_any_thingies();
-    if (c_cpu_event_snapshot() != (all & ~CPU_SIGALRM_EXCEPTION_MASK)) goto done;
+    if (cpu_interrupt_map != (all & ~CPU_SIGALRM_EXCEPTION_MASK)) goto done;
     c_cpu_raise_event(CPU_SIGALRM_EXCEPTION_MASK);
     if (!c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK) ||
         c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK)) goto done;
     if (!c_cpu_take_event(CPU_HW_INT_MASK) || c_cpu_take_event(CPU_HW_INT_MASK)) goto done;
-    if (c_cpu_event_snapshot() != (all & ~(CPU_SIGALRM_EXCEPTION_MASK | CPU_HW_INT_MASK))) goto done;
-    if (!c_cpu_take_event(all) || c_cpu_event_snapshot() != 0u) goto done;
+    if (cpu_interrupt_map != (all & ~(CPU_SIGALRM_EXCEPTION_MASK | CPU_HW_INT_MASK))) goto done;
+    if (!c_cpu_take_event(all) || cpu_interrupt_map != 0u) goto done;
     /* Distinct simultaneous raises, followed by consumption of one bit while
      * the other remains. Events establish per-round ownership, not Sleeps. */
     for (i = 0; i < 2; ++i) {
@@ -70,9 +69,9 @@ int main(void)
     for (round = 0; round < 4096; ++round) {
         SetEvent(lanes[0].start); SetEvent(lanes[1].start);
         if (WaitForMultipleObjects(2, raised, TRUE, 5000) != WAIT_OBJECT_0) goto done;
-        if (c_cpu_event_snapshot() != (lanes[0].mask | lanes[1].mask)) goto done;
-        if (!c_cpu_take_event(lanes[0].mask) || c_cpu_event_snapshot() != lanes[1].mask) goto done;
-        if (!c_cpu_take_event(lanes[1].mask) || c_cpu_event_snapshot() != 0u) goto done;
+        if (cpu_interrupt_map != (lanes[0].mask | lanes[1].mask)) goto done;
+        if (!c_cpu_take_event(lanes[0].mask) || cpu_interrupt_map != lanes[1].mask) goto done;
+        if (!c_cpu_take_event(lanes[1].mask) || cpu_interrupt_map != 0u) goto done;
         SetEvent(lanes[0].consumed); SetEvent(lanes[1].consumed);
     }
     if (WaitForMultipleObjects(2, threads, TRUE, 5000) != WAIT_OBJECT_0) goto done;
@@ -92,10 +91,10 @@ int main(void)
         SetEvent(lanes[0].start); SetEvent(lanes[1].start);
         if (WaitForMultipleObjects(2, raised, TRUE, 5000) != WAIT_OBJECT_0) goto done;
         if (lanes[0].taken + lanes[1].taken != 1) goto done;
-        if (c_cpu_event_snapshot() != CPU_SIGIO_EXCEPTION_MASK) goto done;
+        if (cpu_interrupt_map != CPU_SIGIO_EXCEPTION_MASK) goto done;
         c_cpu_raise_event(CPU_HW_INT_MASK);
         if (!c_cpu_take_event(CPU_HW_INT_MASK) || c_cpu_take_event(CPU_HW_INT_MASK)) goto done;
-        if (!c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK) || c_cpu_event_snapshot()) goto done;
+        if (!c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK) || cpu_interrupt_map) goto done;
         SetEvent(lanes[0].consumed); SetEvent(lanes[1].consumed);
     }
     if (WaitForMultipleObjects(2, threads, TRUE, 5000) != WAIT_OBJECT_0) goto done;

@@ -1,0 +1,113 @@
+{
+  "package": "115C351D-9D79-401B-A0C3-D9F782855304",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "40DD7B0DA45226B98811EEBCF65A3B3C59509EBE0AEBC2A31659D55DD27C95E2",
+  "base": "4d11070fc",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1034,
+      "buildMs": 183653,
+      "executionMs": 79694,
+      "elapsedMs": 212466
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35395
+  ],
+  "review": [
+    1909,
+    9417
+  ],
+  "reviewState": {
+    "proven": 300,
+    "pending": 1585,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "3b456012499f6d09abb301ba9eeb4b1617f5268e2895868d9b9d3689d89070f2",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c": "9f7a6e292cdd8fd44a51930fdfe89e988c50a781520efc7a236c415c4b9c1d15",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c": "8c4498683e8a59f20180f6f9e50d80f78019c262207bf718c49a059af833b3a2",
+    "tools/build/worker/cpu-tests.cmake": "1e7c2e76131091df71f1184203ba788a771783de97578988217fe5f2b840e56e"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      }
+    },
+    "profiles": {
+      "control386": [
+        0,
+        0
+      ],
+      "plain386": [
+        0,
+        0
+      ],
+      "qualified386": [
+        0,
+        0
+      ],
+      "control486": [
+        0,
+        0
+      ],
+      "plain486": [
+        0,
+        0
+      ],
+      "qualified486": [
+        0,
+        0
+      ]
+    },
+    "halt": {
+      "control38610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "control386100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "control386350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain38610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain386100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain386350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified38610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified386100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified386350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "control48610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "control486100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "control486350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain48610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain486100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "plain486350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified48610": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified486100": "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "qualified486350": "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+    }
+  }
+}

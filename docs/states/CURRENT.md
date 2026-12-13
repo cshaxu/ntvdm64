@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P35 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P36 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P35 |
+| Identifier Mode | Ordinary T495 S17 P36 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify CPU event observation and ordering |
+| Objective | Verify CPU halt wait and quick tick requirements |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P35 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P36 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | CPU interrupt map update sites in supported profiles |
+| Similar-Issue Sweep | HALT and quick event consumers in supported profiles |
 
-[P34](../etc/evidence/t495-s17-p34.md) restored the serial XP clear and checked concurrent writers.
-Retained scope 1911 / 9427. Package 466C7184 dual-published with 886 units and threaded event controls.
+[P35](../etc/evidence/t495-s17-p35.md) restored direct XP event reads.
+Retained scope 1909 / 9417. Package 115C351D dual-published with 886 units and dual CPU HALT controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

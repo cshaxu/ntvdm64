@@ -41,7 +41,8 @@ set(notification_source "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/c_m
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${notification_source}")
 file(READ "${notification_source}" body)
 string(REPLACE "\r\n" "\n" body "${body}")
-set(projection "")
+string(REGEX MATCH "LOCAL volatile IUM32[ \t]+cpu_interrupt_map = 0;" projection "${body}")
+string(APPEND projection "\n")
 foreach(name IN ITEMS CPU_HW_INT_MASK CPU_SIGIO_EXCEPTION_MASK CPU_SAD_EXCEPTION_MASK
     CPU_RESET_EXCEPTION_MASK CPU_SIGALRM_EXCEPTION_MASK)
   string(REGEX MATCH "#define[ \t]+${name}[ \t]+\\(1 << [0-9]+\\)[ \t]*" part "${body}")
@@ -50,7 +51,7 @@ foreach(name IN ITEMS CPU_HW_INT_MASK CPU_SIGIO_EXCEPTION_MASK CPU_SAD_EXCEPTION
   endif()
   string(APPEND projection "${part}\n")
 endforeach()
-foreach(name IN ITEMS clear_any_thingies c_cpu_event_snapshot c_cpu_raise_event c_cpu_take_event)
+foreach(name IN ITEMS clear_any_thingies c_cpu_raise_event c_cpu_take_event)
   string(REGEX MATCH "(LOCAL|GLOBAL) (VOID|IUM32|IBOOL) ${name} IFN[01]\\([^\n]*\\)\n\\{" start "${body}")
   if(NOT start)
     message(FATAL_ERROR "Missing notification function: ${name}")

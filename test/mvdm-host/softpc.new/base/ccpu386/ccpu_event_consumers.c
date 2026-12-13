@@ -14,7 +14,6 @@ typedef long IS32;
 #define IFN1(t,n) (t n)
 #define IFN2(t,n,u,m) (t n, u m)
 
-static volatile LONG cpu_interrupt_map;
 static unsigned resets, ticks, sad, steps, io_calls;
 static int io_reassert;
 static int interrupt_enabled;
@@ -80,7 +79,7 @@ static void mvdm_softpc_ccpu_wait_signal(void) { ++signals; }
 #include "event-producer.inc"
 static int publish_after_snapshot;
 static IUM32 controlled_snapshot(void) {
-  IUM32 observed = c_cpu_event_snapshot();
+  IUM32 observed = cpu_interrupt_map;
   if (publish_after_snapshot) {
     publish_after_snapshot = 0;
     c_cpu_interrupt(CPU_TIMER_TICK, 0);
@@ -89,9 +88,9 @@ static IUM32 controlled_snapshot(void) {
 }
 static void quick_arm(void) {
   int start_trap = 0, nr_inst_break = 0;
-#define c_cpu_event_snapshot controlled_snapshot
+#define cpu_interrupt_map controlled_snapshot()
 #include "event-quick-arm.inc"
-#undef c_cpu_event_snapshot
+#undef cpu_interrupt_map
 }
 static void quick_arm_interleaving(void) {
   cpu_interrupt_map = 0; quick_mode = FALSE; signals = 0;
@@ -102,7 +101,7 @@ static void quick_arm_interleaving(void) {
   publish_after_snapshot = 1;
   quick_arm();
   assert(quick_mode && signals == 2);
-  assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
+  assert(cpu_interrupt_map & CPU_SIGALRM_EXCEPTION_MASK);
   /* The event bit survives; the overwritten quick hint delays reaching
    * the normal consumer rather than consuming or clearing the event. */
   assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
@@ -138,7 +137,7 @@ static void quick_escape_contract(void) {
   assert(quick_mode && !quick_dispatches && cpu_heartbeat == 0);
   assert(c_cpu_q_ev_get_calibration() == 1000);
   assert(c_cpu_q_ev_get_calibration() == 0);
-  assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
+  assert(cpu_interrupt_map & CPU_SIGALRM_EXCEPTION_MASK);
   /* A subsequent real producer clears the hint even with no quick event. */
   c_cpu_interrupt(CPU_TIMER_TICK, 0);
   assert(!quick_mode && c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
@@ -152,42 +151,45 @@ int main(void) {
   assert(c_cpu_q_ev_get_calibration() > 0);
   assert(c_cpu_q_ev_get_calibration() == 0);
   reset_consumer();
-  if (resets != 1 || (c_cpu_event_snapshot() & CPU_RESET_EXCEPTION_MASK)) {
+  if (resets != 1 || (cpu_interrupt_map & CPU_RESET_EXCEPTION_MASK)) {
     fputs("FAIL: HALT consumed RESET before normal reset handler\n", stderr); return 1;
   }
   reset_consumer(); assert(resets == 1);
   c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK | CPU_SIGALRM_EXCEPTION_MASK);
   reset_consumer(); assert(resets == 2);
-  assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
+  assert(cpu_interrupt_map & CPU_SIGALRM_EXCEPTION_MASK);
   timer_consumer(); assert(ticks == 1);
   timer_consumer(); assert(ticks == 1);
   c_cpu_interrupt(CPU_SAD_INT, 0); timer_consumer(); assert(sad == 1);
   c_cpu_interrupt(CPU_HW_INT, 0); interrupt_enabled = 1;
   steps = 0; halt_consumer(); assert(steps == 0);
-  assert(c_cpu_event_snapshot() & CPU_HW_INT_MASK);
+  assert(cpu_interrupt_map & CPU_HW_INT_MASK);
   assert(c_cpu_take_event(CPU_HW_INT_MASK));
   assert(!c_cpu_take_event(CPU_HW_INT_MASK));
   c_cpu_interrupt(CPU_HW_INT, 0); interrupt_enabled = 0;
-  irq_consumer(); assert(acknowledges == 0 && c_cpu_event_snapshot() & CPU_HW_INT_MASK);
+  steps = 0; halt_consumer(); /* masked INTR stays pending until RESET */
+  assert(steps == 1 && cpu_interrupt_map == (CPU_HW_INT_MASK | CPU_RESET_EXCEPTION_MASK));
+  reset_consumer(); assert(cpu_interrupt_map == CPU_HW_INT_MASK);
+  irq_consumer(); assert(acknowledges == 0 && cpu_interrupt_map & CPU_HW_INT_MASK);
   interrupt_enabled = 1; ack_result = -1; irq_consumer();
   assert(acknowledges == 1 && deliveries == 0);
   c_cpu_raise_event(CPU_HW_INT_MASK); ack_result = 9; reassert = 1;
   irq_consumer(); assert(acknowledges == 2 && deliveries == 1);
-  assert(c_cpu_event_snapshot() & CPU_HW_INT_MASK);
+  assert(cpu_interrupt_map & CPU_HW_INT_MASK);
   reassert = 0; irq_consumer(); assert(deliveries == 2);
   assert(hook_calls == 2);
   hook_handled = 1; c_cpu_raise_event(CPU_HW_INT_MASK);
   irq_consumer(); assert(hook_calls == 3 && deliveries == 2);
   cpu_interrupt_map=0;
   c_cpu_interrupt(CPU_SIGIO_EVENT, 0); reset_consumer();
-  assert(io_calls==1 && !(c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  assert(io_calls==1 && !(cpu_interrupt_map & CPU_SIGIO_EXCEPTION_MASK));
   reset_consumer(); assert(io_calls==1);
   io_reassert=1; c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); reset_consumer();
-  assert(io_calls==2 && (c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  assert(io_calls==2 && (cpu_interrupt_map & CPU_SIGIO_EXCEPTION_MASK));
   reset_consumer(); assert(io_calls==3);
   c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK | CPU_SIGIO_EXCEPTION_MASK);
   halt_consumer(); assert(io_calls==3);
-  reset_consumer(); assert(io_calls==3 && (c_cpu_event_snapshot() & CPU_SIGIO_EXCEPTION_MASK));
+  reset_consumer(); assert(io_calls==3 && (cpu_interrupt_map & CPU_SIGIO_EXCEPTION_MASK));
   reset_consumer(); assert(io_calls==4);
   cpu_interrupt_map=0; steps=0;
   c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); halt_consumer(); assert(io_calls==5);
