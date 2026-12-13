@@ -52,6 +52,12 @@ int main(void)
     assert(other_restores==1);
     save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_CGA; cursor_undisplay();
     assert(other_restores==2);
+    save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_EGA; cursor_EM_disabled=1;
+    cursor_undisplay();
+    assert(save_area_in_use && ega_restores==1);
+    cursor_EM_disabled=0;
+    cursor_undisplay(); cursor_undisplay();
+    assert(!save_area_in_use && ega_restores==2);
     puts("PASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained");
     return 0;
 }

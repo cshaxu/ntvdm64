@@ -1,0 +1,73 @@
+{
+  "package": "7E1FB7D1-4EE4-43A2-BFE8-EF59A7EDDCBA",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "C9AA807CEDFD7DCAE4D41F86D173F737E5409BF6694A8912F8477E7EC158489E",
+  "base": "0121f8c61",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3459,
+    35432
+  ],
+  "review": [
+    1916,
+    9450
+  ],
+  "reviewState": {
+    "proven": 151,
+    "pending": 1741,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c": {
+      "candidate": "b60486cf14eb387f50b27c4e1c8ead83a0eef482fa58d33a24b8d67625abb5b6"
+    }
+  },
+  "controls": {
+    "present": "PASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained",
+    "selected": "PASS saved text owner: graphics transition, page transition, single consumption; graphics dispatch retained",
+    "xpMode": "fail at 44: cells[slot]==0x0741 && !save_area_in_use && ega_restores==0",
+    "hostNow": "fail at 54: other_restores==1",
+    "unconditional": "fail at 48: writes==previous",
+    "page": "fail at 47: cells[slot]==0x0741 && cells[other]==0x1f42"
+  },
+  "diagnosticLines": [
+    5504,
+    5505,
+    5506,
+    5507,
+    5508,
+    5513,
+    5536,
+    5540,
+    5552,
+    5554,
+    5555,
+    5557,
+    5660,
+    5661,
+    5663
+  ]
+}

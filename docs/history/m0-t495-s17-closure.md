@@ -88,3 +88,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P17
 
 [Keyboard controls](../etc/evidence/t495-s17-p17.md) verify release identity and batch lifetime. Ledger 3459 / 35438, retained scope 1916 / 9457. S17 continues in P18. No Full closure claimed.
+
+## Reopened P18
+
+[Mouse controls](../etc/evidence/t495-s17-p18.md) verify saved cell ownership and mode transition dispatch. Ledger 3459 / 35432, retained scope 1916 / 9450. S17 continues in P19. No Full closure claimed.

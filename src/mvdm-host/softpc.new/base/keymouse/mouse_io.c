@@ -5529,12 +5529,13 @@ LOCAL void cursor_undisplay IFN0()
          *      the screen. This routine tolerates being called when the
          *      cursor isn't actually being displayed
          */
-    if (!save_area_in_use)
-        return;
-    save_area_in_use = FALSE;
-    switch (saved_cursor_kind)
-#line 5499
-        {
+#line 5504
+                if (save_area_in_use)
+                {
+                        save_area_in_use = FALSE;
+
+                        switch (saved_cursor_kind)
+                        {
     case MOUSE_SAVED_TEXT:
         software_text_cursor_undisplay();
         break;
@@ -5565,8 +5566,9 @@ LOCAL void cursor_undisplay IFN0()
 #line 5552
                             graphics_cursor_undisplay();
         break;
-#line 5556
                         }
+                }
+#line 5557
 #endif /* !NTVDM */
 #endif   //NEC_98
 }
@@ -5679,8 +5681,8 @@ GLOBAL void software_text_cursor_undisplay IFN0()
          */
         MOUSE_BYTE_ADDRESS text_address;
 
-
-	text_address = saved_text_address;
+        text_address = saved_text_address;
+#line 5660
 
         /*
          *      Stuff restored data and alert gvi
