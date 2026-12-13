@@ -8,10 +8,11 @@ export function bitmap(padding = 0) {
     b.fill(0x92, 1078, 129078);
     return b;
 }
-export function stream(image, distance = 1, marker = false) {
-    const chunks = [Buffer.from('authored IO container\0')];
-    for (let offset = 0; offset < image.length; offset += 8192) {
-        const plain = image.subarray(offset, offset + 8192), bytes = [];
+export function stream(image, distance = 1, marker = false, cm = false) {
+    const chunks = [Buffer.from(cm ? 'CM' : 'authored IO container\0')];
+    const block = cm ? 49152 : 8192;
+    for (let offset = 0; offset < image.length; offset += block) {
+        const plain = image.subarray(offset, offset + block), bytes = [];
         let bit = 0;
         function put(value, count) {
             for (let i = 0; i < count; ++i, ++bit) {
@@ -36,8 +37,14 @@ export function stream(image, distance = 1, marker = false) {
             }
         }
         const header = Buffer.alloc(8);
-        header.writeUInt16LE(0x8000 | (bytes.length + 4)); header.writeUInt16LE(plain.length, 2);
-        header.write('DS', 4); chunks.push(header, Buffer.from(bytes));
+        header.writeUInt16LE((cm ? 0 : 0x8000) | (bytes.length + 4)); header.writeUInt16LE(plain.length, 2);
+        header.write('DS', 4);
+        if (cm) {
+            chunks.push(Buffer.from([1]));
+            header[7] = 1;
+        }
+        chunks.push(header, Buffer.from(bytes));
     }
+    if (cm) chunks.push(Buffer.alloc(3));
     return Buffer.concat(chunks);
 }

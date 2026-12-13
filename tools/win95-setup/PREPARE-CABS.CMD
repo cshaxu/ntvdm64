@@ -20,7 +20,6 @@ findstr /i /c:"	mouse.drv	" "%WORK%\requested.tsv" >nul || exit /b 1
 findstr /i /c:"	command.com	" "%WORK%\requested.tsv" >nul || exit /b 1
 for /f "usebackq tokens=2-5 delims=	" %%A in ("%WORK%\cabs.tsv") do call :link "%%A" "%%B" "%%C" "%%D" || exit /b 1
 call :artwork WINBOOT.SYS || exit /b 1
-if not exist "%WORK%\LOGO.SYS" call :artwork SULOGO.SYS || exit /b 1
 for /f "usebackq tokens=2 delims=	" %%A in ("%WORK%\cabs.tsv") do call :payload "%%A" || exit /b 1
 set "MOUSE_CONFIGURED="
 set "COMMAND_CONFIGURED="
@@ -252,7 +251,6 @@ set /a "CRC=0x%CRC:~-4%" >nul
 exit /b %errorlevel%
 
 :artwork
-rem Resolve one priority across the entire media before considering fallback.
 if exist "%MEDIA%\%~1" call :logo "%MEDIA%\%~1" || exit /b 1
 for /f "usebackq tokens=1-3 delims=	" %%A in ("%WORK%\scan.tsv") do if /i "%%A"=="member" if /i "%%C"=="%~1" call :cab_logo "%%B" "%~1" || exit /b 1
 exit /b 0
@@ -265,19 +263,9 @@ call :logo "%ART_ROOT%\files\%~2"
 exit /b %errorlevel%
 
 :logo
-if /i "%~nx1"=="SULOGO.SYS" goto bitmap
 "%WINLOGO%" "%~1" "%WORK%\logo-next.sys"
 if "%errorlevel%"=="2" exit /b 0
 if errorlevel 1 exit /b 1
-goto compare
-
-:bitmap
-"%WINLOGO%" --bitmap "%~1"
-if "%errorlevel%"=="2" exit /b 0
-if errorlevel 1 exit /b 1
-copy /b "%~1" "%WORK%\logo-next.sys" >nul || exit /b 1
-
-:compare
 if exist "%WORK%\LOGO.SYS" (
   fc /b "%WORK%\LOGO.SYS" "%WORK%\logo-next.sys" >nul || (echo Conflicting boot artwork in media.& exit /b 1)
   del /q "%WORK%\logo-next.sys"

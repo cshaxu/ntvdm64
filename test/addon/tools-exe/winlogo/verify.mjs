@@ -22,6 +22,20 @@ for (const distance of [0, 1, 65, 321]) {
 }
 const good = stream(bitmap()), marker = Buffer.from('keep');
 await check('existing-output', good, null, marker);
+// Split the BMP header across two independently compressed records.
+const cm = stream(Buffer.concat([Buffer.alloc(49144), bitmap(), Buffer.alloc(12)]), 1, false, true);
+await check('cm-spanning', cm, bitmap());
+await check('cm-raw-prefix', Buffer.concat([Buffer.from([67,77,0,2,0,42,43]), cm.subarray(2)]), bitmap());
+await check('cm-truncated', cm.subarray(0, -1));
+await check('cm-ambiguous', stream(Buffer.concat([bitmap(), bitmap()]), 1, false, true));
+await check('mixed-duplicate', Buffer.concat([good, cm]));
+const corrupt = Buffer.from(cm);
+corrupt[10] = 2;
+await check('cm-unknown-ds', corrupt);
+const over = Buffer.from(cm);
+over.writeUInt16LE(65535, 3);
+await check('cm-block-size', over);
+await check('cm-no-image', stream(Buffer.alloc(65536), 1, false, true));
 await check('empty', Buffer.alloc(0));
 await check('truncated', good.subarray(0, -1));
 await check('duplicate', Buffer.concat([good, good]));

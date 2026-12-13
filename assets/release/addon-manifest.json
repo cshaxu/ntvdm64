@@ -48,7 +48,7 @@
     },
     {
       "name" : "bootlogo.asm",
-      "sha256" : "0E0B2C1AB835F2CED5DA847984D78422B360C35D2F3887DBDA32F7281C17AFBF"
+      "sha256" : "CE3D39D24015242EDE60C958A0D449A90AB1347EE505E7F5969317818F12C5CD"
     },
     {
       "name" : "root.asm",
@@ -56,7 +56,7 @@
     },
     {
       "name" : "init.asm",
-      "sha256" : "A2F4CF410B5955A27E7599B69699D655B02268439CDC6F4FA7AC19E6CCB0A890"
+      "sha256" : "79F984FFD92885AA0E5B093B129C7966B5AEC1CF1147BC291DE2885F53B9C139"
     },
     {
       "name" : "ios-init.asm",
@@ -77,7 +77,7 @@
   ],
   "validation" : "Unused offline RMM provider removed; real Win95 default-profile startup and DOS prompt inheritance passed; no original guest instructions changed; known exit 1 retained"
 ,
-"sha256":"92A8553855A2521FA4BCA739BB939EEDE63584082B15BEF2C2B139B77E67D07F"}
+"sha256":"940172FF32B121BD602E147C9908ECC66C0FF8F608EDCF41B78A3F1AD60E5D4F"}
 ,
 {
   "acceptance" : "candidate",
@@ -370,8 +370,8 @@
 {"id":"locale","file":"LOCALE.EXE","architecture":"amd64","source":"src/addon/tools-exe/locale/locale.c","sourceSha256":"25610C34571454E45D9E4CBAE0DF7B66E5007A9942108BA867B1B81B09F1E0B9","sources":[{"path":"src/addon/tools-exe/locale/locale.c","sha256":"25610c34571454e45d9e4cbae0df7b66e5007a9942108ba867b1b81b09f1e0b9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"F9DD611F488D8CD179B0B20E77C9AC8CE6FBB4BAC2DC2ED38B67A594129C6AC4"}
 ,
-{"id":"winlogo","file":"winlogo.exe","architecture":"amd64","source":"src/addon/tools-exe/winlogo/winlogo.c","sourceSha256":"58C1B94D7F2A22BCEA05AB54185D20C96CA4731374A52F18CAAD161DF0C4136D","sources":[{"path":"src/addon/tools-exe/winlogo/winlogo.c","sha256":"58c1b94d7f2a22bcea05ab54185d20c96ca4731374a52f18caad161df0c4136d"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/winlogo/LICENSE.txt","sha256":"e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"26EBD4F1A76769A46837261D7FFFBA472BFB34A987A241141A0D89C4B3BFECCE"}
+{"id":"winlogo","file":"winlogo.exe","architecture":"amd64","source":"src/addon/tools-exe/winlogo/winlogo.c","sourceSha256":"5FE330C767A138FFF3A13BD371BA1F8973FA0C444E8E2F97925FAB2C46DD65B1","sources":[{"path":"src/addon/tools-exe/winlogo/winlogo.c","sha256":"5fe330c767a138fff3a13bd371ba1f8973fa0c444e8e2f97925fab2c46dd65b1"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/winlogo/LICENSE.txt","sha256":"e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"2B65DEA12969C8E2541B98F1407931D98CB7DEF13DD1D4089CAA8DD9C84F42F4"}
 ,
 {"id":"nlsset","file":"NLSSET.COM","architecture":"dos16","source":"src/addon/tools-com/nlsset-com/nlsset.asm","sourceSha256":"0309C53EA7AFCA7838AFF305A11C5C5D5C4FE60FF301FE675A92F364B6F06BF9","sources":[{"path":"src/addon/tools-com/nlsset-com/nlsset.asm","sha256":"0309c53ea7afca7838aff305a11c5c5d5c4fe60ff301fe675a92f364b6f06bf9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"8B0A964EA10959F21C9A2F44D5D634C73B16E3AC09EE1AD51FBE25D4AD5880C6"}

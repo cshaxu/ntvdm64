@@ -90,6 +90,37 @@ static unsigned extract(const BYTE *input, DWORD size, DWORD at, BYTE *output)
     return complete_bitmap(output, total) ? total : 0;
 }
 
+/* A CM container compresses the whole boot image. Each record has a
+ * flag and stored size. Compressed records also give the decoded size.
+ * The bitmap can span records and need not start at a record boundary. */
+static unsigned unpack_cm(const BYTE *p, unsigned left, BYTE *out)
+{
+    unsigned total = 0;
+    while (left >= 3) {
+        unsigned type = *p, stored = word(p + 1), plain = stored;
+        p += 3;
+        left -= 3;
+        if (!type && !stored) return total;
+        if (type == 1) {
+            if (left < 2) return 0;
+            plain = word(p);
+            p += 2;
+            left -= 2;
+        } else if (type) return 0;
+        if (!plain || plain > MAX_BITMAP - total || stored > left) return 0;
+        if (type) {
+            if (stored < 4 || memcmp(p, "DS\0\1", 4) ||
+                !decode(p + 4, stored - 4, out + total, plain)) return 0;
+        } else {
+            memcpy(out + total, p, plain);
+        }
+        total += plain;
+        p += stored;
+        left -= stored;
+    }
+    return 0;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     BYTE *input = NULL, *scratch = NULL, *selected = NULL;
@@ -102,19 +133,31 @@ int wmain(int argc, wchar_t **argv)
         result = complete_bitmap(input, size) ? 0 : 2;
         goto done;
     }
-    if (argc != 3) { fwprintf(stderr, L"Usage: winlogo WINBOOT.SYS NEW-LOGO.SYS or winlogo --bitmap SULOGO.SYS\n"); return 64; }
+    if (argc != 3) { fwprintf(stderr, L"Usage: winlogo WINBOOT.SYS NEW-LOGO.SYS or winlogo --bitmap FILE\n"); return 64; }
     if (!read_all(argv[1], &input, &size)) { fputs("Cannot read input (maximum 16 MiB).\n", stderr); goto done; }
     scratch = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     selected = HeapAlloc(GetProcessHeap(), 0, MAX_BITMAP);
     if (!scratch || !selected) goto done;
     for (at = 0; size >= 8 && at <= size - 8; ++at) {
-        unsigned found;
-        if (memcmp(input + at + 4, "DS\0\0", 4)) continue;
-        found = extract(input, size, at, scratch);
-        if (!found) continue;
-        if (++matches > 1) break;
-        length = found;
-        memcpy(selected, scratch, length);
+        if (!memcmp(input + at, "CM", 2)) {
+            unsigned total = unpack_cm(input + at + 2, size - at - 2, scratch);
+            for (unsigned i = 0; i + PIXEL_END <= total; ++i) {
+                const BYTE *image = scratch + i;
+                if (!bitmap_header(image)) continue;
+                unsigned bytes = dword(image + 2);
+                if (bytes < PIXEL_END || bytes > total - i) continue;
+                if (++matches > 1) break;
+                length = bytes;
+                memcpy(selected, image, length);
+            }
+        } else if (!memcmp(input + at + 4, "DS\0\0", 4)) {
+            unsigned found = extract(input, size, at, scratch);
+            if (!found) continue;
+            if (++matches > 1) break;
+            length = found;
+            memcpy(selected, scratch, length);
+        }
+        if (matches > 1) break;
     }
     if (!matches) { result = 2; goto done; }
     if (matches != 1) { fputs("Expected exactly one complete DS-compressed 320x400x8 bitmap.\n", stderr); goto done; }

@@ -201,8 +201,7 @@ if (Media === 'me') {
 }
 const patch = file('PATCH');
 const logo = hashFile(path.join(patch, 'LOGO.SYS'));
-if (Media === 'me') assert.equal(logo, hashFile(path.join(work, 'catalogs/BASE2.CAB/files/SULOGO.SYS')));
-else {
+{
     const embedded = path.join(output, 'embedded.sys');
     const decode = await runOwned(payloadFile('winlogo.exe'),
         [path.join(work, 'catalogs/PRECOPY1.CAB/files/WINBOOT.SYS'), embedded],

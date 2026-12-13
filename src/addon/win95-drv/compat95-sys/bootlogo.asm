@@ -1,5 +1,5 @@
 ; Independently authored optional boot artwork receiver, not IO.SYS code.
-; Native WIN.COM calls AX=160Eh/BL=0 early. DX=0 explicitly declines its
+; Draw before DOS runs the installed WIN.COM. DX=0 on AX=160Eh/BL=0 declines its
 ; checksum-based planar-logo takeover; its ordinary display driver owns
 ; the next mode. No startup delay, host image, live patch or new launcher.
 ; Animation contract recovered from supplied IO.SYS (SHA in README): file
@@ -65,6 +65,91 @@ logo_multiplex:
  xor ax,ax
  iret
 .query:
+ inc word [cs:logo_status]
+ call logo_once
+ mov ax,[cs:logo_flag]
+ xor dx,dx                   ; no fabricated native planar checksum
+ iret
+.chain:
+ jmp multiplex               ; retain the existing complete provider chain
+
+; Enter before DOS consumes EXEC. WININIT and other programs never own the
+; boot screen. Match the absolute guest path emitted by the launch profile.
+logo_exec:
+ cmp ax,4b00h
+ jne jft_int21
+ cmp word [cs:logo_attempted],0
+ jne jft_int21
+ push ax
+ push cx
+ push si
+ push di
+ mov si,dx
+ mov di,root_path
+ mov cx,[cs:root_length]
+ sub cx,11                   ; keep the slash, omit SYSTEM.DAT and its NUL
+ call .match
+ jne .skip
+ mov di,.win
+ mov cx,8
+ call .match
+.skip:
+ pop di
+ pop si
+ pop cx
+ pop ax
+ jne jft_int21
+ call logo_once
+ cmp byte [cs:logo_active],0
+ je jft_int21
+ ; Preserve DOS's real return flags if EXEC fails or the child exits
+ ; without taking the display. A normal mode switch already unhooks us.
+ push bp
+ mov bp,sp
+ push word [ss:bp+6]
+ call far [cs:a_old_21]
+ pop bp
+ pushf
+ cmp byte [cs:logo_active],0
+ je .done
+ pushad
+ push ds
+ push es
+ xor ah,ah
+ mov al,[cs:logo_previous]
+ int 10h
+ pop es
+ pop ds
+ popad
+.done:
+ popf
+ jmp a_return_observed_flags
+.match:
+ mov al,[si]
+ cmp al,[cs:di]
+ je .next
+ or al,20h
+ mov ah,[cs:di]
+ or ah,20h
+ cmp ah,'a'
+ jb .return
+ cmp ah,'z'
+ ja .return
+ cmp al,ah
+ jne .return
+.next:
+ inc si
+ inc di
+ loop .match
+ xor al,al
+.return:
+ ret
+.win db 'WIN.COM',0
+
+logo_once:
+ cmp word [cs:logo_attempted],0
+ jne .done
+ inc word [cs:logo_attempted]
  pushf
  pushad
  push ds
@@ -74,25 +159,17 @@ logo_multiplex:
  push cs
  pop ds
  cld
- inc word [logo_status]
- cmp word [logo_attempted],0
- jne .queried
- inc word [logo_attempted]
- sti                        ; INT 2F entry clears IF; original IO.SYS permits ticks
+ sti
  call logo_show
- cli                        ; restore handler state before restoring saved flags
-.queried:
+ cli
  pop gs
  pop fs
  pop es
  pop ds
  popad
  popf
- mov ax,[cs:logo_flag]
- xor dx,dx                   ; no fabricated native planar checksum
- iret
-.chain:
- jmp multiplex               ; retain the existing complete provider chain
+.done:
+ ret
 
 logo_int10:
  pushf

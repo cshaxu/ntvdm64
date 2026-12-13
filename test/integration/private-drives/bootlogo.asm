@@ -3,6 +3,53 @@ bits 16
 org 100h
  push cs
  pop ds
+ cmp byte [80h],0
+ je child
+ mov sp,stack_end
+ mov bx,(stack_end-$$+100h+15)/16
+ mov ah,4ah
+ int 21h
+ jc failed
+ mov [parameters+4],cs
+ mov [parameters+8],cs
+ mov [parameters+12],cs
+ mov di,record
+ call vectors
+ mov dx,other
+ call execute
+ mov di,before
+ call diagnostic
+ cmp word [before+2],0
+ jne failed
+ mov dx,installed
+ call execute
+ ; Check the state before any AX=160Eh query. The child did not change mode.
+ mov di,before
+ call diagnostic
+ cmp word [before],0
+ jne failed
+ cmp word [before+2],1
+ jne failed
+ cmp word [before+4],1
+ jne failed
+ cmp word [before+6],1
+ jne failed
+ mov di,final_vectors
+ call vectors
+ jmp save
+execute:
+ mov bx,parameters
+ mov ax,4b00h
+ int 21h
+ jc failed
+ push cs
+ pop ds
+ mov ah,4dh
+ int 21h
+ test ax,ax
+ jnz failed
+ ret
+child:
  mov di,record
  call vectors
  mov ax,160eh
@@ -28,6 +75,7 @@ org 100h
  mov di,final_vectors
  call vectors
  sti
+save:
  mov dx,filename
  xor cx,cx
  mov ah,3ch
@@ -110,3 +158,9 @@ palette_after: times 768 db 0
 retired: times 16 db 0
 final_vectors: times 8 db 0
 record_end:
+other db 'C:\WIN.COM',0
+installed db 'C:\Windows\win.com',0
+parameters dw 0,tail,0,5ch,0,6ch,0
+tail db 0,13
+times 512 db 0
+stack_end:

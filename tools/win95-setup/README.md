@@ -176,13 +176,12 @@ unchanged. Win95, Win98 and Me installed profiles use this same mechanism.
 
 ## Original boot artwork
 
-APPLY checks loose files and cabinet members across the media. It first
-tries to decode a DS-compressed bitmap from WINBOOT.SYS. Only when no
-supported embedded image is available does it look for a complete SULOGO.SYS
-bitmap (including Windows Me). Valid copies at the chosen priority must
-agree. Ambiguous decodes, conflicting images and I/O failures stop staging.
+APPLY checks loose and cabinet copies of WINBOOT.SYS across the media.
+WINLOGO decodes standalone DS bitmap chains and CM-compressed boot images.
+Valid images must agree. Ambiguous decodes, conflicting images and I/O
+failures stop staging.
 
-If neither source supplies a usable image, preparation continues without
+If WINBOOT.SYS supplies no usable image, preparation continues without
 creating LOGO.SYS. Otherwise APPLY stages the original bytes in PATCH and
 SETUP copies them to the installed Windows/PATCH directory. WIN enables
 COMPAT95 display and handoff with /LOGO only when that file exists.

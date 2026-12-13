@@ -37,9 +37,11 @@ fs.writeFileSync(boot, 'No embedded image');
 fs.writeFileSync(alternate, 'Truncated');
 await prepare('invalid');
 fs.writeFileSync(alternate, second);
-await prepare('fallback', second);
+await prepare('ignore-alternate');
+fs.writeFileSync(boot, stream(Buffer.concat([Buffer.alloc(50000), first]), 1, false, true));
+await prepare('embedded-cm', first);
 fs.writeFileSync(boot, stream(first));
-await prepare('preferred', first);
+await prepare('embedded-ds', first);
 // An existing owner backup must survive even when there is no PATCH yet.
 const cabName = fs.readdirSync(media).find(n => /\.cab$/i.test(n));
 const saved = fs.readFileSync(path.join(media, cabName));
@@ -69,4 +71,4 @@ const badPack = await runOwned(bin('CAB.EXE'), ['pack', input, stale], {
 assert.equal(badPack.exit, 0);
 await prepare('bad-crc', null, false, stale);
 assert.match(fs.readFileSync(path.join(root, 'bad-crc.log'), 'utf8'), /Source checksum mismatch/);
-console.log('PASS absent, invalid, fallback, preferred, backup collision, malformed CAB and stale CRC');
+console.log('PASS absent, invalid, ignored alternate, embedded CM/DS, backup collision, malformed CAB and stale CRC');

@@ -56,7 +56,14 @@ init:
  pop es
  mov eax,[es:21h*4]
  mov [a_old_21],eax
- mov word [es:21h*4],jft_int21
+ mov ax,jft_int21
+%ifndef COMPAT95_NO_LOGO
+ cmp byte [logo_enabled],0
+ je .install21
+ mov ax,logo_exec
+.install21:
+%endif
+ mov [es:21h*4],ax
  mov [es:21h*4+2],cs
  mov eax,[es:13h*4]
  mov [d_old13],eax
