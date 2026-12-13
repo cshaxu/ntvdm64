@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P65 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P66 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P65 |
+| Identifier Mode | Ordinary T495 S17 P66 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review C-VID chained transfer templates by rule and memory footprint |
+| Objective | Review remaining C-VID templates and direct versus scalar callers |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P65 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P66 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P64](../etc/evidence/t495-s17-p64.md) reduced PIC dispatch state. Retained 1884 / 9249. Dual package 02F37F6E passed 1068 units and 28 targeted runs.
+[P65](../etc/evidence/t495-s17-p65.md) aligned C-VID templates. Retained 1851 / 8949. Single publication 997A012D passed 1068 unit runs and Full 37/37. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) admitted by owner for hardware restart handoff. P1 traces reset ownership before any product change. S12 retains the first-login stall. T495 retains the single local execution slot.
 

@@ -1,0 +1,1408 @@
+{
+  "base": "84cea5458",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "443e5711",
+  "package": "997A012D-954C-4F76-BB03-3A7A5BD1F391",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "273B9507EBD6B3D3F60BCE3D1AD501F0946039B9F338E18D6A6ABF01D71917AF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D6758C2590376F180D0543669000B44827F212920EC8C336986E55EF93178EFD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "1162D6603E291337FAC56B32AE3DABFC780523EB3E99FE432B4EE16E706D4E47"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "EABB268B779B2996EFB7D8F665B5DC7884A2911B0DCD7E2345B1FEC5B6AA17A6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "4941DD70A2042A97497FE76A77D6A757FCA76B8CF0F47C0F56E255E7055C29FF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "A7F68538A09A9298414CB834D3680D4D990DB0DBC756436AA3B0C9A89C7A1517"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "AF470A9412F5AA290FDA77A15E3214F1347D7172C0597676A900658C05F268E6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "21D5BAEAD583C98D23119BA16E569032E33C44A695CF99036C216B5C646B72FC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "5FE8CE44CBA89DC401C99C6AD5E55645874B58C187781514460D17D72AD9ACD5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "70AFED6D67AA24A605CA9428CA3C2A6CB992AEDFE9EB9C2135C8F4F9318F25AA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "16AF7FC15023ACAE272E4853BB574C5AA449DCCDE144CCAEB9D2E905E898DE77"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "59CD838F82F439EE94DA16A0BE6D9B83DF3DA04F247DA4C7A892419E9E768A15"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "CD80F28812EA0B90ED5E44279416754E22BEFCFC69D8386661836127F1E679E7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "305CAC49F0FB5A123F60FFC366A0CC16C53E4B87CE10E57C3749451720873607"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "305CAC49F0FB5A123F60FFC366A0CC16C53E4B87CE10E57C3749451720873607"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1426,
+    "buildMs": 205484,
+    "executionMs": 106902,
+    "elapsedMs": 252526,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "inputs": {
+    "src/mvdm-templates/new/cvidc/clear.tpl": null,
+    "src/mvdm-templates/new/cvidc/sevid000.c.in": "effa57e75b868af4d3fbc58c28082654b55390ce903ce2a3cef0a08548818ee7",
+    "src/mvdm-templates/new/cvidc/sevid001.c.in": "e42025388971ab026e917dd0c7d18532913a8cc030995063dcb65447d5cba5dc",
+    "src/mvdm-templates/new/cvidc/sevid016.c.in": "17d28c78ecf3d2b7d364236a2bfab867e955067140ab4fdefd12aa2b174f68c9",
+    "src/mvdm-templates/new/cvidc/sevid017.c.in": "546d10ff2f6ebe31a49203ca7f523a1c2bb921e3e6e2241a721cde86363302ff",
+    "src/mvdm-templates/new/cvidc/sevid018.c.in": "fe86b914bbca8650c292626953ee90c7eecc58c7bfa4d0b922773094ae02a89e",
+    "src/mvdm-templates/new/cvidc/sevid019.c.in": "8c5eb0523ded5719f6c1130d2d2a77ca01785bc88f5ec88fc6cf68956f3b7a17",
+    "src/mvdm-templates/new/cvidc/sevid020.c.in": "1636a9c3db0aa059e49cfc245c7e3a0e29c57f9d5eaa11bda450c2f9a76ac3e4",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "19b526443271c51ac3059eb9b4ae632c50ec48eb9bde7e661a5917f5093eae9a",
+    "test/support/cvid-templates.test.mjs": "491da718aac32a5637a5e69355da84e3e8ed68f58112aa689465ab53c7ff70fc",
+    "test/support/cvid-local-storage.test.mjs": "72f8b6a307c9edd35a3b190f6cab508ed6dad52d019cec2f5c93679cccc62fde"
+  },
+  "reverse": {
+    "X12383": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      869,
+      1,
+      868,
+      1,
+      "replace",
+      "T495 S17 P65. S_2089 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12384": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      1110,
+      1,
+      1107,
+      1,
+      "replace",
+      "T495 S17 P65. S_2093 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12385": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      1368,
+      1,
+      1365,
+      1,
+      "replace",
+      "T495 S17 P65. S_2097 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12394": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      1739,
+      1,
+      1735,
+      1,
+      "replace",
+      "T495 S17 P65. S_2101 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12399": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      2029,
+      1,
+      2023,
+      1,
+      "replace",
+      "T495 S17 P65. S_2105 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12400": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      2053,
+      1,
+      2047,
+      1,
+      "replace",
+      "T495 S17 P65. S_2105 SHIFT 24 places the top byte without altering bit 23. XP failed the CHAIN4 control. See t495-s17-p65.md."
+    ],
+    "X12401": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      2421,
+      1,
+      2415,
+      1,
+      "replace",
+      "T495 S17 P65. S_2109 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12402": [
+      "src/mvdm-templates/new/cvidc/sevid000.c.in",
+      2987,
+      1,
+      2977,
+      1,
+      "replace",
+      "T495 S17 P65. S_2117 Full first definition protects the later DWORD read. See t495-s17-p65.md."
+    ],
+    "X12407": [
+      "src/mvdm-templates/new/cvidc/sevid017.c.in",
+      821,
+      1,
+      821,
+      0,
+      "delete",
+      "T495 S17 P65. S_2630 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12408": [
+      "src/mvdm-templates/new/cvidc/sevid017.c.in",
+      926,
+      1,
+      924,
+      0,
+      "delete",
+      "T495 S17 P65. S_2632 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12410": [
+      "src/mvdm-templates/new/cvidc/sevid017.c.in",
+      1335,
+      1,
+      1296,
+      0,
+      "delete",
+      "T495 S17 P65. S_2636 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12411": [
+      "src/mvdm-templates/new/cvidc/sevid017.c.in",
+      1423,
+      1,
+      1383,
+      0,
+      "delete",
+      "T495 S17 P65. S_2638 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12413": [
+      "src/mvdm-templates/new/cvidc/sevid017.c.in",
+      1522,
+      1,
+      1481,
+      1,
+      "replace",
+      "T495 S17 P65. S_2639 Odd DWORD fill requires rotated lanes. XP statement failed isolated VRAM comparison. See t495-s17-p65.md."
+    ],
+    "X12416": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      1283,
+      1,
+      1257,
+      0,
+      "delete",
+      "T495 S17 P65. S_2666 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12417": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      1388,
+      1,
+      1360,
+      0,
+      "delete",
+      "T495 S17 P65. S_2668 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12419": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      1797,
+      1,
+      1732,
+      0,
+      "delete",
+      "T495 S17 P65. S_2672 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12420": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      1885,
+      1,
+      1819,
+      0,
+      "delete",
+      "T495 S17 P65. S_2674 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12422": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      1984,
+      1,
+      1917,
+      1,
+      "replace",
+      "T495 S17 P65. S_2675 Odd DWORD fill requires rotated lanes. XP statement failed isolated VRAM comparison. See t495-s17-p65.md."
+    ],
+    "X12423": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      2698,
+      1,
+      2581,
+      0,
+      "delete",
+      "T495 S17 P65. S_2684 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12424": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      2803,
+      1,
+      2684,
+      0,
+      "delete",
+      "T495 S17 P65. S_2686 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12426": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      3212,
+      1,
+      3056,
+      0,
+      "delete",
+      "T495 S17 P65. S_2690 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12427": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      3300,
+      1,
+      3143,
+      0,
+      "delete",
+      "T495 S17 P65. S_2692 Preserve r3 through the call. XP truncated input. One-line deletion replaces two width conversions. See t495-s17-p65.md."
+    ],
+    "X12429": [
+      "src/mvdm-templates/new/cvidc/sevid018.c.in",
+      3399,
+      1,
+      3241,
+      1,
+      "replace",
+      "T495 S17 P65. S_2693 Odd DWORD fill requires rotated lanes. XP statement failed isolated VRAM comparison. See t495-s17-p65.md."
+    ],
+    "X12430": [
+      "src/mvdm-templates/new/cvidc/sevid019.c.in",
+      2131,
+      1,
+      1953,
+      1,
+      "replace",
+      "T495 S17 P65. S_2703 Odd DWORD fill requires rotated lanes. XP statement failed isolated VRAM comparison. See t495-s17-p65.md."
+    ],
+    "X12431": [
+      "src/mvdm-templates/new/cvidc/sevid019.c.in",
+      2144,
+      2,
+      1966,
+      2,
+      "replace",
+      "T495 S17 P65. S_2703 Odd DWORD fill requires rotated lanes. XP statement failed isolated VRAM comparison. See t495-s17-p65.md."
+    ]
+  },
+  "dirty": {
+    "386live": [
+      "MOVES cases=256 failed=256 noncontiguous=184",
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "386paired": [
+      "MOVES cases=256 failed=0 noncontiguous=188",
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "486live": [
+      "MOVES cases=256 failed=256 noncontiguous=184",
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "486paired": [
+      "MOVES cases=256 failed=0 noncontiguous=188",
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ]
+  },
+  "controls": {
+    "3860002053": [
+      1,
+      [
+        "FAIL line 399: !bad[i]",
+        "FAIL line 1078: check_chain4_reads(planes)==0",
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "3860171522": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "3860181984": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "3860183399": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "3860192131": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "3860192144": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=80 dirty=0"
+      ]
+    ],
+    "386slot0": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot869": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot1110": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot1368": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot1739": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot2029": [
+      1,
+      [
+        "FAIL line 399: !bad[i]",
+        "FAIL line 1078: check_chain4_reads(planes)==0",
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386slot2421": [
+      1,
+      [
+        "FAIL line 267: failures == 0",
+        "FAIL line 506: check_chain2_dword_reads(planes) == 0",
+        "FAIL line 1076: check_chain2_rules(planes)==0"
+      ]
+    ],
+    "386slot2987": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "386flags": [
+      "/DSPC386"
+    ],
+    "4860002053": [
+      1,
+      [
+        "FAIL line 399: !bad[i]",
+        "FAIL line 1078: check_chain4_reads(planes)==0",
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "4860171522": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "4860181984": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "4860183399": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "4860192131": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=90 dirty=0"
+      ]
+    ],
+    "4860192144": [
+      1,
+      [
+        "FAIL line 806: bad==0 && dirty==0",
+        "FAIL line 1076: check_chain2_rules(planes)==0",
+        "CVID spans=3400 VRAM=80 dirty=0"
+      ]
+    ],
+    "486slot0": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot869": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot1110": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot1368": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot1739": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot2029": [
+      1,
+      [
+        "FAIL line 399: !bad[i]",
+        "FAIL line 1078: check_chain4_reads(planes)==0",
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486slot2421": [
+      1,
+      [
+        "FAIL line 267: failures == 0",
+        "FAIL line 506: check_chain2_dword_reads(planes) == 0",
+        "FAIL line 1076: check_chain2_rules(planes)==0"
+      ]
+    ],
+    "486slot2987": [
+      0,
+      [
+        "CVID spans=3400 VRAM=0 dirty=0"
+      ]
+    ],
+    "486flags": [
+      "/DSPC486"
+    ],
+    "results486live": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results486xp": [
+      1,
+      "CVID spans=3400 VRAM=800 dirty=0"
+    ],
+    "results486candidate": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results4862630": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "results4862632": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "results4862636": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "results4862638": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "results4862666": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "results4862668": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "results4862672": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "results4862674": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "results4862684": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results4862686": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results4862690": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results4862692": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results386live": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "results386xp": [
+      1,
+      "CVID spans=3400 VRAM=800 dirty=0"
+    ],
+    "results386candidate": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "srtest486live": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "srtest486xp": [
+      1,
+      "CVID spans=3400 VRAM=1200 dirty=0"
+    ],
+    "srtest486candidate": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "srtest4862630": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862632": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest4862636": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862638": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest4862666": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862668": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest4862672": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862674": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest4862684": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862686": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest4862690": [
+      1,
+      "CVID spans=3400 VRAM=20 dirty=0"
+    ],
+    "srtest4862692": [
+      1,
+      "CVID spans=3400 VRAM=180 dirty=0"
+    ],
+    "srtest386live": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ],
+    "srtest386xp": [
+      1,
+      "CVID spans=3400 VRAM=1200 dirty=0"
+    ],
+    "srtest386candidate": [
+      0,
+      "CVID spans=3400 VRAM=0 dirty=0"
+    ]
+  },
+  "templates": {
+    "clear.tpl": {
+      "before": [
+        1,
+        2,
+        0
+      ],
+      "after": [
+        0,
+        0,
+        0
+      ],
+      "xp_restored": [],
+      "reverse": []
+    },
+    "sevid000.c.in": {
+      "before": [
+        72,
+        107,
+        117
+      ],
+      "after": [
+        67,
+        72,
+        82
+      ],
+      "xp_restored": [
+        850,
+        937,
+        1096,
+        1349,
+        1538,
+        1540,
+        1549,
+        1551,
+        1621,
+        1623,
+        1629,
+        1631,
+        1632,
+        1633,
+        1642,
+        1644,
+        1652,
+        1654,
+        1667,
+        1669,
+        1677,
+        1679,
+        1688,
+        1690,
+        1696,
+        1698,
+        1699,
+        1700,
+        1720,
+        1807,
+        1828,
+        1830,
+        1839,
+        1841,
+        1873,
+        1875,
+        1884,
+        1886,
+        2015,
+        2048,
+        2049,
+        2367,
+        2973
+      ],
+      "reverse": [
+        869,
+        1110,
+        1368,
+        1739,
+        2029,
+        2053,
+        2421,
+        2987
+      ]
+    },
+    "sevid001.c.in": {
+      "before": [
+        27,
+        39,
+        42
+      ],
+      "after": [
+        26,
+        30,
+        33
+      ],
+      "xp_restored": [
+        1470,
+        1491,
+        1493,
+        1502,
+        1504,
+        1536,
+        1538,
+        1547,
+        1549
+      ],
+      "reverse": []
+    },
+    "sevid016.c.in": {
+      "before": [
+        8,
+        14,
+        59
+      ],
+      "after": [
+        7,
+        7,
+        57
+      ],
+      "xp_restored": [
+        4296,
+        4297
+      ],
+      "reverse": []
+    },
+    "sevid017.c.in": {
+      "before": [
+        46,
+        68,
+        201
+      ],
+      "after": [
+        38,
+        33,
+        185
+      ],
+      "xp_restored": [
+        817,
+        820,
+        921,
+        925,
+        982,
+        1213,
+        1214,
+        1331,
+        1334,
+        1418,
+        1422,
+        1479,
+        1497,
+        1505,
+        1506,
+        2099,
+        2100,
+        2384,
+        2615,
+        2616,
+        2881
+      ],
+      "reverse": [
+        821,
+        926,
+        1335,
+        1423,
+        1522
+      ]
+    },
+    "sevid018.c.in": {
+      "before": [
+        56,
+        83,
+        213
+      ],
+      "after": [
+        42,
+        31,
+        189
+      ],
+      "xp_restored": [
+        1159,
+        1160,
+        1279,
+        1282,
+        1383,
+        1387,
+        1444,
+        1675,
+        1676,
+        1793,
+        1796,
+        1880,
+        1884,
+        1941,
+        1959,
+        1967,
+        1968,
+        2574,
+        2575,
+        2694,
+        2697,
+        2798,
+        2802,
+        2859,
+        3090,
+        3091,
+        3208,
+        3211,
+        3295,
+        3299,
+        3356,
+        3374,
+        3382,
+        3383
+      ],
+      "reverse": [
+        1283,
+        1388,
+        1797,
+        1885,
+        1984,
+        2698,
+        2803,
+        3212,
+        3300,
+        3399
+      ]
+    },
+    "sevid019.c.in": {
+      "before": [
+        54,
+        126,
+        423
+      ],
+      "after": [
+        51,
+        64,
+        420
+      ],
+      "xp_restored": [
+        2124,
+        2129,
+        2132,
+        2133,
+        2138
+      ],
+      "reverse": [
+        2131,
+        2144
+      ]
+    },
+    "sevid020.c.in": {
+      "before": [
+        13,
+        24,
+        64
+      ],
+      "after": [
+        13,
+        15,
+        64
+      ],
+      "xp_restored": [],
+      "reverse": []
+    }
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7370
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "scope": {
+    "verify": 1297,
+    "proven": 531,
+    "held": 23
+  },
+  "back": {
+    "386paired": "MOVES cases=512 failed=0 noncontiguous=408 hash=f2f7927c",
+    "386live": "MOVES cases=512 failed=512 noncontiguous=404 hash=f2f7927c",
+    "486paired": "MOVES cases=512 failed=0 noncontiguous=408 hash=f2f7927c",
+    "486live": "MOVES cases=512 failed=512 noncontiguous=404 hash=f2f7927c"
+  },
+  "five": {
+    "386instpaireda5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "386instskipa5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "386instwidea5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "386instxp00": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "386instxpff": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "386plainpaired00": "pass",
+    "386plainpaired55": "pass",
+    "386plainpaireda5": "pass",
+    "386plainpairedaa": "pass",
+    "386plainpairedff": "pass",
+    "386plainpairedraw": "pass",
+    "386plainskipa5": "pass",
+    "386plainskipraw": "pass",
+    "386plainwidea5": "pass",
+    "386plainwideraw": "pass",
+    "386plainxp00": "pass",
+    "386plainxp55": "pass",
+    "386plainxpa5": "pass",
+    "386plainxpaa": "pass",
+    "386plainxpff": "pass",
+    "386plainxpraw": "pass",
+    "486instpaireda5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "486instskipa5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "486instwidea5": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "486instxp00": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "486instxpff": [
+      [
+        "0",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "1",
+        "253",
+        "01b2bf3e",
+        "b9814500"
+      ],
+      [
+        "2",
+        "6",
+        "5cf6ae60",
+        "41a74b20"
+      ],
+      [
+        "3",
+        "6",
+        "1b428600",
+        "2ebb9200"
+      ],
+      [
+        "4",
+        "253",
+        "01b2bf3e",
+        "45c02080"
+      ]
+    ],
+    "486plainpaired00": "pass",
+    "486plainpaired55": "pass",
+    "486plainpaireda5": "pass",
+    "486plainpairedaa": "pass",
+    "486plainpairedff": "pass",
+    "486plainpairedraw": "pass",
+    "486plainskipa5": "pass",
+    "486plainskipraw": "pass",
+    "486plainwidea5": "pass",
+    "486plainwideraw": "pass",
+    "486plainxp00": "pass",
+    "486plainxp55": "pass",
+    "486plainxpa5": "pass",
+    "486plainxpaa": "pass",
+    "486plainxpff": "pass",
+    "486plainxpraw": "pass"
+  },
+  "full": {
+    "elapsedMs": 520102,
+    "gates": {
+      "guest-media": "passed",
+      "native-monitor": "passed",
+      "console-input-batch": "passed",
+      "ntvdm-export-ordinals": "passed",
+      "ntvdmd-live": "passed",
+      "rpc": "passed",
+      "native-gui": "passed",
+      "wow-frontiers": "passed",
+      "version-negatives": "passed",
+      "strict-dir": "passed",
+      "win30-enhanced": "passed",
+      "dos-install-drivers": "passed",
+      "Console-17": "passed",
+      "guest-audio": "passed",
+      "modern-edit-return": "passed",
+      "dos-redirector-netapi": "passed",
+      "cooked-return": "passed",
+      "Window-17": "passed",
+      "rapid-relaunch": "passed",
+      "win31-standard": "passed",
+      "interactive-relaunch": "passed",
+      "dos-vdd-devices": "passed",
+      "session-isolation": "passed",
+      "patch-relocation": "passed",
+      "retirement-wiring": "passed",
+      "keyb-tsr-exit": "passed",
+      "nested-window-handoff": "passed",
+      "mixed-batch-hooks": "passed",
+      "win31-desktop-audio": "passed",
+      "dos4gw-nesticle": "passed",
+      "compat95-version": "passed",
+      "wow-native-launch": "passed",
+      "compat95-xms": "passed",
+      "wow-sol-options": "passed",
+      "win95-desktop-audio": "passed",
+      "fatcmp95": "passed",
+      "guest-lfn": "passed"
+    }
+  }
+}

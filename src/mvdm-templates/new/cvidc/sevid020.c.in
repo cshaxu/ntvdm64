@@ -792,13 +792,6 @@ switch ( id )
 	*((IUH	*)(LocalIUH+1))	=	*((IUH	*)&(r3))	;	
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
-	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG) * 2u;
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
-		*((IU32 *)&(r2) + REGLONG) -= *((IU32 *)&(r3) + REGLONG) - 2u;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -1094,12 +1087,10 @@ switch ( id )
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
 	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG);
-	if (*((IU32 *)&(r3) + REGLONG) != 0)
-	{
+	if (*((IU32 *)&(r3) + REGLONG) == 0) goto L21_239if_d;
 		*((IU32 *)&(r2) + REGLONG) -= *((IU32 *)&(r3) + REGLONG) - 1u;
 	*((IUH *)&(r21)) = (IS32)(1364);
 	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
-	}
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	

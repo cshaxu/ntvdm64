@@ -276,3 +276,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P64
 
 [Interrupt acknowledgement](../etc/evidence/t495-s17-p64.md) removed duplicate IRQ state. Ledger 3423 / 35225, retained 1884 / 9249. Medium passed. S17 continues in P65.
+
+## Reopened P65
+
+[C-VID convergence](../etc/evidence/t495-s17-p65.md) reduced 33 points and 300 lines. Ledger 3390 / 34925, retained 1851 / 8949. Single publication by owner instruction. Full passed. S17 continues in P66.

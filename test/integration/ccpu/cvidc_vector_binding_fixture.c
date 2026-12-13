@@ -724,6 +724,8 @@ static int check_chain2_rules(IU8 *planes)
             rule_mode=mode; rule_parity=parity; rule_slot=slot;
             c_ev_write_ptr = chain2_evid[mode];
             setMarkPointers(0);
+            /* Mode 3 needs set/reset bits enabled to expose a truncated input. */
+            setVideosr_masked_val(mode == 3 ? 0xffffffffu : 0);
             setVideolatches(mode == 1 ? 0xd4c3b2a1u : 0);
             memset(planes, 0x5a, sizeof(image));
             for (i = 0; i < bytes; ++i) {
@@ -765,6 +767,38 @@ static int check_chain2_rules(IU8 *planes)
                     mode,offset,slot,count,getVideodirty_low(),getVideodirty_high(),getVideodirty_total());
             }
         }
+
+        {
+            /* Direct CHAIN2 move vectors delegate marking to the scalar writers.
+               Check the actual changed plane bytes, including the interleaved gaps. */
+            unsigned failed = 0, total = 0;
+            for (mode = 0; mode < 4; ++mode)
+            for (parity = 0; parity < 4; ++parity)
+            for (slot = 0; slot < 2; ++slot)
+            for (count = 1; count <= 8; ++count) {
+                offset = 0x100 + parity;
+                bytes = count << slot;
+                c_ev_write_ptr = chain2_evid[mode];
+                setMarkPointers(2);
+                setVideov7_bank_vid_copy_off(0);
+                memset(marks,0,sizeof(marks));
+                memset(planes,0x5a,sizeof(image));
+                setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
+                r1=(IUH)Gdp; r2=offset; r3=(IHPE)(input+32); r4=count; r5=1;
+                if (slot) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),count,TRUE);
+                else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),count,TRUE);
+                ++total;
+                for (j = 0; j < sizeof(image); ++j) {
+                    if (planes[j] != 0x5a && !marks[j / 16]) break;
+                }
+                if (getVideodirty_total()!=bytes || j != sizeof(image)) {
+                    if (++failed < 5) fprintf(stderr,"MOVE mode=%u offset=%x slot=%u bytes=%u got=%u\n",mode,offset,slot,bytes,getVideodirty_total());
+                }
+            }
+            fprintf(stderr,"MOVES cases=%u failed=%u\n",total,failed);
+            CHECK(total == 256 && failed == 0);
+        }
+        setVideosr_masked_val(0);
         setVideov7_bank_vid_copy_off(0);
         setMarkPointers(0);
         fprintf(stderr,"CVID spans=%u VRAM=%u dirty=%u\n",cases,bad,dirty);
@@ -1018,6 +1052,14 @@ int main(void)
             CHECK(memory[i+1]==(IU8)value && memory[i+2]==(IU8)(value>>8) &&
                   memory[i+3]==(IU8)(value>>16) && memory[i+4]==(IU8)(value>>24));
             CHECK(Sas.Sas_dw_at(0xa0000+i)==value);
+            /* SAS can split a DWORD without entering either DWORD rule. */
+            r1=(IUH)Gdp; r2=0xa5a5a5a5u; r3=i;
+            simple_read_evid.d_read(i);
+            CHECK((IU32)r2==value);
+            setVideorplane(memory+1);
+            r1=(IUH)Gdp; r2=0xa5a5a5a5u; r3=i;
+            read_mode0_evid[2].d_read(i);
+            CHECK((IU32)r2==value);
             CHECK(memory[0]==0xa5 && memory[257]==0xa5);
         }
         gvi_pc_low_regen=saved_base;
