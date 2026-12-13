@@ -1,0 +1,800 @@
+{
+  "package": "44A6CD96-1D1B-4EC7-8ACC-DE031863D4EE",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "15C3A6BE44EE7180A4A124D8128EAC2F91E013FE07CD6E8135DD4BDCF31D460C",
+  "base": "7248c6b89",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1052,
+      "buildMs": 175233,
+      "executionMs": 86222,
+      "elapsedMs": 209235
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3449,
+    35334
+  ],
+  "review": [
+    1907,
+    9361
+  ],
+  "reviewState": {
+    "proven": 355,
+    "pending": 1528,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "b18c7f1be01c86d2daaeeb5ebcbe706a8e857e2a077d930d6db247344692bcce",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "eeb5d31fc78bff87cec931bfb27d93ac5babd11cba7e306a3456ca8b34723ab7"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "strengthlive486185": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "strengthblank486185": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "strengthirq486185": [
+        1,
+        ""
+      ],
+      "strengthfault486185": [
+        1,
+        ""
+      ],
+      "strengthesp486185": [
+        1,
+        ""
+      ],
+      "strengthafterPresent486185": [
+        1,
+        ""
+      ],
+      "strengthlive386185": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "strengthblank386185": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "strengthirq386185": [
+        1,
+        ""
+      ],
+      "strengthfault386185": [
+        1,
+        ""
+      ],
+      "strengthesp386185": [
+        1,
+        ""
+      ],
+      "strengthafterPresent386185": [
+        1,
+        ""
+      ],
+      "iretlive486185": [
+        0,
+        "wide=0 ip=1200 sp=800 lock=1\nwide=1 ip=1300 sp=800 lock=1\nPASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "iretfast486185": [
+        0,
+        "wide=0 ip=3000 sp=806 lock=1\nwide=1 ip=3000 sp=80c lock=1\nPASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "iretlive386185": [
+        0,
+        "wide=0 ip=1200 sp=800 lock=1\nwide=1 ip=1300 sp=800 lock=1\nPASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "iretfast386185": [
+        0,
+        "wide=0 ip=3000 sp=806 lock=1\nwide=1 ip=3000 sp=80c lock=1\nPASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "386deployedCase185": "PASS DPMI three-entry ownership rejection and frame rollback\n",
+      "386deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "386deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n",
+      "486deployedCase185": "PASS DPMI three-entry ownership rejection and frame rollback\n",
+      "486deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "486deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n"
+    },
+    "diagnostics": {
+      "strengthlive386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthlive386\\marker.c(710): error C2065: 'markerIret': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthlive386\\marker.c(815): error C2065: 'markerIret': undeclared identifier"
+      ],
+      "strengthblank386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthblank386\\marker.c(710): error C2065: 'markerIret': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthblank386\\marker.c(815): error C2065: 'markerIret': undeclared identifier"
+      ],
+      "triali16386": "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\triali16386\\dpmiint.c(683): fatal error C1189: #error:  Excluded unsupported i386 kernel VDM interrupt return",
+      "triali32386": "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\triali32386\\dpmiint.c(792): fatal error C1189: #error:  Excluded unsupported i386 kernel VDM interrupt return",
+      "archive386": "0001:0010d3d0       _DpmiFaultHandler          0050e3d0 f   original-mvdm-dpmi32:dpmiint.obj",
+      "strengthlive486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthlive486\\marker.c(710): error C2065: 'markerIret': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthlive486\\marker.c(815): error C2065: 'markerIret': undeclared identifier"
+      ],
+      "strengthblank486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthblank486\\marker.c(710): error C2065: 'markerIret': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\strengthblank486\\marker.c(815): error C2065: 'markerIret': undeclared identifier"
+      ],
+      "triali16486": "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\triali16486\\dpmiint.c(683): fatal error C1189: #error:  Excluded unsupported i386 kernel VDM interrupt return",
+      "triali32486": "O:\\repos.hobby\\ntvdm64\\build\\s17p53\\triali32486\\dpmiint.c(792): fatal error C1189: #error:  Excluded unsupported i386 kernel VDM interrupt return",
+      "archive486": "0001:0010d3d0       _DpmiFaultHandler          0050e3d0 f   original-mvdm-dpmi32:dpmiint.obj"
+    },
+    "case": [
+      185,
+      187,
+      188
+    ],
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

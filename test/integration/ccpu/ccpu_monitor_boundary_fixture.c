@@ -751,6 +751,7 @@ static int dpmi_decode_boundaries(void)
 }
 static int dpmi_ownership_rejection(void)
 {
+    extern USHORT LdtMaxSel;
     extern BOOL DpmiHwIntHandler(ULONG);
     extern void *Idt;
     extern ULONG c_getESP(void);
@@ -776,7 +777,9 @@ static int dpmi_ownership_rejection(void)
         ULONG flags,ip,sp; BOOL handled;
         dpmi_scalar_setup(FALSE,0xffff);
         LockedPMStackSel=0x27;LockedPMStackCount=entry==2 ? 1 : 0;
+        LdtMaxSel=0x28;
         Ldt[4].LimitLow=0;
+        c_setEFLAGS(c_getEFLAGS()|0x4300);
         DpmiFaultHandlers[0].cs=entry==1 ? 0 : 0x1f;
         flags=c_getEFLAGS();ip=c_getEIP();sp=c_getESP();
         handled=entry==0 ? DpmiHwIntHandler(8) : DpmiFaultHandler(0,0);

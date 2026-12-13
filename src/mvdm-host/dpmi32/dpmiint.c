@@ -844,7 +844,7 @@ Routine Description:
     } else {
         VdmStackPointer += getSP();
     }
-#line 791
+
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM interrupt return
 
