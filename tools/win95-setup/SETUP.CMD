@@ -62,7 +62,7 @@ set "RELEASE=%PATCH%."
 for %%I in ("%RELEASE%") do set "RELEASE=%%~fI"
 set "DRVCFG=%PATCH%DRVCFG.CMD"
 set "PATCH=%TARGET%\PATCH"
-for %%F in ("%TARGET%\WIN.COM" "%TARGET%\SYSTEM.INI") do if not exist "%%~F" (echo Missing %%~F.& exit /b 2)
+for %%F in ("%TARGET%\WIN.COM" "%TARGET%\COMMAND.COM" "%TARGET%\SYSTEM.INI") do if not exist "%%~F" (echo Missing %%~F.& exit /b 2)
 for %%F in (rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL compat95.sys KRNLEXEC.SYS PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM INSIGNIA.386 MLTITASK.386) do if not exist "%RELEASE%\%%F" (echo Missing released %%F.& exit /b 3)
 if not exist "%~dp0WIN.CMD" exit /b 3
 if not exist "%DRVCFG%" exit /b 3

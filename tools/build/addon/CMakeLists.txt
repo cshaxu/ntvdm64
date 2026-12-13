@@ -98,7 +98,7 @@ function(addon_binary id filename source)
   add_custom_target(${id} ALL DEPENDS "${directory}/${filename}")
 endfunction()
 
-set(nlsset_source "src/addon/dos-tools/nlsset-com/nlsset.asm")
+set(nlsset_source "src/addon/tools-com/nlsset-com/nlsset.asm")
 set(nlsset_inputs "${nlsset_source}" tools/build/addon/CMakeLists.txt tools/build/BuildTree.cmake
   tools/build/addon/publish-addons.cmd.in tools/build/addon/check-destination.cmd)
 addon_binary(nlsset NLSSET.COM "${NTVDM_REPO}/${nlsset_source}")

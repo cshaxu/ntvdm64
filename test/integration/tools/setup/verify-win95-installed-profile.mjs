@@ -51,7 +51,7 @@ const results = await withShortSetupStage(async stage => {
     }
     if (mode === 'lfn') {
         fs.mkdirSync(system, { recursive: true });
-        fs.writeFileSync(path.join(target, 'WIN.COM'), 'fixture only');
+        for (const name of ['WIN.COM', 'COMMAND.COM']) fs.writeFileSync(path.join(target, name), 'fixture only');
         fs.writeFileSync(path.join(target, 'SYSTEM.CB'), '[intl]\r\nSystemLocale=00000804\r\nOEMCP=936\r\n');
         fs.writeFileSync(mouse, 'original mouse');
         fs.writeFileSync(ini, '[boot]\r\nmouse.drv=mouse.drv\r\n[386Enh]\r\ndevice=USERKEEP.386\r\n');
@@ -122,7 +122,7 @@ const results = await withShortSetupStage(async stage => {
     } else {
         const source = fs.realpathSync(options.InstalledRoot);
         fs.cpSync(path.join(source, 'WINDOWS'), target, { recursive: true });
-        const old = ['WIN.COM', 'WININIT.EXE', 'SYSTEM/KRNL386.EXE', 'SYSTEM/VMM32.VXD'];
+        const old = ['WIN.COM', 'COMMAND.COM', 'WININIT.EXE', 'SYSTEM/KRNL386.EXE', 'SYSTEM/VMM32.VXD'];
         const identities = old.map(name => [name, hashFile(path.join(target, name))]);
         const newIni = path.join(out, 'system.ini');
         const restore = await runOwned(path.join(payload, 'INI.EXE'), [ini, newIni, 'set', 'boot', 'mouse.drv', 'mouse.drv'],
@@ -135,8 +135,8 @@ const results = await withShortSetupStage(async stage => {
         await launch('pending-initializer', '0\r\n');
         const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(config.includes('device=' + path.join(patch, 'FATCMP95.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
-        const autoexec = () => fs.readFileSync(path.join(patch, 'WIN.PIF')).toString('latin1');
-        assert(autoexec().includes('WININIT.EXE WIN.COM'), 'Original initializer was not scheduled');
+        const startup = () => fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii');
+        assert(startup().includes(target + '\\WININIT.EXE\r\nif errorlevel 1 goto end\r\n' + target + '\\WIN.COM\r\n'), 'Original initializer was not scheduled');
         for (const [name, digest] of identities) {
             assert.equal(hashFile(path.join(target, name)), digest, 'Original changed: ' + name);
             assert.equal(hashFile(path.join(source, 'WINDOWS', name)), digest, 'Source changed: ' + name);
@@ -146,7 +146,7 @@ const results = await withShortSetupStage(async stage => {
         fs.copyFileSync(pending, path.join(out, 'pending-wininit.ini'));
         fs.unlinkSync(pending);
         await launch('ordinary-launch', '0\r\n');
-        assert(!/WININIT\.EXE/i.test(autoexec()), 'Initializer scheduled after its INI was removed');
+        assert(!/WININIT\.EXE/i.test(startup()), 'Initializer scheduled after its INI was removed');
     }
     return cases;
 });

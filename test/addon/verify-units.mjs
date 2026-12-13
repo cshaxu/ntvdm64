@@ -151,7 +151,7 @@ async function verifyMachinePayload(name, mode, image, payload, marker) {
 
 await verifyMachinePayload('nlsset-instructions', 'nlsset', 'NLSSET.COM',
     path.join(repo, 'build/.ninja/addon/nlsset/NLSSET.COM'),
-    'PASS NLSSET parsing, provider failures, readback and DOS child gating');
+    'PASS NLSSET two arguments, provider failures and readback');
 
 const elapsedMs = Math.round(performance.now() - start);
 writeJson(path.join(output, 'result.json'), {

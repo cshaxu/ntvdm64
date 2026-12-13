@@ -9,7 +9,7 @@ if exist "%PATCH%ROOT.DOS" set /p "DOSROOT="<"%PATCH%ROOT.DOS"
 if not "%DOSROOT:~1,2%"==":\" (echo Invalid guest Windows path.& exit /b 2)
 if not "%DOSROOT: =%"=="%DOSROOT%" (echo Guest Windows path requires a short name.& exit /b 2)
 set "DOSPATCH=%DOSROOT%\PATCH\"
-for %%F in (WIN.COM SYSTEM.INI SYSTEM.CB) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (WIN.COM COMMAND.COM SYSTEM.INI SYSTEM.CB) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
 for %%F in (INI.EXE LOCALE.EXE NLSSET.COM DRVCFG.CMD) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 for %%F in (PIF.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
@@ -69,17 +69,23 @@ if not defined PROMPT >>"%WORK%\AUTOEXEC.NT" echo SET PROMPT=$P$G
 >>"%WORK%\AUTOEXEC.NT" echo SET PATH=%DOSROOT%;%DOSROOT%\SYSTEM;%%SystemRoot%%\system32
 rem Keep startup under DOS even when the user permits native host commands.
 >>"%WORK%\AUTOEXEC.NT" echo %%SystemRoot%%\system32\NLSFUNC.EXE %%SystemRoot%%\system32\COUNTRY.SYS
-set "NLS_PROGRAMS=WIN.COM"
+rem XP COMMAND restores the host codepage after AUTOEXEC. Run the DOS batch later.
+>"%WORK%\STARTWIN.BAT" echo @echo off
+>>"%WORK%\STARTWIN.BAT" echo %DOSPATCH%NLSSET.COM %NLS_COUNTRY% %NLS_CP%
+>>"%WORK%\STARTWIN.BAT" echo if errorlevel 1 goto end
 if exist "%ROOT%\WININIT.INI" (
   if not exist "%ROOT%\WININIT.EXE" (echo Pending WININIT.INI requires original WININIT.EXE.& goto cleanup)
-  set "NLS_PROGRAMS=WININIT.EXE WIN.COM"
+  >>"%WORK%\STARTWIN.BAT" echo %DOSROOT%\WININIT.EXE
+  >>"%WORK%\STARTWIN.BAT" echo if errorlevel 1 goto end
 )
-"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSPATCH%NLSSET.COM" --directory "%DOSROOT%" --arguments "%NLS_COUNTRY% %NLS_CP% %NLS_PROGRAMS%" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 49152 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
-for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
+>>"%WORK%\STARTWIN.BAT" echo %DOSROOT%\WIN.COM
+>>"%WORK%\STARTWIN.BAT" echo :end
+"%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows" --program "%DOSROOT%\COMMAND.COM" --directory "%DOSROOT%" --arguments "/c %DOSPATCH%STARTWIN.BAT" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit --w386-max-xms 49152 --w386-flags 0x1003 --nt31-flags 1 || goto cleanup
+for %%F in (CONFIG.NT AUTOEXEC.NT STARTWIN.BAT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
 move /y "%WORK%\SYSTEM.INI" "%INI%" >nul || goto cleanup
 set "RESULT=0"
 :cleanup
-for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT WIN.PIF LOCALE.TXT OEMCP.TXT COUNTRY.TXT) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
+for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT STARTWIN.BAT WIN.PIF LOCALE.TXT OEMCP.TXT COUNTRY.TXT) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
 set "TEMP=%PATCH%TEMP"

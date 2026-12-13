@@ -86,7 +86,7 @@ interactive input and an owned fake launcher; there is no preparation-only mode.
 After the launcher returns, SETUP.CMD asks for the installed Windows directory
 on the host, then explicitly asks for its guest DOS path. The launcher code remains diagnostic:
 original Setup may disconnect it during restart. The explicit target must
-contain WININIT.EXE, WININIT.INI, WIN.COM and SYSTEM.INI before deployment.
+contain WININIT.EXE, WININIT.INI, WIN.COM, COMMAND.COM and SYSTEM.INI before deployment.
 An empty or incomplete target is rejected. The same configuration routine
 writes PATCH there, including the FATCMP95 pair. No host-volume log scan,
 mapping-table duplication, InstallDir inference or Run16 query is used.
@@ -161,15 +161,18 @@ without host user overrides. Missing/ambiguous/malformed configuration stops
 preparation; SYSTEM.DAT and a guessed Chinese default are not fallbacks.
 The numeric configuration is applied after the unchanged XP host-derived DOS
 startup: AUTOEXEC loads the runtime's original NLSFUNC.EXE and COUNTRY.SYS.
-The PIF launches NLSSET.COM, which verifies the original DOS APIs before
-executing pending original WININIT.EXE and then WIN.COM from the explicitly
-selected installed working directory. Failures cannot fall
-through to Windows. The original system codepage is retained; only the active
-country/codepage is selected. No authored NLS table or resident driver is added.
+XP COMMAND.COM restores the session codepage after AUTOEXEC. WIN.PIF therefore
+runs the installed COMMAND.COM with `/c <guest Windows>\PATCH\STARTWIN.BAT`.
+WIN.CMD generates this DOS batch alongside the PIF. It calls NLSSET.COM with
+only the country and codepage, runs WININIT.EXE if WININIT.INI was present
+during preparation, then starts WIN.COM. The batch stops on a nonzero DOS
+ERRORLEVEL from either prerequisite. All program paths are absolute.
+The original system codepage stays unchanged. Update WIN.CMD and NLSSET.COM
+together when refreshing an existing installation.
 
 LOCALE.EXE and NLSSET.COM come from assets/release through APPLY/SETUP; original
 NLSFUNC/COUNTRY stay in the selected runtime. The first-stage Setup profile is
-unchanged. Both Win95 and Win98 installed profiles use this same mechanism.
+unchanged. Win95, Win98 and Me installed profiles use this same mechanism.
 
 ## Original boot artwork
 

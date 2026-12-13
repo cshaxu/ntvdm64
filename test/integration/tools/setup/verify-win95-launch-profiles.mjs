@@ -10,7 +10,7 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const release = path.join(repo, 'assets/release');
 const setup = path.join(repo, 'tools/win95-setup/SETUP.CMD');
 const mouse = 'SYSTEM/MOUSE.DRV';
-const immutable = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/IOSUBSYS/RMM.PDR', mouse];
+const immutable = ['WIN.COM', 'COMMAND.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/IOSUBSYS/RMM.PDR', mouse];
 const backups = ['SYSTEM/VMM32.VXD.BAK', 'SYSTEM/MOUSE.DRV.BAK'];
 const sourceHashes = Object.fromEntries(immutable.map(name => [name, hashFile(path.join(source, name))]));
 const labels = ['commented-only', 'multiple-active', 'dos0', 'dos1',

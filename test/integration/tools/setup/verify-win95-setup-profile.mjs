@@ -24,7 +24,7 @@ const fixture = await createSetupMedia(root, root, release);
 const setup = fixture.setup;
 const { run, shim, count, launches, results } = profileFixture(root, bin, { PROMPT: '$P$G custom', PATH: bin + ';' + fixture.bin + ';' + process.env.PATH });
 const systemIni = path.join(install, 'SYSTEM.INI');
-const guestFiles = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/MOUSE.DRV', 'DOSPRMPT.PIF',
+const guestFiles = ['WIN.COM', 'COMMAND.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/MOUSE.DRV', 'DOSPRMPT.PIF',
     'Start Menu/MS-DOS Prompt.PIF', 'SYSTEM/IOSUBSYS/RMM.PDR', 'SYSTEM/IOSUBSYS/RMM.PDR.BAK',
     'SYSTEM/VMM32.VXD.BAK', 'SYSTEM/MOUSE.DRV.BAK'];
 const frozen = guestFiles.map(name => {
@@ -39,6 +39,10 @@ await run('install-missing-win', setup, [], install + '\r\n' + guest + '\r\n', 4
 assert.equal(readText(systemIni), profileIni);
 assertAbsent(install, ['PATCH']);
 fs.writeFileSync(frozen[0], 'fixture WIN.COM');
+fs.unlinkSync(frozen[1]);
+await run('install-missing-command', setup, [], install + '\r\n' + guest + '\r\n', 4);
+assertAbsent(install, ['PATCH']);
+fs.writeFileSync(frozen[1], 'fixture COMMAND.COM');
 const before = frozen.map(file => [file, hashFile(file)]);
 fs.writeFileSync(systemIni, profileIni.replace('[386Enh]', '[386Enh]\r\ndevice=OLD\\PATCH\\NTVDM64.386\r\n;device=OLD\\PATCH\\MULTITSK.386'));
 await run('install', setup, [], install + '\r\n' + guest + '\r\n');
@@ -62,11 +66,15 @@ for (const [index, dos] of profiles.entries()) {
     await run('profile-' + index, win, [], dos + '\r\nunexpected-extra-prompt\r\n');
     assert.equal(readText(launches).trim().split(/\r?\n/).at(-1), path.join(patch, 'WIN.PIF'));
     const fields = (await run('pif-' + index, path.join(patch, 'PIF.EXE'), ['show', path.join(patch, 'WIN.PIF')])).split(/\r?\n/);
-    for (const expected of ['PROGRAM=' + guest + '\\PATCH\\NLSSET.COM', 'DIRECTORY=' + guest, 'ARGUMENTS=86 936 WININIT.EXE WIN.COM',
+    for (const expected of ['PROGRAM=' + guest + '\\COMMAND.COM', 'DIRECTORY=' + guest, 'ARGUMENTS=/c ' + dosPatch + 'STARTWIN.BAT',
         'CONFIG=' + configPath, 'AUTOEXEC=' + path.join(patch, 'AUTOEXEC.NT'), 'STANDARD.CLOSE_ON_EXIT=YES',
         'W386.FLAGS=0x00001003', 'NT31.FLAGS=0x00000001']) {
         assert(fields.includes(expected), 'Missing PIF field: ' + expected);
     }
+    assert.deepEqual(readText(path.join(patch, 'STARTWIN.BAT')).trim().split(/\r?\n/), [
+        '@echo off', dosPatch + 'NLSSET.COM 86 936', 'if errorlevel 1 goto end',
+        guest + '\\WININIT.EXE', 'if errorlevel 1 goto end', guest + '\\WIN.COM', ':end'
+    ]);
     const config = readText(configPath).split(/\r?\n/);
     assert.equal(config.includes('dosonly'), dos === 1);
     const krnl = config.indexOf('device=' + dosPatch + 'KRNLEXEC.SYS');

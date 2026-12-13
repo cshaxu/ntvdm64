@@ -52,15 +52,19 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
     const mode = Windows95 ? '' : enhanced ? '/3' : '/S';
     const fields = fs.readFileSync(pifLog, 'utf8').toLowerCase().split(/\r?\n/);
-    const program = Windows95 ? path.join(patch, 'NLSSET.COM') : path.join(install, 'WIN.COM');
+    const program = path.join(install, Windows95 ? 'COMMAND.COM' : 'WIN.COM');
     if (Windows95) {
-        const argumentsField = fields.find(field => field.startsWith('arguments='));
+        const startup = fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii').trim().split(/\r?\n/);
         const pending = fs.existsSync(path.join(install, 'WININIT.INI'));
-        assert.match(argumentsField ?? '', pending ? /^arguments=[1-9][0-9]* [1-9][0-9]* wininit\.exe win\.com$/ :
-            /^arguments=[1-9][0-9]* [1-9][0-9]* win\.com$/, 'Invalid installed NLS startup chain');
+        const setter = path.join(patch, 'NLSSET.COM') + ' ';
+        assert(startup[1].startsWith(setter));
+        assert.match(startup[1].slice(setter.length), /^[1-9][0-9]* [1-9][0-9]*$/);
+        assert.deepEqual(startup.slice(2), ['if errorlevel 1 goto end',
+            ...(pending ? [path.join(install, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
+            path.join(install, 'WIN.COM'), ':end']);
     }
     for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + install,
-        ...(!Windows95 ? ['ARGUMENTS=' + mode] : []), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
+        'ARGUMENTS=' + (Windows95 ? '/c ' + path.join(patch, 'STARTWIN.BAT') : mode), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
         assert(fields.includes(field.toLowerCase()), 'Launch profile points to a different installation: ' + field);
     }
 
