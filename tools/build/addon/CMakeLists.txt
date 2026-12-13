@@ -147,8 +147,13 @@ foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp
   if(id STREQUAL "rmmcmp95")
     set(filename "rmmcmp95.386")
   endif()
+  set(real_init "")
+  if(id STREQUAL "pdbcmp95")
+    # VMM invokes only the non-preloaded 16-bit real-mode object.
+    set(real_init "segment _RCODE loadoncall\n")
+  endif()
   file(CONFIGURE OUTPUT "${directory}/${id}.lnk" CONTENT
-    "format windows vxd static\noption quiet\noption map=${id}.map\nname ${filename}\nfile ${id}.obj\nsegment _LTEXT shared resident\nsegment _LDATA shared resident\nexport ${id}_ddb.1\n" @ONLY)
+    "format windows vxd static\noption quiet\noption map=${id}.map\nname ${filename}\nfile ${id}.obj\nsegment _LTEXT shared resident\nsegment _LDATA shared resident\nexport ${id}_ddb.1\n@real_init@" @ONLY)
   add_custom_command(OUTPUT "${directory}/${id}.obj"
     COMMAND "${NTVDM_NASM}" -f obj "${source}" -o "${id}.obj" -l "${id}.lst"
     DEPENDS "${source}" "${NTVDM_NASM}" BYPRODUCTS "${directory}/${id}.lst"

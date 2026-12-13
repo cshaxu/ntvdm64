@@ -8,6 +8,12 @@ CurrentPDB is never mirrored over the DTA segment word.
 `assets/release/pdbcmp95.386`. An optional output filename builds and copies
 only this driver. The stable build cache is `build/.ninja/addon/pdbcmp95`.
 
+Before paging, the real-mode entry walks from the current loader's DOS
+memory block past its own and free blocks. It asks VMM to reserve one
+page if the first foreign MCB ends exactly on a page boundary. Otherwise
+it returns an empty request. The driver never writes the MCB.
+See [the release evidence](../../../../docs/etc/evidence/t496-s7-p1.md).
+
 Three identity-qualified initialization hooks correct VMM, DOSMGR and VWIN32
 cached data pointers from NTDOS+330h to NTDOS+332h. Registered INT 2F and V86
 callbacks handle termination, DOSKey and application ownership using the

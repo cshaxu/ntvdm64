@@ -8,7 +8,7 @@ delivered under T490. It does not reopen that work. The existing
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
-S7 P1 is admitted for WinMe memory investigation. Only
+S7 P1 has delivered the boundary page reservation. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -159,7 +159,7 @@ measured memory, launch evidence and remaining installation gates.
 
 ### S7 — VMM memory ownership and graphical kernel entry
 
-- **P1 — WinMe failure attribution (admitted).** Identify the first failure
+- **P1 — [WinMe boundary page reservation](../etc/evidence/t496-s7-p1.md) (delivered).** Identify the first failure
   leading to the KRNL386.EXE halt. Check whether the previously observed
   DOS resize 4Ah error 7 occurs on this path. If reproduced, locate the
   first divergence between the physical DOS memory control block and

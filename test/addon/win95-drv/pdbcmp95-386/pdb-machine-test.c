@@ -2,7 +2,7 @@
 
 enum {
     CONTROL, AREA, THREAD, SERVICE, DIAGNOSTIC, READY, FAULT, CALLS, PRIOR, PA, PT, IR, CR, IH, AC,
-    DEBUG_INPUT, DISPLAY_PDBS, PREVIOUS_DEBUG, DEBUG_CALLS, SYMBOL_COUNT
+    DEBUG_INPUT, DISPLAY_PDBS, PREVIOUS_DEBUG, DEBUG_CALLS, REAL_INIT, SYMBOL_COUNT
 };
 enum { VM = 0x50000, DOS = 0x60000, VMM = 0x100000, STACK = 0x180000, STOP = 0x190000, LOAD = 0x200000 };
 
@@ -92,6 +92,74 @@ static void run(pdb_machine *fixture, unsigned entry, uint32_t target, uint32_t 
     }
 }
 
+static void current_psp(uc_engine *cpu, uint32_t number, void *user)
+{
+    CHECK(number == 0x21 && machine_reg(cpu, UC_X86_REG_AH) == 0x51);
+    machine_set(cpu, UC_X86_REG_BX, *(const uint16_t *)user);
+}
+
+static void real_init_cases(machine_bytes payload, uint32_t offset)
+{
+    enum { BASE = 0x20000, RETURN_IP = 0x4000 };
+    static const struct {
+        uint16_t boundary, owner, span, page;
+        uint8_t first, last;
+    } cases[] = {
+        {0x87ff, 0x8800, 0x17ff, 0x87, 'M', 'M'},
+        {0x9fff, 8, 0x2800, 0x9f, 'M', 'M'},
+        {0x72ff, 0x7300, 1, 0x72, 'M', 'Z'},
+        {0x87fe, 0x8800, 1, 0, 'M', 'M'},
+        {0x87ff, 0, 1, 0, 'M', 'Z'},
+        {0x87ff, 0x3100, 1, 0, 'M', 'Z'},
+        {0x87ff, 8, 1, 0, 'M', '?'},
+        {0x87ff, 8, 1, 0, 'Z', 'M'},
+        {0x87ff, 8, 1, 0, '?', 'M'},
+        {0xa0ff, 8, 1, 0, 'M', 'M'}
+    };
+    uint16_t psp = 0x3100;
+    uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+    uc_hook intr;
+    UC(uc_hook_add(cpu, &intr, UC_HOOK_INTR, (void *)(uintptr_t)current_psp, &psp, 1, 0));
+    CHECK(offset < payload.size && payload.size - offset < RETURN_IP);
+    UC(uc_mem_write(cpu, BASE, payload.data + offset, payload.size - offset));
+    for (unsigned i = 0; i < _countof(cases) + 3; ++i) {
+        unsigned j = i < _countof(cases) ? i : 0;
+        uint32_t first = (psp - 1u) << 4, free_block = 0x41000;
+        uint32_t last = (uint32_t)cases[j].boundary << 4;
+        uint16_t size = cases[j].boundary - 0x4101;
+        uint8_t before[16];
+        if (i == _countof(cases)) size = 0xffff; /* carry on add */
+        if (i == _countof(cases) + 1) size = 0xbeff; /* wrap on increment */
+        machine_put(cpu, first, cases[j].first | ((uint32_t)psp << 8));
+        if (i == _countof(cases) + 2) machine_put_word(cpu, first + 1, 8);
+        machine_put_word(cpu, first + 3, 0x1000);
+        machine_put(cpu, free_block, 'M');
+        machine_put_word(cpu, free_block + 3, size);
+        machine_put(cpu, last, cases[j].last | ((uint32_t)cases[j].owner << 8));
+        machine_put_word(cpu, last + 3, cases[j].span);
+        UC(uc_mem_read(cpu, last, before, sizeof(before)));
+        machine_set(cpu, UC_X86_REG_CS, BASE >> 4);
+        machine_set(cpu, UC_X86_REG_DS, BASE >> 4);
+        machine_set(cpu, UC_X86_REG_ES, 0x1234);
+        machine_set(cpu, UC_X86_REG_SS, 0x1000);
+        machine_set(cpu, UC_X86_REG_SP, 0x8000);
+        machine_put_word(cpu, 0x18000, RETURN_IP);
+        machine_set(cpu, UC_X86_REG_SI, 0xffff);
+        machine_set(cpu, UC_X86_REG_EDX, 0xffffffff);
+        UC(uc_emu_start(cpu, BASE, BASE + RETURN_IP, 1000000, 500));
+        CHECK(machine_reg(cpu, UC_X86_REG_IP) == RETURN_IP && machine_reg(cpu, UC_X86_REG_SP) == 0x8002);
+        CHECK(!machine_reg(cpu, UC_X86_REG_AX) && !machine_reg(cpu, UC_X86_REG_SI));
+        CHECK(!machine_reg(cpu, UC_X86_REG_EDX) && machine_reg(cpu, UC_X86_REG_ES) == 0x1234);
+        uint32_t list = machine_reg(cpu, UC_X86_REG_BX);
+        if (i < _countof(cases) && cases[j].page) {
+            CHECK(list && list + 4 <= payload.size - offset);
+            CHECK(machine_get(cpu, BASE + list) == cases[j].page); /* word + terminator */
+        } else CHECK(!list);
+        machine_equal(cpu, last, before, sizeof(before));
+    }
+    UC(uc_close(cpu));
+}
+
 void run_pdb_unit(machine_bytes payload)
 {
     pdb_machine fixture = {0};
@@ -101,6 +169,7 @@ void run_pdb_unit(machine_bytes payload)
         sizeof(fixture.symbols)), sizeof(fixture.symbols));
     for (unsigned i = 0; i < SYMBOL_COUNT; ++i)
         CHECK(fixture.symbols[i] >= LOAD && fixture.symbols[i] - LOAD < payload.size - sizeof(fixture.symbols));
+    real_init_cases(payload, fixture.symbols[REAL_INIT] - LOAD);
     CHECK(payload.size <= 0x200000);
     UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
     machine_put(cpu, fixture.symbols[PRIOR], STOP);

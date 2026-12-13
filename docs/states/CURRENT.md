@@ -27,10 +27,10 @@
 [P23](../etc/evidence/t495-s17-p23.md) removed the split physical address declaration.
 Retained scope 1914 / 9443. Package 1FD749C3 dual-published with 886 units.
 
-**M0 T496 S6 closed. S7 P1 admitted.**
+**M0 T496 S6 closed. S7 P1 delivered.**
 [S6 closure](../history/m0-t496-s6-closure.md) reuses P1/P2 startup evidence.
-[S7 P1](../proposals/proposal-win95-setup-installation-001.md) investigates
-the WinMe KRNL386 halt and whether DOS resize 4Ah actually fails here.
+[S7 P1](../etc/evidence/t496-s7-p1.md) protects the DOS boundary page.
+Me reached graphical Setup with and without SMARTDRV. S7 awaits closure.
 T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.

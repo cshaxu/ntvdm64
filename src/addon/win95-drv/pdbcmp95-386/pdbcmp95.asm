@@ -614,10 +614,70 @@ hex_digits db '0123456789ABCDEF'
 %ifdef PDB_TEST_API
 test_command db 4,'PDB!',13
 %endif
+; VMM can recycle the last conventional page before DOSMGR saves the
+; following MCB. Reserve it only when the header ends exactly on that
+; boundary. Walk the loader's own blocks and free space, never DOS data.
+%ifndef PDB_TEST
+segment _RCODE public align=16 class=RCODE use16
+..start:
+%else
+align 2 ; Match the linked real-mode segment base in the flat test image.
+%endif
+bits 16
+real_init:
+ push es
+ mov ah,51h
+ int 21h
+ mov dx,bx
+ xor bx,bx
+ cmp dx,100h
+ jb .done
+ mov ax,dx
+ dec ax
+ cmp ax,0a000h
+ jae .done
+ mov es,ax
+ cmp [es:1],dx
+ jne .done
+.walk:
+ cmp byte [es:0],'M'
+ jne .done
+ add ax,[es:3]
+ jc .done
+ inc ax
+ jz .done
+ cmp ax,0a000h
+ jae .done
+ mov es,ax
+ cmp word [es:1],0
+ je .walk
+ cmp [es:1],dx
+ je .walk
+ cmp al,0ffh
+ jne .done
+ cmp byte [es:0],'M'
+ je .reserve
+ cmp byte [es:0],'Z'
+ jne .done
+.reserve:
+ mov bx,page_list-real_init
+ mov al,ah
+ xor ah,ah
+ mov [cs:bx],ax
+.done:
+ pop es
+ xor ax,ax
+ xor si,si
+ xor edx,edx
+ ret
+align 2
+page_list dw 0,0
+bits 32
+
 %ifdef PDB_TEST
 align 4
 dd control,cb_area,thread_handle,psp_service,diagnostic
 dd ready,fault,psp_calls,previous_psp,previous_area,previous_thread
 dd int_registration,callback_registration,int2f_handler,application_callback
-dd debug_input,display_pdbs,previous_debug_input,debug_calls
+dd debug_input,display_pdbs,previous_debug_input,debug_calls,real_init
 %endif
