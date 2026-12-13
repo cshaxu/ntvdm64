@@ -38,6 +38,7 @@ foreach(kind IN ITEMS thunk unthunk)
 endforeach()
 string(APPEND bodies "BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex) { WORD wParam=lpmpex->Parm16.WndProc.wParam; LONG lParam=lpmpex->Parm16.WndProc.lParam; PLONG plParamNew=&lpmpex->lParam; switch(lpmpex->Parm16.WndProc.wMsg) {\n${thunk}\n} return TRUE; }\n#pragma warning(push)\n#pragma warning(disable:4189)\nVOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex) { switch(lpmpex->Parm16.WndProc.wMsg) {\n${unthunk}\n} }\n#pragma warning(pop)\n")
 foreach(pair IN ITEMS "wmsg16|ThunkMsg16" "wstruc|getmsg16" "wumsg|WU32PostAppMessage"
+    "wowhooks|wow_hook_capture_context" "wowhooks|wow_hook_restore_context"
     "wowhooks|ThunkCallWndProcHook" "wowhooks|ThunkMsgFilterHook")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 file)

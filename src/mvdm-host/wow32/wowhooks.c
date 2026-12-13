@@ -957,7 +957,6 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
     MSG savedMsg = msgSave;
     int savedRecurse = cRecurse;
     PARM16 savedParm = Parm16Save;
-    BOOL savedThunkDDE = fThunkDDEmsg; /* DIVERGENCE(MVDM-HOST-DIV-350): caller scope. */
     wow_message_stack_enter(&stack);
     __try {
 #line 928
@@ -1185,7 +1184,6 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
         __finally { wow_message_unwind32(&wm32mpex); }
         }
         } __finally {
-            fThunkDDEmsg = savedThunkDDE;
             wow_message_stack_leave(&stack, AbnormalTermination());
         }
     }

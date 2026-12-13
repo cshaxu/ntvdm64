@@ -190,7 +190,20 @@ typedef struct { DWORD dwTimerProc32; } *PTMR;
 #define FREEPSZPTR(v) ((void)(v))
 #define AddParamMap(a,b) (a)
 #define SetParamRefCount(v,t,n) ((void)(v))
+#include "compat/include/wow_hook_callback.h"
+static struct { INT nCode; LONG wParam,lParam; } vHookParams;
+static INT viCurrentHookStateDataIndex;
+static BOOL fWhoCalled;
 #include "copydata_exact_body.h"
+
+/* WU32StdHookProc owns selector restoration around forward dispatch.
+ * Exercise its original context operations even on nested filter calls. */
+static LONG filter_dispatch(INT code,LONG wp,LPMSG msg,LPHOOKSTATEDATA hook) {
+    wow_hook_context saved;
+    wow_hook_capture_context(&saved);
+    __try {return ThunkMsgFilterHook(code,wp,msg,hook);}
+    __finally {wow_hook_restore_context(&saved);}
+}
 static ULONG fixture_get_queue(void);
 static ULONG fixture_peek_queue(UINT);
 static unsigned queue_mode,queue_depth,queue_calls;
@@ -229,10 +242,10 @@ static BOOL CallBack16(INT code,PARM16 *args,DWORD procedure,PVPVOID result) {
             outer_vp=args->HookProc.lParam;outer_header=(DWORD)message->lParam;
             if(hook_mode==3)RaiseException(0xe0420951,0,0,NULL);
             ++hook_depth;
-            if(hook_mode==2){different.message=WM_APP+1;different.lParam=0;CHECK(!ThunkMsgFilterHook(0,0,&different,&hook));}
+            if(hook_mode==2){different.message=WM_APP+1;different.lParam=0;CHECK(!filter_dispatch(0,0,&different,&hook));}
             if(hook_mode==1||hook_mode==2){
                 if(hook_cwp)CHECK(!ThunkCallWndProcHook(0,0,&cwp_input,&hook));
-                else CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
+                else CHECK(!filter_dispatch(0,0,&filter_input,&hook));
             }
             --hook_depth;
             if(selector_checks)CHECK(fThunkDDEmsg==TRUE);
@@ -353,19 +366,19 @@ int main(void) {
     filter_input.hwnd=(HWND)1;filter_input.message=WM_COPYDATA;filter_input.wParam=2;filter_input.lParam=(LPARAM)native;
     {HOOKSTATEDATA hook={1};BOOL caught;
      reset(0);hook_cwp=TRUE;hook_mode=1;CHECK(!ThunkCallWndProcHook(0,0,&cwp_input,&hook));CHECK(!live&&!pCPDataFirst);
-     reset(0);hook_cwp=FALSE;hook_mode=1;CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));CHECK(!live&&!pCPDataFirst);
-     reset(0);hook_mode=2;CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));CHECK(!live&&!pCPDataFirst);
-     reset(0);hook_mode=4;CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
+     reset(0);hook_cwp=FALSE;hook_mode=1;CHECK(!filter_dispatch(0,0,&filter_input,&hook));CHECK(!live&&!pCPDataFirst);
+     reset(0);hook_mode=2;CHECK(!filter_dispatch(0,0,&filter_input,&hook));CHECK(!live&&!pCPDataFirst);
+     reset(0);hook_mode=4;CHECK(!filter_dispatch(0,0,&filter_input,&hook));
      CHECK(filter_input.hwnd==(HWND)1&&!live&&!pCPDataFirst);
      for(hook_cwp=FALSE;hook_cwp<=TRUE;++hook_cwp){
         reset(0);hook_mode=3;caught=FALSE;
-        __try{if(hook_cwp)(void)ThunkCallWndProcHook(0,0,&cwp_input,&hook);else (void)ThunkMsgFilterHook(0,0,&filter_input,&hook);CHECK(FALSE);}
+        __try{if(hook_cwp)(void)ThunkCallWndProcHook(0,0,&cwp_input,&hook);else (void)filter_dispatch(0,0,&filter_input,&hook);CHECK(FALSE);}
         __except(GetExceptionCode()==0xe0420951?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
         CHECK(caught&&!live&&!pCPDataFirst);
      }
      for(hook_cwp=FALSE;hook_cwp<=TRUE;++hook_cwp){
         reset(4);hook_mode=0;
-        if(hook_cwp)CHECK(!ThunkCallWndProcHook(0,0,&cwp_input,&hook));else CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
+        if(hook_cwp)CHECK(!ThunkCallWndProcHook(0,0,&cwp_input,&hook));else CHECK(!filter_dispatch(0,0,&filter_input,&hook));
         /* CWP uses the original non-allocating stack; filter uses malloc16. */
         CHECK(attempt==(hook_cwp?3u:4u)&&callbacks==(hook_cwp?1u:0u));
         CHECK(!live&&!pCPDataFirst);
@@ -374,14 +387,14 @@ int main(void) {
     {HOOKSTATEDATA hook={1};BOOL caught=FALSE;DWORD before;
      /* Fail during MSG16 release, during output cleanup, then allow normal completion. */
      reset(0);hook_mode=8;hook_cwp=FALSE;before=task.vpCBStack;fThunkDDEmsg=FALSE;
-     __try{(void)ThunkMsgFilterHook(0,0,&filter_input,&hook);}
+     __try{(void)filter_dispatch(0,0,&filter_input,&hook);}
      __except(GetExceptionCode()==0xe0420960?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
      CHECK(caught&&!fail_release&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before);
      reset(0);hook_mode=10;caught=FALSE;
-     __try{(void)ThunkMsgFilterHook(0,0,&filter_input,&hook);}
+     __try{(void)filter_dispatch(0,0,&filter_input,&hook);}
      __except(GetExceptionCode()==0xe0420961?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
      CHECK(caught&&!fail_final&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before);
-     reset(0);hook_mode=9;CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
+     reset(0);hook_mode=9;CHECK(!filter_dispatch(0,0,&filter_input,&hook));
      CHECK(!live&&!pCPDataFirst&&task.vpCBStack==0x04000010u);
     }
     /* DIV-350: exercise the complete original filter owner, not an isolated
@@ -393,7 +406,7 @@ int main(void) {
      for(entering=0;entering<=1;++entering)for(mode=0;mode<7;++mode){
         reset(mode==5?1:0);hook_mode=mode<5?mode:0;
         copy_fault=mode==6;fThunkDDEmsg=(BOOL)entering;caught=FALSE;
-        __try{CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));}
+        __try{CHECK(!filter_dispatch(0,0,&filter_input,&hook));}
         __except((GetExceptionCode()==0xe0420951||GetExceptionCode()==0xe0420950)?
                 EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
         CHECK(caught==(mode==3||mode==6));
@@ -401,7 +414,7 @@ int main(void) {
         ++selector_cases;
      }
      selector_checks=FALSE;
-     printf("FILTER_SELECTOR cases=%u entry_values=2 modes=7 errors=%u guest_proof=0\n",
+     printf("FILTER_SELECTOR cases=%u entry_values=2 modes=7 owner=projected errors=%u guest_proof=0\n",
          selector_cases,errors);
     }
     {unsigned entering,owner,mode,cases=0,prior_errors=errors;BOOL caught;ULONG result;
