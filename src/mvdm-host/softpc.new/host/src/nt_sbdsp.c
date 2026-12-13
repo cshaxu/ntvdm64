@@ -145,12 +145,11 @@ DSP_MODE DspMode;
 static IU8 DspTransferBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued;
 static q_ev_handle DspCompletionEvent;
-static IU32 DspCompletionRate, DspCompletionChecks;
+static IU32 DspCompletionChecks;
 static lib_u64 DspHostOrigin, DspHostEpoch;
 static DSP_MODE DspTransferMode;
 static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
-static IU32 DspOutputRate;
 static IBOOL DspSpeakerEnabled = TRUE;
 static IBOOL DspEoiRegistered;
 static void DspCompleteBlock(long unused);
@@ -543,23 +542,27 @@ Return Value:
 }
 
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
-lib_status DspCloseOutput(void);
+static lib_status DspCloseOutput(void)
+{
+    lib_status status = softpc_sb_pcm_close();
+    WaveFormat.wf.nSamplesPerSec = 0;
+    if (status == LIB_STATUS_OK) DspSpeakerEnabled = TRUE;
+    return status;
+}
 IU16 MixerGetVoiceGain(void);
 static lib_status DspSubmitBlock(void);
 static lib_status DspPrepareOutput(void);
-static lib_status DspArmCompletion(IU32 rate);
+static lib_status DspArmCompletion(void);
 static void DspCancelTransfer(void);
 
 void StopDspTransfer(IBOOL reset)
 {
-    lib_status status;
     ExitAutoMode();
     DspCancelTransfer();
     host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
     ica_clear_int(ICA_MASTER, SbInterrupt);
-    status = reset ? DspCloseOutput() :
-        (DspOutputRate != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
-    DspTransferStatus = status;
+    DspTransferStatus = reset ? DspCloseOutput() :
+        (WaveFormat.wf.nSamplesPerSec != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
     DspResetOutput = FALSE;
     if (reset) bDspActive = FALSE;
 }
@@ -571,7 +574,7 @@ void DspServiceTransfer(void)
         return;
     DspTransferStatus = DspSubmitBlock();
     if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
-        DspTransferStatus = DspArmCompletion(DspOutputRate);
+        DspTransferStatus = DspArmCompletion();
         if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
             ExitAutoMode();
     }
@@ -603,16 +606,6 @@ static void StartDspTransfer(DSP_MODE mode)
     if (DmaDataToDsp(mode)) DspServiceTransfer();
 }
 
-lib_status DspCloseOutput(void)
-{
-    lib_status status = softpc_sb_pcm_close();
-    if (status == LIB_STATUS_OK) {
-        DspOutputRate = 0;
-        DspSpeakerEnabled = TRUE;
-    }
-    return status;
-}
-
 static lib_status DspWakeOutput(void *context)
 {
     (void)context;
@@ -622,15 +615,15 @@ static lib_status DspWakeOutput(void *context)
 
 static lib_status DspPrepareOutput(void)
 {
-    IU32 rate = TimeConstant == 0xffff ? DspOutputRate : GetSamplingRate();
+    IU32 rate = TimeConstant == 0xffff ? WaveFormat.wf.nSamplesPerSec : GetSamplingRate();
     lib_status status;
     if (rate == 0) return LIB_STATUS_INVALID_STATE;
-    if (rate != DspOutputRate) {
+    if (rate != WaveFormat.wf.nSamplesPerSec) {
         status = DspCloseOutput();
         if (status != LIB_STATUS_OK) return status;
         status = softpc_sb_pcm_open(rate, MixerGetVoiceGain(), DspWakeOutput);
         if (status != LIB_STATUS_OK) return status;
-        DspOutputRate = rate;
+        WaveFormat.wf.nSamplesPerSec = rate;
     }
     TimeConstant = 0xffff;
     if (DspResetOutput) {
@@ -644,7 +637,7 @@ static lib_status DspPrepareOutput(void)
 void SbApplyMixer(void)
 {
 
-    if (DspOutputRate != 0 && DspTransferStatus == LIB_STATUS_OK)
+    if (WaveFormat.wf.nSamplesPerSec != 0 && DspTransferStatus == LIB_STATUS_OK)
         DspTransferStatus = softpc_sb_pcm_set_gain(
             DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
 }
@@ -653,7 +646,7 @@ void SbApplyMixer(void)
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
-        DspCompletionRate + 1ull) * 1000ull;
+        WaveFormat.wf.nSamplesPerSec + 1ull) * 1000ull;
     DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
     if (DspCompletionEvent == 1) {
         DspCompletionEvent = 0;
@@ -662,7 +655,7 @@ static lib_status DspScheduleCompletion(IU32 samples_minus_one)
     return LIB_STATUS_OK;
 }
 
-static lib_status DspArmCompletion(IU32 rate)
+static lib_status DspArmCompletion(void)
 {
     lib_audio_pcm_progress progress;
     lib_status status;
@@ -673,7 +666,6 @@ static lib_status DspArmCompletion(IU32 rate)
     if (progress.accepted_frames < size) return LIB_STATUS_INVALID_STATE;
     DspHostOrigin = progress.accepted_frames - size;
     DspHostEpoch = progress.epoch;
-    DspCompletionRate = rate;
     DspCompletionChecks = PreviousWaveOutPos = 0;
     --size;
     if (DspTransferMode == Auto) {
@@ -1630,7 +1622,7 @@ Return Value:
 --*/
 
 {
-    if (DspOutputRate == 0) return;
+    if (WaveFormat.wf.nSamplesPerSec == 0) return;
     DspSpeakerEnabled = On;
     SbApplyMixer();
 #line 1503

@@ -3501,3 +3501,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P68](evidence/t495-s17-p68.md) checks CHAIN2 write and copy continuations.
 - [T495 S17 P69](evidence/t495-s17-p69.md) covers BIOS text aperture selection.
 - [T495 S17 P70](evidence/t495-s17-p70.md) covers DSP MIDI framing.
+- [T495 S17 P71](evidence/t495-s17-p71.md) covers PCM rate ownership.

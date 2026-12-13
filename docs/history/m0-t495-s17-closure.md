@@ -300,3 +300,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P70
 
 [MIDI controls](../etc/evidence/t495-s17-p70.md) covered four points. Ledger 3384 / 34901, retained 1845 / 8926. Single publication by owner instruction. S17 continues in P71.
+
+## Reopened P71
+
+[PCM controls](../etc/evidence/t495-s17-p71.md) covered three groups. Ledger 3384 / 34893, retained 1845 / 8918. Single publication by owner instruction. S17 continues in P72.

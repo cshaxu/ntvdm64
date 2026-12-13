@@ -30,6 +30,10 @@ extern IU16 MixerGetVoiceGain(void);
 static lib_u16 observed_gain;
 static DMA_ADAPT dma;
 static BYTE output[65536];
+extern BOOL bExitDMAThread;
+extern ULONG PreviousWaveOutPos;
+static unsigned hold,expected_rate,fail_close;
+static unsigned long delay_us;
 static BYTE midi_data;
 static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
@@ -40,9 +44,12 @@ static int overflow, opened, fail_schedule, backpressure;
 
 lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
 { (void)gain; if (!rate || opened || notify == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-  opened=1; opens++; written=0; epoch++; return LIB_STATUS_OK; }
+  expected_rate=rate; opened=1; opens++; written=0; epoch++; return LIB_STATUS_OK; }
 lib_status SoundPcmClose(void)
-{ if(opened) closes++; opened=0; return LIB_STATUS_OK; }
+{ unsigned fail=fail_close;
+  fail_close=0;
+  if (fail==1) return LIB_STATUS_IO_ERROR;
+  if(opened) closes++; opened=0; return fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
 lib_status SoundPcmClear(void)
 { written=0; epoch++; return LIB_STATUS_OK; }
 lib_status SoundPcmGain(lib_u16 gain)
@@ -58,12 +65,12 @@ lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
     memcpy(output+written,data,n); written+=n; *accepted=n; return LIB_STATUS_OK;
 }
 lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
-{ memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=written;
+{ memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=hold?0:written;
   p->epoch=epoch; return LIB_STATUS_OK; }
 q_ev_handle SoundSchedule(Q_CALLBACK_FN fn,unsigned long time,long arg)
 { (void)arg; if(scheduled || !time) overflow=1;
   if(fail_schedule){fail_schedule=0;return 1;}
-  scheduled=fn; return 2; }
+  delay_us=time; scheduled=fn; return 2; }
 void SoundCancel(q_ev_handle id)
 { if(id!=2) overflow=1; scheduled=NULL; }
 void SoundInterrupt(unsigned adapter,unsigned line,int count)
@@ -179,6 +186,44 @@ int main(void)
         }
         DspWrite(0xd3);if(observed_gain!=0)return 22;
         DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
+    }
+    /* Full reset and transfer stop. Close succeeds, fails before destruction,
+       or reports a prior error after destroying the stream. */
+    {
+        for(k=0;k<6;k++) {
+            unsigned prior=interrupts;
+            start(0x4000,0);
+            if(!scheduled || !expected_rate || delay_us!=(37000/expected_rate+1)*1000)return 31;
+            PreviousWaveOutPos=1;
+            hold=1;
+            DspWrite(0x40);DspWrite(0xc0);
+            complete();
+            if(!scheduled || interrupts!=prior || delay_us!=(38000/expected_rate+1)*1000)return 32;
+            hold=0;
+            complete();
+            if(scheduled || interrupts!=prior+1)return 33;
+            if(!k) {
+                unsigned original=expected_rate;
+                pDcp->current_count[1][0]=36;pDcp->current_count[1][1]=0;
+                DspWrite(0x14);DspWrite(36);DspWrite(0);
+                if(!scheduled || original==expected_rate || delay_us!=(37000/expected_rate+1)*1000)return 37;
+                complete();
+            }
+            fail_close=k%3;
+            if(k<3) {
+                bExitDMAThread=TRUE;
+                ResetDSP();
+            } else StopDspTransfer(TRUE);
+            if(fail_close || scheduled || opened!=(k%3==1))return 34;
+            if(k%3) {
+                start(0x4000,0);
+                if(scheduled)return 35;
+                ResetDSP();
+            }
+            start(0x4000,0);
+            if(!opened || !scheduled || overflow)return 36;
+            complete();
+        }
     }
     /* UART commands ignore further bytes until reset. Poll consumes one. */
     for(i=0x33;i<=0x39;i++) {

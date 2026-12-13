@@ -5,6 +5,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <tlhelp32.h>
+#include <mmsystem.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -151,7 +153,11 @@ int main(int argc, char **argv)
         fprintf(stderr, "missing symbol %s\n", delay_handles_name); return 66;
     }
     for (index = 0; index < sizeof(command_names) / sizeof(command_names[0]); ++index)
-        command_symbols[index] = map_address(map, command_names[index]);
+        if (!strcmp(command_names[index], "_DspOutputRate")) {
+            command_symbols[index] = map_address(map, "_WaveFormat");
+            if (command_symbols[index])
+                command_symbols[index] += (DWORD)offsetof(WAVEFORMAT, nSamplesPerSec);
+        } else command_symbols[index] = map_address(map, command_names[index]);
     drive_types_address = map_address(map, "_PhysicalDriveTypes");
     drive_count_address = map_address(map, "_nDrives");
     fclose(map);

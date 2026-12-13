@@ -1,0 +1,155 @@
+{
+  "decisions": {
+    "X08232": "Use the XP PCM sample rate for both output and scheduled completion. Other state still under review.",
+    "X08235": "Cancel events before reopening and invalidate the rate on close even if the stream reported a prior error. Verified both close failure lifetimes. Other transfer code remains under review.",
+    "X08260": "XP hardware volume calls have no active waveOut device in this worker. Speaker state gates PCM mixer gain only with a configured stream. Real DSP D1/D3 and zero-rate controls. Outer rate guard can be removed in P72."
+  },
+  "controls": {
+    "broken": 31,
+    "old": 36,
+    "rate": 36,
+    "reset": 0,
+    "wave": 36
+  },
+  "mixerControls": {
+    "next": 31,
+    "no_guard": 0,
+    "real": 0,
+    "xp": 22
+  },
+  "base": "e1f597245",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "779606d8",
+  "package": "381213BE-9B90-49DA-945E-FC71A48D2826",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "4063867DA63DDEBED4F7818EC8B9A9BC7CCF606D17B32897F549FDA7D4562E72"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "0681FBCEA4DA5E92442822D218E6A249310632BDB3848EB5A2DB62BD97A71EDC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "DD12E2AC69DF091E303F430A4925C69D5BD2BD9345C31829809D4B13A131F32A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E255D4ED3460C955BBB68157AE1A2C27761688694536A49EC49700FB5C819947"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "068416A996B73C8A65727D454A21E31F45E086C524627797356E1CF3D3DB5E36"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "EBF260C9A9E8F1650E6DFFAE92A2B98D4AB8BA4A833AFC9171263A62F3B899BD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "0EABF018C069545410C45E19602ED22B7B86D8F1EFD0F7FADB5F477C1CCD6146"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "DB35FBD62687C5AC65F76C2E7F39A372A3F35F7051D544B4A69E176D1412AA94"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "619F4FE2F1887B6EE7A2F0501002E814E0A5B20D5FCC744CE7BD37D23D47FE88"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "AABEDE9D25E021D2C9C276C9C0568E3614FFD6DBFFCC12E671C017CF4F53FB36"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "5A3E07EECAF7513173E4467D432ED2D7FD3285E184DF206B764E1DC0B0B73B93"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "F6760EC1272C307FF7CC8D44A11E444B130C601490AFDBFD5B97D121D47886EB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "C96CEE1A624AD29195291084580EA0AF49D9FE18086AC5C38837AA7245F95B3E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "E54951A86C554E292CC18BE855AAED692D5073C5F2013F7DAC5C492841EAD8A0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "E54951A86C554E292CC18BE855AAED692D5073C5F2013F7DAC5C492841EAD8A0"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1484,
+    "buildMs": 199454,
+    "executionMs": 100690,
+    "elapsedMs": 241293,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2704,
+      "nonerror_lines": 7350
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 616,
+    "verify": 1040,
+    "held": 189
+  }
+}
