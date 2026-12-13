@@ -8,7 +8,7 @@ delivered under T490. It does not reopen that work. The existing
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
-S7 P1 has delivered the boundary page reservation. Only
+[S7](../history/m0-t496-s7-closure.md) is closed. S8 P1 is admitted. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -157,22 +157,17 @@ measured memory, launch evidence and remaining installation gates.
    without repeating the isolated launches. The [closure](../history/m0-t496-s6-closure.md)
    records the narrower exit and unverified checks.
 
-### S7 — VMM memory ownership and graphical kernel entry
+### S7 — VMM memory ownership and graphical kernel entry (closed)
 
-- **P1 — [WinMe boundary page reservation](../etc/evidence/t496-s7-p1.md) (delivered).** Identify the first failure
-  leading to the KRNL386.EXE halt. Check whether the previously observed
-  DOS resize 4Ah error 7 occurs on this path. If reproduced, locate the
-  first divergence between the physical DOS memory control block and
-  its paged view. Compare with and without SMARTDRV and
-  track page ownership, video mapping and the actual CPU/SAS translation.
-  Correct the responsible layer only after establishing the fault.
-- **Exit** — reach graphical Setup with intact memory chains across different
-  layouts. Remove the diagnostic header save/restore. No fixed segment,
-  guessed text pattern or assertion suppression. Report any proposed XP mirror
-  cost before implementation under the applicable approval rules.
+- [P1](../etc/evidence/t496-s7-p1.md) preserved the DOS boundary page.
+  Both Me layouts reached graphical Setup without a header rewrite.
 
 ### S8 — Disk space and paths before component registration
 
+- **P1 — Disk-space query attribution (admitted).** Establish the first
+  unsuccessful request on a clean pre-registration copy. Compare the
+  original DOS 7303h response and fallback with the earlier post-registration
+  control. Check REGSVR32 and Explorer independently. Leave SETUPX to S9.
 - Supply extended DOS 7303h where required through the existing LFN and
   mapped filesystem providers. Check the 44-byte result, units, capacity,
   directory semantics, invalid drives, inaccessible paths and legitimate
