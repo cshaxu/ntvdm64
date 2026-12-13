@@ -26,8 +26,7 @@
 
 [P64](../etc/evidence/t495-s17-p64.md) reduced PIC dispatch state. Retained 1884 / 9249. Dual package 02F37F6E passed 1068 units and 28 targeted runs.
 
-**M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../etc/evidence/t496-s9-p1.md) verified.**
-[S9 P2](../etc/evidence/t496-s9-p2.md) installed VGA for Video Seven. [Cold boot](../proposals/proposal-win95-setup-installation-001.md) remains open. T495 retains the single local execution slot.
+**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. S10 restart next. S12 retains the first-login stall. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

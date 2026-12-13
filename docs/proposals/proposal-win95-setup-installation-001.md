@@ -9,7 +9,7 @@ preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
 [S7](../history/m0-t496-s7-closure.md) and
-[S8](../history/m0-t496-s8-closure.md) are closed. Only
+[S8](../history/m0-t496-s8-closure.md) are closed. [S9](../history/m0-t496-s9-closure.md) closed after cold boot. Only
 
 [Current](../states/CURRENT.md) admits work.
 
@@ -172,6 +172,10 @@ paging reads. See the [closure](../history/m0-t496-s8-closure.md).
 
 ### S9 — First-boot input and display
 
+[Closed](../history/m0-t496-s9-closure.md) after [P3](../etc/evidence/t496-s9-p3.md)
+restored the loader memory contract. The recovery boot and subsequent cold
+desktop verify input and display only. S14 retains fresh media coverage.
+
 - **[P1 — Mouse routing](../etc/evidence/t496-s9-p1.md) verified.** Compare the installed driver and active [386Enh]
   mouse binding before hardware detection and after restart. In local
   build/t496-s8/p1, vga9 and vmd9 used the same VGA preparation. The latter
@@ -197,6 +201,9 @@ result without changing real disk operations or suppressing other warnings.
 
 ### S12 — Registration and localized first login
 
+Investigate [the first-login stall](../history/m0-t496-s9-closure.md)
+during media library import, including DLIMPORT and the 0D error after
+manual termination. Require a desktop without intervention or recovery.
 Check RunOnce, RunOnceEx, PostRunOnce, the four crypto DLLs and shell32 in
 actual Setup. Verify that Setup finishes, check State Manager shutdown and
 trace incorrect conversions in registry, disk names, titles and menus.
