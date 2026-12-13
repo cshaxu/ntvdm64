@@ -153,9 +153,15 @@ measured memory, launch evidence and remaining installation gates.
 2. **P2 — DOSMGR.** [Verified](../etc/evidence/t496-s6-dosmgr.md) on 95, 98 and Me. In PDBCMP95 validate the real DOSMGR registration and destination semantics.
   The observed instruction distances of 35h and 2Ah differ. Do not substitute
   one constant for the other or accept an ambiguous match.
-3. **P3 — Integrated startup.** Recheck Me V86MMGR with the released drivers
-   and shared 48 MiB configuration. Record the first downstream boundary
-   separately. Repeat installed 95 and 98 controls on isolated copies.
+3. **P3 — Integrated startup (admitted).** Pin one released host and the
+   P1/P2 drivers on isolated 95, 98 and Me copies at 48 MiB. Verify IOS,
+   DOSMGR and V86MMGR initialization, keyboard input, disk access and DOS
+   handle use. Distinguish pre-Windows probes from protected-mode results.
+   Require desktop witnesses on 95 and 98. On Me capture the first failing
+   operation after initialization and compare it with the P2 KRNL386 halt.
+   The message alone does not establish a memory shortage or a 4Ah failure.
+   Keep memory ownership repair in S7. Do not change guest files or add
+   version-specific workarounds.
 - **Exit** — verify device readiness, keyboard, disk and DOS handle behavior
   on all three systems. Reject incompatible layouts before partial changes.
 

@@ -27,7 +27,7 @@
 [P20](../etc/evidence/t495-s17-p20.md) restored the XP kernel PEB macro.
 Retained scope 1915 / 9447. Package 34D8A359 dual-published with 886 units.
 
-**M0 T496 S6 open. P2 verified. P3 next.**
+**M0 T496 S6 open. P2 verified. P3 admitted for integrated startup.**
 [Reopening](../history/m0-t496-s6-closure.md) preserves P1 at 1342ba32a.
 [S6 P2](../etc/evidence/t496-s6-dosmgr.md) restored DOSMGR readiness on Me.
 95/98 desktops passed. Me reached the KRNL386 memory halt. S7 awaits S6.
