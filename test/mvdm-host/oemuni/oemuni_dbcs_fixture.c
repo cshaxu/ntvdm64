@@ -203,6 +203,10 @@ int main(void)
     if (actual != 12 || output[0] != 0x5a || output[11] != 0x5a) return 9;
     if (SearchPathOem(NULL, "x.txt", NULL, 12, output, &part) != 11 ||
         part != output+6 || memcmp(output, expected, 12)) return 14;
+    memset(output, 0x5a, sizeof(output));
+    part = output + 1;
+    if (SearchPathOem(".", "x", ".txt", 11, output, &part) != 12 ||
+        output[0] != 0x5a || part != output + 1 || outstanding) return 41;
     puts("S37_DBCS_CURRENT_SEARCH_CAPACITY_OK");
     {
         CHAR volume[8], fs[8];

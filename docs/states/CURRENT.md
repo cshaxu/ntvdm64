@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P15 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P16 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P15 |
+| Identifier Mode | Ordinary T495 S17 P16 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review OEM process conversion, initialization and ownership |
+| Objective | Reduce OEM failure branches and review short path conversions |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P15 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P16 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | OEM conversion, buffer entry and exit states |
 
-[P14](../etc/evidence/t495-s17-p14.md) unified dialog teardown.
-Retained scope 1915 / 9473. Package 8AB905EC dual-published with 886 units.
+[P15](../etc/evidence/t495-s17-p15.md) shared OEM search cleanup.
+Retained scope 1916 / 9468. Package 353B6528 dual-published with 886 units.
 
 **M0 T496 S6 closed after P1. S7 admitted by the owner.**
 [S6 closure](../history/m0-t496-s6-closure.md) records 1342ba32a.

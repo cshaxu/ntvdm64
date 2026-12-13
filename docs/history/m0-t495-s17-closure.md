@@ -76,3 +76,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P14
 
 [Dialog lifetime controls](../etc/evidence/t495-s17-p14.md) verify cursor placement, native creation and six callback boundaries. Ledger 3458 / 35451, retained scope 1915 / 9473. S17 continues in P15. No Full closure claimed.
+
+## Reopened P15
+
+[OEM conversion controls](../etc/evidence/t495-s17-p15.md) verify capacity and cleanup across ANSI, Unicode and OEM results. Ledger 3458 / 35447, retained scope 1916 / 9468. S17 continues in P16. No Full closure claimed.

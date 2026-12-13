@@ -217,10 +217,8 @@ Routine Description:
             RtlInitUnicodeString(&UnicodeString,xlpBuffer);
 #endif
             ReturnValue = RtlUnicodeStringToOemSize(&UnicodeString);
-            if (ReturnValue > nBufferLength) {
-                RtlFreeHeap(RtlProcessHeap(), 0,xlpBuffer);
-                goto bail0;
-            }
+            if (ReturnValue > nBufferLength)
+                goto free_buffer;
             OemString.MaximumLength = (USHORT)min(nBufferLength,65535);
 #line 216
             OemString.Buffer = lpBuffer;
@@ -251,6 +249,7 @@ Routine Description:
             ReturnValue = 0;
         }
 
+    free_buffer:
 #line 236
     RtlFreeHeap(RtlProcessHeap(), 0,xlpBuffer);
     bail0:
@@ -663,7 +662,9 @@ GetEnvironmentVariableOem(
                     BaseSetLastNTError( Status );
                     ReturnValue = 0;
                     goto try_exit;
-                    }
+#line 627
+                }
+
                 OemString.Buffer        = lpBuffer;
                 OemString.MaximumLength = (USHORT)(nSize > 65535 ? 65535 : nSize);
                 ReturnValue = RtlUnicodeStringToOemSize(&Unicode);
@@ -675,9 +676,8 @@ GetEnvironmentVariableOem(
                     BaseSetLastNTError( Status );
                     ReturnValue = 0;
                 }
-                else {
+                else
                     ReturnValue = OemString.Length;
-                    }
                 }
             else {
                 BaseSetLastNTError(STATUS_BUFFER_OVERFLOW);

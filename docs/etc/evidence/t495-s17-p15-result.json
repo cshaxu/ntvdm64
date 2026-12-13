@@ -1,0 +1,66 @@
+{
+  "package": "353B6528-8C4B-42A4-A93F-1D3702F04FB2",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "4B84BF34D2514C8BF7014EEA34549FC885A4C2740EFA0D9DD44971FD8C42FBB5",
+  "base": "1342ba32a",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35447
+  ],
+  "review": [
+    1916,
+    9468
+  ],
+  "reviewState": {
+    "proven": 111,
+    "pending": 1781,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/oemuni/process.c": {
+      "candidate": "c8db7d0d73738565b993fe02eb627d41f8ad672ae0f5951449894388f00cf981"
+    }
+  },
+  "controls": {
+    "present": 0,
+    "candidate": 0,
+    "skipRelease": 41,
+    "xpSearch": 9,
+    "xpEnvironment": 36,
+    "continueAfterFailure": 4,
+    "borrowedFree": 1,
+    "staleReturn": 1,
+    "noCopy": 43,
+    "staleLastError": 45
+  },
+  "pending": [
+    "X00510",
+    "X00513",
+    "X00517",
+    "X00520"
+  ]
+}
