@@ -974,9 +974,7 @@ GLOBAL unsigned PendingKeyboardHistory(void)
 void Reset6805and8042(void)
 {
     int key;
-    int cancel_irq = output_full && nt_keyboard_history.output; /* DIV-321 */
 
-#line 1226
     /* Reset 6805 */
 
     buff_6805_out_ptr=0;
@@ -1018,6 +1016,8 @@ void Reset6805and8042(void)
     keyboard_disabled = keyboard_interface_disabled = FALSE;
     op_port_remembered_bits = 0xc;
 
+    mvdm_keyboard_reset_pending_irq(output_full && nt_keyboard_history.output); /* DIV-321 */
+#line 1270
     pending_8042 = output_full = in_anomalous_state = FALSE;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: #if defined(NEC_98)"
@@ -1031,8 +1031,6 @@ void Reset6805and8042(void)
     //Removed by (DAB)
     //host_kb_light_off (5);
     num_lock_on = TRUE;
-    mvdm_keyboard_reset_pending_irq(cancel_irq);
-#line 1283
 }
 
 #endif /* NTVDM */

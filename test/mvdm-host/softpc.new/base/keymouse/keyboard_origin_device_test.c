@@ -52,7 +52,10 @@ static void HostReleaseKbd(void) { }
 static int bios_buffer_size(void) { return 0; }
 static unsigned reset_pending_irq_calls;
 static void mvdm_keyboard_reset_pending_irq(int pending) {
-    if(pending)++reset_pending_irq_calls;
+    if(pending) {
+        CHECK(!KbdHdwFull && free_6805_buff_size==BUFF_6805_VMAX);
+        ++reset_pending_irq_calls;
+    }
 }
 #include "keyboard_device_add.inc"
 #include "keyboard_device_remove.inc"

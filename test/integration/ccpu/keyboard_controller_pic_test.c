@@ -14,6 +14,7 @@ extern BOOL ntvdm_dpmi_initialize(void);
 extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void);
 extern void AT_kbd_init(void), kbd_outb(io_addr, half_word);
 extern void kbd_inb(io_addr, half_word *), KbdEOIHook(int, int);
+extern void KbdResume(void);
 extern void AddTo6805BuffImm(half_word), continue_output(void);
 extern void host_key_down(int), host_key_up(int);
 extern BOOL bBiosOwnsKbdHdw, bKbdEoiPending, bForceDelayInts;
@@ -213,6 +214,16 @@ int main(void)
     chord_key(49, TRUE,  0x2f, TRUE);  /* V */
     chord_key(49, FALSE, 0xaf, TRUE);
     fprintf(stderr, "PASS physical Alt+Enter and following key through controller/PIC\n");
+    /* Resume while an unread byte is held after early EOI. */
+    bDelayIntPending = FALSE; DelayIrqLine = 0;
+    AddTo6805BuffImm(0xfa); continue_output();
+    CHECK(ica_intack(&hook)==9);
+    ica_outb(0x20,0x20);
+    KbdResume();
+    CHECK(bKbdEoiPending && (pic(0x0a) & 2));
+    CHECK(ica_intack(&hook)==9);
+    ica_outb(0x20,0x20);
+    kbd_inb(0x60,&value); CHECK(value==0xfa && !output_full);
     /* Whole-device handoff reset must not schedule the next queued byte
      * from the PIC cancellation callback while discarding that same queue. */
     bDelayIntPending = FALSE; DelayIrqLine = 0;
@@ -224,6 +235,8 @@ int main(void)
     Reset6805and8042();
     CHECK(!output_full && !pending_8042);
     CHECK(!delayed_keyboard_pending);
+    CHECK(!(pic(0x0a) & 2));
+    CHECK(!bKbdEoiPending);
     sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
     fprintf(stderr, "KEYBOARD_PIC_PROFILE assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;

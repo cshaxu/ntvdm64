@@ -1,0 +1,228 @@
+{
+  "package": "4944E256-B03A-4DAE-9951-29167C7ABE8F",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "AB4585144B338719441BB2248BBD21FFC0E734FFED4E30020F098468AE8F15F8",
+  "base": "019e6cc5a",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Targeted controller/PIC both profiles",
+  "ledger": [
+    3455,
+    35419
+  ],
+  "review": [
+    1913,
+    9440
+  ],
+  "reviewState": {
+    "proven": 275,
+    "pending": 1614,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/keymouse/keyba.c": "ce19de370248e597db813ed8f1d714fa4d10446bbed5fae6fc7ce26f0387c8c2",
+    "test/integration/ccpu/keyboard_controller_pic_test.c": "a875f6fe56576298456a687195c612e7b3f82dfcd0fc89e05af7ce02361ae840",
+    "test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c": "3dcd22f5800c64ec059559ade18a7558d987ef92a8b7d78da35d21c3e4ca2728",
+    "test/integration/observation/verify-keyboard-controller-pic.cmake": "d2ad78db154e5d849314b507911146e6360ad695fa6614fedf187ef7cb68cc3e"
+  },
+  "controls": {
+    "ledger": {
+      "X02392": "Removed early snapshot. Evaluate while output is still valid after queue clear at X02403.",
+      "X02403": "Cancel source IRQ at XP 1270 after clearing 6805 and before clearing output_full. Earlier cancellation refills the queue, omission leaves IRQ1 pending.",
+      "X02490": "XP C0 marks the reply valid without assigning a value. Both profiles returned stale controller data. Same expression as SoftPC.",
+      "X02498": "XP NT discards valid command replies. The next status and data reads require both readiness and replacement of stale contents.",
+      "X02467": "Producer retry between EOI and port 60 must not raise another IRQ1. Reverting did so in both PIC controls.",
+      "X02471": "Unconditional output release loses an unread byte at early EOI. Joint XP EOI control failed.",
+      "X02472": "An acknowledged unread output must survive producer retry. Negative PIC cancellation cannot wait for a data read.",
+      "X02473": "Release on cancellation, empty output or consumed data. The XP sequence advances unread bytes.",
+      "X02516": "When EOI precedes port 60 the read must advance once. In the opposite order EOI needs a consumption witness.",
+      "X02508": "Resume must rearm EOI for a held output. The data-read reset remains under review.",
+      "X02475": "Omitting per-byte reset stranded the next delayed output. Origin transfer and independent flag minimality remain under review.",
+      "X02333": "Independent events require tracking, further encoding alternatives remain under review.",
+      "X11339": "Compensation at XP 1226 is redundant after removing the local. Restored original numbering."
+    },
+    "profiles": [
+      386,
+      486
+    ],
+    "controls": {
+      "s17p26": {
+        "now386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "now486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "c0386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=3",
+          "firstMismatch": "FAIL line 110: value == input_port_val && eoi_calls == before"
+        },
+        "c0486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=3",
+          "firstMismatch": "FAIL line 110: value == input_port_val && eoi_calls == before"
+        },
+        "reply386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=9",
+          "firstMismatch": "FAIL line 108: value & 1"
+        },
+        "reply486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=9",
+          "firstMismatch": "FAIL line 108: value & 1"
+        },
+        "xp386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=9",
+          "firstMismatch": "FAIL line 108: value & 1"
+        },
+        "xp486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=9",
+          "firstMismatch": "FAIL line 108: value & 1"
+        },
+        "retry386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=33",
+          "firstMismatch": "FAIL line 162: !bKbdEoiPending"
+        },
+        "retry486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=33",
+          "firstMismatch": "FAIL line 162: !bKbdEoiPending"
+        },
+        "eoi386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=5",
+          "firstMismatch": "FAIL line 157: eoi_calls == before + 1 && !bKbdEoiPending"
+        },
+        "eoi486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=5",
+          "firstMismatch": "FAIL line 157: eoi_calls == before + 1 && !bKbdEoiPending"
+        },
+        "resume386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "resume486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "read386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=42",
+          "firstMismatch": "FAIL line 136: output_full && (unsigned char)output_contents == 0xfe"
+        },
+        "read486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=42",
+          "firstMismatch": "FAIL line 136: output_full && (unsigned char)output_contents == 0xfe"
+        },
+        "reset386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "reset486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=0",
+          "firstMismatch": null
+        },
+        "norearm386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=24",
+          "firstMismatch": "FAIL line 137: delayed_calls && bDelayIntPending"
+        },
+        "norearm486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=90 failures=24",
+          "firstMismatch": "FAIL line 137: delayed_calls && bDelayIntPending"
+        }
+      },
+      "trial": {
+        "now386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        },
+        "now486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        },
+        "removed386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 238: !(pic(0x0a) & 2)"
+        },
+        "removed486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 238: !(pic(0x0a) & 2)"
+        },
+        "early386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 237: !delayed_keyboard_pending"
+        },
+        "early486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 237: !delayed_keyboard_pending"
+        },
+        "paired386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        },
+        "paired486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        },
+        "resume386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 223: bKbdEoiPending && (pic(0x0a) & 2)"
+        },
+        "resume486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 223: bKbdEoiPending && (pic(0x0a) & 2)"
+        },
+        "noack386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 223: bKbdEoiPending && (pic(0x0a) & 2)"
+        },
+        "noack486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=2",
+          "firstMismatch": "FAIL line 223: bKbdEoiPending && (pic(0x0a) & 2)"
+        },
+        "noread386": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        },
+        "noread486": {
+          "total": "KEYBOARD_PIC_PROFILE assertions=96 failures=0",
+          "firstMismatch": null
+        }
+      }
+    },
+    "386": {
+      "result": "pass",
+      "profile": "x86 /MT NTVDM CCPU40",
+      "assertions": 96,
+      "executable_sha256": "fc6d6a5bc8f7790da782ab43243f8d33a02ed20e87ccb15de2b90a2ea38ba321",
+      "keyba_sha256": "ce19de370248e597db813ed8f1d714fa4d10446bbed5fae6fc7ce26f0387c8c2",
+      "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+    },
+    "486": {
+      "result": "pass",
+      "profile": "x86 /MT NTVDM CCPU40",
+      "assertions": 96,
+      "executable_sha256": "748ba60eeeedd763d368d4e38b1225f66aa323cc1399efe7f47e8a24750ec58e",
+      "keyba_sha256": "ce19de370248e597db813ed8f1d714fa4d10446bbed5fae6fc7ce26f0387c8c2",
+      "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+    }
+  }
+}

@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P26 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P27 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P26 |
+| Identifier Mode | Ordinary T495 S17 P27 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify controller input and pending IRQ ownership |
+| Objective | Verify per-byte lifecycle at resume and handoff |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P26 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P27 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Controller replies and pending IRQ consumers in supported profiles |
+| Similar-Issue Sweep | Keyboard resume and output lifecycle in supported profiles |
 
-[P25](../etc/evidence/t495-s17-p25.md) unified keyboard history declarations.
-Retained scope 1914 / 9441. Package 6F7B24FB dual-published with 886 units.
+[P26](../etc/evidence/t495-s17-p26.md) removed the reset IRQ snapshot.
+Retained scope 1913 / 9440. Package 4944E256 dual-published with 886 units.
 
 **M0 T496 S7 closed. S8 P1 admitted.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

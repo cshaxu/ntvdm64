@@ -120,3 +120,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P25
 
 [Keyboard controls](../etc/evidence/t495-s17-p25.md) verify declaration ownership and address conversion. Ledger 3457 / 35421, retained scope 1914 / 9441. S17 continues in P26. No Full closure claimed.
+
+## Reopened P26
+
+[Keyboard controls](../etc/evidence/t495-s17-p26.md) verify reset ordering and command replies. Ledger 3455 / 35419, retained scope 1913 / 9440. S17 continues in P27. No Full closure claimed.
