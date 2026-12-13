@@ -94,7 +94,9 @@ The user supplies the guest path; no registry reader or WINPATH tool is used.
 For example, host O:\drivec98\WINDOWS may be guest C:\WINDOWS.
 An empty, relative or space-containing guest path is rejected before deployment;
 the host path is never substituted.
-The existing mouse binding and installed binary are retained. The CAB replacement
+Before the first boot, SETUP.CMD changes the active [386Enh] mouse value
+from *vmouse, msmouse.vxd to *vmd only with [boot] mouse.drv=mouse.drv.
+Missing, commented, ambiguous and custom bindings are left alone. The CAB replacement
 therefore stays at SYSTEM\MOUSE.DRV with mouse.drv=mouse.drv; no second mouse
 copy or redirection is installed in PATCH.
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts

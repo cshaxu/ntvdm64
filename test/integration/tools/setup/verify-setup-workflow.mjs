@@ -1,28 +1,17 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../../support/fixture-process.mjs';
-import { runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../../../support/fixture-process.mjs';
+import { createSetupMedia, runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
 
 const { InstalledRoot, Output } = fixtureOptions(['InstalledRoot', 'Output']);
 const installed = fs.realpathSync(InstalledRoot);
 const out = freshEvidence('Output', ['--output', Output]);
 const results = await withShortSetupStage(async stage => {
-    const media = path.join(stage, 'source');
-    const patch = path.join(media, 'PATCH');
     const drive = path.join(stage, 'target');
     const target = path.join(drive, 'WINDOWS');
-    const bin = path.join(stage, 'bin');
-    fs.mkdirSync(patch, { recursive: true });
-    fs.mkdirSync(drive);
-    fs.mkdirSync(bin);
+    const { media, patch, setup, env } = await createSetupMedia(stage, out);
     fs.cpSync(path.join(installed, 'WINDOWS'), target, { recursive: true });
-    for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
-        'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
-        fs.copyFileSync(path.join(repo, 'assets/release', name), path.join(patch, name));
-    }
-    for (const [source, name] of [['win95-setup/SETUP.CMD', 'SETUP.CMD'], ['win95-setup/WIN.CMD', 'WIN.CMD'],
-        ['common/DRVCFG.CMD', 'DRVCFG.CMD']]) fs.copyFileSync(path.join(repo, 'tools', source), path.join(patch, name));
     const systemIni = path.join(target, 'SYSTEM.INI');
     const newIni = path.join(out, 'system.ini');
     // The supplied retained installation may already select the patched mouse.
@@ -31,19 +20,6 @@ const results = await withShortSetupStage(async stage => {
     assert.equal(revertMouse.exit, 0, 'Cannot prepare original mouse binding in fixture');
     fs.copyFileSync(newIni, systemIni);
 
-    for (const file of [path.join(media, 'SETUP.EXE'), path.join(bin, 'FORCEDOS.EXE')]) {
-        fs.writeFileSync(file, 'presence-only fixture');
-    }
-    const shim = path.join(out, 'shim.cs');
-    fs.writeFileSync(shim,
-        'class SetupFixture { static int Main(string[] args) { return args.Length == 3 && args[0] == "--wait" ? 233 : 64; } }\n');
-    const csc = path.join(process.env.SystemRoot, 'Microsoft.NET/Framework64/v4.0.30319/csc.exe');
-    const compiler = await runOwned(csc, ['/nologo', '/target:exe', '/out:' + path.join(bin, 'run16.exe'), shim],
-        { timeout: 30000, stdout: path.join(out, 'compile.log') });
-    assert.equal(compiler.exit, 0, 'Fixture compile failed');
-
-    const env = { ...process.env, PATH: bin + ';' + process.env.PATH };
-    const setup = path.join(patch, 'SETUP.CMD');
     const cases = [];
     async function run(name, answer, expected, guestRoot = 'C:\\WINDOWS') {
         const stdin = path.join(out, name + '.input.txt');

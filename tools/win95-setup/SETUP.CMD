@@ -75,7 +75,7 @@ if not "%DOSROOT: =%"=="%DOSROOT%" (echo Guest Windows path requires a short nam
 if not exist "%PATCH%\" mkdir "%PATCH%" || exit /b 5
 set "WORK=%PATCH%\PREPARE"
 mkdir "%WORK%" 2>nul || (echo Existing preparation directory requires inspection.& exit /b 5)
-rem Keep the installed mouse binding and binary, including the CAB replacement.
+rem Keep the CAB-installed mouse binary and boot binding.
 for %%F in (PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL KRNLEXEC.SYS compat95.sys) do copy /b /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto fail
 if exist "%RELEASE%\LOGO.SYS" copy /b /y "%RELEASE%\LOGO.SYS" "%PATCH%\LOGO.SYS" >nul || goto fail
 copy /b /y "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
@@ -83,6 +83,7 @@ copy /b /y "%DRVCFG%" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 >"%PATCH%\ROOT.DOS" echo %DOSROOT%
 if errorlevel 1 goto fail
 call "%DRVCFG%" "%TARGET%\SYSTEM.INI" "%WORK%\SYSTEM.INI" "%PATCH%\INI.EXE" install "%DOSROOT%" "on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386" || goto fail
+call :prepare_mouse || goto fail
 move /y "%WORK%\SYSTEM.INI" "%TARGET%\SYSTEM.INI" >nul || goto fail
 rem Retire only the former patch-owned version-table provider.
 if exist "%PATCH%\SETVER.EXE" del /q "%PATCH%\SETVER.EXE" || goto fail
@@ -92,8 +93,27 @@ echo External adapters prepared: %PATCH%\WIN.CMD
 endlocal
 exit /b 0
 
+:prepare_mouse
+rem Only the standard boot driver and this exact virtual mouse pair need VMD.
+rem Missing or ambiguous bindings are not ours to replace.
+"%PATCH%\INI.EXE" get "%WORK%\SYSTEM.INI" boot mouse.drv >"%WORK%\mouse.txt" 2>nul
+if errorlevel 2 goto mouse_done
+if errorlevel 1 exit /b 1
+>>"%WORK%\mouse.txt" echo(|| exit /b 1
+findstr /i /l /x /c:"mouse.drv" "%WORK%\mouse.txt" >nul || goto mouse_done
+"%PATCH%\INI.EXE" get "%WORK%\SYSTEM.INI" 386Enh mouse >"%WORK%\mouse.txt" 2>nul
+if errorlevel 2 goto mouse_done
+if errorlevel 1 exit /b 1
+>>"%WORK%\mouse.txt" echo(|| exit /b 1
+findstr /i /r /x /c:"\*vmouse[ 	]*,[ 	]*msmouse\.vxd" "%WORK%\mouse.txt" >nul || goto mouse_done
+"%PATCH%\INI.EXE" "%WORK%\SYSTEM.INI" "%WORK%\mouse.ini" set 386Enh mouse *vmd || exit /b 1
+move /y "%WORK%\mouse.ini" "%WORK%\SYSTEM.INI" >nul || exit /b 1
+:mouse_done
+del /q "%WORK%\mouse.txt"
+exit /b 0
+
 :fail
-if exist "%WORK%\SYSTEM.INI" del /q "%WORK%\SYSTEM.INI"
+for %%F in (SYSTEM.INI mouse.ini mouse.txt) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 echo Preparation failed. No backups were created; completed changes are retained for inspection.
 rmdir "%WORK%" 2>nul
 exit /b 5

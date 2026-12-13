@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S9 P1](evidence/t496-s9-p1.md) records mouse routing at the Setup handoff.
+
 [T496 S8 P2](evidence/t496-s8-p2.md) records paging position and Me DLL registration.
 
 [T496 S8 P1](evidence/t496-s8-p1.md) records extended space and Me registration.

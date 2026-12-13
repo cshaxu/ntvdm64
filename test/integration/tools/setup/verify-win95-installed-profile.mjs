@@ -67,6 +67,24 @@ const results = await withShortSetupStage(async stage => {
         for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(target, name), 'fixture');
         await install('missing-member', incomplete, 4);
         assert(!fs.existsSync(patch) && hashFile(ini) === originalIni, 'Partial install on missing payload');
+        const pair = '*vmouse, msmouse.vxd';
+        for (const [name, boot, input, expected = input] of [
+            ['standard-pair', 'mouse.drv', 'mouse=' + pair, 'mouse=*vmd'],
+            ['inline-comment', 'Mouse.DRV', 'Mouse = *VMOUSE,\tMSMOUSE.VXD ; keep', 'Mouse = *vmd ; keep'],
+            ['custom-boot', 'custom.drv', 'mouse=' + pair],
+            ['custom-enh', 'mouse.drv', 'mouse=*vmouse, custom.vxd'],
+            ['inactive', 'mouse.drv', ';mouse=' + pair],
+            ['ambiguous', 'mouse.drv', 'mouse=' + pair + '\r\nmouse=custom.vxd'],
+            ['already-vmd', 'mouse.drv', 'mouse=*vmd'],
+        ]) {
+            const base = '[boot]\r\nmouse.drv=' + boot + '\r\n[386Enh]\r\n;mouse=ignored\r\n';
+            const tail = '\r\n[other]\r\nmouse=' + pair;
+            fs.writeFileSync(ini, base + input + tail);
+            await install(name);
+            assert(fs.readFileSync(ini, 'latin1').endsWith(';mouse=ignored\r\n' + expected + tail), name);
+            assert.equal(hashFile(mouse), originalMouse);
+        }
+        fs.writeFileSync(ini, '[boot]\r\nmouse.drv=mouse.drv\r\n[386Enh]\r\ndevice=USERKEEP.386\r\n');
         await install('install');
         await install('reinstall');
         verifyPayload(lfn);

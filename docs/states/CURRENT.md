@@ -27,10 +27,8 @@
 [P58](../etc/evidence/t495-s17-p58.md) verified INT 21h segment refresh and IOCTL packet translation.
 Retained scope 1906 / 9345. Package 5F4535AE dual-published with 886 units and dual CPU DPMI controls.
 
-**M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../proposals/proposal-win95-setup-installation-001.md) admitted by owner.**
-Review first-boot mouse routing with the shipped MOUSE.DRV across 95/98/Me.
-Require motion and clicks before detection and after restart. T495 retains
-the single local execution slot. No shared build or publication for this review.
+**M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../etc/evidence/t496-s9-p1.md) verified.**
+Mouse handoff passed. [S9 P2](../proposals/proposal-win95-setup-installation-001.md) display review next. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

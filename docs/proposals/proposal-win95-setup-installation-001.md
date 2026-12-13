@@ -172,7 +172,7 @@ paging reads. See the [closure](../history/m0-t496-s8-closure.md).
 
 ### S9 — First-boot input and display
 
-- **P1 — Mouse routing.** Compare the installed driver and active [386Enh]
+- **[P1 — Mouse routing](../etc/evidence/t496-s9-p1.md) verified.** Compare the installed driver and active [386Enh]
   mouse binding before hardware detection and after restart. In local
   build/t496-s8/p1, vga9 and vmd9 used the same VGA preparation. The latter
   changed only the initial mouse binding from *vmouse, msmouse.vxd to *vmd
