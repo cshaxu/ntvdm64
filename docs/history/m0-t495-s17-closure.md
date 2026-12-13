@@ -104,3 +104,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P21
 
 [Native system headers](../etc/evidence/t495-s17-p21.md) remove redundant device includes. Ledger 3458 / 35427, retained scope 1915 / 9446. S17 continues in P22. No Full closure claimed.
+
+## Reopened P22
+
+[SIM32 controls](../etc/evidence/t495-s17-p22.md) support the original null-selector guard. Ledger 3458 / 35425, retained scope 1915 / 9444. S17 continues in P23. No Full closure claimed.

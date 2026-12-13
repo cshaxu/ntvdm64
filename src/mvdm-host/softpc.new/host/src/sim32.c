@@ -226,9 +226,11 @@ VdmMapFlat(
 #line 220
 	BOOL pm = (mode == VDM_PM);
 
-    if (!Start_of_M_area || !Length_of_M_area || (pm && !seg)) return NULL;
+    if (!Start_of_M_area || !Length_of_M_area) return NULL;
     if (!pm && !seg && !off) return Start_of_M_area;
-#line 224
+#line 222
+    if (pm && (seg == 0) && (off == 0))
+    return(NULL);
 
     convert_addr_ex (iaddr, seg, off, pm, NULL);
 //STF - need sas_wrap_mask with PE....iaddr &= Sas_wrap_mask;

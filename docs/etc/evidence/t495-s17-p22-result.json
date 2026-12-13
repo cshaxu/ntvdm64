@@ -1,0 +1,270 @@
+{
+  "package": "9659EB17-C8E7-4CAF-8073-3F9B2D6873BB",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "7A55CF937B5568EADD081FC14660E9175248BA4F8440537C36B8D6B067E1AABE",
+  "base": "09d2a4445",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35425
+  ],
+  "review": [
+    1915,
+    9444
+  ],
+  "reviewState": {
+    "proven": 261,
+    "pending": 1630,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/sim32.c": "8020e2f8ece0aca4b4abe060aa8ca34d27acc563d25f19addf85297e8d151b20",
+    "test/integration/ccpu/ccpu_bios_access_test.c": "90256f5b3d89411f37c6587a5b81399a02af95193dc2c7039e657808592b2073"
+  },
+  "controls": {
+    "xpGd": [
+      "_VdmMapFlat",
+      "_setEAX",
+      "_setAX",
+      "_setEBX",
+      "_setECX",
+      "_setEDX",
+      "_setESP",
+      "_setEBP",
+      "_setESI",
+      "_setEDI",
+      "_setEIP",
+      "_setES"
+    ],
+    "xpGz": [
+      "_VdmMapFlat@12",
+      "_setEAX@4",
+      "_setAX@4",
+      "_setEBX@4",
+      "_setECX@4",
+      "_setEDX@4",
+      "_setESP@4",
+      "_setEBP@4",
+      "_setESI@4",
+      "_setEDI@4",
+      "_setEIP@4",
+      "_setES@4"
+    ],
+    "xpGdCpu": [
+      "_VdmMapFlat",
+      "_setEAX",
+      "_setAX",
+      "_setEBX",
+      "_setECX",
+      "_setEDX",
+      "_setESP",
+      "_setEBP",
+      "_setESI",
+      "_setEDI",
+      "_setEIP",
+      "_setES"
+    ],
+    "xpvcdex": [
+      "_VdmReq",
+      "_setAX",
+      "_setBX",
+      "_setCX",
+      "_setCF"
+    ],
+    "xpvjoy": [
+      "_VdmParametersInfo"
+    ],
+    "xpdpmiselr": [
+      "_VdmTraceEvent",
+      "_VdmMapFlat",
+      "_setAX",
+      "_setES",
+      "_setCS",
+      "_setSS",
+      "_setDS",
+      "_setFS",
+      "_setGS",
+      "_setCF",
+      "_setLDT_SELECTOR",
+      "_setLDT_BASE_LIMIT"
+    ],
+    "currentGd": [
+      "_VdmMapFlat@12",
+      "_setEAX@4",
+      "_setAX@4",
+      "_setEBX@4",
+      "_setECX@4",
+      "_setEDX@4",
+      "_setESP@4",
+      "_setEBP@4",
+      "_setESI@4",
+      "_setEDI@4",
+      "_setEIP@4",
+      "_setES@4"
+    ],
+    "currentGz": [
+      "_VdmMapFlat@12",
+      "_setEAX@4",
+      "_setAX@4",
+      "_setEBX@4",
+      "_setECX@4",
+      "_setEDX@4",
+      "_setESP@4",
+      "_setEBP@4",
+      "_setESI@4",
+      "_setEDI@4",
+      "_setEIP@4",
+      "_setES@4"
+    ],
+    "currentGdCpu": [
+      "_VdmMapFlat@12",
+      "_VdmFlushCache",
+      "_setEAX@4",
+      "_setAX@4",
+      "_setEBX@4",
+      "_setECX@4",
+      "_setEDX@4",
+      "_setESP@4",
+      "_setEBP@4",
+      "_setESI@4",
+      "_setEDI@4",
+      "_setEIP@4",
+      "_setES@4"
+    ],
+    "currentvcdex": [
+      "_VdmReq",
+      "_setAX@4",
+      "_setBX",
+      "_setCX",
+      "_setCF"
+    ],
+    "currentvjoy": [
+      "_VdmParametersInfo"
+    ],
+    "currentdpmiselr": [
+      "_VdmTraceEvent",
+      "_VdmMapFlat@12",
+      "_VdmFlushCache",
+      "_setAX",
+      "_setES",
+      "_setCS",
+      "_setSS",
+      "_setDS",
+      "_setFS",
+      "_setGS",
+      "_setCF",
+      "_setLDT_SELECTOR",
+      "_setLDT_BASE_LIMIT"
+    ],
+    "cases": {
+      "current386": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "paired386": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "zero386": [
+        "FAIL debugger-allocation-base width=0 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=137 failures=1"
+      ],
+      "pm386": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "bounds386": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL outside-memory width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=137 failures=2"
+      ],
+      "xpguard386": [
+        "FAIL debugger-allocation-base width=0 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=137 failures=1"
+      ],
+      "nopage386": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL unmapped-page-is-not-physical-zero width=0 CPL=3 PTE=0",
+        "CCPU_BIOS_ACCESS cases=137 failures=2"
+      ],
+      "current486": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "paired486": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "zero486": [
+        "FAIL debugger-allocation-base width=0 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=137 failures=1"
+      ],
+      "pm486": [
+        "CCPU_BIOS_ACCESS cases=137 failures=0"
+      ],
+      "bounds486": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL outside-memory width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=137 failures=2"
+      ],
+      "xpguard486": [
+        "FAIL debugger-allocation-base width=0 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=137 failures=1"
+      ],
+      "nopage486": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL unmapped-page-is-not-physical-zero width=0 CPL=3 PTE=0",
+        "CCPU_BIOS_ACCESS cases=137 failures=2"
+      ]
+    },
+    "review": {
+      "X06124": "Removing c_main loses CPU_DESCR. Removing c_bsic, c_tlb or the session termination interface introduces C4013 for the corresponding calls.",
+      "X06132": "Paired XP definition and declaration emit _VdmMapFlat but NTVDMD and the published provider use _VdmMapFlat@12.",
+      "X06133": "Keep physical distinct from the original linear video address. Further review of duplicate translation remains open.",
+      "X06134": "Restored XP null selector guard. CCPU handles nonzero offsets. The V86 base trial failed with page zero remapped. Check remaining lifecycle predicates separately.",
+      "X06135": "Both CPU profiles need physical bounds and missing-page rejection. Check potential shared translation before final disposition.",
+      "X06153": "XP exit would terminate the worker. Session escape can return when not armed. Return NULL before publishing size on failed allocation.",
+      "X07497": "The debugger and public export require the @12 mapping call. XP declaration alone conflicts with the actual provider.",
+      "X07498": "XP macros break both provider definitions and erase the DPMI LDT flush. Non-CCPU i386 keeps its XP branch.",
+      "X06139": "XP DESCR fails C2065. The CCPU descriptor reader fills CPU_DESCR.",
+      "X06144": "XP DESCR fails C2065. The CCPU descriptor reader fills CPU_DESCR.",
+      "X06140": "XP selector_outside_table is absent. The linked c_bsic GDT and LDT routine checks null and bounds for this conversion.",
+      "X06145": "XP selector_outside_table is absent. The linked c_bsic GDT and LDT routine checks null and bounds for this conversion.",
+      "X06143": "XP read_descriptor is absent. The CCPU linear reader consumes the checked table address under paging.",
+      "X06148": "XP read_descriptor is absent. The CCPU linear reader consumes the checked table address under paging.",
+      "X07593": "EAX and AX public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07594": "EBX public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07595": "ECX public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07596": "EDX public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07597": "ESP public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07598": "EBP public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07599": "ESI public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07600": "EDI public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07601": "EIP public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services.",
+      "X07602": "ES public VDD setter uses callee-pop @4. Default XP declaration emits cdecl. Global /Gz would also alter cdecl register services."
+    },
+    "pending": [
+      "X06133",
+      "X06134",
+      "X06135"
+    ]
+  }
+}

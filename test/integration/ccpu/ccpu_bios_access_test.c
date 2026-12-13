@@ -25,8 +25,6 @@ extern void c_sas_store(uint32_t, unsigned char), c_sas_storew(uint32_t, unsigne
 extern void c_sas_storedw(uint32_t, uint32_t);
 extern int mvdm_softpc_guest_memory_begin(session *);
 extern void mvdm_softpc_guest_memory_end(session *);
-#undef VdmFlushCache
-extern BOOL VdmFlushCache(USHORT, ULONG, ULONG, VDM_MODE);
 static unsigned cases, failures;
 static void check(int ok, const char *name, unsigned width, unsigned cpl, unsigned flags)
 {
@@ -122,6 +120,16 @@ int main(void)
                     : 0xa1b2c3d4), "write", width, cpl, flags);
                 c_setPG(0);
             }
+    {
+        unsigned char *base = VdmMapFlat(0, 0, VDM_V86);
+        prepare(0, 7);
+        phy_w32(0x2000, 0x30007);
+        check(VdmMapFlat(0, 0, VDM_V86) == base, "debugger-allocation-base", 0, 0, 7);
+        check(VdmMapFlat(0x400, 0, VDM_V86) == base + 0x30000, "paged-map", 0, 0, 7);
+        prepare(0, 7);
+        phy_w32(0x2010, 0x200007);
+        check(VdmMapFlat(0x400, 0, VDM_V86) == NULL, "paged-outside-memory", 0, 0, 7);
+    }
     prepare(3, 0);
     check(VdmMapFlat(0x400, 0, VDM_V86) == NULL,
         "unmapped-page-is-not-physical-zero", 0, 3, 0);
@@ -131,6 +139,7 @@ int main(void)
         (unsigned char *)VdmMapFlat(0, 0, VDM_V86) + 0xfffe0,
         "original-32-bit-address-wrap", 0, 0, 0);
     c_setGDT_BASE_LIMIT(0x18000, 15);
+    check(VdmMapFlat(0, 4, VDM_PM) == NULL, "null-selector-offset", 0, 0, 0);
     phy_w32(0x18008, 0x0000ffff);
     phy_w32(0x1800c, 0x00009203); /* 16-bit data, base 0x30000. */
     phy_w32(0x30004, 0x44332211);
@@ -151,12 +160,12 @@ int main(void)
     /* Match FlushSelectorCache's eight-byte LDT publication. Exercise the
      * actual original zero/restore path, including a nonidentity page map. */
     phy_w32(0x30008, 0x88776655);
-    check(VdmFlushCache(8, 4, 8, VDM_PM) &&
+    check((VdmFlushCache)(8, 4, 8, VDM_PM) &&
         phy_r32(0x30004) == 0x44332211 && phy_r32(0x30008) == 0x88776655,
         "descriptor-flush-preserves-eight-bytes", 8, 0, 0);
     prepare(0, 7);
     phy_w32(0x30004, 0x88776655);
-    check(VdmFlushCache(0x400, 0, 8, VDM_V86) &&
+    check((VdmFlushCache)(0x400, 0, 8, VDM_V86) &&
         phy_r32(0x30000) == 0xa1b2c3d4 && phy_r32(0x30004) == 0x88776655,
         "paged-flush-preserves-eight-bytes", 8, 0, 7);
     c_setPG(0);
