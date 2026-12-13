@@ -859,6 +859,22 @@ int main(void)
     CHECK(Sas.Sas_overwrite_memory==c_sas_overwrite_memory);
     CHECK(Cpu.ClearHwInt==0);
     CHECK(Cpu.SetSTATUS!=0);
+    {
+        IUH cpl, iopl, flags, saved = Cpu.Private->GetCPL();
+        for (cpl = 0; cpl < 4; ++cpl) {
+            Cpu.Private->SetCPL(cpl);
+            for (iopl = 0; iopl < 4; ++iopl) {
+                for (flags = 0; flags < 65536; ++flags) {
+                    Cpu.SetIOPL(iopl);
+                    Cpu.SetIF(!(flags & 0x200));
+                    Cpu.SetSTATUS((IU16)flags);
+                    CHECK(Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2));
+                }
+            }
+            CHECK(Cpu.Private->GetCPL() == cpl);
+        }
+        Cpu.Private->SetCPL(saved);
+    }
     Cpu.SetSTATUS(0x7fd5);
     CHECK(Cpu.GetNT()==1 && Cpu.GetIOPL()==3 && Cpu.GetOF()==1 &&
           Cpu.GetDF()==1 && Cpu.GetIF()==1 && Cpu.GetTF()==1 &&

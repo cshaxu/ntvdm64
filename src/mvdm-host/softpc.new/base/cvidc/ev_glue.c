@@ -808,6 +808,7 @@ setup_global_data_ptr IFN0()
 
 #include "cpu4.h"
 #include "cvidc_selected_providers.inc"
+IMPORT VOID setFLAGS IPT1(IU32, flags);
 IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
 
 extern ULONG qevJumpRestart;
@@ -823,17 +824,9 @@ static struct CpuPrivateVector CvidCpuPrivate;
 
 static void mvdm_cvidc_set_status(IU16 flags)
 {
-    c_setNT((flags >> 14) & 1);
-    c_setIOPL((flags >> 12) & 3);
-    c_setOF((flags >> 11) & 1);
-    c_setDF((flags >> 10) & 1);
+    setFLAGS(flags);
     c_setIF((flags >> 9) & 1);
-    c_setTF((flags >> 8) & 1);
-    c_setSF((flags >> 7) & 1);
-    c_setZF((flags >> 6) & 1);
-    c_setAF((flags >> 4) & 1);
-    c_setPF((flags >> 2) & 1);
-    c_setCF(flags & 1);
+    c_setIOPL((flags >> 12) & 3);
 }
 
 void mvdm_cvidc_bind_vectors(void)

@@ -1,0 +1,243 @@
+{
+  "package": "E46122EB-52F9-41DC-9671-8E6B31C776D8",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "D36582F6D6A52BAC80E722F82216F53CF3CFFA4A6560DE14F822EADEFBD3C1C2",
+  "base": "ad50a5f2d",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1028,
+      "buildMs": 206141,
+      "executionMs": 96362,
+      "elapsedMs": 241755
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35371
+  ],
+  "review": [
+    1909,
+    9393
+  ],
+  "reviewState": {
+    "proven": 307,
+    "pending": 1578,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "50d321562863879c69365892d38db802ff64db270f262bd824197a18e5cb9184",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "fadce296f699f323aed5164b3c07c86767a6c0a9cb00a26e788f63c13221e29f",
+    "src/ntvdm-exe/softpc/README.md": "8e175dba3bf41a279d260853427823c184de4e118441e08e8aeac2a5cbd3633c"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "control486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "plain486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "paired486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noIF486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "noIOPL486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "control386cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "plain386cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "paired386cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noIF386cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "noIOPL386cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 871: Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2)"
+        ]
+      },
+      "final486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "final386cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      }
+    },
+    "matrixPerCpu": 1048576,
+    "callers": {
+      "386": {
+        "_c_setEFLAGS": [
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_POPFD",
+          "_switch_tasks"
+        ],
+        "_setFLAGS": [
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_POPF",
+          "_switch_tasks",
+          "_mvdm_cvidc_set_status"
+        ],
+        "_setSTATUS": [
+          "_DpmiFaultHandlerIret16",
+          "_DpmiUnhandledExceptionHandler",
+          "_SimulateIret",
+          "_SimulateIret",
+          "_SimulateIretWithWidth",
+          "_SimulateIretWithWidth"
+        ],
+        "_mvdm_cvidc_bind_vectors": [
+          "_setup_vga_globals"
+        ]
+      },
+      "486": {
+        "_c_setEFLAGS": [
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_POPFD",
+          "_switch_tasks"
+        ],
+        "_setFLAGS": [
+          "_IRET",
+          "_IRET",
+          "_IRET",
+          "_POPF",
+          "_switch_tasks",
+          "_mvdm_cvidc_set_status"
+        ],
+        "_setSTATUS": [
+          "_DpmiFaultHandlerIret16",
+          "_DpmiUnhandledExceptionHandler",
+          "_SimulateIret",
+          "_SimulateIret",
+          "_SimulateIretWithWidth",
+          "_SimulateIretWithWidth"
+        ],
+        "_mvdm_cvidc_bind_vectors": [
+          "_setup_vga_globals"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        8,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        8,
+        0,
+        0
+      ]
+    }
+  }
+}
