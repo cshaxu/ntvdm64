@@ -80,3 +80,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P15
 
 [OEM conversion controls](../etc/evidence/t495-s17-p15.md) verify capacity and cleanup across ANSI, Unicode and OEM results. Ledger 3458 / 35447, retained scope 1916 / 9468. S17 continues in P16. No Full closure claimed.
+
+## Reopened P16
+
+[OEM length controls](../etc/evidence/t495-s17-p16.md) verify empty queries, path growth and expansion. Ledger 3459 / 35441, retained scope 1916 / 9460. S17 continues in P17. No Full closure claimed.

@@ -626,9 +626,8 @@ GetEnvironmentVariableOem(
             goto try_exit;
         if (ReturnValue > 65535) {
             BaseSetLastNTError(STATUS_BUFFER_OVERFLOW);
-            ReturnValue = 0;
-            goto try_exit;
-            }
+            return 0;
+        }
         Buffer.MaximumLength = (USHORT)ReturnValue;
 #line 607
         Buffer.Buffer = (PCHAR)
@@ -647,10 +646,9 @@ GetEnvironmentVariableOem(
                                                Buffer.MaximumLength
                                              );
         if (ReturnValue == 0 && GetLastError() == ERROR_SUCCESS) {
-            if (nSize != 0) lpBuffer[0] = '\0';
-            else ReturnValue = 1;
-            goto try_exit;
-            }
+            if (nSize == 0) return 1;
+            lpBuffer[0] = '\0';
+        }
 #line 618
         if (ReturnValue != 0) {
             if ( ReturnValue < Buffer.MaximumLength ) {
@@ -678,11 +676,12 @@ GetEnvironmentVariableOem(
                 }
                 else
                     ReturnValue = OemString.Length;
-                }
+#line 636
+            }
             else {
                 BaseSetLastNTError(STATUS_BUFFER_OVERFLOW);
                 ReturnValue = 0;
-                }
+            }
 #line 637
         }
         try_exit:;
@@ -869,8 +868,9 @@ ExpandEnvironmentStringsOem(
             ReturnValue = Value.Length + 1;
             if (ReturnValue <= cchDst)
                 RtlMoveMemory(lpDst, Value.Buffer, ReturnValue);
-            }
-#line 817
+#line 815
+
+        }
         try_exit:;
     } finally {
         if (Unicode.Buffer != NULL) {
@@ -911,6 +911,8 @@ GetShortPathNameOem(
     LPWSTR      lpDstW = NULL;
     DWORD       ReturnValue = 0;
     DWORD UnicodeCapacity;
+#line 856
+
     if (lpSrc == NULL) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return 0;

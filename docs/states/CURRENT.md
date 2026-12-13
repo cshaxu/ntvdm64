@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P16 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P17 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P16 |
+| Identifier Mode | Ordinary T495 S17 P17 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Reduce OEM failure branches and review short path conversions |
+| Objective | Review keyboard history and BIOS release reconciliation |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | Preserve size, error and resource ownership contracts |
+| Expected Markers | One returned key release at the BIOS and hardware boundary |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P16 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P17 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | OEM conversion, buffer entry and exit states |
+| Similar-Issue Sweep | Keyboard history, prepend and BIOS queue state |
 
-[P15](../etc/evidence/t495-s17-p15.md) shared OEM search cleanup.
-Retained scope 1916 / 9468. Package 353B6528 dual-published with 886 units.
+[P16](../etc/evidence/t495-s17-p16.md) simplified OEM empty reads and restored XP scopes.
+Retained scope 1916 / 9460. Package 14485D69 dual-published with 886 units.
 
 **M0 T496 S6 closed after P1. S7 admitted by the owner.**
 [S6 closure](../history/m0-t496-s6-closure.md) records 1342ba32a.

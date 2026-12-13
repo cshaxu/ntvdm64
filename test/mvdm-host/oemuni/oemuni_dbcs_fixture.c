@@ -263,6 +263,15 @@ int main(void)
             actual = SearchPathOem(NULL, "x.txt", NULL, 12, output, NULL);
             if (actual || GetLastError() != error || output[0] != 0x5a || outstanding) return 23;
         }
+        for (path_mode = 4; path_mode <= 7; ++path_mode) {
+            DWORD error = path_mode == 5 ? ERROR_NOT_READY :
+                path_mode == 7 ? ERROR_NOT_ENOUGH_MEMORY : ERROR_MORE_DATA;
+            fail_allocation = path_mode == 7;
+            memset(output, 0x5a, sizeof(output));
+            SetLastError(0);
+            actual = GetShortPathNameOem("x.txt", output, 12);
+            if (actual || GetLastError() != error || output[0] != 0x5a || outstanding) return 48;
+        }
         puts("S37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK");
         path_mode = 0;
         fail_allocation = 0;
@@ -311,6 +320,15 @@ int main(void)
             printf("S37_ENV_DBCS cap=%lu actual=%lu expected=%lu failures=%d\n",cap,actual,wanted,failures);
         }
         if (failures) return 36;
+        memset(output, 0x5a, sizeof(output));
+        if (ExpandEnvironmentStringsOem("%S37_ENV_DBCS%", output, 3) != 3 ||
+            memcmp(output, expected, 3) || output[3] != 0x5a) return 43;
+        if (!SetEnvironmentVariableW(L"S37_ENV_DBCS", L"")) return 44;
+        SetLastError(ERROR_ACCESS_DENIED);
+        output[0]=0x5a;
+        if (GetEnvironmentVariableOem("S37_ENV_DBCS",output,3) || output[0] || outstanding) return 45;
+        if (GetEnvironmentVariableOem("S37_ENV_DBCS",NULL,0) != 1 || outstanding) return 46;
+        if (!SetEnvironmentVariableW(L"S37_ENV_DBCS", L"\x00a7")) return 47;
         puts("S37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK");
         for (environment_mode=1;environment_mode<=4;++environment_mode) {
             DWORD error=environment_mode==2?ERROR_ENVVAR_NOT_FOUND:
