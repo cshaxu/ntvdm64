@@ -1,0 +1,1481 @@
+{
+  "decisions": {
+    "X12192": [
+      "proven",
+      "S_2625 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12087": [
+      "proven",
+      "S_2625 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12088": [
+      "held",
+      "S_2625 Separate continuation loses a live bulk or DWORD parent. Direct fault confirmed. Scalar consumer not established."
+    ],
+    "X12089": [
+      "proven",
+      "S_2625 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12193": [
+      "held",
+      "S_2627 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12194": [
+      "held",
+      "S_2627 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12199": [
+      "proven",
+      "S_2631 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12090": [
+      "held",
+      "S_2631 Separate continuation loses a live bulk or DWORD parent. Direct fault confirmed. Scalar consumer not established."
+    ],
+    "X12409": [
+      "held",
+      "S_2633 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12203": [
+      "held",
+      "S_2633 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12204": [
+      "held",
+      "S_2633 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12209": [
+      "held",
+      "S_2637 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12412": [
+      "held",
+      "S_2639 XP loses an active nested vector frame. Bulk consumer pending."
+    ],
+    "X12215": [
+      "held",
+      "S_2639 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12216": [
+      "held",
+      "S_2639 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12217": [
+      "held",
+      "S_2639 XP steps eight guest bytes per DWORD. Wrong VRAM and marks on 386, exception near aperture end on 486. Bulk consumer pending."
+    ],
+    "X12218": [
+      "proven",
+      "S_2643 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12091": [
+      "proven",
+      "S_2643 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12092": [
+      "proven",
+      "S_2643 Nested same-unit byte continuation loses a live WORD parent on SAS stores."
+    ],
+    "X12093": [
+      "proven",
+      "S_2643 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12219": [
+      "held",
+      "S_2645 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12220": [
+      "held",
+      "S_2645 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12225": [
+      "proven",
+      "S_2649 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12094": [
+      "held",
+      "S_2649 Separate continuation loses a live bulk or DWORD parent. Direct fault confirmed. Scalar consumer not established."
+    ],
+    "X12414": [
+      "held",
+      "S_2651 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12229": [
+      "held",
+      "S_2651 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12230": [
+      "held",
+      "S_2651 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12235": [
+      "held",
+      "S_2655 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12415": [
+      "held",
+      "S_2657 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12241": [
+      "held",
+      "S_2657 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12242": [
+      "held",
+      "S_2657 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12243": [
+      "held",
+      "S_2657 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12244": [
+      "proven",
+      "S_2661 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12095": [
+      "proven",
+      "S_2661 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12096": [
+      "restore",
+      "S_2661 XP return drops no subsequently used local. Wrappers only restore the saved pointer."
+    ],
+    "X12097": [
+      "proven",
+      "S_2661 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12245": [
+      "held",
+      "S_2663 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12246": [
+      "held",
+      "S_2663 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12251": [
+      "proven",
+      "S_2667 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12098": [
+      "held",
+      "S_2667 Separate continuation loses a live bulk or DWORD parent. Direct fault confirmed. Scalar consumer not established."
+    ],
+    "X12418": [
+      "held",
+      "S_2669 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12255": [
+      "held",
+      "S_2669 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12256": [
+      "held",
+      "S_2669 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12261": [
+      "held",
+      "S_2673 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12421": [
+      "held",
+      "S_2675 XP loses an active nested vector frame. Bulk consumer pending."
+    ],
+    "X12267": [
+      "held",
+      "S_2675 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12268": [
+      "held",
+      "S_2675 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12269": [
+      "held",
+      "S_2675 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12270": [
+      "proven",
+      "S_2679 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12099": [
+      "proven",
+      "S_2679 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12100": [
+      "proven",
+      "S_2679 Nested same-unit byte continuation loses a live WORD parent on SAS stores."
+    ],
+    "X12101": [
+      "proven",
+      "S_2679 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12271": [
+      "held",
+      "S_2681 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12272": [
+      "held",
+      "S_2681 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12277": [
+      "proven",
+      "S_2685 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12102": [
+      "held",
+      "S_2685 Separate continuation loses a live bulk or DWORD parent. Direct fault confirmed. Scalar consumer not established."
+    ],
+    "X12425": [
+      "held",
+      "S_2687 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12281": [
+      "held",
+      "S_2687 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12282": [
+      "held",
+      "S_2687 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12287": [
+      "held",
+      "S_2691 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12428": [
+      "held",
+      "S_2693 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12293": [
+      "held",
+      "S_2693 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12294": [
+      "held",
+      "S_2693 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12295": [
+      "held",
+      "S_2693 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12296": [
+      "proven",
+      "S_2696 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12103": [
+      "proven",
+      "S_2696 CHAIN2 scalar SAS store must use eight physical bytes per pair and advance by one guest byte. XP writes the wrong cell."
+    ],
+    "X12297": [
+      "held",
+      "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12298": [
+      "held",
+      "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12299": [
+      "held",
+      "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12300": [
+      "held",
+      "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12301": [
+      "held",
+      "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12302": [
+      "held",
+      "S_2698 XP leaves the copy bitmap wrong despite correct bytes. Bulk consumer pending."
+    ],
+    "X12303": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12304": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12305": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12306": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12307": [
+      "restore",
+      "S_2698 XP return drops no subsequently used local. Wrappers only restore the saved pointer."
+    ],
+    "X12376": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12308": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12309": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12310": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12311": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12312": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12313": [
+      "held",
+      "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12314": [
+      "proven",
+      "S_2699 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12315": [
+      "proven",
+      "S_2699 XP manual range accounting conflicts with active banked dirty markers on SAS writes."
+    ],
+    "X12104": [
+      "proven",
+      "S_2699 SAS copy WORD requires a one-byte lane step or seven-byte pair crossing. XP corrupts RAM transfer output."
+    ],
+    "X12105": [
+      "proven",
+      "S_2699 SAS copy WORD requires a one-byte lane step or seven-byte pair crossing. XP corrupts RAM transfer output."
+    ],
+    "X12316": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12317": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12318": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12319": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12320": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12321": [
+      "held",
+      "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12322": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12323": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12324": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12325": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12326": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12327": [
+      "held",
+      "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12328": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12329": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12335": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12336": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12337": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12338": [
+      "held",
+      "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    ],
+    "X12355": [
+      "held",
+      "S_2729 XP leaves the copy bitmap wrong despite correct bytes. Bulk consumer pending."
+    ],
+    "X12356": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12358": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12359": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12360": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12377": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12362": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12364": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12365": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12367": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12368": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ],
+    "X12369": [
+      "held",
+      "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    ]
+  },
+  "individual": {
+    "X12192": [
+      "S_2625_Chain2ModeXByteWrite_00000000",
+      3888,
+      {
+        "133": "829",
+        "137": "836"
+      }
+    ],
+    "X12087": [
+      "S_2625_Chain2ModeXByteWrite_00000000",
+      3953,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12088": [
+      "S_2625_Chain2ModeXByteWrite_00000000",
+      3961,
+      {
+        "133": "exception",
+        "137": "exception",
+        "139": "exception"
+      }
+    ],
+    "X12089": [
+      "S_2625_Chain2ModeXByteWrite_00000000",
+      3978,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12193": [
+      "S_2627_Chain2ModeXByteFill_00000000",
+      4070,
+      {
+        "133": "835"
+      }
+    ],
+    "X12194": [
+      "S_2627_Chain2ModeXByteFill_00000000",
+      4100,
+      {
+        "133": "835"
+      }
+    ],
+    "X12199": [
+      "S_2631_Chain2ModeXWordWrite_00000000",
+      868,
+      {
+        "133": "835",
+        "137": "791"
+      }
+    ],
+    "X12090": [
+      "S_2631_Chain2ModeXWordWrite_00000000",
+      878,
+      {
+        "133": "exception",
+        "137": "pass"
+      }
+    ],
+    "X12409": [
+      "S_2633_Chain2ModeXWordFill_00000000",
+      983,
+      {
+        "133": "835"
+      }
+    ],
+    "X12203": [
+      "S_2633_Chain2ModeXWordFill_00000000",
+      1002,
+      {
+        "133": "835"
+      }
+    ],
+    "X12204": [
+      "S_2633_Chain2ModeXWordFill_00000000",
+      1021,
+      {
+        "133": "835"
+      }
+    ],
+    "X12209": [
+      "S_2637_Chain2ModeXDwordWrite_00000000",
+      1377,
+      {
+        "133": "835"
+      }
+    ],
+    "X12412": [
+      "S_2639_Chain2ModeXDwordFill_00000000",
+      1480,
+      {
+        "133": "exception"
+      }
+    ],
+    "X12215": [
+      "S_2639_Chain2ModeXDwordFill_00000000",
+      1524,
+      {
+        "133": "835"
+      }
+    ],
+    "X12216": [
+      "S_2639_Chain2ModeXDwordFill_00000000",
+      1540,
+      {
+        "133": "835"
+      }
+    ],
+    "X12217": [
+      "S_2639_Chain2ModeXDwordFill_00000000",
+      1559,
+      {
+        "386": {
+          "133": "835"
+        },
+        "486": {
+          "133": "exception"
+        }
+      }
+    ],
+    "X12218": [
+      "S_2643_Chain2ModeXByteWrite_00000001",
+      1707,
+      {
+        "133": "829",
+        "137": "836"
+      }
+    ],
+    "X12091": [
+      "S_2643_Chain2ModeXByteWrite_00000001",
+      1756,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12092": [
+      "S_2643_Chain2ModeXByteWrite_00000001",
+      1764,
+      {
+        "133": "exception",
+        "137": "exception",
+        "139": "exception"
+      }
+    ],
+    "X12093": [
+      "S_2643_Chain2ModeXByteWrite_00000001",
+      1781,
+      {
+        "133": "605",
+        "137": "605",
+        "139": "524"
+      }
+    ],
+    "X12219": [
+      "S_2645_Chain2ModeXByteFill_00000001",
+      1873,
+      {
+        "133": "835"
+      }
+    ],
+    "X12220": [
+      "S_2645_Chain2ModeXByteFill_00000001",
+      1903,
+      {
+        "133": "835"
+      }
+    ],
+    "X12225": [
+      "S_2649_Chain2ModeXWordWrite_00000001",
+      2270,
+      {
+        "133": "835",
+        "137": "791"
+      }
+    ],
+    "X12094": [
+      "S_2649_Chain2ModeXWordWrite_00000001",
+      2280,
+      {
+        "133": "exception",
+        "137": "pass"
+      }
+    ],
+    "X12414": [
+      "S_2651_Chain2ModeXWordFill_00000001",
+      2385,
+      {
+        "133": "835"
+      }
+    ],
+    "X12229": [
+      "S_2651_Chain2ModeXWordFill_00000001",
+      2404,
+      {
+        "133": "835"
+      }
+    ],
+    "X12230": [
+      "S_2651_Chain2ModeXWordFill_00000001",
+      2423,
+      {
+        "133": "835"
+      }
+    ],
+    "X12235": [
+      "S_2655_Chain2ModeXDwordWrite_00000001",
+      2779,
+      {
+        "133": "835"
+      }
+    ],
+    "X12415": [
+      "S_2657_Chain2ModeXDwordFill_00000001",
+      2882,
+      {
+        "133": "835"
+      }
+    ],
+    "X12241": [
+      "S_2657_Chain2ModeXDwordFill_00000001",
+      2926,
+      {
+        "133": "835"
+      }
+    ],
+    "X12242": [
+      "S_2657_Chain2ModeXDwordFill_00000001",
+      2942,
+      {
+        "133": "835"
+      }
+    ],
+    "X12243": [
+      "S_2657_Chain2ModeXDwordFill_00000001",
+      2961,
+      {
+        "133": "835"
+      }
+    ],
+    "X12244": [
+      "S_2661_Chain2ModeXByteWrite_00000002",
+      3109,
+      {
+        "133": "829",
+        "137": "836"
+      }
+    ],
+    "X12095": [
+      "S_2661_Chain2ModeXByteWrite_00000002",
+      3186,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12096": [
+      "S_2661_Chain2ModeXByteWrite_00000002",
+      3194,
+      {
+        "133": "pass",
+        "137": "pass"
+      }
+    ],
+    "X12097": [
+      "S_2661_Chain2ModeXByteWrite_00000002",
+      3211,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12245": [
+      "S_2663_Chain2ModeXByteFill_00000002",
+      933,
+      {
+        "133": "835"
+      }
+    ],
+    "X12246": [
+      "S_2663_Chain2ModeXByteFill_00000002",
+      963,
+      {
+        "133": "835"
+      }
+    ],
+    "X12251": [
+      "S_2667_Chain2ModeXWordWrite_00000002",
+      1330,
+      {
+        "133": "835",
+        "137": "791"
+      }
+    ],
+    "X12098": [
+      "S_2667_Chain2ModeXWordWrite_00000002",
+      1340,
+      {
+        "133": "exception",
+        "137": "pass"
+      }
+    ],
+    "X12418": [
+      "S_2669_Chain2ModeXWordFill_00000002",
+      1445,
+      {
+        "133": "835"
+      }
+    ],
+    "X12255": [
+      "S_2669_Chain2ModeXWordFill_00000002",
+      1464,
+      {
+        "133": "835"
+      }
+    ],
+    "X12256": [
+      "S_2669_Chain2ModeXWordFill_00000002",
+      1483,
+      {
+        "133": "835"
+      }
+    ],
+    "X12261": [
+      "S_2673_Chain2ModeXDwordWrite_00000002",
+      1839,
+      {
+        "133": "835"
+      }
+    ],
+    "X12421": [
+      "S_2675_Chain2ModeXDwordFill_00000002",
+      1942,
+      {
+        "133": "exception"
+      }
+    ],
+    "X12267": [
+      "S_2675_Chain2ModeXDwordFill_00000002",
+      1986,
+      {
+        "133": "835"
+      }
+    ],
+    "X12268": [
+      "S_2675_Chain2ModeXDwordFill_00000002",
+      2002,
+      {
+        "133": "835"
+      }
+    ],
+    "X12269": [
+      "S_2675_Chain2ModeXDwordFill_00000002",
+      2021,
+      {
+        "133": "835"
+      }
+    ],
+    "X12270": [
+      "S_2679_Chain2ModeXByteWrite_00000003",
+      2169,
+      {
+        "133": "829",
+        "137": "836"
+      }
+    ],
+    "X12099": [
+      "S_2679_Chain2ModeXByteWrite_00000003",
+      2231,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12100": [
+      "S_2679_Chain2ModeXByteWrite_00000003",
+      2239,
+      {
+        "133": "exception",
+        "137": "exception",
+        "139": "exception"
+      }
+    ],
+    "X12101": [
+      "S_2679_Chain2ModeXByteWrite_00000003",
+      2256,
+      {
+        "133": "829",
+        "137": "791"
+      }
+    ],
+    "X12271": [
+      "S_2681_Chain2ModeXByteFill_00000003",
+      2348,
+      {
+        "133": "835"
+      }
+    ],
+    "X12272": [
+      "S_2681_Chain2ModeXByteFill_00000003",
+      2378,
+      {
+        "133": "835"
+      }
+    ],
+    "X12277": [
+      "S_2685_Chain2ModeXWordWrite_00000003",
+      2745,
+      {
+        "133": "835",
+        "137": "791"
+      }
+    ],
+    "X12102": [
+      "S_2685_Chain2ModeXWordWrite_00000003",
+      2755,
+      {
+        "133": "exception",
+        "137": "pass"
+      }
+    ],
+    "X12425": [
+      "S_2687_Chain2ModeXWordFill_00000003",
+      2860,
+      {
+        "133": "835"
+      }
+    ],
+    "X12281": [
+      "S_2687_Chain2ModeXWordFill_00000003",
+      2879,
+      {
+        "133": "835"
+      }
+    ],
+    "X12282": [
+      "S_2687_Chain2ModeXWordFill_00000003",
+      2898,
+      {
+        "133": "835"
+      }
+    ],
+    "X12287": [
+      "S_2691_Chain2ModeXDwordWrite_00000003",
+      3254,
+      {
+        "133": "835"
+      }
+    ],
+    "X12428": [
+      "S_2693_Chain2ModeXDwordFill_00000003",
+      3357,
+      {
+        "133": "835"
+      }
+    ],
+    "X12293": [
+      "S_2693_Chain2ModeXDwordFill_00000003",
+      3401,
+      {
+        "133": "835"
+      }
+    ],
+    "X12294": [
+      "S_2693_Chain2ModeXDwordFill_00000003",
+      3417,
+      {
+        "133": "835"
+      }
+    ],
+    "X12295": [
+      "S_2693_Chain2ModeXDwordFill_00000003",
+      3436,
+      {
+        "133": "835"
+      }
+    ],
+    "X12296": [
+      "S_2696_Chain2ByteWrite_Copy",
+      1248,
+      {
+        "133": "835",
+        "137": "842"
+      }
+    ],
+    "X12103": [
+      "S_2696_Chain2ByteWrite_Copy",
+      1290,
+      {
+        "133": "525",
+        "137": "525",
+        "139": "524"
+      }
+    ],
+    "X12297": [
+      "S_2697_Chain2ByteFill_Copy",
+      1323,
+      {
+        "133": "835"
+      }
+    ],
+    "X12298": [
+      "S_2697_Chain2ByteFill_Copy",
+      1362,
+      {
+        "133": "835"
+      }
+    ],
+    "X12299": [
+      "S_2697_Chain2ByteFill_Copy",
+      1373,
+      {
+        "133": "835"
+      }
+    ],
+    "X12300": [
+      "S_2697_Chain2ByteFill_Copy",
+      1385,
+      {
+        "133": "835"
+      }
+    ],
+    "X12301": [
+      "S_2697_Chain2ByteFill_Copy",
+      1408,
+      {
+        "133": "835"
+      }
+    ],
+    "X12302": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1442,
+      {
+        "133": "pass",
+        "135": "670"
+      }
+    ],
+    "X12303": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1485,
+      {
+        "133": "637"
+      }
+    ],
+    "X12304": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1496,
+      {
+        "133": "637"
+      }
+    ],
+    "X12305": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1508,
+      {
+        "133": "637"
+      }
+    ],
+    "X12306": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1534,
+      {
+        "133": "637"
+      }
+    ],
+    "X12307": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1540,
+      {
+        "133": "pass"
+      }
+    ],
+    "X12376": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1550,
+      {
+        "133": "665"
+      }
+    ],
+    "X12308": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1558,
+      {
+        "133": "665"
+      }
+    ],
+    "X12309": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1569,
+      {
+        "133": "665"
+      }
+    ],
+    "X12310": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1581,
+      {
+        "133": "665"
+      }
+    ],
+    "X12311": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1598,
+      {
+        "133": "665"
+      }
+    ],
+    "X12312": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1623,
+      {
+        "133": "665"
+      }
+    ],
+    "X12313": [
+      "S_2698_Chain2ByteMove_Copy_Fwd",
+      1625,
+      {
+        "133": "665"
+      }
+    ],
+    "X12314": [
+      "S_2699_Chain2WordWrite_Copy",
+      1659,
+      {
+        "133": "835",
+        "137": "842"
+      }
+    ],
+    "X12315": [
+      "S_2699_Chain2WordWrite_Copy",
+      1669,
+      {
+        "133": "835",
+        "137": "842"
+      }
+    ],
+    "X12104": [
+      "S_2699_Chain2WordWrite_Copy",
+      1697,
+      {
+        "133": "680",
+        "137": "680"
+      }
+    ],
+    "X12105": [
+      "S_2699_Chain2WordWrite_Copy",
+      1715,
+      {
+        "133": "680",
+        "137": "680"
+      }
+    ],
+    "X12316": [
+      "S_2700_Chain2WordFill_Copy",
+      1750,
+      {
+        "133": "835"
+      }
+    ],
+    "X12317": [
+      "S_2700_Chain2WordFill_Copy",
+      1793,
+      {
+        "133": "835"
+      }
+    ],
+    "X12318": [
+      "S_2700_Chain2WordFill_Copy",
+      1815,
+      {
+        "133": "835"
+      }
+    ],
+    "X12319": [
+      "S_2700_Chain2WordFill_Copy",
+      1829,
+      {
+        "133": "835"
+      }
+    ],
+    "X12320": [
+      "S_2700_Chain2WordFill_Copy",
+      1849,
+      {
+        "133": "835"
+      }
+    ],
+    "X12321": [
+      "S_2700_Chain2WordFill_Copy",
+      1867,
+      {
+        "133": "835"
+      }
+    ],
+    "X12322": [
+      "S_2702_Chain2DwordWrite_Copy",
+      1946,
+      {
+        "133": "835"
+      }
+    ],
+    "X12323": [
+      "S_2702_Chain2DwordWrite_Copy",
+      1956,
+      {
+        "133": "835"
+      }
+    ],
+    "X12324": [
+      "S_2702_Chain2DwordWrite_Copy",
+      1984,
+      {
+        "133": "835"
+      }
+    ],
+    "X12325": [
+      "S_2702_Chain2DwordWrite_Copy",
+      2001,
+      {
+        "133": "835"
+      }
+    ],
+    "X12326": [
+      "S_2702_Chain2DwordWrite_Copy",
+      2009,
+      {
+        "133": "835"
+      }
+    ],
+    "X12327": [
+      "S_2702_Chain2DwordWrite_Copy",
+      2029,
+      {
+        "133": "835"
+      }
+    ],
+    "X12328": [
+      "S_2703_Chain2DwordFill_Copy",
+      2067,
+      {
+        "133": "835"
+      }
+    ],
+    "X12329": [
+      "S_2703_Chain2DwordFill_Copy",
+      2110,
+      {
+        "133": "835"
+      }
+    ],
+    "X12335": [
+      "S_2703_Chain2DwordFill_Copy",
+      2159,
+      {
+        "133": "835"
+      }
+    ],
+    "X12336": [
+      "S_2703_Chain2DwordFill_Copy",
+      2187,
+      {
+        "133": "835"
+      }
+    ],
+    "X12337": [
+      "S_2703_Chain2DwordFill_Copy",
+      2191,
+      {
+        "133": "835"
+      }
+    ],
+    "X12338": [
+      "S_2703_Chain2DwordFill_Copy",
+      2192,
+      {
+        "133": "835"
+      }
+    ],
+    "X12355": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1115,
+      {
+        "133": "pass",
+        "135": "670"
+      }
+    ],
+    "X12356": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1161,
+      {
+        "133": "637"
+      }
+    ],
+    "X12358": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1184,
+      {
+        "133": "637"
+      }
+    ],
+    "X12359": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1193,
+      {
+        "133": "637"
+      }
+    ],
+    "X12360": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1209,
+      {
+        "133": "637"
+      }
+    ],
+    "X12377": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1225,
+      {
+        "133": "665"
+      }
+    ],
+    "X12362": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1233,
+      {
+        "133": "665"
+      }
+    ],
+    "X12364": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1256,
+      {
+        "133": "665"
+      }
+    ],
+    "X12365": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1265,
+      {
+        "133": "665"
+      }
+    ],
+    "X12367": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1279,
+      {
+        "133": "665"
+      }
+    ],
+    "X12368": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1298,
+      {
+        "133": "665"
+      }
+    ],
+    "X12369": [
+      "S_2729_Chain2ByteMove_Copy_Bwd",
+      1300,
+      {
+        "133": "665"
+      }
+    ]
+  },
+  "scope": {
+    "proven": 598,
+    "verify": 1060,
+    "held": 189
+  },
+  "base": "f7978943d",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "ce1ce429",
+  "package": "5D3E8A80-FD08-48E8-AF58-8A14E1DB0582",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "B8CEF1EB01216AA12E5792DBE21162072F83AC4F3D181614488D418113B3D489"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D054693290B1D29E02EEF177AC6FB2676EB475D7BCE0BB83FFF408DB6D86BEBF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "872B5A7EC2FD0567B408F8C20D26F1B764536C276ADADB48F603CBF958EFF1A5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "CBB7AB7F18EEBAD40DDF4CCD1E74EA5F6636D10AF3AEF3F61C0BD7728833ED6C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "3EAF6AF1D5BBF6E9362441C72EAED3D2C06CEEB253ACB9EEE438721DBEFD24B3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "0F430E05661FAA33C4881D82385D8515B0D8F69DBE303287D83A90C803666696"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "9CDCE5601C0F278C0244100CB43BD2408A6B7D21EB01E5F313B48569CF317EE7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "2F5AB1907DAA11E9A613A9CA3DDF3F346187A4098C1DA47BA8F58CB9B0037F0D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "2299EDF40617594674A09CFCA210A301A22DA3FBC65B8E35C552CF7254ECE4BA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "329C97AB34B20DF9597187606C11AF26FB300792EEE53D1834E33F72FFBA911F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "DF106F53F728DEDCFE8061838A976589D51DAB7E52D146FD0D36B0B539F4988B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "8AF3D65D3D124E14D709D29BD6F4DB265FB5D673BC8926E573DC8218DCAD027B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "4B83ED7996A69F22F23D22155E4529C45F1E60F149321342FB4E9BC2B5114AED"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "E076D0E3E9F2510988148B1125B14F712576832C8E9F2C0FE9639DF99F0E25F3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "E076D0E3E9F2510988148B1125B14F712576832C8E9F2C0FE9639DF99F0E25F3"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1227,
+    "buildMs": 203224,
+    "executionMs": 99630,
+    "elapsedMs": 247519,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7370
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ]
+}

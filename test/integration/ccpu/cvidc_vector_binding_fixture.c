@@ -636,10 +636,30 @@ static int check_chain2_rules(IU8 *planes)
         else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
         CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
+    /* Width wrappers delegate their whole span to the forward byte mover. */
+    for (slot=1; slot<=2; ++slot)
+    for (parity=0; parity<2; ++parity)
+    for (pass=1; pass<=6; ++pass) {
+        offset=0x100+parity;
+        memset(planes,0x5a,sizeof(expected));
+        memset(expected,0x5a,sizeof(expected));
+        for (i=0; i<(pass<<slot); ++i) {
+            IU32 a=offset+i;
+            expected[4u*(a&~1u)+(a&1u)]=input[32-i];
+        }
+        r1=(IUH)Gdp; r2=offset; r3=(IUH)(input+32); r4=pass; r5=1;
+        if (slot==1) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        else c_ev_write_ptr.d_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        CHECK(!memcmp(planes,expected,sizeof(expected)));
+    }
     /* Video sources are physical addresses. Destinations are guest offsets.
        A0 selects the plane. Crossing each pair consumes eight physical bytes. */
     {
         static IU8 copy_image[4 * 65536];
+        static IU8 copy_marks[65536];
+        setVideovideo_copy(copy_marks);
+        setVideov7_bank_vid_copy_off(0);
+        setMarkPointers(2);
         unsigned misses[2] = {0, 0};
         for (flag=0; flag<2; ++flag)
         for (parity=0; parity<2; ++parity)
@@ -656,13 +676,21 @@ static int check_chain2_rules(IU8 *planes)
                 copy_image[from]=planes[from]=(IU8)(0x30u+i);
                 copy_image[4u*(dst&~1u)+(dst&1u)]=copy_image[from];
             }
+            memset(copy_marks,0,sizeof(copy_marks));
+            setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
             r1=(IUH)Gdp; r2=offset; r3=source; r4=pass; r5=0;
             if (flag) c_ev_write_ptr.b_bwd_move(offset,source,pass,FALSE);
             else c_ev_write_ptr.b_fwd_move(offset,source,pass,FALSE);
+            for (i=0;i<sizeof(copy_marks);++i) {
+                IU32 start = flag ? offset + 1 - pass : offset;
+                CHECK(copy_marks[i] == (pass && i >= start/4 && i <= (start+pass-1)/4));
+            }
+            CHECK(getVideodirty_total()==pass);
             if (memcmp(planes,copy_image,sizeof(copy_image))) ++misses[flag];
         }
         fprintf(stderr,"CHAIN2 video copies: forward=%u backward=%u mismatches\n",misses[0],misses[1]);
         CHECK(!misses[0] && !misses[1]);
+        setMarkPointers(0);
     }
     /* CCPU moves use guest RAM addresses, not descending native pointers. */
     for (parity = 0; parity < 2; ++parity) {

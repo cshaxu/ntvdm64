@@ -1469,7 +1469,8 @@ switch ( id )
 	if	(*((IU32	*)(LocalIUH+4)	+	REGLONG)	>	*((IU32	*)&(r21)	+	REGLONG))	goto	L21_144w_t;	
 	case	L21_145w_d_id	:
 		L21_145w_d:	;	
-	goto L21_141if_d;
+	{	extern	IUH	L21_141if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_141if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_140if_f_id	:
 		L21_140if_f:	;	

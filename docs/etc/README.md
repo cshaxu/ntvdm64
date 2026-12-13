@@ -3498,3 +3498,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P65](evidence/t495-s17-p65.md) records template convergence and the five-reader follow-up.
 - [T495 S17 P66](evidence/t495-s17-p66.md) separates CPU writes from direct vector controls.
 - [T495 S17 P67](evidence/t495-s17-p67.md) restores XP string continuations and checks latched writes.
+- [T495 S17 P68](evidence/t495-s17-p68.md) checks CHAIN2 write and copy continuations.

@@ -288,3 +288,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P67
 
 [Read and latch controls](../etc/evidence/t495-s17-p67.md) restored two points, verified 25 and held 58. Ledger 3388 / 34919, retained 1849 / 8943. Single publication by owner instruction. S17 continues in P68.
+
+## Reopened P68
+
+[Write and copy controls](../etc/evidence/t495-s17-p68.md) restored two points, verified 24 and held 92. Ledger 3386 / 34913, retained 1847 / 8937. Single publication by owner instruction. S17 continues in P69.

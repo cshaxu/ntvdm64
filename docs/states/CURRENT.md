@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P68 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P69 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P68 |
+| Identifier Mode | Ordinary T495 S17 P69 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review CHAIN2 write and fill templates by reachable consumer |
+| Objective | Review shared video and host-side initialization against XP and actual consumers |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P68 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P69 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
+| Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P67](../etc/evidence/t495-s17-p67.md) restored two string continuations. Retained 1849 / 8943. Single publication 4FD7DF49. Owner reserves O:/WINNT until the override is lifted.
+[P68](../etc/evidence/t495-s17-p68.md) restored two write continuations. Retained 1847 / 8937. Single publication 5D3E8A80. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) P1 traced all three disk warnings. 98 and Me use 0872h, 3.1 reads sector zero, 95 My Computer did not warn. P2 pending. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
 
