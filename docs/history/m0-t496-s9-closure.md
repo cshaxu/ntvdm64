@@ -2,7 +2,7 @@
 
 S9 closes the mouse and display scope. T496 remains open. No changes to
 host, original guest binaries or XP mirrors. The next item is the
-[hardware restart handoff](../proposals/proposal-win95-setup-installation-001.md).
+[GRPCONV drive query review](../proposals/proposal-win95-setup-installation-001.md).
 
 - [P1](../etc/evidence/t496-s9-p1.md), 8460a1193, routed the standard mouse
   through *vmd at Setup handoff. The early Me hardware dialog moved and
@@ -50,8 +50,8 @@ The Me INF remained CFCCDAD456824297C111A784734440AAD81ABF43ED30D8649E3386108BC5
 from s9xms through s9fresh. The boot driver remained pnpdrvr.drv, the
 description VideoSeven(VGA), and the enhanced mode mouse *vmd.
 
-S10 owns automatic restart. S11 owns the disk warning answered during
-GRPCONV. S12 must investigate first-login progress and DLIMPORT without
+The owner kept manual restart. S10 owns the disk warning answered during
+GRPCONV. S11 must investigate first-login progress and DLIMPORT without
 manual task termination, including the error on that intervention.
-S14 retains fresh three-media acceptance. Neither recovery nor the cold
+S13 retains fresh three-media acceptance. Neither recovery nor the cold
 desktop proves an uninterrupted installation.

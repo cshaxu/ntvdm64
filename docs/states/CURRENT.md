@@ -26,7 +26,7 @@
 
 [P65](../etc/evidence/t495-s17-p65.md) aligned C-VID templates. Retained 1851 / 8949. Single publication 997A012D passed 1068 unit runs and Full 37/37. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) admitted by owner for hardware restart handoff. P1 traces reset ownership before any product change. S12 retains the first-login stall. T495 retains the single local execution slot.
+**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) admitted for GRPCONV drive query 0872h. P1 traces the provider. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
