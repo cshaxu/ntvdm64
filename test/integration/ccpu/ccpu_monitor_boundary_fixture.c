@@ -9,6 +9,7 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
+#include "compat/include/mvdm_softpc_wow_page_domain.h"
 
 /* Formal original CCPU/SAS providers, not replacement decode/reset bodies. */
 extern void *setup_global_data_ptr(void);
@@ -1048,10 +1049,13 @@ static int dosx_bios_selector(void)
     }
     {
         extern void DpmiSwitchToRealMode(void), DpmiSwitchToProtectedMode(void);
-        extern void switch_to_real_mode(void);
+        extern void switch_to_real_mode(void), switch_to_protected_mode(void);
+        extern ULONG c_getGDT_BASE(void);
         extern USHORT DosxRmCodeSegment, DosxStackSegment, DosxRmCodeSelector, c_getDS(void);
         extern ULONG c_getESP(void), c_getSS_BASE(void), c_getCS_BASE(void);
         USHORT frame[]={0x1800,0x123,0x1700,0x345,0x1600};
+        /* dxutil.asm EnterProtectedMode uses SEL_DXDATA and SEL_DXCODE with STD_RING. */
+        USHORT pm[]={0xb7,0x80,0,0xb7,0x345,0,0xcf};
         extern int c_getCPL(void), c_setGS(USHORT);
         extern ULONG c_getES_LIMIT(void), c_getSS_LIMIT(void), c_getFS_LIMIT(void), c_getGS_LIMIT(void);
         extern USHORT c_getSS_AR(void);
@@ -1087,6 +1091,33 @@ static int dosx_bios_selector(void)
         if(c_getCPL()!=0 || (c_getCR0()&1) || c_getDS()!=0x1800 ||
             c_getSS()!=0x1700 || c_getESP()!=0x123 || c_getEIP()!=0x345 ||
             c_getCS()!=0x1600 || c_getCS_BASE()!=0x16000)return 0;
+
+        Ldt[0xb0>>3]=Ldt[0x40>>3];
+        Ldt[0xc8>>3]=Ldt[0x98>>3];
+        SetShadowDescriptorEntries(0xb0,1);
+        SetShadowDescriptorEntries(0xc8,1);
+        CopyMemory(c_GetPhyAdd(0x17000+0x123),pm,sizeof(pm));
+        switch_to_protected_mode();
+        if(c_getCS()!=0xcf || c_getSS()!=0xb7 || c_getDS()!=0xb7 ||
+            c_getCS_BASE()!=0x28000 || c_getDS_BASE()!=0x23450 ||
+            (c_getCR0()&0x80000000))return 0;
+
+        if(!mvdm_softpc_wow_page_domain_enter() ||
+            !mvdm_softpc_wow_page_domain_activate_wow_context())return 0;
+        DosxRmCodeSelector=0xcf;
+        DpmiSwitchToRealMode();
+        if(c_getGDT_BASE()!=firstGdt || (c_getCR0()&0x80000000))return 0;
+        DpmiSwitchToProtectedMode();
+        if(!mvdm_softpc_wow_page_domain_owns_gdt(firstGdt) ||
+            c_getSS()!=0xb7 || c_getCS()!=0xcf || c_getESP()!=0x80)return 0;
+        CopyMemory(c_GetPhyAdd(0x23450+0x80),frame,sizeof(frame));
+        switch_to_real_mode();
+        if(c_getGDT_BASE()!=firstGdt || (c_getCR0()&0x80000000))return 0;
+        switch_to_protected_mode();
+        if(!mvdm_softpc_wow_page_domain_owns_gdt(firstGdt) ||
+            c_getCS_BASE()!=0x28000 || c_getSS_BASE()!=0x23450 ||
+            c_getDS()!=0xb7 || c_getEIP()!=0x345)return 0;
+        report("PASS WOW DOSX internal and BOP page restoration\n");
     }
     report("PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n");
     return 1;
@@ -1101,7 +1132,8 @@ int main(int argc, char **argv) {
     session_initialize(&owner, 412);
     if (!session_activate(&owner) || !session_thread_bind(&owner) || !setup_global_data_ptr()) return 2;
     if (!mvdm_softpc_ccpu_wait_begin()) return 3;
-    sas_init(0x200000);
+    /* The WOW shared USER table and paging structures need more than 2 MiB. */
+    sas_init(test_case==186 ? 0x800000 : 0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
     if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
