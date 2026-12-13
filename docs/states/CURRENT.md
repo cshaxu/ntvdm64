@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P59 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P60 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P59 |
+| Identifier Mode | Ordinary T495 S17 P60 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review DPMI debug handle return and WOW page-domain reentry |
+| Objective | Review combined DPMI, video, mouse, keyboard and DMA reductions against XP |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,15 +20,15 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P59 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P60 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P58](../etc/evidence/t495-s17-p58.md) verified INT 21h segment refresh and IOCTL packet translation.
-Retained scope 1906 / 9345. Package 5F4535AE dual-published with 886 units and dual CPU DPMI controls.
+[P59](../etc/evidence/t495-s17-p59.md) unified protected-mode reentry and verified INT 31h handle returns.
+Retained scope 1906 / 9344. Package 18AAC7CA dual-published with 886 units and Full including targeted continuations.
 
 **M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../etc/evidence/t496-s9-p1.md) verified.**
-Mouse handoff passed. [S9 P2](../proposals/proposal-win95-setup-installation-001.md) display review next. T495 retains the single local execution slot.
+[S9 P2](../etc/evidence/t496-s9-p2.md) installed VGA for Video Seven. [Cold boot](../proposals/proposal-win95-setup-installation-001.md) remains open. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

@@ -85,8 +85,45 @@ const results = await withShortSetupStage(async stage => {
             assert.equal(hashFile(mouse), originalMouse);
         }
         fs.writeFileSync(ini, '[boot]\r\nmouse.drv=mouse.drv\r\n[386Enh]\r\ndevice=USERKEEP.386\r\n');
+        const inf = path.join(target, 'INF');
+        const sourceDisplay = path.join(inf, 'MILLDISP.INF');
+        const detected = path.join(inf, 'MSDISP.INF');
+        const vga = path.join(system, 'VGA.DRV');
+        fs.mkdirSync(inf);
+        const sourceText = [
+            '[Version]', 'Class=Display', '[Mfg.Std]', '%*PNP0900.DeviceDesc%=VGA,*PNP0900',
+            '[VGA]', 'AddReg=VGA.AddReg', '[VGA.AddReg]', 'HKR,DEFAULT,drv,,vga.drv',
+            '[Strings]', '*PNP0900.DeviceDesc="Standard VGA"'
+        ].join('\r\n');
+        fs.writeFileSync(sourceDisplay, sourceText);
+        await install('missing-vga');
+        assert(!fs.existsSync(detected));
+        fs.writeFileSync(vga, 'fixture');
+        const native = '[Mfg.Video7]\r\n%*PNP0901.DeviceDesc%=Video7, *PNP0901\r\n';
+        fs.writeFileSync(detected, native);
+        await install('native-video7');
+        assert.equal(fs.readFileSync(detected, 'latin1'), native);
+        fs.unlinkSync(detected);
+        for (const [name, contents] of [
+            ['existing-model', sourceText + '\r\n' + native],
+            ['inactive-vga', sourceText.replace('AddReg=', ';AddReg=')],
+            ['wrong-class', sourceText.replace('Class=Display', 'Class=DisplayOther')],
+            ['missing-addreg', sourceText.replace('[VGA.AddReg]', '[Other]')],
+        ]) {
+            fs.writeFileSync(sourceDisplay, contents);
+            await install(name);
+            assert(!fs.existsSync(detected), name);
+            assert.equal(fs.readFileSync(sourceDisplay, 'latin1'), contents);
+        }
+        fs.writeFileSync(sourceDisplay, sourceText);
+        const expectedDisplay = sourceText
+            .replace('[Mfg.Std]', '[Mfg.Std]\r\n%*PNP0901.DeviceDesc%=VGA,*PNP0901')
+            .replace('[Strings]', '[Strings]\r\n*PNP0901.DeviceDesc=Video Seven (VGA)');
         await install('install');
+        assert.equal(fs.readFileSync(detected, 'latin1'), expectedDisplay);
         await install('reinstall');
+        assert.equal(fs.readFileSync(detected, 'latin1'), expectedDisplay);
+        assert.equal(fs.readFileSync(sourceDisplay, 'latin1'), sourceText);
         verifyPayload(lfn);
         const text = () => fs.readFileSync(ini, 'utf8');
         const activeLfn = /^device=.*\\lfncmp95\.386\s*$/gim;

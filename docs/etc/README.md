@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S9 P2](evidence/t496-s9-p2.md) records Video Seven detection and VGA fallback.
+
 [T496 S9 P1](evidence/t496-s9-p1.md) records mouse routing at the Setup handoff.
 
 [T496 S8 P2](evidence/t496-s8-p2.md) records paging position and Me DLL registration.
@@ -3485,3 +3487,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P56](evidence/t495-s17-p56.md) records DPMI register and descriptor controls.
 - [T495 S17 P57](evidence/t495-s17-p57.md) records DPMI debug register and native header controls.
 - [T495 S17 P58](evidence/t495-s17-p58.md) records DPMI segment and IOCTL packet controls.
+- [T495 S17 P59](evidence/t495-s17-p59.md) records DPMI WOW page reentry and INT 31h handle controls.

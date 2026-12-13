@@ -84,6 +84,7 @@ copy /b /y "%DRVCFG%" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 if errorlevel 1 goto fail
 call "%DRVCFG%" "%TARGET%\SYSTEM.INI" "%WORK%\SYSTEM.INI" "%PATCH%\INI.EXE" install "%DOSROOT%" "on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386" || goto fail
 call :prepare_mouse || goto fail
+call :prepare_display || goto fail
 move /y "%WORK%\SYSTEM.INI" "%TARGET%\SYSTEM.INI" >nul || goto fail
 rem Retire only the former patch-owned version-table provider.
 if exist "%PATCH%\SETVER.EXE" del /q "%PATCH%\SETVER.EXE" || goto fail
@@ -91,6 +92,31 @@ if not exist "%PATCH%\TEMP\" mkdir "%PATCH%\TEMP" || goto fail
 rmdir "%WORK%" || goto fail
 echo External adapters prepared: %PATCH%\WIN.CMD
 endlocal
+exit /b 0
+
+:prepare_display
+rem Legacy detection requests MSDISP.INF even when only MILLDISP.INF is installed.
+set "INF=%TARGET%\INF"
+if exist "%INF%\MSDISP.INF" exit /b 0
+if not exist "%INF%\MILLDISP.INF" exit /b 0
+set "LIST=%WORK%\display.tsv"
+"%PATCH%\INI.EXE" list "%INF%\MILLDISP.INF" >"%WORK%\display.lst" || exit /b 1
+rem INI emits LF. FINDSTR end matching requires CRLF.
+findstr /l /c:"	active	" "%WORK%\display.lst" | find /v "" >"%LIST%" || exit /b 1
+del /q "%WORK%\display.lst"
+rem Never replace an existing device model or assume an unrelated display layout.
+findstr /i /l /c:"*PNP0901" "%LIST%" >nul && goto display_done
+if not exist "%TARGET%\SYSTEM\VGA.DRV" goto display_done
+findstr /i /l /e /c:"	active	Version	Class	Display" "%LIST%" >nul || goto display_done
+findstr /i /l /e /c:"	active	Mfg.Std	%%*PNP0900.DeviceDesc%%	VGA,*PNP0900" "%LIST%" >nul || goto display_done
+findstr /i /l /e /c:"	active	VGA	AddReg	VGA.AddReg" "%LIST%" >nul || goto display_done
+findstr /i /l /b /c:"[VGA.AddReg]" "%INF%\MILLDISP.INF" >nul || goto display_done
+rem Use the installed VGA section. A distinct model key keeps the original VGA model intact.
+"%PATCH%\INI.EXE" "%INF%\MILLDISP.INF" "%WORK%\display.inf" append Strings "*PNP0901.DeviceDesc" "Video Seven (VGA)" || exit /b 1
+"%PATCH%\INI.EXE" "%WORK%\display.inf" "%INF%\MSDISP.INF" append Mfg.Std "%%*PNP0901.DeviceDesc%%" "VGA,*PNP0901" || exit /b 1
+del /q "%WORK%\display.inf"
+:display_done
+del /q "%LIST%"
 exit /b 0
 
 :prepare_mouse
@@ -113,7 +139,7 @@ del /q "%WORK%\mouse.txt"
 exit /b 0
 
 :fail
-for %%F in (SYSTEM.INI mouse.ini mouse.txt) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
+for %%F in (SYSTEM.INI mouse.ini mouse.txt display.inf display.tsv display.lst) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 echo Preparation failed. No backups were created; completed changes are retained for inspection.
 rmdir "%WORK%" 2>nul
 exit /b 5

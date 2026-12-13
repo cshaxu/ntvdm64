@@ -181,7 +181,7 @@ paging reads. See the [closure](../history/m0-t496-s8-closure.md).
   Verify the earliest 95/98 setup states before inferring their defaults.
   Preserve custom drivers, unrelated entries and working configurations.
   Require motion and clicks before detection and after restart on all three.
-- **P2 — Display.** Trace VGA discovery, SETUPX and standard driver binding.
+- **[P2 — Display](../etc/evidence/t496-s9-p2.md) installed.** Trace VGA discovery, SETUPX and standard driver binding.
   Verify missing-only fallback against actual device IDs. Require a cold
   boot without recurring display prompts or manual file repair.
 
