@@ -7,8 +7,8 @@ delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
-[S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) reopened at P2.
-S7 awaits S6 acceptance. Only
+[S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
+S7 P1 is admitted for WinMe memory investigation. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -130,7 +130,7 @@ measured memory, launch evidence and remaining installation gates.
   requests. Verify the original V86MMGR progresses without a fabricated
   maximum address or a second allocator.
 
-### S6 — IOS and DOSMGR initialization (reopened at P2)
+### S6 — IOS and DOSMGR initialization (closed after P3)
 
 1. **P1 — IOS.** [Delivered](../etc/evidence/t496-s6-ios.md) after S5 closure at 169f6bc0f.
    The Me real-mode check in build/t495-me-first/iosrc.txt requests
@@ -153,22 +153,17 @@ measured memory, launch evidence and remaining installation gates.
 2. **P2 — DOSMGR.** [Verified](../etc/evidence/t496-s6-dosmgr.md) on 95, 98 and Me. In PDBCMP95 validate the real DOSMGR registration and destination semantics.
   The observed instruction distances of 35h and 2Ah differ. Do not substitute
   one constant for the other or accept an ambiguous match.
-3. **P3 — Integrated startup (admitted).** Pin one released host and the
-   P1/P2 drivers on isolated 95, 98 and Me copies at 48 MiB. Verify IOS,
-   DOSMGR and V86MMGR initialization, keyboard input, disk access and DOS
-   handle use. Distinguish pre-Windows probes from protected-mode results.
-   Require desktop witnesses on 95 and 98. On Me capture the first failing
-   operation after initialization and compare it with the P2 KRNL386 halt.
-   The message alone does not establish a memory shortage or a 4Ah failure.
-   Keep memory ownership repair in S7. Do not change guest files or add
-   version-specific workarounds.
-- **Exit** — verify device readiness, keyboard, disk and DOS handle behavior
-  on all three systems. Reject incompatible layouts before partial changes.
+3. **P3 — Integrated startup (closed).** The owner accepted P1/P2 evidence
+   without repeating the isolated launches. The [closure](../history/m0-t496-s6-closure.md)
+   records the narrower exit and unverified checks.
 
 ### S7 — VMM memory ownership and graphical kernel entry
 
-- Find the first divergence between the DOS-owned physical MCB and its paged
-  view before resize 4Ah fails with error 7. Compare with and without SMARTDRV,
+- **P1 — WinMe failure attribution (admitted).** Identify the first failure
+  leading to the KRNL386.EXE halt. Check whether the previously observed
+  DOS resize 4Ah error 7 occurs on this path. If reproduced, locate the
+  first divergence between the physical DOS memory control block and
+  its paged view. Compare with and without SMARTDRV and
   track page ownership, video mapping and the actual CPU/SAS translation.
   Correct the responsible layer only after establishing the fault.
 - **Exit** — reach graphical Setup with intact memory chains across different

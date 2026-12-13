@@ -1,4 +1,20 @@
-# M0 T496 S6 reopening at P2
+# M0 T496 S6 closure after P3
+
+The owner closed S6 using the combined evidence on 2026-12-12.
+[P1 IOS](../etc/evidence/t496-s6-ios.md) shipped at 1342ba32a and
+[P2 DOSMGR](../etc/evidence/t496-s6-dosmgr.md) at ddb77c1da.
+P3, admitted at 180ddbe00, reused the isolated 48 MiB observations.
+All three systems reached readiness 3Fh with zero faults at the check.
+Windows 95 and 98 produced desktop handles 00A8h and 0124h. Me halted
+with the KRNL386.EXE memory message. No Me desktop or normal shutdown
+is inferred. No repeat build, publication or launch was performed.
+
+The owner accepted this narrower exit. P1 keyboard evidence was pre-Windows.
+No separate protected-mode keyboard, disk, DOS handle or V86MMGR pass is
+claimed across all three systems. S7 P1 starts by establishing the actual
+failure before attributing this halt to the earlier DOS resize observation.
+
+## Historical reopening at P2
 
 The owner corrected the stage number after 7914d34ae. The transfer below
 is superseded. Keep P1 delivered, resume S6 P2 DOSMGR, then S6 P3 joint
