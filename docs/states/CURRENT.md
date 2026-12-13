@@ -26,7 +26,7 @@
 
 [P69](../etc/evidence/t495-s17-p69.md) verified BIOS text address and scroll behavior. Retained 1847 / 8937. Single publication 30B5B80C. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S10 closed, S11 admitted](../proposals/proposal-win95-setup-installation-001.md).** Keep XP warnings. Retire first-login investigation after owner desktop acceptance. S11 P1 checks both EDIT programs in both Me DOS views on a private copy. Restart stays manual. T495 retains the single local execution slot.
+**M0 T496 [S10 closed, S11 admitted](../proposals/proposal-win95-setup-installation-001.md).** Keep XP warnings. Retire first-login investigation after owner desktop acceptance. S11 P1 found a reset before either prompt. Diagnostic EDIT.COM exposed a host path and stale window. Restart stays manual. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

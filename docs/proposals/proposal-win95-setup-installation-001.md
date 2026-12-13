@@ -245,6 +245,43 @@ full screen. Confirm visible entry, exit and another command in the same
 prompt. Distinguish application behavior from an A20 alias test.
 No memory changes without a demonstrated defect.
 
+#### P1 Me desktop results
+
+Local records are under build/t496-s8/p1. Each run copied O:/drivecme
+to a fresh stage, mapped it to C, ran the installed PATCH/WIN.CMD with
+DOSONLY=0 and dismissed the display setup prompt without changing the
+driver. EDIT targets were O:/WINNT/EDIT.EXE and O:/WINNT/EDIT.COM.
+The local O:/WINNT host manifest did not match its binaries. Use the
+frozen release host set 5D3E8A80-FD08-48E8-AF58-8A14E1DB0582 as the
+comparison input. Each stage has its own identity in components.json.
+
+- me11b, me11c and me11e exited 255 before a prompt via COMMAND.COM,
+  the installed MS-DOS PIF copied byte for byte and the same PIF with
+  only PfW386Flags bit 3 cleared. All four release editor cases blocked.
+  me11d used the older diag14 worker. Its events.txt shows page faults,
+  a double fault, another page fault, CPU reset and host termination.
+- s11pg re-linked a diagnostic worker from the build cache. The only
+  experimental source edit guarded the 20-bit mask assignment in
+  c_sas_enable_20_bit_wrapping with !c_getPG(). This comparison does
+  not prove correct virtual A20 state, or identical cached inputs.
+  Do not ship this experiment. Both prompts also printed Bad command
+  or file name at startup before accepting commands.
+- me11f window-exe.png and con.console.txt show the host editor and
+  wexe-ok at C:/WINDOWS. window-com.png shows the DOS editor. After
+  exit the window stayed gray. The console executed wcom-ok in the
+  physical stage directory instead of the guest drive.
+- me11h reproduced with the DOS editor alone. onlyexit.png and
+  onlyecho.png show the stale view. Switching to full screen exposed
+  only-ok in afteralt.console.txt. Switching back restored the window
+  with the same host path in backview.png. EXIT returned to Explorer.
+- me11g full-exe, fexeok, full-com and fcomcheck console snapshots
+  show both editors and command execution after each. Only EDIT.COM
+  changed the prompt to the physical staging path. EXIT returned to
+  Explorer in enddesk.png. Test workers retired after observation.
+
+Keep S11 open for the prompt reset, drive identity and window redraw.
+Verify the startup message separately before assigning a cause.
+
 ### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
