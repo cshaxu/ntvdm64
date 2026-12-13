@@ -3467,3 +3467,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P40](evidence/t495-s17-p40.md) records C-VID vector reachability.
 - [T495 S17 P41](evidence/t495-s17-p41.md) records C-VID vector reachability.
 - [T495 S17 P42](evidence/t495-s17-p42.md) records C-VID vector reachability.
+- [T495 S17 P43](evidence/t495-s17-p43.md) records C-VID vector reachability.

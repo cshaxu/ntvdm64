@@ -6,7 +6,6 @@
 #include <xt.h>
 #include <ios.h>
 #include <vint.h>
-#include <suballoc.h>
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
@@ -826,12 +825,6 @@ static int dpmi_irq_boundary(void)
 extern const mvdm_monitor_provider mvdm_original_monitor_provider;
 extern BOOL ntvdm_dpmi_initialize(void);
 
-/* Real CCPU descriptor loads: DOSX's fixed carrier must not shadow a guest GDT. */
-static NTSTATUS committed_selector_memory(ULONG base,ULONG bytes)
-{
-    if(base<0x110000 || bytes>0x40000 || base-0x110000>0x40000-bytes)return -1;
-    return VirtualAlloc((void *)(IntelBase+base),bytes,MEM_COMMIT,PAGE_READWRITE) ? 0 : -1;
-}
 /* Exercise the shared original calculator, independent frame/stack widths,
  * original ABI wrapper, and rejected frames without CPU state mutation. */
 static int dpmi_shared_stack_frame(void)
@@ -933,15 +926,16 @@ static int dosx_bios_selector(void)
 {
     extern void DpmiCpu40BindDescriptorTables(void);
     extern void SetShadowDescriptorEntries(USHORT, USHORT);
-    extern PVOID ExtMemSA;
-    extern void xmsMoveMemory(ULONG,ULONG,ULONG);
     extern LDT_ENTRY *Ldt;
     extern USHORT LdtMaxSel;
     extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
     extern ULONG c_getDS_BASE(void), c_getDS_LIMIT(void);
     extern ULONG c_getLDT_BASE(void), c_getLDT_LIMIT(void);
     extern USHORT c_getLDT_SELECTOR(void);
-    ULONG firstGdt, firstLdt;
+    extern NTSTATUS VdmQueryFreeVirtualMemory(PULONG, PULONG);
+    extern NTSTATUS VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
+    extern NTSTATUS VdmFreeVirtualMemory(ULONG);
+    ULONG firstGdt, firstLdt, available, largest, reserved;
     ULONG *guest=(ULONG *)c_GetPhyAdd(0x4000);
     ZeroMemory(guest,0x100);
     guest[0x40/4]=0x00001234; guest[0x44/4]=0x0000f205;
@@ -954,10 +948,12 @@ static int dosx_bios_selector(void)
     ZeroMemory(Ldt,0x100);
     FillMemory(&Ldt[0x40>>3],sizeof(LDT_ENTRY),0xc5);
     Cpu40GdtShadowAddress=Cpu40LdtShadowAddress=0;
-    /* Commit only the bounded pool within this fixture's SAS reservation. */
-    ExtMemSA=SAInitialize(0x110000,0x40000,committed_selector_memory,
-        committed_selector_memory,xmsMoveMemory);
-    if(!ExtMemSA)return 0;
+    if(VdmQueryFreeVirtualMemory(&available,&largest)!=0 || !largest ||
+        VdmAllocateVirtualMemory(&reserved,largest,FALSE)!=0)return 0;
+    c_setLDT_SELECTOR(4);
+    DpmiCpu40BindDescriptorTables();
+    if(VdmFreeVirtualMemory(reserved)!=0 || c_getLDT_SELECTOR()!=0 ||
+        Cpu40GdtShadowAddress || Cpu40LdtShadowAddress)return 0;
     DpmiCpu40BindDescriptorTables();
     if(!Cpu40GdtShadowAddress)return 0;
     firstGdt=Cpu40GdtShadowAddress; firstLdt=Cpu40LdtShadowAddress;

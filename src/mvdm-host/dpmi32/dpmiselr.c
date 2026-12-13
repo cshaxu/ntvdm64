@@ -495,22 +495,16 @@ Return Value:
 VOID DpmiCpu40BindDescriptorTables(VOID)
 {
     if (!Cpu40GdtShadowAddress) {
-        ULONG Address;
+        static const LDT_ENTRY BiosData = {0xffff, 0x0400, {{0, STD_DATA, 0, 0}}};
         ULONG Size = 2u * LDT_SIZE * sizeof(LDT_ENTRY);
-        NTSTATUS Status = DpmiAllocateVirtualMemory((PVOID)&Address, &Size);
-
-        if (!NT_SUCCESS(Status)) {
+        if (!NT_SUCCESS(DpmiAllocateVirtualMemory((PVOID)&Cpu40GdtShadowAddress, &Size))) {
             setLDT_SELECTOR(0);
             return;
         }
-        Cpu40GdtShadowAddress = Address;
-        Cpu40LdtShadowAddress = Address + LDT_SIZE * sizeof(LDT_ENTRY);
+        Cpu40LdtShadowAddress = Cpu40GdtShadowAddress + LDT_SIZE * sizeof(LDT_ENTRY);
         RtlCopyMemory((PVOID)(IntelBase + Cpu40GdtShadowAddress), Ldt,
             (LdtMaxSel & SEL_INDEX_MASK) + sizeof(LDT_ENTRY));
-        {
-            static const LDT_ENTRY BiosData = {0xffff, 0x0400, {{0, STD_DATA, 0, 0}}};
-            ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[0x40 >> 3] = BiosData;
-        }
+        ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[0x40 >> 3] = BiosData;
         RtlZeroMemory((PVOID)(IntelBase + Cpu40LdtShadowAddress),
             LDT_SIZE * sizeof(LDT_ENTRY));
     }

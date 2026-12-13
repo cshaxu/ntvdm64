@@ -188,3 +188,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P42
 
 [CPU controls](../etc/evidence/t495-s17-p42.md) verify descriptor rebinding and CPL dispatch. Ledger 3451 / 35369, retained scope 1909 / 9391. S17 continues in P43. No Full closure claimed.
+
+## Reopened P43
+
+[CPU controls](../etc/evidence/t495-s17-p43.md) verify real descriptor allocation, exhaustion and retry. Ledger 3451 / 35363, retained scope 1909 / 9385. S17 continues in P44. No Full closure claimed.

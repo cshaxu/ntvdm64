@@ -1,0 +1,218 @@
+{
+  "package": "67A7384D-8A1C-47EC-9572-A6209D449FFC",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "4CD028452A95DA0CF33A1E098ECE986F24F9661A5D51B1442F25C79F49195652",
+  "base": "b8f8ebd45",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1691,
+      "buildMs": 209726,
+      "executionMs": 95827,
+      "elapsedMs": 248282
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35363
+  ],
+  "review": [
+    1909,
+    9385
+  ],
+  "reviewState": {
+    "proven": 312,
+    "pending": 1573,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiselr.c": "1c67bb2868b7e1f5d941a6a89ae1389610f1ffb8c7cc1592a90d535c0eed6339",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "d6e972a14e6d9b4e9fd7490259a1eb416e29dc934269b2bab82f9eb348ab231a"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "control486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "paired486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noPool486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "control386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "paired386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noPool386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "oldFail486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "newFail486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "stale486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldFail386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "newFail386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "stale386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      }
+    },
+    "case": 186,
+    "callers": {
+      "386": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      },
+      "486": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}
