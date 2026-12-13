@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P23 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P24 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P23 |
+| Identifier Mode | Ordinary T495 S17 P24 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify guest memory mapping lifetime and translation |
+| Objective | Verify allocation readiness through SAS lifecycle |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P23 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P24 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | SAS and SIM32 mapping consumers in supported profiles |
+| Similar-Issue Sweep | Allocation publication and teardown in supported profiles |
 
-[P22](../etc/evidence/t495-s17-p22.md) restored the XP null-selector check.
-Retained scope 1915 / 9444. Package 9659EB17 dual-published with 886 units.
+[P23](../etc/evidence/t495-s17-p23.md) removed the split physical address declaration.
+Retained scope 1914 / 9443. Package 1FD749C3 dual-published with 886 units.
 
 **M0 T496 S6 closed. S7 P1 admitted.**
 [S6 closure](../history/m0-t496-s6-closure.md) reuses P1/P2 startup evidence.

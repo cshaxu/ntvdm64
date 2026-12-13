@@ -222,8 +222,6 @@ VdmMapFlat(
     )
 {
     sys_addr iaddr;
-    PHY_ADDR physical;
-#line 220
 	BOOL pm = (mode == VDM_PM);
 
     if (!Start_of_M_area || !Length_of_M_area) return NULL;
@@ -234,7 +232,7 @@ VdmMapFlat(
 
     convert_addr_ex (iaddr, seg, off, pm, NULL);
 //STF - need sas_wrap_mask with PE....iaddr &= Sas_wrap_mask;
-    physical = iaddr;
+    PHY_ADDR physical = iaddr;
     if ((getPG() && !xtrn2phy(iaddr, 0, &physical)) ||
         physical >= Length_of_M_area) return NULL;
 #line 227

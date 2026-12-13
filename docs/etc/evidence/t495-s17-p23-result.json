@@ -1,0 +1,98 @@
+{
+  "package": "1FD749C3-8A28-4184-87D8-63A7CB630245",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "25FEA313A175B6412D7224185EB1A2C5F68A5FFB9B19FDCD96B3BE8CDC938E1D",
+  "base": "47552ab72",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3457,
+    35423
+  ],
+  "review": [
+    1914,
+    9443
+  ],
+  "reviewState": {
+    "proven": 262,
+    "pending": 1628,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/sim32.c": "a73f8ea337aaa5c155f02ba5752381bc98f0fd36d3821bec3c2694a1cd182ac2",
+    "test/integration/ccpu/ccpu_bios_access_test.c": "18fd38a543a40be797b1866f9291bcee81c86f8e0b8bbd772556730421619445"
+  },
+  "controls": {
+    "cases": {
+      "current386": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "new386": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "direct386": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "xp386": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL unmapped-page-is-not-physical-zero width=0 CPL=3 PTE=0",
+        "FAIL outside-memory width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=138 failures=3"
+      ],
+      "tight386": [
+        "FAIL paged-last-byte width=1 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=138 failures=1"
+      ],
+      "current486": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "new486": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "direct486": [
+        "CCPU_BIOS_ACCESS cases=138 failures=0"
+      ],
+      "xp486": [
+        "FAIL paged-outside-memory width=0 CPL=0 PTE=7",
+        "FAIL unmapped-page-is-not-physical-zero width=0 CPL=3 PTE=0",
+        "FAIL outside-memory width=0 CPL=0 PTE=0",
+        "CCPU_BIOS_ACCESS cases=138 failures=3"
+      ],
+      "tight486": [
+        "FAIL paged-last-byte width=1 CPL=0 PTE=7",
+        "CCPU_BIOS_ACCESS cases=138 failures=1"
+      ]
+    },
+    "objectSections": 26,
+    "review": {
+      "X06133": "Restored the XP declaration block. Initialize physical at conversion, no separate uninitialized slot or compensating line directive.",
+      "X06134": "V86 allocation-base exception is required. Keep reviewing whether both lifecycle tests can be reduced to one.",
+      "X06135": "XP maps missing guest pages to byte zero and accepts the exclusive end. The final byte test rejects a tighter bound. Direct physical return adds a mirror point without demonstrated workload benefit."
+    },
+    "pending": [
+      "X06134"
+    ]
+  }
+}

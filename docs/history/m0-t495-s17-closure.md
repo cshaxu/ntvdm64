@@ -108,3 +108,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P22
 
 [SIM32 controls](../etc/evidence/t495-s17-p22.md) support the original null-selector guard. Ledger 3458 / 35425, retained scope 1915 / 9444. S17 continues in P23. No Full closure claimed.
+
+## Reopened P23
+
+[SIM32 controls](../etc/evidence/t495-s17-p23.md) verify the original declaration block. Ledger 3457 / 35423, retained scope 1914 / 9443. S17 continues in P24. No Full closure claimed.

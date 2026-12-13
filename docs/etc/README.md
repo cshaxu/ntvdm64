@@ -3441,3 +3441,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P20](evidence/t495-s17-p20.md) records SDK declaration and paired launcher profile controls.
 - [T495 S17 P21](evidence/t495-s17-p21.md) records SDK collision and I/O include ownership checks.
 - [T495 S17 P22](evidence/t495-s17-p22.md) records the VDD ABI and SIM32 selector controls.
+- [T495 S17 P23](evidence/t495-s17-p23.md) records the SIM32 translation lifetime controls.

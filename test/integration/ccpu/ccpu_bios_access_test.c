@@ -127,6 +127,9 @@ int main(void)
         check(VdmMapFlat(0, 0, VDM_V86) == base, "debugger-allocation-base", 0, 0, 7);
         check(VdmMapFlat(0x400, 0, VDM_V86) == base + 0x30000, "paged-map", 0, 0, 7);
         prepare(0, 7);
+        phy_w32(0x2010, 0x1ff007);
+        check(VdmMapFlat(0x400, 0xfff, VDM_V86) == base + 0x1fffff, "paged-last-byte", 1, 0, 7);
+        prepare(0, 7);
         phy_w32(0x2010, 0x200007);
         check(VdmMapFlat(0x400, 0, VDM_V86) == NULL, "paged-outside-memory", 0, 0, 7);
     }
