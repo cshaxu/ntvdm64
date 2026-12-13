@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P13 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P14 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P13 |
+| Identifier Mode | Ordinary T495 S17 P14 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review residual structural edits, EMS rollback and exception dispatch |
+| Objective | Unify original dialog failure cleanup and verify creation lifetime |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | No stale EMS owner or duplicate release. Correct fault paths |
+| Expected Markers | No duplicate destruction or lost cleanup |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P13 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P14 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Structural pairs across retained C hunks and matched cleanup owners |
+| Similar-Issue Sweep | Dialog validation, procedure slot failure and reentrancy |
 
-[P12](../etc/evidence/t495-s17-p12.md) validated descriptor tables before publication.
-Retained scope 1915 / 9476. Package E7040DFB dual-published with 884 units.
+[P13](../etc/evidence/t495-s17-p13.md) reused the EMS teardown path.
+Retained scope 1915 / 9475. Package 0F8D6626 dual-published with 886 units.
 
 **M0 T496 S5 closed. S6 admitted for T496 by the owner.**
 [S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98

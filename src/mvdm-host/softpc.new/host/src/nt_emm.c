@@ -173,8 +173,7 @@ int host_initialise_EM(short size)
 
 	if((EM_pagemap_address = (byte *)host_malloc(size * 8)) == (byte *)0)
 	{
-		mvdm_softpc_ems_pool_destroy(EM_base_address);
-		EM_base_address = 0;
+		host_deinitialise_EM();
 		return(FAILURE);
 	}
 

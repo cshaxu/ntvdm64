@@ -1,0 +1,56 @@
+{
+  "package": "0F8D6626-71B2-4F90-A6CC-2479BF6872AB",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "BE01E23785139050E711F522619BAA7BECC60A84A28B82B779EEC7185B48A747",
+  "base": "03e4116f8",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35453
+  ],
+  "review": [
+    1915,
+    9475
+  ],
+  "reviewState": {
+    "proven": 84,
+    "pending": 1807,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": {
+      "candidate": "c5894ce2f57feb93779e676a8522309b5c56ef415e0c816b58ca352ac8539c46"
+    }
+  },
+  "exceptionCases": 24,
+  "xpWrongRoutes": 15,
+  "currentWrongRoutes": 0,
+  "emsRollbackExit": [
+    2,
+    0,
+    0
+  ]
+}

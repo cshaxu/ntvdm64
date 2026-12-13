@@ -21,6 +21,14 @@ worker_link("command-initialization-fixture.exe" "/nologo /out:$out /map:$out.ma
 add_custom_target(command-initialization DEPENDS "${CMAKE_BINARY_DIR}/command-initialization-fixture.exe")
 get_target_property(host_fixture image_ccpu_bios_access_test_exe WORKER_LINK_INPUTS)
 list(REMOVE_ITEM host_fixture "obj/tests/ccpu_bios_access_test.obj")
+ntvdm_source_projection(ems.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_emm.c"
+  "int host_initialise_EM(short size)" "long host_allocate_storage(int no_bytes)" "" TRUE)
+worker_unit("obj/tests/ems-rollback.obj"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/ems_rollback_test.c"
+  "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "ems.inc")
+worker_link("ems-rollback.exe" "/nologo /out:$out" "kernel32.lib" INPUTS "obj/tests/ems-rollback.obj")
+worker_group(ems-rollback "ems-rollback.exe")
+
 worker_unit("obj/tests/sound_dma_physical_fixture.obj"
   "${NTVDM_REPO}/test/integration/audio/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src/lib-softpc\" /I\"${NTVDM_REPO}/src\" /std:c11")
 worker_unit("obj/tests/sound_dma_production.obj"

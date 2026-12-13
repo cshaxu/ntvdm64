@@ -68,3 +68,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P12
 
 [DPMI context controls](../etc/evidence/t495-s17-p12.md) cover GDT and IDT publication and interrupt dispatch. Ledger 3458 / 35454, retained scope 1915 / 9476. S17 continues in P13. No Full closure claimed.
+
+## Reopened P13
+
+[EMS and exception controls](../etc/evidence/t495-s17-p13.md) verify page-map rollback and five CCPU condition pairs. Ledger 3458 / 35453, retained scope 1915 / 9475. S17 continues in P14. No Full closure claimed.
