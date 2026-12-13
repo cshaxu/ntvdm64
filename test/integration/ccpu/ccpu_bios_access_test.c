@@ -44,6 +44,34 @@ static void prepare(unsigned cpl, unsigned flags)
     phy_w32(0x30000, 0xa1b2c3d4);
     c_setCR3(0x1000); c_setCPL(cpl); c_setPG(1);
 }
+static void check_debug_context(void)
+{
+    extern void ccpu_apply_debug_context(const uint32_t *);
+    extern void ccpu_capture_debug_context(uint32_t *, BOOL *);
+    extern uint32_t CCPU_DR[8], nr_inst_break, nr_data_break;
+    extern BOOL debug_exception_pending;
+    const uint32_t input[6] = {0x100, 0x200, 0x300, 0x400, 0xffffffff, 0x0010fc55};
+    const uint32_t disabled[6] = {0};
+    uint32_t output[8] = {1, 0, 0, 0, 0, 0, 0, 2};
+    BOOL pending = FALSE;
+    CCPU_DR[4] = 4;
+    CCPU_DR[5] = 5;
+    debug_exception_pending = TRUE;
+    ccpu_apply_debug_context(input);
+    ccpu_capture_debug_context(output + 1, &pending);
+    check(pending && output[0] == 1 && output[7] == 2 &&
+        !memcmp(output + 1, input, 4 * sizeof(*input)) &&
+        output[5] == 0xe00f && output[6] == 0x00100055 &&
+        CCPU_DR[4] == 4 && CCPU_DR[5] == 5, "debug-six-slots", 4, 0, 0);
+    check(nr_inst_break == 3 && nr_data_break == 1, "debug-enable", 4, 0, 0);
+    debug_exception_pending = FALSE;
+    CCPU_DR[4] = CCPU_DR[5] = 0;
+    ccpu_apply_debug_context(disabled);
+    ccpu_capture_debug_context(output + 1, &pending);
+    check(!pending && !nr_inst_break && !nr_data_break &&
+        !memcmp(output + 1, disabled, sizeof(disabled)), "debug-disable", 4, 0, 0);
+}
+
 int main(void)
 {
     session owner;
@@ -72,6 +100,7 @@ int main(void)
     }
     /* INT 13h AH=15 reads only a synthetic guest parameter block. */
     c_cpu_init(); c_setPG(0); c_setPE(0);
+    check_debug_context();
     phy_w32(0x104, 0x00008000); /* IVT 41 -> 0000:8000 */
     c_sas_storew(0x8000, 0x1235); c_sas_store(0x8002, 16);
     c_sas_store(0x800e, 63);

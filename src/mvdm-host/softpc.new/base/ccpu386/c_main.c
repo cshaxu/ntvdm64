@@ -513,8 +513,7 @@ IMPORT VOID dispatch_q_event();
 static BOOL debug_context_resume_check;
 GLOBAL VOID ccpu_apply_debug_context IFN1(const IU32 *, registers)
 {
-   IU32 index;
-   for (index = 0; index != 4; ++index) MOV_DR(index, registers[index]);
+   memcpy(CCPU_DR, registers, 4 * sizeof(*registers));
    MOV_DR(6, registers[4]);
    MOV_DR(7, registers[5]);
    quick_mode = FALSE;
@@ -4738,9 +4737,7 @@ LOCAL VOID
 
 GLOBAL VOID ccpu_capture_debug_context IFN2(IU32 *, registers, BOOL *, pending)
 {
-   IU32 index;
-   for (index = 0; index != 4; ++index) registers[index] = CCPU_DR[index];
-   registers[4] = CCPU_DR[6];
-   registers[5] = CCPU_DR[7];
+   memcpy(registers, CCPU_DR, 4 * sizeof(*registers));
+   memcpy(registers + 4, CCPU_DR + 6, 2 * sizeof(*registers));
    *pending = debug_exception_pending;
 }

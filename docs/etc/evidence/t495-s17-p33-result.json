@@ -1,0 +1,171 @@
+{
+  "package": "ED705A98-506E-45FC-8F8A-635D598BE675",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "C30D1EB3B283D50237C7DFFBE026DB888D60355757DB77B8E8E5A2F6B3B97BC6",
+  "base": "1c6378a0f",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 949,
+      "buildMs": 165168,
+      "executionMs": 74323,
+      "elapsedMs": 197116
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3453,
+    35408
+  ],
+  "review": [
+    1911,
+    9430
+  ],
+  "reviewState": {
+    "proven": 294,
+    "pending": 1593,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "ae577ef89161b761a68eecacc25fd788a893359c71d866edb7d81bab1f5df6fc",
+    "test/integration/ccpu/ccpu_bios_access_test.c": "a27e91129dc71cac0a364a84b815fcbe84f7a0cc2e9b1caede73d7005e0db031"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      }
+    },
+    "rebuilds": {
+      "ctxControl386": 5,
+      "ctxBulk386": 1,
+      "ctxControl486": 5,
+      "ctxBulk486": 1
+    },
+    "mutations": {
+      "old386": "CCPU_BIOS_ACCESS cases=144 failures=0",
+      "bulk386": "CCPU_BIOS_ACCESS cases=144 failures=0",
+      "stale386": "FAIL debug-enable width=4 CPL=0 PTE=0\r\nCCPU_BIOS_ACCESS cases=144 failures=1",
+      "eight386": "FAIL debug-six-slots width=4 CPL=0 PTE=0\r\nCCPU_BIOS_ACCESS cases=144 failures=1",
+      "old486": "CCPU_BIOS_ACCESS cases=144 failures=0",
+      "bulk486": "CCPU_BIOS_ACCESS cases=144 failures=0",
+      "stale486": "FAIL debug-enable width=4 CPL=0 PTE=0\r\nCCPU_BIOS_ACCESS cases=144 failures=1",
+      "eight486": "FAIL debug-six-slots width=4 CPL=0 PTE=0\r\nCCPU_BIOS_ACCESS cases=144 failures=1"
+    },
+    "reset": {
+      "ram": {
+        "ramresumeControl386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "ramresumeShared386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "ramresumeReset386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=1"
+          ]
+        },
+        "ramresumeCancel386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "ramresumeControl486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "ramresumeShared486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "ramresumeReset486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=1"
+          ]
+        },
+        "ramresumeCancel486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        }
+      },
+      "gap": {
+        "gapresumeControl386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "gapresumeShared386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=1 firstInstructions=1"
+          ]
+        },
+        "gapresumeEarly386": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "gapresumeControl486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        },
+        "gapresumeShared486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=1 firstInstructions=1"
+          ]
+        },
+        "gapresumeEarly486": {
+          "117": [
+            0,
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nresets=2 firstInstructions=2"
+          ]
+        }
+      }
+    }
+  }
+}
