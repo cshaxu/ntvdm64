@@ -587,6 +587,25 @@ static int check_chain2_rules(IU8 *planes)
             r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=6; r5=dest;
             if(flag) reader.str_bwd_read(output+24,offset,6);
             else reader.str_fwd_read(output+24,offset,6);
+            /* The last guest byte selects the latch consumed by a Mode 1 write. */
+            if (chain == 1) {
+                unsigned word;
+                for (word = 0; word < 2; ++word) {
+                    IU32 last = flag ? offset - 5 : offset + 5;
+                    IU32 expected;
+                    if (word) {
+                        r1=(IUH)Gdp; r3=offset;
+                        reader.w_read(offset);
+                        last = offset + 1;
+                    }
+                    expected = *(IU32 *)(planes + 4 * (last & ~1u));
+                    planes[0x1800] = 0;
+                    r1=(IUH)Gdp; r2=0x600; r3=0x5a;
+                    chain2_evid[1].b_write(0x600, 0x5a);
+                    CHECK(planes[0x1800] == (IU8)expected);
+                    CHECK(getVideolatches() == expected);
+                }
+            }
             ++cases;
             for(i=0; i<6; ++i)
                 if (first[i]!=output[(flag==dest) ? 24+i : 24-i]) break;

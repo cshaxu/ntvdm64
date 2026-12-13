@@ -11,7 +11,7 @@ const records = JSON.parse(fs.readFileSync(path.join(root,
     'docs/etc/evidence/t495-s14-p5-result.json'), 'utf8')).files;
 
 const adapted = {
-    "sevid000.c": "35414e301dc2fc4d9f34eb22d217b82a1fa484474197490c6fc8aa02b2c3169a",
+    "sevid000.c": "55058b8bc22e8d5a45d5737ee9a29e8df5410935ea72b89412714277c0c06b3c",
     "sevid001.c": "831488452c891c72bed94dcb2b466e1650383f66961f90170cc0ff825736c12e",
     "sevid016.c": "43db910f1deb5b4de8448806cc40342496da98f80243a7f21b7530776dc62151",
     "sevid017.c": "0997d9df8b57bfb916830509867b96937f2c492ce145e4910e463f5e9a8c14f1",

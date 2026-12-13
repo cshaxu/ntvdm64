@@ -284,3 +284,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P66
 
 [Scalar and vector controls](../etc/evidence/t495-s17-p66.md) verified 18 points and held 16. Ledger 3390 / 34925, retained 1851 / 8949. Single publication by owner instruction. S17 continues in P67.
+
+## Reopened P67
+
+[Read and latch controls](../etc/evidence/t495-s17-p67.md) restored two points, verified 25 and held 58. Ledger 3388 / 34919, retained 1849 / 8943. Single publication by owner instruction. S17 continues in P68.

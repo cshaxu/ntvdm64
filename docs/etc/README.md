@@ -3497,3 +3497,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P64](evidence/t495-s17-p64.md) records PIC dispatch, ICW1 and reset controls.
 - [T495 S17 P65](evidence/t495-s17-p65.md) records template convergence and the five-reader follow-up.
 - [T495 S17 P66](evidence/t495-s17-p66.md) separates CPU writes from direct vector controls.
+- [T495 S17 P67](evidence/t495-s17-p67.md) restores XP string continuations and checks latched writes.
