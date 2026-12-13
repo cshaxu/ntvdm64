@@ -122,10 +122,15 @@ int main(void)
     CHECK(irq_sequence == 2);
     {
         ULONG base, limit, access, address;
-        BYTE narrow_access;
+        BYTE rights[3] = {0x12, 0, 0x34};
         supplied.base = 0x12345000; supplied.limit = 0x23456; supplied.AR = 0x1f2;
-        retrieve_descr_fields(&narrow_access, &base, &limit, 0x80);
-        CHECK(base == supplied.base && narrow_access == 0xf2 && limit == supplied.limit);
+        retrieve_descr_fields(&rights[1], &base, &limit, 0x80);
+        CHECK(base == supplied.base && rights[1] == 0xf2 && limit == supplied.limit);
+        CHECK(rights[0] == 0x12 && rights[2] == 0x34);
+        supplied.limit = 0xaabcdfff;
+        retrieve_descr_fields(&rights[1], &base, &limit, 0x80);
+        CHECK(limit == supplied.limit && base == supplied.base);
+        supplied.limit = 0x23456;
         CHECK(mvdm_softpc_protected_segment(8, &base, &limit, &access));
         CHECK(base == supplied.base && limit == supplied.limit && access == supplied.AR);
         CHECK(!mvdm_softpc_protected_segment(8, NULL, &limit, &access));

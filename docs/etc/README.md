@@ -3492,3 +3492,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P59](evidence/t495-s17-p59.md) records DPMI WOW page reentry and INT 31h handle controls.
 - [T495 S17 P60](evidence/t495-s17-p60.md) records DPMI, input, DMA, display and Win95 XMS verification.
 - [T495 S17 P61](evidence/t495-s17-p61.md) records x87 span, paging and retirement controls.
+- [T495 S17 P62](evidence/t495-s17-p62.md) records simulation unwind, trap and descriptor controls.

@@ -136,9 +136,43 @@ static DWORD WINAPI thread_cases(void *unused)
     if(!session_thread_unbind(&owner))return 2;
     return result;
 }
+static int restart_reason(void)
+{
+    switch (setjmp(*ccpu386ThrdExptnPtr())) {
+    case 0: ccpu386GotoThrdExptnPt(); return -1;
+    case 1: return 1;
+    case CCPU_COMPLETED_INSTRUCTION: return CCPU_COMPLETED_INSTRUCTION;
+    default: return -1;
+    }
+}
+
+static int frame_cases(void)
+{
+    jmp_buf *parent, *child;
+    ccpu386InitThreadStuff();
+    parent = ccpu386SimulatePtr();
+    ccpu386CompleteInstruction();
+    child = ccpu386SimulatePtr();
+    ccpu386CompleteInstruction();
+    if (restart_reason() != CCPU_COMPLETED_INSTRUCTION || restart_reason() != 1) return 1;
+    ccpu386CompleteInstruction();
+    SetLastError(0x7281);
+    ccpu386AbandonSimulate(child);
+    if (GetLastError() != 0x7281 || level() != 1) return 2;
+    if (ccpu386SimulatePtr() != child || restart_reason() != 1) return 3;
+    ccpu386AbandonSimulate(child);
+    if (restart_reason() != CCPU_COMPLETED_INSTRUCTION || restart_reason() != 1) return 4;
+    ccpu386AbandonSimulate(parent);
+    if (level()) return 5;
+    fixture_thread_exit();
+    puts("CCPU_FRAMES_OK nested=1 consumed=1 reuse=1 last-error=1");
+    return 0;
+}
+
 int main(int argc,char **argv)
 {
     int result=0;unsigned i;
+    if(argc==2 && !strcmp(argv[1],"--frames"))return frame_cases();
     session_initialize(&owner,447);
     if(!session_select_machine_backend(&owner,SESSION_MACHINE_BACKEND_SOFTPC) || !session_activate(&owner) ||
             !session_thread_bind(&owner) || !setup_global_data_ptr() || !mvdm_softpc_ccpu_wait_begin())return 2;

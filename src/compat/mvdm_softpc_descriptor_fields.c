@@ -18,12 +18,8 @@
 VOID retrieve_descr_fields(BYTE *AR, ULONG *base, ULONG *limit,
     ULONG descr_addr)
 {
-    ULONG decoded_base, decoded_limit;
     USHORT access;
 
-    mvdm_cpu_access_current()->descriptor_fields(descr_addr, &decoded_base,
-        &decoded_limit, &access);
+    mvdm_cpu_access_current()->descriptor_fields(descr_addr, base, limit, &access);
     *AR = (BYTE)access;
-    *base = decoded_base;
-    *limit = decoded_limit;
 }

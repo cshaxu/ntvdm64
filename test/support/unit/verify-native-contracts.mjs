@@ -148,7 +148,10 @@ const profiles = {
             /\s_call_cpu_function\s+[^\r\n]+wow_abort_ccpu\.obj/,
             /\s_c_cpu_simulate\s+[^\r\n]+c_main\.obj/
         ] },
-        cases: [{ image: 'wow-callback-abort-ccpu', name: 'verify', args: ['--verify'],
+        cases: [{ image: 'wow-callback-abort-ccpu', name: 'frames', args: ['--frames'],
+            testKind: 'unit', component: 'mvdm-host', unitTarget: 'wow-callback-abort-ccpu.exe',
+            marker: /CCPU_FRAMES_OK nested=1 consumed=1 reuse=1 last-error=1/ },
+            { image: 'wow-callback-abort-ccpu', name: 'verify', args: ['--verify'],
             markers: [/CCPU_INTERFACE_OK/, /CCPU_CONTROL_OK/], count: [/CCPU_ABORT_OK thread=/g, 3] }]
     },
     'wow-dispatch-exception': {

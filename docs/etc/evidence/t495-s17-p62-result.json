@@ -1,0 +1,452 @@
+{
+  "base": "20ec80edce5b8373cc94be13a9bd1e71b7353b9a",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "674f875f",
+  "package": "5597EE7A-0402-4816-8E48-E4FF724945C9",
+  "publication": "Both destinations matched staged 13 images + 2 manifests each",
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c": "671970d40fd38681fee9ff2da4d16bfd93bddfcd3850f2bfd47e0e753bb98741",
+    "src/compat/mvdm_softpc_descriptor_fields.c": "22a89d6fcae849e6fd96a7e7d9fe6b48381548d74dbbd917fa5d3486dda7eec7",
+    "test/compat/debug_registers_test.c": "834d9436aa2e93cb47d30fe028f77424fa5057a892a240d21d6d963ac87973c2",
+    "test/integration/wow-callback/wow_callback_abort_ccpu_fixture.c": "5704884c95f5357aae617fdbdbddbd07cfb4334277f2777255f05a5d66f696c2",
+    "test/support/unit/verify-native-contracts.mjs": "ccb9972a9159f0fcafed696abbb86a566eac5f1aeb48c7cf45d07bb2fd073aeb",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "ee1cd735dd5a8c9a96031ac7cf7b22a1b42f721f0fe21c261c925b0a5e09d391",
+    "test/support/unit/verify-host-object-fixtures.mjs": "9e102562a75cf5fb2657a9d06ff92a18891bd788b7012ae27b1c4db0f794d318"
+  },
+  "units": {
+    "total": 1066,
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 197,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 105,
+      "cpu-host-spc386": 75
+    }
+  },
+  "controls": {
+    "completion": {
+      "386live179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "386nomark179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001006"
+      ],
+      "386nomark181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0"
+      ],
+      "386noconsume179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "386noadmit179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "486live179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "486nomark179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001006"
+      ],
+      "486nomark181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0"
+      ],
+      "486noconsume179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "486noadmit179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ]
+    },
+    "descriptor": {
+      "386live": [
+        0,
+        "descriptor_fields byte page AR guard ok"
+      ],
+      "386direct": [
+        0,
+        "descriptor_fields byte page AR guard ok"
+      ],
+      "386narrow": [
+        11,
+        ""
+      ],
+      "486live": [
+        0,
+        "descriptor_fields byte page AR guard ok"
+      ],
+      "486direct": [
+        0,
+        "descriptor_fields byte page AR guard ok"
+      ],
+      "486narrow": [
+        11,
+        ""
+      ]
+    },
+    "abort": {
+      "386live": [
+        0,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=4208 escaped=1 n"
+      ],
+      "386candidate": [
+        0,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=6924 escaped=1 n"
+      ],
+      "386nopop": [
+        1,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_WRONG escaped-level\r\nCCPU_"
+      ],
+      "386noerror": [
+        1,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_WRONG escaped-level\r\nCCPU_"
+      ],
+      "486live": [
+        0,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=12892 escaped=1"
+      ],
+      "486candidate": [
+        0,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=26000 escaped=1"
+      ],
+      "486nopop": [
+        1,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_WRONG escaped-level\r\nCCPU_"
+      ],
+      "486noerror": [
+        1,
+        "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_WRONG escaped-level\r\nCCPU_"
+      ]
+    },
+    "restart": {
+      "386live179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "386noip179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=2 declined=0 flags=00000ed7 traps=1 trap_ip=00001000"
+      ],
+      "386noip181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=2 faults=2 decline=0 flags=ed7 trap=1000"
+      ],
+      "386notrap179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "486live179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ],
+      "486noip179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=2 declined=0 flags=00000ed7 traps=1 trap_ip=00001000"
+      ],
+      "486noip181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=2 faults=2 decline=0 flags=ed7 trap=1000"
+      ],
+      "486notrap179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003"
+      ]
+    },
+    "nested": {
+      "386live181": [
+        0,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0"
+      ],
+      "386notrap181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0"
+      ],
+      "486live181": [
+        0,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0"
+      ],
+      "486notrap181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0"
+      ]
+    }
+  },
+  "points": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/bios/tape_io.c",
+      "original": "96",
+      "current": "82",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00787",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c",
+      "original": "370",
+      "current": "370",
+      "added": "10",
+      "removed": "0",
+      "ids": "X00814",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "770",
+      "current": "746",
+      "added": "5",
+      "removed": "1",
+      "ids": "X00858",
+      "group": "guard-or-dispatch",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4332",
+      "current": "4201",
+      "added": "1",
+      "removed": "0",
+      "ids": "X00923",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4833",
+      "current": "4651",
+      "added": "1",
+      "removed": "0",
+      "ids": "X00960",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4839",
+      "current": "4659",
+      "added": "3",
+      "removed": "1",
+      "ids": "X00961",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4847",
+      "current": "4670",
+      "added": "3",
+      "removed": "0",
+      "ids": "X00963",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "8",
+      "current": "8",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01346",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "17",
+      "current": "19",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01347",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "184",
+      "current": "188",
+      "added": "1",
+      "removed": "0",
+      "ids": "X01348",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "185",
+      "current": "191",
+      "added": "21",
+      "removed": "0",
+      "ids": "X01349",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.c",
+      "original": "252",
+      "current": "280",
+      "added": "4",
+      "removed": "0",
+      "ids": "X01350",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ntthread.h",
+      "original": "10",
+      "current": "10",
+      "added": "3",
+      "removed": "0",
+      "ids": "X01351",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    }
+  ],
+  "raw": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7386
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "scope": {
+    "verify": 1389,
+    "proven": 470,
+    "held": 26
+  },
+  "dualChecks": {
+    "386_177": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      1,
+      "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "386_178": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      1,
+      "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "386_179": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      1,
+      "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+    ],
+    "386_180": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      1,
+      "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "386_181": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      64,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass"
+    ],
+    "386_191": [
+      "cd4490bddc22c39be27f3992dd2c86ee8b03826aa2d1bacd701f7144d7c30e3c",
+      0,
+      64,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass"
+    ],
+    "386_--frames": [
+      "4aebd61e42a4a2eca1c3b61f4221af357cff0abcfca43e0650e28c30b8b5512c",
+      0,
+      0,
+      "CCPU_FRAMES_OK nested=1 consumed=1 reuse=1 last-error=1\r\n"
+    ],
+    "386_--verify": [
+      "4aebd61e42a4a2eca1c3b61f4221af357cff0abcfca43e0650e28c30b8b5512c",
+      0,
+      0,
+      "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=26568 escaped=1 nested=1 contin"
+    ],
+    "486_177": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      1,
+      "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "486_178": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      1,
+      "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "486_179": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      1,
+      "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+    ],
+    "486_180": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      1,
+      "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+    ],
+    "486_181": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      64,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass"
+    ],
+    "486_191": [
+      "7ab00b73953faad290c31e405f72103f166a9c94ef140fd348d6d563dac61d87",
+      0,
+      64,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass"
+    ],
+    "486_--frames": [
+      "d69bd4d1210e5d2106544707fd4e0688055a6e99ec73ebb22a7d74405119571c",
+      0,
+      0,
+      "CCPU_FRAMES_OK nested=1 consumed=1 reuse=1 last-error=1\r\n"
+    ],
+    "486_--verify": [
+      "d69bd4d1210e5d2106544707fd4e0688055a6e99ec73ebb22a7d74405119571c",
+      0,
+      0,
+      "CCPU_CONTROL_OK current-descriptors=1 modes=1 continuation=1 shared-cr3=1 last-error=1\r\nCCPU_ABORT_OK thread=1580 escaped=1 nested=1 continu"
+    ]
+  },
+  "monitor": {
+    "passed": [
+      {
+        "suite": "ccpu-monitor-boundary",
+        "architecture": "x86",
+        "nativeRuns": 62
+      }
+    ]
+  }
+}

@@ -623,6 +623,18 @@ static ULONG scalar_value;
 static void scalar_inb(io_addr port, half_word *value)
 {
     if(port!=0x80) ++scalar_bad;
+    if (test_case == 191) {
+        /* A nested FE return runs with TF clear. The outer IN still owes
+         * its single-step trap at the instruction following the port read. */
+        ULONG ip = c_getEIP(), flags = c_getEFLAGS();
+        c_GetPhyAdd(0xf2000)[0] = 0xd6;
+        c_GetPhyAdd(0xf2000)[1] = 0xfe;
+        c_setEFLAGS(flags & ~0x100u);
+        c_setEIP(0x2000);
+        c_cpu_simulate();
+        c_setEIP(ip);
+        c_setEFLAGS(flags);
+    }
     ++scalar_calls; scalar_width=1; *value=0xa5;
 }
 static void scalar_inw(io_addr port, word *value)
@@ -1500,7 +1512,7 @@ int main(int argc, char **argv) {
     else if(test_case==185) ok=dpmi_ownership_rejection();
     else if(test_case==183) ok=dpmi_irq_boundary();
     else if(test_case==182) ok=dpmi_decode_boundaries();
-    else if(test_case==181) ok=dpmi_scalar_matrix();
+    else if(test_case==181 || test_case==191) ok=dpmi_scalar_matrix();
     else if(test_case>=177 && test_case<=180) ok=dpmi_completed_instruction();
     else if(test_case>=173 && test_case<=176) ok=protected_cursor_copy_loop();
     else if(test_case>=168 && test_case<=172) ok=protected_monitor_ownership();

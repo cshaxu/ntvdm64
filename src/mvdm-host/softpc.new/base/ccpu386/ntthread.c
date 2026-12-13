@@ -194,13 +194,10 @@ jmp_buf *ccpu386SimulatePtr()
 void ccpu386AbandonSimulate(jmp_buf *frame)
 {
     DWORD error = GetLastError();
-    extern ISM32 in_C;
     ThreadSimBufPtr simstack = ccpuSimId == BADID ? NULL : (ThreadSimBufPtr)TlsGetValue(ccpuSimId);
     if (simstack && simstack->level > 0 &&
-            frame == &simstack->sims[simstack->level - 1]) {
+            frame == &simstack->sims[simstack->level - 1])
         --simstack->level;
-        in_C = 1;
-    }
     SetLastError(error);
 }
 

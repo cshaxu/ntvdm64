@@ -264,3 +264,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P61
 
 [Shared operand checks](../etc/evidence/t495-s17-p61.md) reduced three retained lines. Ledger 3423 / 35244, retained 1885 / 9270. Small passed. S17 continues in P62.
+
+## Reopened P62
+
+[Simulation and descriptor controls](../etc/evidence/t495-s17-p62.md) reduced three retained lines and four Compat lines. Ledger 3423 / 35241, retained 1885 / 9267. Medium passed. S17 continues in P63.
