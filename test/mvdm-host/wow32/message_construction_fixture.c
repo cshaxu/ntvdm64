@@ -196,7 +196,7 @@ static void putpaintstruct16(VPVOID value,const PAINTSTRUCT *paint){memcpy(guest
 static BOOL FASTCALL WM32CopyData(LPWM32MSGPARAMEX value){(void)value;++failures;return FALSE;}
 VOID FASTCALL UnThunkCBMsg16(LPMSGPARAMEX);
 #ifdef TRANSACTION_GROUP
-typedef struct {DWORD Proc16;INT iHook;} HOOKSTATEDATA,*LPHOOKSTATEDATA;
+typedef struct {DWORD Proc16;INT iHook;HHOOK hHook;} HOOKSTATEDATA,*LPHOOKSTATEDATA;
 typedef DWORD *PVPVOID;
 #define RET_HOOKPROC 1
 #define RET_WNDPROC 3
@@ -257,6 +257,18 @@ typedef void *PVDMFRAME;
 #define FETCHSHORT(v) ((SHORT)(v))
 #define MSG16NEEDSTHUNKING(p) ((p)->iClass!=WOWCLASS_NOTHUNK)
 #define RETURN(v) return (v)
+static void expect(BOOL condition,const char *name);
+static LONG WINAPI fixture_next(HHOOK hook,int code,WPARAM wp,LPARAM lp){
+ (void)hook;(void)wp;
+ if(code==HCBT_CREATEWND){
+  LPCBT_CREATEWND cbt=(LPCBT_CREATEWND)lp;
+  expect((DWORD)cbt->lpcs==7 && cbt->hwndInsertAfter==(HWND)11,"CBT_REVERSE_INPUT");
+  if(callback_fault)RaiseException(fault_code,0,0,NULL);
+  cbt->hwndInsertAfter=(HWND)15;
+ }
+ return 0x12340005;
+}
+#define CallNextHookEx fixture_next
 static BOOL fixture_isdialog(HWND w,MSG *m){
  (void)w;(void)m;++dialog_native_calls;
  if(dialog_native_fault)RaiseException(fault_code,0,0,NULL);
@@ -599,6 +611,19 @@ static void combo_dir_cases(void){
 }
 
 #ifdef TRANSACTION_GROUP
+static void reverse_cbt(void){
+ HOOKSTATEDATA hook={0};VPVOID key;PCBT_CREATEWND16 packet;volatile BOOL caught=FALSE;
+ reset_case();dialog_convert_reject=FALSE;
+ key=malloc16(sizeof(*packet));packet=guest_pointer(key);
+ packet->vpcs=7;packet->hwndInsertAfter=11;
+ expect(ThunkCbtHook16(HCBT_SETFOCUS,8,0,&hook)==5,"CBT_REVERSE_NO_BUFFER");
+ expect(ThunkCbtHook16(HCBT_CREATEWND,8,key,&hook)==5 && packet->hwndInsertAfter==15,"CBT_REVERSE_COPYBACK");
+ packet->hwndInsertAfter=11;callback_fault=TRUE;
+ __try{(void)ThunkCbtHook16(HCBT_CREATEWND,8,key,&hook);}
+ __except(GetExceptionCode()==fault_code?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+ expect(caught && packet->hwndInsertAfter==11 && owned()==1,"CBT_REVERSE_UNWIND");
+ callback_fault=FALSE;free16(key);
+}
 static void dialog_transactions(void){
  unsigned mode,before=failures;DWORD cursor;BOOL trapped;LONG result;char output[16];
   for(mode=0;mode<5;++mode){
@@ -642,7 +667,7 @@ int main(void){
  combo_dir_cases();
 #ifdef TRANSACTION_GROUP
  transaction_group();
- dialog_transactions();
+ reverse_cbt();dialog_transactions();
 #endif
  printf("MESSAGE_CONSTRUCTION failures=%u scenarios=%u abi=%zu scratch_offset=%zu scratch_slots=%zu parm=%zu\n",
   failures,scenarios,sizeof(WM32MSGPARAMEX),offsetof(WM32MSGPARAMEX,dwTmp),

@@ -1,0 +1,532 @@
+{
+  "decisions": {
+    "X07083": "ThunkMsgFilterHook enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07100": "ThunkCallWndProcHook16 enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07105": "Restore fixed WM_CREATE-only CBT frame. No cleanup reads on bypass.",
+    "X07108": "ThunkMsgFilterHook16 enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07222": "WU32IsDialogMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07235": "WU32CallMsgFilter enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07240": "WU32CallWindowProc enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07244": "WU32DefDlgProc enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07246": "WU32DefFrameProc enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07248": "WU32DefMDIChildProc enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07251": "WU32DefWindowProc enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07254": "WU32DispatchMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07265": "WU32PostAppMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07269": "WU32PostMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07273": "WU32SendDlgItemMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07276": "WU32SendMessage enters protected scope before conversion. Finalizer reads the message and callback fields even on skipped or incomplete conversion. Initialize before try.",
+    "X07106": "WM_CREATE selects the fixed WIN16 handler which returns TRUE on normal completion. Exceptions propagate.",
+    "X07107": "Restore XP return. No COPYDATA, SETTEXT, settings change or combo ownership in this handler."
+  },
+  "entries": {
+    "X07083": {
+      "file": "wowhooks.c",
+      "entry": "ThunkMsgFilterHook",
+      "xp": 923,
+      "preChange": [
+        952,
+        962,
+        1121,
+        1184
+      ],
+      "input": "hwnd32 = ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07100": {
+      "file": "wowhooks.c",
+      "entry": "ThunkCallWndProcHook16",
+      "xp": 1494,
+      "preChange": [
+        1565,
+        1566,
+        1577,
+        1599
+      ],
+      "input": "mpex.hwnd = ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07105": {
+      "file": "wowhooks.c",
+      "entry": "ThunkCbtHook16",
+      "xp": 1540,
+      "preChange": [
+        1619,
+        1620,
+        1707,
+        1833
+      ],
+      "input": "ThunkMsg16(&mpex);",
+      "sehAfter": false
+    },
+    "X07108": {
+      "file": "wowhooks.c",
+      "entry": "ThunkMsgFilterHook16",
+      "xp": 1791,
+      "preChange": [
+        1878,
+        1880,
+        1895,
+        1941
+      ],
+      "input": "ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07222": {
+      "file": "wudlg.c",
+      "entry": "WU32IsDialogMessage",
+      "xp": 962,
+      "preChange": [
+        973,
+        974,
+        987,
+        1017
+      ],
+      "input": "ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07235": {
+      "file": "wumsg.c",
+      "entry": "WU32CallMsgFilter",
+      "xp": 75,
+      "preChange": [
+        77,
+        78,
+        86,
+        122
+      ],
+      "input": "getmsg16(vpf1, &t1, &mpex);",
+      "sehAfter": true
+    },
+    "X07240": {
+      "file": "wumsg.c",
+      "entry": "WU32CallWindowProc",
+      "xp": 196,
+      "preChange": [
+        206,
+        207,
+        216,
+        253
+      ],
+      "input": "if (hwnd = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07244": {
+      "file": "wumsg.c",
+      "entry": "WU32DefDlgProc",
+      "xp": 322,
+      "preChange": [
+        338,
+        339,
+        352,
+        370
+      ],
+      "input": "if (hdlg = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07246": {
+      "file": "wumsg.c",
+      "entry": "WU32DefFrameProc",
+      "xp": 430,
+      "preChange": [
+        452,
+        453,
+        468,
+        515
+      ],
+      "input": "if (hwnd = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07248": {
+      "file": "wumsg.c",
+      "entry": "WU32DefMDIChildProc",
+      "xp": 572,
+      "preChange": [
+        600,
+        601,
+        613,
+        632
+      ],
+      "input": "if (hwnd = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07251": {
+      "file": "wumsg.c",
+      "entry": "WU32DefWindowProc",
+      "xp": 645,
+      "preChange": [
+        679,
+        680,
+        692,
+        710
+      ],
+      "input": "if (hwnd = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07254": {
+      "file": "wumsg.c",
+      "entry": "WU32DispatchMessage",
+      "xp": 712,
+      "preChange": [
+        752,
+        753,
+        760,
+        785
+      ],
+      "input": "getmsg16(parg16->f1, &t1, &mpex);",
+      "sehAfter": true
+    },
+    "X07265": {
+      "file": "wumsg.c",
+      "entry": "WU32PostAppMessage",
+      "xp": 1303,
+      "preChange": [
+        1363,
+        1364,
+        1378,
+        1395
+      ],
+      "input": "ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07269": {
+      "file": "wumsg.c",
+      "entry": "WU32PostMessage",
+      "xp": 1401,
+      "preChange": [
+        1469,
+        1471,
+        1524,
+        1595
+      ],
+      "input": "hwnd = ThunkMsg16(&mpex);",
+      "sehAfter": true
+    },
+    "X07273": {
+      "file": "wumsg.c",
+      "entry": "WU32SendDlgItemMessage",
+      "xp": 1700,
+      "preChange": [
+        1798,
+        1799,
+        1851,
+        1876
+      ],
+      "input": "if (hwnd = ThunkMsg16(&mpex)) {",
+      "sehAfter": true
+    },
+    "X07276": {
+      "file": "wumsg.c",
+      "entry": "WU32SendMessage",
+      "xp": 1821,
+      "preChange": [
+        1925,
+        1926,
+        1992,
+        2055
+      ],
+      "input": "hwnd = ThunkMsg16(&mpex);",
+      "sehAfter": true
+    }
+  },
+  "controls": {
+    "earlyExit": {
+      "real": 0,
+      "seededPrior": 65,
+      "late": 65
+    },
+    "callback": {
+      "old": 0,
+      "paired": 0,
+      "xp": 0,
+      "poison": 0,
+      "wrongWriteback": 10
+    },
+    "fixture": {
+      "old": 0,
+      "xp": 0,
+      "broken": 1
+    }
+  },
+  "base": "fe77e3d99",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": null,
+  "package": "4DB2CECB-0718-4C0F-A123-14EEC4F51AD3",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "7D5807FE07FC7BD7AFBB9D3F078272043A4B326196DAAE5434F7EC5769ED7E35"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "DD086D814DB1FFB0099B66B87431CB8FD1372A7C35EC022D74B7AED1DD56921E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "C566DB3D361F3B175511FF74371B555D73C90CF3ABF23D4E2100E5A93EC164AF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "FF4E9D739DB6649CC196F8543A5FB0C84D42A616EA29ADB43F0E92754F1A0E10"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "7D1647957B9CD135D12CA5B973DD79E36D776A6A1ECF145A4A18D6F8A5E49152"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "F85CA15DD0B315A97C8EA56388BCB10CE4831D5B6FBD0208A2AB77B809AA9422"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "292E89B7C9D7C032007C02539ABF79CAC5A03FB1F09A3C008B54FBBC09325F81"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "19DA64B9F9DD07FA87C0E47D3DA0FA5EE104538B54E7283D206AF87E086BC14B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "6BF7FA6A08352305ECD52DD6EE28BDD22A5163077F40F3C79CE999B0FD84AE30"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "DC9944C0512B529A0F04362DB391551670E49690F71D810BC9970EDE028F3F2F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "5C190CB49815B553346CD061E9E679C73DCD71A715565F473F63976EFAE9205F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "29DB90F2EFD05EB9BBD8022DE995F8B571BB401C96328BAFA242CC33225E04D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "C3DE441021A1CA1E1BFC49424DC1D64213F889CB08B5A29967C9FB1D6A4A9A84"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "961DF1F5C270CF357E8FAA925466A4D475D4C159556086E959B888A9C165D0CE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "961DF1F5C270CF357E8FAA925466A4D475D4C159556086E959B888A9C165D0CE"
+    ]
+  ],
+  "units": {
+    "firstRun": {
+      "cpuProfiles": [
+        "spc486",
+        "spc386"
+      ],
+      "passed": false,
+      "suites": [
+        {
+          "name": "test-support",
+          "status": "passed",
+          "buildMs": 0,
+          "preparationMs": 6,
+          "executionMs": 1792,
+          "runs": 44,
+          "cpuProfile": "spc486",
+          "elapsedMs": 1957
+        },
+        {
+          "name": "ctest",
+          "status": "passed",
+          "buildMs": 8347,
+          "preparationMs": 449,
+          "executionMs": 5672,
+          "runs": 170,
+          "cpuProfile": "spc486",
+          "elapsedMs": 14603
+        },
+        {
+          "name": "addon",
+          "status": "failed",
+          "error": "Unit checkpoint lane failed: addon\n\n1 !== 0\n",
+          "elapsedMs": 40260
+        },
+        {
+          "name": "native-contracts",
+          "status": "passed",
+          "buildMs": 49487,
+          "preparationMs": 163,
+          "executionMs": 16627,
+          "runs": 198,
+          "cpuProfile": "spc486",
+          "elapsedMs": 66425
+        },
+        {
+          "name": "host-objects",
+          "status": "passed",
+          "buildMs": 37703,
+          "preparationMs": 55,
+          "executionMs": 16524,
+          "runs": 272,
+          "cpuProfile": "spc486",
+          "cpuInputs": {
+            "worker": "build/.ninja/msvc-x86-release/worker",
+            "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+            "ninjaSha256": "B02338C2492C4FAE228A15DFDBE22F05B25A56D6C1DE905471AD10E4B9D7A4C1"
+          },
+          "elapsedMs": 54447
+        },
+        {
+          "name": "cpu-ctest-spc386",
+          "status": "passed",
+          "buildMs": 8620,
+          "preparationMs": 293,
+          "executionMs": 5541,
+          "runs": 170,
+          "cpuProfile": "spc386",
+          "elapsedMs": 14630
+        },
+        {
+          "name": "cpu-native-spc386",
+          "status": "passed",
+          "buildMs": 25529,
+          "preparationMs": 38,
+          "executionMs": 6118,
+          "runs": 106,
+          "cpuProfile": "spc386",
+          "elapsedMs": 31827
+        },
+        {
+          "name": "cpu-host-spc386",
+          "status": "passed",
+          "buildMs": 15579,
+          "preparationMs": 13,
+          "executionMs": 5637,
+          "runs": 75,
+          "cpuProfile": "spc386",
+          "cpuInputs": {
+            "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+            "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+            "ninjaSha256": "72A85150F1028FB16E9C277422787A3918C071189E11464D0E2654A845D02434"
+          },
+          "elapsedMs": 21399
+        }
+      ],
+      "preparationMs": 1097,
+      "buildMs": 145265,
+      "executionMs": 57911,
+      "elapsedMs": 205450
+    },
+    "retry": {
+      "preparationMs": 3,
+      "buildMs": 25409,
+      "executionMs": 22735,
+      "elapsedMs": 48147
+    },
+    "hashes": {
+      "src/addon/win95-drv/compat95-sys/init.asm": "e6afe14893511b9d72addc563c968fd2046fa1e147929a1ed54b0289d1fa0f77",
+      "src/addon/win95-drv/compat95-sys/startup.asm": "822a7762f3d399b1df40856eae15ba84594629bde375c70084d09c39683b4bb0",
+      "src/addon/win95-drv/compat95-sys/root.asm": "84796b81aba3c73b6f15b5cb8885b4e6c434b66ef40f280ccfaaad84039859db",
+      "test/addon/win95-drv/compat95-sys/compat-machine-test.c": "417a4a4849e9e76c21e78e397f68bdb2dedc1fc6bc15b36f0e07f59d23fbacc9",
+      "test/addon/verify-units.mjs": "62bf7c40065ed82e14c09244e95d002c63076ddf2730fda96e4cfb724a4aab42",
+      "assets/release/addon-manifest.json": "4fcd767a9e0b86e5380440326d6623d1dc5a78da851bd8b8bb053e111eb72aa2"
+    },
+    "addonCases": [
+      "lfncmp95-vdd-request",
+      "tmrcmp98-vdd-clock",
+      "winlogo",
+      "locale",
+      "cab",
+      "grp",
+      "lnk",
+      "pif",
+      "ini",
+      "reg-shared-values",
+      "reg-creg",
+      "pif-hash",
+      "szdd",
+      "winpath",
+      "compat-instructions",
+      "ios-instructions",
+      "mouse-real",
+      "mouse-reflector",
+      "mouse-reentry",
+      "mouse-previous-owner",
+      "fatcmp95-device-request",
+      "sftcon-device-request",
+      "pehook-instructions",
+      "insignia-instructions",
+      "mltitask-instructions",
+      "tmrcmp-instructions",
+      "lfncmp-instructions",
+      "jft-instructions",
+      "lfnjft-instructions",
+      "rmm-instructions",
+      "pdb-instructions",
+      "krnl-instructions",
+      "nlsset-instructions"
+    ],
+    "combinedRuns": 1068,
+    "passedAfterRetry": true,
+    "finalAddon": {
+      "preparationMs": 2,
+      "buildMs": 23945,
+      "executionMs": 25901,
+      "elapsedMs": 49848,
+      "revision": "ce608f696",
+      "hashes": {
+        "src/addon/win95-drv/compat95-sys/init.asm": "a2f4cf410b5955a27e7599b69699d655b02268439cdc6f4fa7ac19e6ccb0a890",
+        "src/addon/win95-drv/compat95-sys/startup.asm": "1c9829f9b95fb70696107a326f0635bb3dbd602f67c327877719e63ce75579ba",
+        "src/addon/win95-drv/compat95-sys/root.asm": "ba3b51d47f30c851d7777ec84ad841f72981f091cf717f34ed2ea34b842045c3",
+        "test/addon/win95-drv/compat95-sys/compat-machine-test.c": "456aadd93a75f71cc9cc89d89d787378f76ba312d8ec8c815e51d06bb25f6021",
+        "test/addon/verify-units.mjs": "b09eb48274a3c9f43040cddf5ea9142bf4a29ed2ea9709cc9c1fd02496b5a02b",
+        "assets/release/addon-manifest.json": "6510eef666ffa512a9017d2323553426f412c882c1bc26e22289ea313645a0ae"
+      },
+      "driver": "92a8553855a2521fa4bca739bb939eede63584082b15bef2c2b139b77e67d07f"
+    }
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2696,
+      "nonerror_lines": 7317
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 642,
+    "verify": 1008,
+    "held": 189
+  }
+}

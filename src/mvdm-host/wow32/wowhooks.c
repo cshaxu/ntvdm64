@@ -1616,9 +1616,7 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
     LONG lReturn = FALSE;
     WPARAM wParamNew;
     LPARAM lParamNew;
-    MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
-    __try {
-#line 1541
+    MSGPARAMEX mpex;
 
     PMOUSEHOOKSTRUCT16   pMHStruct16;
     PCBTACTIVATESTRUCT16 pCbtAStruct16;
@@ -1711,8 +1709,6 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
                 //
 
                 FREEVDMPTR(pCbtCWnd16);
-                if (!mpex.fThunkSucceeded) return FALSE;
-#line 1633
                 GETVDMPTR(lParam, sizeof(*pCbtCWnd16), pCbtCWnd16);
 
                 (LONG)CbtCWnd.lpcs = mpex.lParam;
@@ -1829,10 +1825,6 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
     // the value in LOWORD is the valid return value
 
     return (LONG)(BOOL)LOWORD(lReturn);
-    } __finally {
-        wow_message_unwind16(&mpex);
-    }
-#line 1749
 }
 
 

@@ -3504,3 +3504,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P71](evidence/t495-s17-p71.md) covers PCM rate ownership.
 - [T495 S17 P72](evidence/t495-s17-p72.md) covers automatic DMA ownership.
 - [T495 S17 P73](evidence/t495-s17-p73.md) covers DMA direction and mixer controls.
+- [T495 S17 P74](evidence/t495-s17-p74.md) covers reverse CBT ownership.
