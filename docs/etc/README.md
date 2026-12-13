@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S9 P3](evidence/t496-s9-p3.md) records XMS routing through Windows startup.
+
 [T496 S9 P2](evidence/t496-s9-p2.md) records Video Seven detection and VGA fallback.
 
 [T496 S9 P1](evidence/t496-s9-p1.md) records mouse routing at the Setup handoff.

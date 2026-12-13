@@ -260,7 +260,9 @@ static void verify_xms_handoff(uc_engine *cpu, const uint32_t *offset)
         {0x1605, 0x0400, 0, 1, 0}, {0x1605, 0x0400, 0, 0, 1},
         {0x1606, 0x0400, 1, 0, 1}, {0x1606, 0x0400, 0, 0, 0},
         {0x1605, 0x040a, 0, 0, 1}, {0x1606, 0x040a, 0, 0, 0},
-        {0x1605, 0x045a, 0, 0, 1}, {0x1606, 0x045a, 0, 0, 0}
+        /* DOS 8 still allocates through the extended entry after startup. */
+        {0x1605, 0x045a, 0, 0, 0}, {0x1606, 0x045a, 0, 0, 0},
+        {0x1605, 0x0400, 0, 0, 1}, {0x1606, 0x0400, 0, 0, 0}
     };
     CHECK(machine_get(cpu, 0x2f * 4) == 0x20000000u + offset[ROOT_DISPATCH]);
     UC(uc_mem_write(cpu, 0x35100, provider, sizeof(provider)));

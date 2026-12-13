@@ -9,7 +9,7 @@ root_dispatch:
  je a_registry_cache
  cmp ax,4310h
  jne .root
- cmp byte [cs:a_windows_active],0
+ cmp byte [cs:a_delegate_xms],0
  jne .chain
  push cs
  pop es

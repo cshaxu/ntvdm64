@@ -21,8 +21,10 @@ largest-free / total-free order. Unsupported 88h and 89h calls use
 highest address comes from the XP XMS_EXTMEM service, including when
 no free blocks remain. The driver does not advertise XMS 3.0.
 
-On a Windows 1605h broadcast, forward new 4310h queries down the
-existing multiplex chain. A veto (nonzero CX) or 1606h exit restores
+On a Windows 1605h broadcast, the DOS 7 loader hands new 4310h queries
+back to the multiplex chain. The DOS 8 loader still uses 88h and 89h
+at this point, so it keeps the extended entry. Both use the same DOS
+version negotiation as the console agent. A veto (nonzero CX) or 1606h exit restores
 the DOS entry. Ignore 286 DOS extender broadcasts (DX bit 0).
 Previously returned pointers remain valid.
 
