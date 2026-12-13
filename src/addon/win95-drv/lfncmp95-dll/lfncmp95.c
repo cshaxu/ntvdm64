@@ -282,7 +282,7 @@ static DWORD generated_alias(HANDLE file, LPCWSTR leaf)
  * handle APIs own storage; Unicode paths have already crossed the map once. */
 static DWORD attribute_time(LFN_REQUEST *r, HANDLE file)
 {
-    DOS_TIME_INFO *info=(DOS_TIME_INFO *)r->find_metadata;
+    DOS_TIME_INFO *info=(DOS_TIME_INFO *)r->result.find_metadata;
     FILETIME times[3];
     unsigned index=r->mode>=7?0:r->mode>=5?1:2;
     DWORD status;
@@ -307,7 +307,7 @@ static DWORD compressed_size(LFN_REQUEST *r,HANDLE file)
     FILE_COMPRESSION_INFO info;
     if(!GetFileInformationByHandleEx(file,FileCompressionInfo,&info,sizeof(info)))
         return GetLastError();
-    r->find_metadata[0]=info.CompressedFileSize.LowPart;
+    r->result.find_metadata[0]=info.CompressedFileSize.LowPart;
     r->handle=(WORD)info.CompressedFileSize.LowPart;
     return 0;
 }
@@ -365,6 +365,61 @@ static DWORD delete_request(LFN_REQUEST *r)
     /* Retain original DOS behavior: stop at the first failure, but report
      * success if at least one matching file was deleted before that failure. */
     return deleted?0:error;
+}
+
+/* FileFsFullSizeInformation, in native allocation units. */
+typedef struct {
+    LONGLONG total, available, actual;
+    ULONG sectors, bytes;
+} VOLUME_SIZE;
+
+static DWORD format_space(LFN_SPACE *out, const VOLUME_SIZE *size)
+{
+    LFN_SPACE result = {0};
+    ULONGLONG total, available;
+    DWORD sectors = size->sectors;
+    if (!sectors || !size->bytes || size->total <= 0 || size->available < 0 ||
+        size->available > size->total) return ERROR_INVALID_DATA;
+    total = size->total;
+    available = size->available;
+    /* Only the logical cluster pair can change scale. Saturate fixed-unit
+       counters independently, before multiplication can overflow. */
+    result.size = sizeof(result);
+    result.bytes_per_sector = size->bytes;
+    result.total_units = (DWORD)min(total,MAXDWORD);
+    result.free_units = (DWORD)min(available,MAXDWORD);
+    result.total_sectors = total > MAXDWORD/sectors ? MAXDWORD : (DWORD)total*sectors;
+    result.free_sectors = available > MAXDWORD/sectors ? MAXDWORD : (DWORD)available*sectors;
+    while (total > MAXDWORD) {
+        if (sectors > MAXDWORD/2) return ERROR_ARITHMETIC_OVERFLOW;
+        sectors *= 2;
+        total /= 2;
+        available /= 2;
+    }
+    result.sectors_per_cluster = sectors;
+    result.total_clusters = (DWORD)total;
+    result.free_clusters = (DWORD)available;
+    *out = result;
+    return 0;
+}
+
+static DWORD volume_space(HANDLE file, LFN_SPACE *out)
+{
+    typedef NTSTATUS (NTAPI *QUERY_VOLUME)(HANDLE,PIO_STATUS_BLOCK,PVOID,ULONG,ULONG);
+    QUERY_VOLUME query = (QUERY_VOLUME)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),
+                                                     "NtQueryVolumeInformationFile");
+    IO_STATUS_BLOCK io;
+    VOLUME_SIZE size;
+    FILE_STANDARD_INFO info;
+    NTSTATUS status;
+    if (!query) return ERROR_NOT_SUPPORTED;
+    if (!GetFileInformationByHandleEx(file,FileStandardInfo,&info,sizeof(info)))
+        return GetLastError();
+    if (!info.Directory) return ERROR_DIRECTORY;
+    status = query(file,&io,&size,sizeof(size),7); /* FileFsFullSizeInformation */
+    if (status < 0) return native_error(status);
+    if (io.Information != sizeof(size)) return ERROR_INVALID_DATA;
+    return format_space(out,&size);
 }
 
 static DWORD namespace_request(LFN_REQUEST *r)
@@ -438,7 +493,7 @@ static DWORD namespace_request(LFN_REQUEST *r)
         }
         goto done;
     }
-    if (r->operation < 3 || r->operation > 6)
+    if (r->operation != 17 && (r->operation < 3 || r->operation > 6))
         return ERROR_INVALID_FUNCTION;
     if (r->operation == 4) {
         if (r->mode > 8) return ERROR_INVALID_PARAMETER;
@@ -480,6 +535,9 @@ static DWORD namespace_request(LFN_REQUEST *r)
             if (!SetFileInformationByHandle(file,FileBasicInfo,&basic,sizeof(basic)))
                 error = GetLastError();
         }
+        break;
+    case 17:
+        error = volume_space(file,&r->result.space);
         break;
     case 6: {
         WCHAR filesystem[32];
@@ -700,7 +758,7 @@ static DWORD search_request(LFN_REQUEST *r)
         found.ftLastAccessTime = times[1];
         found.ftLastWriteTime = times[2];
     }
-    memcpy(r->find_metadata,&found,offsetof(WIN32_FIND_DATAW,cFileName));
+    memcpy(r->result.find_metadata,&found,offsetof(WIN32_FIND_DATAW,cFileName));
     r->chars = (WORD)wcslen(found.cFileName);
     memcpy(r->path,found.cFileName,(r->chars+1)*sizeof(WCHAR));
     r->second_chars = (WORD)wcslen(found.cAlternateFileName);

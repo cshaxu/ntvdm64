@@ -60,7 +60,7 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
    const file=path.join(drive,'LFNAPI.BIN');
    if(fs.existsSync(file)){
     const data=fs.readFileSync(file);
-    if(data.length===128 && data.readUInt32LE(4)!==1){observed=true;await delay(2000);controller.abort();break;}
+    if(data.length===128 && (data.readUInt32LE(4)===0||data.readUInt32LE(8)!==0)){observed=true;await delay(2000);controller.abort();break;}
    }
    await delay(250);
   }
@@ -83,7 +83,16 @@ const values=Array.from({length:32},(_,i)=>receipt.readUInt32LE(i*4));
 assert.deepEqual(values.slice(1,3),[0,0],'Guest API stage/error');
 assert(values[3]>0 && values[4]>0);
 const version={major:values[0]&255,minor:(values[0]>>>8)&255};
-assert.equal(version.major,4);assert([0,10].includes(version.minor));
+assert.equal(version.major,4);assert([0,10,90].includes(version.minor));
+if(version.minor || values[7]){
+ assert.equal(values[7],1,'Extended disk space query did not complete');
+ const volume=fs.statfsSync(drive,{bigint:true});
+ const bytes=(BigInt(values[6])<<32n)+BigInt(values[5]);
+ const expected=volume.blocks*volume.bsize;
+ let step=volume.bsize;
+ while(expected/step>0xffffffffn)step*=2n;
+ assert.equal(bytes,expected/step*step,'Wrong mapped drive capacity');
+}
 const directory='LFN API 中文';
 assert(fs.readdirSync(drive).includes(directory));
 assert.deepEqual(fs.readFileSync(path.join(drive,directory,'witness.bin')),Buffer.from('LFN-data'));

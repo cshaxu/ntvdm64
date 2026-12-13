@@ -1,9 +1,13 @@
 # LFNCMP95
 
 Static VxD for selected protected-mode INT21 services in the NTDOS-backed
-Win95/Win98 profile. It is not a complete LFN filesystem or DOS-return implementation.
+Win95/Win98/Me profile. It is not a complete LFN filesystem or DOS-return implementation.
 Original guest instructions and shared installations are unchanged. The current
 LFN candidate also requires its matching worker VDD exports.
+
+Protected-mode AX=7303h takes the caller's drive path through the existing
+character conversion and operation 17. CX must allow the 44-byte version-zero
+reply at ES:DI. DOS AH=36h and the FAT16 sector view retain their limits.
 
 To capture the original DOS predecessor for query version1, COMPAT95 loads
 before IFSHLP. Its lfn.asm exposes the existing saved INT21

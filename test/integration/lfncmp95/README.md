@@ -173,6 +173,11 @@ Win95 mapped runner accepts it as `--witness-exe`; verify LFNAPI.BIN stage/error
 and the retained exact Unicode directory and witness bytes. Do not infer success
 from the observation runner's exit code.
 
+Where GetDiskFreeSpaceExA exists, LFNAPI calls it with both a null and a
+writable fourth result. DWORDs 5 and 6 hold the mapped capacity and DWORD 7
+records completion. A missing export on retail Win95 is not extended API
+coverage. Stage 26 with zero error is an in-progress receipt.
+
 `verify-win9x-api.mjs` additionally supports an already prepared, stopped
 installation profile. Required options are `--installed-root`, `--package-root`,
 `--lfn-addon-root` and fresh build-owned `--output-root`; `--compat-driver` is an

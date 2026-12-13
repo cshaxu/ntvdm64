@@ -154,6 +154,8 @@ exec_pm:
  je write_source_pages
  cmp word [ebp+1ch],6900h
  je media_query
+ cmp word [ebp+1ch],7303h
+ je .selected
  cmp word [ebp+1ch],71a8h
  je .selected
  cmp word [ebp+1ch],71aah
@@ -249,6 +251,13 @@ exec_pm:
  cmp word [ebp+1ch],7160h
  je .first_path
  mov esi,[ebp+14h]
+ cmp word [ebp+1ch],7303h
+ jne .not_space
+ cmp word [ebp+18h],44
+ jb .bad_pointer
+ mov dword [operation],17
+ jmp .first_path
+.not_space:
  mov dword [operation],16
  cmp word [ebp+1ch],71aah
  jne .not_subst
@@ -414,6 +423,8 @@ exec_pm:
  je .search_output
  cmp dword [operation],9
  je .search_output
+ cmp dword [operation],17
+ je .space_output
  cmp dword [operation],6
  jne .success
  ; Output selector and pages are independently checked for write access.
@@ -443,6 +454,24 @@ exec_pm:
  mov [ebp+18h],ax
  mov ax,[edi+2100]
  mov [ebp+14h],ax
+ jmp .success
+.space_output:
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ mov dword [client_extent],44
+ mov dword [client_write],1
+ mov dword [client_binary],1
+ call map_client_path
+ jc .bad_pointer
+ cmp ecx,44
+ jne .bad_pointer
+ mov edi,[path_buffer]
+ add edi,2136                 ; request.space, shared with find_metadata.
+ call copy_path
+ jc .error
+ mov word [ebp+1ch],0
  jmp .success
 .attribute_output:
  call attribute_output

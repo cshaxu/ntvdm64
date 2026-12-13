@@ -4,6 +4,13 @@
 #include <stdint.h>
 #define LFN_VERSION 2
 #define LFN_PATH_CHARS 260
+/* INT 21h 7303h, version zero. */
+typedef struct {
+    uint16_t size, version;
+    uint32_t sectors_per_cluster, bytes_per_sector;
+    uint32_t free_clusters, total_clusters, free_sectors, total_sectors;
+    uint32_t free_units, total_units, reserved[2];
+} LFN_SPACE;
 #pragma pack(push, 1)
 typedef struct lfn_request {
     uint16_t size, version, operation, mode, attributes, action;
@@ -18,7 +25,10 @@ typedef struct lfn_request {
     /* Operation12: action0 single file; nonzero expands wildcard with attributes. */
     /* Search action0: native FILETIME; action1: original DEM DOS date fields. */
     /* Attributes: mode2 size DWORD; modes3..8 date/time/hundredths WORDs. */
-    uint32_t find_metadata[11]; /* WIN32_FIND_DATA prefix, no pointers. */
+    union {
+        uint32_t find_metadata[11]; /* WIN32_FIND_DATA prefix, no pointers. */
+        LFN_SPACE space; /* Operation 17, same 44-byte result slot. */
+    } result;
 } LFN_REQUEST;
 #pragma pack(pop)
 #endif

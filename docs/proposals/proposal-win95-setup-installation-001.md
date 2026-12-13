@@ -8,7 +8,7 @@ delivered under T490. It does not reopen that work. The existing
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
-[S7](../history/m0-t496-s7-closure.md) is closed. S8 P1 is admitted. Only
+[S7](../history/m0-t496-s7-closure.md) is closed. [S8 P1](../etc/evidence/t496-s8-p1.md) reached PostRunOnce. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences

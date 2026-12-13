@@ -27,11 +27,11 @@
 [P30](../etc/evidence/t495-s17-p30.md) removed stale mouse position replay.
 Retained scope 1911 / 9433. Package 5824320A dual-published with 886 units and eight DOS mouse cases.
 
-**M0 T496 S7 closed. S8 P1 admitted.**
+**M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.
 [S8 P1](../proposals/proposal-win95-setup-installation-001.md) investigates
 DOS 7303h before registration and the REGSVR32 and Explorer failures.
-T495 retains the single local execution slot.
+[Me reached PostRunOnce](../etc/evidence/t496-s8-p1.md). Four DLL registration errors remain. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

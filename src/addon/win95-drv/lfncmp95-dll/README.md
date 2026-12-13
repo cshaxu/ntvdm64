@@ -4,6 +4,15 @@ This x86 VDD is the host half of the independently authored LFNCMP95 adapter.
 The owner approved it on 2026-12-04. It is not one of the thirteen host images.
 The worker exports the existing DEM time provider; original algorithms and guest code remain unchanged. Candidate builds are not releases.
 
+## Extended disk space
+
+Operation 17 shares the 44-byte search result slot. The existing directory
+open resolves the guest path once. FileFsFullSizeInformation on that handle
+supplies caller-available and total units. Never query a guest drive letter
+as a host path. Return directory and provider errors to the caller.
+For counts beyond DWORD range, double the logical cluster size and round
+counts down together until they fit. Fixed-unit counters saturate independently.
+
 ## Boundary
 
 COMPAT95 INT2F E7A5/4C46 version 1 still returns the saved original DOS entry.

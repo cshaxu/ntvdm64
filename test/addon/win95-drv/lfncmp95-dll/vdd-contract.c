@@ -400,13 +400,13 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
         DWORD native_times[6];
         FILETIME expected;
         unsigned i;
-        memcpy(native_times,wire.find_metadata+1,sizeof(native_times));
+        memcpy(native_times,wire.result.find_metadata+1,sizeof(native_times));
         wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf);
         wire=names(8,long_name,NULL);wire.attributes=0x16;wire.action=1;
         dispatch();CHECK(!observed_cf && wire.handle==0x4001);
         for(i=0;i<3;i++) {
             CHECK(!dempLFNConvertFileTime(&expected,(FILETIME *)(native_times+2*i),1));
-            CHECK(!memcmp(wire.find_metadata+1+2*i,&expected,sizeof(expected)));
+            CHECK(!memcmp(wire.result.find_metadata+1+2*i,&expected,sizeof(expected)));
         }
     }
     wrong_search_owner=TRUE;
@@ -705,12 +705,12 @@ static void attribute_contract(void (WINAPI *dispatch)(void))
     CHECK(CloseHandle(file));
     wire=names(4,name,NULL);wire.mode=2;dispatch();
     size=GetCompressedFileSizeW(path,NULL);
-    CHECK(!observed_cf && wire.find_metadata[0]==size && wire.handle==(WORD)size);
+    CHECK(!observed_cf && wire.result.find_metadata[0]==size && wire.handle==(WORD)size);
     for(mode=3;mode<=7;mode+=2) {
         unsigned index=mode==7?0:mode==5?1:2;
         input.uMilliseconds=mode==7?23:0;
         wire=names(4,name,NULL);wire.mode=(WORD)mode;wire.attributes=input.uDosTime;
-        memcpy(wire.find_metadata,&input,sizeof(input));dispatch();CHECK(!observed_cf);
+        memcpy(wire.result.find_metadata,&input,sizeof(input));dispatch();CHECK(!observed_cf);
         CHECK(!demLFNFileTimeControl(1,&expected,&input));
         file=test_open(name,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
                        NULL,OPEN_EXISTING,0,NULL);
@@ -718,7 +718,7 @@ static void attribute_contract(void (WINAPI *dispatch)(void))
         CHECK(CloseHandle(file) && !memcmp(&actual[index],&expected,sizeof(expected)));
         CHECK(!demLFNFileTimeControl(0,&expected,&output));
         wire=names(4,name,NULL);wire.mode=(WORD)(mode+1);dispatch();CHECK(!observed_cf);
-        CHECK(!memcmp(wire.find_metadata,&output,sizeof(output)));
+        CHECK(!memcmp(wire.result.find_metadata,&output,sizeof(output)));
     }
     wire=names(4,name,NULL);wire.mode=3;dispatch();
     CHECK(observed_cf && wire.error==ERROR_INVALID_DATA);
@@ -796,7 +796,7 @@ static void volume_search_contract(void (WINAPI *dispatch)(void))
         wire=names(8,i&1?L"C:\\*.*":L"C:\\*",NULL);wire.attributes=0x0808;wire.action=(WORD)(i&1);
         dispatch();
         if(!label[0]) {CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);continue;}
-        CHECK(!observed_cf && wire.handle==0x4001 && wire.find_metadata[0]==8);
+        CHECK(!observed_cf && wire.handle==0x4001 && wire.result.find_metadata[0]==8);
         CHECK(!wcscmp((LPCWSTR)wire.path,label) && !wire.second_chars);
         CHECK(search_owned && search_associated==INVALID_HANDLE_VALUE);
         wrong_search_owner=TRUE;
@@ -870,6 +870,41 @@ static void filtered_search_contract(void (WINAPI *dispatch)(void))
     }
 }
 
+static void space_contract(void (WINAPI *dispatch)(void))
+{
+    VOLUME_SIZE size = {104857343,54625822,70000000,8,512};
+    LFN_SPACE s;
+    ULARGE_INTEGER bytes;
+    C_ASSERT(sizeof(LFN_SPACE)==44 && offsetof(LFN_REQUEST,result)==1112);
+    CHECK(!format_space(&s,&size) && s.total_clusters==104857343 &&
+        s.free_clusters==54625822 && s.free_units==54625822 &&
+        s.total_sectors==838858744 && s.free_sectors==437006576);
+    size.total=1LL<<33;
+    size.available=1LL<<32;
+    CHECK(!format_space(&s,&size) && s.total_clusters==0x80000000u &&
+        s.free_clusters==0x40000000u && s.sectors_per_cluster==32 &&
+        s.total_sectors==MAXDWORD && s.free_units==MAXDWORD);
+    size.available=0;
+    CHECK(!format_space(&s,&size) && !s.free_clusters && !s.free_sectors);
+    size.sectors=0;
+    CHECK(format_space(&s,&size)==ERROR_INVALID_DATA);
+    CHECK(GetDiskFreeSpaceExW(root,NULL,&bytes,NULL));
+    wire=names(17,L"C:\\",NULL);
+    dispatch();
+    CHECK(!observed_cf && !observed_ax && !wire.error);
+    s=wire.result.space;
+    CHECK(s.size==44 && !s.version && !s.reserved[0] && !s.reserved[1]);
+    CHECK(s.free_clusters<=s.total_clusters && s.total_clusters &&
+        (ULONGLONG)s.total_clusters*s.sectors_per_cluster*s.bytes_per_sector==bytes.QuadPart);
+    wire=names(17,L"C:\\missing-space-directory",NULL);
+    dispatch();
+    CHECK(observed_cf && observed_ax && wire.error==observed_ax && !wire.result.space.size);
+    wire=request();
+    wire.operation=17;
+    dispatch();
+    CHECK(observed_cf && observed_ax==ERROR_DIRECTORY);
+}
+
 static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)(void))
 {
     observed_cf=99;init();CHECK(observed_cf==0);
@@ -882,6 +917,7 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     attribute_contract(dispatch);
     filtered_search_contract(dispatch);
     volume_search_contract(dispatch);
+    space_contract(dispatch);
     directory_contract(dispatch);
     subst_contract(dispatch);
     short_name_contract(dispatch);

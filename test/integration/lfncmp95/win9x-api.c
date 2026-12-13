@@ -16,6 +16,23 @@ static void receipt(DWORD stage,DWORD error)
 }
 static void fail(DWORD stage)
 {DWORD error=GetLastError();receipt(stage,error?error:ERROR_INVALID_DATA);CloseHandle(log_file);ExitProcess(stage);}
+/* Wininet omits the fourth result. Exercise both calls on the mapped drive.
+ * Original retail Win95 may not export the extended API. */
+static void space_contract(void)
+{
+ typedef BOOL (WINAPI *SPACE)(LPCSTR,PULARGE_INTEGER,PULARGE_INTEGER,PULARGE_INTEGER);
+ union { FARPROC proc; SPACE query; } api;
+ ULARGE_INTEGER available,total,actual;
+ api.proc=GetProcAddress(GetModuleHandleA("KERNEL32.DLL"),"GetDiskFreeSpaceExA");
+ if(!api.proc)return;
+ receipt(26,0);
+ if(!api.query("C:\\",&available,&total,NULL))fail(26);
+ report[5]=total.LowPart;report[6]=total.HighPart;
+ if(!total.QuadPart||available.QuadPart>total.QuadPart)fail(27);
+ if(!api.query("C:\\",&available,&total,&actual))fail(28);
+ if(total.LowPart!=report[5]||total.HighPart!=report[6])fail(29);
+ report[7]=1;
+}
 void entry(void)
 {
  HANDLE file,search,device;DWORD n,got,index,count=0;WIN32_FIND_DATAA data;
@@ -25,6 +42,7 @@ void entry(void)
  if(log_file==INVALID_HANDLE_VALUE)ExitProcess(90);
 #pragma warning(suppress:4996)
  report[0]=GetVersion();receipt(1,0);
+ space_contract();
  device=CreateFileA("\\\\.\\LFNCMP95",0,0,0,OPEN_EXISTING,0,0);
  if(device==INVALID_HANDLE_VALUE)fail(2);
  if(!DeviceIoControl(device,1,0,0,before,sizeof(before),&got,0)||got!=sizeof(before))fail(2);
