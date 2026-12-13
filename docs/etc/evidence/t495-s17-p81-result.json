@@ -1,0 +1,602 @@
+{
+  "decisions": {
+    "X07063": "The real stack transaction and unwind declarations are shared by five forward hook owners. No independent XP equivalents.",
+    "X07066": "The 32 native stubs call WU32StdHookProc in Compat. Keep a distinct original body as registered callback to avoid a duplicate entry and recursive dispatch.",
+    "X07067": "The CWP record can exit before construction and still enter finalization. Its stack allocation also precedes message conversion.",
+    "X07068": "Failed CWP construction must suppress guest dispatch. Removing the exit reaches callback 80.",
+    "X07069": "An admitted and rejected CWP share the same ignored hook return. Only the actual callback status distinguishes rollback.",
+    "X07072": "Mark success only after unthunk and stack release. Assuming success leaves the wrong cursor on rejection.",
+    "X07074": "Failure can leave stack or header ownership even with no callback result. Finish both on unwind.",
+    "X07075": "CBT create can own a partial structure and guest stack. Other CBT cases have no constructed record but still finalize it.",
+    "X07077": "Ignoring CBT rejection fails the cursor check. The API return is independent of acceptance.",
+    "X07078": "Publishing callback success early leaks cursor on copyback exception. Outer abnormal status on normal return would undo a refreshed selector.",
+    "X07079": "Omitting CBT conversion cleanup leaks both when callback throws and when the first output pointer lookup throws.",
+    "X07080": "Filter construction can fail before fUseOld is set. An indeterminate key can enter invalid release. The zero check must short-circuit first.",
+    "X07081": "Early failure, rejected callback and success followed by throwing release need distinct rollback and ownership states.",
+    "X07084": "A nested different message overwrites prior message, depth and parameters. The outer provider also restores DDE. Inner selector save is a P82 candidate.",
+    "X07085": "Conversion failure otherwise dispatches incomplete data to the filter. Isolated callback sentinel returns 80.",
+    "X07086": "The output register alone cannot establish admission. Losing the status fails the rejected filter cursor check.",
+    "X07087": "A modified COPYDATA message can have a valid window and a temporary native header. XP publishes a soon-to-be-released replacement.",
+    "X07088": "Consume the key before release. XP free leaves it live on release exception. The second release sentinel returns 74.",
+    "X07089": "Normal MSG16 release can itself unwind. Only publish completion after it returns.",
+    "X07090": "Restore DDE before the non-dispatching stack check. Remove one protected region and local status. Check deferred selector removal under actual outer provider in P82.",
+    "X07091": "Journal stack allocated before guest transfer requires rollback on guest rejection or unwind.",
+    "X07093": "Do not discard journal admission result. Rejection must restore the prior stack cursor.",
+    "X07096": "After successful journal dispatch a failed output lookup still requires rollback. Return is outside the protected block.",
+    "X07097": "Mouse input is allocated on the same task stack. Failed conversion cannot transfer this cursor.",
+    "X07098": "Mouse guest acceptance is independent of hook return. Ignoring status fails the rejection case.",
+    "X07099": "Mouse copyback can fault after successful dispatch. Keep the abnormal exit check."
+  },
+  "entries": {
+    "X07063": {
+      "id": "X02535",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 13,
+      "current_line": 13,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07066": {
+      "id": "X02538",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 458,
+      "current_line": 460,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07067": {
+      "id": "X02539",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 573,
+      "current_line": 575,
+      "removed": 1,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07068": {
+      "id": "X02540",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 606,
+      "current_line": 613,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07069": {
+      "id": "X02541",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 626,
+      "current_line": 635,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07072": {
+      "id": "X02542",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 653,
+      "current_line": 662,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07074": {
+      "id": "X02543",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 655,
+      "current_line": 666,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07075": {
+      "id": "X02544",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 678,
+      "current_line": 693,
+      "removed": 1,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07077": {
+      "id": "X02545",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 817,
+      "current_line": 837,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07078": {
+      "id": "X02546",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 869,
+      "current_line": 889,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07079": {
+      "id": "X02547",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 870,
+      "current_line": 892,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07080": {
+      "id": "X02548",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 916,
+      "current_line": 942,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07081": {
+      "id": "X02549",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 919,
+      "current_line": 945,
+      "removed": 1,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07084": {
+      "id": "X02551",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 925,
+      "current_line": 954,
+      "removed": 3,
+      "added": 10,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07085": {
+      "id": "X02552",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 958,
+      "current_line": 994,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07086": {
+      "id": "X02553",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1041,
+      "current_line": 1079,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07087": {
+      "id": "X02554",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1095,
+      "current_line": 1133,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07088": {
+      "id": "X02555",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1129,
+      "current_line": 1169,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07089": {
+      "id": "X02556",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1134,
+      "current_line": 1174,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07090": {
+      "id": "X02557",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1135,
+      "current_line": 1177,
+      "removed": 0,
+      "added": 16,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07091": {
+      "id": "X02558",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1155,
+      "current_line": 1213,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07093": {
+      "id": "X02559",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1184,
+      "current_line": 1246,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07096": {
+      "id": "X02560",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1233,
+      "current_line": 1295,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07097": {
+      "id": "X02561",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1282,
+      "current_line": 1346,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07098": {
+      "id": "X02562",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1296,
+      "current_line": 1364,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07099": {
+      "id": "X02563",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1304,
+      "current_line": 1372,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "fc320060a",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "FDF5CA82-168F-485C-8506-5F816973FA44",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "F44D9D56503F1C5C5A7E329BA0BEF83F5385586DC5E66B4C81CAC1BB537D2DD7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "2C51109207160DA6FE96515F2FFAA893490245A94A1BC9D089240D0166991539"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "7E682F597F56CC9690A4B51DD5C4D090175752AF21613C4023DEC3A730549BB6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "4F239FBBF6CEAABE5DCCD10E321A4455BAD3D702DDB481FF189BDCCC65287984"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "021ECEEAD4C0EE6F992E08765A9A6F5DE130696AB42649BE7CD565DE4E6249E0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "3B531BEF5E929427FC1E4D3C3FCFA9B6D3CF2BA2EA94F88AADA0659DC25482CE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "CE4171D33F94A2CBB1C01846C72BB39E4A5A474AC30349544F7442CF72953539"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "20572068F98426E25C7133D17871C43FE361BD4A68BD683D2981153B2D028B38"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "A72618B1A06E8D4596250654A7A92B29D682E7E3072ADB7A02DC3F6DB70BD357"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "8D0FFA09218B5FB35EBFA7AF57939626C283DBF54C21AD13C8FC010113DA0E1E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "EBD41D26E22DE47ABF3077C125E17293C7664D44093BEB48D8881E000866E8D2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "18CFECC1FDC942142AFDAE885C0464952EE0975C0122BAB4D264CDA0066254AE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "222B683BC35C6438F15F125A903DD414278488E9AE4E47483D6EFC32BDBB202F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "27AAB14F14798F7457DF5EFB81340F65A89BD929900A1FB95B7DAEE3CFBDCE4F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "27AAB14F14798F7457DF5EFB81340F65A89BD929900A1FB95B7DAEE3CFBDCE4F"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1117,
+    "buildMs": 165843,
+    "executionMs": 91619,
+    "elapsedMs": 204021,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2691,
+      "nonerror_lines": 7281
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 771,
+    "verify": 874,
+    "held": 189
+  },
+  "controls": {
+    "192-base": [
+      "MESSAGE_CONSTRUCTION failures=0 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "192-early": [
+      "FAIL TRANSACTION_CBT_FAILED_STACK",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "192-guard": [
+      "FAIL CBT_SUCCESS_REFRESH",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "195-base": [
+      "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-early": [
+      "FAIL line=372 caught&&!fail_release&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "COPYDATA_LIFETIME errors=1 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-inline": [
+      "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-norecurse": [
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "COPYDATA_LIFETIME errors=3 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-norestore": [
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "FAIL line=221 hook_cwp?args->HookProc.lParam!=outer_vp:args->HookProc.lParam==outer_vp",
+      "COPYDATA_LIFETIME errors=3 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-remove": [
+      "FAIL line=376 caught&&!fail_final&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "COPYDATA_LIFETIME errors=1 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "195-simple": [
+      "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "197-base": [
+      "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "197-direct": [
+      "FAIL line=379 caught&&!fail_release&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "FAIL line=383 caught&&!fail_final&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "FAIL line=400 fThunkDDEmsg==(BOOL)entering&&!live&&!pCPDataFirst&&!hook_depth",
+      "FAIL line=400 fThunkDDEmsg==(BOOL)entering&&!live&&!pCPDataFirst&&!hook_depth"
+    ],
+    "197-no_outer_restore": [
+      "FAIL line=392 caught&&!fail_release&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "FAIL line=396 caught&&!fail_final&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before",
+      "FAIL line=413 fThunkDDEmsg==(BOOL)entering&&!live&&!pCPDataFirst&&!hook_depth",
+      "FAIL line=413 fThunkDDEmsg==(BOOL)entering&&!live&&!pCPDataFirst&&!hook_depth"
+    ],
+    "197-remove": [
+      "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "198-bad_construct": [],
+    "198-current": [
+      "COPYDATA_LIFETIME errors=0 scenarios=70 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "198-free16": [],
+    "198-no_init": [],
+    "198-no_save": [],
+    "198-omit_cwp_rollback": [
+      "FAIL line=399 callbacks==1&&!task.vpCBStack&&!live&&!pCPDataFirst",
+      "COPYDATA_LIFETIME errors=1 scenarios=70 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "198-omit_filter_rollback": [
+      "FAIL line=399 callbacks==1&&!task.vpCBStack&&!live&&!pCPDataFirst",
+      "COPYDATA_LIFETIME errors=1 scenarios=70 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "198-xp_cwp": [],
+    "198-xp_result": [
+      "FAIL line=362 filter_input.hwnd==(HWND)1&&!live&&!pCPDataFirst",
+      "FAIL line=226 copy&&copy->dwData==123&&copy->cbData==8&& !memcmp(guest_pointer((DWORD)copy->lpData),input_bytes,8)",
+      "FAIL line=226 copy&&copy->dwData==123&&copy->cbData==8&& !memcmp(guest_pointer((DWORD)copy->lpData),input_bytes,8)",
+      "FAIL line=226 copy&&copy->dwData==123&&copy->cbData==8&& !memcmp(guest_pointer((DWORD)copy->lpData),input_bytes,8)"
+    ],
+    "199-cbt_lost": [
+      "FAIL TRANSACTION_CBT_ABORT",
+      "FAIL TRANSACTION_CBT_ABORT",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=3 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-cbt_reject": [
+      "FAIL TRANSACTION_CBT_FAILED_STACK",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-current": [
+      "MESSAGE_CONSTRUCTION failures=0 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-journal_fault": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-journal_reject": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-journal_xp": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT"
+    ],
+    "199-mouse_fault": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-mouse_reject": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT",
+      "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    ],
+    "199-mouse_xp": [
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL HOOK_COMPLETION_CURSOR",
+      "FAIL TRANSACTION_CONTROL_ABORT"
+    ],
+    "198-exit": {
+      "current": 0,
+      "free16": 74,
+      "no_init": 74,
+      "bad_construct": 80,
+      "no_save": -1073741819,
+      "xp_cwp": 80
+    }
+  },
+  "markers": [
+    "COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0",
+    "HOOK_COMPLETION family=0 mode=0 trapped=0 restored=0",
+    "HOOK_COMPLETION family=0 mode=1 trapped=0 restored=1",
+    "HOOK_COMPLETION family=0 mode=2 trapped=1 restored=1",
+    "HOOK_COMPLETION family=0 mode=3 trapped=1 restored=1",
+    "HOOK_COMPLETION family=1 mode=0 trapped=0 restored=0",
+    "HOOK_COMPLETION family=1 mode=1 trapped=0 restored=1",
+    "HOOK_COMPLETION family=1 mode=2 trapped=1 restored=1",
+    "HOOK_COMPLETION family=1 mode=3 trapped=1 restored=1",
+    "MESSAGE_CONSTRUCTION failures=0 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+  ]
+}

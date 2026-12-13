@@ -50,7 +50,7 @@ static unsigned fail_at,allocations,bad_map,bad_fill,bad_foreign,failures,scenar
 static unsigned map_fail,map_live,map_allocations,flat_release,relocated;
 static unsigned fault_at,fault_step,release_fault_at,release_calls;
 static unsigned native_locks,global_locks,global_unlocks,foreground_calls;
-static BOOL copyout_fault,callback_fault,callback_reject;
+static BOOL post_callback_fault,copyout_fault,callback_fault,callback_reject;
 static const DWORD fault_code=0xe0447101u;
 static BYTE poison[256];
 static char text[32]="original text",moved_text[32]="original text";
@@ -233,6 +233,7 @@ static BOOL CallBack16(INT id,PARM16 *parameters,VPPROC procedure,PVPVOID result
  (void)parameters;(void)procedure;
  if(id!=RET_HOOKPROC && id!=RET_WNDPROC)++failures;
  if(callback_fault)RaiseException(fault_code,0,0,NULL);
+ if(post_callback_fault)fault_at=1;
  *result=0;return !callback_reject;
 }
 #endif
@@ -533,14 +534,16 @@ static void global_transactions(void){
 }
 static void cbt_transactions(void){
  unsigned mode;CREATESTRUCT create;CBT_CREATEWND cbt;HOOKSTATEDATA hook={1};BOOL trapped;DWORD cursor;
- for(mode=0;mode<3;++mode){
+ for(mode=0;mode<4;++mode){
   reset_case();memset(&create,0,sizeof(create));create.lpszClass="outer";create.lpszName="title";
-  cbt.lpcs=&create;cbt.hwndInsertAfter=NULL;cursor=task.vpCBStack;trapped=FALSE;
-  callback_fault=mode==0;callback_reject=mode==1;
+  cbt.lpcs=&create;cbt.hwndInsertAfter=NULL;task.vpCBStack=0;cursor=task.vpCBStack;trapped=FALSE;
+  post_callback_fault=mode==3;callback_fault=mode==0;callback_reject=mode==1;
   __try{(void)ThunkCbtHook(HCBT_CREATEWND,1,(LONG)&cbt,&hook);}
   __except(fault_filter(GetExceptionCode())){trapped=TRUE;}
-  expect((mode!=0 || trapped) && !owned() && !bad_foreign,"TRANSACTION_CBT_ABORT");
-  if(mode<2)expect(task.vpCBStack==cursor && (task.cStackAlloc16==0),"TRANSACTION_CBT_FAILED_STACK");
+  post_callback_fault=FALSE;
+  expect((trapped==(mode==0 || mode==3)) && !owned() && !bad_foreign,"TRANSACTION_CBT_ABORT");
+  if(mode==2)expect(HIWORD(task.vpCBStack)==HIWORD(task.vpStack) && !task.cStackAlloc16,"CBT_SUCCESS_REFRESH");
+  if(mode!=2)expect(task.vpCBStack==cursor && (task.cStackAlloc16==0),"TRANSACTION_CBT_FAILED_STACK");
  }
 }
 static void stack_transactions(void){

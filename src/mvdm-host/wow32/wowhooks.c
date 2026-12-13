@@ -1185,9 +1185,8 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
         __finally { wow_message_unwind32(&wm32mpex); }
         }
         } __finally {
-            BOOL stackAbnormal = AbnormalTermination(); /* DIV-350: original scope. */
-            __try { wow_message_stack_leave(&stack, stackAbnormal); }
-            __finally { fThunkDDEmsg = savedThunkDDE; } /* DIV-350 */
+            fThunkDDEmsg = savedThunkDDE;
+            wow_message_stack_leave(&stack, AbnormalTermination());
         }
     }
 #line 1135

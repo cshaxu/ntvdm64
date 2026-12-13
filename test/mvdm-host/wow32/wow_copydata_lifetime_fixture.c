@@ -36,6 +36,8 @@ typedef struct { DWORD Proc16; } HOOKSTATEDATA,*LPHOOKSTATEDATA;
 typedef DWORD *PVPVOID;
 static BOOL fThunkDDEmsg=TRUE;
 static unsigned hook_mode,hook_depth;
+static DWORD fail_release;
+static BOOL fail_final;
 static BOOL hook_cwp;
 static BOOL selector_checks;
 static CWPSTRUCT cwp_input;
@@ -77,7 +79,8 @@ static void *allocate(DWORD bytes,BOOL guest) {
 static void free_w(void *pointer) {
     unsigned i;
     for(i=0;i<64;i++)if(allocations[i].pointer==pointer&&pointer){
-        HeapFree(GetProcessHeap(),0,pointer);allocations[i].pointer=NULL;--live;return;
+        HeapFree(GetProcessHeap(),0,pointer);allocations[i].pointer=NULL;--live;
+        if(!live&&fail_final){fail_final=FALSE;RaiseException(0xe0420961,0,0,NULL);}return;
     }
     CHECK(FALSE);
 }
@@ -99,7 +102,11 @@ static void *guest_pointer(DWORD value) {
     for(i=0;i<64;i++)if(allocations[i].pointer&&allocations[i].far_value==value)return allocations[i].pointer;
     return NULL;
 }
-static HMEM16 WINAPI GlobalUnlockFree16(VPVOID value){free_w(guest_pointer(value));return 0;}
+static HMEM16 WINAPI GlobalUnlockFree16(VPVOID value){
+    free_w(guest_pointer(value));
+    if(fail_release==value){fail_release=0;RaiseException(0xe0420960,0,0,NULL);}
+    return 0;
+}
 static void copy_bytes(void *to,const void *from,SIZE_T bytes){if(copy_fault)RaiseException(0xe0420950,0,0,NULL);memcpy(to,from,bytes);}
 #undef RtlCopyMemory
 #define RtlCopyMemory copy_bytes
@@ -230,9 +237,12 @@ static BOOL CallBack16(INT code,PARM16 *args,DWORD procedure,PVPVOID result) {
             --hook_depth;
             if(selector_checks)CHECK(fThunkDDEmsg==TRUE);
             CHECK(guest_pointer(outer_header)==copy);
-            if(hook_mode==4)message->hwnd=3; /* No native-pair lifetime for this replacement. */
+            if(hook_mode==4||hook_mode==10)message->hwnd=3; /* No native-pair lifetime for this replacement. */
         }
     }
+    if(hook_mode==8){task.vpCBStack=0x04000010u;fail_release=args->HookProc.lParam;}
+    if(hook_mode==10){task.vpCBStack=0x04000010u;fail_final=TRUE;}
+    if(hook_mode==9)task.vpCBStack=0x04000010u;
     *result=0;return TRUE;
 }
 static void reset(unsigned failure) {
@@ -360,6 +370,19 @@ int main(void) {
         CHECK(attempt==(hook_cwp?3u:4u)&&callbacks==(hook_cwp?1u:0u));
         CHECK(!live&&!pCPDataFirst);
      }
+    }
+    {HOOKSTATEDATA hook={1};BOOL caught=FALSE;DWORD before;
+     /* Fail during MSG16 release, during output cleanup, then allow normal completion. */
+     reset(0);hook_mode=8;hook_cwp=FALSE;before=task.vpCBStack;fThunkDDEmsg=FALSE;
+     __try{(void)ThunkMsgFilterHook(0,0,&filter_input,&hook);}
+     __except(GetExceptionCode()==0xe0420960?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+     CHECK(caught&&!fail_release&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before);
+     reset(0);hook_mode=10;caught=FALSE;
+     __try{(void)ThunkMsgFilterHook(0,0,&filter_input,&hook);}
+     __except(GetExceptionCode()==0xe0420961?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+     CHECK(caught&&!fail_final&&!live&&!pCPDataFirst&&!fThunkDDEmsg&&task.vpCBStack==before);
+     reset(0);hook_mode=9;CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
+     CHECK(!live&&!pCPDataFirst&&task.vpCBStack==0x04000010u);
     }
     /* DIV-350: exercise the complete original filter owner, not an isolated
      * save/restore helper. COPYDATA services are doubles; the operation selector

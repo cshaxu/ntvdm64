@@ -3511,3 +3511,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P78](evidence/t495-s17-p78.md) covers nested MDI construction.
 - [T495 S17 P79](evidence/t495-s17-p79.md) covers callback state.
 - [T495 S17 P80](evidence/t495-s17-p80.md) covers COPYDATA alias lifetime.
+- [T495 S17 P81](evidence/t495-s17-p81.md) covers hook completion.
