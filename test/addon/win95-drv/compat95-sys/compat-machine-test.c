@@ -7,12 +7,12 @@ enum {
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
-    MISSING_PREDECESSOR, DUPLICATE_IOS, DUPLICATE_COMPAT, UNBOUNDED_SFT, INVALID_ROOT, DUPLICATE_SETVER
+    MISSING_PREDECESSOR, DUPLICATE_IOS, DUPLICATE_COMPAT, UNBOUNDED_SFT, INVALID_ROOT, DUPLICATE_SETVER, BAD_CDEV, BAD_TABLE, BAD_ABI
 };
 enum { DRIVER = 0x20000, BIOS = 0x700, RETURN_IP = 0x30ff0, REQUEST_HEADER = 0x30100 };
 
 typedef struct {
-    unsigned scenario;
+    unsigned scenario, key, nested;
 } compat_fixture;
 
 static void dos_lookup(uc_engine *cpu, uint32_t number, void *context)
@@ -20,7 +20,16 @@ static void dos_lookup(uc_engine *cpu, uint32_t number, void *context)
     compat_fixture *fixture = context;
     uint32_t ax = machine_reg(cpu, UC_X86_REG_AX);
     uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u;
-    if (number == 0x2f) {
+    if (number == 0x16) {
+        CHECK((ax >> 8) == (fixture->key ? 0x10u : 0x11u));
+        machine_set(cpu, UC_X86_REG_AX, fixture->key ? fixture->key : 0x1e61);
+        if (fixture->nested) {
+            fixture->nested = 0;
+            machine_put_word(cpu, BIOS + 12, 3);
+            UC(uc_emu_stop(cpu));
+        }
+        flags &= ~0x40u;
+    } else if (number == 0x2f) {
         switch (ax) {
         case 0xe7a3:
             if (fixture->scenario == DUPLICATE_IOS) machine_set(cpu, UC_X86_REG_AX, 0x4956);
@@ -62,6 +71,8 @@ static void invoke(uc_engine *cpu, uint32_t entry, uint32_t stop, int interrupt_
     machine_set(cpu, UC_X86_REG_SP, 0x8000);
     UC(uc_mem_write(cpu, 0x58000, frame, sizeof(frame)));
     UC(uc_emu_start(cpu, DRIVER + entry, stop, 1000000, 2000));
+    if (16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP) != stop)
+        fprintf(stderr, "entry=%x expected=%x got=%x:%x sp=%x\n", entry, stop, machine_reg(cpu, UC_X86_REG_CS), machine_reg(cpu, UC_X86_REG_IP), machine_reg(cpu, UC_X86_REG_SP));
     CHECK(16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP) == stop);
     if (stop == RETURN_IP) CHECK(machine_reg(cpu, UC_X86_REG_SP) == (uint32_t)(0x8000 + (interrupt_frame ? 6 : 4)));
 }
@@ -305,7 +316,86 @@ static void verify_logo(machine_bytes payload, const uint32_t *offset)
     UC(uc_close(cpu));
 }
 
-static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32_t *offset,
+/* Exercise XP NTIO's strategy, dispatch and completion, including a PRN
+ * request nested in a blocking CON read. Only the BIOS keystroke is supplied. */
+static void character_request(uc_engine *cpu, uint32_t ip, uint32_t request)
+{
+    machine_set(cpu, UC_X86_REG_ES, 0x3000);
+    machine_set(cpu, UC_X86_REG_BX, request);
+    machine_set(cpu, UC_X86_REG_CS, 0x70);
+    machine_set(cpu, UC_X86_REG_SP, 0x8000);
+    machine_put(cpu, 16 * machine_reg(cpu, UC_X86_REG_SS) + 0x8000, 0x30000ff0);
+    UC(uc_emu_start(cpu, BIOS + 0x1ec, RETURN_IP, 1000000, 100));
+    machine_set(cpu, UC_X86_REG_CS, 0x70);
+    machine_set(cpu, UC_X86_REG_SP, 0x8000);
+    UC(uc_emu_start(cpu, BIOS + ip, RETURN_IP, 1000000, 2000));
+    if (machine_reg(cpu, UC_X86_REG_CS) != 0x3000) {
+        uc_context *state;
+        uint32_t resume = 16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP);
+        CHECK(request == 0x500);
+        UC(uc_context_alloc(cpu, &state));
+        UC(uc_context_save(cpu, state));
+        machine_set(cpu, UC_X86_REG_SS, 0x6000);
+        machine_put_word(cpu, 0x30710, 0);
+        character_request(cpu, 0x1fc, 0x600);
+        UC(uc_context_restore(cpu, state));
+        UC(uc_context_free(state));
+        UC(uc_emu_start(cpu, resume, RETURN_IP, 1000000, 2000));
+    }
+    CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0x8004);
+    CHECK((machine_word(cpu, 0x30003 + request) & 0xff00) == 0x100);
+}
+
+static void verify_character_view(uc_engine *cpu, compat_fixture *f, uint32_t vector)
+{
+    const uint32_t con = 0x30500, prn = 0x30600;
+    uint32_t outer = 0x30000500;
+    machine_set(cpu, UC_X86_REG_EFLAGS, 0x202);
+    machine_set(cpu, UC_X86_REG_BP, 0xabcd);
+    machine_put(cpu, con + 14, 0x30000700);
+    machine_put_word(cpu, con + 18, 1);
+    machine_put_word(cpu, prn + 2, 0x13);
+    machine_put_word(cpu, prn + 13, 0x6505);
+    machine_put(cpu, prn + 19, 0x30000710);
+    character_request(cpu, 0x1fc, 0x600);
+    CHECK(machine_word(cpu, 0x30710) == 0x50);
+    CHECK(machine_get(cpu, 0x806) == vector);
+    /* A bad device command must finish normally with a DOS error. */
+    machine_put_word(cpu, con + 2, 0xff);
+    machine_set(cpu, UC_X86_REG_ES, 0x3000);
+    machine_set(cpu, UC_X86_REG_BX, 0x500);
+    machine_set(cpu, UC_X86_REG_CS, 0x70);
+    machine_set(cpu, UC_X86_REG_SP, 0x8000);
+    machine_put(cpu, 0x58000, 0x30000ff0);
+    machine_put(cpu, BIOS + 0x18, outer);
+    UC(uc_emu_start(cpu, BIOS + 0x1f7, RETURN_IP, 1000000, 2000));
+    CHECK(machine_word(cpu, con + 3) == 0x8103);
+    CHECK(machine_word(cpu, con + 18) == 0); /* NTIO reports no bytes completed. */
+    machine_put_word(cpu, con + 18, 1);
+    CHECK(machine_get(cpu, 0x806) == vector);
+    machine_put_word(cpu, con + 2, 5);
+    character_request(cpu, 0x1f7, 0x500);
+    CHECK((machine_word(cpu, con + 13) & 255) == 'a');
+    machine_put_word(cpu, con + 2, 4);
+    f->key = 0x4d00;
+    character_request(cpu, 0x1f7, 0x500);
+    CHECK((machine_word(cpu, BIOS + 12) & 255) == 0x4d);
+    character_request(cpu, 0x1f7, 0x500);
+    CHECK((machine_word(cpu, 0x30700) & 255) == 0x4d);
+    CHECK(!(machine_word(cpu, BIOS + 12) & 255));
+    f->nested = 1;
+    character_request(cpu, 0x1f7, 0x500);
+    CHECK((machine_word(cpu, BIOS + 12) & 255) == 3);
+    CHECK(machine_get(cpu, BIOS + 0x18) == outer);
+    CHECK(machine_word(cpu, 0x30710) == 0x50);
+    character_request(cpu, 0x1f7, 0x500);
+    CHECK((machine_word(cpu, 0x30700) & 255) == 3);
+    CHECK(!(machine_word(cpu, BIOS + 12) & 255));
+    CHECK(machine_reg(cpu, UC_X86_REG_BP) == 0xabcd);
+    CHECK(machine_get(cpu, 0x806) == vector && machine_get(cpu, 0x7b0) == 0x20202020);
+}
+
+static void verify_installed(uc_engine *cpu, compat_fixture *f, machine_bytes payload, const uint32_t *offset,
     const uint8_t before[512])
 {
     static const unsigned resident[] = {MULTIPLEX, READ_VECTOR, SWAP_VECTOR, INT19, LPT_STRATEGY,
@@ -340,10 +430,11 @@ static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32
     UC(uc_mem_read(cpu, BIOS, after, sizeof(after)));
     CHECK(machine_get(cpu, BIOS + 0x5d) == 0x20000000 + offset[VERSIONS]);
     for (i = 0; i < sizeof(after); ++i) {
-        if ((i < 0x5d || i >= 0x61) && (i < 0x90 || i >= 0x94) && (i < 0xb0 || i >= 0xb8))
+        if ((i < 0x5d || i >= 0x61) && (i < 0x90 || i >= 0x94) && (i < 0xb4 || i >= 0xb8) &&
+            (i < 0x106 || i >= 0x10a) && (i < 0x17d || i >= 0x181))
             CHECK(after[i] == before[i]);
     }
-    CHECK(machine_get(cpu, 0x7b0) == vector && machine_get(cpu, 0x7b4) == vector &&
+    CHECK(machine_get(cpu, 0x806) == vector && machine_get(cpu, 0x7b4) == vector &&
         machine_get(cpu, 0x13 * 4) == vector);
 
     machine_set(cpu, UC_X86_REG_DS, 0x3100);
@@ -351,9 +442,15 @@ static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32
     machine_set(cpu, UC_X86_REG_ES, 0x3200);
     machine_set(cpu, UC_X86_REG_BX, 0x200);
     invoke(cpu, offset[SWAP_VECTOR], RETURN_IP, 1);
-    CHECK(machine_get(cpu, 0x7b4) == 0x31000100 && machine_get(cpu, 0x7b0) == 0x32000200);
+    CHECK(machine_get(cpu, 0x7b4) == 0x31000100 && machine_get(cpu, 0x806) == 0x32000200);
     CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x2000 && machine_reg(cpu, UC_X86_REG_ES) == 0x2000);
     CHECK(machine_reg(cpu, UC_X86_REG_DX) == offset[INT13] && machine_reg(cpu, UC_X86_REG_BX) == offset[INT13]);
+
+    /* IOS returns the exact pair from the previous exchange. */
+    invoke(cpu, offset[SWAP_VECTOR], RETURN_IP, 1);
+    CHECK(machine_get(cpu, 0x7b4) == vector && machine_get(cpu, 0x806) == vector);
+    invoke(cpu, offset[SWAP_VECTOR], RETURN_IP, 1);
+    CHECK(machine_get(cpu, 0x7b4) == 0x31000100 && machine_get(cpu, 0x806) == 0x32000200);
     for (i = 0; i < sizeof(saved) / sizeof(saved[0]); ++i) machine_set(cpu, saved[i].reg, saved[i].value);
     UC(uc_mem_read(cpu, 0x58000, stack, sizeof(stack)));
     for (i = 0; i < sizeof(transfers) / sizeof(transfers[0]); ++i) {
@@ -361,6 +458,7 @@ static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32
         for (j = 0; j < sizeof(saved) / sizeof(saved[0]); ++j) CHECK(machine_reg(cpu, saved[j].reg) == saved[j].value);
         if (!i) machine_equal(cpu, 0x58000, stack, sizeof(stack));
     }
+    verify_character_view(cpu, f, 0x32000200);
     UC(uc_mem_write(cpu, 0x31100, a20_handler, sizeof(a20_handler)));
     UC(uc_mem_write(cpu, 0x80, "1234567890abcdef", 16));
     machine_set(cpu, UC_X86_REG_DS, 0x2000);
@@ -390,11 +488,11 @@ static void bios_device(uc_engine *cpu, uint32_t address, const uint16_t header[
     UC(uc_mem_write(cpu, address + 10, name, 8));
 }
 
-void run_compat(machine_bytes payload, machine_bytes offsets)
+void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio)
 {
     static const char *names[] = {"good", "open-lpt3", "open-com2", "wrong-name", "wrong-attribute",
         "wrong-strategy", "cycle", "missing-predecessor", "duplicate-ios", "duplicate-compat", "unbounded-sft",
-        "invalid-root", "duplicate-setver"};
+        "invalid-root", "duplicate-setver", "bad-cdev", "bad-table", "bad-abi"};
     static const unsigned vectors[] = {0x13, 0x19, 0x25, 0x26, 0x2f, 0x16};
     static const uint16_t lpt[] = {0xb4, 0x70, 0xa8c0, 0x1ec, 0x211};
     static const uint16_t com[] = {0xc6, 0x70, 0x8000, 0x1ec, 0x21e};
@@ -414,14 +512,17 @@ void run_compat(machine_bytes payload, machine_bytes offsets)
     for (which = 0; which < sizeof(names) / sizeof(names[0]); ++which) {
         static const uint8_t empty[32] = {0};
         const char *command = which == INVALID_ROOT ? "/ROOT=relative" : "";
-        uint8_t pattern[512], before[512], ivt[1024];
-        compat_fixture context = { which };
+        uint8_t before[512], ivt[1024];
+        compat_fixture context = { which, 0, 0 };
         uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
         uc_hook hook;
         uint16_t status;
         UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
-        memset(pattern, 0x55, sizeof(pattern));
-        UC(uc_mem_write(cpu, BIOS, pattern, sizeof(pattern)));
+        UC(uc_mem_write(cpu, BIOS, ntio.data, ntio.size));
+        machine_put_word(cpu, BIOS + 0x106, 0x1110);
+        if (which == BAD_CDEV) machine_put_word(cpu, BIOS + 0x17d, 0x44);
+        if (which == BAD_ABI) machine_put_word(cpu, BIOS + 0x17f, 0x4000);
+        if (which == BAD_TABLE) machine_put_word(cpu, BIOS + 0x1fa, 0);
         /* DOS initializes the published SETVER pointer to zero. */
         machine_put(cpu, BIOS + 0x5d, which == DUPLICATE_SETVER ? 0x10000020 : 0);
         machine_put(cpu, 0x724, 0x00700090);
@@ -462,7 +563,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets)
         status = machine_word(cpu, REQUEST_HEADER + 3);
         if (which == GOOD) {
             CHECK(status == 0x100);
-            verify_installed(cpu, payload, offset, before);
+            verify_installed(cpu, &context, payload, offset, before);
         } else {
             CHECK(status == 0x810c);
             machine_equal(cpu, BIOS, before, sizeof(before));

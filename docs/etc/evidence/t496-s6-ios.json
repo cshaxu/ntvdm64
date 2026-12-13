@@ -1,0 +1,268 @@
+{
+  "driver": "3C0A8F52AEFA094DD30F09E2EA5EEA3189AF7D7AC3E2957A214E61F3ACEE02FB",
+  "ntio": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02",
+  "machine": [
+    {
+      "case": "good",
+      "status": "0x100"
+    },
+    {
+      "case": "open-lpt3",
+      "status": "0x810c"
+    },
+    {
+      "case": "open-com2",
+      "status": "0x810c"
+    },
+    {
+      "case": "wrong-name",
+      "status": "0x810c"
+    },
+    {
+      "case": "wrong-attribute",
+      "status": "0x810c"
+    },
+    {
+      "case": "wrong-strategy",
+      "status": "0x810c"
+    },
+    {
+      "case": "cycle",
+      "status": "0x810c"
+    },
+    {
+      "case": "missing-predecessor",
+      "status": "0x810c"
+    },
+    {
+      "case": "duplicate-ios",
+      "status": "0x810c"
+    },
+    {
+      "case": "duplicate-compat",
+      "status": "0x810c"
+    },
+    {
+      "case": "unbounded-sft",
+      "status": "0x810c"
+    },
+    {
+      "case": "invalid-root",
+      "status": "0x810c"
+    },
+    {
+      "case": "duplicate-setver",
+      "status": "0x810c"
+    },
+    {
+      "case": "bad-cdev",
+      "status": "0x810c"
+    },
+    {
+      "case": "bad-table",
+      "status": "0x810c"
+    },
+    {
+      "case": "bad-abi",
+      "status": "0x810c"
+    }
+  ],
+  "units": {
+    "passed": true,
+    "runs": 886,
+    "suites": [
+      {
+        "name": "test-support",
+        "status": "passed",
+        "buildMs": 0,
+        "preparationMs": 8,
+        "executionMs": 2283,
+        "runs": 44,
+        "cpuProfile": "spc486",
+        "elapsedMs": 2478
+      },
+      {
+        "name": "ctest",
+        "status": "passed",
+        "buildMs": 11033,
+        "preparationMs": 391,
+        "executionMs": 8720,
+        "runs": 170,
+        "cpuProfile": "spc486",
+        "elapsedMs": 20331
+      },
+      {
+        "name": "addon",
+        "status": "passed",
+        "buildMs": 30629,
+        "preparationMs": 2,
+        "executionMs": 29661,
+        "runs": 33,
+        "cpuProfile": "spc486",
+        "elapsedMs": 60462
+      },
+      {
+        "name": "native-contracts",
+        "status": "passed",
+        "buildMs": 30165,
+        "preparationMs": 108,
+        "executionMs": 13133,
+        "runs": 107,
+        "cpuProfile": "spc486",
+        "elapsedMs": 43578
+      },
+      {
+        "name": "host-objects",
+        "status": "passed",
+        "buildMs": 55668,
+        "preparationMs": 40,
+        "executionMs": 24383,
+        "runs": 272,
+        "cpuProfile": "spc486",
+        "cpuInputs": {
+          "worker": "build/.ninja/msvc-x86-release/worker",
+          "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+          "ninjaSha256": "295773AB61FEB8E749D9E067CFA321AEE3C4D1261EB5AA0BF4C5997E39B23BC8"
+        },
+        "elapsedMs": 80293
+      },
+      {
+        "name": "cpu-ctest-spc386",
+        "status": "passed",
+        "buildMs": 10627,
+        "preparationMs": 460,
+        "executionMs": 9199,
+        "runs": 170,
+        "cpuProfile": "spc386",
+        "elapsedMs": 20471
+      },
+      {
+        "name": "cpu-native-spc386",
+        "status": "passed",
+        "buildMs": 21876,
+        "preparationMs": 36,
+        "executionMs": 1579,
+        "runs": 15,
+        "cpuProfile": "spc386",
+        "elapsedMs": 23660
+      },
+      {
+        "name": "cpu-host-spc386",
+        "status": "passed",
+        "buildMs": 16428,
+        "preparationMs": 12,
+        "executionMs": 7611,
+        "runs": 75,
+        "cpuProfile": "spc386",
+        "cpuInputs": {
+          "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+          "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+          "ninjaSha256": "7FC3C162B119D3D7B5C435BC8D28465066ECAF5CABF79720D603EE3DEACDF8E2"
+        },
+        "elapsedMs": 24232
+      }
+    ],
+    "preparationMs": 1188,
+    "buildMs": 176426,
+    "executionMs": 96569,
+    "elapsedMs": 215280
+  },
+  "boots": [
+    {
+      "run": "published",
+      "system": "w95",
+      "packageId": "93A65557-91A4-4C9F-A9C1-D654E199C8D1",
+      "worker": "3AA3FFAC464274A38C84FF3D072BD9373D8165DF74B134B14C1EE3A4DDF70B0C",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": "5733314329180000a800",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    {
+      "run": "published",
+      "system": "w98",
+      "packageId": "F32C7831-AB3B-4D55-8F86-016D39D09A7A",
+      "worker": "EF19603FDE9ED129BD20F43435E18FC5582CC6A91381FD58FC22972DFEFD2597",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": "57333143291800002401",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    {
+      "run": "published",
+      "system": "me",
+      "packageId": "0C7C2598-E379-40B7-96B3-183B38539202",
+      "worker": "BB1C775D6E502278095040222B56B8F6613211D369FD73A705226FC138434529",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": null,
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    {
+      "run": "releaseTrace",
+      "system": "w95",
+      "packageId": "6CDB6B6D-3174-4F79-BDA2-E3857D755F69",
+      "worker": "3918FD2A9A4A49EC8FDD5C541FDEE2F2C82BD911FA6F88C30F81F257C932A3DF",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": "5733314329180000a800",
+      "trace": [
+        "3efe:0003f05c op=81 arg=00fb00b4 DS=00004be0 pa=00000000 b0=20202020 b4=3efe00fb 106=3efe00fb eax=00000070 ecx=181b4df4 esi=00000000",
+        "3efe:0003f065 op=81 arg=00fb0106 DS=00004be0 pa=00000000 b0=20202020 b4=3efe00fb 106=3efe00fb eax=00000070 ecx=181b4df4 esi=00000000",
+        "0028:c001bf08 op=87 arg=000007b4 DS=00000000 pa=00000000 b0=20202020 b4=04be1e93 106=04be1e93 eax=fd3f2727 ecx=fd3f2727 esi=00000000",
+        "0028:c001bf17 op=87 arg=00000806 DS=00000000 pa=00000000 b0=20202020 b4=fd3f2727 106=04be1e93 eax=04be1e93 ecx=fd3f2727 esi=00000000"
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    {
+      "run": "releaseTrace",
+      "system": "w98",
+      "packageId": "2D6B572F-7DD0-4D09-904F-F39786456701",
+      "worker": "77EDD1BD05F78731FB4EC4F7367AAF3F3AEC4EE95A2CE1831CB36C8875BD9408",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": "57333143291800002401",
+      "trace": [
+        "3b3f:0003b46c op=81 arg=00fe00b4 DS=00004be0 pa=00000000 b0=20202020 b4=3b3f00fe 106=3b3f00fe eax=00000070 ecx=18204dd5 esi=00000000",
+        "3b3f:0003b475 op=81 arg=00fe0106 DS=00004be0 pa=00000000 b0=20202020 b4=3b3f00fe 106=3b3f00fe eax=00000070 ecx=18204dd5 esi=00000000",
+        "0028:c003ac43 op=87 arg=000007b4 DS=00000000 pa=00000000 b0=20202020 b4=04be1e93 106=04be1e93 eax=fd412707 ecx=fd412707 esi=00000000",
+        "0028:c003ac52 op=87 arg=00000806 DS=00000000 pa=00000000 b0=20202020 b4=fd412707 106=04be1e93 eax=04be1e93 ecx=fd412707 esi=00000000"
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    },
+    {
+      "run": "releaseTrace",
+      "system": "me",
+      "packageId": "1DF157DD-E922-45F7-BAE0-D8825F2DABF6",
+      "worker": "E5BC99D7E468C0D23D08AA456F3041C0D8F8E88A4A4D5CA937088D404E182004",
+      "check": "931ebe045000650100610161610161004d931ebe04",
+      "desktop": null,
+      "trace": [
+        "3837:00038399 op=81 arg=009e00b4 DS=00004be0 pa=00000000 b0=20202020 b4=3837009e 106=3837009e eax=00000070 ecx=17f74339 esi=00000000",
+        "3837:000383a2 op=81 arg=009e0106 DS=00004be0 pa=00000000 b0=20202020 b4=3837009e 106=3837009e eax=00000070 ecx=17f74339 esi=00000000",
+        "0028:c003a0c3 op=87 arg=000007b4 DS=00000000 pa=00000000 b0=20202020 b4=04be1e93 106=04be1e93 eax=fd412707 ecx=fd412707 esi=00000000",
+        "0028:c003a0c9 op=87 arg=00000806 DS=00000000 pa=00000000 b0=20202020 b4=fd412707 106=04be1e93 eax=04be1e93 ecx=fd412707 esi=00000000"
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      }
+    }
+  ]
+}

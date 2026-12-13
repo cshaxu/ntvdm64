@@ -106,8 +106,18 @@ One flat SYS is assembled through NASM includes; no new linker or module ABI.
 IOSCMP95.SYS is retired. COMPAT95 validates the exact supported NTDOS
 LPT3/COM2 headers, device-chain reachability and absence of open SFT references
 before relocating them. Their original strategy/interrupt handlers remain
-the owners of device behavior. Only the detached slots at 0070:00B0/B4 are
-reused. Keyboard state at 0070:0106 is untouched.
+the owners of device behavior. IOS uses 0070:00B4 and 0070:0106 for its two
+far pointers in real and protected mode. 0070:00B0 stays untouched.
+
+Before publishing those slots, validate XP NTIO's character dispatch ABI.
+Rebind its cdev data pointer and resume the native dispatcher at the packet
+load. CON input and PRN use a resident data segment for keyboard functions,
+printer selection and retry counts. Other commands use native data without
+the conflicting printdev store. Nested requests save the outer view on the
+caller stack. The BIOS scan byte stays with the VM, including Ctrl+Break
+received during a read. NTIO instructions and the global BIOS data segment
+selector stay unchanged. Use the supplied CONFIG.NT order with DOS settings
+complete before loading COMPAT95. Do not reconfigure MULTITRACK afterwards.
 
 One interrupt-disabled commit publishes the relocated headers, vector slots
 and hooks, with no failing DOS calls inside it. Failed preflight leaves the

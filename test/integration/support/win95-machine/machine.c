@@ -90,21 +90,26 @@ int wmain(int argc, wchar_t **argv)
 {
     machine_bytes payload, original = {0};
     CHECK(argc >= 3);
-    CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"compat") || !wcscmp(argv[1], L"pdb"))) ||
+    CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"pdb"))) ||
         (argc == 3 && (!wcscmp(argv[1], L"ios") || !wcscmp(argv[1], L"mouse") ||
             !wcscmp(argv[1], L"fatcmp95") || !wcscmp(argv[1], L"sftcon") ||
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") || !wcscmp(argv[1], L"nlsset") ||
             !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") ||
             !wcscmp(argv[1], L"krnl-unit") || !wcscmp(argv[1], L"jft") || !wcscmp(argv[1], L"lfnjft"))) ||
+        (argc == 5 && !wcscmp(argv[1], L"compat")) ||
         (argc >= 15 && !wcscmp(argv[1], L"krnl")));
     payload = machine_read(argv[2]);
     if (!wcscmp(argv[1], L"krnl")) run_krnl(payload, argc - 3, argv + 3);
-    else if (argc == 4) {
+    else if (argc == 5) {
+        machine_bytes ntio = machine_read(argv[4]);
+        original = machine_read(argv[3]);
+        run_compat(payload, original, ntio);
+        free(ntio.data);
+    } else if (argc == 4) {
         original = machine_read(argv[3]);
         if (!wcscmp(argv[1], L"rmm")) run_rmm(payload, original);
         else if (!wcscmp(argv[1], L"pdb")) run_pdb(payload, original);
-        else run_compat(payload, original);
     } else if (!wcscmp(argv[1], L"mouse")) run_mouse(payload);
     else if (!wcscmp(argv[1], L"fatcmp95") || !wcscmp(argv[1], L"sftcon"))
         run_dos_device(payload, !wcscmp(argv[1], L"fatcmp95"));

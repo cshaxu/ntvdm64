@@ -47,7 +47,7 @@ void run_pehook(machine_bytes payload);
 void run_rmm_unit(machine_bytes payload);
 void run_pdb_unit(machine_bytes payload);
 void run_krnl_unit(machine_bytes payload);
-void run_compat(machine_bytes payload, machine_bytes offsets);
+void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio);
 void run_krnl(machine_bytes payload, int argc, wchar_t **argv);
 void run_pdb(machine_bytes payload, machine_bytes original);
 #endif

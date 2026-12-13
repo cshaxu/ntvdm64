@@ -88,6 +88,7 @@ d_absolute:
 d_swap:
  ; Same DS:DX/ES:BX exchange, shared with the IOS fixed-layout consumer.
  pushf
+ cli                            ; publish the full pair before IRQ delivery
  push ax
  push si
  push di
@@ -97,8 +98,8 @@ d_swap:
  mov ds,ax
  xchg dx,[0b4h]
  xchg si,[0b6h]
- xchg bx,[0b0h]
- xchg di,[0b2h]
+ xchg bx,[106h]
+ xchg di,[108h]
  mov ds,si
  mov es,di
  pop di
@@ -116,7 +117,7 @@ d_int19:
  mov ds,ax
  xor ax,ax
  mov es,ax
- mov eax,[0b0h]
+ mov eax,[106h]
  mov [es:13h*4],eax
  pop es
  pop ds

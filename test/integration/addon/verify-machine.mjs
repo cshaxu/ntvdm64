@@ -58,7 +58,12 @@ const provenance = Case === 'krnl' ? {
     source: hashFile(source), samples: samples.map(file => ({ path: file, sha256: hashFile(file) }))
 } : undefined;
 let inputs = original ? [original] : [];
-if (Case === 'compat') inputs = [writeCompatOffsets(listing, payload, out)];
+let ntio;
+if (Case === 'compat') {
+    [ntio] = copyVerifiedGuestArchiveMembers(out, [['WINNT/SYSTEM32/NTIO.SYS', 'ntio.sys']]);
+    assert.equal(ntio.sha256, '560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02');
+    inputs = [writeCompatOffsets(listing, payload, out), ntio.path];
+}
 if (Case === 'krnl') {
     const [guest] = copyVerifiedGuestArchiveMembers(out, [['WINNT/SYSTEM32/NTDOS.SYS', 'ntdos.sys']]);
     assert.equal(guest.sha256, '66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85');
@@ -83,7 +88,7 @@ if (provenance) {
     }
 }
 writeJson(path.join(out, 'receipt.json'), { case: Case, sdkArchiveSha256: hashFile(archive),
-    fixtureSha256: hashFile(tester), payloadSha256: hashFile(payload), originalSha256: originalHash || undefined,
+    fixtureSha256: hashFile(tester), payloadSha256: hashFile(payload), originalSha256: originalHash || ntio?.sha256,
     listingSha256: listing ? hashFile(listing) : undefined,
     provenance, build, execution, result: details ?? result });
 console.log(result);

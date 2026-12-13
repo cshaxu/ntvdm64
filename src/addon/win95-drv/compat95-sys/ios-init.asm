@@ -50,6 +50,39 @@ ios_prepare:
  jne .reject
  cmp dword [es:0c2h],20202020h
  jne .reject
+ ; Bind only to XP NTIO's known cdev ABI. seg_reinit can move BIOS_CODE
+ ; to the HMA, so follow the resident far pointer rather than a fixed CS.
+ cmp word [es:1fah],0e4h
+ jne .reject
+ cmp word [es:1ffh],0fbh
+ jne .reject
+ cmp word [es:17dh],43h
+ jne .reject
+ les di,[es:17dh]
+ cmp dword [es:di],52515056h
+ jne .reject
+ cmp dword [es:di+4],061e5557h
+ jne .reject
+ cmp dword [es:di+8],8bec8b53h
+ jne .reject
+ cmp word [es:di+12],1276h
+ jne .reject
+ cmp dword [es:di+19h],01082688h
+ jne .reject
+ cmp dword [es:di+1fh],00181ec4h
+ jne .reject
+ cmp dword [es:di+51h],00301e8eh
+ jne .reject
+ cmp dword [es:di+65h],0cb02c483h
+ jne .reject
+ add di,1fh
+ mov [io_continue],di
+ mov [io_continue+2],es
+ mov ax,cs
+ add ax,(io_data-$$)/16
+ mov [io_ds],ax
+ mov ax,70h
+ mov es,ax
  mov ax,[es:0a8h]
  cmp ax,[es:0bah]
  jne .reject

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S6 P1 IOS](evidence/t496-s6-ios.md) and [verification](evidence/t496-s6-ios.json) cover the NTIO character view and three IOS launches.
+
 [T496 S5 XMS](evidence/t496-s5-xms.md) records the free-space contract,
 extended queries and allocations, registry cache, and isolated launch controls.
 

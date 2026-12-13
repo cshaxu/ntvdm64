@@ -32,7 +32,9 @@ IOS uses synthetic service and caller fixtures. Both preserve the tested startup
 and chaining assertions and record input and executable hashes.
 
 Build COMPAT95 with `tools/build-addon.cmd compat95`, then pass the resulting
-SYS and NASM listing from the same build. The test checks the driver in a
+SYS and NASM listing from the same build. The compat test loads the pinned
+NTIO.SYS from assets/winnt.zip and runs its real character entry points,
+including extended keyboard input and a nested printer request, in a
 synthetic DOS session, including device-chain preservation, deferred RMD,
 callback register and flag preservation, and an occupied SETVER table.
 

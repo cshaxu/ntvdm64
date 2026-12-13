@@ -131,11 +131,11 @@ measured memory, launch evidence and remaining installation gates.
 
 ### S6 — IOS and DOSMGR initialization
 
-1. **P1 — IOS.** Admitted by the owner after S5 closure at 169f6bc0f.
+1. **P1 — IOS.** [Delivered](../etc/evidence/t496-s6-ios.md) after S5 closure at 169f6bc0f.
    The Me real-mode check in build/t495-me-first/iosrc.txt requests
    INT 2Fh AH=13h and compares offsets at 0070:00B4 and 0070:0106
-   before restoring the returned pair on either branch. COMPAT95
-   exchanges 00B4 and 00B0. The [earlier layout study](../etc/evidence/win95-ios-tsr-external-study.md)
+   before restoring the returned pair on either branch. The previous COMPAT95
+   exchanged 00B4 and 00B0. The [earlier layout study](../etc/evidence/win95-ios-tsr-external-study.md)
    identifies 0106 as NTDOS keyboard data. The S5 experimental exchange
    reached the later DOSMGR check. It cannot ship as a temporary write
    followed by blind restoration on the next call.

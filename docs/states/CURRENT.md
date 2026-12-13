@@ -30,8 +30,8 @@ Retained scope 1915 / 9473. Package 8AB905EC dual-published with 886 units.
 **M0 T496 S5 closed. S6 admitted for T496 by the owner.**
 [S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98
 recovery. [S6](../proposals/proposal-win95-setup-installation-001.md)
-P1 admitted for IOS disk-vector compatibility. Design review first.
-Implementation starts at the next handoff. P2 and P3 remain pending.
+[P1](../etc/evidence/t496-s6-ios.md) delivered the shared IOS vector pair.
+95/98 desktops verified. Me passed IOS. P2 DOSMGR and P3 remain pending.
 T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
