@@ -14,19 +14,20 @@ external adapters. This driver is not a complete DOS 7 implementation.
 
 ## Extended memory
 
-Before Windows startup and after exit, INT 2Fh/4310h exposes a five-byte XMS entry prefix and delegates to
-the HIMEM entry captured at initialization. Queries preserve the
-largest-free / total-free order. Unsupported 88h and 89h calls use
-08h and 09h with the original allocator and handle lifetime. The
-highest address comes from the XP XMS_EXTMEM service, including when
-no free blocks remain. The driver does not advertise XMS 3.0.
+COMPAT95 joins the standard XMS chain at initialization. It checks the
+five-byte HIMEM entry (EB 03 90 90 90) before installing any vectors.
+An unsupported entry fails initialization without modifying the provider.
+INT 2Fh/4310h stays with the existing provider. A caller that cached the
+entry before installation and a new caller both reach the same resident
+extension. Windows can take over its five-byte tail for virtual machines,
+including local A20 operations. Original HIMEM calls resume immediately
+after its prefix to avoid recursion.
 
-On a Windows 1605h broadcast, the DOS 7 loader hands new 4310h queries
-back to the multiplex chain. The DOS 8 loader still uses 88h and 89h
-at this point, so it keeps the extended entry. Both use the same DOS
-version negotiation as the console agent. A veto (nonzero CX) or 1606h exit restores
-the DOS entry. Ignore 286 DOS extender broadcasts (DX bit 0).
-Previously returned pointers remain valid.
+The loader can still use 88h and 89h after the Windows startup broadcast.
+Unsupported requests use 08h and 09h with the original allocator and handle
+lifetime. Free-space queries preserve largest-free / total-free order.
+The highest address comes from XP XMS_EXTMEM even with no free blocks.
+The driver does not advertise XMS 3.0.
 
 An unchanged INT 2Fh/4B29h response indicates no preloaded registry
 cache under NTDOS. Return zero so the loader opens SYSTEM.DAT normally.

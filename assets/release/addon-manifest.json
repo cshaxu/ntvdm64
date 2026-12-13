@@ -28,7 +28,7 @@
     },
     {
       "name" : "startup.asm",
-      "sha256" : "822A7762F3D399B1DF40856EAE15BA84594629BDE375C70084D09C39683B4BB0"
+      "sha256" : "1C9829F9B95FB70696107A326F0635BB3DBD602F67C327877719E63CE75579BA"
     },
     {
       "name" : "rmd.asm",
@@ -52,11 +52,11 @@
     },
     {
       "name" : "root.asm",
-      "sha256" : "84796B81ABA3C73B6F15B5CB8885B4E6C434B66EF40F280CCFAAAD84039859DB"
+      "sha256" : "BA3B51D47F30C851D7777EC84AD841F72981F091CF717F34ED2EA34B842045C3"
     },
     {
       "name" : "init.asm",
-      "sha256" : "E6AFE14893511B9D72ADDC563C968FD2046FA1E147929A1ED54B0289D1FA0F77"
+      "sha256" : "A2F4CF410B5955A27E7599B69699D655B02268439CDC6F4FA7AC19E6CCB0A890"
     },
     {
       "name" : "ios-init.asm",
@@ -77,7 +77,7 @@
   ],
   "validation" : "Unused offline RMM provider removed; real Win95 default-profile startup and DOS prompt inheritance passed; no original guest instructions changed; known exit 1 retained"
 ,
-"sha256":"27DD849C5705F4166D20432E87709AD2F549E9547461170FC5E7242408B1F817"}
+"sha256":"92A8553855A2521FA4BCA739BB939EEDE63584082B15BEF2C2B139B77E67D07F"}
 ,
 {
   "acceptance" : "candidate",

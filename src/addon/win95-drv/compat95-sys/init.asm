@@ -28,14 +28,26 @@ init:
  call bootstrap_version
  mov ax,4310h
  int 2fh
+ ; Extend the original XMS chain so DOS callers with a cached pointer
+ ; and Windows callers discovering it later reach the same entry.
+ cmp bx,0fffah
+ ja .duplicate
+ cmp dword [es:bx],909003ebh
+ jne .duplicate
+ cmp byte [es:bx+4],90h
+ jne .duplicate
+ add bx,5
  mov [a_xms_entry],bx
  mov [a_xms_entry+2],es
  mov [a_dos7_descriptor+4],cs
  mov byte [a_enable1612],1
- xor ax,ax
- mov es,ax
  pushf
  cli
+ mov word [es:bx-4],a_xms
+ mov [es:bx-2],cs
+ mov byte [es:bx-5],0eah
+ xor ax,ax
+ mov es,ax
  call ios_commit
  push es
  mov es,[d_dos_segment]

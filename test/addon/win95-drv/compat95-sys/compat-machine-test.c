@@ -7,7 +7,7 @@ enum {
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
-    MISSING_PREDECESSOR, DUPLICATE_IOS, DUPLICATE_COMPAT, UNBOUNDED_SFT, INVALID_ROOT, DUPLICATE_SETVER, BAD_CDEV, BAD_TABLE, BAD_ABI
+    MISSING_PREDECESSOR, DUPLICATE_IOS, DUPLICATE_COMPAT, UNBOUNDED_SFT, INVALID_ROOT, DUPLICATE_SETVER, BAD_CDEV, BAD_TABLE, BAD_ABI, BAD_XMS
 };
 enum { DRIVER = 0x20000, BIOS = 0x700, RETURN_IP = 0x30ff0, REQUEST_HEADER = 0x30100 };
 
@@ -253,17 +253,18 @@ static void verify_xms(machine_bytes payload, const uint32_t *offset)
 
 static void verify_xms_handoff(uc_engine *cpu, const uint32_t *offset)
 {
-    /* The predecessor returns a distinct ES:BX, preserving CX (startup veto). */
-    static const uint8_t provider[] = {0x0e, 0x07, 0xbb, 0x34, 0x12, 0xcf};
-    static const struct { uint16_t event, version, dx, cx, delegated; } cases[] = {
-        {0, 0, 0, 0, 0}, {0x1605, 0x0400, 1, 0, 0},
-        {0x1605, 0x0400, 0, 1, 0}, {0x1605, 0x0400, 0, 0, 1},
-        {0x1606, 0x0400, 1, 0, 1}, {0x1606, 0x0400, 0, 0, 0},
-        {0x1605, 0x040a, 0, 0, 1}, {0x1606, 0x040a, 0, 0, 0},
-        /* DOS 8 still allocates through the extended entry after startup. */
-        {0x1605, 0x045a, 0, 0, 0}, {0x1606, 0x045a, 0, 0, 0},
-        {0x1605, 0x0400, 0, 0, 1}, {0x1606, 0x0400, 0, 0, 0}
+    /* The provider returns the same F000:2000 DOS cached before installation. */
+    static const uint8_t provider[] = {0x68,0,0xf0,0x07,0xbb,0,0x20,0xcf};
+    static const uint8_t cached[] = {0xea,0,0x20,0,0xf0};
+    static const uint8_t windows[] = {0xb8,0x78,0x56,0xcb};
+    static const struct { uint16_t event, version, dx, cx; } cases[] = {
+        {0,0,0,0}, {0x1605,0x0400,1,0}, {0x1605,0x0400,0,1},
+        {0x1605,0x0400,0,0}, {0x1606,0x0400,1,0}, {0x1606,0x0400,0,0},
+        {0x1605,0x040a,0,0}, {0x1606,0x040a,0,0},
+        {0x1605,0x045a,0,0}, {0x1606,0x045a,0,0}
     };
+    CHECK(machine_get(cpu, DRIVER + offset[XMS_ENTRY]) == 0xf0002005u);
+    UC(uc_mem_write(cpu, DRIVER + 0xf000, cached, sizeof(cached)));
     CHECK(machine_get(cpu, 0x2f * 4) == 0x20000000u + offset[ROOT_DISPATCH]);
     UC(uc_mem_write(cpu, 0x35100, provider, sizeof(provider)));
     machine_put(cpu, DRIVER + offset[OLD2F], 0x35000100);
@@ -281,11 +282,20 @@ static void verify_xms_handoff(uc_engine *cpu, const uint32_t *offset)
         machine_set(cpu, UC_X86_REG_ES, 0);
         machine_set(cpu, UC_X86_REG_BX, 0);
         invoke(cpu, offset[ROOT_DISPATCH], RETURN_IP, 1);
-        CHECK(machine_reg(cpu, UC_X86_REG_ES) == (cases[i].delegated ? 0x3500u : 0x2000u));
-        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (cases[i].delegated ? 0x1234 : offset[XMS]));
+        CHECK(machine_reg(cpu, UC_X86_REG_ES) == 0xf000u);
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == 0x2000u);
         CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x4310);
         CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 0xffff) == 0x202);
+        machine_set(cpu, UC_X86_REG_AX, 0x0600);
+        invoke(cpu, 0xf000, RETURN_IP, 0);
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x1234);
     }
+    /* After Windows takes the chain tail the original DOS pointer follows it. */
+    UC(uc_mem_write(cpu, DRIVER + offset[XMS], windows, sizeof(windows)));
+    UC(uc_ctl_remove_cache(cpu, DRIVER + offset[XMS], DRIVER + offset[XMS] + 5));
+    machine_set(cpu, UC_X86_REG_AX, 0x0600);
+    invoke(cpu, 0xf000, RETURN_IP, 0);
+    CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x5678);
 }
 
 static void verify_cache_query(machine_bytes payload, const uint32_t *offset)
@@ -530,7 +540,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio
 {
     static const char *names[] = {"good", "open-lpt3", "open-com2", "wrong-name", "wrong-attribute",
         "wrong-strategy", "cycle", "missing-predecessor", "duplicate-ios", "duplicate-compat", "unbounded-sft",
-        "invalid-root", "duplicate-setver", "bad-cdev", "bad-table", "bad-abi"};
+        "invalid-root", "duplicate-setver", "bad-cdev", "bad-table", "bad-abi","bad-xms"};
     static const unsigned vectors[] = {0x13, 0x19, 0x25, 0x26, 0x2f, 0x16};
     static const uint16_t lpt[] = {0xb4, 0x70, 0xa8c0, 0x1ec, 0x211};
     static const uint16_t com[] = {0xc6, 0x70, 0x8000, 0x1ec, 0x21e};
@@ -559,6 +569,10 @@ void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio
         UC(uc_mem_write(cpu, BIOS, ntio.data, ntio.size));
         machine_put_word(cpu, BIOS + 0x106, 0x1110);
         if (which == BAD_CDEV) machine_put_word(cpu, BIOS + 0x17d, 0x44);
+        /* Standard XMS prologue and an identifiable provider body. */
+        const uint8_t himem_entry[] = {0xeb,3,0x90,0x90,0x90,0xb8,0x34,0x12,0xcb};
+        UC(uc_mem_write(cpu, 0xf2000, himem_entry, sizeof(himem_entry)));
+        if (which == BAD_XMS) machine_put_word(cpu, 0xf2000, 0x90eb);
         if (which == BAD_ABI) machine_put_word(cpu, BIOS + 0x17f, 0x4000);
         if (which == BAD_TABLE) machine_put_word(cpu, BIOS + 0x1fa, 0);
         /* DOS initializes the published SETVER pointer to zero. */
@@ -604,6 +618,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio
             verify_installed(cpu, &context, payload, offset, before);
         } else {
             CHECK(status == 0x810c);
+            CHECK(machine_get(cpu, 0xf2000) == (which == BAD_XMS ? 0x909090ebu : 0x909003ebu));
             machine_equal(cpu, BIOS, before, sizeof(before));
             machine_equal(cpu, 0, ivt, sizeof(ivt));
             CHECK(machine_word(cpu, REQUEST_HEADER + 0x0e) == 0);

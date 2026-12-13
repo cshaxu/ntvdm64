@@ -7,16 +7,6 @@ root_dispatch:
  pushf
  cmp ax,4b29h
  je a_registry_cache
- cmp ax,4310h
- jne .root
- cmp byte [cs:a_delegate_xms],0
- jne .chain
- push cs
- pop es
- mov bx,a_xms
- popf
- iret
-.root:
  cmp ax,1613h
  jne .chain
  cmp cx,[cs:root_length]
