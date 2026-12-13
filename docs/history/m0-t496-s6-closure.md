@@ -1,4 +1,18 @@
-# M0 T496 S6 closure after P1
+# M0 T496 S6 reopening at P2
+
+The owner corrected the stage number after 7914d34ae. The transfer below
+is superseded. Keep P1 delivered, resume S6 P2 DOSMGR, then S6 P3 joint
+startup. S7 returns to pending VMM memory work.
+
+A fresh isolated 48 MiB Me launch with the P1 release showed the PDBCMP95
+incompatible-layout or incomplete-initialization halt. All three captured
+frames matched the S5 control, SHA-256
+15F9151A16C16C5BFB73AFDEE573E842E58AF044481AC0AF68B3EBD37A1B99A9.
+The original capture path build/t496-s7/p2/me predates the correction.
+The stage was removed. The same message covers multiple failure paths,
+so check fault, ready and actual DOSMGR data ownership before changing code.
+
+## Superseded closure after P1
 
 The owner requested closure after the IOS delivery and admission of S7.
 This is a scope transfer. The original three-part S6 exit was not met.

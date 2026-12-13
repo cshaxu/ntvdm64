@@ -7,8 +7,8 @@ delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
-[S5](../history/m0-t496-s5-closure.md) and [S6](../history/m0-t496-s6-closure.md) are closed.
-The owner approved S7. Only
+[S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) reopened at P2.
+S7 awaits S6 acceptance. Only
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -98,7 +98,7 @@ those local files to reproduce the result.
 
 ### S5 — XMS services and V86MMGR startup
 
-S5 closed after P4. S7 now carries integrated Me verification.
+S5 closed after P4. S6 carries integrated Me verification.
 
 1. **P1 — Verify the provider.** Follow the entry returned through INT 2Fh
    4300h/4310h from the installed startup profile to HIMEM and the existing
@@ -115,7 +115,7 @@ S5 closed after P4. S7 now carries integrated Me verification.
    exhaustion, out-of-range requests, allocation, release and reuse. Use
    isolated installed copies to verify Me passes the XMS initialization
    point and that 95 and 98 still launch. Record the first downstream
-   failure separately. S6 delivered IOS. S7 carries DOSMGR.
+   failure separately. S6 covers IOS and DOSMGR.
 
 4. **P4 — Restore Win98 startup at 48 MiB.** Delivered the
    [LFNCMP95 client-frame correction](../etc/evidence/t496-s5-xms.md).
@@ -130,7 +130,7 @@ measured memory, launch evidence and remaining installation gates.
   requests. Verify the original V86MMGR progresses without a fabricated
   maximum address or a second allocator.
 
-### S6 — IOS initialization (closed after P1)
+### S6 — IOS and DOSMGR initialization (reopened at P2)
 
 1. **P1 — IOS.** [Delivered](../etc/evidence/t496-s6-ios.md) after S5 closure at 169f6bc0f.
    The Me real-mode check in build/t495-me-first/iosrc.txt requests
@@ -150,28 +150,22 @@ measured memory, launch evidence and remaining installation gates.
    paired exchange, failure, interruption, unrelated calls and keyboard
    preservation in the machine fixture. Verify isolated 95, 98 and Me
    at 48 MiB. Record the next Me boundary separately from IOS acceptance.
-[S6 closure](../history/m0-t496-s6-closure.md) transfers the original P2 and
-P3 to S7. The Me desktop remains unverified.
+2. **P2 — DOSMGR (in progress).** In PDBCMP95 validate the real DOSMGR registration and destination semantics.
+  The observed instruction distances of 35h and 2Ah differ. Do not substitute
+  one constant for the other or accept an ambiguous match.
+3. **P3 — Integrated startup.** Recheck Me V86MMGR with the released drivers
+   and shared 48 MiB configuration. Record the first downstream boundary
+   separately. Repeat installed 95 and 98 controls on isolated copies.
+- **Exit** — verify device readiness, keyboard, disk and DOS handle behavior
+  on all three systems. Reject incompatible layouts before partial changes.
 
-### S7 — DOSMGR, VMM memory ownership and graphical kernel entry
-
-1. **P1 — DOSMGR (former S6 P2).** Reproduce the first remaining failure
-   with the released COMPAT95 and 48 MiB. In PDBCMP95 verify the actual
-   DOSMGR registration, destination and lifetime on 95, 98 and Me. Resolve
-   the observed 35h and 2Ah distances by the call contract. Reject ambiguous
-   layouts before writing anything. Avoid version or fixed-distance dispatch.
-2. **P2 — Integrated startup (former S6 P3).** Recheck V86MMGR with the
-   same released drivers in isolated 95, 98 and Me copies. Verify device
-   readiness, keyboard, disk and DOS handle behavior. Record the first
-   downstream failure separately from IOS or DOSMGR success.
-3. **P3 — Memory ownership.** Confirm the reported failure still occurs
-   before changing any provider.
+### S7 — VMM memory ownership and graphical kernel entry
 
 - Find the first divergence between the DOS-owned physical MCB and its paged
   view before resize 4Ah fails with error 7. Compare with and without SMARTDRV,
   track page ownership, video mapping and the actual CPU/SAS translation.
   Correct the responsible layer only after establishing the fault.
-- **Exit** — complete P1 and P2 and reach graphical Setup with intact memory chains across different
+- **Exit** — reach graphical Setup with intact memory chains across different
   layouts. Remove the diagnostic header save/restore. No fixed segment,
   guessed text pattern or assertion suppression. Report any proposed XP mirror
   cost before implementation under the applicable approval rules.

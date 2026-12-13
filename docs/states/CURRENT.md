@@ -27,11 +27,10 @@
 [P16](../etc/evidence/t495-s17-p16.md) simplified OEM empty reads and restored XP scopes.
 Retained scope 1916 / 9460. Package 14485D69 dual-published with 886 units.
 
-**M0 T496 S6 closed after P1. S7 admitted by the owner.**
-[S6 closure](../history/m0-t496-s6-closure.md) records 1342ba32a.
-[S7](../proposals/proposal-win95-setup-installation-001.md) starts with
-DOSMGR, then integrated startup at 48 MiB, then VMM memory ownership.
-Me reached IOS exchange only. T496 stays open.
+**M0 T496 S6 reopened by the owner. P2 in progress.**
+[Reopening](../history/m0-t496-s6-closure.md) preserves P1 at 1342ba32a.
+[S6 P2](../proposals/proposal-win95-setup-installation-001.md) reproduced
+the PDBCMP95 halt on Me. P3 owns joint startup. S7 awaits S6 acceptance.
 T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
