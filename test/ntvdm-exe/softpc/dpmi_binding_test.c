@@ -1,6 +1,7 @@
 /* Check worker composition of the original CPU and Compat DPMI interfaces. */
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <windows.h>
 #include "compat/include/dpmi_services.h"
 #include "compat/include/mvdm_cpu_access.h"
@@ -10,8 +11,12 @@ BOOL ThreadSetDebugContext(PULONG input)
 { (void)input; abort(); }
 BOOL mvdm_debugger_read_debug_registers(USHORT selector, USHORT offset, PULONG output)
 { (void)selector; (void)offset; (void)output; abort(); }
+static const ULONG captured[] = { 0x10, 0x21, 0x32, 0x43, 0x64, 0x75 };
 void ccpu_capture_debug_context(ULONG *values, BOOL *pending)
-{ (void)values; (void)pending; abort(); }
+{
+    CopyMemory(values, captured, sizeof(captured));
+    *pending = TRUE;
+}
 void ccpu_restore_debug_context(const ULONG *values, BOOL pending)
 { (void)values; (void)pending; abort(); }
 void ccpu_apply_debug_context(const ULONG *values)
@@ -157,10 +162,12 @@ LONG __cdecl NtVdmControl(int service, PVOID data)
     ++publications;
     return publication_status;
 }
+extern BOOL DpmiGetDebugRegisters(PULONG);
 extern BOOL DpmiSetX86Descriptor(USHORT, USHORT);
 
 int main(void)
 {
+    ULONG debug[7] = {0, 0, 0, 0, 0, 0, 0xfeed};
     compat_dpmi_services other = {0};
     mvdm_cpu_access other_cpu = {0};
     const mvdm_cpu_access *cpu;
@@ -191,6 +198,8 @@ int main(void)
     CHECK(!dpmi->reenter_protected());
     dpmi->leave_protected();
     CHECK(dpmi->reenter_protected() == 1 && mode_calls == 3);
+    CHECK(DpmiGetDebugRegisters(debug));
+    CHECK(!memcmp(debug, captured, sizeof(captured)) && debug[6] == 0xfeed);
     publication_status = -1;
     CHECK(!DpmiSetX86Descriptor(8, 3) && publications == 1);
     publication_status = 0;

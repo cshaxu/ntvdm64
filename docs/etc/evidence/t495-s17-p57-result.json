@@ -1,0 +1,116 @@
+{
+  "package": "F8A44B30-CF13-4463-BEC2-7BE86701AF4C",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "E88D3F03C40C6B3115DA66E29DC9176FFAA169CD18F36DFD1E1AFF5ADE3C2940",
+  "base": "1e39e3efb",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1080,
+      "buildMs": 170113,
+      "executionMs": 82141,
+      "elapsedMs": 204544
+    }
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3448,
+    35318
+  ],
+  "review": [
+    1906,
+    9345
+  ],
+  "reviewState": {
+    "proven": 370,
+    "pending": 1511,
+    "held": 25
+  },
+  "isolated": {
+    "test/ntvdm-exe/softpc/dpmi_binding_test.c": "139134afda1097652ce81decec67bd2245de802c43562146c6311e8ae4573ead"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "_DpmiMajorFunctionTable11": [
+          "_Int31DbgRegSupport",
+          "0x601e34",
+          "0x563380"
+        ],
+        "calls": {
+          "_DpmiGetDebugRegisters": [
+            "_Int31DbgRegSupport"
+          ],
+          "_DpmiSetDebugRegisters": [
+            "_Int31DbgRegSupport",
+            "_Int31DbgRegSupport"
+          ]
+        }
+      },
+      "486": {
+        "_DpmiMajorFunctionTable11": [
+          "_Int31DbgRegSupport",
+          "0x602e74",
+          "0x563f30"
+        ],
+        "calls": {
+          "_DpmiGetDebugRegisters": [
+            "_Int31DbgRegSupport"
+          ],
+          "_DpmiSetDebugRegisters": [
+            "_Int31DbgRegSupport",
+            "_Int31DbgRegSupport"
+          ]
+        }
+      }
+    },
+    "controls": {
+      "386": {
+        "restorePrint": "C2065 VDP_LEVEL_ERROR",
+        "forceNativeHeader": "LNK2019 VdmDebugLevel and DbgPrint in binding unit",
+        "omitHost": "C2065 PPROCESS_LDT_INFORMATION",
+        "omitCpu": "C2223 capture_debug",
+        "restoreGetter": "unresolved ThreadGetDebugContext in worker and unit",
+        "testExitCodes": {
+          "original": 0,
+          "new": 0,
+          "missing": 1,
+          "spill": 1
+        }
+      },
+      "486": {
+        "restorePrint": "C2065 VDP_LEVEL_ERROR",
+        "forceNativeHeader": "LNK2019 VdmDebugLevel and DbgPrint in binding unit",
+        "omitHost": "C2065 PPROCESS_LDT_INFORMATION",
+        "omitCpu": "C2223 capture_debug",
+        "restoreGetter": "unresolved ThreadGetDebugContext in worker and unit",
+        "testExitCodes": {
+          "original": 0,
+          "new": 0,
+          "missing": 1,
+          "spill": 1
+        }
+      }
+    }
+  }
+}
