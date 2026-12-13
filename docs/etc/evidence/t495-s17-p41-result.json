@@ -1,0 +1,295 @@
+{
+  "package": "90AB29BA-C743-4839-89FF-DED9261A4B37",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "01C415FCE1F17D6F541062C746486765600C651EFC1A1D7F263DED6196275A2F",
+  "base": "d9b5df830",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 23684,
+      "buildMs": 196324,
+      "executionMs": 117686,
+      "elapsedMs": 282657
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35371
+  ],
+  "review": [
+    1909,
+    9393
+  ],
+  "reviewState": {
+    "proven": 309,
+    "pending": 1576,
+    "held": 24
+  },
+  "isolated": {
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "f4418d2b0cbac71ffe1c2fb476e919d5fd9f9401337c0fbc55bfa3a255f5ee72"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "final": {
+        "control486cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 si"
+        },
+        "xp486cvidc-vector-binding-fixture": {
+          "exit": 1,
+          "marker": "FAIL line 2: memcmp(Gdp,expected,65536)==0"
+        },
+        "control386cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 si"
+        },
+        "xp386cvidc-vector-binding-fixture": {
+          "exit": 1,
+          "marker": "FAIL line 2: memcmp(Gdp,expected,65536)==0"
+        }
+      },
+      "cross": {
+        "control486cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 si"
+        },
+        "xp486cvidc-vector-binding-fixture": {
+          "exit": 1,
+          "marker": "FAIL line 1054: *scratch[i]==100+i"
+        },
+        "control386cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 si"
+        },
+        "xp386cvidc-vector-binding-fixture": {
+          "exit": 1,
+          "marker": "FAIL line 1054: *scratch[i]==100+i"
+        }
+      },
+      "fields": {
+        "control486cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "pairs=152 trace=0 "
+        },
+        "xp486cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "pairs=152 trace=152 r1=152 r2=152 r9=152 r10=152 r11=152 r12=152 r13=152 r14=152 r15=152 r16=152 r17=152 r20=152 r21=152"
+        },
+        "control386cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "pairs=152 trace=0 "
+        },
+        "xp386cvidc-vector-binding-fixture": {
+          "exit": 0,
+          "marker": "pairs=152 trace=152 r1=152 r2=152 r9=152 r10=152 r11=152 r12=152 r13=152 r14=152 r15=152 r16=152 r17=152 r20=152 r21=152"
+        }
+      }
+    },
+    "matrixPerCpu": 152,
+    "callers": {
+      "386": {
+        "_host_timer_event": [
+          "_ccpu",
+          "_ccpu"
+        ],
+        "_nt_event_loop": [
+          "_ConsoleEventThread"
+        ],
+        "_nt_mark_screen_refresh": [
+          "_nt_event_loop",
+          "_DoFullScreenResume"
+        ],
+        "_screen_refresh_required": [
+          "_nt_set_screen_scale",
+          "_original_text_video_sync_route",
+          "_nt_mark_screen_refresh",
+          "_time_strobe",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_vga_ac_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_seq_clock",
+          "_choose_ega_display_mode",
+          "_choose_ega_display_mode",
+          "_cga_outb",
+          "_cga_outb",
+          "_cga_outb",
+          "_ega_set_palette",
+          "_choose_vga_display_mode"
+        ],
+        "_setVideodirty_total": [
+          "_vd_write_dot",
+          "_vd_write_dot",
+          "_simple_update",
+          "_simple_update_b_move",
+          "_cga_graph_update_chain2",
+          "_cga_graph_update_chain4",
+          "_cga_graph_update_unchained",
+          "_cga_mark_byte",
+          "_cga_mark_string",
+          "_cga_mark_word",
+          "_ega_graph_update",
+          "_ega_mark_byte",
+          "_ega_mark_wfill",
+          "_ega_mark_word",
+          "_ega_split_graph_update",
+          "_ega_split_text_update",
+          "_ega_wrap_graph_update",
+          "_ega_wrap_split_graph_update",
+          "_ega_wrap_split_text_update",
+          "_ega_wrap_text_update",
+          "_jazz_text_update",
+          "_screen_refresh_required",
+          "_text_scroll_down",
+          "_text_scroll_up",
+          "_text_update",
+          "_vga_graph_update",
+          "_vga_split_graph_update"
+        ]
+      },
+      "486": {
+        "_host_timer_event": [
+          "_ccpu",
+          "_ccpu"
+        ],
+        "_nt_event_loop": [
+          "_ConsoleEventThread"
+        ],
+        "_nt_mark_screen_refresh": [
+          "_nt_event_loop",
+          "_DoFullScreenResume"
+        ],
+        "_screen_refresh_required": [
+          "_nt_set_screen_scale",
+          "_original_text_video_sync_route",
+          "_nt_mark_screen_refresh",
+          "_time_strobe",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_ega_crtc_outb",
+          "_vga_ac_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_crtc_outb",
+          "_vga_seq_clock",
+          "_choose_ega_display_mode",
+          "_choose_ega_display_mode",
+          "_cga_outb",
+          "_cga_outb",
+          "_cga_outb",
+          "_ega_set_palette",
+          "_choose_vga_display_mode"
+        ],
+        "_setVideodirty_total": [
+          "_vd_write_dot",
+          "_vd_write_dot",
+          "_simple_update",
+          "_simple_update_b_move",
+          "_cga_graph_update_chain2",
+          "_cga_graph_update_chain4",
+          "_cga_graph_update_unchained",
+          "_cga_mark_byte",
+          "_cga_mark_string",
+          "_cga_mark_word",
+          "_ega_graph_update",
+          "_ega_mark_byte",
+          "_ega_mark_wfill",
+          "_ega_mark_word",
+          "_ega_split_graph_update",
+          "_ega_split_text_update",
+          "_ega_wrap_graph_update",
+          "_ega_wrap_split_graph_update",
+          "_ega_wrap_split_text_update",
+          "_ega_wrap_text_update",
+          "_jazz_text_update",
+          "_screen_refresh_required",
+          "_text_scroll_down",
+          "_text_scroll_up",
+          "_text_update",
+          "_vga_graph_update",
+          "_vga_split_graph_update"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        8,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        8,
+        0,
+        0
+      ]
+    }
+  }
+}

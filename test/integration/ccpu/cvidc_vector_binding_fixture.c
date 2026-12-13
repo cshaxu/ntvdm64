@@ -26,6 +26,7 @@ extern IHP Gdp;
 extern ULONG sr_lookup[16];
 extern IHP setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
+extern void screen_refresh_required(void);
 extern void setReadPointers(IUH);
 extern void setWritePointers(void);
 extern void setMarkPointers(IUH);
@@ -160,7 +161,7 @@ static DWORD WINAPI refresh(void *unused)
 {
     unsigned i;
     (void)unused;
-    for(i=0;i<100000;i++) setVideodirty_total(1000000);
+    for(i=0;i<100000;i++) screen_refresh_required();
     return 0;
 }
 

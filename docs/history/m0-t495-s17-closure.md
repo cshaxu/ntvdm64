@@ -180,3 +180,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P40
 
 [CPU controls](../etc/evidence/t495-s17-p40.md) verify host flag restoration across privilege levels. Ledger 3451 / 35371, retained scope 1909 / 9393. S17 continues in P41. No Full closure claimed.
+
+## Reopened P41
+
+[CPU controls](../etc/evidence/t495-s17-p41.md) verify shared scratch preservation across video refresh. Ledger 3451 / 35371, retained scope 1909 / 9393. S17 continues in P42. No Full closure claimed.
