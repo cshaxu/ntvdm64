@@ -26,7 +26,7 @@
 
 [P66](../etc/evidence/t495-s17-p66.md) checked 34 C-VID points. Retained 1851 / 8949. Single publication 3D9D9D40. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) admitted for GRPCONV drive query 0872h. P1 traces the provider. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
+**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) P1 traced all three disk warnings. 98 and Me use 0872h, 3.1 reads sector zero, 95 My Computer did not warn. P2 pending. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

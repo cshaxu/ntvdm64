@@ -189,24 +189,55 @@ desktop verify input and display only. S13 retains fresh media coverage.
   Verify missing-only fallback against actual device IDs. Require a cold
   boot without recurring display prompts or manual file repair.
 
-### S10 — Unsupported drive queries
+### S10 — Drive queries and direct disk warnings
 
 The owner cancelled automatic restart before implementation. Continue
 Setup by running WIN.CMD again on the same drive. Former S11 is admitted
 as S10. The subsequent items move forward by one.
 
-- P1 traces the GRPCONV generic IOCTL request with CX=0872h from guest
-  to the provider that raises the direct disk warning. Use disktr11 and
-  disktr14 in build/t496-s8/p1 as controls. Verify the unsupported-call
-  contract and whether the addon receives the request.
-- P2 handles only the unsupported operation at its verified provider.
-  Prefer an existing addon boundary. Preserve supported disk operations,
-  unrelated errors and warnings. Do not match the caller, drive or OS.
+- P1 covers all three hard-disk warning sites in the XP SP1 host.
+  Compare Me GRPCONV with 3.1 File Manager and 95/98 My Computer.
+  Distinguish generic IOCTL dispatch, absolute reads/writes and volume
+  open failures. Record each request before thread-local deduplication.
+- P2 should return the existing unsupported-function result for 440Dh
+  CX=0872h before missing disk metadata can produce a warning. Decide
+  separately whether a failed boot-sector probe warrants a silent
+  error. Preserve supported operations, actual writes and volume errors.
   Measure any necessary XP mirror change before implementation.
-- P3 verifies that Me advances beyond GRPCONV into RunOnceEx without
-  dismissing the warning. Check the return flags and error code, mapped
-  and unmapped drives, supported operations and genuine disk warnings.
-  Regress the 95 and 98 paths. This does not certify first login.
+- P3 checks Me GRPCONV through RunOnceEx, all three desktop paths,
+  returned flags and errors, mapped and unmapped drives and genuine
+  disk warnings. This does not certify first login.
+
+#### P1 investigation
+
+XP SP1 object a2f6d7c93aa4f11efc51147566d5961c59a8ef89 already checks
+the disk descriptor before the generic switch in demioctl.c. With no
+descriptor a non-floppy can warn and return file not found. With a
+descriptor the unsupported operation reaches invalid function. Mapped
+directories suppress raw host access and the warning. The 0866h media
+query returns before that check. COMPAT95's INT 21h JFT and version
+handlers forward unrelated requests. The observed 440Dh requests reached
+DEM. This does not prove every guest caller went through that driver.
+
+In demdasd.c the missing-descriptor path returns drive not ready for
+absolute I/O. XP allows a WOW task flag to suppress the warning.
+A guest Windows desktop running inside a DOS VM has no equivalent task
+identity. In nt_fdisk.c access denied while opening the volume can warn
+independently. Sharing violations follow the separate retry path.
+None of the three desktop runs reached the volume-open warning.
+
+Local evidence under build/t496-s8/p1 uses separate private desktops,
+copied Windows trees and diagnostic workers. The d10 runs identify
+callers and the b10 runs log requests before warning suppression.
+The test endpoint was the opened window, not a normal guest shutdown.
+
+| Case | Evidence and outcome |
+| --- | --- |
+| d1031 / b1031 | 3.1 enhanced WINFILE queried 0860h then read sector zero, count one, on C/D/E/G/O/X/Y. Seven absolute warning calls, one dialog. Ignore allowed enumeration. |
+| d1095 / b1095 | 95 My Computer opened twice without a dialog. Twelve additional 0866h requests on D/E/G/O/X/Y, no 0872h or absolute access. This does not settle 95 Setup. |
+| d1098 / b1098 | 98 My Computer issued 0872h on all seven drives. Mapped C did not warn. The other six reached the generic warning site. After Ignore the window listed the drives. |
+| disktr11 / disktr14 | Me GRPCONV reached the same generic warning. Early invalid function allowed progress to RunOnceEx. |
+| c1098 | 98 My Computer listed drives without intervention or a disk warning in the diag14 invalid-function control. This diagnostic build also has exception tracing. |
 
 ### S11 — Registration and localized first login
 
