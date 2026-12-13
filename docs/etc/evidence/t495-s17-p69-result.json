@@ -1,0 +1,237 @@
+{
+  "decisions": {
+    "X04456": [
+      "proven",
+      "Share one BIOS data area lookup across eleven sites. Hardware cache can disagree with the selected text mode."
+    ],
+    "X04651": [
+      "proven",
+      "When source is below display base the scroll callback is skipped. The fallback consumes the flag. MSVC C4701 on XP."
+    ],
+    "X04619": [
+      "proven",
+      "Clipping test needs caller end. XP separately changes the first adjacent word."
+    ],
+    "X04620": [
+      "proven",
+      "Clipped length needs caller end. XP separately changes the first adjacent word."
+    ],
+    "X04843": [
+      "proven",
+      "Teletype writes through the wrong aperture with cached base."
+    ],
+    "X04861": [
+      "proven",
+      "Line feed picks the colour attribute from the wrong aperture with cached base."
+    ],
+    "X04744": [
+      "proven",
+      "XP MONITOR assumes a guest address is a host pointer. Keep CPU SAS selection. MONITOR still owns INT10 dispatch and stream lifetime."
+    ],
+    "X04771": [
+      "proven",
+      "XP MONITOR assumes a guest address is a host pointer. Keep CPU SAS selection. MONITOR still owns INT10 dispatch and stream lifetime."
+    ],
+    "X04838": [
+      "proven",
+      "XP MONITOR assumes a guest address is a host pointer. Keep CPU SAS selection. MONITOR still owns INT10 dispatch and stream lifetime."
+    ],
+    "X04723": [
+      "proven",
+      "Character read or write selects the wrong aperture on cached base. Both mode 3 and mode 7 tested."
+    ],
+    "X04749": [
+      "proven",
+      "Character read or write selects the wrong aperture on cached base. Both mode 3 and mode 7 tested."
+    ],
+    "X04776": [
+      "proven",
+      "Character read or write selects the wrong aperture on cached base. Both mode 3 and mode 7 tested."
+    ],
+    "X04551": [
+      "proven",
+      "Full or partial scroll clears the other aperture on cached base. Up and down tested."
+    ],
+    "X04605": [
+      "proven",
+      "Full or partial scroll clears the other aperture on cached base. Up and down tested."
+    ],
+    "X04655": [
+      "proven",
+      "Full or partial scroll clears the other aperture on cached base. Up and down tested."
+    ],
+    "X04704": [
+      "proven",
+      "Full or partial scroll clears the other aperture on cached base. Up and down tested."
+    ]
+  },
+  "controls": {
+    "386-140-live": "BDA mode=3 stale=0 issues=0\nBDA mode=3 stale=1 issues=0\nBDA mode=7 stale=0 issues=0\nBDA mode=7 stale=1 issues=0\n",
+    "386-140-cache": "BDA mode=3 stale=0 issues=0\nBDA mode=3 stale=1 issues=7\nBDA mode=7 stale=0 issues=0\nBDA mode=7 stale=1 issues=7\n",
+    "386-141-live": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=2832",
+    "386-141-cache": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=f\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "386-141-endcheck": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "386-141-endvalue": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "386-143-live": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1751 other=2832\r\nBDA stale=1 line=5720 other=3832",
+    "386-143-tty": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1731 other=2851\r\nBDA stale=1 line=5720 other=3832",
+    "386-143-attribute": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1751 other=2832\r\nBDA stale=1 line=3820 other=3832",
+    "386-144-live": 0,
+    "386-144-cache": 1,
+    "386-X04744": 2259,
+    "386-X04771": 2373,
+    "386-X04838": 2930,
+    "386-withoutMonitor": 2771,
+    "386-xpInit": 1812,
+    "486-140-live": "BDA mode=3 stale=0 issues=0\nBDA mode=3 stale=1 issues=0\nBDA mode=7 stale=0 issues=0\nBDA mode=7 stale=1 issues=0\n",
+    "486-140-cache": "BDA mode=3 stale=0 issues=0\nBDA mode=3 stale=1 issues=7\nBDA mode=7 stale=0 issues=0\nBDA mode=7 stale=1 issues=7\n",
+    "486-141-live": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=2832",
+    "486-141-cache": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=f\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "486-141-endcheck": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "486-141-endvalue": "BDA scroll stale=0 wrong=0\r\nBDA scroll stale=1 wrong=0\r\nBDA end stale=0 last=5320 next=2832\r\nBDA end stale=1 last=5320 next=5320",
+    "486-143-live": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1751 other=2832\r\nBDA stale=1 line=5720 other=3832",
+    "486-143-tty": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1731 other=2851\r\nBDA stale=1 line=5720 other=3832",
+    "486-143-attribute": "BDA stale=0 code=1751 other=2832\r\nBDA stale=0 line=5720 other=3832\r\nBDA stale=1 code=1751 other=2832\r\nBDA stale=1 line=3820 other=3832",
+    "486-144-live": 0,
+    "486-144-cache": 1,
+    "486-X04744": 2259,
+    "486-X04771": 2373,
+    "486-X04838": 2930,
+    "486-withoutMonitor": 2771,
+    "486-xpInit": 1812
+  },
+  "base": "d54421fb0",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "779606d8",
+  "package": "30B5B80C-F9E8-4574-AD73-CCA7686B09A5",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "5E56234B9CABF604F018FDC062677CCB7DC72C79A48453216E8DFAF5D7377E21"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "02DC1641E59ADCC20DEA5277F488A0586D7B2D42BAA3E73420B052652D9F88B5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "74BC87054962879AB5DD632D783CE860ED9FC02482D460409B4ED0A436A915BE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "A494CC69C8B7BFE4C6BE315E4663B304D7BA173CBA62AC752CE2FC0FD2841C42"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "94532E7E837B7458E4C610C8810F945B5F0204794468F21AB0A43C066C96C641"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "9A77CFDB031ECEF788CBE73A2CC141B9E223F49A91E93FC042A0BB9BFAF2877C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "D035BACCC500A8C6C069D3DF57248B56DDF7ED8658F123B2E46A36ED559E79C3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "61ECEF44E756AC25E3C3F436B3F1415E53148C7D18DB321707C1949566F2E6DF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "5C04620DF00ECFD7C66E2C4A5A3494B1BB514F85B3BA3A981EE459B531B19ABF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "A6EC1AD8614680FA92B2D8BB4B9B041D59E740C46E0153FAEE79F7685D71666B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "3DB79BB55C3ECF915DC9B8D6547DE336B92F0CC16AF5FC9E64AD4D4844969581"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "24B8092FE3ACC3DFB99580F302E4BA7A670025C049CC49879D8D606C79903E28"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "AF72684344C9102A698149D639579F104F26255B4C82AA2A421392AA37E080A6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "585BB9A904722C306EC8342772E4CAC34674D2A94ADC6D5075735C8877FF1BE1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "585BB9A904722C306EC8342772E4CAC34674D2A94ADC6D5075735C8877FF1BE1"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1114,
+    "buildMs": 200571,
+    "executionMs": 92682,
+    "elapsedMs": 241507,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7370
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 614,
+    "verify": 1044,
+    "held": 189
+  }
+}

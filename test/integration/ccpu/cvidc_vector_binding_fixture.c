@@ -937,6 +937,63 @@ static int check_chain2_rules(IU8 *planes)
     return 0;
 }
 
+/* Last check in this process. Back both BIOS text apertures with test RAM
+   so an incorrect choice is visible independently of the plane handlers. */
+static int check_text_aperture(void)
+{
+    extern void c_setAX(IU16), c_setBX(IU16), c_setCX(IU16), c_setDX(IU16);
+    extern IU16 c_getAX(void), int10_seg;
+    extern void vd_read_attrib_char(void), vd_write_char_attrib(void), vd_write_char(void);
+    extern void vd_scroll_up(void), vd_scroll_down(void), vd_write_teletype(void);
+    extern void io_init(void), c_sas_connect_memory(IU32, IU32, SAS_MEM_TYPE);
+    extern IU32 video_pc_low_regen, video_pc_high_regen, gvi_pc_low_regen;
+    const IU32 mono = 0xb0000, colour = 0xb8000;
+    unsigned wide, down;
+    io_init();
+    c_sas_connect_memory(mono, 0xbffff, SAS_RAM);
+    setVideochain(UNCHAINED);
+    EGA_CPU.chain = UNCHAINED;
+    video_pc_low_regen = colour;
+    video_pc_high_regen = 0xbffff;
+    gvi_pc_low_regen = colour;
+    Sas.Sas_storew(0x42, int10_seg);
+    Sas.Sas_store(0x449, 7);  /* caller selects monochrome in the BIOS data area */
+    Sas.Sas_storew(0x44a, 80);
+    Sas.Sas_storew(0x44c, 4096);
+    Sas.Sas_storew(0x44e, 0);
+    Sas.Sas_storew(0x450, 0);
+    Sas.Sas_store(0x462, 0);
+    Sas.Sas_store(0x484, 24);
+    Sas.Sas_storew(mono, 0x1731);
+    Sas.Sas_storew(colour, 0x2832);
+    c_setBX(0); c_setAX(0x800); vd_read_attrib_char();
+    CHECK(c_getAX() == 0x1731);
+    c_setBX(0x53); c_setCX(1); c_setAX(0x945); vd_write_char_attrib();
+    CHECK(Sas.Sas_w_at(mono) == 0x5345);
+    c_setCX(1); c_setAX(0xa46); vd_write_char();
+    CHECK(Sas.Sas_w_at(mono) == 0x5346);
+    for (wide=0; wide<2; ++wide)
+    for (down=0; down<2; ++down) {
+        Sas.Sas_storew(mono, 0x1731);
+        c_setBX(0x5300); c_setCX(0); c_setDX(wide ? 79 : 1);
+        c_setAX(down ? 0x700 : 0x600);
+        if (down) vd_scroll_down(); else vd_scroll_up();
+        CHECK(Sas.Sas_w_at(mono) == 0x5320);
+    }
+    c_setBX(0); c_setAX(0xe51); vd_write_teletype();
+    CHECK(Sas.Sas_w_at(mono) == 0x5351);
+    Sas.Sas_storew(0x450, 0x1800);
+    Sas.Sas_storew(mono + 3840, 0x5731);
+    Sas.Sas_storew(colour + 3840, 0x3832);
+    c_setAX(0xe0a); vd_write_teletype();
+    CHECK(Sas.Sas_w_at(mono + 3840) == 0x5720);
+    Sas.Sas_storew(0x44e, 0x7ffe);
+    c_setBX(0x5300); c_setCX(0); c_setDX(79); c_setAX(0x600); vd_scroll_up();
+    CHECK(Sas.Sas_w_at(colour - 2) == 0x5320);
+    CHECK(Sas.Sas_w_at(colour) == 0x2832);
+    return 0;
+}
+
 int main(void)
 {
     static const IUH values[]={0,0x5a,0x80000000,0xffffffff};
@@ -1158,6 +1215,7 @@ int main(void)
     CHECK(WaitForSingleObject(thread,10000)==WAIT_OBJECT_0); CloseHandle(thread);
     CHECK(getVideodirty_total()==1000000);
     for(i=0;i<32;i++) CHECK(*scratch[i]==100+i);
+    CHECK(check_text_aperture()==0);
     { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,sizeof(message)-1,&written,NULL); }
     cvidc_sas_fixture_end();
