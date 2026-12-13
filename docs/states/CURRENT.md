@@ -27,11 +27,10 @@
 [P58](../etc/evidence/t495-s17-p58.md) verified INT 21h segment refresh and IOCTL packet translation.
 Retained scope 1906 / 9345. Package 5F4535AE dual-published with 886 units and dual CPU DPMI controls.
 
-**M0 T496 S7 closed. S8 P1 implemented.**
-[S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.
-[S8 P1](../proposals/proposal-win95-setup-installation-001.md) investigates
-DOS 7303h before registration and the REGSVR32 and Explorer failures.
-[Me reached PostRunOnce](../etc/evidence/t496-s8-p1.md). Four DLL registration errors remain. T495 retains the single local execution slot.
+**M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../proposals/proposal-win95-setup-installation-001.md) admitted by owner.**
+Review first-boot mouse routing with the shipped MOUSE.DRV across 95/98/Me.
+Require motion and clicks before detection and after restart. T495 retains
+the single local execution slot. No shared build or publication for this review.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

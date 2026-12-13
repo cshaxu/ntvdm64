@@ -8,7 +8,9 @@ delivered under T490. It does not reopen that work. The existing
 preparation and installed launch for 95 and 98. Extend that package to Me.
 [S1 media preparation](../history/m0-t496-s1-closure.md) is closed. S4 P1/P2 were delivered early.
 [S5](../history/m0-t496-s5-closure.md) is closed. [S6](../history/m0-t496-s6-closure.md) is closed.
-[S7](../history/m0-t496-s7-closure.md) is closed. [S8 P1](../etc/evidence/t496-s8-p1.md) reached PostRunOnce. Only
+[S7](../history/m0-t496-s7-closure.md) and
+[S8](../history/m0-t496-s8-closure.md) are closed. Only
+
 [Current](../states/CURRENT.md) admits work.
 
 Use one set of scripts, released addons and user prompts. Resolve differences
@@ -162,35 +164,51 @@ measured memory, launch evidence and remaining installation gates.
 - [P1](../etc/evidence/t496-s7-p1.md) preserved the DOS boundary page.
   Both Me layouts reached graphical Setup without a header rewrite.
 
-### S8 — Disk space and paths before component registration
+### S8 — Disk space and paging reads (closed)
 
-- **P1 — Disk-space query attribution (admitted).** Establish the first
-  unsuccessful request on a clean pre-registration copy. Compare the
-  original DOS 7303h response and fallback with the earlier post-registration
-  control. Check REGSVR32 and Explorer independently. Leave SETUPX to S9.
-- Supply extended DOS 7303h where required through the existing LFN and
-  mapped filesystem providers. Check the 44-byte result, units, capacity,
-  directory semantics, invalid drives, inaccessible paths and legitimate
-  errors. Traditional 36h geometry is limited. Verify the need for a wider
-  provider before adding any export. Preserve working native service paths.
-- **Exit** — run before the first registration pass. Compare with the observed
-  REGSVR32 and Explorer failures in the Wininet disk-space path. Test mapped
-  and native drives and large volumes without patching KERNEL32 or Wininet.
+[P1](../etc/evidence/t496-s8-p1.md) supplied extended disk space.
+[P2](../etc/evidence/t496-s8-p2.md) preserved the DOS file position across
+paging reads. See the [closure](../history/m0-t496-s8-closure.md).
 
-### S9 — Device configuration, registration and localized first login
+### S9 — First-boot input and display
 
-- Resume from clean pre-boot copies with the complete driver set. Trace VGA
-  discovery, standard driver installation and persistence. Resolve the SETUPX
-  failure and recurring display prompt without dismissing them automatically.
-- Check RunOnce results for dssbase, rsabase, dssenh, rsaenh and shell32.
-  Determine what still fails after S8. Trace the first incorrect conversion
-  in Setup, registry, file names and UI resources. Verify actual localized
-  names, titles and menus, including a second locale where available.
-- **Exit** — finish registration and required restarts without manual file
-  repair, display prompts or unexplained failures. Verify readable localized
-  UI and actual on-disk names. Record any unavailable test configuration.
+- **P1 — Mouse routing.** Compare the installed driver and active [386Enh]
+  mouse binding before hardware detection and after restart. In local
+  build/t496-s8/p1, vga9 and vmd9 used the same VGA preparation. The latter
+  changed only the initial mouse binding from *vmouse, msmouse.vxd to *vmd
+  after snapshot capture. Identical KVM motion moved the pointer only in
+  the latter. p2v95 and p2v98 already used *vmd on installed systems.
+  Verify the earliest 95/98 setup states before inferring their defaults.
+  Preserve custom drivers, unrelated entries and working configurations.
+  Require motion and clicks before detection and after restart on all three.
+- **P2 — Display.** Trace VGA discovery, SETUPX and standard driver binding.
+  Verify missing-only fallback against actual device IDs. Require a cold
+  boot without recurring display prompts or manual file repair.
 
-### S10 — Fresh installation, cold boot and release acceptance
+### S10 — Hardware restart handoff
+
+Distinguish a guest-requested reset from CPU shutdown. Validate continuation
+on the same drive and failure propagation. Never relaunch based on 255 alone.
+
+### S11 — Unsupported drive queries
+
+Trace generic IOCTL 0872h during GRPCONV. Return the appropriate unsupported
+result without changing real disk operations or suppressing other warnings.
+
+### S12 — Registration and localized first login
+
+Check RunOnce, RunOnceEx, PostRunOnce, the four crypto DLLs and shell32 in
+actual Setup. Verify that Setup finishes, check State Manager shutdown and
+trace incorrect conversions in registry, disk names, titles and menus.
+Exercise a second locale where available and record missing coverage.
+
+### S13 — DOS virtual machine and A20
+
+Keep paged Windows memory accessible while preserving virtual DOS A20
+semantics. Check provider queries, aliases, DOS startup diagnostics, DIR,
+VER, EDIT and EXIT back to Explorer. Regress real DOS, DPMI and Win3.x.
+
+### S14 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
   APPLY, through SETUP, deployment, installed WIN.CMD and every restart.
