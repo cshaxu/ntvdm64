@@ -147,11 +147,9 @@ static IU32 DspTransferSize, DspTransferQueued;
 static q_ev_handle DspCompletionEvent;
 static IU32 DspCompletionChecks;
 static lib_u64 DspHostOrigin, DspHostEpoch;
-static DSP_MODE DspTransferMode;
 static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
 static IBOOL DspSpeakerEnabled = TRUE;
-static IBOOL DspEoiRegistered;
 static void DspCompleteBlock(long unused);
 
 #line 139
@@ -589,11 +587,11 @@ static void StartDspTransfer(DSP_MODE mode)
     if (mode == Single) ExitAutoMode();
     DspCancelTransfer();
     status = DspPrepareOutput();
-    if (status == LIB_STATUS_OK && (mode == Single || DspMode != Auto))
+    if (status == LIB_STATUS_OK && DspMode != Auto) {
         status = softpc_sb_pcm_clear();
-    if (status == LIB_STATUS_OK && mode == Auto && !DspEoiRegistered) {
-        if (RegisterEOIHook(SbInterrupt, AutoInitEoiHook)) DspEoiRegistered = TRUE;
-        else status = LIB_STATUS_INVALID_STATE;
+        if (status == LIB_STATUS_OK && mode == Auto &&
+            !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
+            status = LIB_STATUS_INVALID_STATE;
     }
     if (status != LIB_STATUS_OK) {
         StopDspTransfer(TRUE);
@@ -668,7 +666,7 @@ static lib_status DspArmCompletion(void)
     DspHostEpoch = progress.epoch;
     DspCompletionChecks = PreviousWaveOutPos = 0;
     --size;
-    if (DspTransferMode == Auto) {
+    if (DspMode == Auto) {
         if (size < 0x400) size += size / 8;
         else if (size > 0x1800) size -= AUTO_BLOCK_SIZE;
     } else {
@@ -704,7 +702,7 @@ static void DspCompleteBlock(long unused)
         played = progress.consumed_frames > DspHostOrigin ?
             progress.consumed_frames - DspHostOrigin : 0;
         remaining = played >= DspTransferSize ? 0 : DspTransferSize - (IU32)played;
-        if (remaining > (DspTransferMode == Single ? 4u : 0x20u)) {
+        if (remaining > (DspMode == Single ? 4u : 0x20u)) {
             if (++DspCompletionChecks < 10) {
                 DspTransferStatus = DspScheduleCompletion(remaining);
                 return;
@@ -1570,7 +1568,6 @@ Return Value:
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;
     DspTransferQueued = 0;
-    DspTransferMode = Mode;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     bWriteBurstStarted = FALSE;
     address = StartingDmaAddr;
@@ -1622,7 +1619,6 @@ Return Value:
 --*/
 
 {
-    if (WaveFormat.wf.nSamplesPerSec == 0) return;
     DspSpeakerEnabled = On;
     SbApplyMixer();
 #line 1503
@@ -3037,8 +3033,6 @@ Return Value:
     //
 
     RemoveEOIHook(SbInterrupt, AutoInitEoiHook);
-    DspEoiRegistered = FALSE;
-#line 2958
     //ica_iret_hook_control(ICA_MASTER, SbInterrupt, FALSE);
     NextWaveOutPos = 0;
     dprintf2(("Auto-Init block done"));

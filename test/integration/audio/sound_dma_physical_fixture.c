@@ -30,6 +30,7 @@ extern IU16 MixerGetVoiceGain(void);
 static lib_u16 observed_gain;
 static DMA_ADAPT dma;
 static BYTE output[65536];
+extern void SbApplyMixer(void);
 extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
@@ -39,6 +40,8 @@ static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
 static Q_CALLBACK_FN scheduled;
 static EOIHOOKPROC eoi;
+static int eoi_irq;
+static void other_eoi(int irq, int count) { (void)irq; (void)count; }
 extern void host_sigio_event(void);
 static int overflow, opened, fail_schedule, backpressure;
 
@@ -65,7 +68,7 @@ lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
     memcpy(output+written,data,n); written+=n; *accepted=n; return LIB_STATUS_OK;
 }
 lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
-{ memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=hold?0:written;
+{ memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=hold==2?written-16:hold?0:written;
   p->epoch=epoch; return LIB_STATUS_OK; }
 q_ev_handle SoundSchedule(Q_CALLBACK_FN fn,unsigned long time,long arg)
 { (void)arg; if(scheduled || !time) overflow=1;
@@ -80,9 +83,9 @@ BOOL SoundDelay(int irq,int count,ULONG delay)
 void SoundClearInterrupt(IU32 adapter,IU32 line)
 { (void)adapter;(void)line; }
 BOOL SoundRegister(int irq,EOIHOOKPROC fn)
-{ (void)irq; eoi=fn; return TRUE; }
+{ if(eoi)return FALSE; eoi_irq=irq; eoi=fn; return TRUE; }
 BOOL SoundRemove(int irq,EOIHOOKPROC fn)
-{ (void)irq; if(eoi==fn)eoi=NULL; return TRUE; }
+{ if(irq!=eoi_irq || eoi!=fn)return FALSE; eoi=NULL; return TRUE; }
 void SoundMidi(BYTE data)
 { midi_data=data; midi_bytes++; }
 static void complete(void)
@@ -156,6 +159,12 @@ int main(void)
     }
     start(0x4000,0);StopDspTransfer(TRUE);
     if(scheduled || opened || eoi)return 9;
+    DspWrite(0xd3);
+    start(0x4000,0);
+    observed_gain=0;
+    SbApplyMixer();
+    if (observed_gain!=MixerGetVoiceGain()) return 40;
+    complete();
     start(0x4000,0);complete();
     {
         unsigned prior=interrupts;
@@ -225,6 +234,40 @@ int main(void)
             complete();
         }
     }
+    /* One EOI owner per IRQ, including repeat and cancellation. */
+    StopDspTransfer(TRUE);
+    DspWrite(0x40);DspWrite(0xa6);
+    DspWrite(0x48);DspWrite(36);DspWrite(0);
+    pDcp->current_count[1][0]=222;pDcp->current_count[1][1]=0;
+    DspWrite(0x1c);
+    if(!eoi || !scheduled)return 41;
+    DspWrite(0x1c);
+    if(!eoi || !scheduled)return 42;
+    complete();
+    eoi(eoi_irq,-1);
+    if(scheduled)return 43;
+    eoi(eoi_irq,1);
+    if(!scheduled)return 44;
+    complete();
+    DspWrite(0xda);
+    eoi(eoi_irq,1);
+    if(eoi || !scheduled)return 45;
+    /* The final auto block remains an auto completion after mode exit. */
+    PreviousWaveOutPos=1;
+    hold=2;
+    complete();
+    hold=0;
+    if(scheduled)return 49;
+    DspWrite(0x1c);
+    if(!eoi || !scheduled)return 46;
+    start(0x4000,0);
+    if(eoi || !scheduled)return 47;
+    complete();
+    eoi=other_eoi;
+    DspWrite(0x1c);
+    if(eoi!=other_eoi || scheduled || opened)return 48;
+    eoi=NULL;
+    StopDspTransfer(TRUE);
     /* UART commands ignore further bytes until reset. Poll consumes one. */
     for(i=0x33;i<=0x39;i++) {
         unsigned before=midi_bytes;

@@ -304,3 +304,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P71
 
 [PCM controls](../etc/evidence/t495-s17-p71.md) covered three groups. Ledger 3384 / 34893, retained 1845 / 8918. Single publication by owner instruction. S17 continues in P72.
+
+## Reopened P72
+
+[DMA controls](../etc/evidence/t495-s17-p72.md) covered seven points. Ledger 3383 / 34887, retained 1844 / 8913. Single publication by owner instruction. S17 continues in P73.

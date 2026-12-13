@@ -1,0 +1,178 @@
+{
+  "decisions": {
+    "X08232": "Remove registration and transfer mode duplicates. Buffering and event state still under review.",
+    "X08235": "Use DspMode through register, repeat and exit. Retain NT failure semantics. Remaining code under review.",
+    "X08255": "Mode already set before submitting data and Auto required on EOI. Drop saved mode. Other fields still under review.",
+    "X08260": "XP uses inactive HWaveOut. D1/D3 persist across mixer updates. Shared mixer checks rate. No outer guard required.",
+    "X08271": "Restore XP exit. DspMode already set to None on removal.",
+    "X12003": "XP returns two bytes instead of two words. Isolated AH15 failed only the synthetic capacity case of 144.",
+    "X08221": "XP holds the newest message until another command arrives. Publish the aligned wrapped end, including the first complete message."
+  },
+  "controls": {
+    "dup": 42,
+    "ignore": 48,
+    "late": 49,
+    "missing": 41,
+    "mode": 0,
+    "old": 0
+  },
+  "mixerControls": {
+    "next": 31,
+    "no_guard": 0,
+    "real": 0,
+    "xp": 22
+  },
+  "deviceControls": {
+    "disknow": [
+      0,
+      "CCPU_BIOS_ACCESS cases=144 failures=0\r\n"
+    ],
+    "diskold": [
+      1,
+      "FAIL disk-sector-count-16-bit-halves width=4 CPL=0 PTE=0\r\nCCPU_BIOS_ACCESS cases=144 failures=1\r\n"
+    ],
+    "midinow": [
+      0,
+      "complete note-on: count=1 message=644790\r\nPASS complete MIDI messages are forwarded without a later command\r\n"
+    ],
+    "midiold": [
+      4,
+      "complete note-on: count=0 message=000000\r\n"
+    ]
+  },
+  "base": "3d9a79ccf",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "f6b161ff",
+  "package": "92CB20D0-FAD3-4C61-864E-A1DD1D14EAC6",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "6F4D2C1A2BCFBCB72259808CC11E453973488BFCA79A487B649C28068BBD88D7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "37255BD885C3E45E7FB673F0A1C86E33F4454C9DB4536C9E1A1A5AFC87EBCE7D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "32F666FF3A1950AD118092893A1121E291173DF3601D713326B4E9BA46F7E9E4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "F17AEB92D765159BA770C200555A0462789EB6F32B769697F165E2479BA5C3AF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "A5AFF2866C4DD4673EDB01283369D014E25F4628AA433F4EB7BC5D4DB61BDF53"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "6D3625C2A2F529784DBDD26EA37D6B7EEF627EAA6C29237A2D7624E45C1DC7FC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "DBCA23D504AD7207050566C77581474CCAEA57A327B43AFA638781636FE11A87"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "6B48DF85F054950A004F982E1E21119C2732482807C33225D331BECEC32342DC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "A7A35A7B1A0649F855CDEB7EC1FC8019D7F94D390F0750513A64AF3E0A6C1C7C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "7EF811A536727A4B40811C11906E9CBE1A5C7B9E3322601E596539D1554B548E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "149B91FC84168E80B169C90A966784F413EBCB25A117A485BC63D1925221F224"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "8CDE3C6CC567D6371D813FF9485890BF84FF824D6D4292C06472270CA683FC5F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "F0C878C771D8308BB8D9FE04803C2511960363B866FE0E16777E50C608C9FF83"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C8DD09D7D338CD19431DCEA4B20B2FE88B14BAD0C02F5B6DA8EDAB8DA826AF00"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C8DD09D7D338CD19431DCEA4B20B2FE88B14BAD0C02F5B6DA8EDAB8DA826AF00"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1421,
+    "buildMs": 214416,
+    "executionMs": 110393,
+    "elapsedMs": 260070,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2703,
+      "nonerror_lines": 7344
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 619,
+    "verify": 1036,
+    "held": 189
+  }
+}
