@@ -31,4 +31,4 @@ Abstract:
 extern ULONG Cpu40GdtShadowAddress;
 enum { Cpu40TableBytes = LDT_SIZE * sizeof(LDT_ENTRY) };
 VOID DpmiCpu40BindDescriptorTables(VOID);
-BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG base, PUSHORT limit);
+USHORT DpmiCpu40GetDosxIdtDescriptor(PULONG base);

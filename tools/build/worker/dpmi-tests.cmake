@@ -50,7 +50,7 @@ foreach(entry IN ITEMS SetPMExec switch_to_protected_mode)
   string(APPEND body "${function_body}\n")
 endforeach()
 ntvdm_source_projection(pm_idt.inc "${NTVDM_REPO}/src/mvdm-host/dpmi32/data.c"
-  "BOOL\nDpmiCpu40GetDosxIdtDescriptor(" "#line 156" "" TRUE)
+  "USHORT\nDpmiCpu40GetDosxIdtDescriptor(" "#line 156" "" TRUE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/pm_entry_body.inc" CONTENT "${body}" @ONLY)
 worker_unit("obj/tests/pm-entry-contract.obj"
   "${NTVDM_REPO}/test/mvdm-host/dpmi32/pm_entry_contract_fixture.c"

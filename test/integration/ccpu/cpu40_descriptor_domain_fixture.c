@@ -2,7 +2,6 @@
 
 extern ULONG Cpu40GdtShadowAddress;
 extern ULONG IntelBase;
-extern BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG Base, PUSHORT Limit);
 
 static LDT_ENTRY gdt[32];
 
@@ -24,7 +23,6 @@ static void set_dosx_idt(ULONG base, ULONG limit)
 int main(void)
 {
     ULONG base;
-    USHORT limit;
 
     /* DOSX's original 20h-byte VdmPmStackInfo prefix is shared with the
      * host VDM_DPMIINFO carrier; its extra reflector is outside that prefix.
@@ -45,24 +43,24 @@ int main(void)
     /* A fresh worker has no published GDT and cannot inherit an IDTR. */
     IntelBase = (ULONG)gdt - 0x1000u;
     Cpu40GdtShadowAddress = 0u;
-    if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 5;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base)) return 5;
 
     set_dosx_idt(0x00123000u, 0x7ffu);
-    if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 6;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base)) return 6;
 
-    /* Publish the final descriptor. It is the sole authority at 53:01. */
+    /* Publish the final descriptor. It is the sole authority at 53:0A. */
     Cpu40GdtShadowAddress = 0x1000u;
-    if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 7;
-    if (base != 0x00123000u || limit != 0x7ffu) return 8;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff) return 7;
+    if (base != 0x00123000u) return 8;
 
     /* A later descriptor publication replaces the source; no first-address
      * latch may survive it. */
     set_dosx_idt(0x00456000u, 0x7ffu);
-    if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 9;
-    if (base != 0x00456000u || limit != 0x7ffu) return 10;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff) return 9;
+    if (base != 0x00456000u) return 10;
 
     set_dosx_idt(0x00456000u, 0x7feu);
-    if (DpmiCpu40GetDosxIdtDescriptor(&base, &limit)) return 11;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base)) return 11;
 
     /* Compare the selected accessor against full architectural limit decoding. */
     {
@@ -73,8 +71,8 @@ int main(void)
                 ULONG decoded = granularity ? (raw << 12) | 0xfffu : raw;
                 set_dosx_idt(0x00456000u, raw);
                 gdt[0x88u >> 3].HighWord.Bits.Granularity = granularity;
-                if (!!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) !=
-                        (decoded >= 0x7ffu)) return 22;
+                if (DpmiCpu40GetDosxIdtDescriptor(&base) !=
+                        (decoded >= 0x7ffu ? 0x7ffu : 0u)) return 22;
             }
         }
     }

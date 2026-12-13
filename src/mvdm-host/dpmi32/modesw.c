@@ -243,12 +243,11 @@ Return Value:
     StackPointer = VdmMapFlat(getSS(), getSP(), getMODE());
 
     ULONG idtBase;
-    USHORT idtLimit;
+    USHORT idtLimit = DpmiCpu40GetDosxIdtDescriptor(&idtBase);
 
-    if (!DpmiCpu40GetDosxIdtDescriptor(&idtBase, &idtLimit))
+    if (!idtLimit)
         return;
-    c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,
-        (USHORT)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));
+    c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress, Cpu40TableBytes - 1);
     c_setIDT_BASE_LIMIT(idtBase, idtLimit);
     SetPMExec();
 #line 231

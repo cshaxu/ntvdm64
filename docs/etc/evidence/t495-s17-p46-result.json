@@ -1,0 +1,263 @@
+{
+  "package": "22D1C193-F477-4563-93E5-CE304ED2EA68",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "EDEF21A2B6549670A2AAEDFC28412F63DC47D8D786D6A39C1F77FDB131EE95CD",
+  "base": "0f3de6d28",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1147,
+      "buildMs": 182852,
+      "executionMs": 83502,
+      "elapsedMs": 218033
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35358
+  ],
+  "review": [
+    1909,
+    9380
+  ],
+  "reviewState": {
+    "proven": 313,
+    "pending": 1572,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/data.c": "ee1e3bf2eb5f676d7b82a316a05d40483c9f25d869a8ba6e22566f14e3079167",
+    "src/mvdm-host/dpmi32/precomp.h": "329493e9a4fdd776ea52975294180d802c2a9c5362121d42bb20f5311f4d31bc",
+    "src/mvdm-host/dpmi32/modesw.c": "b127ec45d4336bae98bbc3f931bbfe5350dfe9101b7a470d378ece008afe6827",
+    "tools/build/worker/dpmi-tests.cmake": "29daea8fbc3f96cd5058e10e0bace348686d0d18f3b3359af63f14bdc2d79aa4",
+    "test/mvdm-host/dpmi32/pm_entry_contract_fixture.c": "4e3f95f1fdccffbee50ccb632b2d4efd6275c858d65d2846210ed2915a3c78c5",
+    "test/integration/ccpu/cpu40_descriptor_domain_fixture.c": "3241282d55d67e7570659c1ed4c5cfca82dd87c2ccd080ba3d05a4b68e587d06",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "bbc7cee82e4abe8cf25b9be9049209e420f2bd59a58e0ca7c5f0304865b61d9e"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "old486pm-entry-contract": {
+        "exit": 0,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=0 (production IDT reader, mock CPU)"
+      },
+      "old486cpu40-descriptor-domain-fixture": {
+        "exit": 0,
+        "marker": ""
+      },
+      "old486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "PASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      },
+      "new486pm-entry-contract": {
+        "exit": 0,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=0 (production IDT reader, mock CPU)"
+      },
+      "new486cpu40-descriptor-domain-fixture": {
+        "exit": 0,
+        "marker": ""
+      },
+      "new486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "PASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      },
+      "xp486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=262150 (production IDT reader, mock CPU)"
+      },
+      "noshort486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=1 (production IDT reader, mock CPU)"
+      },
+      "rawlimit486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=65536 (production IDT reader, mock CPU)"
+      },
+      "nohigh486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=130560 (production IDT reader, mock CPU)"
+      },
+      "wrongstride486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=131072 (production IDT reader, mock CPU)"
+      },
+      "absent486pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=1 (production IDT reader, mock CPU)"
+      },
+      "old386pm-entry-contract": {
+        "exit": 0,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=0 (production IDT reader, mock CPU)"
+      },
+      "old386cpu40-descriptor-domain-fixture": {
+        "exit": 0,
+        "marker": ""
+      },
+      "old386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "PASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      },
+      "new386pm-entry-contract": {
+        "exit": 0,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=0 (production IDT reader, mock CPU)"
+      },
+      "new386cpu40-descriptor-domain-fixture": {
+        "exit": 0,
+        "marker": ""
+      },
+      "new386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "PASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      },
+      "xp386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=262150 (production IDT reader, mock CPU)"
+      },
+      "noshort386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=1 (production IDT reader, mock CPU)"
+      },
+      "rawlimit386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=65536 (production IDT reader, mock CPU)"
+      },
+      "nohigh386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=130560 (production IDT reader, mock CPU)"
+      },
+      "wrongstride386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=131072 (production IDT reader, mock CPU)"
+      },
+      "absent386pm-entry-contract": {
+        "exit": 1,
+        "marker": "PM_ENTRY_CONTRACT cases=131075 failed=1 (production IDT reader, mock CPU)"
+      }
+    },
+    "case": 186,
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

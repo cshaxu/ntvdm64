@@ -155,33 +155,32 @@ ULONG DosxRMReflector;
 
 ULONG Cpu40GdtShadowAddress;
 
-BOOL
+USHORT
 DpmiCpu40GetDosxIdtDescriptor(
-    PULONG Base,
-    PUSHORT Limit
+    PULONG Base
     )
 {
     const USHORT DosxIdtSelector = 0x88u; /* pmdefs.inc, IFDEF WOW */
+    const USHORT IdtLimit = 256 * sizeof(LDT_ENTRY) - 1;
     PLDT_ENTRY Descriptor;
 
     if (Cpu40GdtShadowAddress == 0u)
-        return FALSE;
+        return 0;
 
     Descriptor = (PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress) +
         (DosxIdtSelector >> 3);
     if (!Descriptor->HighWord.Bits.Pres)
-        return FALSE;
+        return 0;
+
+    if (!Descriptor->HighWord.Bits.Granularity &&
+        !Descriptor->HighWord.Bits.LimitHi &&
+        Descriptor->LimitLow < IdtLimit)
+        return 0;
 
     *Base = (ULONG)Descriptor->BaseLow |
         ((ULONG)Descriptor->HighWord.Bytes.BaseMid << 16) |
         ((ULONG)Descriptor->HighWord.Bytes.BaseHi << 24);
-    if (!Descriptor->HighWord.Bits.Granularity &&
-        !Descriptor->HighWord.Bits.LimitHi &&
-        Descriptor->LimitLow < (256u * sizeof(LDT_ENTRY) - 1u))
-        return FALSE;
-
-    *Limit = (USHORT)(256u * sizeof(LDT_ENTRY) - 1u);
-    return TRUE;
+    return IdtLimit;
 }
 #line 156
 #endif

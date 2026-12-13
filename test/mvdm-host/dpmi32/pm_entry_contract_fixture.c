@@ -12,6 +12,7 @@
 #define MSW_PE 1u
 #define EFLAGS_NT_MASK 0x4000u
 #include "dpmi.h"
+enum { Cpu40TableBytes = LDT_SIZE * sizeof(LDT_ENTRY) };
 static BYTE frame[16];
 static ULONG flags, msw, cs, ss, ds, es, fs, gs, eip, esp, cpl;
 static ULONG Cpu40GdtShadowAddress, gdt, idt;
@@ -83,7 +84,8 @@ int main(void) {
         cs=ds=es=fs=gs=0x1000; cpl=0; eip=0;
         writes=reentries=bad_order=0; gdt=0x44000; idt=0x55000;
         gate->HighWord.Bits.Pres=test!=131072;
-        gate->LimitLow=test==131074 ? 0x7fe : 0x7ff;
+        gate->LimitLow=test==131074 ? 0x7fe : (test & 1) ? 0xffff : 0x7ff;
+        gate->HighWord.Bytes.BaseHi=(BYTE)(input >> 8);
         Cpu40GdtShadowAddress=test==131073 ? 0 : 0x11000;
         switch_to_protected_mode();
         if (test>=131072) {
@@ -93,7 +95,7 @@ int main(void) {
             failed += flags!=(input & ~(EFLAGS_NT_MASK | EFLAGS_RF_MASK)) || msw!=0x11 ||
                 cs!=cs0 || ss!=ss0 || ds!=ds0 || es || fs || gs ||
                 eip!=ip0 || esp!=sp0 || cpl!=3 || reentries!=1 ||
-                idt!=0x22000 || gdt!=Cpu40GdtShadowAddress;
+                idt!=(0x22000u | ((input & 0xff00u) << 16)) || gdt!=Cpu40GdtShadowAddress;
         }
         failed += bad_order!=0;
     }
