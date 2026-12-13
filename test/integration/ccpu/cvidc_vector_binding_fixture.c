@@ -270,7 +270,7 @@ static int check_chain2_dword_reads(IU8 *planes)
 static int check_chain4_mode2_writes(IU8 *planes)
 {
     const IU8 latch[4] = {0x12, 0x34, 0x56, 0x78};
-    unsigned op, mask, enabled, lane, width, data, i, cases = 0, failures = 0;
+    unsigned op, mask, enabled, lane, width, data, i, via_sas, cases = 0, failures = 0;
     unsigned bad[4] = {0}, covered = 0, failed_sites = 0;
     EGA_CPU.chain = CHAIN4; EGA_CPU.write_mode = MODE_2;
     setVideochain(CHAIN_4); setVideowrmode(MODE_2);
@@ -289,6 +289,7 @@ static int check_chain4_mode2_writes(IU8 *planes)
         setVideowrstate((op ? 14 : 8) + (enabled == 15));
         setWritePointers();
         CHECK_WRITE_TABLE(&chain4_evid[13 + slot]);
+        for (via_sas = 0; via_sas < 2; ++via_sas)
         for (lane = 0; lane < 4; ++lane)
         for (data = 0; data < 16; ++data)
         for (width = 1; width <= 4; width *= 2) {
@@ -298,9 +299,16 @@ static int check_chain4_mode2_writes(IU8 *planes)
                 value |= ((data + i) & 15u) << (8 * i);
             memset(planes + 0xff, 0x5a, 10);
             setVideolatches(0x78563412u);
-            if (width == 1) write_byte_ev_glue(0xa0000 + start, (IU8)value);
-            if (width == 2) write_word_ev_glue(0xa0000 + start, (IU16)value);
-            if (width == 4) Sas.Sas_storedw(0xa0000 + start, value);
+            if (width == 4) {
+                if (!via_sas) continue;
+                Sas.Sas_storedw(0xa0000 + start, value);
+            } else if (via_sas) {
+                if (width == 1) Sas.Sas_store(0xa0000 + start, (IU8)value);
+                else Sas.Sas_storew(0xa0000 + start, (IU16)value);
+            } else {
+                if (width == 1) write_byte_ev_glue(0xa0000 + start, (IU8)value);
+                else write_word_ev_glue(0xa0000 + start, (IU16)value);
+            }
             ++cases;
             /* Derive each pixel from the input nibble, independent of sr_lookup. */
             for (i = 0xff; i < 0x109; ++i) {
@@ -476,12 +484,12 @@ static int check_chain2_rules(IU8 *planes)
         for (i=1;i<8;++i) {
             IU32 byte=((0x81u>>i)|(0x81u<<(8u-i)))&0xffu;
             setVideorotate(i); memset(planes,0,0x1000); setWritePointers();
-            r1=(IUH)Gdp; r2=0x100; r3=0x81; c_ev_write_ptr.b_write(0x100,0x81);
+            Sas.Sas_store(0xa0100,0x81);
             if (*(IU32 *)(planes+0x400)!=byte*0x01010101u)
                 fprintf(stderr,"generic rotate=%u result=%08lx\n",i,(unsigned long)*(IU32 *)(planes+0x400));
             CHECK(*(IU32 *)(planes+0x400)==byte*0x01010101u);
             memset(planes,0,0x1000);
-            r1=(IUH)Gdp; r2=0x100; r3=0x1281; c_ev_write_ptr.w_write(0x100,0x1281);
+            Sas.Sas_storew(0xa0100,0x1281);
             CHECK(*(IU32 *)(planes+0x400)==byte*0x01010101u);
             byte=((0x12u>>i)|(0x12u<<(8u-i)))&0xffu;
             CHECK(*(IU32 *)(planes+0x404)==byte*0x01010101u);
@@ -771,7 +779,8 @@ static int check_chain2_rules(IU8 *planes)
         {
             /* Direct CHAIN2 move vectors delegate marking to the scalar writers.
                Check the actual changed plane bytes, including the interleaved gaps. */
-            unsigned failed = 0, total = 0;
+            unsigned failed = 0, total = 0, backward;
+            for (backward = 0; backward < 2; ++backward)
             for (mode = 0; mode < 4; ++mode)
             for (parity = 0; parity < 4; ++parity)
             for (slot = 0; slot < 2; ++slot)
@@ -785,7 +794,9 @@ static int check_chain2_rules(IU8 *planes)
                 memset(planes,0x5a,sizeof(image));
                 setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
                 r1=(IUH)Gdp; r2=offset; r3=(IHPE)(input+32); r4=count; r5=1;
-                if (slot) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),count,TRUE);
+                if (backward && slot) c_ev_write_ptr.w_bwd_move(offset,(IHPE)(input+32),count,TRUE);
+                else if (backward) c_ev_write_ptr.b_bwd_move(offset,(IHPE)(input+32),count,TRUE);
+                else if (slot) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),count,TRUE);
                 else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),count,TRUE);
                 ++total;
                 for (j = 0; j < sizeof(image); ++j) {
@@ -796,7 +807,7 @@ static int check_chain2_rules(IU8 *planes)
                 }
             }
             fprintf(stderr,"MOVES cases=%u failed=%u\n",total,failed);
-            CHECK(total == 256 && failed == 0);
+            CHECK(total == 512 && failed == 0);
         }
         setVideosr_masked_val(0);
         setVideov7_bank_vid_copy_off(0);

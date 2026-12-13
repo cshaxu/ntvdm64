@@ -280,3 +280,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P65
 
 [C-VID convergence](../etc/evidence/t495-s17-p65.md) reduced 33 points and 300 lines. Ledger 3390 / 34925, retained 1851 / 8949. Single publication by owner instruction. Full passed. S17 continues in P66.
+
+## Reopened P66
+
+[Scalar and vector controls](../etc/evidence/t495-s17-p66.md) verified 18 points and held 16. Ledger 3390 / 34925, retained 1851 / 8949. Single publication by owner instruction. S17 continues in P67.

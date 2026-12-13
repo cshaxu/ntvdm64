@@ -2,29 +2,29 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P66 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P67 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P66 |
+| Identifier Mode | Ordinary T495 S17 P67 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review remaining C-VID templates and direct versus scalar callers |
+| Objective | Review C-VID read, continuation and marking controls |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
-| Verification | Isolated MSVC controls, cached build, dual publication, all units |
+| Verification | Isolated MSVC controls, cached build, assets/release only per owner, all units |
 | Expected Markers | Restore unneeded exclusions without type or calling convention changes |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P66 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P67 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P65](../etc/evidence/t495-s17-p65.md) aligned C-VID templates. Retained 1851 / 8949. Single publication 997A012D passed 1068 unit runs and Full 37/37. Owner reserves O:/WINNT until the override is lifted.
+[P66](../etc/evidence/t495-s17-p66.md) checked 34 C-VID points. Retained 1851 / 8949. Single publication 3D9D9D40. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) admitted for GRPCONV drive query 0872h. P1 traces the provider. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
 

@@ -1,0 +1,603 @@
+{
+  "decisions": {
+    "X12037": [
+      "proven",
+      "Bind only ordinary entries to the live frame. Measured S11 Win95 workload. Saved pointers preserve continuations."
+    ],
+    "X12038": [
+      "proven",
+      "Allocate per invocation, not per nested rule or at global scope. Measured S11 Win95 workload. Saved pointers preserve continuations."
+    ],
+    "X12039": [
+      "proven",
+      "Release by return, not free on borrowed stack storage. Measured S11 Win95 workload. Saved pointers preserve continuations."
+    ],
+    "X12084": [
+      "proven",
+      "Rotate count comes from byte 1404, not byte 1407. XP fails SAS rotation at fixture line 482 before test expansion."
+    ],
+    "X12085": [
+      "proven",
+      "Rotate count comes from byte 1404, not byte 1407. XP fails SAS rotation at fixture line 485 before test expansion."
+    ],
+    "X12086": [
+      "proven",
+      "Rotate count comes from byte 1404, not byte 1407. XP fails SAS rotation at fixture line 487 before test expansion."
+    ],
+    "X12106": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 001. Select by address modulo four."
+    ],
+    "X12107": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 008. Select by address modulo four."
+    ],
+    "X12108": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 040. Select by address modulo four."
+    ],
+    "X12109": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 200. Select by address modulo four."
+    ],
+    "X12110": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 002. Select by address modulo four."
+    ],
+    "X12111": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 004. Select by address modulo four."
+    ],
+    "X12112": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 010. Select by address modulo four."
+    ],
+    "X12113": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 020. Select by address modulo four."
+    ],
+    "X12114": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 080. Select by address modulo four."
+    ],
+    "X12115": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 100. Select by address modulo four."
+    ],
+    "X12116": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 400. Select by address modulo four."
+    ],
+    "X12117": [
+      "proven",
+      "XP low byte ignores the destination lane. SAS failed site mask 800. Select by address modulo four."
+    ],
+    "X12195": [
+      "held",
+      "S_2629 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12205": [
+      "held",
+      "S_2635 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12221": [
+      "held",
+      "S_2647 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12231": [
+      "held",
+      "S_2653 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12247": [
+      "held",
+      "S_2665 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12257": [
+      "held",
+      "S_2671 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12273": [
+      "held",
+      "S_2683 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12283": [
+      "held",
+      "S_2689 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12339": [
+      "held",
+      "S_2706 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12341": [
+      "held",
+      "S_2708 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12343": [
+      "held",
+      "S_2712 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12345": [
+      "held",
+      "S_2714 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12347": [
+      "held",
+      "S_2718 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12349": [
+      "held",
+      "S_2720 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12351": [
+      "held",
+      "S_2724 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ],
+    "X12353": [
+      "held",
+      "S_2726 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    ]
+  },
+  "individual": {
+    "X12084118": {
+      "failedLine": 482
+    },
+    "X12084123": {
+      "failedLine": 482
+    },
+    "X12085118": {
+      "failedLine": 485
+    },
+    "X12085123": {
+      "failedLine": 485
+    },
+    "X12086118": {
+      "failedLine": 487
+    },
+    "X12086123": {
+      "failedLine": 487
+    },
+    "X12106118": {
+      "errors": 48,
+      "mask": "001"
+    },
+    "X12106123": {
+      "errors": 48,
+      "mask": "001"
+    },
+    "X12107118": {
+      "errors": 72,
+      "mask": "008"
+    },
+    "X12107123": {
+      "errors": 72,
+      "mask": "008"
+    },
+    "X12108118": {
+      "errors": 176,
+      "mask": "040"
+    },
+    "X12108123": {
+      "errors": 176,
+      "mask": "040"
+    },
+    "X12109118": {
+      "errors": 264,
+      "mask": "200"
+    },
+    "X12109123": {
+      "errors": 264,
+      "mask": "200"
+    },
+    "X12110118": {
+      "errors": 144,
+      "mask": "002"
+    },
+    "X12110123": {
+      "errors": 144,
+      "mask": "002"
+    },
+    "X12111118": {
+      "errors": 144,
+      "mask": "004"
+    },
+    "X12111123": {
+      "errors": 144,
+      "mask": "004"
+    },
+    "X12112118": {
+      "errors": 216,
+      "mask": "010"
+    },
+    "X12112123": {
+      "errors": 216,
+      "mask": "010"
+    },
+    "X12113118": {
+      "errors": 216,
+      "mask": "020"
+    },
+    "X12113123": {
+      "errors": 216,
+      "mask": "020"
+    },
+    "X12114118": {
+      "errors": 528,
+      "mask": "080"
+    },
+    "X12114123": {
+      "errors": 528,
+      "mask": "080"
+    },
+    "X12115118": {
+      "errors": 528,
+      "mask": "100"
+    },
+    "X12115123": {
+      "errors": 528,
+      "mask": "100"
+    },
+    "X12116118": {
+      "errors": 792,
+      "mask": "400"
+    },
+    "X12116123": {
+      "errors": 792,
+      "mask": "400"
+    },
+    "X12117118": {
+      "errors": 792,
+      "mask": "800"
+    },
+    "X12117123": {
+      "errors": 792,
+      "mask": "800"
+    },
+    "trace": [
+      [
+        "0",
+        "26"
+      ],
+      [
+        "1",
+        "32"
+      ],
+      [
+        "2",
+        "26"
+      ],
+      [
+        "3",
+        "30"
+      ],
+      [
+        "4",
+        "26"
+      ],
+      [
+        "5",
+        "32"
+      ],
+      [
+        "6",
+        "26"
+      ],
+      [
+        "7",
+        "32"
+      ],
+      [
+        "8",
+        "28"
+      ],
+      [
+        "9",
+        "32"
+      ],
+      [
+        "10",
+        "26"
+      ],
+      [
+        "11",
+        "28"
+      ],
+      [
+        "12",
+        "28"
+      ],
+      [
+        "13",
+        "28"
+      ],
+      [
+        "14",
+        "28"
+      ],
+      [
+        "15",
+        "32"
+      ]
+    ]
+  },
+  "moves": {
+    "S_2629_Chain2ModeXFwdByteMove_00000000": [
+      "X12195",
+      4185,
+      26,
+      0,
+      "sevid016.c.in",
+      4161,
+      "verify"
+    ],
+    "S_2635_Chain2ModeXFwdWordMove_00000000": [
+      "X12205",
+      1093,
+      36,
+      0,
+      "sevid017.c.in",
+      1090,
+      "verify"
+    ],
+    "S_2647_Chain2ModeXFwdByteMove_00000001": [
+      "X12221",
+      1988,
+      26,
+      0,
+      "sevid017.c.in",
+      1923,
+      "verify"
+    ],
+    "S_2653_Chain2ModeXFwdWordMove_00000001": [
+      "X12231",
+      2495,
+      36,
+      0,
+      "sevid017.c.in",
+      2403,
+      "verify"
+    ],
+    "S_2665_Chain2ModeXFwdByteMove_00000002": [
+      "X12247",
+      1048,
+      26,
+      0,
+      "sevid018.c.in",
+      1048,
+      "verify"
+    ],
+    "S_2671_Chain2ModeXFwdWordMove_00000002": [
+      "X12257",
+      1555,
+      36,
+      0,
+      "sevid018.c.in",
+      1526,
+      "verify"
+    ],
+    "S_2683_Chain2ModeXFwdByteMove_00000003": [
+      "X12273",
+      2463,
+      26,
+      0,
+      "sevid018.c.in",
+      2372,
+      "verify"
+    ],
+    "S_2689_Chain2ModeXFwdWordMove_00000003": [
+      "X12283",
+      2970,
+      36,
+      0,
+      "sevid018.c.in",
+      2850,
+      "verify"
+    ],
+    "S_2706_Chain2ModeXBwdByteMove_00000000": [
+      "X12339",
+      2309,
+      26,
+      0,
+      "sevid019.c.in",
+      2135,
+      "verify"
+    ],
+    "S_2708_Chain2ModeXBwdWordMove_00000000": [
+      "X12341",
+      2583,
+      26,
+      0,
+      "sevid019.c.in",
+      2383,
+      "verify"
+    ],
+    "S_2712_Chain2ModeXBwdByteMove_00000001": [
+      "X12343",
+      2941,
+      26,
+      0,
+      "sevid019.c.in",
+      2715,
+      "verify"
+    ],
+    "S_2714_Chain2ModeXBwdWordMove_00000001": [
+      "X12345",
+      3215,
+      26,
+      0,
+      "sevid019.c.in",
+      2963,
+      "verify"
+    ],
+    "S_2718_Chain2ModeXBwdByteMove_00000002": [
+      "X12347",
+      3573,
+      26,
+      0,
+      "sevid019.c.in",
+      3295,
+      "verify"
+    ],
+    "S_2720_Chain2ModeXBwdWordMove_00000002": [
+      "X12349",
+      3847,
+      26,
+      0,
+      "sevid019.c.in",
+      3543,
+      "verify"
+    ],
+    "S_2724_Chain2ModeXBwdByteMove_00000003": [
+      "X12351",
+      4205,
+      26,
+      0,
+      "sevid019.c.in",
+      3875,
+      "verify"
+    ],
+    "S_2726_Chain2ModeXBwdWordMove_00000003": [
+      "X12353",
+      795,
+      26,
+      0,
+      "sevid020.c.in",
+      795,
+      "verify"
+    ]
+  },
+  "base": "115929934",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "de558927",
+  "package": "3D9D9D40-26DC-413D-9093-404F8D4B1D97",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "83D1D8D7C8E252A12FE018C5ABF9B9B23B89393E532A9258E74EA7B60092C6C1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "B4A1F983C25ECBFF93ABB14ED49110C76FA7D0A11B22CCE3086CCFAAE0B07B96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "ADFF191B9501E2CB0F26AB74F26B780011FCB548ED3BF3DEF88E5871EBAB7801"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "78857DE97DD26D33CBF9CCC63D8C9F501A596533B553DE4817BC330F9ED7CEE7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "197503A0226A4797AAA0CFBF7C7AB9E2E9B64952E603AE725917A39DDC16E9BD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "6706D622255AD8F0995712E8BFF4915AF6BED86CF7A6F9C8CEA4FA7A5A791C12"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "1D643CE0A01D7AAEF114A768495DDC8FA31E69930383292CBB1FEFAB2B3772E6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "AD5CF2DE91737787FFA0E8E2692433184115CDBB90B658F65B5C143BC310B524"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "1C101BD3DAF0A3DCBDD9B57C6A187C9A80A741CD30A518A95400BA938C3B0BA1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "93B5D805781D553E934473D24B9906565E312B7B0E0A0D15A9E814F3744DB544"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "01AB95378154971606AB9C040B70535F022EA51A1FAD13BF8EBAFF7CAC0E0EF0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "2982704140705EFB318B4219FDAE8A6D7E04FFF234FCD5BEB862BF58D175B2E9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "15A98753310D37C1DC3AFF82B31757CDB9E8338A18D86AFB14990E539B56F5D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "8C191FB151FB994A5D2B61DB96BA78527BB4046C272BC3123986A2F90069E956"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "8C191FB151FB994A5D2B61DB96BA78527BB4046C272BC3123986A2F90069E956"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 25499,
+    "buildMs": 247660,
+    "executionMs": 155361,
+    "elapsedMs": 368687,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7370
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    262,
+    1316
+  ],
+  "scope": {
+    "proven": 549,
+    "verify": 1263,
+    "held": 39
+  }
+}
