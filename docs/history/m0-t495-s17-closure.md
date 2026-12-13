@@ -172,3 +172,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P38
 
 [CPU controls](../etc/evidence/t495-s17-p38.md) verify full video table reinitialization. Ledger 3451 / 35380, retained scope 1909 / 9402. S17 continues in P39. No Full closure claimed.
+
+## Reopened P39
+
+[CPU controls](../etc/evidence/t495-s17-p39.md) verify direct SAS and video vector ownership. Ledger 3451 / 35378, retained scope 1909 / 9400. S17 continues in P40. No Full closure claimed.

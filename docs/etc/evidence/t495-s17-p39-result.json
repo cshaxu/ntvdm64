@@ -1,0 +1,287 @@
+{
+  "package": "3DB39B58-FBFE-45F1-8791-F52987A3FFCF",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "2187E9CA6CE8863347EC9EAF1A17BE6F9FD78985250EC34DF71E860D67525B11",
+  "base": "65922bc32",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1187,
+      "buildMs": 196848,
+      "executionMs": 79724,
+      "elapsedMs": 227591
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35378
+  ],
+  "review": [
+    1909,
+    9400
+  ],
+  "reviewState": {
+    "proven": 307,
+    "pending": 1578,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "17b0dda4266f4a0798b67af03d81cfa4d35de3be70fbf97e2755aa136ff7d4b9",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "dfc33f039f333f2be32df9aeef51944c0130b5a5c9cdb844ae56f76d01bd2e93"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "control486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "control486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noalias486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noalias486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noSas486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noSas486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 859: Sas.Sas_overwrite_memory==c_sas_overwrite_memory"
+        ]
+      },
+      "noVideo486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noVideo486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 873: Video.GetVideolatches==C_Video.GetVideolatches"
+        ]
+      },
+      "control386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noalias386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noSas386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noVideo386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      }
+    },
+    "before": {
+      "msvc-x86-release": {
+        "0": [
+          [
+            630177,
+            "cccccccccca1604d85008b80ac00"
+          ],
+          [
+            630593,
+            "cccccccccca1604d85008b400cff"
+          ],
+          [
+            631690,
+            "00000000c705604d850018ed7300"
+          ]
+        ],
+        "4": [
+          [
+            631700,
+            "18ed7300c705644d8500004b8500"
+          ]
+        ],
+        "8": [
+          [
+            633278,
+            "a0a54900c705684d8500004c8500"
+          ]
+        ],
+        "12": [
+          [
+            631720,
+            "b01a4000c7056c4d8500c07a4000"
+          ]
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "0": [
+          [
+            628257,
+            "cccccccccca140bd85008b80ac00"
+          ],
+          [
+            628673,
+            "cccccccccca140bd85008b400cff"
+          ],
+          [
+            629850,
+            "00000000c70540bd8500005d7400"
+          ]
+        ],
+        "4": [
+          [
+            629860,
+            "005d7400c70544bd850040c58500"
+          ]
+        ],
+        "8": [
+          [
+            631438,
+            "209e4900c70548bd8500e0bb8500"
+          ]
+        ],
+        "12": [
+          [
+            629880,
+            "d0574000c7054cbd850090824000"
+          ]
+        ]
+      }
+    },
+    "declarations": {
+      "xpDecl386": [
+        "C2079: 'Sas' uses undefined struct 'SasVector'",
+        "C2079: 'Video' uses undefined struct 'VideoVector'"
+      ],
+      "xpDecl486": [
+        "C2079: 'Sas' uses undefined struct 'SasVector'",
+        "C2079: 'Video' uses undefined struct 'VideoVector'"
+      ],
+      "noSasDecl386": [
+        "C2079: 'Sas' uses undefined struct 'SasVector'"
+      ],
+      "noSasDecl486": [
+        "C2079: 'Sas' uses undefined struct 'SasVector'"
+      ],
+      "noVideoDecl386": [
+        "C2079: 'Video' uses undefined struct 'VideoVector'"
+      ],
+      "noVideoDecl486": [
+        "C2079: 'Video' uses undefined struct 'VideoVector'"
+      ],
+      "noProtoDecl386": [
+        "C2371: 'mvdm_cvidc_bind_vectors': redefinition; different basic types"
+      ],
+      "noProtoDecl486": [
+        "C2371: 'mvdm_cvidc_bind_vectors': redefinition; different basic types"
+      ],
+      "noCPUDecl386": [
+        "C2146: syntax error: missing ')' before identifier 'intType'",
+        "C2146: syntax error: missing ')' before identifier 'state'"
+      ],
+      "noCPUDecl486": [
+        "C2146: syntax error: missing ')' before identifier 'intType'",
+        "C2146: syntax error: missing ')' before identifier 'state'"
+      ],
+      "noOverwriteDecl386": [
+        "C2065: 'c_sas_overwrite_memory': undeclared identifier"
+      ],
+      "noOverwriteDecl486": [
+        "C2065: 'c_sas_overwrite_memory': undeclared identifier"
+      ]
+    },
+    "after": {
+      "386ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        5,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        3,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        3,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        5,
+        0,
+        0
+      ]
+    }
+  }
+}

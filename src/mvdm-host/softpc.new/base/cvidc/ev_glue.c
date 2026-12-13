@@ -843,12 +843,10 @@ void mvdm_cvidc_bind_vectors(void)
     MVDM_CVIDC_CPU_PRIVATE_SLOTS(MVDM_BIND_PRIVATE)
 #undef MVDM_BIND_PRIVATE
     Cpu.Private = &CvidCpuPrivate;
-    Cpu.Sas = &Sas;
 
     Sas.Sas_overwrite_memory = c_sas_overwrite_memory;
 #define MVDM_BIND_PUBLIC(field, provider) Cpu.field = provider;
     MVDM_CVIDC_CPU_PUBLIC_SLOTS(MVDM_BIND_PUBLIC)
 #undef MVDM_BIND_PUBLIC
     Video = C_Video;
-    Cpu.Video = (IHP)&Video;
 }

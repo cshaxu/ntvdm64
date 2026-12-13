@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P39 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P40 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P39 |
+| Identifier Mode | Ordinary T495 S17 P40 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify CPU aliases and private providers in linked workers |
+| Objective | Audit C-VID private CPU slot publication and flag providers |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P39 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P40 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P38](../etc/evidence/t495-s17-p38.md) removed the redundant video-only binder.
-Retained scope 1909 / 9402. Package D8196890 dual-published with 886 units and dual CPU HALT controls.
+[P39](../etc/evidence/t495-s17-p39.md) removed two write-only CPU aliases.
+Retained scope 1909 / 9400. Package 3DB39B58 dual-published with 886 units and dual CPU HALT controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.
