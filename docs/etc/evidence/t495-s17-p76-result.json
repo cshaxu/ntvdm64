@@ -1,0 +1,429 @@
+{
+  "decisions": {
+    "X06468": "A post carries a typed rollback record past ThunkMsg16. Packed ACK can exist without a pair and EXECUTE can own pairs without a packed parameter. Keep both indicators and the separate P75 failure bit.",
+    "X06842": "Posted ACK may allocate a wrapper with no new alias. Initiation ACK can return raw input. Record acquisition on the packing path only.",
+    "X06846": "POKE packet creation can fail after native alias acquisition. Check packing result before transferring ownership.",
+    "X06849": "ADVISE also owns a newly registered alias before packing. A failed pack must unwind it.",
+    "X06853": "DATA may own converted nested handles, or a packet alone. Packing outcome and alias count are independent.",
+    "X07269": "Post result is outside the thunk. Keep the initialized conversion alive for failure and exception cleanup. P74 covers partial conversion.",
+    "X07270": "WU32SendMessage also sets WOWDDE_POSTMESSAGE. Only WU32PostMessage supplies a persistent conversion address.",
+    "X07271": "Only a successful native post transfers the wrapper and aliases. A later private fallback sends the original guest values.",
+    "X07272": "Single-entry finalizer discards the frame after releasing its owned wrapper. Keep rollback and error preservation, remove the unobserved flag reset.",
+    "X06843": "POKE needs synchronous local rollback or caller-owned post rollback. Select a typed pointer with no cast.",
+    "X06847": "ADVISE needs synchronous local rollback or caller-owned post rollback. Select a typed pointer with no cast.",
+    "X06850": "DATA needs synchronous local rollback or caller-owned post rollback. Select a typed pointer with no cast.",
+    "X06854": "EXECUTE needs synchronous local rollback or caller-owned post rollback. Select a typed pointer with no cast.",
+    "X06855": "XP ignores generated alias registration failure. Free guest duplicate and native copy and return no handle on failure.",
+    "X06856": "When guest duplicate allocation fails the existing guest handle already has an alias. Release the orphan native copy.",
+    "X06857": "XP ignores ordinary alias registration failure. Release the native copy before exposing the result.",
+    "X06858": "Guard release with the acquired guest pointer. GlobalUnlock16 always issues the callback even after a failed lock.",
+    "X06859": "XP adds a second unlock on native allocation failure. Only one guest lock was acquired."
+  },
+  "entries": {
+    "X06468": {
+      "id": "X02265",
+      "path": "src/mvdm-host/wow32/walias.h",
+      "kind": "insert",
+      "original_line": 271,
+      "current_line": 276,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06842": {
+      "id": "X02474",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 765,
+      "current_line": 786,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06846": {
+      "id": "X02478",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 805,
+      "current_line": 838,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06849": {
+      "id": "X02481",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 857,
+      "current_line": 900,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06853": {
+      "id": "X02485",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 900,
+      "current_line": 954,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07269": {
+      "id": "X02667",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "replace",
+      "original_line": 1401,
+      "current_line": 1469,
+      "removed": 1,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07270": {
+      "id": "X02668",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1404,
+      "current_line": 1475,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07271": {
+      "id": "X02669",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1465,
+      "current_line": 1539,
+      "removed": 0,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07272": {
+      "id": "X02670",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1501,
+      "current_line": 1581,
+      "removed": 0,
+      "added": 16,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06843": {
+      "id": "X02475",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 788,
+      "current_line": 812,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06847": {
+      "id": "X02479",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 826,
+      "current_line": 861,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06850": {
+      "id": "X02482",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 876,
+      "current_line": 921,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06854": {
+      "id": "X02486",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 925,
+      "current_line": 981,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06855": {
+      "id": "X02487",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 971,
+      "current_line": 1030,
+      "removed": 1,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06856": {
+      "id": "X02488",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 975,
+      "current_line": 1039,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06857": {
+      "id": "X02489",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 982,
+      "current_line": 1049,
+      "removed": 1,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06858": {
+      "id": "X02490",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 985,
+      "current_line": 1057,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06859": {
+      "id": "X02491",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 988,
+      "current_line": 1060,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "07d3e231f",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "7F7E8BE7-0FAC-4552-8C63-00F2CA2887E7",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "3C6506EF1958E89E569ACAC04586828FE375F43380FFE893464936FA867212A8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "43FB52DD842995DF49EE500936489041A7E48091F47F5263225AEAA5CAA0F717"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "1BD930436AFB7F40EFA8BFA259041F980998A159538B5E73C0361F70393F2622"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "182735786B7B1613DA05B6F954BD4071BA35F2E209ECB977334AD9E45A3EA3A0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "2F871885EAD01B94A149BAF108CEBE8842737D34A6D50C1CDC737A36C6C86AF2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "C39B128CA79717E3B5B94939DFF03E8C614AF4867A263B51259FB6CEFA41A8D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "B99A1871B136C8D2F153055A982189F86E5676455811FE1CE7D6339C6303C853"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "AD3528ED8A66D999C6A7DF1170DC06734C895F3BFFBFCC483B933C5C6C0A1EEF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "0CBA5242EAE940F311B978B62F91EE4BFA4F146C90AACC1ECBBD1BEB563C834A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "D5E55F2E20DDBCFF2228AE95E7EF5DECF59BE947750C8173424A029E9AA0FB3E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "FC5DACB9FAB9EBB20E3138D1E54F38A8476543D33CCEF558BB27EFA7C0FEF5F8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "9E81C2CD8A39946F405217E190020D7D2B4CD8E2F8DC67DA826B6C44BCF8737F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "BB46BC7E141B13B500D1D4C51CA96D17ECE5BFA5D9BD3E7BA04BF91DF5EAC8F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "CD7CF340016828867656792A842AC3846ACC1D6DDF10E35D098E17761A28CB53"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "CD7CF340016828867656792A842AC3846ACC1D6DDF10E35D098E17761A28CB53"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1405,
+    "buildMs": 157030,
+    "executionMs": 85580,
+    "elapsedMs": 195941,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2695,
+      "nonerror_lines": 7309
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 666,
+    "verify": 983,
+    "held": 189
+  },
+  "controls": {
+    "169-alwaysfree": [
+      "FAIL post-cancel-no-ownership",
+      "DDE_ALIAS cases=98 errors=1 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "169-badskip": [
+      "FAIL post-cancel-packet-once",
+      "FAIL post-cancel-no-ownership",
+      "DDE_ALIAS cases=98 errors=2 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "169-original": [
+      "DDE_ALIAS cases=98 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "169-remove": [
+      "FAIL post-cancel-packet-once",
+      "FAIL post-cancel-idempotent",
+      "DDE_ALIAS cases=98 errors=2 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "169-separate": [
+      "DDE_ALIAS cases=98 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "170-origin": [
+      "DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0"
+    ],
+    "170-typed": [
+      "DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0"
+    ],
+    "170-wrong": [
+      "DDE_EXECUTE cases=76 errors=5 modes=7 guest_proof=0"
+    ],
+    "172-alloc": [
+      "FAIL mode=4 line=58",
+      "FAIL mode=4 line=58",
+      "FAIL mode=4 line=58",
+      "FAIL mode=4 line=58",
+      "DDE_EXECUTE cases=76 errors=4 modes=7 guest_proof=0"
+    ],
+    "172-base": [
+      "DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0"
+    ],
+    "172-dup": [
+      "FAIL mode=5 line=58",
+      "FAIL mode=5 line=58",
+      "FAIL mode=5 line=58",
+      "FAIL mode=5 line=58",
+      "DDE_EXECUTE cases=76 errors=4 modes=7 guest_proof=0"
+    ],
+    "172-guard": [
+      "FAIL mode=1 line=57",
+      "FAIL mode=1 line=57",
+      "FAIL mode=1 line=57",
+      "FAIL mode=1 line=57",
+      "DDE_EXECUTE cases=76 errors=4 modes=7 guest_proof=0"
+    ],
+    "172-single": [
+      "FAIL mode=6 line=58",
+      "FAIL mode=6 line=58",
+      "FAIL mode=6 line=58",
+      "FAIL mode=6 line=58",
+      "DDE_EXECUTE cases=76 errors=4 modes=7 guest_proof=0"
+    ],
+    "172-unlock": [
+      "FAIL mode=1 line=57",
+      "FAIL mode=1 line=57",
+      "FAIL mode=2 line=57",
+      "FAIL mode=2 line=57",
+      "FAIL mode=1 line=57",
+      "FAIL mode=1 line=57",
+      "FAIL mode=2 line=57",
+      "FAIL mode=2 line=57",
+      "DDE_EXECUTE cases=76 errors=8 modes=7 guest_proof=0"
+    ]
+  }
+}

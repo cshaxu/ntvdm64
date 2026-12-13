@@ -274,7 +274,7 @@ typedef struct _MSGPARAMEX {
     INT            iClass;
     MSGTHUNKBUFFER MsgBuffer[1];
     BOOL fThunkFailed;
-    PVOID ddePostConversion;
+    struct _DDECONVERSION *ddePostConversion;
     BOOL ddePostPacked;
 #line 271
 } MSGPARAMEX;

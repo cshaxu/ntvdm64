@@ -1582,10 +1582,8 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
         DWORD error = GetLastError();
         __try {
             __try {
-                if (mpex.ddePostPacked) {
-                    mpex.ddePostPacked = FALSE;
+                if (mpex.ddePostPacked)
                     FreeDDElParam(mpex.Parm16.WndProc.wMsg, mpex.lParam);
-                }
             } __finally {
                 DDERollback32(&postConversion, mpex.Parm16.WndProc.hwnd,
                               mpex.Parm16.WndProc.wParam);

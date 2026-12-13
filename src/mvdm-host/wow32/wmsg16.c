@@ -810,8 +810,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         DDEINFO DdeInfo;
         HANDLE  h32;
         DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?
-            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */
+        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
 #line 788
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
         WORD wMsg     = lpmpex->Parm16.WndProc.wMsg;
@@ -860,8 +859,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         DDEINFO DdeInfo;
         HANDLE  h32;
         DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?
-            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */
+        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
 #line 826
         INT cb;
         VPVOID  vp;
@@ -921,8 +919,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         DDEINFO DdeInfo;
         HANDLE h32;
         DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?
-            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */
+        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
 #line 876
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
         WORD wMsg     = lpmpex->Parm16.WndProc.wMsg;
@@ -982,8 +979,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         HANDLE  h32;
         HAND16  h16;
         DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ?
-            (PDDECONVERSION)lpmpex->ddePostConversion : &Conversion; /* DIV-363 */
+        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
 #line 925
         INT     cb;
         VPVOID  vp;

@@ -6,7 +6,7 @@ typedef WORD HAND16, HWND16;
 typedef DWORD VPVOID;
 #include "execute_types.h"
 typedef struct { struct { WORD hwnd,wMsg,wParam; LONG lParam; } WndProc; } PARM16;
-typedef struct { PARM16 Parm16; LONG uParam,lParam; void *ddePostConversion; } MSGPARAMEX,*LPMSGPARAMEX;
+typedef struct { PARM16 Parm16; LONG uParam,lParam; PDDECONVERSION ddePostConversion; } MSGPARAMEX,*LPMSGPARAMEX;
 static unsigned mode,locks,unlocks,native_live,duplicate_live,tracked,errors,cases;
 static BYTE data[16]="command",copy[16],duplicate[16];
 #define WOWDDE_POSTMESSAGE 1
@@ -28,7 +28,9 @@ static HANDLE alloc32(UINT f,INT cb){(void)f;(void)cb;if(mode==2)return NULL;nat
 static HANDLE free32(HANDLE h){if(h)native_live=0;return NULL;}
 static HANDLE pair(HWND16 to,WORD from,HAND16 h){(void)to;(void)from;(void)h;return mode>=3&&mode!=6?(HANDLE)data:NULL;}
 static BOOL add(HWND16 to,WORD from,HAND16 h,HANDLE mem,PDDEINFO info){(void)to;(void)from;(void)h;(void)mem;(void)info;if(mode==5||mode==6)return FALSE;++tracked;return TRUE;}
-static BOOL track(PDDECONVERSION c,HWND16 to,WORD from,HAND16 h,HANDLE mem,PDDEINFO info){(void)c;return add(to,from,h,mem,info);}
+static DDECONVERSION posted;
+static unsigned owner;
+static BOOL track(PDDECONVERSION c,HWND16 to,WORD from,HAND16 h,HANDLE mem,PDDEINFO info){if(!c || (c==&posted)!=owner)++errors;return add(to,from,h,mem,info);}
 #define GlobalLock16 lock16
 #define GlobalUnlock16 unlock16
 #define GlobalAllocLock16 alloc16
@@ -44,8 +46,9 @@ static BOOL track(PDDECONVERSION c,HWND16 to,WORD from,HAND16 h,HANDLE mem,PDDEI
 #include "execute_body.h"
 #define CHECK(x) do{++cases;if(!(x)){++errors;printf("FAIL mode=%u line=%u\n",mode,__LINE__);}}while(0)
 int main(void){
- for(mode=0;mode<7;++mode){
+ for(owner=0;owner<2;++owner)for(mode=0;mode<7;++mode){
   MSGPARAMEX m={0};BOOL ok;
+  if(owner)m.ddePostConversion=&posted;
   locks=3;unlocks=native_live=duplicate_live=tracked=0;
   m.Parm16.WndProc.hwnd=1;m.Parm16.WndProc.wParam=2;
   m.Parm16.WndProc.wMsg=WM_DDE_EXECUTE;m.Parm16.WndProc.lParam=MAKELONG(0,11);

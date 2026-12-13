@@ -272,6 +272,6 @@ typedef struct _MSGPARAMEX {
     /* DIVERGENCE(MVDM-HOST-DIV-344): NULL HWND can be a valid thread message. */
     BOOL fThunkFailed;
     /* DIV-363: optional owner supplied only by WU32PostMessage. */
-    PVOID ddePostConversion;
+    struct _DDECONVERSION *ddePostConversion;
     BOOL ddePostPacked;
 } MSGPARAMEX;

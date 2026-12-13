@@ -354,11 +354,17 @@ int __cdecl main(void)
             SetLastError(ERROR_ACCESS_DENIED);
             W32CancelDDEPost(&message, &conversion);
             CHECK("post-cancel-error-preserved", GetLastError() == ERROR_ACCESS_DENIED);
-            CHECK("post-cancel-packet-once", packet_frees == old_packets + 1 && !message.ddePostPacked);
+            CHECK("post-cancel-packet-once", packet_frees == old_packets + 1);
             CHECK("post-cancel-native-once", native_frees == old_native + 3 && last_native == 134);
             CHECK("post-cancel-guest-retained", guest_frees == old_guest + 1 && !marked[33]);
-            W32CancelDDEPost(&message, &conversion);
-            CHECK("post-cancel-idempotent", packet_frees == old_packets + 1 && native_frees == old_native + 3);
+            /* The post finalizer runs once per frame. No packet belongs to a new, empty frame. */
+            {
+                MSGPARAMEX empty = {0};
+                empty.Parm16.WndProc.wMsg = WM_DDE_POKE;
+                empty.lParam = 0x1234;
+                W32CancelDDEPost(&empty, &conversion);
+            }
+            CHECK("post-cancel-no-ownership", packet_frees == old_packets + 1 && native_frees == old_native + 3);
             CHECK("post-cancel-empty", !phDDEFirst && !live_nodes && !conversion.Count);
         }
     }

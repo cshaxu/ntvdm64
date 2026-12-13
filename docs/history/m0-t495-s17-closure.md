@@ -320,3 +320,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P75
 
 [WOW message status](../etc/evidence/t495-s17-p75.md) covered ten points. Ledger 3375 / 34858, retained 1838 / 8892. Single publication by owner instruction. S17 continues in P76.
+
+## Reopened P76
+
+[DDE post records](../etc/evidence/t495-s17-p76.md) covered eighteen points. Ledger 3375 / 34852, retained 1838 / 8886. Single publication by owner instruction. S17 continues in P77.
