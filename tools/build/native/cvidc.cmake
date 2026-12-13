@@ -15,7 +15,7 @@ foreach(pair IN ITEMS Simulate=c_cpu_simulate Interrupt=c_cpu_interrupt ClearHwI
     CalcQuickEventInstTime=c_cpu_calc_q_ev_inst_for_time InitIOS=0
     DefineInb=0 DefineInw=0 DefineInd=0 DefineOutb=0 DefineOutw=0 DefineOutd=0
     GetJumpCalibrateVal=c_cpu_q_ev_get_calibration GetJumpInitialVal=mvdm_cvidc_get_jump_restart
-    SetJumpInitialVal=mvdm_cvidc_set_jump_restart SetEOIEnable=setEOIEnableAddr
+    SetJumpInitialVal=0 SetEOIEnable=setEOIEnableAddr
     SetAddProfileData=setAddProfileDataPtr SetMaxProfileData=setMaxProfileDataAddr
     GetAddProfileDataAddr=getAddProfileDataAddr PurgeLostIretHookLine=PurgeLostIretHookLine
     SetSTATUS=mvdm_cvidc_set_status SetAC=0 GetAC=0 GetET=0 GetNE=0 GetWP=0)

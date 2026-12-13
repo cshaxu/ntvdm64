@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P37 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P38 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P37 |
+| Identifier Mode | Ordinary T495 S17 P38 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Audit remaining C-VID CPU provider slots |
+| Objective | Audit C-VID video table binding and private providers |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P37 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P38 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P36](../etc/evidence/t495-s17-p36.md) removed the calibration wrapper and verified HALT.
-Retained scope 1909 / 9412. Package 6570F80E dual-published with 886 units and dual CPU HALT controls.
+[P37](../etc/evidence/t495-s17-p37.md) removed the unused restart setter.
+Retained scope 1909 / 9407. Package E8B95B02 dual-published with 886 units and dual CPU HALT controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

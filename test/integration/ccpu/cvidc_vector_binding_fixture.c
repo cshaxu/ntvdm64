@@ -874,9 +874,14 @@ int main(void)
     CHECK(Video.SetVideolatches==C_Video.SetVideolatches);
     CHECK(Video.setReadPointers==0 && Video.setWritePointers==0 && Video.setMarkPointers==0);
     CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==100);
-    Cpu.SetJumpInitialVal(73);
-    setup_vga_globals();
-    CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==73);
+    {
+        extern ULONG qevJumpRestart;
+        CHECK(Cpu.SetJumpInitialVal == 0);
+        qevJumpRestart = 73;
+        setup_vga_globals();
+        CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==73);
+        qevJumpRestart = 100;
+    }
     for(i=0;i<32;i++) *scratch[i]=100+i;
     for(test=0;test<sizeof(values)/sizeof(values[0]);test++) {
 #include "cvidc_accessor_cases.inc"

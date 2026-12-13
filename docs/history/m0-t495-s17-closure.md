@@ -164,3 +164,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P36
 
 [CPU controls](../etc/evidence/t495-s17-p36.md) verify calibration and HALT wait ownership. Ledger 3451 / 35390, retained scope 1909 / 9412. S17 continues in P37. No Full closure claimed.
+
+## Reopened P37
+
+[CPU controls](../etc/evidence/t495-s17-p37.md) verify read and write slot ownership. Ledger 3451 / 35385, retained scope 1909 / 9407. S17 continues in P38. No Full closure claimed.

@@ -819,11 +819,6 @@ IUH mvdm_cvidc_get_jump_restart(void)
     return (IUH)qevJumpRestart;
 }
 
-void mvdm_cvidc_set_jump_restart(IUH value)
-{
-    qevJumpRestart = (ULONG)value;
-}
-
 static struct CpuPrivateVector CvidCpuPrivate;
 
 static void mvdm_cvidc_set_status(IU16 flags)

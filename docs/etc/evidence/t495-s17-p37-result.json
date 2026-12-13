@@ -1,0 +1,204 @@
+{
+  "package": "E8B95B02-14EB-4D29-8B92-F3D71D0C3B67",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "9BEC82644A61560A3646235CA930678911980CF50ACCB1F60EA43358B887FCB4",
+  "base": "2acf2006d",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1050,
+      "buildMs": 183569,
+      "executionMs": 79761,
+      "elapsedMs": 215188
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35385
+  ],
+  "review": [
+    1909,
+    9407
+  ],
+  "reviewState": {
+    "proven": 305,
+    "pending": 1580,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "0ba92bd21d7b5e61dd2492e1affa7e76b545d1bf7c9f5a94f44e1219b26cef68",
+    "tools/build/native/cvidc.cmake": "8c3b53ad93073a1753e4311d7aee76d76019f4ca66e938ab31945245086f3001",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "08bb0407d4fe617678b210d0c9f13958d6745057db59458fc4e4da8731fc0895",
+    "src/mvdm-host/README.md": "647a83bba307bbc4bd5855fef49bb0f06b6e4b88562c86e27116f23a9af56c92"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      }
+    },
+    "refs": {
+      "spc486": [
+        970,
+        {
+          "obj\\cvidc\\accessfn.obj": [
+            "4CD 00000000 SECTFB notype ()    External     | _host_set_jump_restart"
+          ]
+        }
+      ],
+      "spc386-": [
+        674,
+        {
+          "obj\\cvidc\\accessfn.obj": [
+            "4CD 00000000 SECTFB notype ()    External     | _host_set_jump_restart"
+          ]
+        }
+      ]
+    },
+    "controls": {
+      "control486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "control486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noSet486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noSet486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noRead486ccpu-halt-reset-test": {
+        "exit": 3221225477,
+        "markers": [
+          "exception=c0000005 rva=ffcb0000"
+        ]
+      },
+      "pair486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "control386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noSet386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noRead386ccpu-halt-reset-test": {
+        "exit": 3221225477,
+        "markers": [
+          "exception=c0000005 rva=ff700000"
+        ]
+      },
+      "pair386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "unbound486ccpu-halt-reset-test": {
+        "exit": 3221225477,
+        "markers": [
+          "exception=c0000005 rva=ff500000"
+        ]
+      },
+      "unbound486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 858: Cpu.Video==(IHP)&Video && Cpu.Sas==&Sas && Cpu.Private!=0"
+        ]
+      },
+      "inline486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "inline486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "missingVideo486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "missingVideo486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 873: Video.GetVideolatches==C_Video.GetVideolatches"
+        ]
+      },
+      "unbound386ccpu-halt-reset-test": {
+        "exit": 3221225477,
+        "markers": [
+          "exception=c0000005 rva=ff3f0000"
+        ]
+      },
+      "inline386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "missingVideo386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      }
+    }
+  }
+}
