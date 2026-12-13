@@ -1079,8 +1079,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         PCOPYDATASTRUCT lpCDS32 = NULL;
         PCPDATA pTemp;
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
-        DWORD data16;
-#line 1010
 
         lpmpex->uParam = (LONG) HWND32(wParam);
 
@@ -1092,7 +1090,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
 #line 1014
             GETMISCPTR(lParam, lpCDS16);
             if (!lpCDS16) goto CopyData16Failed;
-            data16 = lpCDS16->lpData;
 #line 1015
             if (lpCDS32 = (PCOPYDATASTRUCT) malloc_w(sizeof(COPYDATASTRUCT))) {
                 lpmpex->MsgBuffer->copydata.header = (DWORD)lpCDS32;
@@ -1103,13 +1100,12 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                     if (lpMem32 = malloc_w(lpCDS32->cbData)) {
                         lpmpex->MsgBuffer->copydata.data = (DWORD)lpMem32;
                         lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_DATA;
-                        GETMISCPTR(data16, lpMem16);
+#line 1019
+                        GETMISCPTR(lpCDS16->lpData, lpMem16);
                         if (!lpMem16) goto CopyData16Failed;
 #line 1020
                         if (lpMem16) {
                             RtlCopyMemory(lpMem32, lpMem16, lpCDS32->cbData);
-                            if (!CopyDataAddNode (hwnd16, wParam, data16, (DWORD) lpMem32, COPYDATA_16)) goto CopyData16Failed;
-                            lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_DATA_NODE;
 #line 1023
                         }
                         FREEMISCPTR(lpMem16);
@@ -1126,7 +1122,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
 #line 1032
             FREEMISCPTR(lpCDS16);
 
-            if (!CopyDataAddNode (hwnd16, wParam, (DWORD) lParam, (DWORD) lpCDS32, COPYDATA_16 | COPYDATA_HEADER)) goto CopyData16Failed;
+            if (!CopyDataAddNode (hwnd16, wParam, (DWORD) lParam, (DWORD) lpCDS32, COPYDATA_16)) goto CopyData16Failed;
             lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_HEADER_NODE;
 #line 1042
         }
@@ -1717,7 +1713,6 @@ VOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex)
             DWORD header = lpmpex->MsgBuffer->copydata.header;
             DWORD data = lpmpex->MsgBuffer->copydata.data;
             lpmpex->MsgBuffer->copydata.flags = 0;
-            if (owned & WOW_COPY_DATA_NODE) CopyDataDeleteNode(hwnd16, wParam, data);
             if (owned & WOW_COPY_HEADER_NODE) CopyDataDeleteNode(hwnd16, wParam, header);
             if (owned & WOW_COPY_DATA) free_w((PVOID)data);
             if (owned & WOW_COPY_HEADER) free_w((PVOID)header);

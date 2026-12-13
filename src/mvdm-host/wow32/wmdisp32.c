@@ -2946,7 +2946,6 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
         else {
           captured = *(PCOPYDATASTRUCT)lpwm32mpex->lParam;
           lpCDS32 = &captured;
-          lpwm32mpex->dwTmp[1] = (DWORD)captured.lpData;
 #line 2878
             vpCDS16 = GlobalAllocLock16(GMEM_DDESHARE, sizeof(COPYDATASTRUCT), &h16);
             lpwm32mpex->Parm16.WndProc.lParam = vpCDS16;
@@ -2969,8 +2968,6 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
                     GETMISCPTR(vpData16, lpMem16);
                     if (lpMem16 && lpCDS32->lpData) {
                         RtlCopyMemory(lpMem16, lpCDS32->lpData, lpCDS32->cbData);
-                        if (!CopyDataAddNode (GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, vpData16, lpwm32mpex->dwTmp[1], 0)) goto CopyDataFailed;
-                        lpwm32mpex->dwParam |= WOW_COPY_DATA_NODE;
 #line 2892
                     }
                     FREEMISCPTR(lpMem16);
@@ -2985,7 +2982,7 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
             }
 
             lpwm32mpex->Parm16.WndProc.lParam = vpCDS16;
-            if (!CopyDataAddNode (GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, vpCDS16, lpwm32mpex->lParam, COPYDATA_HEADER)) goto CopyDataFailed;
+            if (!CopyDataAddNode (GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, vpCDS16, lpwm32mpex->lParam, 0)) goto CopyDataFailed;
             lpwm32mpex->dwParam |= WOW_COPY_HEADER_NODE;
 #line 2906
         }
@@ -2993,8 +2990,6 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
     else {
         owned = lpwm32mpex->dwParam;
         lpwm32mpex->dwParam = 0;
-        if (owned & WOW_COPY_DATA_NODE)
-            CopyDataDeleteNode(GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, lpwm32mpex->dwTmp[1]);
         if (owned & WOW_COPY_HEADER_NODE)
             CopyDataDeleteNode(GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, lpwm32mpex->lParam);
         if (owned & WOW_COPY_DATA) GlobalUnlockFree16(lpwm32mpex->dwTmp[0]);
@@ -3606,7 +3601,7 @@ Err:
 /* DIVERGENCE(MVDM-HOST-DIV-903): original message lifetime ownership. */
 #include "compat/include/wow_worker_state.h"
 /* ADAPTER-WOW-101: capture heap keys in dwTmp[2]. CREATE and clipboard
- * have dedicated cleanup. XP NOTIFY and COPYDATA use dwTmp[1]. */
+ * have dedicated cleanup. XP NOTIFY uses dwTmp[1]. */
 DWORD WINAPI wow_message_heap32(LPWM32MSGPARAMEX message, DWORD value)
 {
     message->dwTmp[2] = value;

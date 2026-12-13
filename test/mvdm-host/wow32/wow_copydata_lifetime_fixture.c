@@ -54,7 +54,6 @@ static BYTE input_bytes[8]={1,2,3,4,5,6,7,8};
 #define THUNKMSG TRUE
 #define UNTHUNKMSG FALSE
 #define COPYDATA_16 1
-#define COPYDATA_HEADER 2
 #define GETHWND16(x) ((WORD)(ULONG_PTR)(x))
 #define HWND32(x) ((HWND)(ULONG_PTR)(WORD)(x))
 #define INT32(x) ((INT)(SHORT)(x))
@@ -104,7 +103,7 @@ static HMEM16 WINAPI GlobalUnlockFree16(VPVOID value){free_w(guest_pointer(value
 static void copy_bytes(void *to,const void *from,SIZE_T bytes){if(copy_fault)RaiseException(0xe0420950,0,0,NULL);memcpy(to,from,bytes);}
 #undef RtlCopyMemory
 #define RtlCopyMemory copy_bytes
-#define GETMISCPTR(v,p) ((p)=guest_pointer((DWORD)(v)))
+#define GETMISCPTR(v,p) ((p)=(v)?guest_pointer((DWORD)(v)):NULL)
 #define FREEMISCPTR(p) ((void)(p))
 #define FREEVDMPTR(p) ((void)(p))
 #define FLUSHVDMPTR(v,n,p) ((void)(p))
@@ -271,7 +270,7 @@ int main(void) {
         CHECK(!plain.fThunkFailed && !out.hwnd && out.wParam==(WPARAM)-1);
         input.message=WM_COPYDATA;input.wParam=2;input.lParam=0x01000000;
         getmsg16((VPMSG16)&input,&out,&success);
-        CHECK(!success.fThunkFailed && !out.hwnd && live==4);
+        CHECK(!success.fThunkFailed && !out.hwnd && live==3);
         wow_message_unwind16(&success);
         reset(1);getmsg16((VPMSG16)&input,&out,&failed);
         CHECK(failed.fThunkFailed && !live);
@@ -282,26 +281,38 @@ int main(void) {
      reset(0);args.f2=WM_USER+2;args.f4=4;
      CHECK(WU32PostAppMessage(&args)==TRUE&&posted==1&&normal_unthunks==1&&!live);
     }
-    for(failure=1;failure<=4;failure++){
+    for(failure=1;failure<=3;failure++){
         reset(failure);a=forward(native);
         __try{CHECK(!WM32CopyData(&a));}__finally{wow_message_unwind32(&a);}
         CHECK(!live&&!pCPDataFirst);
         reset(failure);x=reverse();__try{(void)ThunkMsg16(&x);CHECK(x.fThunkFailed);}__finally{wow_message_unwind16(&x);}CHECK(!live&&!pCPDataFirst);
     }
-    reset(0);a=forward(native);CHECK(WM32CopyData(&a));CHECK(live==4);
+    reset(0);x=reverse();x.Parm16.WndProc.lParam=0;
+    __try{ (void)ThunkMsg16(&x);CHECK(x.fThunkFailed); }
+    __except(GetExceptionCode()==EXCEPTION_ACCESS_VIOLATION?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){CHECK(FALSE);}
+    wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    reset(0);input16.lpData=0;x=reverse();
+    (void)ThunkMsg16(&x);CHECK(x.fThunkFailed);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    reset(4);a=forward(native);CHECK(WM32CopyData(&a)&&attempt==3);
+    CHECK(!memcmp(guest_pointer(a.dwTmp[0]),input_bytes,8));
+    wow_message_unwind32(&a);CHECK(!live&&!pCPDataFirst);
+    reset(4);x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&attempt==3);
+    CHECK(!memcmp(((COPYDATASTRUCT *)x.lParam)->lpData,input_bytes,8));
+    wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    reset(0);a=forward(native);CHECK(WM32CopyData(&a));CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);
     b=forward(native);CHECK(WM32CopyData(&b));CHECK(b.Parm16.WndProc.lParam==a.Parm16.WndProc.lParam&&!b.dwParam);
-    wow_message_unwind32(&b);CHECK(live==4);
+    wow_message_unwind32(&b);CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);
     CHECK(VirtualProtect(native,4096,PAGE_NOACCESS,&protection));
     SetLastError(321);wow_message_unwind32(&a);CHECK(GetLastError()==321&&!live&&!pCPDataFirst);
     CHECK(VirtualProtect(native,4096,PAGE_READWRITE,&protection));
     wow_message_unwind32(&a);CHECK(!live);
-    reset(0);x=reverse();CHECK(ThunkMsg16(&x)==(HWND)1&&!x.fThunkFailed&&live==4);
-    y=reverse();CHECK(ThunkMsg16(&y)==(HWND)1&&!y.MsgBuffer->copydata.flags);wow_message_unwind16(&y);CHECK(live==4);
+    reset(0);x=reverse();CHECK(ThunkMsg16(&x)==(HWND)1&&!x.fThunkFailed&&live==3);
+    y=reverse();CHECK(ThunkMsg16(&y)==(HWND)1&&!y.MsgBuffer->copydata.flags);wow_message_unwind16(&y);CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);
     a=forward((COPYDATASTRUCT *)x.lParam);CHECK(WM32CopyData(&a));CHECK(a.Parm16.WndProc.lParam==0x01000000&&!a.dwParam);
-    wow_message_unwind32(&a);CHECK(live==4);
+    wow_message_unwind32(&a);CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);
     ((COPYDATASTRUCT *)x.lParam)->lpData=(void *)1; /* Release never rereads mutable header. */
     SetLastError(654);wow_message_unwind16(&x);CHECK(GetLastError()==654&&!live&&!pCPDataFirst);wow_message_unwind16(&x);
-    reset(0);CHECK(CopyDataAddNode(1,2,98,98,COPYDATA_HEADER));
+    reset(0);CHECK(CopyDataAddNode(1,2,98,98,0));
     CHECK(!CopyDataDeleteNode(1,2,99));
     CHECK(CopyDataDeleteNode(1,2,98)&&!live&&!pCPDataFirst);
     a=forward(native);copy_fault=TRUE;
@@ -311,22 +322,22 @@ int main(void) {
     reset(0);native->cbData=0;a=forward(native);CHECK(WM32CopyData(&a)&&live==2);wow_message_unwind32(&a);
     input16.cbData=0;x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==2);wow_message_unwind16(&x);
     reset(0);x=reverse();x.Parm16.WndProc.hwnd=0;x.Parm16.WndProc.wMsg=WM_USER+2;CHECK(!ThunkMsg16(&x)&&!x.fThunkFailed);
-    x=reverse();x.Parm16.WndProc.hwnd=0;(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==4);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    x=reverse();x.Parm16.WndProc.hwnd=0;(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==3);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
     {COPYDATASTRUCT embedded={123,8,input_bytes};
      reset(0);native->cbData=sizeof(embedded);native->lpData=&embedded;
-     a=forward(native);CHECK(WM32CopyData(&a)&&live==4);
-     b=forward(&embedded);CHECK(WM32CopyData(&b)&&live==8&&(b.dwParam&WOW_COPY_HEADER));
+     a=forward(native);CHECK(WM32CopyData(&a)&&live==3);
+     b=forward(&embedded);CHECK(WM32CopyData(&b)&&live==6&&(b.dwParam&WOW_COPY_HEADER));
      CHECK((DWORD)b.Parm16.WndProc.lParam!=a.dwTmp[0]);
-     wow_message_unwind32(&b);CHECK(live==4);wow_message_unwind32(&a);CHECK(!live);
+     wow_message_unwind32(&b);CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);wow_message_unwind32(&a);CHECK(!live);
      native->lpData=input_bytes;
     }
     reset(0);embedded16.dwData=123;embedded16.cbData=8;embedded16.lpData=0x02000000u;
     input16.cbData=sizeof(embedded16);input16.lpData=0x03000000u;
-    x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==4);
+    x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==3);
     y=reverse();y.Parm16.WndProc.lParam=0x03000000u;(void)ThunkMsg16(&y);
-    CHECK(!y.fThunkFailed&&live==8&&(y.MsgBuffer->copydata.flags&WOW_COPY_HEADER));
+    CHECK(!y.fThunkFailed&&live==6&&(y.MsgBuffer->copydata.flags&WOW_COPY_HEADER));
     CHECK((DWORD)y.lParam!=x.MsgBuffer->copydata.data);
-    wow_message_unwind16(&y);CHECK(live==4);wow_message_unwind16(&x);CHECK(!live);
+    wow_message_unwind16(&y);CHECK(live==3&&pCPDataFirst&&!pCPDataFirst->Next);wow_message_unwind16(&x);CHECK(!live);
     native->cbData=8;
     cwp_input.hwnd=(HWND)1;cwp_input.message=WM_COPYDATA;cwp_input.wParam=2;cwp_input.lParam=(LPARAM)native;
     filter_input.hwnd=(HWND)1;filter_input.message=WM_COPYDATA;filter_input.wParam=2;filter_input.lParam=(LPARAM)native;
@@ -343,10 +354,10 @@ int main(void) {
         CHECK(caught&&!live&&!pCPDataFirst);
      }
      for(hook_cwp=FALSE;hook_cwp<=TRUE;++hook_cwp){
-        reset(5);hook_mode=0;
+        reset(4);hook_mode=0;
         if(hook_cwp)CHECK(!ThunkCallWndProcHook(0,0,&cwp_input,&hook));else CHECK(!ThunkMsgFilterHook(0,0,&filter_input,&hook));
         /* CWP uses the original non-allocating stack; filter uses malloc16. */
-        CHECK(callbacks==(hook_cwp?1u:0u));
+        CHECK(attempt==(hook_cwp?3u:4u)&&callbacks==(hook_cwp?1u:0u));
         CHECK(!live&&!pCPDataFirst);
      }
     }
@@ -385,6 +396,6 @@ int main(void) {
          cases,errors-prior_errors);
     }
     CHECK(!pCPDataFirst);VirtualFree(native,0,MEM_RELEASE);
-    printf("COPYDATA_LIFETIME errors=%u scenarios=%u directions=2 stages=4 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0\n",errors,scenarios);
+    printf("COPYDATA_LIFETIME errors=%u scenarios=%u directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0\n",errors,scenarios);
     return errors?1:0;
 }

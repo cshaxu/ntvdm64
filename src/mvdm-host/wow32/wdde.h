@@ -80,8 +80,6 @@ typedef struct _CPDATA {
 //
 
 #define COPYDATA_16             0x0001
-#define COPYDATA_HEADER         0x0002
-#line 71
 
 /*----------------------------------------------------------------------------
 |       DDEDATA structure

@@ -3510,3 +3510,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P77](evidence/t495-s17-p77.md) covers notification and heap ownership.
 - [T495 S17 P78](evidence/t495-s17-p78.md) covers nested MDI construction.
 - [T495 S17 P79](evidence/t495-s17-p79.md) covers callback state.
+- [T495 S17 P80](evidence/t495-s17-p80.md) covers COPYDATA alias lifetime.

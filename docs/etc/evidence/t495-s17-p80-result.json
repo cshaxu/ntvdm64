@@ -1,0 +1,492 @@
+{
+  "decisions": {
+    "X06551": "Restore XP forward lookup. The list now contains only headers.",
+    "X06552": "Restore XP reverse lookup. No payload can shadow an embedded header.",
+    "X06554": "Remove the header discriminator after eliminating both payload node producers.",
+    "X06795": "Capture the native record before GlobalAllocLock16 reentry. Keep local ownership for one-shot cleanup.",
+    "X06797": "Remove saved payload key. Only the native header must survive the first guest allocation.",
+    "X06798": "Publish header address and acquisition before the second allocation can fail. Abort if the first allocation fails.",
+    "X06799": "XP loads the header after guest allocation. Late reads fail with a revoked input.",
+    "X06800": "Keep payload address and ownership through exceptional copy and failed header registration.",
+    "X06801": "Do not register native payloads. An embedded header can share the same address. Only headers are looked up.",
+    "X06802": "Missing header registration must reject dispatch or a nested message cannot borrow it. Mark ownership only on success.",
+    "X06803": "Remove payload unregister. Borrowers must not free. Owner releases captured keys without rereading the header.",
+    "X06804": "Return failed construction to the hook or dispatcher on allocation or registry failure.",
+    "X06860": "Drop the guest data key. There is no payload record to match.",
+    "X06862": "An in-flight header must be borrowed independently of the caller. A fresh message can also arrive with no prior mapping.",
+    "X06863": "Keep null header rejection. No early data pointer read is needed.",
+    "X06864": "Record header ownership before later allocation and copy can fail.",
+    "X06865": "Restore XP pointer mapping. Keep payload ownership before copy, and reject nonzero length with no mapped data.",
+    "X06866": "Do not register guest payloads. The XP node would hide an embedded header.",
+    "X06867": "Without this branch the second allocation failure reports success.",
+    "X06868": "Without this branch header allocation failure reports success.",
+    "X06869": "Register only a completed guest header and reject allocation failure. Reuse is handled before allocation.",
+    "X06870": "Shared construction failure exits without publishing a partial header. The owner drains recorded resources.",
+    "X06874": "No payload node deletion. Release only owned native buffers, independently of guest mutation and nested loans.",
+    "X06808": "Correct the scratch comment after removing the payload key. The larger shared cleanup block remains under review.",
+    "X12432": "Split from X06865 by restoring the XP mapping expression. Reject missing payload when length is nonzero. Dropping the check fails the null input control."
+  },
+  "entries": {
+    "X06551": null,
+    "X06552": null,
+    "X06554": null,
+    "X06795": {
+      "id": "X02450",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2868,
+      "current_line": 2935,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06797": {
+      "id": "X02451",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 2878,
+      "current_line": 2947,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06798": {
+      "id": "X02452",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 2879,
+      "current_line": 2951,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06799": {
+      "id": "X02453",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2881,
+      "current_line": 2957,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06800": {
+      "id": "X02454",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 2888,
+      "current_line": 2964,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06801": {
+      "id": "X02455",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2891,
+      "current_line": 2971,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06802": {
+      "id": "X02456",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2905,
+      "current_line": 2985,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06803": {
+      "id": "X02457",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2909,
+      "current_line": 2991,
+      "removed": 11,
+      "added": 7,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06804": {
+      "id": "X02458",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 2923,
+      "current_line": 3001,
+      "removed": 0,
+      "added": 5,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06860": null,
+    "X06862": {
+      "id": "X02488",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 1013,
+      "current_line": 1085,
+      "removed": 1,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06863": {
+      "id": "X02489",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1015,
+      "current_line": 1092,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06864": {
+      "id": "X02490",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1016,
+      "current_line": 1095,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06865": {
+      "id": "X02491",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1019,
+      "current_line": 1101,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06866": {
+      "id": "X02493",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 1022,
+      "current_line": 1109,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06867": {
+      "id": "X02494",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1026,
+      "current_line": 1113,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06868": {
+      "id": "X02495",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1032,
+      "current_line": 1121,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06869": {
+      "id": "X02496",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 1034,
+      "current_line": 1125,
+      "removed": 8,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06870": {
+      "id": "X02497",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1045,
+      "current_line": 1131,
+      "removed": 0,
+      "added": 5,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06874": {
+      "id": "X02501",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 1614,
+      "current_line": 1712,
+      "removed": 12,
+      "added": 8,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06808": {
+      "id": "X02462",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 3517,
+      "current_line": 3600,
+      "removed": 0,
+      "added": 114,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X12432": {
+      "id": "X02492",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1020,
+      "current_line": 1105,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "388cf4a48",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "ACFFCEBA-C6A8-4468-832D-216B5C8D2D10",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "F3166B4B2922D082C3BFECEFD77D7D61585AA5238D393BE6C608EDDD03AEE005"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D9E5B1659D80579D524E84591EE33B763F997A9A8CBCAD5E8378B836BCED79D1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "1A6D76AF0FC20AF4939AE5702A750BE2BFD71FEC079AE3A288A30B798C0CBC9F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "481457FC48572F81684517983DD8312FBFA5210CFEC50B3D2FC61E8331A9B4D0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "DE09CDAC04A899D50DA81442F2CAB2A7803960296DE747AE4BB89D4A395CE4E3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "269CBB1A40E66560C257549799D353709B72F6A81A38B371B40C4006CDFBFA28"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "3363DB9EC8A085C93D9940096F23A6C1F5957455A829C2D2BA2B1FA6FBE58059"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "80FE8350063682B832D44BB5A5A21F48531D79A13E97755133B1194DF47427EC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "7440D9C0D24D5F1F3A0F65F31A4AD09102606D1BC04B0380B7354CB5988082FB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "45BC1AAEF5A00D706E14BFDF58998913FBAF4FA90FB06DD62E3E4A2471C594A4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "3A152364B8975F7988A9C2B3E248B017FC384C104A7D176E97D9A4893B0E9E78"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "657C3199A51BA260FDD883C82BC35C199400F029E9BFF1708DF4712784494753"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "A1462D0A02587EB524F5D72D8A035E965E0844BA8543332A94CA1E6A0DF3F021"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "65E56BE59BC3A5ED9DF8E6BA25D0437FFE557650B19D17CE0378455391E6090C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "65E56BE59BC3A5ED9DF8E6BA25D0437FFE557650B19D17CE0378455391E6090C"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1063,
+    "buildMs": 160678,
+    "executionMs": 85315,
+    "elapsedMs": 195804,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2691,
+      "nonerror_lines": 7282
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 747,
+    "verify": 898,
+    "held": 189
+  },
+  "controls": {
+    "187-base": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0"
+    ],
+    "187-minimal": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0"
+    ],
+    "187-no_filter": [
+      "FAIL line=318 WM32CopyData(&b)&&live==8&&(b.dwParam&WOW_COPY_HEADER)",
+      "FAIL line=319 (DWORD)b.Parm16.WndProc.lParam!=a.dwTmp[0]"
+    ],
+    "187-old_counts": [
+      "FAIL line=274 !success.fThunkFailed && !out.hwnd && live==4",
+      "FAIL line=287 !WM32CopyData(&a)"
+    ],
+    "189-dropheader": [
+      "FAIL line=242 live==0&&pCPDataFirst==NULL",
+      "FAIL line=243 !allocations[i].pointer"
+    ],
+    "189-late": [
+      "FAIL line=263 FALSE",
+      "PRE_REENTRY_HEADER_READ violation=1 rollback_live=1"
+    ],
+    "189-normal": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0"
+    ],
+    "189-omit16": [
+      "FAIL line=288 x.fThunkFailed",
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=1 guest_proof=0"
+    ],
+    "189-omit32": [
+      "FAIL line=288 x.fThunkFailed",
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=1 guest_proof=0"
+    ],
+    "189-uncaptured": [
+      "FAIL line=261 !live&&!pCPDataFirst",
+      "FAIL line=242 live==0&&pCPDataFirst==NULL"
+    ],
+    "189-untracked": [
+      "FAIL line=242 live==0&&pCPDataFirst==NULL",
+      "FAIL line=243 !allocations[i].pointer"
+    ],
+    "189-untracked32": [
+      "FAIL line=261 !live&&!pCPDataFirst",
+      "FAIL line=242 live==0&&pCPDataFirst==NULL"
+    ],
+    "190-minimal": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0"
+    ],
+    "190-no_header_check": [
+      "FAIL line=292 FALSE",
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=1 guest_proof=0"
+    ],
+    "190-null_data": [
+      "FAIL line=295 x.fThunkFailed",
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=1 guest_proof=0"
+    ],
+    "190-unchecked16": [],
+    "190-unchecked32": []
+  },
+  "registration_failures": {
+    "unchecked16": 82,
+    "unchecked32": 81
+  },
+  "extra": [
+    "FILTER_SELECTOR cases=14 entry_values=2 modes=7 errors=0 guest_proof=0",
+    "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+    "COPYDATA_LIFETIME errors=0 scenarios=63 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0",
+    "PASS wow-copydata-lifetime"
+  ],
+  "before_extra": {
+    "src/mvdm-host/wow32/wmsg16.c": "eb79a34eca7b9f4189632cfd910c670e91d072599fc2dc33007b71b732cbceec",
+    "src/mvdm-host/wow32/wmdisp32.c": "debfad52e768330692ce9c5f4bd883a0a316b227f321c249b52bec17182beade",
+    "src/mvdm-host/wow32/wdde.h": "9ff252414dc8496694dff067aa02ce7f1610e63d8af42a2174ed30b7fb52d06f",
+    "src/mvdm-host/wow32/wdde.c": "6371bbafbed238070bff1b724ae74bb670f106c117c68980463e6c416067e38f",
+    "src/compat/include/wow_message_progress.h": "f311f7af1337ae67c80c8b9f9578afa891ce9a1b73c3ec6e7dd7f47e65f971af",
+    "test/mvdm-host/wow32/wow_copydata_lifetime_fixture.c": "84e98ff109557f3b9517c0e4c2e660dc4e053f685eaec6edce4a5700390eeb01",
+    "test/support/unit/verify-native-contracts.mjs": "57f05f07246cf5348086adec74e4afd8ee168d4f07b54a38eedd3c4a91a4ff04"
+  },
+  "final": {
+    "src/mvdm-host/wow32/wmsg16.c": "eb79a34eca7b9f4189632cfd910c670e91d072599fc2dc33007b71b732cbceec",
+    "src/mvdm-host/wow32/wmdisp32.c": "debfad52e768330692ce9c5f4bd883a0a316b227f321c249b52bec17182beade",
+    "src/mvdm-host/wow32/wdde.h": "9ff252414dc8496694dff067aa02ce7f1610e63d8af42a2174ed30b7fb52d06f",
+    "src/mvdm-host/wow32/wdde.c": "6371bbafbed238070bff1b724ae74bb670f106c117c68980463e6c416067e38f",
+    "src/compat/include/wow_message_progress.h": "f311f7af1337ae67c80c8b9f9578afa891ce9a1b73c3ec6e7dd7f47e65f971af",
+    "test/mvdm-host/wow32/wow_copydata_lifetime_fixture.c": "bce20fdcf920151b7df2443667f3325cc6b9eb1b89dca60f79318bcad4a777ed",
+    "test/support/unit/verify-native-contracts.mjs": "8b85b31ffdf85e69f6a89b603a3860bbcd6e5c045e19a6bd646511443c717f6a"
+  }
+}

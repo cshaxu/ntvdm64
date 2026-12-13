@@ -1111,8 +1111,6 @@ VPVOID CopyDataFindData16 (HWND16 To_hwnd, HWND16 From_hwnd, DWORD Mem)
     while (pTemp) {
         if ((pTemp->To_hwnd == To_hwnd) &&
             (pTemp->From_hwnd == From_hwnd) &&
-            (pTemp->Flags & COPYDATA_HEADER) &&
-#line 993
             (pTemp->Mem32 == Mem)) {
                 return (pTemp->Mem16);
         }
@@ -1133,8 +1131,6 @@ PCPDATA CopyDataFindData32 (HWND16 To_hwnd, HWND16 From_hwnd, DWORD Mem)
     while (pTemp) {
         if ((pTemp->To_hwnd == To_hwnd) &&
             (pTemp->From_hwnd == From_hwnd) &&
-            (pTemp->Flags & COPYDATA_HEADER) &&
-#line 1013
             (pTemp->Mem16 == Mem)) {
                 return (pTemp);
         }
