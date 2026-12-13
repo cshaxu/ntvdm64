@@ -462,7 +462,7 @@ GLOBAL IU8 pf_table[] =
  */
 LOCAL IU32 cpu_heartbeat;
 LOCAL IU32 cpu_calibration_count;
-GLOBAL IU32 c_cpu_q_ev_get_calibration IFN0()
+GLOBAL IUH c_cpu_q_ev_get_calibration IFN0()
 {
    IU32 count = cpu_calibration_count;
    cpu_calibration_count = 0;

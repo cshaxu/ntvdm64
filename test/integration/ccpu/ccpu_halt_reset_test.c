@@ -21,6 +21,11 @@ extern void c_cpu_init(void);
 extern void c_cpu_simulate(void);
 extern void c_cpu_interrupt(enum CPU_INT_TYPE, unsigned short);
 extern uint32_t c_cpu_q_ev_get_count(void);
+extern void InitPerfCounter(void);
+extern void q_event_init(void);
+extern LONGLONG add_q_event_t(void (*)(long), unsigned long, long);
+static volatile LONG quick_fired;
+static void halt_quick(long param) { InterlockedExchange(&quick_fired, param); }
 extern void c_setIP(unsigned short);
 extern unsigned short c_getAX(void);
 extern void c_sas_stores(uint32_t, unsigned char *, uint32_t);
@@ -211,9 +216,6 @@ static int stale_pic_notification(void)
     };
     uint32_t hook = 0;
     c_cpu_init();
-    /* This fixture previously used no PIC. Its production host lock must be
-     * initialized before the actual intack path, just as in worker startup. */
-    InitializeIcaLock();
     ica0_init();
     ica1_init();
     if (ica_intack(&hook) != -1) return 0;
@@ -235,15 +237,18 @@ static DWORD WINAPI raise_reset(void *context)
         if (parsed >= 1 && parsed <= 5000)
             delay = (DWORD)parsed;
     }
-    while (*entered != 1) {
-        if (GetTickCount() - start > 5000) return 1;
+    while (*entered != 1 || !quick_fired) {
+        if (GetTickCount() - start > 5000) {
+            c_cpu_interrupt(CPU_HW_RESET, 0);
+            return 1;
+        }
         Sleep(1);
     }
-    /* Guest writes marker immediately before HLT; allow it to enter wait. */
+    /* HALT must dispatch the queued callback before the reset wakes it. */
     Sleep(delay);
     halt_quick_count_before_reset = c_cpu_q_ev_get_count();
     c_cpu_interrupt(CPU_HW_RESET, 0);
-    return 0;
+    return quick_fired == 42 && !halt_quick_count_before_reset ? 0 : 2;
 }
 
 static LONG WINAPI report_exception(EXCEPTION_POINTERS *e)
@@ -332,6 +337,11 @@ int main(void)
     CopyMemory(c_GetPhyAdd(0xf1000), program, sizeof(program));
     CopyMemory(c_GetPhyAdd(0xffff0), reset_vector, sizeof(reset_vector));
     *c_GetPhyAdd(0x200) = 0;
+    InitializeIcaLock();
+    InitPerfCounter();
+    q_event_init();
+    add_q_event_t(halt_quick, 1000, 42);
+    if (c_cpu_q_ev_get_count() <= 3) return 15;
     producer = CreateThread(NULL, 0, raise_reset, c_GetPhyAdd(0x200), 0, NULL);
     if (!producer) return 4;
     c_setIP(0x1000);
@@ -347,6 +357,15 @@ int main(void)
     /* BEEF proves execution restarted at the actual c_cpu_reset vector;
      * DEAD means it merely left HLT and continued after the instruction. */
     if (ax != 0xbeef || producer_result != 0) return 1;
+    /* Only one sample may be consumed before the next CPU tick. */
+    {
+        extern int qevCalibCycle;
+        extern void quick_tick_recalibrate(void);
+        quick_tick_recalibrate();
+        if (qevCalibCycle != 1) return 16;
+        quick_tick_recalibrate();
+        if (qevCalibCycle != 1) return 17;
+    }
     if (!debug_fault_cancellation()) return 7;
     report("S38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\n");
     if (!debug_resume_flag()) return 8;

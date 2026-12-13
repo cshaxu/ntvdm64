@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <assert.h>
+typedef unsigned int IUH;
 typedef unsigned long IUM32;
 typedef int IBOOL;
 typedef unsigned long IU32;
@@ -23,14 +24,14 @@ static void host_timer_event(void) { ++ticks; }
 static void host_sigio_event(void) { ++io_calls; if (io_reassert) { io_reassert=0; c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK); } }
 static void force_yoda(void) { ++sad; }
 #define GET_IF() interrupt_enabled
-#define SYNCH_TICK() do { if (++steps == 1) c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK); assert(steps < 4); } while (0)
+#define SYNCH_TICK() do { ++steps; if (cpu_heartbeat <= 1) c_cpu_raise_event(CPU_RESET_EXCEPTION_MASK); assert(steps < 4); } while (0)
 static BOOL quick_mode;
 static IU32 cpu_heartbeat;
 static unsigned quick_dispatches;
 static void dispatch_q_event(void) { ++quick_dispatches; }
 #include "event-calibration.inc"
 #include "event-quick-tick.inc"
-static unsigned c_cpu_q_ev_get_count(void) { return 0; }
+static unsigned c_cpu_q_ev_get_count(void) { return cpu_heartbeat; }
 static void mvdm_softpc_ccpu_wait_for_event(void) { assert(0); }
 static void halt_consumer(void) {
 #include "event-halt.inc"
@@ -147,7 +148,9 @@ int main(void) {
   quick_arm_interleaving();
   quick_escape_contract();
   cpu_interrupt_map = 0; steps = 0;
-  halt_consumer(); /* first tick raises RESET while halted */
+  cpu_heartbeat = 3; quick_dispatches = 0;
+  halt_consumer(); /* Two nonempty ticks must not enter the idle wait. */
+  assert(steps == 3 && quick_dispatches == 1 && cpu_heartbeat == 0);
   assert(c_cpu_q_ev_get_calibration() > 0);
   assert(c_cpu_q_ev_get_calibration() == 0);
   reset_consumer();

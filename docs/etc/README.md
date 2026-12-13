@@ -3460,3 +3460,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P33](evidence/t495-s17-p33.md) records CCPU debug event controls.
 - [T495 S17 P34](evidence/t495-s17-p34.md) records CCPU event ownership.
 - [T495 S17 P35](evidence/t495-s17-p35.md) records CCPU event observation.
+- [T495 S17 P36](evidence/t495-s17-p36.md) records CPU calibration and HALT.

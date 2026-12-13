@@ -1,0 +1,390 @@
+{
+  "package": "6570F80E-F64E-4E6F-9528-DC447CDEFC58",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "750377B14DC9A8DD2EC8EF1B837EDA14BC2DED3995809076C1DC628C85AE13C1",
+  "base": "570ac3107",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1312,
+      "buildMs": 180244,
+      "executionMs": 85611,
+      "elapsedMs": 215840
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35390
+  ],
+  "review": [
+    1909,
+    9412
+  ],
+  "reviewState": {
+    "proven": 304,
+    "pending": 1581,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "e38cce0c9cc29f862a409d3d0f0ac8c305fca8ca3d0168f72bc288be6a22d236",
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "bfbe9ea08b42b6684e728e8ebbd1f69c9737f10a1fb78600ee23e8ea0ff3327c",
+    "tools/build/native/cvidc.cmake": "b277b18d7cf7f8ed0f5ab0e6ddb4bf8f0d573cf374e176658c833bfc6fac7353",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c": "0ccbeb2b55349872e6cde1006cc00eba9327a4ccc76439f22c2625cba036fe10",
+    "test/integration/ccpu/ccpu_halt_reset_test.c": "5b4b3cd2706daa92fec8ca126f369b96541b7494a07da9e922242ba21ab40106"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      }
+    },
+    "timingColumns": [
+      "exit",
+      "wallMs",
+      "cpuMs",
+      "resetVectorAndProducer"
+    ],
+    "timings": {
+      "control386": [
+        [
+          0,
+          647,
+          31.25,
+          true
+        ],
+        [
+          0,
+          501,
+          15.625,
+          true
+        ],
+        [
+          0,
+          497,
+          31.25,
+          true
+        ],
+        [
+          0,
+          499,
+          46.875,
+          true
+        ]
+      ],
+      "xp386": [
+        [
+          0,
+          610,
+          515.625,
+          true
+        ],
+        [
+          0,
+          495,
+          484.375,
+          true
+        ],
+        [
+          0,
+          515,
+          484.375,
+          true
+        ],
+        [
+          0,
+          498,
+          500.0,
+          true
+        ]
+      ],
+      "direct386": [
+        [
+          0,
+          609,
+          46.875,
+          true
+        ],
+        [
+          0,
+          488,
+          31.25,
+          true
+        ],
+        [
+          0,
+          551,
+          62.5,
+          true
+        ],
+        [
+          0,
+          500,
+          46.875,
+          true
+        ]
+      ],
+      "noSignal386": [
+        [
+          "timeout",
+          3120,
+          31.25,
+          false
+        ]
+      ],
+      "control486": [
+        [
+          0,
+          598,
+          46.875,
+          true
+        ],
+        [
+          0,
+          500,
+          15.625,
+          true
+        ],
+        [
+          0,
+          499,
+          31.25,
+          true
+        ],
+        [
+          0,
+          499,
+          15.625,
+          true
+        ]
+      ],
+      "xp486": [
+        [
+          0,
+          628,
+          468.75,
+          true
+        ],
+        [
+          0,
+          486,
+          468.75,
+          true
+        ],
+        [
+          0,
+          501,
+          484.375,
+          true
+        ],
+        [
+          0,
+          497,
+          484.375,
+          true
+        ]
+      ],
+      "direct486": [
+        [
+          0,
+          599,
+          31.25,
+          true
+        ],
+        [
+          0,
+          497,
+          15.625,
+          true
+        ],
+        [
+          0,
+          497,
+          31.25,
+          true
+        ],
+        [
+          0,
+          500,
+          15.625,
+          true
+        ]
+      ],
+      "noSignal486": [
+        [
+          "timeout",
+          3130,
+          46.875,
+          false
+        ]
+      ]
+    },
+    "medianCPU": {
+      "control386": 31.25,
+      "xp386": 492.1875,
+      "direct386": 46.875,
+      "control486": 23.4375,
+      "xp486": 476.5625,
+      "direct486": 23.4375
+    },
+    "controls": {
+      "qclock386": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "qclock486": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "qblock386": {
+        "exit": 1,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=2 quick=97"
+        ]
+      },
+      "qblock486": {
+        "exit": 1,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=2 quick=97"
+        ]
+      },
+      "qfinal386": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "qfinal486": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "qmissing386": {
+        "exit": 1,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=1 quick=0"
+        ]
+      },
+      "qmissing486": {
+        "exit": 1,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=1 quick=0"
+        ]
+      },
+      "ccount386": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "ccount486": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "stale386": {
+        "exit": 17,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "stale486": {
+        "exit": 17,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "heartbeat386": {
+        "exit": 16,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=0 old=1000 next=1000"
+        ]
+      },
+      "heartbeat486": {
+        "exit": 16,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=0 old=1000 next=1000"
+        ]
+      },
+      "notick386": {
+        "exit": 16,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=0 old=1000 next=1000"
+        ]
+      },
+      "notick486": {
+        "exit": 16,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=0 old=1000 next=1000"
+        ]
+      },
+      "typed386": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "typed486": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "badtype386": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      },
+      "badtype486": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+          "CAL cycle=1 old=1000 next=3250"
+        ]
+      }
+    }
+  }
+}
