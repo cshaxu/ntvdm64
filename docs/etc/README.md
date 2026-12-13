@@ -3475,3 +3475,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P48](evidence/t495-s17-p48.md) records stack restoration and guest LDT controls.
 - [T495 S17 P49](evidence/t495-s17-p49.md) records WOW page domain and DOSX frame controls.
 - [T495 S17 P50](evidence/t495-s17-p50.md) records guest callback flag controls.
+- [T495 S17 P51](evidence/t495-s17-p51.md) records DPMI frame width controls.

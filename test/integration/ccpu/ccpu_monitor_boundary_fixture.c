@@ -948,7 +948,17 @@ static int dpmi_int31_return_frame(void)
                 report("FAIL DPMI_INT31_RETURN software interrupt was not dispatched\n");
                 return 0;
             }
-            sp=c_getESP()-sizeof(USHORT);
+            /* Check the producer independently of the paired return decoder. */
+            sp=c_getESP();
+            if(sp!=0x800-(wide ? 12 : 6))return 0;
+            if(wide) {
+                const ULONG *frame=(const ULONG *)c_GetPhyAdd(sp);
+                if(frame[0]!=0x145 || frame[1]!=0x1f || frame[2]!=(flags&~0x4000u))return 0;
+            } else {
+                const USHORT *frame=(const USHORT *)c_GetPhyAdd(sp);
+                if(frame[0]!=0x145 || frame[1]!=0x1f || frame[2]!=(USHORT)(flags&~0x4000u))return 0;
+            }
+            sp-=sizeof(USHORT);
             *(USHORT *)c_GetPhyAdd(sp)=0x27; /* PMIntr31 pushes DS. */
             c_setESP(sp);
             DpmiInt31Entry();

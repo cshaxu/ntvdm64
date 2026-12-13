@@ -220,3 +220,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P50
 
 [CPU controls](../etc/evidence/t495-s17-p50.md) verify callback PUSHF and frame restoration. Ledger 3450 / 35351, retained scope 1908 / 9375. S17 continues in P51. No Full closure claimed.
+
+## Reopened P51
+
+[CPU controls](../etc/evidence/t495-s17-p51.md) verify handler-sized interrupt delivery and return. Ledger 3450 / 35340, retained scope 1908 / 9364. S17 continues in P52. No Full closure claimed.

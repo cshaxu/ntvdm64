@@ -166,17 +166,11 @@ BuildStackFrame(
     ULONG *pNewSP
     )
 {
-    return BuildStackFrameWithWidth(StackUnits, CurrentAppFlags != 0,
-        pVdmStackPointer, pNewSP);
+    return BuildStackFrameWithWidth(StackUnits, Frame32, pVdmStackPointer, pNewSP);
 }
 
-BOOL
-BuildStackFrameWithWidth(
-    ULONG StackUnits,
-    BOOL WideFrame,
-    PUCHAR *pVdmStackPointer,
-    ULONG *pNewSP
-    )
+BOOL BuildStackFrameWithWidth(ULONG StackUnits, BOOL WideFrame,
+    PUCHAR *pVdmStackPointer, ULONG *pNewSP)
 #line 168
 /*++
 
@@ -390,16 +384,15 @@ SimulateCallWithIretFrame(
 }
 
 VOID
-SimulateIret(IRET_BEHAVIOR fdsp)
+SimulateIret(
+    IRET_BEHAVIOR fdsp
+    )
 {
     SimulateIretWithWidth(fdsp, Frame32);
 }
 
-#line 377
-VOID
-SimulateIretWithWidth(
-    IRET_BEHAVIOR fdsp, BOOL WideFrame
-    )
+VOID SimulateIretWithWidth(IRET_BEHAVIOR fdsp, BOOL WideFrame)
+#line 381
 /*++
 
 Routine Description:
