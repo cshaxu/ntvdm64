@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P9 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P10 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P9 |
+| Identifier Mode | Ordinary T495 S17 P10 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Recheck button lifetime guards with callback and caller controls |
+| Objective | Audit XP host declarations at the WOW and debugger ABI boundaries |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | Correct capture ownership, no retired access, balanced DCs |
+| Expected Markers | Production call targets and symbol decoration, no new ABI |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P9 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P10 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Button state retirement, capture, painting and device context release |
+| Similar-Issue Sweep | All consumers of the host register and DOS headers, including debugger units |
 
-[P8](../etc/evidence/t495-s17-p8.md) removed a redundant sound service wrapper.
-Retained scope 1917 / 9503. Package 6720ACBC dual-published with 883 units.
+[P9](../etc/evidence/t495-s17-p9.md) simplified button atlas geometry.
+Retained scope 1917 / 9500. Package 4D2218F5 dual-published with 883 units.
 
 **M0 T496 S5 closed. S6 admitted for T496 by the owner.**
 [S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98

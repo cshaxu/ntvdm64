@@ -52,3 +52,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P8
 
 [DSP wake controls](../etc/evidence/t495-s17-p8.md) confirm direct SIGIO service after a partial PCM write. Ledger 3460 / 35481, retained scope 1917 / 9503. S17 continues in P9. No Full closure claimed.
+
+## Reopened P9
+
+[Button controls](../etc/evidence/t495-s17-p9.md) cover atlas geometry and reentrant destruction. Ledger 3460 / 35478, retained scope 1917 / 9500. S17 continues in P10. No Full closure claimed.

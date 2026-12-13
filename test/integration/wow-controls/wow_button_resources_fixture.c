@@ -170,8 +170,10 @@ static void native_images(void)
         {
             wow_button_resources demand = {0};
             CHECK(wow_button_resources_initialize(&demand));
+            draws = 0;
             CHECK(wow_button_resources_blit(&demand, target, 0, 0, 13, 13,
                 demand.bm[i].x, demand.bm[i].y, SRCCOPY));
+            CHECK(draws == 1);
             wow_button_resources_release(&demand);
         }
         for (y = 0; y < 13; ++y) for (x = 0; x < 13; ++x)

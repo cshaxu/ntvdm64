@@ -3423,3 +3423,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P6](evidence/t495-s17-p6.md) records XP declaration comment controls and the ongoing review.
 - [T495 S17 P7](evidence/t495-s17-p7.md) records XP declaration and ABI controls and the ongoing review.
 - [T495 S17 P8](evidence/t495-s17-p8.md) records partial PCM and SIGIO controls and the ongoing review.
+- [T495 S17 P9](evidence/t495-s17-p9.md) records button atlas and retirement controls and the ongoing review.

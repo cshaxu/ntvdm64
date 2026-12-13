@@ -30,8 +30,7 @@ static BOOL WINAPI wow_original_button_render(HDC dc, const RECT *region)
     for (i = OBI_RADIOMASK; i <= OBI_3STATE_CDI; ++i) {
         OEMBITMAPINFO *image = &wow_button_images[i];
         RECT rect = {image->x, image->y, image->x + image->cx, image->y + image->cy};
-        if (i >= OBI_3STATE && !(sysBmpStyles[i - OBI_RADIOMASK][1] & DFCS_CHECKED))
-            continue;
+        if (image->y != (int)(i - OBI_RADIOMASK) * image->cy) continue; /* shared row */
         if (region && (rect.right <= region->left || rect.left >= region->right ||
                 rect.bottom <= region->top || rect.top >= region->bottom)) continue;
         if (!DrawFrameControl(dc, &rect, sysBmpStyles[i - OBI_RADIOMASK][0],
@@ -47,13 +46,11 @@ const wow_button_resource_provider *WINAPI wow_original_button_resources(void)
     };
     for (i = OBI_RADIOMASK; i <= OBI_3STATE_CDI; ++i) {
         OEMBITMAPINFO *image = &wow_button_images[i];
-        if (i >= OBI_3STATE && !(sysBmpStyles[i - OBI_RADIOMASK][1] & DFCS_CHECKED))
-            *image = wow_button_images[i - (OBI_3STATE - OBI_CHECK)];
-        else {
-            image->x = 0;
-            image->y = (i - OBI_RADIOMASK) * 13;
-            image->cx = image->cy = 13;
-        }
+        UINT row = i - OBI_RADIOMASK;
+        if (i >= OBI_3STATE && !(sysBmpStyles[row][1] & DFCS_CHECKED))
+            row -= OBI_3STATE - OBI_CHECK;
+        image->y = row * value.width;
+        image->cx = image->cy = value.width;
     }
     return &value;
 }

@@ -55,7 +55,8 @@ static LRESULT CALLBACK proc(HWND w,UINT m,WPARAM p,LPARAM l)
     if(w==parent && m==WM_COMMAND) {
         ++notifications;
         if(!IsWindow((HWND)l))++after_death;
-        if((mode==8 || (mode==12 && HIWORD(p)==BN_PAINT)) && !fired)retire();
+        if(!fired && (mode==8 || (mode==12 && HIWORD(p)==BN_PAINT) ||
+                      (mode==13 && HIWORD(p)==BN_PUSHED))) retire();
         return 0;
     }
     if (m == WM_CTLCOLORBTN) {
@@ -227,6 +228,18 @@ int __cdecl main(void)
     __except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
     CHECK(fired==1 && notifications==1 && !exception && !data.spwnd && !after_death);
     CHECK(DeleteDC(dc));mode=0;ReleaseCapture();expected=NULL;
+
+    /* BM_SETSTATE acquires a DC before notifying the parent. */
+    setup(); control.wnd.style=WS_VISIBLE|WS_CHILD|BS_USERBUTTON;
+    control.wnd.spwndParent=&parent_view;
+    mode=13; fired=logical_frees=notifications=after_death=exception=0;
+    i=acquired;
+    __try { ButtonWndProcWorker(&control.wnd,BM_SETSTATE,TRUE,0,FALSE); }
+    __except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
+    CHECK(fired==1 && notifications==1 && !exception && !data.spwnd && !after_death);
+    CHECK(acquired==i+1 && released==acquired && GetCapture()==other);
+    printf("notify_dc=%08lx fired=%u acquired=%u released=%u\n",exception,fired,acquired,released);
+    mode=0; ReleaseCapture();expected=NULL;
 
     /* Native UI-state is authoritative; retained WND private bits cannot
      * substitute for it. Exercise both transitions and the XP flag binding. */
