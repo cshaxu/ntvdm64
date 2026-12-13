@@ -2560,9 +2560,6 @@ GLOBAL VOID KbdResume(VOID)
 {
     WaitKbdHdw(0xffffffff);
     bKbdEoiPending = FALSE;
-    kbd_output_data_read = FALSE;
-    kbd_output_irq_acknowledged = FALSE;
-#line 3071
     bKbdIntHooked = FALSE;
     bBiosBufferSpace = TRUE;
     if (!keyboard_interface_disabled && output_full)

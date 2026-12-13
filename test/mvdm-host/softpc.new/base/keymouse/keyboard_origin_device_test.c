@@ -79,6 +79,7 @@ static void do_host_key_up(int key)
 #include "keyboard_device_output.inc"
 #include "keyboard_device_continue.inc"
 #include "keyboard_device_eoi.inc"
+#include "keyboard_device_resume.inc"
 #include "keyboard_origin_pending.inc"
 static void replay(void) { int i;
 #include "keyboard_device_replay.inc"
@@ -141,7 +142,9 @@ int main(void)
     CHECK(!PendingKeyboardHistory());
     kbd_output_data_read=kbd_output_irq_acknowledged=1;
     Reset6805and8042();CHECK(reset_pending_irq_calls==1);
-    CHECK(!PendingKeyboardHistory());
+    bKbdEoiPending=1;
+    KbdResume();
+    CHECK(!bKbdEoiPending && !output_full && !PendingKeyboardHistory());
     AddTo6805BuffImm(0xfa);
     CHECK(!output_full && !PendingKeyboardHistory());
     continue_output();

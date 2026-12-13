@@ -1,0 +1,170 @@
+{
+  "package": "A0BD7750-A5CB-47F5-9EA2-5C367678EBA6",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "B3D3B064DA3EB939AE8E3949DBF2AE0215E8DFEA387B869235A9F5AA5A644DEB",
+  "base": "03680493b",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Targeted controller/PIC both profiles",
+  "ledger": [
+    3454,
+    35416
+  ],
+  "review": [
+    1912,
+    9438
+  ],
+  "reviewState": {
+    "proven": 275,
+    "pending": 1613,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/keymouse/keyba.c": "d5bce4052de0f7e3e3967ac3230fe524e0ac3150f67baf94f559d0c785e6d81f",
+    "tools/build/fixtures/keyboard-tests.cmake": "1cbaae4e2f743e0f49753f1ba6655e0e9fffe11a5338c5c77f34ec19bf265848",
+    "test/integration/ccpu/keyboard_controller_pic_test.c": "22bc8ec56b5946f054f96c7ea70fd1ad459cb2ec0d6e871fc301215296f7e6f0",
+    "test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c": "fd4ddf2cbb6a87a89c59972d1f5b67c550f40d10877a029450de98937284e344",
+    "test/integration/observation/verify-keyboard-controller-pic.cmake": "487dfd327e7e118cceb6911f12c75c15e0b56cc4ebc2436fea0aca1370b79d76"
+  },
+  "controls": {
+    "ledger": {
+      "X02508": "Restored all of XP KbdResume. Initialization starts blocked. DOS resume follows CalcNumberOfUnusedKeyEvents and device reset. Port state belongs to do_q_int. Synthetic direct resume of a live byte violates this caller sequence.",
+      "X02475": "Per-byte reinitialization is required even with XP resume. Omitting both flags failed progression on both CPUs. Alternatives for representing state are pending."
+    },
+    "profiles": [
+      386,
+      486
+    ],
+    "controls": {
+      "now386": [
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=0"
+      ],
+      "now486": [
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=0"
+      ],
+      "xp386": [
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=0"
+      ],
+      "xp486": [
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=0"
+      ],
+      "noenqueue386": [
+        "FAIL line 141: delayed_calls && bDelayIntPending",
+        "FAIL line 157: bKbdEoiPending && (pic(0x0a) & 2)",
+        "FAIL line 159: ica_intack(&hook) == 9",
+        "FAIL line 161: eoi_calls == before + 1 && !bKbdEoiPending",
+        "FAIL line 163: (value & 1) && output_full",
+        "FAIL line 164: (value & 1) && output_full",
+        "FAIL line 170: bKbdEoiPending && bDelayIntPending",
+        "FAIL line 183: output_full && (unsigned char)output_contents == 0xfa && bKbdEoiPending",
+        "FAIL line 186: eoi_calls == before + 1 && !output_full && !bKbdEoiPending",
+        "FAIL line 194: output_full && bKbdEoiPending",
+        "FAIL line 197: value == input_port_val && bKbdEoiPending && eoi_calls == before",
+        "FAIL line 198: ica_intack(&hook) == 9",
+        "FAIL line 200: eoi_calls > before && output_full && (unsigned char)output_contents == 0xfe",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 224: ica_intack(&hook)==9",
+        "FAIL line 231: bKbdEoiPending && (pic(0x0a) & 2)",
+        "FAIL line 232: ica_intack(&hook)==9",
+        "FAIL line 240: output_full && bKbdEoiPending",
+        "FAIL line 251: ica_intack(&hook)==9",
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=28"
+      ],
+      "noenqueue486": [
+        "FAIL line 141: delayed_calls && bDelayIntPending",
+        "FAIL line 157: bKbdEoiPending && (pic(0x0a) & 2)",
+        "FAIL line 159: ica_intack(&hook) == 9",
+        "FAIL line 161: eoi_calls == before + 1 && !bKbdEoiPending",
+        "FAIL line 163: (value & 1) && output_full",
+        "FAIL line 164: (value & 1) && output_full",
+        "FAIL line 170: bKbdEoiPending && bDelayIntPending",
+        "FAIL line 183: output_full && (unsigned char)output_contents == 0xfa && bKbdEoiPending",
+        "FAIL line 186: eoi_calls == before + 1 && !output_full && !bKbdEoiPending",
+        "FAIL line 194: output_full && bKbdEoiPending",
+        "FAIL line 197: value == input_port_val && bKbdEoiPending && eoi_calls == before",
+        "FAIL line 198: ica_intack(&hook) == 9",
+        "FAIL line 200: eoi_calls > before && output_full && (unsigned char)output_contents == 0xfe",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 70: output_full && bKbdEoiPending",
+        "FAIL line 224: ica_intack(&hook)==9",
+        "FAIL line 231: bKbdEoiPending && (pic(0x0a) & 2)",
+        "FAIL line 232: ica_intack(&hook)==9",
+        "FAIL line 240: output_full && bKbdEoiPending",
+        "FAIL line 251: ica_intack(&hook)==9",
+        "KEYBOARD_PIC_PROFILE assertions=104 failures=28"
+      ]
+    },
+    "synthetic": {
+      "now386": [
+        "REARM full=1 pending=0 byte=fa delay=0 irr=02 isr=00",
+        "REARM read=fa"
+      ],
+      "now486": [
+        "REARM full=1 pending=0 byte=fa delay=0 irr=02 isr=00",
+        "REARM read=fa"
+      ],
+      "noread386": [
+        "REARM full=1 pending=1 byte=fe delay=1 irr=02 isr=00",
+        "REARM read=fe"
+      ],
+      "noread486": [
+        "REARM full=1 pending=1 byte=fe delay=1 irr=02 isr=00",
+        "REARM read=fe"
+      ]
+    },
+    "386": {
+      "result": "pass",
+      "profile": "x86 /MT NTVDM CCPU40",
+      "assertions": 104,
+      "executable_sha256": "53e6db6149a9ebe63919e143205b8647d1f1905d731fce19e28496471a77cfcb",
+      "keyba_sha256": "d5bce4052de0f7e3e3967ac3230fe524e0ac3150f67baf94f559d0c785e6d81f",
+      "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+    },
+    "486": {
+      "result": "pass",
+      "profile": "x86 /MT NTVDM CCPU40",
+      "assertions": 104,
+      "executable_sha256": "dce921b7ed57acc644abfbec61ae69de3fd7ed6d0f43df2c0cdf6e77177d5248",
+      "keyba_sha256": "d5bce4052de0f7e3e3967ac3230fe524e0ac3150f67baf94f559d0c785e6d81f",
+      "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+    }
+  }
+}

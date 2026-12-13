@@ -55,6 +55,7 @@ keyboard_slice(keyboard_device_translate "${keyboard}" "LOCAL half_word translat
 keyboard_function(keyboard_device_output "${keyboard}" "LOCAL VOID do_q_int")
 keyboard_slice(keyboard_device_continue "${keyboard}" "GLOBAL VOID continue_output IFN0"
   "} /* end of continuous_output */" TRUE)
+keyboard_function(keyboard_device_resume "${keyboard}" "GLOBAL VOID KbdResume")
 keyboard_function(keyboard_device_eoi "${keyboard}" "void KbdEOIHook")
 keyboard_slice(keyboard_device_replay "${keyboard}" "if (scanning_discontinued && !waiting_for_next_code)"
   "scanning_discontinued=FALSE;\n\t}" TRUE)

@@ -99,7 +99,10 @@ int main(void)
     /* Original host startup blocks IRQs until the guest keyboard is ready.
      * This focused case begins after that readiness boundary. */
     DelayIrqLine = 0;
-    bKbdEoiPending = FALSE; bForceDelayInts = FALSE;
+    CHECK(bKbdEoiPending);
+    KbdResume();
+    CHECK(!bKbdEoiPending);
+    bForceDelayInts = FALSE;
 
     /* Controller replies replace stale output and do not raise a keyboard IRQ. */
     CHECK(input_port_val == 0xbf);
@@ -214,16 +217,21 @@ int main(void)
     chord_key(49, TRUE,  0x2f, TRUE);  /* V */
     chord_key(49, FALSE, 0xaf, TRUE);
     fprintf(stderr, "PASS physical Alt+Enter and following key through controller/PIC\n");
-    /* Resume while an unread byte is held after early EOI. */
+    /* Event handoff after early EOI discards the old output. The next
+     * queued byte needs its own IRQ and an independent read. */
     bDelayIntPending = FALSE; DelayIrqLine = 0;
     AddTo6805BuffImm(0xfa); continue_output();
     CHECK(ica_intack(&hook)==9);
     ica_outb(0x20,0x20);
+    CHECK(output_full && !bKbdEoiPending);
+    Reset6805and8042();
     KbdResume();
+    CHECK(!output_full && !bKbdEoiPending && !(pic(0x0a) & 2));
+    AddTo6805BuffImm(0xfe); continue_output();
     CHECK(bKbdEoiPending && (pic(0x0a) & 2));
     CHECK(ica_intack(&hook)==9);
     ica_outb(0x20,0x20);
-    kbd_inb(0x60,&value); CHECK(value==0xfa && !output_full);
+    kbd_inb(0x60,&value); CHECK(value==0xfe && !output_full);
     /* Whole-device handoff reset must not schedule the next queued byte
      * from the PIC cancellation callback while discarding that same queue. */
     bDelayIntPending = FALSE; DelayIrqLine = 0;
@@ -237,6 +245,13 @@ int main(void)
     CHECK(!delayed_keyboard_pending);
     CHECK(!(pic(0x0a) & 2));
     CHECK(!bKbdEoiPending);
+    KbdResume();
+    CHECK(!output_full && !bKbdEoiPending);
+    AddTo6805BuffImm(0xfa); continue_output();
+    CHECK(ica_intack(&hook)==9);
+    kbd_inb(0x60,&value); CHECK(value==0xfa);
+    ica_outb(0x20,0x20);
+    CHECK(!output_full && !bKbdEoiPending);
     sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
     fprintf(stderr, "KEYBOARD_PIC_PROFILE assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
