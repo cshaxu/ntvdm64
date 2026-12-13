@@ -1,0 +1,701 @@
+{
+  "package": "18AAC7CA-DD7B-4665-9F43-A98438BDA992",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "6D4B4BFA3B63121A2473C8DEC242C9E2428CB1220820070556628E3CC88EF31C",
+  "base": "a5aeb24f2",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1108,
+      "buildMs": 174073,
+      "executionMs": 82335,
+      "elapsedMs": 207510
+    }
+  },
+  "integration": "Full plus dual CPU monitor, entry and DPMI selected cases",
+  "ledger": [
+    3448,
+    35320
+  ],
+  "review": [
+    1906,
+    9344
+  ],
+  "reviewState": {
+    "proven": 377,
+    "pending": 1503,
+    "held": 26
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/modesw.c": "1ed2a6c105d295f5afea70debbe270072237a0fe5e27958f7c82f66720b93915",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "94dd4f5845a7a8435117da41cb12829d66f48c0d99a95b2d1529568ce9b9c631",
+    "test/mvdm-host/dpmi32/pm_entry_contract_fixture.c": "71e5f02a9823d74f6524cef983cae951f17c6ef56fb8a6ada24fd19b49ae1eb1"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "_DpmiMajorFunctionTable11": [
+          "_Int31DbgRegSupport",
+          "0x601e34",
+          "0x563380"
+        ],
+        "_DpmiDispatchTable10": [
+          "_switch_to_protected_mode",
+          "0x601b40",
+          "0x55d580"
+        ],
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1
+      },
+      "486": {
+        "_DpmiMajorFunctionTable11": [
+          "_Int31DbgRegSupport",
+          "0x602e74",
+          "0x563f30"
+        ],
+        "_DpmiDispatchTable10": [
+          "_switch_to_protected_mode",
+          "0x602b80",
+          "0x55e130"
+        ],
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1
+      }
+    },
+    "controls": {
+      "debug386": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "xpHandle386": [
+        1,
+        "Debug slot=0 BX=12 CF=0"
+      ],
+      "live386": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "bop386": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "internal386": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "merge386": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "xpBop386": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "xpInternal386": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "flatStack386": [
+        "before: SS=23 base=0 limit=ffffffff ESP=234d0",
+        "after: SS=1700 base=17000 limit=ffff ESP=234d0"
+      ],
+      "mergeStack386": [
+        "before: SS=23 base=0 limit=ffffffff ESP=234d0",
+        "after: SS=23 base=0 limit=ffffffff ESP=234d0"
+      ],
+      "finalprev386": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnew386": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalframe386": [
+        0,
+        "PASS INT31 debug handles and exhaustion"
+      ],
+      "line386-0": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line386-166": [
+        "(171): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line386-246": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(246): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line386-361": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(360): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line386-999": [
+        "(175): fatal error C1189: #error:  DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor"
+      ],
+      "debug486": [
+        0,
+        "PASS DPMI three-entry ownership rejection and frame rollback"
+      ],
+      "xpHandle486": [
+        1,
+        "Debug slot=0 BX=12 CF=0"
+      ],
+      "live486": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "bop486": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "internal486": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "merge486": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "xpBop486": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "xpInternal486": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "flatStack486": [
+        "before: SS=23 base=0 limit=ffffffff ESP=234d0",
+        "after: SS=1700 base=17000 limit=ffff ESP=234d0"
+      ],
+      "mergeStack486": [
+        "before: SS=23 base=0 limit=ffffffff ESP=234d0",
+        "after: SS=23 base=0 limit=ffffffff ESP=234d0"
+      ],
+      "finalprev486": [
+        1,
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnew486": [
+        0,
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalframe486": [
+        0,
+        "PASS INT31 debug handles and exhaustion"
+      ],
+      "line486-0": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line486-166": [
+        "(171): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line486-246": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(246): error C2065: 'marker247': undeclared identifier",
+        "(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line486-361": [
+        "(169): error C2065: 'marker169': undeclared identifier",
+        "(247): error C2065: 'marker247': undeclared identifier",
+        "(360): error C2065: 'marker361': undeclared identifier"
+      ],
+      "line486-999": [
+        "(175): fatal error C1189: #error:  DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor"
+      ],
+      "386186": [
+        "DOSX unpublished selector load=13",
+        "DOSX LDT baseLow=3450 cached DS=23450",
+        "DOSX mapped string same=1 length=8",
+        "PASS InitLDT via DOSX alias",
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+        "PASS WOW flat SS reloaded from selected GDT",
+        "PASS WOW DOSX internal and BOP page restoration",
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "386188": [
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "PASS INT31 debug handles and exhaustion"
+      ],
+      "486186": [
+        "DOSX unpublished selector load=13",
+        "DOSX LDT baseLow=3450 cached DS=23450",
+        "DOSX mapped string same=1 length=8",
+        "PASS InitLDT via DOSX alias",
+        "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+        "PASS WOW flat SS reloaded from selected GDT",
+        "PASS WOW DOSX internal and BOP page restoration",
+        "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "486188": [
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "DPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7",
+        "PASS INT31 debug handles and exhaustion"
+      ]
+    }
+  },
+  "full": {
+    "passed": 37,
+    "runs": {
+      "full": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 9001,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-monitor",
+          "ElapsedMs": 8997,
+          "Status": "passed"
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 23914,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 483,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "ElapsedMs": 19969,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 18547,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 18918,
+          "Status": "passed"
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 1615,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 66237,
+          "Status": "passed"
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12306,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 86839,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "ElapsedMs": 78287,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 45233,
+          "Status": "passed"
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 36010,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "ElapsedMs": 32571,
+          "Status": "passed"
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 41505,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 42418,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 4713,
+          "Status": "passed"
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7914,
+          "Status": "passed"
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9995,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "ElapsedMs": 40112,
+          "Status": "passed"
+        },
+        {
+          "Gate": "patch-relocation",
+          "ElapsedMs": 9143,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 103086,
+          "Status": "passed"
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 29018,
+          "Status": "passed"
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7236,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 213226,
+          "Status": "failed"
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 7341,
+          "Status": "passed"
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "ElapsedMs": 39451,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 20014,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 29135,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 55469,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 38184,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 344150,
+          "Status": "failed"
+        }
+      ],
+      "retry30": [
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 70133,
+          "Status": "passed"
+        }
+      ],
+      "retry95": [
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 334141,
+          "Status": "failed"
+        }
+      ],
+      "storage": [
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 71739,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-xms",
+          "ElapsedMs": 17974,
+          "Status": "passed"
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 127253,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 26242,
+          "Status": "passed"
+        }
+      ],
+      "diag95": [
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 335287,
+          "Status": "failed"
+        }
+      ],
+      "exit95": [
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 329597,
+          "Status": "failed"
+        }
+      ],
+      "handoffFull": [
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 81293,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-xms",
+          "ElapsedMs": 20498,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 181966,
+          "Status": "passed"
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 141186,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 30551,
+          "Status": "passed"
+        }
+      ]
+    },
+    "source": {
+      "run16.exe": "14DA1B75BB6140A1C5D52A0D14EC93FB3B68F325370A4E8DE181C56B8C4DD5C0",
+      "ntsrv.exe": "E73F51AFC1D8C2D45190F2D3D907E8CD5CB01C3E71B7B4182892FD09962CF671",
+      "ntcon.exe": "01CEA174A3CC6D87279AF031D7DF3844FBC434CFE75591A992F64B1F6B7657A8",
+      "ntvdm.exe": "FA899D88945AB4325CE06E41E025DE90334B0CB43AD887C120D4A969564FE8CF",
+      "ntvwm.exe": "848697EA5D758F51C9F10272E2F0D6AB20070D2E7D06B3488BF3B5229DB93E1D",
+      "ntmon.exe": "4D28B2709B7174757F5CEAEEB60167719D608D4AEB57759A975534463FB93512",
+      "wow32.dll": "DC140B4DBDEE41AF0A8A50EE09E9AB4BB5F2CAF5B0EDF091C388A98A14980984",
+      "vdmredir.dll": "5AA271AF97BE4E4593433B504A3A2114AED87A6213F4A5ACCA2FC7EED530E4FA",
+      "nthook32.dll": "36101638F2221098311C54F7EBDEC4A7F60276B6CE67F01416C1823A15952A46",
+      "nthook64.dll": "6D19D7F7540C53FBB24FF3F6F642051B94FE0960376B2AC11113EB42D1197B94",
+      "vcdex.dll": "1D91C81FED4AEC6DD609CDCA922C83FFE57B1289580FB58CD4520E3F9BB223D5",
+      "ntvdmd.dll": "C337A85D734B168B7B98E3FB4FA89732B94E0D32BC3E03B397F8D708756FF81F",
+      "vjoy.dll": "E7DF5EFC993778BFB6C8B1839A6B509191927AD9C26CF4DD4B2F4273016F8412"
+    },
+    "win95": "O:/drivec95/WINDOWS",
+    "removedRoots": {
+      "full": [
+        "N1FA",
+        "N8E1",
+        "NF3A",
+        "n022",
+        "n1B2",
+        "n1D2",
+        "n1FA",
+        "n242",
+        "n2F3",
+        "n35D",
+        "n5F5",
+        "n6",
+        "n60B",
+        "n64B",
+        "n700",
+        "n822",
+        "n883",
+        "n8E1",
+        "n8F7",
+        "n91C",
+        "n951",
+        "nA5A",
+        "nB19",
+        "nB55",
+        "nBB8",
+        "nBBE",
+        "nF3A",
+        "q24",
+        "q68",
+        "qa9",
+        "qfc"
+      ],
+      "retry30": [
+        "nC82",
+        "q89"
+      ],
+      "retry95": [
+        "nD59",
+        "q01"
+      ],
+      "storage": [
+        "n06C",
+        "n1B4",
+        "n25A",
+        "n301",
+        "n311",
+        "n68F",
+        "n6FA",
+        "n807",
+        "n812",
+        "n867",
+        "n8B6",
+        "n8FA",
+        "nBF3",
+        "nE74",
+        "nE7F",
+        "nEE5",
+        "nF83",
+        "qca"
+      ],
+      "diag95": [
+        "n36B",
+        "q32"
+      ],
+      "exit95": [
+        "nE23",
+        "qe4"
+      ],
+      "handoffFull": [
+        "n163",
+        "n391",
+        "n3F9",
+        "n4C5",
+        "n523",
+        "n5BA",
+        "n64A",
+        "n664",
+        "n6D6",
+        "n829",
+        "n868",
+        "n911",
+        "n94E",
+        "nAE0",
+        "nBCF",
+        "nDDA",
+        "nEF9",
+        "nF91",
+        "q46",
+        "q8d"
+      ]
+    },
+    "addons": {
+      "revision": "c3ae572ef",
+      "compat95": "5a29ef59244147689021fc59da0e9ccade67fbf2b3fb1abfdbba77a2af488251",
+      "updatedGates": [
+        "compat95-version",
+        "compat95-xms",
+        "fatcmp95",
+        "guest-lfn",
+        "win95-desktop-audio"
+      ]
+    },
+    "audio": {
+      "desktop-result.json": {
+        "result": "pass",
+        "fullscreenRoundtrip": true,
+        "normalExit": false,
+        "knownExitOne": true
+      },
+      "wav/result.json": {
+        "result": "pass",
+        "version": "95",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "F7DF73C3BCC08B6573673EA28D281582A458DF9D05C37ABB2C82EBDC18E8F8CC",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      "midi/result.json": {
+        "result": "pass",
+        "version": "95",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "F7DF73C3BCC08B6573673EA28D281582A458DF9D05C37ABB2C82EBDC18E8F8CC",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      "runtime/386-dosonly0.inputs.json": {
+        "case": "386-dosonly0",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\s17p59\\runtime",
+        "stage": "O:\\tmp\\n64A",
+        "packageId": "9A7D847B069D1242B76BAD115CE5D8F3",
+        "ntvdmSha256": "56A3692D9A8DF4A08C8F4C7716003F7DF77C67B576AF719B2C239A95908B29F1",
+        "pifSha256": "DE91114DB38FB72C83B92EB76FC25DDEA4F507F9D3CFFEEBA204DE883D882A47",
+        "configSha256": "3B422E985AB51EC3115A5DBE131F193976F85E3F4CB2D55DC051CB09C8F13758",
+        "autoexecSha256": "685D6D9237DF97BCF92E5E58B9ED18E76632A5D89575AF3F5543C6FE54224867",
+        "systemIniSha256": "154ED42ADD6F7BDFC0C7F6A76D1650957B60838647C462289521B3617273B6BA",
+        "winIniSha256": "E1BC797592ABC0ABFB718929705032917AB9FE84446F1DE3212EA24D8070FF85",
+        "windowsProbeSha256": "D9ECA41C76AB7C029940931DC222B4B1F6738B8071274E072C074B214AAA4A51",
+        "dosProbeSha256": "839DCE89219412303A5D94BCDDF1967E62E1321DF4293D8FB449E11D1CAF640F"
+      }
+    }
+  }
+}

@@ -53,7 +53,7 @@ static void c_setIDT_BASE_LIMIT(ULONG base, USHORT limit) {
     idt=base;
 }
 static BOOL mvdm_softpc_wow_page_domain_reenter_protected(void) {
-    if (!(msw & MSW_PE) || cpl != 3 || cs != 0xcf || ss != 0x17f)
+    if (!(msw & MSW_PE) || cs != 0x1000 || ss != 0x1000 || reentries)
         ++bad_order;
     ++reentries; return TRUE;
 }

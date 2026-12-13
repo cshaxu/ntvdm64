@@ -1078,7 +1078,26 @@ static int dpmi_int31_return_frame(void)
             wsprintfA(line,"DPMI_INT31_RETURN app=%u handler=%u stack=%u pass=%d cs=%x ip=%lx sp=%lx flags=%lx\n",
                 app,wide,big,ok,c_getCS(),c_getEIP(),c_getESP(),c_getEFLAGS());
             report(line); if (!ok) ++failed;
+            if(!ok)continue;
+            {
+                extern void c_setECX(ULONG), c_setEDX(ULONG);
+                unsigned i;
+                /* PMIntr31 returns the allocated slot in BX, not the address high word. */
+                for(i=0;i<9;++i) {
+                    c_setEAX(i<5 ? 0x0b00 : 0x0b01);
+                    c_setBX(i<5 ? 0x12 : (USHORT)(i-5));
+                    c_setECX(0x100+i); c_setEDX(0x101);
+                    if(!DpmiSwIntHandler(0x31))return 0;
+                    sp=c_getESP()-sizeof(USHORT);
+                    *(USHORT *)c_GetPhyAdd(sp)=0x27;
+                    c_setESP(sp);
+                    DpmiInt31Entry();
+                    if(!!c_getCF()!=(i==4) || c_getESP()!=0x800 ||
+                       (i<4 && c_getBX()!=i) || (i==4 && c_getBX()!=0x12))return 0;
+                }
+            }
         }
+    report("PASS INT31 debug handles and exhaustion\n");
     return failed==0;
 }
 
@@ -1310,6 +1329,18 @@ static int dosx_bios_selector(void)
         if(!mvdm_softpc_wow_page_domain_enter() ||
             !mvdm_softpc_wow_page_domain_activate_wow_context())return 0;
         DosxRmCodeSelector=0xcf;
+        /* The flat ring-3 descriptor is present only in the selected WOW GDT. */
+        if(c_setSS(0x23))return 0;
+        c_setESP(0x234d0);
+        DpmiSwitchToRealMode();
+        c_setSS(0x1700); c_setSP(0x80);
+        DpmiSwitchToProtectedMode();
+        if(!mvdm_softpc_wow_page_domain_owns_gdt(firstGdt) ||
+           c_getSS()!=0x23 || c_getSS_BASE()!=0 || c_getSS_LIMIT()!=0xffffffffu ||
+           c_getESP()!=0x234d0)return 0;
+        report("PASS WOW flat SS reloaded from selected GDT\n");
+        if(c_setSS(0xb7))return 0;
+        c_setESP(0x80);
         DpmiSwitchToRealMode();
         if(c_getGDT_BASE()!=firstGdt || (c_getCR0()&0x80000000))return 0;
         DpmiSwitchToProtectedMode();

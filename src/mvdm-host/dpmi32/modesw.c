@@ -177,6 +177,8 @@ Return Value:
     setMSW(getMSW() | MSW_PE);
 
 #if !defined(_X86_) || defined(CCPU)
+    (void)mvdm_softpc_wow_page_domain_reenter_protected();
+#line 166
     //BUGBUG This is a workaround to make sure the emulator goes back
     // to privilege level 3 now that we are in protect mode.
     // Not doing this would cause an access violation in dpmi32.
@@ -265,7 +267,7 @@ Return Value:
     setGS((USHORT)0);
     setFS((USHORT)0);
 
-    (void)mvdm_softpc_wow_page_domain_reenter_protected();
+#line 246
 
 }
 
@@ -388,7 +390,7 @@ Return Value:
     setESP(LastLockedPMStackESP);
     setSS(LastLockedPMStackSS);
 
-    (void)mvdm_softpc_wow_page_domain_reenter_protected();
+#line 361
 }
 
 VOID

@@ -252,3 +252,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P58
 
 [CPU controls](../etc/evidence/t495-s17-p58.md) verify INT 21h segment refresh and IOCTL buffers. Ledger 3448 / 35318, retained scope 1906 / 9345. S17 continues in P59. No Full closure claimed.
+
+## Reopened P59
+
+[CPU controls](../etc/evidence/t495-s17-p59.md) verify shared WOW reentry and debug handle return. Ledger 3448 / 35320, retained scope 1906 / 9344. S17 continues in P60. P59 Full checkpoint passed. S17 remains open.
