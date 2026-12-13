@@ -1,0 +1,195 @@
+{
+  "decisions": {
+    "X08234": "Restore XP VOID declaration. Both callers submit through the DMA function.",
+    "X08254": "Restore XP VOID definition. Early exits perform no submission.",
+    "X11975": "Remove compensation. Following SetDMACountAddr already at XP 759.",
+    "X11976": "Remove compensation. Following SetDMACountAddr already at XP 945.",
+    "X08235": "Share DmaDelta for all nine direction consumers. Completion mutation fails 7. Other logic pending.",
+    "X08237": "Short single block decrements across zero. Forward-only fails 60.",
+    "X08242": "Short auto block decrements across zero. Forward-only fails 61.",
+    "X08249": "First table byte must advance to ffff on decrement. Forward-only fails 64.",
+    "X08251": "Second table byte must leave the address at fffe. Forward-only fails 64.",
+    "X08253": "Preserve EOI outstanding-size check. Removing it loses a partially accepted block, failure 56. Other guards pending.",
+    "X08255": "Remove redundant outstanding-event check after cancel or EOI size gate. Forward-only sample walk fails 5. Other code pending.",
+    "X08258": "Submit immediately on success. Suppressing service fails 24. Other changes pending.",
+    "X08266": "Virtual DMA position for 512 bytes decrements at wrap. Forward-only fails 58.",
+    "X08269": "2048-byte position from initial address needs decrement. Forward-only fails 58.",
+    "X08272": "Position delta wraps in 16 bits before virtual increment. Unsigned forward-only fails second observation 59.",
+    "X08274": "Master-only zero must mute immediately. Missing notification fails 50.",
+    "X08275": "Voice-only gain update required. Missing notification fails 15.",
+    "X08276": "XP sends waveOut volume without a PCM gain. Compare all 32 combinations with independent expected levels. Removing masks fails 21."
+  },
+  "controls": {
+    "common": 0,
+    "forward": 7,
+    "old": 0,
+    "unsigned": 0
+  },
+  "directions": {
+    "lane0": 7,
+    "lane1": 60,
+    "lane2": 61,
+    "lane3": 64,
+    "lane4": 64,
+    "lane5": 5,
+    "lane6": 59,
+    "lane7": 58,
+    "lane8": 58
+  },
+  "callbacks": {
+    "missing": 24,
+    "old": 0,
+    "reduced": 0,
+    "repeat": 56,
+    "void": 0
+  },
+  "pairedMixer": {
+    "master": 0,
+    "none": 15,
+    "real": 0,
+    "unmasked": 21,
+    "voice": 15
+  },
+  "individualMixer": {
+    "master": 50,
+    "none": 15,
+    "real": 0,
+    "unmasked": 21,
+    "voice": 15
+  },
+  "base": "4cb9a08a6",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "f6b161ff",
+  "package": "6DA444D5-52DC-4508-83DC-C7322CCBFF34",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "384E7DCFB775EBC4F5C0A676B55F4A8AFDCA9FC10B20FCEA669842ED63FA8A70"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "5C5BC6D77BD8F1B1679081542CCA0124F7CB335AD8A3A7A50CC6FFC6CCDD287F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "2D5350F49EAFED2D001BCC0E861D42A3DE5DDF17A448EAD80919B76AA590AFC9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "8C8AD31617E35EFC2C8A0E252B4B1C35C4B9F2E2190002F66E9B251E943932DA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "13FE31F170D076A1A73ABBC5A2A949F79C9604F0E18FB92512E8D8F10FA3D84C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "798A019E11D24826B99DAA50ABB68E7BA556579A0FA642374428070D1E6726BC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "B2E35760B05C4901EF1129047426E8B891E6654072E59C6C42651C43E690D440"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "F36B032E5CB1DC3311EE7407CA3B17BB3DEC4ED1C367D5CD467154130F34D655"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "F3858EEFACC428F86FF029F90AE1FF34CDD8356B72FA348602B1055411C6439E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "199F3A112BC0ED2A05A0EE1A4C99BB0DFDB7583DC2902B636A6E5B4D1E1B53A9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "A5B014C18CAB90278DDBE8172BBE98D7F7E35D3D93D54EACC829513FA2E593C0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "37E98109B453C63A99D4EA855D4485CE3984D238A22B75C0C598B9649A56B9AD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "FF667557B6FB460D484B5D34954DCEB1DCB0DF0F858245CFCD24E36F31651976"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "741786C77F0EA7AB533E2129944F244AE0B51C0426F11917E8AD9293FBED1684"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "741786C77F0EA7AB533E2129944F244AE0B51C0426F11917E8AD9293FBED1684"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1392,
+    "buildMs": 194761,
+    "executionMs": 99500,
+    "elapsedMs": 238389,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2699,
+      "nonerror_lines": 7327
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 629,
+    "verify": 1024,
+    "held": 189
+  }
+}

@@ -280,7 +280,7 @@ SetDMAStatus(
     BOOL tc
     );
 
-IBOOL
+VOID
 DmaDataToDsp(
     DSP_MODE mode
     );
@@ -539,6 +539,11 @@ Return Value:
     DspBuffer = NULL;
 }
 
+static IU16 DmaDelta(IU8 mode, IU32 count)
+{
+    return (IU16)((mode & 0x20) ? 0u - count : count);
+}
+
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
 static lib_status DspCloseOutput(void)
 {
@@ -601,7 +606,7 @@ static void StartDspTransfer(DSP_MODE mode)
     bDspActive = TRUE;
     bDspPaused = FALSE;
     DspMode = mode;
-    if (DmaDataToDsp(mode)) DspServiceTransfer();
+    DmaDataToDsp(mode);
 }
 
 static lib_status DspWakeOutput(void *context)
@@ -711,8 +716,7 @@ static void DspCompleteBlock(long unused)
         }
     }
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
-    DmaInfo.addr = (IU16)((DmaInfo.mode & 0x20) ?
-        StartingDmaAddr - DspTransferSize : StartingDmaAddr + DspTransferSize);
+    DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, DspTransferSize);
     SetDMACountAddr(&DmaInfo);
     if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
     if (!bDspPaused) GenerateInterrupt(0);
@@ -973,12 +977,8 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                if (dmaInfo.mode & 0x20)
-                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
-                else
-                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                dmaInfo.addr += DmaDelta(dmaInfo.mode, SBBlockSize + 1);
 
-#line 759
                 SetDMACountAddr(&dmaInfo);
 
                 if (dmaInfo.count == 0xffff) {
@@ -1170,12 +1170,8 @@ Return Value:
 
                 QueryDMA(&dmaInfo);
                 dmaInfo.count -= (WORD)(SBBlockSize + 1);
-                if (dmaInfo.mode & 0x20)
-                    dmaInfo.addr -= (WORD)(SBBlockSize + 1);
-                else
-                    dmaInfo.addr += (WORD)(SBBlockSize + 1);
+                dmaInfo.addr += DmaDelta(dmaInfo.mode, SBBlockSize + 1);
 
-#line 945
                 SetDMACountAddr(&dmaInfo);
 
                 if (dmaInfo.count == 0xffff) {
@@ -1342,7 +1338,7 @@ Return Value:
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
+        dMAInfo.addr += DmaDelta(dMAInfo.mode, 1);
         SetDMACountAddr(&dMAInfo);
         TableMungeFirstByte = FALSE;
     } else {
@@ -1362,7 +1358,7 @@ Return Value:
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
         dMAInfo.count = dMAInfo.count - 1;
-        dMAInfo.addr += (dMAInfo.mode & 0x20) ? -1 : 1;
+        dMAInfo.addr += DmaDelta(dMAInfo.mode, 1);
         SetDMACountAddr(&dMAInfo);
         if (dMAInfo.count==0xFFFF) {
             SetDMAStatus(&dMAInfo, FALSE, TRUE);
@@ -1529,12 +1525,11 @@ Return Value:
         bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
         DspTransferSize != 0) return;
     DspTransferStatus = DspPrepareOutput();
-    if (DspTransferStatus == LIB_STATUS_OK && DmaDataToDsp(Auto))
-        DspServiceTransfer();
+    if (DspTransferStatus == LIB_STATUS_OK) DmaDataToDsp(Auto);
 #line 1321
 }
 
-IBOOL
+VOID
 DmaDataToDsp(
     DSP_MODE Mode
     )
@@ -1559,11 +1554,10 @@ Return Value:
 {
     IU32 i;
     IU16 address;
-    if (DspCompletionEvent != 0) return FALSE;
-    if (Mode == Auto && bDspReset) return FALSE;
+    if (Mode == Auto && bDspReset) return;
     QueryDMA(&DmaInfo);
     if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
-        (DmaInfo.mask & (1u << SbDmaChannel))) return FALSE;
+        (DmaInfo.mask & (1u << SbDmaChannel))) return;
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;
@@ -1573,7 +1567,7 @@ Return Value:
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
         sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspTransferBuffer[i], 1);
-        address = (IU16)(address + ((DmaInfo.mode & 0x20) ? -1 : 1));
+        address += DmaDelta(DmaInfo.mode, 1);
     }
 
     if (DspNumberDmaQueries == 0) {
@@ -1593,7 +1587,7 @@ Return Value:
 
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;
-    return TRUE;
+    DspServiceTransfer();
 #line 1469
 }
 
@@ -2281,8 +2275,7 @@ Return Value:
             UnlockDsp();
             return;
         }
-        offset = (IU16)((DmaInfo.mode & 0x20) ?
-            StartingDmaAddr - DmaInfo.addr : DmaInfo.addr - StartingDmaAddr);
+        offset = DmaDelta(DmaInfo.mode, DmaInfo.addr - StartingDmaAddr);
         offset += DspVirtualInc;
 #line 2164
         if (SBBlockSize < 0x400) {
@@ -2294,11 +2287,7 @@ Return Value:
 
 #line 2172
             if (offset < (SBBlockSize * 3 / 4)) {
-                if (DmaInfo.mode & 0x20)
-                    DmaInfo.addr -= (IU16)DspVirtualInc;
-                else
-                    DmaInfo.addr += (USHORT)DspVirtualInc;
-#line 2174
+                DmaInfo.addr += DmaDelta(DmaInfo.mode, DspVirtualInc);
                 DmaInfo.count -= (USHORT)DspVirtualInc;
                 dprintf3(("virt addr = %x, count = %x", DmaInfo.addr, DmaInfo.count));
                 SetDMACountAddr(&DmaInfo);
@@ -2360,9 +2349,7 @@ Return Value:
         // Now update the dma controller with our emulation/real position
         //
 
-        DmaInfo.addr = (DmaInfo.mode & 0x20) ?
-            StartingDmaAddr - (IU16)offset : StartingDmaAddr + (IU16)offset;
-#line 2275
+        DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, offset);
         DmaInfo.count = StartingDmaCount - (USHORT)offset;
 
         SetDMACountAddr(&DmaInfo);

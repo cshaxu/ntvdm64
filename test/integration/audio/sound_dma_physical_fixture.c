@@ -30,7 +30,8 @@ extern IU16 MixerGetVoiceGain(void);
 static lib_u16 observed_gain;
 static DMA_ADAPT dma;
 static BYTE output[65536];
-extern void SbApplyMixer(void);
+extern void SbApplyMixer(void), SbGetDMAPosition(void);
+extern ULONG DspNumberDmaQueries;
 extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
@@ -193,6 +194,15 @@ int main(void)
             MixerAddrWrite(0x02);MixerDataWrite((BYTE)((master<<1)|0xf1));
             if(MixerGetVoiceGain()!=gains[master][voice])return 21;
         }
+        /* Change one channel at a time without a second register write. */
+        MixerAddrWrite(0x02);MixerDataWrite(0);
+        if(observed_gain)return 50;
+        MixerAddrWrite(0x02);MixerDataWrite(14);
+        if(observed_gain!=gains[7][3])return 51;
+        MixerAddrWrite(0x0a);MixerDataWrite(0);
+        if(observed_gain)return 52;
+        MixerAddrWrite(0x0a);MixerDataWrite(6);
+        if(observed_gain!=gains[7][3])return 53;
         DspWrite(0xd3);if(observed_gain!=0)return 22;
         DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
     }
@@ -239,10 +249,22 @@ int main(void)
     DspWrite(0x40);DspWrite(0xa6);
     DspWrite(0x48);DspWrite(36);DspWrite(0);
     pDcp->current_count[1][0]=222;pDcp->current_count[1][1]=0;
+    backpressure=1;
+    DspWrite(0x1c);
+    if(!eoi || scheduled || written!=7)return 55;
+    eoi(eoi_irq,1);
+    backpressure=0;
+    host_sigio_event();
+    if(!scheduled || written!=37)return 56;
     DspWrite(0x1c);
     if(!eoi || !scheduled)return 41;
     DspWrite(0x1c);
     if(!eoi || !scheduled)return 42;
+    {
+        unsigned before=written;
+        eoi(eoi_irq,1);
+        if(!scheduled || written!=before)return 54;
+    }
     complete();
     eoi(eoi_irq,-1);
     if(scheduled)return 43;
@@ -268,6 +290,38 @@ int main(void)
     if(eoi!=other_eoi || scheduled || opened)return 48;
     eoi=NULL;
     StopDspTransfer(TRUE);
+    for(reverse=0;reverse<2;reverse++) {
+        WORD address=reverse?3:0xfffc;
+        int direction=reverse?-1:1;
+        for(k=0;k<4;k++) {
+            unsigned count=k<2?9:k==2?512:2048;
+            WORD expected=(WORD)(address+direction*count);
+            pDcp->current_address[1][0]=(BYTE)address;
+            pDcp->current_address[1][1]=(BYTE)(address>>8);
+            pDcp->current_count[1][0]=0xff;pDcp->current_count[1][1]=0x1f;
+            pDcp->mode[1].all=reverse?0x20:0;
+            DspNumberDmaQueries=0;
+            DspWrite(0x40);DspWrite(0xa6);
+            DspWrite(k==1?0x48:0x14);
+            DspWrite((BYTE)(count-1));DspWrite((BYTE)((count-1)>>8));
+            if(k==1)DspWrite(0x1c);
+            if(k>=2) {
+                WORD step=(WORD)(address+direction*(int)(count>>4));
+                if(!scheduled)return 57;
+                SbGetDMAPosition();
+                if(memcmp(pDcp->current_address[1],&step,2))return 58;
+                SbGetDMAPosition();
+                step=(WORD)(address+direction*(int)(count>>3));
+                if(memcmp(pDcp->current_address[1],&step,2))return 59;
+                complete();
+            }
+            if(scheduled || memcmp(pDcp->current_address[1],&expected,2))return 60+k;
+        }
+        pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0;
+        TableMunger(0); TableMunger(0);
+        if(sas_PR8(0x80000)!=0x20 || sas_PR8(reverse?0x8ffff:0x80001)!=0xc5 ||
+           pDcp->current_address[1][0]!=(BYTE)(direction*2))return 64;
+    }
     /* UART commands ignore further bytes until reset. Poll consumes one. */
     for(i=0x33;i<=0x39;i++) {
         unsigned before=midi_bytes;
