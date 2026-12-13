@@ -191,8 +191,24 @@ desktop verify input and display only. S14 retains fresh media coverage.
 
 ### S10 — Hardware restart handoff
 
-Distinguish a guest-requested reset from CPU shutdown. Validate continuation
-on the same drive and failure propagation. Never relaunch based on 255 alone.
+Admitted by the owner after [S9](../history/m0-t496-s9-closure.md).
+The isolated s9disp2 and s9xms runs both ended with 0xFF. WIN.CMD
+launches WIN.PIF once through Run16 and returns its status. The observer
+exit does not identify the reset source or establish what the script saw.
+
+- P1 traces each guest reset request through the worker, Run16 and
+  WIN.CMD. Compare CPU shutdown, normal exit, cancellation and failure.
+  Identify the first point that can distinguish these outcomes. Never
+  relaunch on exit 255 alone or infer intent from elapsed time.
+- P2 implements the smallest verified handoff. Prefer existing interfaces.
+  Preserve the same installation, mapped drive, DOS mode and launch
+  configuration. Require fresh restart evidence for each transition and
+  prevent repeated launches without progress. Propagate unrelated failures.
+- P3 verifies both Me transitions from retained copies with no manual
+  launcher restart, checks the next Setup milestone and tests negative
+  cases. Regress 95 and 98 startup and exit. Preserve original guest
+  binaries and use one workflow. Record any host or mirror cost before
+  expanding scope. S11 owns disk warnings and S12 owns first login.
 
 ### S11 — Unsupported drive queries
 
