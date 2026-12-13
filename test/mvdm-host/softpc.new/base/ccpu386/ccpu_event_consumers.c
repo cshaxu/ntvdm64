@@ -50,9 +50,19 @@ static void timer_consumer(void) {
  }
 static unsigned deliveries, acknowledges, hook_calls;
 static int hook_handled;
-BOOL host_hwint_hook(IS32 vector) { assert(vector == 9); ++hook_calls; return hook_handled; }
-static int ack_result, reassert;
-static IU16 cpu_hw_interrupt_number;
+static int ack_result, reassert, nest_irq;
+static IU16 delivered[5];
+static void irq_consumer(void);
+BOOL host_hwint_hook(IS32 vector) {
+  assert(vector == ack_result); ++hook_calls;
+  if (nest_irq && vector == 9) {
+    ack_result = 10;
+    c_cpu_raise_event(CPU_HW_INT_MASK);
+    irq_consumer();
+    ack_result = 9;
+  }
+  return hook_handled;
+}
 static int EXT, CCPU_save_EIP;
 #define EXTERNAL 1
 #define GET_EIP() 0
@@ -64,10 +74,12 @@ static IS32 ica_intack(IU32 *hook) {
   return ack_result;
 }
 static void do_intrupt(IU16 vector, int a, int b, IU16 c) {
-  (void)a; (void)b; (void)c; assert(vector == 9); ++deliveries;
+  (void)a; (void)b; (void)c; assert(deliveries < sizeof(delivered)/sizeof(delivered[0]));
+  delivered[deliveries++] = vector;
 }
 static void irq_consumer(void) {
 #include "event-irq.inc"
+NEXT_INST: ;
  }
 /* Serial replay of the producer interval after the consumer's snapshot.
  * This proves the source-order counterexample, not its frequency in a guest
@@ -188,6 +200,15 @@ int main(void) {
   assert(hook_calls == 2);
   hook_handled = 1; c_cpu_raise_event(CPU_HW_INT_MASK);
   irq_consumer(); assert(hook_calls == 3 && deliveries == 2);
+  assert(delivered[0] == 9 && delivered[1] == 9);
+  hook_handled = 0; ack_result = 255;
+  c_cpu_raise_event(CPU_HW_INT_MASK); irq_consumer();
+  assert(deliveries == 3 && delivered[2] == 255);
+  /* Force a nested acknowledgement before the outer hook declines. */
+  nest_irq = 1; ack_result = 9;
+  c_cpu_raise_event(CPU_HW_INT_MASK); irq_consumer();
+  assert(deliveries == 5 && delivered[3] == 10 && delivered[4] == 9);
+  assert(hook_calls == 6 && !(cpu_interrupt_map & CPU_HW_INT_MASK));
   cpu_interrupt_map=0;
   c_cpu_interrupt(CPU_SIGIO_EVENT, 0); reset_consumer();
   assert(io_calls==1 && !(cpu_interrupt_map & CPU_SIGIO_EXCEPTION_MASK));

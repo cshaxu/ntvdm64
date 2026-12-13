@@ -272,3 +272,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P63
 
 [Conditional transfers and SAD](../etc/evidence/t495-s17-p63.md) reduced three sites and nine retained lines. Ledger 3420 / 35233, retained 1882 / 9258. Medium passed. S17 continues in P64.
+
+## Reopened P64
+
+[Interrupt acknowledgement](../etc/evidence/t495-s17-p64.md) removed duplicate IRQ state. Ledger 3423 / 35225, retained 1884 / 9249. Medium passed. S17 continues in P65.

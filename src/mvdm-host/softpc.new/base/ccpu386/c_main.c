@@ -227,7 +227,7 @@ typedef union
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #endif	/* SFELLOW */
 
-LOCAL IU16 cpu_hw_interrupt_number;
+#line 226
 #if defined(SFELLOW)
 #error "Unsupported SoftPC mirror configuration: SFELLOW"
 #else
@@ -4281,19 +4281,17 @@ CPU_RESTORED_RESET:
  */
 
 	 IU32 hook_address;	
-	 IS32 acknowledged_interrupt;
+	 IU16 cpu_hw_interrupt_number;
+	 extern BOOL host_hwint_hook IPT1(IS32, int_no);
 
-	 acknowledged_interrupt = ica_intack(&hook_address);
-	 if (acknowledged_interrupt != -1)
-	 {
-	    extern BOOL host_hwint_hook IPT1(IS32, int_no);
-	    cpu_hw_interrupt_number = (IU16)acknowledged_interrupt;
-	    EXT = EXTERNAL;
-	    SYNCH_TICK();
-	    if (!host_hwint_hook(acknowledged_interrupt))
-	       do_intrupt(cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
-	    CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
-	 }
+	 cpu_hw_interrupt_number = ica_intack(&hook_address);
+	 if (cpu_hw_interrupt_number == (IU16)-1)
+	    goto NEXT_INST;
+	 EXT = EXTERNAL;
+	 SYNCH_TICK();
+	 if (!host_hwint_hook(cpu_hw_interrupt_number))
+	    do_intrupt(cpu_hw_interrupt_number, FALSE, FALSE, (IU16)0);
+	 CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
 #line 4419
       }
 #else	/* SFELLOW */

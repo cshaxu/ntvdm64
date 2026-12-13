@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P64 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P65 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P64 |
+| Identifier Mode | Ordinary T495 S17 P65 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review PIC acknowledgement and reentry, event and reset ownership across CCPU and ICA |
+| Objective | Review C-VID chained transfer templates by rule and memory footprint |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P64 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P65 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P63](../etc/evidence/t495-s17-p63.md) unified conditional transfer and restored XP SAD handling. Retained 1882 / 9258. Dual package FE243FEE passed 1068 units and targeted integration.
+[P64](../etc/evidence/t495-s17-p64.md) reduced PIC dispatch state. Retained 1884 / 9249. Dual package 02F37F6E passed 1068 units and 28 targeted runs.
 
 **M0 T496 [S8 closed](../history/m0-t496-s8-closure.md). [S9 P1](../etc/evidence/t496-s9-p1.md) verified.**
 [S9 P2](../etc/evidence/t496-s9-p2.md) installed VGA for Video Seven. [Cold boot](../proposals/proposal-win95-setup-installation-001.md) remains open. T495 retains the single local execution slot.

@@ -1,0 +1,388 @@
+{
+  "base": "2dfa92dcf",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "77c1fda8",
+  "package": "02F37F6E-F1F0-47A1-B167-DDEED058E0E1",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "0BCCAD30A8946EEE28B32EFFE61927439C2BB1E321AA12A837C1F59F1B3CCC41"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "C04098562B56170F29248250FA3803F8CAB6A611E8877A50A3005D782B5B72E7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "BB6D5229E140E72112C05A2B9FCA58B4FFF5B61D321C79F7C915776BBD949C99"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "04A99522FB08B2D4FE5C1BD7407FF330E597A8D2B089CEDD80FE42E07BB02DF0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "9DFF9667F7542597B829FDBD497DA2A6DBAB9C73793339028B6C0BFF257B9970"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "799BAE2E371FC7DAF43594691F8A6D0B6C38DE38A9DF3875045411486D794FA7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "945E15958E999EDC39B0C2B25569B552F086DECC849DEFEFF754429BD3B8998E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "2A72640F2AD478B64A1EC35FC2E6472D95A6E3572CD7DEB5BB6BE0CE8379A08B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "51A02EE47D5F165CD68BAABBBC9D5EB232E8010B199194186136DCF0B5305C89"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "558F7B237B02390535B5FDE5D16B2345F3CA09C4865ABAAF008207D1257731C1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "F352E59CA590305A4F51E1D05ED4EB79F6A2EB056D3A6BD6EFBB3C3F857EF7D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "7B48693A45AA604691E71F98A5C6A2BB368AAC121759261C7C7D7B130C754084"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "5CBFD2BACC3F8290AE4DA876198DD1B8E714964CB48DF47F844A682F824422C1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "AD5B473E11E782AB6A7D941C7A2B1EC7A624A4D00E78227C653F8BE0543E9492"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "AD5B473E11E782AB6A7D941C7A2B1EC7A624A4D00E78227C653F8BE0543E9492"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "0BCCAD30A8946EEE28B32EFFE61927439C2BB1E321AA12A837C1F59F1B3CCC41"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "C04098562B56170F29248250FA3803F8CAB6A611E8877A50A3005D782B5B72E7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "BB6D5229E140E72112C05A2B9FCA58B4FFF5B61D321C79F7C915776BBD949C99"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "04A99522FB08B2D4FE5C1BD7407FF330E597A8D2B089CEDD80FE42E07BB02DF0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "9DFF9667F7542597B829FDBD497DA2A6DBAB9C73793339028B6C0BFF257B9970"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "799BAE2E371FC7DAF43594691F8A6D0B6C38DE38A9DF3875045411486D794FA7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "945E15958E999EDC39B0C2B25569B552F086DECC849DEFEFF754429BD3B8998E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "2A72640F2AD478B64A1EC35FC2E6472D95A6E3572CD7DEB5BB6BE0CE8379A08B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "51A02EE47D5F165CD68BAABBBC9D5EB232E8010B199194186136DCF0B5305C89"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "558F7B237B02390535B5FDE5D16B2345F3CA09C4865ABAAF008207D1257731C1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "F352E59CA590305A4F51E1D05ED4EB79F6A2EB056D3A6BD6EFBB3C3F857EF7D3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "7B48693A45AA604691E71F98A5C6A2BB368AAC121759261C7C7D7B130C754084"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "5CBFD2BACC3F8290AE4DA876198DD1B8E714964CB48DF47F844A682F824422C1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "AD5B473E11E782AB6A7D941C7A2B1EC7A624A4D00E78227C653F8BE0543E9492"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "AD5B473E11E782AB6A7D941C7A2B1EC7A624A4D00E78227C653F8BE0543E9492"
+    ]
+  ],
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "a01092439d6f859a55930be75e7f2c0c865e057e86c6c0d2be6dc71ca575ccac",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c": "d91df20bd23de97e4f24f9a103bfcc9a36ec2bbd4c5a8b8ded5ad803c5eb5b69"
+  },
+  "units": [
+    "PASS test-support 44 runs",
+    "PASS ctest 170 runs",
+    "PASS native-contracts 198 runs",
+    "PASS addon 33 runs",
+    "PASS host-objects 272 runs",
+    "PASS cpu-ctest-spc386 170 runs",
+    "PASS cpu-native-spc386 106 runs",
+    "PASS cpu-host-spc386 75 runs",
+    "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+  ],
+  "targets": [
+    "386_ccpu-monitor-boundary-test109",
+    "386_ccpu-monitor-boundary-test110",
+    "386_ccpu-monitor-boundary-test111",
+    "386_ccpu-monitor-boundary-test112",
+    "386_ccpu-monitor-boundary-test113",
+    "386_ccpu-monitor-boundary-test114",
+    "386_ccpu-monitor-boundary-test115",
+    "386_ccpu-monitor-boundary-test117",
+    "386_ccpu-monitor-boundary-test183",
+    "386_ccpu-monitor-boundary-test191",
+    "386_ccpu-halt-reset-test0",
+    "386_ccpu-notification0",
+    "386_pic-reset-eoi-test0",
+    "386_softpc-ica-lock0",
+    "486_ccpu-monitor-boundary-test109",
+    "486_ccpu-monitor-boundary-test110",
+    "486_ccpu-monitor-boundary-test111",
+    "486_ccpu-monitor-boundary-test112",
+    "486_ccpu-monitor-boundary-test113",
+    "486_ccpu-monitor-boundary-test114",
+    "486_ccpu-monitor-boundary-test115",
+    "486_ccpu-monitor-boundary-test117",
+    "486_ccpu-monitor-boundary-test183",
+    "486_ccpu-monitor-boundary-test191",
+    "486_ccpu-halt-reset-test0",
+    "486_ccpu-notification0",
+    "486_pic-reset-eoi-test0",
+    "486_softpc-ica-lock0"
+  ],
+  "synthetic": {
+    "live": "withdraw=0 reassert=1 accepted=0 max=255 nested=10,10",
+    "xp": "withdraw=1 reassert=0 accepted=1 max=255 nested=9,0",
+    "global": "withdraw=0 reassert=1 accepted=0 max=255 nested=10,10",
+    "local": "withdraw=0 reassert=1 accepted=0 max=255 nested=10,9"
+  },
+  "cpuControls": {
+    "386live0": 0,
+    "386live109": 0,
+    "386live110": 0,
+    "386live111": 0,
+    "386live112": 0,
+    "386live117": 0,
+    "386live183": 0,
+    "386candidate0": 0,
+    "386candidate109": 0,
+    "386candidate110": 0,
+    "386candidate111": 0,
+    "386candidate112": 0,
+    "386candidate117": 0,
+    "386candidate183": 0,
+    "386nopending0": 6,
+    "386nopending109": 0,
+    "386nopending110": 0,
+    "386nopending111": 0,
+    "386nopending112": 0,
+    "386nopending117": 0,
+    "386nopending183": 0,
+    "386noresume0": 0,
+    "386noresume109": 0,
+    "386noresume110": 0,
+    "386noresume111": 0,
+    "386noresume112": 0,
+    "386noresume117": 0,
+    "386noresume183": 0,
+    "386noack0": "timeout",
+    "386noowner183": 1,
+    "486live0": 0,
+    "486live109": 0,
+    "486live110": 0,
+    "486live111": 0,
+    "486live112": 0,
+    "486live117": 0,
+    "486live183": 0,
+    "486candidate0": 0,
+    "486candidate109": 0,
+    "486candidate110": 0,
+    "486candidate111": 0,
+    "486candidate112": 0,
+    "486candidate117": 0,
+    "486candidate183": 0,
+    "486nopending0": 6,
+    "486nopending109": 0,
+    "486nopending110": 0,
+    "486nopending111": 0,
+    "486nopending112": 0,
+    "486nopending117": 0,
+    "486nopending183": 0,
+    "486noresume0": 0,
+    "486noresume109": 0,
+    "486noresume110": 0,
+    "486noresume111": 0,
+    "486noresume112": 0,
+    "486noresume117": 0,
+    "486noresume183": 0,
+    "486noack0": "timeout",
+    "486noowner183": 1
+  },
+  "picControls": {
+    "386icalive": [
+      0,
+      "PIC_RESET_EOI assertions=24 failures=0"
+    ],
+    "386icanoirr": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=8"
+    ],
+    "386icanoisr": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=6"
+    ],
+    "386icaxp": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=13"
+    ],
+    "386nt_eoilive": [
+      0,
+      "PASS: ICA lock and 8 delayed IRQ release cases"
+    ],
+    "386nt_eoixp": [
+      4,
+      "release=0020 scans=0,1 dispatch=0,0"
+    ],
+    "386nt_eoisingle": [
+      4,
+      "release=0120 scans=0,1 dispatch=0,0"
+    ],
+    "486icalive": [
+      0,
+      "PIC_RESET_EOI assertions=24 failures=0"
+    ],
+    "486icanoirr": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=8"
+    ],
+    "486icanoisr": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=6"
+    ],
+    "486icaxp": [
+      1,
+      "PIC_RESET_EOI assertions=24 failures=13"
+    ],
+    "486nt_eoilive": [
+      0,
+      "PASS: ICA lock and 8 delayed IRQ release cases"
+    ],
+    "486nt_eoixp": [
+      4,
+      "release=0020 scans=0,1 dispatch=0,0"
+    ],
+    "486nt_eoisingle": [
+      4,
+      "release=0120 scans=0,1 dispatch=0,0"
+    ]
+  },
+  "diagnostics": {
+    "386": [
+      "\\c_main.c(4718): error C2196: case value '0' already used",
+      [
+        "AUDIT_LINE 229",
+        "AUDIT_LINE 4492"
+      ]
+    ],
+    "486": [
+      "\\c_main.c(4718): error C2196: case value '0' already used",
+      [
+        "AUDIT_LINE 229",
+        "AUDIT_LINE 4492"
+      ]
+    ]
+  },
+  "points": {
+    "X00934": "One automatic vector survives nested callbacks. Declare the NT hook locally.",
+    "X00935": "Reject PIC withdrawal before dispatch. IU16 sentinel is distinct from all 256 vectors. Take before ACK preserves reassertion.",
+    "X12380": "Remove shared vector storage. Nested hook control delivered 10 twice instead of 10 then 9.",
+    "X12381": "NT DPMI owns handled IRQs. Bypassing the hook failed monitor case 183.",
+    "X12382": "Restore XP line 4419 after split hook dispatch. Diagnostic compensation only.",
+    "X02213": "XP hardware IRQ macro replaces the enum with reset value zero. Both CPUs fail C2196.",
+    "X03202": "Capture both IRR and ISR under the controller lock before ICW1 clears either.",
+    "X03203": "Notify canceled devices after state clear to preserve callback requeue. XP failed 13 of 24.",
+    "X03255": "Export requires stdcall @12. Original internal ICA entry uses cdecl.",
+    "X05194": "Active GDP publishes InNanoCpu at 563, not 631.",
+    "X05196": "Active GDP publishes stackIsBig at 3099, not 4355.",
+    "X00956": "Pending clear independently required. Resume clear still under review.",
+    "X08203": "XP misroutes IRQ5. Single-mask candidate fails combined release. No multi-bit production sender found yet."
+  },
+  "raw": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2706,
+      "nonerror_lines": 7370
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "scope": {
+    "verify": 1355,
+    "proven": 506,
+    "held": 23
+  }
+}

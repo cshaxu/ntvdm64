@@ -3494,3 +3494,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P61](evidence/t495-s17-p61.md) records x87 span, paging and retirement controls.
 - [T495 S17 P62](evidence/t495-s17-p62.md) records simulation unwind, trap and descriptor controls.
 - [T495 S17 P63](evidence/t495-s17-p63.md) records CCPU transfer, event and debug controls.
+- [T495 S17 P64](evidence/t495-s17-p64.md) records PIC dispatch, ICW1 and reset controls.
