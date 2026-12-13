@@ -163,7 +163,12 @@ int main(void) {
   assert(cpu_interrupt_map & CPU_SIGALRM_EXCEPTION_MASK);
   timer_consumer(); assert(ticks == 1);
   timer_consumer(); assert(ticks == 1);
-  c_cpu_interrupt(CPU_SAD_INT, 0); timer_consumer(); assert(sad == 1);
+  c_cpu_interrupt(CPU_HW_INT, 0);
+  c_cpu_interrupt(CPU_SAD_INT, 0);
+  assert(cpu_interrupt_map == (CPU_HW_INT_MASK | CPU_SAD_EXCEPTION_MASK));
+  timer_consumer(); timer_consumer();
+  assert(sad == 1 && cpu_interrupt_map == CPU_HW_INT_MASK);
+  assert(c_cpu_take_event(CPU_HW_INT_MASK));
   c_cpu_interrupt(CPU_HW_INT, 0); interrupt_enabled = 1;
   steps = 0; halt_consumer(); assert(steps == 0);
   assert(cpu_interrupt_map & CPU_HW_INT_MASK);

@@ -1,0 +1,783 @@
+{
+  "base": "cef994a8d09c05e391962d5fa1604714ad013f89",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "822a5206",
+  "package": "FE243FEE-901C-43C9-9C0B-98DD22F08B67",
+  "publication": "Both destinations matched staged 13 images + 2 manifests each",
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "3242275e3c89bea78fc602804a3200f859b1197475e62028de816ae61aa65d26",
+    "test/integration/ccpu/ccpu_bounded_execution_fixture.c": "b88c6400ebb2e24a66012d1cea7f75410a3e8fd65628000299c2e765e56f155e",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c": "eacc766dd1b5b5a1afff9d3c27e7549145f248831ced182bc9a0a6b5bd76eabe",
+    "test/support/unit/verify-native-contracts.mjs": "27b8aae4997cf8d060daf93283ff404db7583056289cb71d42f6c89f3384d5dc"
+  },
+  "units": {
+    "total": 1068,
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 198,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 106,
+      "cpu-host-spc386": 75
+    }
+  },
+  "transfers": {
+    "102-386live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "102-386candidate": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "102-386xp": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=576 legacy_high_ip16_included=1",
+      {
+        "short taken=0": 256,
+        "near taken=0": 256,
+        "loop0 taken=0": 32,
+        "loop1 taken=0": 32
+      }
+    ],
+    "102-486live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "102-486candidate": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "102-486xp": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=2304 failures=576 legacy_high_ip16_included=1",
+      {
+        "short taken=0": 256,
+        "near taken=0": 256,
+        "loop0 taken=0": 32,
+        "loop1 taken=0": 32
+      }
+    ],
+    "103-386live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "103-386minimal": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=496 legacy_high_ip16_included=1",
+      {
+        "near taken=0": 256,
+        "short taken=0": 192,
+        "loop1 taken=0": 32,
+        "loop0 taken=0": 16
+      }
+    ],
+    "103-386early": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "103-386soft": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "103-486live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "103-486minimal": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=496 legacy_high_ip16_included=1",
+      {
+        "near taken=0": 256,
+        "short taken=0": 192,
+        "loop1 taken=0": 32,
+        "loop0 taken=0": 16
+      }
+    ],
+    "103-486early": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "103-486soft": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=11520 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "105-386live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "105-386candidate": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "105-386xp": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=2304 legacy_high_ip16_included=1",
+      {
+        "short taken=0": 1024,
+        "near taken=0": 1024,
+        "loop0 taken=0": 128,
+        "loop1 taken=0": 128
+      }
+    ],
+    "105-386early": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=12672 failures=144 legacy_high_ip16_included=1",
+      {
+        "short taken=1": 64,
+        "near taken=1": 64,
+        "loop0 taken=1": 8,
+        "loop1 taken=1": 8
+      }
+    ],
+    "105-486live": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "105-486candidate": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1",
+      {}
+    ],
+    "105-486xp": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=2304 legacy_high_ip16_included=1",
+      {
+        "short taken=0": 1024,
+        "near taken=0": 1024,
+        "loop0 taken=0": 128,
+        "loop1 taken=0": 128
+      }
+    ],
+    "105-486early": [
+      "CCPU_CONDITIONAL_TRANSFER_MATRIX cases=12672 failures=144 legacy_high_ip16_included=1",
+      {
+        "short taken=1": 64,
+        "near taken=1": 64,
+        "loop0 taken=1": 8,
+        "loop1 taken=1": 8
+      }
+    ]
+  },
+  "xadd": [
+    5,
+    [
+      "XADD same byte: EAX=12345601 EBX=00000000 memory=00000000 flags=00040002",
+      "XADD same word: EAX=12340001 EBX=00000000 memory=00000000 flags=00040002",
+      "XADD same dword: EAX=00000001 EBX=00000000 memory=00000000 flags=00040002"
+    ]
+  ],
+  "diagnostics": {
+    "386-38": [
+      "#include <c_addr.h>\t/* C CPU address calculation contract */",
+      [
+        "d_mem",
+        "limit_check",
+        "address_add"
+      ]
+    ],
+    "386-43": [
+      "#include <c_seg.h>\t/* Segment-cache and pseudo-descriptor contract */",
+      [
+        "load_pseudo_descr"
+      ]
+    ],
+    "386-56": [
+      "#include <ica.h>",
+      [
+        "ica_intack"
+      ]
+    ],
+    "386-57": [
+      "#include <timer.h>",
+      [
+        "host_timer_event"
+      ]
+    ],
+    "386-58": [
+      "#include <compat/include/mvdm_softpc_ccpu_wait.h>",
+      [
+        "mvdm_softpc_ccpu_wait_for_event",
+        "mvdm_softpc_ccpu_wait_signal"
+      ]
+    ],
+    "386-59": [
+      "extern void host_sigio_event(void);",
+      [
+        "host_sigio_event"
+      ]
+    ],
+    "386-60": [
+      "extern void force_yoda(void);",
+      [
+        "force_yoda"
+      ]
+    ],
+    "386-61": [
+      "extern void TakeNpxExceptionInt(void);",
+      [
+        "TakeNpxExceptionInt"
+      ]
+    ],
+    "386-62": [
+      "extern void EDL_fast_bop(ULONG immed);",
+      [
+        "EDL_fast_bop"
+      ]
+    ],
+    "486-38": [
+      "#include <c_addr.h>\t/* C CPU address calculation contract */",
+      [
+        "d_mem",
+        "limit_check",
+        "address_add"
+      ]
+    ],
+    "486-43": [
+      "#include <c_seg.h>\t/* Segment-cache and pseudo-descriptor contract */",
+      [
+        "load_pseudo_descr"
+      ]
+    ],
+    "486-56": [
+      "#include <ica.h>",
+      [
+        "ica_intack"
+      ]
+    ],
+    "486-57": [
+      "#include <timer.h>",
+      [
+        "host_timer_event"
+      ]
+    ],
+    "486-58": [
+      "#include <compat/include/mvdm_softpc_ccpu_wait.h>",
+      [
+        "mvdm_softpc_ccpu_wait_for_event",
+        "mvdm_softpc_ccpu_wait_signal"
+      ]
+    ],
+    "486-59": [
+      "extern void host_sigio_event(void);",
+      [
+        "host_sigio_event"
+      ]
+    ],
+    "486-60": [
+      "extern void force_yoda(void);",
+      [
+        "force_yoda"
+      ]
+    ],
+    "486-61": [
+      "extern void TakeNpxExceptionInt(void);",
+      [
+        "TakeNpxExceptionInt"
+      ]
+    ],
+    "486-62": [
+      "extern void EDL_fast_bop(ULONG immed);",
+      [
+        "EDL_fast_bop"
+      ]
+    ]
+  },
+  "lines": {
+    "386": [
+      1335,
+      2362,
+      3692,
+      3694,
+      3698,
+      4362,
+      4364,
+      4722
+    ],
+    "486": [
+      1335,
+      2362,
+      3692,
+      3694,
+      3698,
+      4362,
+      4364,
+      4722
+    ]
+  },
+  "resumeFailures": {
+    "386noreset117": [
+      1,
+      "RESTORED_DEBUG case=117 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386noexec109": [
+      1,
+      "RESTORED_DEBUG case=109 fault=0 eip=0 bx=0001\n"
+    ],
+    "386nopending110": [
+      1,
+      "RESTORED_DEBUG case=110 fault=0 eip=0 bx=0001\n"
+    ],
+    "386norf111": [
+      1,
+      "RESTORED_DEBUG case=111 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386noresume109": [
+      1,
+      "RESTORED_DEBUG case=109 fault=0 eip=0 bx=0001\n"
+    ],
+    "386noresume110": [
+      1,
+      "RESTORED_DEBUG case=110 fault=0 eip=0 bx=0001\n"
+    ],
+    "386noinit0": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ],
+    "486noreset117": [
+      1,
+      "RESTORED_DEBUG case=117 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486noexec109": [
+      1,
+      "RESTORED_DEBUG case=109 fault=0 eip=0 bx=0001\n"
+    ],
+    "486nopending110": [
+      1,
+      "RESTORED_DEBUG case=110 fault=0 eip=0 bx=0001\n"
+    ],
+    "486norf111": [
+      1,
+      "RESTORED_DEBUG case=111 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486noresume109": [
+      1,
+      "RESTORED_DEBUG case=109 fault=0 eip=0 bx=0001\n"
+    ],
+    "486noresume110": [
+      1,
+      "RESTORED_DEBUG case=110 fault=0 eip=0 bx=0001\n"
+    ],
+    "486noinit0": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ]
+  },
+  "restored": [
+    "X00928",
+    "X00929",
+    "X00952"
+  ],
+  "points": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "38",
+      "current": "38",
+      "added": "1",
+      "removed": "0",
+      "ids": "X00834",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "41",
+      "current": "43",
+      "added": "1",
+      "removed": "0",
+      "ids": "X00835",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "52",
+      "current": "56",
+      "added": "7",
+      "removed": "0",
+      "ids": "X00836",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "584",
+      "current": "562",
+      "added": "8",
+      "removed": "0",
+      "ids": "X08280",
+      "group": "declaration-or-configuration",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1334",
+      "current": "1310",
+      "added": "1",
+      "removed": "2",
+      "ids": "X08281",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1714",
+      "current": "1689",
+      "added": "1",
+      "removed": "0",
+      "ids": "X8381",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1715",
+      "current": "1692",
+      "added": "0",
+      "removed": "1",
+      "ids": "X8382",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1735",
+      "current": "1712",
+      "added": "1",
+      "removed": "0",
+      "ids": "X8383",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1736",
+      "current": "1716",
+      "added": "0",
+      "removed": "1",
+      "ids": "X8384",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1745",
+      "current": "1724",
+      "added": "1",
+      "removed": "0",
+      "ids": "X8385",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "1746",
+      "current": "1728",
+      "added": "0",
+      "removed": "1",
+      "ids": "X8386",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "2316",
+      "current": "2299",
+      "added": "0",
+      "removed": "1",
+      "ids": "X08282",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "2362",
+      "current": "2303",
+      "added": "1",
+      "removed": "1",
+      "ids": "X08283",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3691",
+      "current": "3582",
+      "added": "0",
+      "removed": "1",
+      "ids": "X08284",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3694",
+      "current": "3585",
+      "added": "1",
+      "removed": "1",
+      "ids": "X08285",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3698",
+      "current": "3589",
+      "added": "1",
+      "removed": "1",
+      "ids": "X08286",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3990",
+      "current": "3855",
+      "added": "2",
+      "removed": "0",
+      "ids": "X08287",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3995",
+      "current": "3863",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00917",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "3997",
+      "current": "3866",
+      "added": "0",
+      "removed": "1",
+      "ids": "X00918",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4338",
+      "current": "4207",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00924",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4340",
+      "current": "4209",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00925",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4351",
+      "current": "4220",
+      "added": "3",
+      "removed": "0",
+      "ids": "X08288",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4356",
+      "current": "4229",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00926",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4358",
+      "current": "4232",
+      "added": "0",
+      "removed": "1",
+      "ids": "X00927",
+      "group": "deletion",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4403",
+      "current": "4275",
+      "added": "1",
+      "removed": "1",
+      "ids": "X00933",
+      "group": "other",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4412",
+      "current": "4284",
+      "added": "1",
+      "removed": "0",
+      "ids": "X00934",
+      "group": "other",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4413",
+      "current": "4286",
+      "added": "11",
+      "removed": "6",
+      "ids": "X00935",
+      "group": "declaration-or-configuration",
+      "review": "verify"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4491",
+      "current": "4312",
+      "added": "13",
+      "removed": "0",
+      "ids": "X00938",
+      "group": "guard-or-dispatch",
+      "review": "proven"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "original": "4783",
+      "current": "4596",
+      "added": "2",
+      "removed": "0",
+      "ids": "X00956",
+      "group": "other",
+      "review": "verify"
+    }
+  ],
+  "raw": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 621,
+      "nonerror_identical": 773,
+      "nonerror_points": 2703,
+      "nonerror_lines": 7378
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "scope": {
+    "verify": 1363,
+    "proven": 496,
+    "held": 23
+  },
+  "dualChecks": {
+    "386_ccpu-monitor-boundary-test109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386_ccpu-monitor-boundary-test110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386_ccpu-monitor-boundary-test111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "386_ccpu-monitor-boundary-test112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "386_ccpu-monitor-boundary-test113": [
+      0,
+      "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n"
+    ],
+    "386_ccpu-monitor-boundary-test114": [
+      0,
+      "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n"
+    ],
+    "386_ccpu-monitor-boundary-test115": [
+      0,
+      "BROADCAST_DEBUG fault=0 eip=0 bx=0001\n"
+    ],
+    "386_ccpu-monitor-boundary-test117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386_ccpu-monitor-boundary-test183": [
+      0,
+      "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+    ],
+    "386_ccpu-monitor-boundary-test191": [
+      0,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass=1 width=2 calls=1 faults=1 decline=0 fl"
+    ],
+    "386_ccpu-halt-reset-test0": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPP"
+    ],
+    "386_ccpu-notification0": [
+      0,
+      "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)\r\n"
+    ],
+    "486_ccpu-monitor-boundary-test109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486_ccpu-monitor-boundary-test110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486_ccpu-monitor-boundary-test111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "486_ccpu-monitor-boundary-test112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "486_ccpu-monitor-boundary-test113": [
+      0,
+      "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n"
+    ],
+    "486_ccpu-monitor-boundary-test114": [
+      0,
+      "BROADCAST_DEBUG fault=1 eip=1002 bx=0000\n"
+    ],
+    "486_ccpu-monitor-boundary-test115": [
+      0,
+      "BROADCAST_DEBUG fault=0 eip=0 bx=0001\n"
+    ],
+    "486_ccpu-monitor-boundary-test117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486_ccpu-monitor-boundary-test183": [
+      0,
+      "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+    ],
+    "486_ccpu-monitor-boundary-test191": [
+      0,
+      "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass=1 width=2 calls=1 faults=1 decline=0 fl"
+    ],
+    "486_ccpu-halt-reset-test0": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPP"
+    ],
+    "486_ccpu-notification0": [
+      0,
+      "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)\r\n"
+    ]
+  }
+}

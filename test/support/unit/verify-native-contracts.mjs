@@ -523,6 +523,14 @@ const profiles = {
         frozenInputs: ['src/mvdm-host/softpc.new/base/system/rom.c'],
         cases: [{ image: 'ccpu-option-rom', markerOnStderr: true, marker: /OPTION_ROM_ENTRY cs=c000 caller_restored=1 stack_restored=1/ }]
     },
+    'ccpu-conditional-transfer': {
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-high-linear-page-test.exe',
+        inOutput: true, timeout: 30000,
+        cases: [{ image: 'ccpu-high-linear-page-test', markers: [
+            /CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1/,
+            /CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK/
+        ] }]
+    },
     'ccpu-event-consumers': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'ccpu-event-consumers', name: 'result', recordExit: true }],

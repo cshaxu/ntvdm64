@@ -268,3 +268,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P62
 
 [Simulation and descriptor controls](../etc/evidence/t495-s17-p62.md) reduced three retained lines and four Compat lines. Ledger 3423 / 35241, retained 1885 / 9267. Medium passed. S17 continues in P63.
+
+## Reopened P63
+
+[Conditional transfers and SAD](../etc/evidence/t495-s17-p63.md) reduced three sites and nine retained lines. Ledger 3420 / 35233, retained 1882 / 9258. Medium passed. S17 continues in P64.

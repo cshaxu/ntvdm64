@@ -429,10 +429,12 @@ static int fixture_high_linear_page(session *owner)
         extern int32_t c_getZF(void), c_getOF(void), c_getSF(void), c_getPF(void);
         for(cs32=0;cs32<2;cs32++) for(op32=0;op32<2;op32++)
         for(addr32=0;addr32<2;addr32++) for(taken=0;taken<2;taken++)
-        for(location=0;location<2;location++) for(direction=0;direction<2;direction++) for(kind=0;kind<36;kind++) {
-            IU8 code[16]; IU32 start_ip=location?0xfffeu:0x19000u;
+        for(location=0;location<6;location++) for(direction=0;direction<4;direction++) for(kind=0;kind<36;kind++) {
+            static const IU32 starts[]={0x19000u,0xfffeu,0xfff4u,0x10008u,0x2200u,0u};
+            static const IU32 offsets[]={16u,0xfffffff0u,127u,0xffffff80u};
+            IU8 code[16]; IU32 start_ip=starts[location];
             IU32 next_ip, target, stops[4], count=0x12340001u, expected_count, flags;
-            IU32 displacement=direction?0xfffffff0u:16u;
+            IU32 displacement=offsets[direction];
             unsigned op=kind<32 ? kind%16 : kind-32;
             n=0;
             if(op32!=cs32) code[n++]=0x66;
@@ -453,6 +455,8 @@ static int fixture_high_linear_page(session *owner)
             }
             expected_count=count;
             if(kind>=32 && op!=3) expected_count=addr32?count-1:(count&0xffff0000u)|((count-1)&0xffffu);
+            /* Distinguish ending exactly at 64 KiB from fetching across it. */
+            if(location==5) start_ip=0x10000u-n;
             next_ip=start_ip+n;
             target=taken?next_ip+displacement:next_ip;
             if(taken && !op32) target&=0xffffu;

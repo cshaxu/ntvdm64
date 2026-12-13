@@ -560,13 +560,12 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
    else								\
       SET_EIP(GET_EIP() + DIFF_INST_BYTE(x, p_start));
 
-/* Keep sequential EIP separate from operand-sized taken targets. */
-#define CONDITIONAL_TRANSFER(handler) \
-   { IU32 branch_next = GET_EIP() + DIFF_INST_BYTE(p, p_start); \
-     SET_EIP(branch_next); \
-     (*(handler))(ops[0].sng); \
-     if (!took_relative_jump && CCPU_save_EIP < 0x10000 && GET_CS_AR_X() == USE16) \
-        SET_EIP(branch_next & WORD_MASK); \
+#define EXECUTE_CONDITIONAL_JUMP(handler, offset)                       \
+   { SET_EIP(GET_EIP() + DIFF_INST_BYTE(p, p_start));                   \
+     (handler)(offset);                                               \
+     if (!took_relative_jump && CCPU_save_EIP < 0x10000 &&              \
+         GET_CS_AR_X() == USE16)                                      \
+         SET_EIP(GET_EIP() & WORD_MASK);                              \
    }
 
 #line 585
@@ -1307,8 +1306,8 @@ TYPE0F80:
 	    {
 	    D_Jd(0);
 	    }
-
-	 CONDITIONAL_TRANSFER(inst32);
+#line 1335
+	 EXECUTE_CONDITIONAL_JUMP(inst32, ops[0].sng);
 	 CANCEL_HOST_IP();
 #ifdef SYNCH_BOTH_WAYS
 	 took_relative_jump = TRUE;
@@ -2297,12 +2296,11 @@ TYPE40:
 TYPE70:
 
       D_Jb(0);
-
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */
-      CONDITIONAL_TRANSFER(inst32);
-#line 2363
+#line 2362
+      EXECUTE_CONDITIONAL_JUMP(inst32, ops[0].sng);
       CANCEL_HOST_IP();
 
 #ifdef PIG
@@ -3581,14 +3579,14 @@ TYPED4:
 TYPEE0:
 
       D_Jb(0);
-
+#line 3692
       if ( GET_ADDRESS_SIZE() == USE16 )
 	 {
-	 CONDITIONAL_TRANSFER(inst32);
+	 EXECUTE_CONDITIONAL_JUMP(inst32, ops[0].sng);
 	 }
       else   /* USE32 */
 	 {
-	 CONDITIONAL_TRANSFER(inst232);
+	 EXECUTE_CONDITIONAL_JUMP(inst232, ops[0].sng);
 	 }
       CANCEL_HOST_IP();
 
@@ -4234,9 +4232,9 @@ CPU_RESTORED_RESET:
       host_timer_event();
       }
 
-   if (c_cpu_take_event(CPU_SAD_EXCEPTION_MASK))
+   if (cpu_interrupt_map & CPU_SAD_EXCEPTION_MASK)
       {
-#line 4365
+      cpu_interrupt_map &= ~CPU_SAD_EXCEPTION_MASK;
       force_yoda();
       }
 
@@ -4532,7 +4530,7 @@ LOCAL VOID
 	 c_cpu_raise_event(CPU_HW_INT_MASK);
 	 break;
       case CPU_SAD_INT:
-	 c_cpu_raise_event(CPU_SAD_EXCEPTION_MASK);
+	 cpu_interrupt_map |= CPU_SAD_EXCEPTION_MASK;
 	 break;
 	 }
       quick_mode = FALSE;
