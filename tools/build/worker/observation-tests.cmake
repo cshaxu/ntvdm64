@@ -27,7 +27,8 @@ worker_unit("obj/tests/sound_dma_production.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/integration/audio/sound_dma_boundary.h\"")
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
-  INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" ${host_fixture})
+  INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj"
+    "obj/host/stubs.obj" ${host_fixture})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c" "${profile_1} /Gy /I\"${NTVDM_REPO}/src\"")

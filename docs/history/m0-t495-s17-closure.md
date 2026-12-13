@@ -48,3 +48,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P7
 
 [Declaration controls](../etc/evidence/t495-s17-p7.md) restore spacing and remove duplicate prototypes. Ledger 3460 / 35487, retained scope 1917 / 9509. S17 continues in P8. No Full closure claimed.
+
+## Reopened P8
+
+[DSP wake controls](../etc/evidence/t495-s17-p8.md) confirm direct SIGIO service after a partial PCM write. Ledger 3460 / 35481, retained scope 1917 / 9503. S17 continues in P9. No Full closure claimed.

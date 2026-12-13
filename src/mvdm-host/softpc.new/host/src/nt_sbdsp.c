@@ -564,18 +564,17 @@ void StopDspTransfer(IBOOL reset)
     if (reset) bDspActive = FALSE;
 }
 
-lib_status DspServiceTransfer(void)
+void DspServiceTransfer(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK) return DspTransferStatus;
+    if (DspTransferStatus != LIB_STATUS_OK) return;
     if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return LIB_STATUS_OK;
+        return;
     DspTransferStatus = DspSubmitBlock();
     if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
         DspTransferStatus = DspArmCompletion(DspOutputRate);
         if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
             ExitAutoMode();
     }
-    return DspTransferStatus;
 }
 
 static void StartDspTransfer(DSP_MODE mode)
@@ -612,11 +611,6 @@ lib_status DspCloseOutput(void)
         DspSpeakerEnabled = TRUE;
     }
     return status;
-}
-
-void mvdm_sb_pcm_service(void)
-{
-    (void)DspServiceTransfer();
 }
 
 static lib_status DspWakeOutput(void *context)

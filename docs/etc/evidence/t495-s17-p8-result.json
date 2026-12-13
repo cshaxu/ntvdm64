@@ -1,0 +1,65 @@
+{
+  "package": "6720ACBC-2CF5-4D80-ACAF-9F7939CCA2D1",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "008008D6EBC3F7B4CABFC102A144BFF3F03831D959824A26C06F7F87768B3791",
+  "base": "bf083a8ab",
+  "units": {
+    "passed": 883,
+    "byCpu": {
+      "spc486": 624,
+      "spc386": 259
+    },
+    "lanes": {
+      "test-support": 43,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 271,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 74
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3460,
+    35481
+  ],
+  "review": [
+    1917,
+    9503
+  ],
+  "reviewState": {
+    "proven": 10,
+    "pending": 1883,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c": {
+      "candidate": "711d4d4bc63516d6d42a0086761dacf3176d349f38df98c5445f27ed84cec4ff"
+    },
+    "src/mvdm-host/softpc.new/host/src/stubs.c": {
+      "candidate": "ac588e03eb7dfc6a0ac9d8e18c5dc1b553e3f602a1a257e9ab5b06eb336898ac"
+    }
+  },
+  "wakePoints": [
+    "X08277",
+    "X08278"
+  ],
+  "abiPoints": [
+    "X06566",
+    "X06607",
+    "X06608",
+    "X06609",
+    "X06624",
+    "X06670",
+    "X06688",
+    "X07164"
+  ]
+}

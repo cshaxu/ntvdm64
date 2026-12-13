@@ -366,11 +366,11 @@ GLOBAL void sas_loadw IFN2(sys_addr, addr, word *, val)
     *val = sas_w_at(addr);
 }
 
-extern void mvdm_sb_pcm_service(void);
+extern void DspServiceTransfer(void);
 #line 367
 GLOBAL void host_sigio_event IPT0()
 {
-    mvdm_sb_pcm_service();
+    DspServiceTransfer();
 #line 369
 }
 

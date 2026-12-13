@@ -34,7 +34,8 @@ static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
 static Q_CALLBACK_FN scheduled;
 static EOIHOOKPROC eoi;
-static int overflow, opened, fail_schedule;
+extern void host_sigio_event(void);
+static int overflow, opened, fail_schedule, backpressure;
 
 lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
 { (void)gain; if (!rate || opened || notify == LIB_NULL) return LIB_STATUS_INVALID_STATE;
@@ -49,6 +50,10 @@ lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
 {
     unsigned n=count>7?7:count; /* Exercise partial acceptance. */
     if(!opened || written+n>sizeof(output)) { overflow=1; return LIB_STATUS_IO_ERROR; }
+    if (backpressure && written) {
+        *accepted=0;
+        return LIB_STATUS_LIMIT_EXCEEDED;
+    }
     memcpy(output+written,data,n); written+=n; *accepted=n; return LIB_STATUS_OK;
 }
 lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
@@ -98,6 +103,21 @@ int main(void)
     sas_PW32(0x1000,0x2007);
     for(i=0;i<1024;i++)sas_PW32(0x2000+i*4,0x90007);
     for(i=0;i<4096;i++)sas_PW8(0x90000+i,0xee);
+    {
+        unsigned prior=interrupts;
+        for(i=0;i<37;i++)sas_PW8(0x84000+i,(BYTE)(i+1));
+        backpressure=1;
+        start(0x4000,0);
+        if(written!=7 || scheduled || interrupts!=prior)return 24;
+        backpressure=0;
+        host_sigio_event();
+        if(written!=37 || !scheduled || interrupts!=prior)return 25;
+        for(i=0;i<37;i++)if(output[i]!=i+1)return 26;
+        host_sigio_event();
+        if(written!=37 || overflow || interrupts!=prior)return 27;
+        complete();
+        if(interrupts!=prior+1 || scheduled)return 28;
+    }
     for(pg=0;pg<2;pg++) {
         c_setPG(0);c_setCR3(0x1000);if(pg){c_setPE(1);c_setPG(1);}
         for(reverse=0;reverse<2;reverse++)for(k=0;k<3;k++) {
@@ -166,6 +186,6 @@ int main(void)
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || scheduled || eoi || overflow || opens!=closes)return 12;
     mvdm_softpc_guest_memory_end(&owner);
-    fprintf(stderr,"PASS %u real DSP/CCPU transfers; physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
+    fprintf(stderr,"PASS %u real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
     return 0;
 }

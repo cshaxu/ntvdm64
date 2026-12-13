@@ -333,6 +333,12 @@ Object.assign(profiles, {
             { source: 'test/compat/redirector_remote_unavailable_test.c' })],
         after: ['src/compat/remote_rap.c', 'src/compat/remote_browser.c']
     },
+    'sound-dma-physical': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('sound-dma-physical', ['PASS 12 real DSP/CCPU transfers; SIGIO backpressure'],
+            { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
+        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'test/integration/audio/sound_dma_boundary.h']
+    },
     'sound-midi': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-midi', ['PASS complete MIDI messages are forwarded without a later command'],
