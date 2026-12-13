@@ -174,7 +174,7 @@ HWND FASTCALL ThunkMsg16(LPMSGPARAMEX lpmpex)
     }
 
     WOW32ASSERTMSG(f, "    WARNING Will Robinson: 16-bit message thunk failure\n");
-    lpmpex->fThunkSucceeded = f;
+    lpmpex->fThunkFailed = !f;
 #line 163
 
     return (f) ? lpmpex->hwnd : (HWND)NULL;

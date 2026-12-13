@@ -270,7 +270,7 @@ typedef struct _MSGPARAMEX {
     INT            iClass;
     MSGTHUNKBUFFER MsgBuffer[1];
     /* DIVERGENCE(MVDM-HOST-DIV-344): NULL HWND can be a valid thread message. */
-    BOOL fThunkSucceeded;
+    BOOL fThunkFailed;
     /* DIV-363: optional owner supplied only by WU32PostMessage. */
     PVOID ddePostConversion;
     BOOL ddePostPacked;

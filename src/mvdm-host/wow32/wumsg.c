@@ -84,7 +84,7 @@ ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
     f2   = INT32(parg16->f2);
 
     getmsg16(vpf1, &t1, &mpex);
-    if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+    if (mpex.fThunkFailed) { FREEARGPTR(parg16); RETURN(0); }
 #line 83
 
     // Note: getmsg16 may have caused 16-bit memory movement
@@ -758,7 +758,7 @@ ULONG FASTCALL WU32DispatchMessage(PVDMFRAME pFrame)
     wTDB = pFrame->wTDB;
 
     getmsg16(parg16->f1, &t1, &mpex);
-    if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+    if (mpex.fThunkFailed) { FREEARGPTR(parg16); RETURN(0); }
 #line 719
 
     // Note: getmsg16 may have caused 16-bit memory movement
@@ -1381,7 +1381,7 @@ ULONG FASTCALL WU32PostAppMessage(PVDMFRAME pFrame)
     FREEARGPTR(pFrame);
     FREEARGPTR(parg16);
 
-    if (!mpex.fThunkSucceeded) RETURN(0); /* DIV-344: success may have HWND0. */
+    if (mpex.fThunkFailed) RETURN(0); /* DIV-344: success may have HWND0. */
 #line 1322
     mpex.lReturn = PostThreadMessage(f1, mpex.uMsg, mpex.uParam, mpex.lParam);
 

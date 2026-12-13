@@ -1263,7 +1263,7 @@ negative counts acquire nothing and must not free the caller's guest token.
 Retain original allocation choice, converters, message/return representations
 and unthunkers. LocalAlloc failure currently reaches RtlCopyMemory(NULL);
 the other branches falsely report conversion success with no native buffer.
-The caller's existing ThunkMsg16 FALSE/fThunkSucceeded contract already
+The caller's existing ThunkMsg16 FALSE/fThunkFailed contract already
 rejects construction failure; no replacement control or cleanup registry.
 A lower allocator cannot repair ignored NULL at these original consumers.
 No original-source import or guest change. Budget20 executable added/removed

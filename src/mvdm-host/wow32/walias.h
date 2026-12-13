@@ -273,7 +273,7 @@ typedef struct _MSGPARAMEX {
     INT            iMsgThunkClass;          // thunking aid
     INT            iClass;
     MSGTHUNKBUFFER MsgBuffer[1];
-    BOOL fThunkSucceeded;
+    BOOL fThunkFailed;
     PVOID ddePostConversion;
     BOOL ddePostPacked;
 #line 271

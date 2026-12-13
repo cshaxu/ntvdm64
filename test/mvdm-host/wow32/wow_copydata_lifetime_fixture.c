@@ -26,7 +26,7 @@ typedef struct _MSGPARAMEX {
     PWW pww; int iMsgThunkClass,iClass;
     union { struct { DWORD header,data,flags; } copydata;
         DWORD ownershipFlags; } MsgBuffer[1];
-    BOOL fThunkSucceeded;
+    BOOL fThunkFailed;
 } MSGPARAMEX,*LPMSGPARAMEX;
 typedef struct { DWORD dwData,cbData,lpData; } COPYDATASTRUCT16,*PCOPYDATASTRUCT16;
 typedef struct _CPDATA { struct _CPDATA *Next; HAND16 To_hwnd,From_hwnd; DWORD Mem16,Mem32,Flags; } CPDATA,*PCPDATA;
@@ -171,6 +171,19 @@ static INT GetIClass(PWW words,HWND window){(void)words;(void)window;CHECK(FALSE
 #define GETICLASS(words,window) GetIClass(words,window)
 static BOOL (FASTCALL *apfnThunkMsg16[])(LPMSGPARAMEX)={ThunkWMMsg16,ThunkWMMsg16};
 static VOID (FASTCALL *apfnUnThunkMsg16[])(LPMSGPARAMEX)={count_normal_unthunk,count_normal_unthunk};
+#include <dde.h>
+typedef LPSTR LPSZ;
+typedef WORD HTASK16;
+typedef DWORD VPMSG16;
+typedef struct { DWORD dwTimerProc32; } *PTMR;
+#define FindTimer16(h,t,id) ((void)(h),(void)(t),(void)(id),(PTMR)NULL)
+#define GETVDMPTR(v,n,p) ((p)=(PMSG16)(v))
+#define WM_SYSTIMER 0x118
+#define UINT32(v) ((UINT)(v))
+#define GETPSZPTR(v,p) ((p)=(LPSZ)(v))
+#define FREEPSZPTR(v) ((void)(v))
+#define AddParamMap(a,b) (a)
+#define SetParamRefCount(v,t,n) ((void)(v))
 #include "copydata_exact_body.h"
 static ULONG fixture_get_queue(void);
 static ULONG fixture_peek_queue(UINT);
@@ -251,6 +264,19 @@ int main(void) {
         CHECK(FALSE);printf("PRE_REENTRY_HEADER_READ violation=1 rollback_live=%u\n",live);
     }
     CHECK(VirtualProtect(native,4096,PAGE_READWRITE,&protection));
+    {
+        MSG16 input={0};MSG out;MSGPARAMEX plain={0},success={0},failed={0};
+        reset(0);input.message=WM_USER+1;input.wParam=0xffff;
+        getmsg16((VPMSG16)&input,&out,&plain);
+        CHECK(!plain.fThunkFailed && !out.hwnd && out.wParam==(WPARAM)-1);
+        input.message=WM_COPYDATA;input.wParam=2;input.lParam=0x01000000;
+        getmsg16((VPMSG16)&input,&out,&success);
+        CHECK(!success.fThunkFailed && !out.hwnd && live==4);
+        wow_message_unwind16(&success);
+        reset(1);getmsg16((VPMSG16)&input,&out,&failed);
+        CHECK(failed.fThunkFailed && !live);
+        wow_message_unwind16(&failed);
+    }
     {POSTAPPMESSAGE16 args={7,WM_COPYDATA,3,0x01000000};
      reset(0);CHECK(!WU32PostAppMessage(&args)&&posted==1&&normal_unthunks==1&&!live&&!pCPDataFirst);
      reset(0);args.f2=WM_USER+2;args.f4=4;
@@ -260,7 +286,7 @@ int main(void) {
         reset(failure);a=forward(native);
         __try{CHECK(!WM32CopyData(&a));}__finally{wow_message_unwind32(&a);}
         CHECK(!live&&!pCPDataFirst);
-        reset(failure);x=reverse();__try{(void)ThunkMsg16(&x);CHECK(!x.fThunkSucceeded);}__finally{wow_message_unwind16(&x);}CHECK(!live&&!pCPDataFirst);
+        reset(failure);x=reverse();__try{(void)ThunkMsg16(&x);CHECK(x.fThunkFailed);}__finally{wow_message_unwind16(&x);}CHECK(!live&&!pCPDataFirst);
     }
     reset(0);a=forward(native);CHECK(WM32CopyData(&a));CHECK(live==4);
     b=forward(native);CHECK(WM32CopyData(&b));CHECK(b.Parm16.WndProc.lParam==a.Parm16.WndProc.lParam&&!b.dwParam);
@@ -269,7 +295,7 @@ int main(void) {
     SetLastError(321);wow_message_unwind32(&a);CHECK(GetLastError()==321&&!live&&!pCPDataFirst);
     CHECK(VirtualProtect(native,4096,PAGE_READWRITE,&protection));
     wow_message_unwind32(&a);CHECK(!live);
-    reset(0);x=reverse();CHECK(ThunkMsg16(&x)==(HWND)1&&x.fThunkSucceeded&&live==4);
+    reset(0);x=reverse();CHECK(ThunkMsg16(&x)==(HWND)1&&!x.fThunkFailed&&live==4);
     y=reverse();CHECK(ThunkMsg16(&y)==(HWND)1&&!y.MsgBuffer->copydata.flags);wow_message_unwind16(&y);CHECK(live==4);
     a=forward((COPYDATASTRUCT *)x.lParam);CHECK(WM32CopyData(&a));CHECK(a.Parm16.WndProc.lParam==0x01000000&&!a.dwParam);
     wow_message_unwind32(&a);CHECK(live==4);
@@ -283,9 +309,9 @@ int main(void) {
     reset(0);x=reverse();copy_fault=TRUE;
     __try{__try{(void)ThunkMsg16(&x);CHECK(FALSE);}__finally{wow_message_unwind16(&x);}}__except(GetExceptionCode()==0xe0420950?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){CHECK(!live&&!pCPDataFirst);}
     reset(0);native->cbData=0;a=forward(native);CHECK(WM32CopyData(&a)&&live==2);wow_message_unwind32(&a);
-    input16.cbData=0;x=reverse();(void)ThunkMsg16(&x);CHECK(x.fThunkSucceeded&&live==2);wow_message_unwind16(&x);
-    reset(0);x=reverse();x.Parm16.WndProc.hwnd=0;x.Parm16.WndProc.wMsg=WM_USER+2;CHECK(!ThunkMsg16(&x)&&x.fThunkSucceeded);
-    x=reverse();x.Parm16.WndProc.hwnd=0;(void)ThunkMsg16(&x);CHECK(x.fThunkSucceeded&&live==4);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    input16.cbData=0;x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==2);wow_message_unwind16(&x);
+    reset(0);x=reverse();x.Parm16.WndProc.hwnd=0;x.Parm16.WndProc.wMsg=WM_USER+2;CHECK(!ThunkMsg16(&x)&&!x.fThunkFailed);
+    x=reverse();x.Parm16.WndProc.hwnd=0;(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==4);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
     {COPYDATASTRUCT embedded={123,8,input_bytes};
      reset(0);native->cbData=sizeof(embedded);native->lpData=&embedded;
      a=forward(native);CHECK(WM32CopyData(&a)&&live==4);
@@ -296,9 +322,9 @@ int main(void) {
     }
     reset(0);embedded16.dwData=123;embedded16.cbData=8;embedded16.lpData=0x02000000u;
     input16.cbData=sizeof(embedded16);input16.lpData=0x03000000u;
-    x=reverse();(void)ThunkMsg16(&x);CHECK(x.fThunkSucceeded&&live==4);
+    x=reverse();(void)ThunkMsg16(&x);CHECK(!x.fThunkFailed&&live==4);
     y=reverse();y.Parm16.WndProc.lParam=0x03000000u;(void)ThunkMsg16(&y);
-    CHECK(y.fThunkSucceeded&&live==8&&(y.MsgBuffer->copydata.flags&WOW_COPY_HEADER));
+    CHECK(!y.fThunkFailed&&live==8&&(y.MsgBuffer->copydata.flags&WOW_COPY_HEADER));
     CHECK((DWORD)y.lParam!=x.MsgBuffer->copydata.data);
     wow_message_unwind16(&y);CHECK(live==4);wow_message_unwind16(&x);CHECK(!live);
     native->cbData=8;

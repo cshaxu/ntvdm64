@@ -1130,7 +1130,7 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
 
         // reset flag if message thunking failed.
 
-        if (!mpex.fThunkSucceeded ||
+        if (mpex.fThunkFailed ||
                 (mpex.Parm16.WndProc.wMsg == WM_COPYDATA && mpex.MsgBuffer->copydata.flags))
 #line 1096
             fHookModifiedLpMsg = FALSE;
@@ -1577,7 +1577,7 @@ LONG ThunkCallWndProcHook16(INT nCode, LONG wParam, VPVOID  vpCwpStruct,
     mpex.hwnd = ThunkMsg16(&mpex);
     // memory may have moved
     FREEVDMPTR(pCwpStruct16);
-    if (!mpex.fThunkSucceeded) return FALSE; /* DIV-344: HWND0 is not status. */
+    if (mpex.fThunkFailed) return FALSE; /* DIV-344: HWND0 is not status. */
 #line 1507
 
     CwpStruct.message = mpex.uMsg;
@@ -1892,7 +1892,7 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
 
     FREEVDMPTR(pMsg16);
     GETMISCPTR(vpMsg, pMsg16);
-    if (!mpex.fThunkSucceeded) { FREEVDMPTR(pMsg16); return FALSE; }
+    if (mpex.fThunkFailed) { FREEVDMPTR(pMsg16); return FALSE; }
 #line 1813
 
     fThunkDDEmsg = TRUE;

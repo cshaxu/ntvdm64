@@ -985,7 +985,7 @@ ULONG FASTCALL WU32IsDialogMessage(PVDMFRAME pFrame)
     mpex.iMsgThunkClass = WOWCLASS_WIN16;
 
     ThunkMsg16(&mpex);
-    if (!mpex.fThunkSucceeded) { FREEARGPTR(parg16); RETURN(0); }
+    if (mpex.fThunkFailed) { FREEARGPTR(parg16); RETURN(0); }
 #line 975
 
     GETFRAMEPTR(((PTD)CURRENTPTD())->vpStack, pFrame);

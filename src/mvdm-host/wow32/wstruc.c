@@ -846,8 +846,6 @@ VOID getmsg16(VPMSG16 vpmsg16, LPMSG lpmsg, LPMSGPARAMEX lpmpex)
     lpmsg->hwnd      = HWND32(hwnd16);
     lpmsg->message   = message;
     lpmsg->wParam    = uParam;
-    lpmpex->fThunkSucceeded = TRUE;
-#line 847
 finish_up:
     lpmsg->lParam    = lParam;
     lpmsg->time      = FETCHLONG(pmsg16->time);

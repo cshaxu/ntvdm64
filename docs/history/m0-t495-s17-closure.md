@@ -316,3 +316,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P74
 
 [CBT controls](../etc/evidence/t495-s17-p74.md) covered eighteen points. Ledger 3376 / 34860, retained 1839 / 8893. Single publication by owner instruction. S17 continues in P75.
+
+## Reopened P75
+
+[WOW message status](../etc/evidence/t495-s17-p75.md) covered ten points. Ledger 3375 / 34858, retained 1838 / 8892. Single publication by owner instruction. S17 continues in P76.
