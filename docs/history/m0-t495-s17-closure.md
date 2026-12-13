@@ -152,3 +152,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P33
 
 [CPU controls](../etc/evidence/t495-s17-p33.md) verify six-slot transfers and breakpoint rebuilding. Ledger 3453 / 35408, retained scope 1911 / 9430. S17 continues in P34. No Full closure claimed.
+
+## Reopened P34
+
+[CPU controls](../etc/evidence/t495-s17-p34.md) verify serial clear and concurrent event updates. Ledger 3453 / 35405, retained scope 1911 / 9427. S17 continues in P35. No Full closure claimed.

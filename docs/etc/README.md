@@ -3456,3 +3456,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P31](evidence/t495-s17-p31.md) records consecutive INT33 requests.
 - [T495 S17 P32](evidence/t495-s17-p32.md) records CCPU debug event controls.
 - [T495 S17 P33](evidence/t495-s17-p33.md) records CCPU debug event controls.
+- [T495 S17 P34](evidence/t495-s17-p34.md) records CCPU event ownership.

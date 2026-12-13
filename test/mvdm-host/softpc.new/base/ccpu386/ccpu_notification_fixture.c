@@ -44,8 +44,13 @@ int main(void)
     int result = 1;
     DWORD exit_code;
     c_cpu_raise_event(all);
+    /* The XP helper has no concurrent caller. Timer delivery uses take_event. */
+    clear_any_thingies();
     clear_any_thingies();
     if (c_cpu_event_snapshot() != (all & ~CPU_SIGALRM_EXCEPTION_MASK)) goto done;
+    c_cpu_raise_event(CPU_SIGALRM_EXCEPTION_MASK);
+    if (!c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK) ||
+        c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK)) goto done;
     if (!c_cpu_take_event(CPU_HW_INT_MASK) || c_cpu_take_event(CPU_HW_INT_MASK)) goto done;
     if (c_cpu_event_snapshot() != (all & ~(CPU_SIGALRM_EXCEPTION_MASK | CPU_HW_INT_MASK))) goto done;
     if (!c_cpu_take_event(all) || c_cpu_event_snapshot() != 0u) goto done;

@@ -253,8 +253,7 @@ LOCAL IBOOL single_instruction_delay_enable ;
 
 GLOBAL VOID clear_any_thingies IFN0()
 {
-	InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
-		~(LONG)CPU_SIGALRM_EXCEPTION_MASK);
+	cpu_interrupt_map &= ~CPU_SIGALRM_EXCEPTION_MASK;
 }
 
 LOCAL IUM32 c_cpu_event_snapshot IFN0()

@@ -1,0 +1,131 @@
+{
+  "package": "466C7184-657F-49B1-BB61-FE1AC0E6A8FC",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "E13FCBD0048492FE88A02762B1910F505C9E998B296DBF145817E4785C975CD5",
+  "base": "cca2ef949",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 952,
+      "buildMs": 163915,
+      "executionMs": 77202,
+      "elapsedMs": 195214
+    }
+  },
+  "integration": "Small, no additional guest integration",
+  "ledger": [
+    3453,
+    35405
+  ],
+  "review": [
+    1911,
+    9427
+  ],
+  "reviewState": {
+    "proven": 298,
+    "pending": 1589,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "704868f6368d98c8eea6d22cb686bdc832ec2b1977ad88299b43efc5495f963d",
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c": "5386b728c1632231182cd12279b8a1c1c92ef07bf4c1fe5b19b5a903f398999f"
+  },
+  "controls": {
+    "controls": {
+      "current386": [
+        0,
+        "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+      ],
+      "restore386": [
+        0,
+        "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+      ],
+      "wrong386": [
+        1,
+        "CCPU_NOTIFICATION_FAIL"
+      ],
+      "current486": [
+        0,
+        "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+      ],
+      "restore486": [
+        0,
+        "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\r\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+      ],
+      "wrong486": [
+        1,
+        "CCPU_NOTIFICATION_FAIL"
+      ]
+    },
+    "concurrent": {
+      "RESET_EXCEPTIONXP": [
+        "lost at 1092 mask=4000",
+        "lost at 443 mask=4000",
+        "lost at 1793 mask=4000",
+        "pass"
+      ],
+      "RESET_EXCEPTIONatomic": [
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "SIGALRM_EXCEPTIONXP": [
+        "lost at 485 mask=8000",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "SIGALRM_EXCEPTIONatomic": [
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "SIGIO_EXCEPTIONXP": [
+        "lost at 802 mask=1000",
+        "pass",
+        "lost at 1572 mask=1000",
+        "pass"
+      ],
+      "SIGIO_EXCEPTIONatomic": [
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "HW_INTXP": [
+        "pass",
+        "pass",
+        "lost at 3296 mask=1",
+        "pass"
+      ],
+      "HW_INTatomic": [
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    }
+  }
+}
