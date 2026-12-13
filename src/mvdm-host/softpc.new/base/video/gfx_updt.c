@@ -823,7 +823,7 @@ void	ega_wrap_split_text_update IFN0()
 		else
 		{
 			to = (USHORT *) &video_copy[screen_start >> 1];
-			from = (USHORT * ) get_chain2_screen_ptr(screen_start);
+#line 880
 			limit = (split_line * get_offset_per_line()) >> 1;
 
 			for( i = 0; i < limit; i++ )
@@ -1139,12 +1139,12 @@ void ega_text_update IFN0()
 	if(getVideodirty_total()>1500)	/* paint the whole lot */
 	{
 		to = (USHORT *)&video_copy[screen_start>>1];
-		from = (USHORT *) get_chain2_screen_ptr(screen_start);
+		from = (USHORT *) get_screen_ptr(screen_start);
 
 		for(i=get_screen_length()>>1;i>0;i--)
 		{
 			*to++ = *from;	/* char and attribute bytes */
-			from += 4;		/* planes 2,3 interleaved */
+			from += 2;		/* planes 2,3 interleaved */
 		}
 
 		cur_ypos = 0;
@@ -1161,7 +1161,7 @@ void ega_text_update IFN0()
 
 		init_dirty_recs();
 		next = ega_text_find_dirty_lines( &video_copy[screen_start>>1],
-			get_chain2_screen_ptr(screen_start), 0, lines_per_screen, screen_start);
+			get_screen_ptr(screen_start), 0, lines_per_screen, screen_start);
 
 		ega_text_paint_dirty_recs(0,next);
 
@@ -1178,7 +1178,7 @@ void ega_text_update IFN0()
 		dirty_curs_y = get_cur_y();
 
 		dirty_curs_offs = screen_start+dirty_curs_y * (get_offset_per_line()<<1) + (dirty_curs_x<<2);
-		attr = *(get_chain2_screen_ptr(dirty_curs_offs + 1));
+		attr = *(get_screen_ptr(dirty_curs_offs + 1));
 
 		host_paint_cursor( dirty_curs_x, dirty_curs_y, attr );
 	}
@@ -2437,9 +2437,9 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	    blank_word = dummy;
 
 	    words_per_line   = get_chars_per_line();
-	    top_left_ptr = (short *) get_chain2_screen_ptr((start - gvi_pc_low_regen)<<1);
-        top_right_ptr    = top_left_ptr + 2 * (width - 2);
-	    bottom_right_ptr = top_right_ptr + 2 * bpl * (height - 1);
+	    top_left_ptr = (short *) get_screen_ptr((start - gvi_pc_low_regen)<<1);
+        top_right_ptr    = top_left_ptr + width - 2;
+	    bottom_right_ptr = top_right_ptr + bpl * (height - 1);
 	    ptr = bottom_right_ptr;
 	    if (width > 2) /* dont want to get a zero rectangle for safetys sake */
 	    {
@@ -2447,17 +2447,17 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 	        {
 	            if (ptr == top_right_ptr) 	/* reached top of column? */
 	            {
-		        top_right_ptr -= 4;	/* yes go to bottom of next */
-		        bottom_right_ptr -= 4;
+		        top_right_ptr -= 2;	/* yes go to bottom of next */
+		        bottom_right_ptr -= 2;
 		        if (top_right_ptr == top_left_ptr)
 		            break;
 		        ptr = bottom_right_ptr;
 	            }
 	            else
-		        ptr -= 2 * bpl;	/* skipping interleaved planes */
+		        ptr -= bpl;	/* skipping interleaved planes */
 	        }
 	    }
-	    width = (int)(top_right_ptr - top_left_ptr + 4);
+	    width = (int)(top_right_ptr - top_left_ptr + 2) << 1;
 #ifdef DUMB_TERMINAL
 #error "Unsupported SoftPC mirror configuration: DUMB_TERMINAL"
 #endif /* DUMB_TERMINAL */
@@ -2514,8 +2514,8 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 
 	/* Update video buffer */
 
-	dest = get_chain2_screen_ptr((start - gvi_pc_low_regen)<<1);
-	src = dest + lines * bpl * 4;
+	dest = get_screen_ptr((start - gvi_pc_low_regen)<<1);
+	src = dest + lines * bpl * 2;
 
 	for(i=0;i<height-lines;i++)
 	{
@@ -2526,12 +2526,12 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 		while( j-- > 0 )
 		{
 			*d_ptr = *s_ptr;		/* CHAR  and  ATTRIB */
-			d_ptr += 4;			/* skip FONT and plane 3 */
-			s_ptr += 4;
+			d_ptr += 2;			/* skip FONT and plane 3 */
+			s_ptr += 2;
 		}
 
-		dest += bpl * 4;
-		src += bpl * 4;
+		dest += bpl * 2;
+		src += bpl * 2;
 	}
 
 	/* Fill exposed area of buffer */
@@ -2550,10 +2550,10 @@ boolean text_scroll_up IFN6(int, start, int, width, int, height,
 		while( j-- > 0 )
 		{
 			*d_ptr = data;
-			d_ptr += 4;
+			d_ptr += 2;
 		}
 
-		dest += bpl * 4;
+		dest += bpl * 2;
 	}
 
 	host_scroll_complete();
@@ -2653,8 +2653,8 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 
 	/* Update video buffer */
 
-	dest = get_chain2_screen_ptr((start - gvi_pc_low_regen)<<1) + (height-1) * bpl * 4;
-	src = dest - lines * bpl * 4;
+	dest = get_screen_ptr((start - gvi_pc_low_regen)<<1) + (height-1) * bpl * 2;
+	src = dest - lines * bpl * 2;
 
 	for(i=0;i<height-lines;i++)
 	{
@@ -2665,12 +2665,12 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 		while( j-- > 0 )
 		{
 			*d_ptr = *s_ptr;
-			d_ptr += 4;
-			s_ptr += 4;
+			d_ptr += 2;
+			s_ptr += 2;
 		}
 
-		dest -= bpl * 4;
-		src -= bpl * 4;
+		dest -= bpl * 2;
+		src -= bpl * 2;
 	}
 
 	/* Fill exposed area of buffer */
@@ -2689,10 +2689,10 @@ boolean text_scroll_down IFN6(int, start, int, width, int, height,
 		while( j-- > 0 )
 		{
 			*d_ptr = data;
-			d_ptr += 4;
+			d_ptr += 2;
 		}
 
-		dest -= bpl * 4;
+		dest -= bpl * 2;
 	}
 
 	host_scroll_complete();

@@ -1246,7 +1246,7 @@ void mouse_io_interrupt()
 
 #ifndef NEC_98
 #ifdef EGG
-
+#line 1248
         if (jap_mouse)
                 note_trace0(MOUSE_VERBOSE, "In Japanese mode - will emulate textmouse");
 #endif /* EGG */
@@ -2747,8 +2747,6 @@ LOCAL word mouse_callback_pop IFN0()
 #line 2728
 void mouse_int2()
 {
-    MOUSE_CALL_MASK condition_mask;
-#line 2730
         /*
          *      Part 2 of the mouse hardware interrupt service routine. Control
          *      is passed to this routine when the "user subroutine" that may
@@ -2761,7 +2759,6 @@ void mouse_int2()
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
 
-    condition_mask = mouse_callback_pop();
     setDS(mouse_callback_pop());
     setBP(mouse_callback_pop());
     setES(mouse_callback_pop());
@@ -2777,7 +2774,7 @@ void mouse_int2()
          *      If the cursor is currently displayed, move it to the new
          *      position
          */
-	if (condition_mask & MOUSE_CALL_MASK_POSITION_BIT)
+        if (mouse_callback_pop() & MOUSE_CALL_MASK_POSITION_BIT)
                 if (cursor_flag == MOUSE_CURSOR_DISPLAYED)
                 {
 #ifdef  MOUSE_16_BIT
@@ -5565,7 +5562,7 @@ LOCAL void cursor_undisplay IFN0()
     case MOUSE_SAVED_CGA:
 #line 5552
                             graphics_cursor_undisplay();
-        break;
+#line 5554
                         }
                 }
 #line 5557
@@ -6778,6 +6775,7 @@ LOCAL void jump_to_user_subroutine IFN3(MOUSE_CALL_MASK,condition_mask,word,segm
          *      part of the mouse hardware interrupt service routine
          */
 
+    mouse_callback_push(condition_mask);
     mouse_callback_push(getAX());
     mouse_callback_push(getBX());
     mouse_callback_push(getCX());
@@ -6787,7 +6785,6 @@ LOCAL void jump_to_user_subroutine IFN3(MOUSE_CALL_MASK,condition_mask,word,segm
     mouse_callback_push(getES());
     mouse_callback_push(getBP());
     mouse_callback_push(getDS());
-    mouse_callback_push(condition_mask);
 #line 6746
         /*
          *      Push address of second part of mouse hardware interrupt service

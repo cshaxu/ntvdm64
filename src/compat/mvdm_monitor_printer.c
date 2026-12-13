@@ -65,7 +65,6 @@ BOOLEAN MonitorEnablePrinterDirectAccess(WORD adapter, HANDLE handle, BOOLEAN En
 {
     mvdm_monitor_printer_view view;
     if (!mvdm_monitor_get_printer(&view)) return FALSE;
-    ASSERT(view.count > adapter);
     if (Enable) {
 	// if the adapter has been allocated by a third party VDD,
 	// can't do direct io.
@@ -98,7 +97,6 @@ BOOLEAN MonitorPrinterWriteData(WORD Adapter, BYTE Value)
 
     mvdm_monitor_printer_view view;
     if (!mvdm_monitor_get_printer(&view)) return FALSE;
-    ASSERT(view.count > Adapter);
     BytesInBuffer = view.counts[Adapter];
     view.buffers[Adapter * view.stride + BytesInBuffer] = Value;
     view.counts[Adapter]++;

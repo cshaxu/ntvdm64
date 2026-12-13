@@ -809,7 +809,7 @@ half_word ch;
 ch=buff_6805[buff_6805_out_ptr];
 
 #ifdef NTVDM
-	nt_keyboard_history.translated=nt_keyboard_history.device[buff_6805_out_ptr]; /* DIV-317 */
+	nt_keyboard_history.output=nt_keyboard_history.device[buff_6805_out_ptr]; /* DIV-317 */
 	nt_keyboard_history.device[buff_6805_out_ptr]=0;
 #line 1074
 	key_marker_buffer[buff_6805_out_ptr]=0;
@@ -2134,7 +2134,6 @@ void KbdEOIHook(int IrqLine, int CallCount)
 
 LOCAL VOID do_q_int(char scancode)
 {
-   nt_keyboard_history.output=nt_keyboard_history.translated; /* DIV-317 */
    kbd_output_data_read = FALSE;
    kbd_output_irq_acknowledged = FALSE;
 #line 2476
@@ -2451,7 +2450,7 @@ if (translating)
 			}
 		else {
 			waiting_for_upcode=TRUE;
-                        nt_keyboard_history.prefix=nt_keyboard_history.translated; /* DIV-317 */
+                        nt_keyboard_history.prefix=nt_keyboard_history.output; /* DIV-317 */
 #line 2928
 			}
 		}

@@ -16,7 +16,7 @@
 #define FALSE 0
 #define BUFF_6805_PMAX 512
 #define BUFF_6805_PMASK 511
-#define BUFF_6805_VMAX 511
+#define BUFF_6805_VMAX 496
 #define ONECHARCODEMASK 0x80
 #define IMMEDIATE_OUTPUT 1
 #define HELD_EVENT_MAX 16
@@ -28,7 +28,7 @@ typedef unsigned char half_word;
 typedef uint16_t word;
 static half_word buff_6805[512],trans_8042[256];
 static unsigned char key_marker_buffer[512],key_marker_value;
-static int buff_6805_out_ptr,buff_6805_in_ptr,free_6805_buff_size=511;
+static int buff_6805_out_ptr,buff_6805_in_ptr,free_6805_buff_size=BUFF_6805_VMAX;
 static unsigned long KbdHdwFull;
 static int held_event_count,held_event_type[16],held_event_key[16],key_down_count[127];
 static int scanning_discontinued,waiting_for_next_code,keyboard_disabled,LastKeyDown=-1;
@@ -45,7 +45,8 @@ static int waiting_for_next_8042_code,shift_on,l_shift_on,r_shift_on,ctrl_on,l_c
 static int alt_on,l_alt_on,r_alt_on,kbd_status,cmd_byte_8042,op_port_remembered_bits;
 static int in_anomalous_state,int_enabled,num_lock_on;
 #define CHECK(x) do { if(!(x)){printf("FAIL line=%u: %s\n",(unsigned)__LINE__,#x);exit(1);} } while(0)
-static void calc_buff_6805_left(void) { free_6805_buff_size=511-((buff_6805_in_ptr-buff_6805_out_ptr)&511); }
+#define sure_note_trace0(a,b) ((void)0)
+#include "keyboard_device_space.inc"
 static void KbdIntDelay(void) { ++interrupts; }
 static int WaitKbdHdw(unsigned long timeout) { (void)timeout;return 0; }
 static void HostReleaseKbd(void) { }
@@ -122,6 +123,9 @@ int main(void)
     begin();add_to_6805_buff(0xf0,0);end();continue_output();
     CHECK(waiting_for_upcode && nt_keyboard_history.prefix==5 && !output_full);
     CHECK(PendingKeyboardHistory()==1);
+    AddTo6805BuffImm(0xfa);continue_output();
+    CHECK(waiting_for_upcode && !output_full && PendingKeyboardHistory()==1);
+    CHECK(mvdm_keyboard_history_age(&nt_keyboard_history,1)==1);
     nt_keyboard_history.active=5;add_to_6805_buff(0x32,0);end();continue_output();
     CHECK(!waiting_for_upcode && nt_keyboard_history.output==5);
     kbd_output_data_read=1;bKbdEoiPending=1;KbdEOIHook(1,0);CHECK(!PendingKeyboardHistory());
@@ -134,6 +138,11 @@ int main(void)
     puts("PASS actual internal response has no raw origin and buffer clear discards pending metadata");
     begin();host_key_down(0x12);end();continue_output();
     CHECK(PendingKeyboardHistory()==1);
+    begin();add_to_6805_buff(0x21,0);end();continue_output();
+    CHECK(PendingKeyboardHistory()==2);
+    clear_buff_6805();
+    CHECK(output_full && PendingKeyboardHistory()==1);
+    CHECK(mvdm_keyboard_history_age(&nt_keyboard_history,1)==2);
     Reset6805and8042();
     CHECK(reset_pending_irq_calls==1);
     CHECK(mvdm_keyboard_history_selected(&nt_keyboard_history)==1);
@@ -160,5 +169,14 @@ int main(void)
     Reset6805and8042();CHECK(!key_down_count[0x32]);
     RaiseAllDownKeys();CHECK(buff_6805_in_ptr==buff_6805_out_ptr);
     puts("PASS original suspend reset erases host held-key state before later release-all");
-    CHECK(interrupts>0);return 0;
+    CHECK(interrupts>0);
+    for(i=0;i<BUFF_6805_VMAX;++i)add_to_6805_buff(0x21,0);
+    CHECK(free_6805_buff_size==0 && KbdHdwFull==BUFF_6805_VMAX);
+    AddTo6805BuffImm(0xfa);
+    CHECK(free_6805_buff_size==0 && KbdHdwFull==BUFF_6805_VMAX);
+    CHECK(remove_from_6805_buff()==0xfa && free_6805_buff_size==0);
+    CHECK(remove_from_6805_buff()==0x21 && free_6805_buff_size==1);
+    clear_buff_6805();
+    CHECK(free_6805_buff_size==BUFF_6805_VMAX);
+    return 0;
 }

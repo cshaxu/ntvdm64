@@ -24,7 +24,8 @@ static word reg[12]; enum { AX,BX,CX,DX,SI,DI,ES,BP,DS,SS,SP,CS };
 #define REG(n) static word get##n(void){return reg[n];} static void set##n(word v){reg[n]=v;}
 REG(AX) REG(BX) REG(CX) REG(DX) REG(SI) REG(DI) REG(ES) REG(BP) REG(DS) REG(SP)
 static word getSS(void){return reg[SS];} static void setCS(word v){reg[CS]=v;}
-static void setIP(word v){(void)v;} static void setIF(word v){(void)v;}
+static word ip;
+static void setIP(word v){ip=v;} static void setIF(word v){(void)v;}
 static unsigned char mem[65536];
 static unsigned effective_addr(word seg,word off){(void)seg;return off;}
 static void sas_storew(unsigned a,word v){mem[a]=v;mem[(a+1)&65535]=v>>8;}
@@ -44,25 +45,44 @@ static void die(const char *msg){puts(msg);exit(1);}
 static void verify(const word *expected,const char *where){
  int i; for(i=AX;i<=DS;i++)if(reg[i]!=expected[i]){printf("%s: reg %d expected %04x got %04x\n",where,i,expected[i],reg[i]);exit(1);}
 }
+static void retf(void){
+ word off,seg;
+ sas_loadw(reg[SP],&off);
+ sas_loadw((word)(reg[SP]+2),&seg);
+ if(off!=MOUSE_INT2_OFFSET||seg!=MOUSE_INT2_SEGMENT)die("callback return address");
+ reg[SP]+=4;
+}
 void verify_mouse_consume(void);
 int main(void){
  word outer[9],inner[9]; int i; memset(mem,0,sizeof(mem));
-const word frame_size=24;
+word frame_size;
  for(i=AX;i<=DS;i++)reg[i]=(word)(0x1100+i*0x111); reg[SI]=0x1f8f;reg[BP]=0x8f90;reg[SS]=0x3456;reg[SP]=0x1000;
  memcpy(outer,reg,sizeof outer);cursor_flag=MOUSE_CURSOR_DISPLAYED;
  mouse_motion.x=0x780;mouse_motion.y=1080;cursor_status.position.x=639;cursor_status.position.y=479;
  jump_to_user_subroutine(1,0x1234,0x4321);
- if(reg[SP]!=(word)(0x1000-frame_size)||reg[CS]!=0x1234)die("outer frame placement");
+ frame_size=(word)(0x1000-reg[SP]);
+ if(frame_size!=24)die("callback stack contract");
+ if(ip!=0x4321)die("callback entry offset");
+ if(reg[CS]!=0x1234)die("outer frame placement");
  memcpy(inner,reg,sizeof inner);jump_to_user_subroutine(0,0x5678,0x8765);
+ if(ip!=0x8765||reg[CS]!=0x5678)die("nested entry");
  if(reg[SP]!=(word)(0x1000-2*frame_size))die("nested frame placement");
- reg[SP]+=4;mouse_int2();verify(inner,"inner");if(reg[SP]!=(word)(0x1000-frame_size))die("inner stack");
- reg[SP]+=4;mouse_int2();verify(outer,"outer");
+ for(i=AX;i<=DS;i++)reg[i]=(word)(0xa000+i);
+ retf();mouse_int2();verify(inner,"inner");if(reg[SP]!=(word)(0x1000-frame_size))die("inner stack");
+ retf();mouse_int2();verify(outer,"outer");
  if(reg[SP]!=0x1000||draws!=1||flushes!=2||resumes!=2)die("return effects");
  /* A normal callback and 16-bit stack wrapping retain the same contract. */
  reg[SP]=8;memcpy(outer,reg,sizeof outer);jump_to_user_subroutine(0,0x1234,0x4321);
- if(reg[SP]!=(word)(8-24))die("wrapped frame placement");
- reg[SP]+=4;mouse_int2();verify(outer,"wrapped single");
+ if(reg[SP]!=(word)(8-frame_size))die("wrapped frame placement");
+ retf();mouse_int2();verify(outer,"wrapped single");
  if(reg[SP]!=8||draws!=1||flushes!=3||resumes!=3)die("wrapped return effects");
+ reg[SP]=0x2000;
+ jump_to_user_subroutine(0,0x1234,0x4321);
+ jump_to_user_subroutine(1,0x1234,0x4321);
+ retf();mouse_int2();
+ if(draws!=2)die("inner motion");
+ retf();mouse_int2();verify(outer,"outer idle");
+ if(draws!=2||reg[SP]!=0x2000)die("outer idle mask");
  verify_mouse_consume();
  puts("PASS: original callback bodies preserve independent nested guest frames");return 0;
 }

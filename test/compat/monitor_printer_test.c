@@ -19,7 +19,7 @@ static void printer_view(mvdm_monitor_printer_view *view)
 {
     *view = (mvdm_monitor_printer_view){
         &state, &control, &status, &host_state, ports, counts, handles, modes,
-        &buffers[0][0], port_count, stride, no_simulation, simulated, direct, vdd
+        &buffers[0][0], stride, no_simulation, simulated, direct, vdd
     };
 }
 

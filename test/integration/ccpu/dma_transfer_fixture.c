@@ -39,7 +39,7 @@ static void registers(void)
 }
 static void transfers(void)
 {
-    const unsigned offsets[] = {0, 1, 0xfffe, 0xffff};
+    const unsigned offsets[] = {0, 1, 2, 3, 4, 0xfffe, 0xffff};
     unsigned channel, dec, direction, entry, i, lane, size, address, unit;
     DMA_ADAPT *a = dmaGetAdaptor();
     unsigned char buffer[32];
@@ -48,7 +48,7 @@ static void transfers(void)
         size = channel < 4 ? 1 : 2;
         for (dec = 0; dec < 2; ++dec)
         for (direction = DMA_WRITE_TRANSFER; direction <= DMA_READ_TRANSFER; ++direction)
-        for (entry = 0; entry < 4; ++entry) {
+        for (entry = 0; entry < sizeof(offsets)/sizeof(offsets[0]); ++entry) {
             DMA_CNTRL *d = &a->controller[channel / 4]; unsigned local = channel % 4;
             unsigned offset = offsets[entry], before = failures;
             dma_post(); d->mask &= ~(1u << local); a->pages.page[channel] = 2;

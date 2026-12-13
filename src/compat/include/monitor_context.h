@@ -9,7 +9,7 @@ typedef struct mvdm_monitor_printer_view {
     PWORD ports, counts;
     PHANDLE handles;
     PUCHAR modes, buffers;
-    WORD count, stride;
+    WORD stride;
     BYTE no_simulation, simulate, direct, vdd;
 } mvdm_monitor_printer_view;
 

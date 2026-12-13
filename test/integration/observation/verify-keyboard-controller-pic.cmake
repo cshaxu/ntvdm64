@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 if(NOT DEFINED OUTPUT_ROOT)
   message(FATAL_ERROR "Set OUTPUT_ROOT to a fresh directory below build")
 endif()
@@ -46,7 +46,7 @@ file(WRITE "${out}/controller.txt" "${output}")
 if(NOT exit_code STREQUAL "0")
   message(FATAL_ERROR "Controller/PIC fixture failed: ${exit_code}; see controller.txt")
 endif()
-foreach(witness IN ITEMS "assertions=104 failures=0" "PASS actual INTACK/EOI"
+foreach(witness IN ITEMS "assertions=134 failures=0" "PASS actual INTACK/EOI" "RESEND value=2f origin=0" "HELD 1/2/2"
     "PASS early EOI retains unread port-60 byte" "PASS PIC reset cancels rather than early-acknowledges"
     "PASS physical Alt+Enter and following key through controller/PIC")
   string(FIND "${output}" "${witness}" found)
@@ -58,6 +58,6 @@ file(SHA256 "${exe}" executable_hash)
 file(SHA256 "${repo}/src/mvdm-host/softpc.new/base/keymouse/keyba.c" controller_hash)
 file(SHA256 "${repo}/src/mvdm-host/softpc.new/base/system/ica.c" pic_hash)
 file(WRITE "${out}/result.json"
-  "{\"result\":\"pass\",\"profile\":\"x86 /MT NTVDM CCPU40\",\"assertions\":104,\n"
+  "{\"result\":\"pass\",\"profile\":\"x86 /MT NTVDM CCPU40\",\"assertions\":134,\n"
   "\"executable_sha256\":\"${executable_hash}\",\"keyba_sha256\":\"${controller_hash}\",\"ica_sha256\":\"${pic_hash}\"}\n")
-message(STATUS "PASS original controller/PIC linkage and 104 assertions")
+message(STATUS "PASS original controller/PIC linkage and 134 assertions")

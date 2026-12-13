@@ -693,7 +693,7 @@ GLOBAL  int     dma_request     IFN3(half_word, channel, char *, hw_buffer,
                 else
                 {
                         /* decrement memory case - check for address wrapping */
-                        if ((sys_addr)offset + 1 < munch)
+                        if ((sys_addr)offset < munch)
                         {
                                 /* transfer must be split */
                                 split_munch1 = (sys_addr)offset + 1;

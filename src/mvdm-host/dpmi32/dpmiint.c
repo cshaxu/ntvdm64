@@ -39,7 +39,6 @@ Comments:
 #pragma hdrstop
 #include <softpc.h>
 #include <dpmiint.h>
-#include <intapi.h>
 extern ULONG c_getCS_BASE(void), c_getCS_LIMIT(void);
 extern USHORT c_getCS_AR(void);
 extern int c_getCPL(void);
@@ -63,7 +62,6 @@ static void monitor_printer_view(mvdm_monitor_printer_view *view)
     view->handles = p->prt_Handle;
     view->modes = p->prt_Mode;
     view->buffers = &p->prt_Buffer[0][0];
-    view->count = VDM_NUMBER_OF_LPT;
     view->stride = PRT_DATA_BUFFER_SIZE;
     view->no_simulation = PRT_MODE_NO_SIMULATION;
     view->simulate = PRT_MODE_SIMULATE_STATUS_PORT;

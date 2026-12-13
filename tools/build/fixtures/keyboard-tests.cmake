@@ -37,6 +37,8 @@ keyboard_function(keyboard_origin_calculate "${events}" "int CalcNumberOfUnusedK
 keyboard_function(unused_key_return "${events}" "void ReturnUnusedKeyEvents")
 keyboard_function(keyboard_bios_return "${events}" "VOID ReturnBiosBufferKeys")
 keyboard_function(keyboard_origin_pending "${keyboard}" "GLOBAL unsigned PendingKeyboardHistory")
+keyboard_slice(keyboard_device_space "${keyboard}" "LOCAL VOID calc_buff_6805_left IFN0()\n{"
+  "} /* end of calc_buff_6805_left */" TRUE)
 keyboard_slice(keyboard_device_add "${keyboard}" "LOCAL VOID add_to_6805_buff IFN2"
   "} /* end of add_to_6805_buff */" TRUE)
 keyboard_slice(keyboard_device_remove "${keyboard}" "static half_word remove_from_6805_buff IFN0"

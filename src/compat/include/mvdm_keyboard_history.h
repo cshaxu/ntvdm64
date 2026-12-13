@@ -13,7 +13,7 @@ typedef struct mvdm_keyboard_history {
     mvdm_key_origin issued,dispatched,active;
     mvdm_key_origin device[MVDM_KEY_DEVICE_CAPACITY];
     mvdm_key_origin held[MVDM_KEY_HELD_CAPACITY];
-    mvdm_key_origin translated,prefix,output;
+    mvdm_key_origin prefix,output;
     uint64_t receipts[MVDM_KEY_HISTORY_CAPACITY];
     unsigned char selected[MVDM_KEY_HISTORY_CAPACITY];
 } mvdm_keyboard_history;

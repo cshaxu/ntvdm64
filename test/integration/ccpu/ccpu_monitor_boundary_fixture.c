@@ -1097,6 +1097,87 @@ static int dpmi_int31_return_frame(void)
                 }
             }
         }
+    {
+        extern void DpmiUnhandledExceptionHandler(void);
+        ULONG *fault, *ret;
+        dpmi_scalar_setup(TRUE,0xffff);
+        CurrentAppFlags=1;
+        DpmiInitRegisterSize();
+        c_setESP(0x800);
+        *c_GetPhyAdd(0xf1000)=3;
+        DpmiInterruptHandlers[3].cs=0x1f;
+        DpmiInterruptHandlers[3].eip=0x456;
+        fault=(ULONG *)c_GetPhyAdd(0x800);
+        fault[0]=0x654; fault[1]=0x1f;
+        fault[3]=0x314; fault[4]=0x1f; fault[5]=0x346;
+        fault[6]=0x700; fault[7]=0x27;
+        ret=(ULONG *)c_GetPhyAdd(0x6f4);
+        ret[-1]=ret[0]=ret[1]=ret[2]=ret[3]=0xcccccccc;
+        DpmiUnhandledExceptionHandler();
+        if(ret[-1]!=0xcccccccc || ret[3]!=0xcccccccc ||
+            ret[0]!=0x314 || ret[1]!=0x1f || ret[2]!=0x346 ||
+            fault[3]!=0x456 || fault[4]!=0x1f || fault[5]!=0x46 ||
+            fault[6]!=0x6f4 || c_getEIP()!=0x654 || c_getESP()!=0x808)return 0;
+    }
+    {
+        extern void DpmiUnhandledExceptionHandler(void);
+        int big;
+        for(big=0;big<=1;++big){
+            USHORT *fault,*ret;
+            dpmi_scalar_setup(big,0xffff);
+            CurrentAppFlags=0;
+            DpmiInitRegisterSize();
+            c_setESP(0x800);
+            *c_GetPhyAdd(0xf1000)=3;
+            DpmiInterruptHandlers[3].cs=0x1f;
+            DpmiInterruptHandlers[3].eip=0x456;
+            fault=(USHORT *)c_GetPhyAdd(0x800);
+            fault[-2]=fault[-1]=0xcccc;
+            fault[0]=0x654; fault[1]=0x1f; fault[2]=0xaaaa;
+            fault[3]=0x314; fault[4]=0x1f; fault[5]=0x346;
+            fault[6]=0x700; fault[7]=0x27;
+            ret=(USHORT *)c_GetPhyAdd(0x6fa);
+            ret[-1]=ret[0]=ret[1]=ret[2]=ret[3]=0xcccc;
+            DpmiUnhandledExceptionHandler();
+            if(big){
+                if(fault[-2]!=0xcccc || fault[-1]!=0x654 || fault[0]!=0x1f ||
+                    fault[1]!=0x146 || fault[2]!=0xaaaa || c_getEIP()!=0x456 ||
+                    c_getESP()!=0x7fe || ret[0]!=0xcccc || fault[6]!=0x700)return 0;
+            }else if(ret[-1]!=0xcccc || ret[3]!=0xcccc ||
+                ret[0]!=0x314 || ret[1]!=0x1f || ret[2]!=0x346 ||
+                fault[3]!=0x456 || fault[4]!=0x1f || fault[5]!=0x46 ||
+                fault[6]!=0x6fa || c_getEIP()!=0x654 || c_getESP()!=0x804)return 0;
+        }
+        report("PASS INT31 unhandled fault transfer widths\n");
+    }
+    {
+        extern ULONG Cpu40GdtShadowAddress, c_getGDT_BASE(void), c_getLDT_BASE(void);
+        extern void *Idt;
+        int mode;
+        for(mode=0;mode<6;++mode){
+            ULONG flags;
+            dpmi_scalar_setup(FALSE,0xffff);
+            *c_GetPhyAdd(0xf1000)=0xfa; /* CLI advances EIP only for the DOSX owner. */
+            c_setIF(1);
+            switch(mode){
+            case 0: Idt=NULL; break;
+            case 1: c_setGDT_BASE_LIMIT(c_getGDT_BASE()+0x1000,0xff); break;
+            case 2: c_setLDT_BASE_LIMIT(c_getLDT_BASE()+0x1000,39); break;
+            case 3: c_setVM(1); break;
+            case 4:
+                Cpu40GdtShadowAddress=0;
+                c_setGDT_BASE_LIMIT(0,0xff);
+                c_setLDT_BASE_LIMIT(TestDosxTableBytes,39);
+                break;
+            }
+            flags=c_getEFLAGS();
+            if(((flags&0x20000)!=0)!=(mode==3))return 0;
+            if(DpmiFaultHandler(13,0)!=(mode==5) ||
+                c_getEIP()!=(mode==5 ? 0x1001 : 0x1000) ||
+                c_getEFLAGS()!=(mode==5 ? flags&~0x200u : flags))return 0;
+        }
+        report("PASS DOSX fault ownership\n");
+    }
     report("PASS INT31 debug handles and exhaustion\n");
     return failed==0;
 }
@@ -1148,14 +1229,37 @@ static int dosx_bios_selector(void)
     DpmiCpu40BindDescriptorTables();
     if(VdmFreeVirtualMemory(reserved)!=0 || c_getLDT_SELECTOR()!=0 ||
         Cpu40GdtShadowAddress)return 0;
+    {
+        extern USHORT DpmiCpu40GetDosxIdtDescriptor(PULONG);
+        /* No shadow. IVT 22h/23h can look like a present descriptor at 88h. */
+        ULONG *ivt=(ULONG *)c_GetPhyAdd(0x88), saved[2], base=0xfeedface;
+        USHORT limit;
+        CopyMemory(saved,ivt,sizeof(saved));
+        ivt[0]=0x18000800; ivt[1]=0x1700f200;
+        limit=DpmiCpu40GetDosxIdtDescriptor(&base);
+        CopyMemory(ivt,saved,sizeof(saved));
+        if(limit || base!=0xfeedface)return 0;
+    }
     /* Free decommits pages. Recreate already backed, nonzero guest RAM. */
     if(largest<tableBytes || !VirtualAlloc((PVOID)(IntelBase+reserved),
         tableBytes,MEM_COMMIT,PAGE_READWRITE))return 0;
     FillMemory((PVOID)(IntelBase+reserved),tableBytes,0xa5);
     /* Previously committed RAM may contain a usable, unpublished selector. */
     CopyMemory((PVOID)(IntelBase+reserved+tableBytes/2+0x80),guest+0x40/4,8);
-    DpmiCpu40BindDescriptorTables();
-    if(!Cpu40GdtShadowAddress)return 0;
+    {
+        extern void DpmiInitDosxRM(void);
+        extern USHORT c_getES(void),c_getDX(void);
+        USHORT *info=(USHORT *)c_GetPhyAdd(0x6000);
+        ZeroMemory(info,96);
+        /* Packed DOSX_RM_INIT_INFO from dxboot.asm, InitialLDTSeg and InitialLDTSize. */
+        info[25]=0x500; info[26]=0xf8;
+        c_setPE(0); c_setDS(0x600); c_setSI(0);
+        c_setBX(0xface);c_setDX(0xcafe);c_setES(0x123);
+        DpmiInitDosxRM();
+        if(!Cpu40GdtShadowAddress || c_getLDT_SELECTOR()!=4 || Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000) || LdtMaxSel!=0xf8 ||
+           c_getBX() || c_getDX() || c_getES())return 0;
+        c_setPE(1);
+    }
     firstGdt=Cpu40GdtShadowAddress; firstLdt=c_getLDT_BASE();
     {
         int stale=c_setDS(0x87);
@@ -1252,6 +1356,23 @@ static int dosx_bios_selector(void)
         SetShadowDescriptorEntries(0x88, 1);
         if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff ||
             base != 0xa000) return 0;
+        {
+            /* Publish through INT 31h functions 0008h and 0009h. */
+            extern void (*DpmiMajorFunctionTable[])(void);
+            extern void c_setECX(ULONG);
+            static const ULONG values[]={0x7fe,0x7ff,0x10000,0x100fff,0x7ff,0x72,0xf2};
+            unsigned i;
+            for(i=0;i<sizeof(values)/sizeof(values[0]);++i){
+                BOOL valid=i!=0 && i!=5;
+                c_setEAX(i<5 ? 8 : 9); c_setBX(0x8f);
+                c_setECX(i<5 ? values[i]>>16 : values[i]); c_setDX((USHORT)values[i]);
+                c_setCF(0);
+                DpmiMajorFunctionTable[0]();
+                base=0xfeedface;
+                if(c_getCF() || DpmiCpu40GetDosxIdtDescriptor(&base)!=(valid ? 0x7ff : 0) ||
+                    base!=(valid ? 0xa000 : 0xfeedface))return 0;
+            }
+        }
         report("PASS DOSX IDT bind, rebind, absent, short and republished descriptor\n");
     }
     {

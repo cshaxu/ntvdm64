@@ -34,8 +34,7 @@ int main(void)
     CHECK(mvdm_keyboard_history_age(&state,2)==3);
     CHECK(!mvdm_keyboard_history_age(&state,0) && !mvdm_keyboard_history_age(&state,3));
     puts("PASS zero/many device expansion, deduplication and original history order");
-    state.translated=state.device[0];state.device[0]=0;
-    state.output=state.translated;state.translated=0;
+    state.output=state.device[0];state.device[0]=0;
     mvdm_keyboard_history_select_begin(&state);
     mvdm_keyboard_history_select(&state,state.output);
     CHECK(mvdm_keyboard_history_selected(&state)==1 && mvdm_keyboard_history_age(&state,1)==1);

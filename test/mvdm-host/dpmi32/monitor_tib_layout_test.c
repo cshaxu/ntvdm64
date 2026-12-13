@@ -25,7 +25,7 @@ int verify_monitor_tib_layout(void)
             view.handles != VdmTib.PrinterInfo.prt_Handle ||
             view.modes != VdmTib.PrinterInfo.prt_Mode ||
             view.buffers != &VdmTib.PrinterInfo.prt_Buffer[0][0] ||
-            view.count != VDM_NUMBER_OF_LPT || view.stride != PRT_DATA_BUFFER_SIZE ||
+            VDM_NUMBER_OF_LPT != 3 || view.stride != PRT_DATA_BUFFER_SIZE ||
             view.no_simulation != PRT_MODE_NO_SIMULATION ||
             view.simulate != PRT_MODE_SIMULATE_STATUS_PORT ||
             view.direct != PRT_MODE_DIRECT_IO ||

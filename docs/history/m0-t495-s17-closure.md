@@ -256,3 +256,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P59
 
 [CPU controls](../etc/evidence/t495-s17-p59.md) verify shared WOW reentry and debug handle return. Ledger 3448 / 35320, retained scope 1906 / 9344. S17 continues in P60. P59 Full checkpoint passed. S17 remains open.
+
+## Reopened P60
+
+[Device reductions](../etc/evidence/t495-s17-p60.md) restored 21 points and 71 retained lines. Ledger 3427 / 35251, retained scope 1885 / 9273. Full passed with a targeted continuation. S17 continues in P61.

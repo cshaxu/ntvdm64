@@ -1439,7 +1439,7 @@ GLOBAL VOID	vga_crtc_outb IFN2(io_addr,port,half_word,value)
 							set_cursor_visible(TRUE);
 
 						if (crt_controller.cursor_start.as.abyte != new.value)
-
+#line 1488
 						{
 							crt_controller.cursor_start.as.abyte = value;
 						}

@@ -19,11 +19,11 @@
 typedef unsigned char UTINY;
 static int cursor_EM_disabled, text_cursor_type, video_adapter=VGA;
 static int hardware_text=1, bios_mode=3, Currently_emulated_video_mode=0x67;
-static unsigned ega_restores, other_restores;
+static unsigned ega_restores, vga_restores, cga_restores, other_restores;
 static unsigned char sas_hw_at(unsigned address) { assert(address==vd_video_mode); return (unsigned char)bios_mode; }
 static void EGA_graphics_cursor_undisplay(void) { ++ega_restores; }
-static void VGA_graphics_cursor_undisplay(void) { ++other_restores; }
-static void graphics_cursor_undisplay(void) { ++other_restores; }
+static void VGA_graphics_cursor_undisplay(void) { ++vga_restores; }
+static void graphics_cursor_undisplay(void) { ++cga_restores; }
 static void hardware_text_cursor_undisplay(void) { ++other_restores; }
 #include "original_mouse_restore_dispatch.h"
 int main(void)
@@ -47,11 +47,11 @@ int main(void)
     /* Existing graphics ownership remains on the graphics branch. */
     save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_EGA; hardware_text=1;
     cursor_undisplay();
-    assert(ega_restores==1 && other_restores==0 && !save_area_in_use);
+    assert(ega_restores==1 && !vga_restores && !cga_restores && other_restores==0 && !save_area_in_use);
     save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_VGA; cursor_undisplay();
-    assert(other_restores==1);
+    assert(vga_restores==1 && !cga_restores && !other_restores && !save_area_in_use);
     save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_CGA; cursor_undisplay();
-    assert(other_restores==2);
+    assert(vga_restores==1 && cga_restores==1 && !other_restores && !save_area_in_use);
     save_area_in_use=1; saved_cursor_kind=MOUSE_SAVED_EGA; cursor_EM_disabled=1;
     cursor_undisplay();
     assert(save_area_in_use && ega_restores==1);

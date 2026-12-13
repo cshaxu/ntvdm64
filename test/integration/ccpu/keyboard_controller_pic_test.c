@@ -215,7 +215,30 @@ int main(void)
     chord_key(43, FALSE, 0x9c, TRUE);
     chord_key(60, FALSE, 0xb8, TRUE);
     chord_key(49, TRUE,  0x2f, TRUE);  /* V */
+    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x71));
+    CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
     chord_key(49, FALSE, 0xaf, TRUE);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
+    {
+        extern unsigned PendingKeyboardHistory(void);
+        unsigned pass;
+        CHECK(PendingKeyboardHistory()==0);
+        for(pass=0;pass<2;++pass) {
+        bDelayIntPending=FALSE;
+        kbd_outb(0x60,0xfe);
+        CHECK(output_full && bKbdEoiPending);
+        CHECK(PendingKeyboardHistory()==0);
+        CHECK(!nt_keyboard_history.output);
+        if (!(pic(0x0a) & 2)) ica_hw_interrupt(0,1,1);
+        CHECK(ica_intack(&hook)==9);
+        kbd_inb(0x60,&value);
+        CHECK(value==0x2f);
+        fprintf(stderr,"RESEND value=%02x origin=%u\n",value,(unsigned)nt_keyboard_history.output);
+        ica_outb(0x20,0x20);
+        CHECK(!output_full && !bKbdEoiPending);
+        }
+    }
+
     fprintf(stderr, "PASS physical Alt+Enter and following key through controller/PIC\n");
     /* Event handoff after early EOI discards the old output. The next
      * queued byte needs its own IRQ and an independent read. */
@@ -252,6 +275,33 @@ int main(void)
     kbd_inb(0x60,&value); CHECK(value==0xfa);
     ica_outb(0x20,0x20);
     CHECK(!output_full && !bKbdEoiPending);
+
+    {
+        extern unsigned PendingKeyboardHistory(void);
+        unsigned count1,count2,after;
+        bDelayIntPending=FALSE;
+        chord_key(43, TRUE, 0x1c, FALSE);
+        kbd_outb(0x60,0xf3);
+        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x72));
+        CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
+        host_key_down(49);mvdm_keyboard_history_end(&nt_keyboard_history);
+        count1=PendingKeyboardHistory();
+        CHECK(count1==1);
+        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x73));
+        CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
+        host_key_up(43);mvdm_keyboard_history_end(&nt_keyboard_history);
+        count2=PendingKeyboardHistory();
+        CHECK(count2==2);
+        kbd_outb(0x60,0x20);
+        after=PendingKeyboardHistory();
+        CHECK(after==2);
+        CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,1)==0x73);
+        CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,2)==0x72);
+        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x74));
+        CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
+        fprintf(stderr,"HELD %u/%u/%u next=%u\n",count1,count2,after,(unsigned)nt_keyboard_history.active);
+        mvdm_keyboard_history_end(&nt_keyboard_history);
+    }
     sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
     fprintf(stderr, "KEYBOARD_PIC_PROFILE assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;

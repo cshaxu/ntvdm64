@@ -1,0 +1,1646 @@
+{
+  "package": "3A06836D-C92D-443F-9879-6D71EF35C570",
+  "base": "c3f53203b",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1214,
+      "buildMs": 185182,
+      "executionMs": 96870,
+      "elapsedMs": 233711
+    }
+  },
+  "targets": {
+    "386": {
+      "pic": {
+        "result": "pass",
+        "profile": "x86 /MT NTVDM CCPU40",
+        "assertions": 134,
+        "executable_sha256": "cc96e2c8cf2e2e78a37d3bc483269a960b16664bb984f90e74d53e0920b7277b",
+        "keyba_sha256": "f587455efa96a2464afdcbbacd3f06c90da832273a22a514a852021bd1a6f7bb",
+        "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+      },
+      "dpmi": [
+        {
+          "suite": "ccpu-monitor-boundary",
+          "architecture": "x86",
+          "nativeRuns": 61
+        },
+        {
+          "suite": "dpmi-swint-selected",
+          "architecture": "x86",
+          "nativeRuns": 6
+        },
+        {
+          "suite": "pm-entry-contract",
+          "architecture": "x86",
+          "nativeRuns": 1
+        }
+      ],
+      "cpuFlags": [
+        "/DSPC386"
+      ]
+    },
+    "486": {
+      "pic": {
+        "result": "pass",
+        "profile": "x86 /MT NTVDM CCPU40",
+        "assertions": 134,
+        "executable_sha256": "ea3e3772f1d0a6b27152998f15fbbf8d332a64270edb23525a7ae3a2dabd9380",
+        "keyba_sha256": "f587455efa96a2464afdcbbacd3f06c90da832273a22a514a852021bd1a6f7bb",
+        "ica_sha256": "999f240fbadbcf865d3c7fb7b6d609a45ee5f3a39ad65f35aad86df95832ea5a"
+      },
+      "dpmi": [
+        {
+          "suite": "ccpu-monitor-boundary",
+          "architecture": "x86",
+          "nativeRuns": 61
+        },
+        {
+          "suite": "dpmi-swint-selected",
+          "architecture": "x86",
+          "nativeRuns": 6
+        },
+        {
+          "suite": "pm-entry-contract",
+          "architecture": "x86",
+          "nativeRuns": 1
+        }
+      ],
+      "cpuFlags": [
+        "/DSPC386",
+        "/DSPC486"
+      ]
+    }
+  },
+  "full": {
+    "passed": 37,
+    "runs": {
+      "full": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 8740,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-monitor",
+          "ElapsedMs": 9312,
+          "Status": "passed"
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 26966,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 544,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "ElapsedMs": 23162,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 19430,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 18057,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 65774,
+          "Status": "passed"
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 2101,
+          "Status": "passed"
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12348,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 81847,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "ElapsedMs": 62437,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 97565,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 46362,
+          "Status": "passed"
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 36196,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "ElapsedMs": 35111,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 63667,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 44419,
+          "Status": "passed"
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 42064,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 5186,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "ElapsedMs": 38201,
+          "Status": "passed"
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7911,
+          "Status": "passed"
+        },
+        {
+          "Gate": "patch-relocation",
+          "ElapsedMs": 11036,
+          "Status": "passed"
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 10170,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 106279,
+          "Status": "passed"
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 30708,
+          "Status": "passed"
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7134,
+          "Status": "passed"
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "ElapsedMs": 41860,
+          "Status": "passed"
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 6940,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 81220,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 26021,
+          "Status": "failed"
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 20471,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-xms",
+          "ElapsedMs": 19552,
+          "Status": "passed"
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 128671,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 176506,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 28270,
+          "Status": "passed"
+        }
+      ],
+      "wow": [
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 27786,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 28814,
+          "Status": "passed"
+        }
+      ]
+    },
+    "source": {
+      "run16.exe": "B4F015604BFF9A7791AC1233E11ACC73C0BF1E52FCDD5C9FCC6716925EFF5FF4",
+      "ntsrv.exe": "D57CD9BACE2B6DF2C4842FED1C04497226061ACABE41D58A90AC5D9A1C5B5569",
+      "ntcon.exe": "29CE340327B8E1418D806C5FD6B993E8DF6BFC0D437B8D3F6B00ECBB133DE8AE",
+      "ntvdm.exe": "5AE5575A626A67EEE3EF503513A8B8E07EC9901E92865CA2FF9449E6D45F0B41",
+      "ntvwm.exe": "A004B3EC8A7FC1188FF55B69818B18DA13E8475C36056FC7AFF3344DCF2D6E7E",
+      "ntmon.exe": "9A678DAF2A9D14FAD10A84BC6F69620843C6FA3C1B51955019C690B6277E4C90",
+      "wow32.dll": "EDA6EBBA8A775B4010B8B686443B05B4F4674F076CE5708106D0012453A71C9A",
+      "vdmredir.dll": "9FD3B4CA641105092826519DB16AE8AC44DF4BDB52668B0232DC34410BB6456D",
+      "nthook32.dll": "38A1F5CC6E75A37DB3351626628F6CBEC19ACB33DE0F1716B893DF5AB1CDB9FF",
+      "nthook64.dll": "F2CC183A3DA91E5620FB62FEE9D3649D50C9B5CC63B983874A6FB131C3B9B2AF",
+      "vcdex.dll": "6FEDE6AEB17CC83561CCAB9698360EDC4DD8EB3F989E915173AE75E6D7092816",
+      "ntvdmd.dll": "4CF7B655A7640D0848B20AE30E95B764F1578F9D7C1AC4C14BF253906EBD2325",
+      "vjoy.dll": "A27D10E9783F185EF318C3508241C7DAFF9142F7E88EDDBB0A3B03AF33C30AB6"
+    },
+    "removedRoots": {
+      "full": [
+        "N1D8",
+        "N20D",
+        "N21B",
+        "N382",
+        "N431",
+        "N6BB",
+        "NE35",
+        "n000",
+        "n007",
+        "n032",
+        "n06F",
+        "n118",
+        "n181",
+        "n1A3",
+        "n1D8",
+        "n20D",
+        "n21B",
+        "n22E",
+        "n254",
+        "n29E",
+        "n2E3",
+        "n3",
+        "n382",
+        "n394",
+        "n3AB",
+        "n431",
+        "n433",
+        "n56B",
+        "n5E7",
+        "n6BB",
+        "n745",
+        "n77E",
+        "n7D6",
+        "n7FE",
+        "n827",
+        "n88D",
+        "n9AF",
+        "nA6E",
+        "nC65",
+        "nC9D",
+        "nCAA",
+        "nD0C",
+        "nD25",
+        "nDDC",
+        "nE03",
+        "nE35",
+        "nFF8",
+        "q02",
+        "q35",
+        "q5f",
+        "qcb",
+        "qed"
+      ],
+      "wow": [
+        "n12C",
+        "n1BB"
+      ]
+    },
+    "audio": {
+      "desktop-result.json": {
+        "result": "pass",
+        "fullscreenRoundtrip": true,
+        "normalExit": false,
+        "knownExitOne": true
+      },
+      "wav/result.json": {
+        "result": "pass",
+        "version": "95",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "9AA0606DA566342026DDF686BC8CF92A9BA1F1D2B43D813AF5D5AA52C7DAC3A4",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      "midi/result.json": {
+        "result": "pass",
+        "version": "95",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "9AA0606DA566342026DDF686BC8CF92A9BA1F1D2B43D813AF5D5AA52C7DAC3A4",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      "runtime/386-dosonly0.inputs.json": {
+        "case": "386-dosonly0",
+        "package": "O:\\repos.hobby\\ntvdm64\\build\\s17p89\\runtime",
+        "stage": "O:\\tmp\\nC9D",
+        "packageId": "25AC5999558C7F42AFF51C5D3C007EF1",
+        "ntvdmSha256": "5319F7E14451951197EBECBA6D713D3E579CDD8C8B1950AC4390C53C4904A6EF",
+        "pifSha256": "6A4E254DEBD9F4D05D54991B7A662CD9F0FE19BF57C9331B1BA921F791D1631F",
+        "configSha256": "595DF76EF0910CEB14D19B03A93D930E3DCD1D552135904AE38CD78A7092F52D",
+        "autoexecSha256": "B3686CA52A54882E0266E520D9C635586BDFF09ADFBB199972623863DC91D416",
+        "systemIniSha256": "B06F09FBD048363F4B244C1C66BA6904E4C8530EB0FB5D1FEA9401019F3B67D3",
+        "winIniSha256": "9FDAE75290DE94E239B0EE21C82A0F99B609E24B43ABDF42933FC080C04E3BB4",
+        "windowsProbeSha256": "4A133EB8F4FD82303CA2C4B5514D6D5CEB679E8C8DF99356D186729642733D52",
+        "dosProbeSha256": "39A83D6FB9649BF1D5B27A99C3DC06B6F653EF42D96FAF45C8086BF166C57290"
+      }
+    },
+    "compat95": "5A29EF59244147689021FC59DA0E9CCADE67FBF2B3FB1ABFDBBA77A2AF488251",
+    "addonRevision": "c3ae572ef"
+  },
+  "scope": [
+    1885,
+    9273
+  ],
+  "ledger": [
+    3427,
+    35251
+  ],
+  "status": {
+    "verify": 1416,
+    "proven": 443,
+    "held": 26
+  },
+  "retainedChanges": {
+    "src/compat/include/monitor_context.h": "0bcbab5fc00bc4e98ee3dd94b7a98fdb82ce85335c3495622f16e45e4f16f8e8",
+    "src/compat/include/mvdm_keyboard_history.h": "db4ccb47c574f186f56239f377b5a88afce3036e5051ca5f12a44389837ad994",
+    "src/compat/mvdm_keyboard_history.c": "7dd77d7b7c862f462ecb2edae7948ed21c02eeb39fc388721a7e97fec3bbc230",
+    "src/compat/mvdm_monitor_printer.c": "86be34b04985901c6490b83a5fbe1f385085ee116e82b7a3f71ac670867b6ecc",
+    "src/mvdm-host/dpmi32/dpmiint.c": "791fbb27de6da2480d8354dd3678de76c6b17715b1668fcc7279d329ad104d02",
+    "src/mvdm-host/softpc.new/base/keymouse/keyba.c": "f587455efa96a2464afdcbbacd3f06c90da832273a22a514a852021bd1a6f7bb",
+    "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c": "2b66cb7f4a635143e1c6085e0950ccdc15d93f64650c9cc9f5599a1b84754159",
+    "src/mvdm-host/softpc.new/base/system/at_dma.c": "d1414037e58c00425b5334ce9d302301d0eda4668531c90666e5b3827e388698",
+    "src/mvdm-host/softpc.new/base/video/ega_writ.c": "3a361d7865ddf64dff8392c3eb54a4c85208fcd1ddef8f9e564bdbe37558a502",
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "652d04bf368def56eb76f128cff9dbfcbf636fee470b420e423039f1b729e714",
+    "src/mvdm-host/softpc.new/base/video/v7_ports.c": "722fdbf1f9e3f20e948c79fdac26ee5fea543da20b6c896dd28e9856a0de774f",
+    "src/mvdm-host/softpc.new/base/video/vga_prts.c": "89830e4d4f8cabe8284eb7144a677266473ba351a3f39abcbd0015c2239f4f15",
+    "src/mvdm-host/softpc.new/base/video/vga_vide.c": "6b102c83d4449fced83f9bbf3777651545c2c31047a63f6b16ccbc067bd33cf9",
+    "test/compat/keyboard_origin_test.c": "056dd8bb8005f04ead08fbfd0131816027a73219fa593250ddac7c8ce179c8ad",
+    "test/compat/monitor_printer_test.c": "717fe19215efbdcbf0d5c51a24fce3c4c403f85c80e8c0ba52671ddf05dbaffd",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "e8b690ff528ea19d2eee7ac14966d6975717f37d90cd8356ee2a2bfba9badfb8",
+    "test/integration/ccpu/dma_transfer_fixture.c": "27aa4f1cb2ba433306af77aad9d82c91e7eb56a81a55aed0c54fba27ea294bbd",
+    "test/integration/ccpu/keyboard_controller_pic_test.c": "d534e26545bf6ba9e2a5a980851f8c9ef2bb66ebeeac40460b02b2887ce92cf0",
+    "test/mvdm-host/dpmi32/monitor_tib_layout_test.c": "12ddfeb875e9f4751a240c0ec1e1a20690650bd79cb488851ab3baa3319a2cd3",
+    "test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c": "85b84d9bc862d244f67ede34c88ee221c6af8dd2d83d11f7fdf48133b2a9e669",
+    "test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c": "74eb968dbdb3e9184cb0fd478cd14b73d0cca689fb92515d34a36469f2fecfc3",
+    "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c": "1a8fc988c138001c89cbff178cfc94dc889159914b84ea0f2713df99ecc030ac",
+    "tools/build/fixtures/keyboard-tests.cmake": "8b90c85ead65b7919a05981489575402b373e2c314f169a2cf9fe56e99c4f71b",
+    "test/integration/observation/verify-keyboard-controller-pic.cmake": "2d1327bd971708318de0f2a78b5150d7c5deb5ab92f3f86ba6c99f879a2e4e22"
+  },
+  "comparison": {
+    "source": [
+      1906,
+      9344
+    ],
+    "candidate": [
+      1885,
+      9273
+    ],
+    "delta": {
+      "dpmiint.c": {
+        "retained": [
+          0,
+          -2
+        ],
+        "rawNonError": [
+          0,
+          -2
+        ]
+      },
+      "keyba.c": {
+        "retained": [
+          0,
+          -1
+        ],
+        "rawNonError": [
+          0,
+          -1
+        ]
+      },
+      "mouse_io.c": {
+        "retained": [
+          -1,
+          -4
+        ],
+        "rawNonError": [
+          -1,
+          -3
+        ]
+      },
+      "at_dma.c": {
+        "retained": [
+          -1,
+          -2
+        ],
+        "rawNonError": [
+          -1,
+          -2
+        ]
+      },
+      "ega_writ.c": {
+        "retained": [
+          -1,
+          -3
+        ],
+        "rawNonError": [
+          -1,
+          -4
+        ]
+      },
+      "gfx_updt.c": {
+        "retained": [
+          -18,
+          -55
+        ],
+        "rawNonError": [
+          -18,
+          -54
+        ]
+      },
+      "v7_ports.c": {
+        "retained": [
+          0,
+          0
+        ],
+        "rawNonError": [
+          0,
+          0
+        ]
+      },
+      "vga_prts.c": {
+        "retained": [
+          0,
+          -1
+        ],
+        "rawNonError": [
+          0,
+          0
+        ]
+      },
+      "vga_vide.c": {
+        "retained": [
+          0,
+          -3
+        ],
+        "rawNonError": [
+          0,
+          -3
+        ]
+      }
+    }
+  },
+  "review": {
+    "src/mvdm-host/dpmi32/dpmiint.c": [
+      {
+        "ids": "X00167",
+        "xp": 42,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X00168",
+        "xp": 116,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X00170",
+        "xp": 313,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X00171",
+        "xp": 469,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X00171 X00173",
+        "xp": 470,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X00174",
+        "xp": 521,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00175",
+        "xp": 525,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00176",
+        "xp": 530,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00177",
+        "xp": 534,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00178",
+        "xp": 541,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00179",
+        "xp": 549,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00183",
+        "xp": 607,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00184",
+        "xp": 610,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00185",
+        "xp": 618,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00186",
+        "xp": 682,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00190",
+        "xp": 791,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00194",
+        "xp": 851,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00195",
+        "xp": 903,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00196",
+        "xp": 909,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00198",
+        "xp": 941,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00199",
+        "xp": 943,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00202",
+        "xp": 1159,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00203",
+        "xp": 1162,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00204",
+        "xp": 1189,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00205",
+        "xp": 1195,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00206",
+        "xp": 1202,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00207",
+        "xp": 1205,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00208",
+        "xp": 1206,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00209",
+        "xp": 1219,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00212",
+        "xp": 1229,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X00213",
+        "xp": 1236,
+        "before": "proven",
+        "after": "proven"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/keymouse/keyba.c": [
+      {
+        "ids": "X02329",
+        "xp": 89,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02333",
+        "xp": 141,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02382",
+        "xp": 1050,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02383",
+        "xp": 1055,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02384",
+        "xp": 1074,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02387",
+        "xp": 1109,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02391",
+        "xp": 1222,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02403",
+        "xp": 1270,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02416",
+        "xp": 1536,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02421",
+        "xp": 1591,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02463",
+        "xp": 2349,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02464",
+        "xp": 2360,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02467",
+        "xp": 2395,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02471",
+        "xp": 2460,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02472",
+        "xp": 2462,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02473",
+        "xp": 2463,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02475",
+        "xp": 2476,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02490",
+        "xp": 2791,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02494",
+        "xp": 2849,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02498",
+        "xp": 2883,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02501",
+        "xp": 2928,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02516",
+        "xp": 3148,
+        "before": "proven",
+        "after": "proven"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c": [
+      {
+        "ids": "X02649",
+        "xp": 109,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02658",
+        "xp": 224,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02715",
+        "xp": 1247,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02728",
+        "xp": 1735,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02742",
+        "xp": 1817,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02805",
+        "xp": 2450,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02811",
+        "xp": 2709,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02815",
+        "xp": 2728,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02816",
+        "xp": 2730,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X02819",
+        "xp": 2742,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X02820",
+        "xp": 2756,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X02831",
+        "xp": 3018,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02837",
+        "xp": 3064,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02846",
+        "xp": 3144,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X02852",
+        "xp": 3378,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02855",
+        "xp": 3384,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02856",
+        "xp": 3389,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02959",
+        "xp": 5352,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02960",
+        "xp": 5363,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02962",
+        "xp": 5376,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02963",
+        "xp": 5378,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X02969",
+        "xp": 5427,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02970",
+        "xp": 5438,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02981",
+        "xp": 5479,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02984",
+        "xp": 5498,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02985",
+        "xp": 5508,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02986",
+        "xp": 5509,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02987",
+        "xp": 5514,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02988",
+        "xp": 5537,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X08222",
+        "xp": 5541,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X08223",
+        "xp": 5544,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X08224",
+        "xp": 5552,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X08225",
+        "xp": 5553,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X08226",
+        "xp": 5556,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02991",
+        "xp": 5563,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02995",
+        "xp": 5633,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X02998",
+        "xp": 5658,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03004",
+        "xp": 5758,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03005",
+        "xp": 5759,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03006",
+        "xp": 5784,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03009",
+        "xp": 5915,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03010",
+        "xp": 5920,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03024",
+        "xp": 6045,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03030",
+        "xp": 6184,
+        "before": "proven",
+        "after": "proven"
+      },
+      {
+        "ids": "X03035",
+        "xp": 6746,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03037",
+        "xp": 6765,
+        "before": "verify",
+        "after": "proven"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/system/at_dma.c": [
+      {
+        "ids": "X12004",
+        "xp": 72,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12005",
+        "xp": 74,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12006",
+        "xp": 191,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X12007",
+        "xp": 220,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X12008",
+        "xp": 726,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X12009",
+        "xp": 729,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X11478",
+        "xp": 955,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12010",
+        "xp": 966,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12011",
+        "xp": 983,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12012",
+        "xp": 986,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12013",
+        "xp": 990,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X12014",
+        "xp": 993,
+        "before": "verify",
+        "after": "verify"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/video/ega_writ.c": [
+      {
+        "ids": "X12018",
+        "xp": 309,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X08364",
+        "xp": 684,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X08365",
+        "xp": 692,
+        "before": "verify",
+        "after": "removed"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": [
+      {
+        "ids": "X03950",
+        "xp": 596,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03951",
+        "xp": 599,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03952",
+        "xp": 601,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03956",
+        "xp": 645,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03957",
+        "xp": 650,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03967",
+        "xp": 831,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03968",
+        "xp": 849,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03969",
+        "xp": 859,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03970",
+        "xp": 879,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03971",
+        "xp": 885,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03972",
+        "xp": 905,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03973",
+        "xp": 929,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03974",
+        "xp": 948,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03976",
+        "xp": 992,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03977",
+        "xp": 1007,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03978",
+        "xp": 1025,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03979",
+        "xp": 1045,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03981",
+        "xp": 1084,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03982",
+        "xp": 1089,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03983",
+        "xp": 1143,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03984",
+        "xp": 1158,
+        "before": "verify",
+        "after": "verify"
+      },
+      {
+        "ids": "X03986",
+        "xp": 1195,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X03987",
+        "xp": 1200,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X03988",
+        "xp": 1217,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X03989",
+        "xp": 1234,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X03995",
+        "xp": 1528,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03996",
+        "xp": 1566,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03997",
+        "xp": 1577,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03998",
+        "xp": 1596,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X03999",
+        "xp": 1601,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04000",
+        "xp": 1607,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04001",
+        "xp": 1613,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04002",
+        "xp": 1622,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04003",
+        "xp": 1639,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04004",
+        "xp": 1644,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04005",
+        "xp": 1650,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04024",
+        "xp": 2493,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04025",
+        "xp": 2503,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04026",
+        "xp": 2510,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04027",
+        "xp": 2513,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04030",
+        "xp": 2570,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04031",
+        "xp": 2582,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04032",
+        "xp": 2586,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04036",
+        "xp": 2606,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04037",
+        "xp": 2609,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04039",
+        "xp": 2709,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04040",
+        "xp": 2721,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04041",
+        "xp": 2725,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04045",
+        "xp": 2745,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04046",
+        "xp": 2748,
+        "before": "verify",
+        "after": "removed"
+      },
+      {
+        "ids": "X04119",
+        "xp": 3830,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04157",
+        "xp": 5881,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04158",
+        "xp": 5888,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04159",
+        "xp": 5905,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04160",
+        "xp": 5908,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04161",
+        "xp": 5930,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04162",
+        "xp": 5936,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04163",
+        "xp": 5956,
+        "before": "verify",
+        "after": "proven"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/video/v7_ports.c": [
+      {
+        "ids": "X04199",
+        "xp": 679,
+        "before": "verify",
+        "after": "verify"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/video/vga_prts.c": [
+      {
+        "ids": "X04292",
+        "xp": 639,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X04327",
+        "xp": 1486,
+        "before": "verify",
+        "after": "proven"
+      },
+      {
+        "ids": "X08366",
+        "xp": 2259,
+        "before": "verify",
+        "after": "proven"
+      }
+    ],
+    "src/mvdm-host/softpc.new/base/video/vga_vide.c": [
+      {
+        "ids": "X11843",
+        "xp": 149,
+        "before": "verify",
+        "after": "proven"
+      }
+    ]
+  }
+}

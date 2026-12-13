@@ -88,5 +88,5 @@ unsigned mvdm_keyboard_history_pending(mvdm_keyboard_history *state,
 void mvdm_keyboard_history_clear_ring(mvdm_keyboard_history *state)
 {
     memset(state->device,0,sizeof(state->device));
-    state->translated=state->prefix=0;
+    state->prefix=0;
 }
