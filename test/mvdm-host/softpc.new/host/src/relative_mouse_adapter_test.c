@@ -41,7 +41,10 @@ half_word c_sas_hw_at(sys_addr address)
 void host_ica_lock(void) { assert(!locked);locked=1; }
 void host_ica_unlock(void) { assert(locked);locked=0; }
 void DoMouseInterrupt(void) { assert(locked);++interrupts; }
-void mouse_pointer_route_changed(int active) { (void)active; }
+static int draws,hides;
+static MOUSE_POINT shown;
+static void cursor_display(void) { ++draws;shown=cursor_status.position; }
+static void cursor_undisplay(void) { ++hides; }
 mvdm_mouse_bridge *mvdm_softpc_mouse_current(void) { return &bridge; }
 int DisplayErrorTerm(int error,DWORD os_error,char *file,int line)
 { (void)error;(void)os_error;(void)file;(void)line;abort(); }
@@ -58,20 +61,22 @@ static void receive(unsigned action,int dx,int dy,unsigned buttons)
 }
 int main(void)
 {
-    MOUSE_CURSOR_STATUS cursor={0};MOUSE_VECTOR counter={0};
+    MOUSE_VECTOR counter={0};
     static const mvdm_mouse_services services={host_ica_lock,host_ica_unlock,DoMouseInterrupt};
     bridge.services=&services;
     { INPUT_RECORD invalid={0};
       assert(mvdm_softpc_mouse_receive(&invalid)==ERROR_INVALID_DATA); }
     current_video_mode=3;
+    cursor_flag=MOUSE_CURSOR_DISPLAYED;
     virtual_screen.bottom_right.x=640;virtual_screen.bottom_right.y=200;
-    cursor.position.x=100;cursor.position.y=50;
-#define APPLY() mvdm_softpc_mouse_apply(&cursor,&counter)
+    cursor_status.position.x=100;cursor_status.position.y=50;
+#define APPLY() mvdm_softpc_mouse_apply(&cursor_status,&counter)
     assert(!APPLY());
     assert(old_x==100 && old_y==50 && !bPointerInSamePlace && !bFunctionFour && !bFunctionZeroReset);
     assert(!mvdm_softpc_mouse_route_active() && !locked);
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && old_x==100 && old_y==50 && bPointerInSamePlace);
+    assert(draws==1 && shown.x==100 && shown.y==50 && cursor_status.position.x==100);
     assert(mvdm_softpc_mouse_route_active() && !locked);
     receive(CONSOLE_MOUSE_MOVE,7,9,0);
     assert(APPLY() && old_x==107 && old_y==59 && !bPointerInSamePlace);
@@ -92,6 +97,7 @@ int main(void)
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && !mvdm_softpc_mouse_active(&bridge));
+    assert(hides==1);
     assert(!mvdm_softpc_mouse_route_active() && !locked);
     assert(APPLY() && mvdm_softpc_mouse_active(&bridge));
     assert(interrupts==9 && !locked);
@@ -100,20 +106,35 @@ int main(void)
     mvdm_softpc_mouse_cancel(&bridge);assert(!APPLY());
     /* A queued ENTER must respect pending INT33 position and reset. */
     bFunctionFour=TRUE;newF4x=80;newF4y=40;
-    cursor.position.x=240;cursor.position.y=88;
+    cursor_status.position.x=240;cursor_status.position.y=88;
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && old_x==80 && old_y==40 && !bFunctionFour);
+    assert(shown.x==80 && shown.y==40 && cursor_status.position.y==40);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);assert(APPLY());
     bFunctionZeroReset=TRUE;
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && old_x==319 && old_y==99 && !bFunctionZeroReset && !bFunctionFour);
+    assert(shown.x==319 && shown.y==99 && cursor_status.position.x==319);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);assert(APPLY());
     /* Guest INT33/4 before Window selection updates base state without an IRQ. */
-    cursor.position.x=240;cursor.position.y=88;old_x=12;old_y=16;
+    cursor_status.position.x=240;cursor_status.position.y=88;old_x=12;old_y=16;
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
     assert(APPLY() && old_x==240 && old_y==88);
+    assert(shown.x==240 && shown.y==88 && cursor_status.position.y==88);
     receive(CONSOLE_MOUSE_MOVE,4,2,0);
     assert(APPLY() && old_x==244 && old_y==90);
+    receive(CONSOLE_MOUSE_LEAVE,0,0,0);assert(APPLY());
+    confine.bF7=confine.bF8=TRUE;
+    confine.xmin=16;confine.xmax=127;confine.ymin=96;confine.ymax=175;
+    receive(CONSOLE_MOUSE_ENTER,0,0,0);
+    assert(APPLY() && shown.x==127 && shown.y==96);
+    assert(old_x==127 && old_y==96 && !counter.x && !counter.y);
+    confine.bF7=confine.bF8=FALSE;
+    receive(CONSOLE_MOUSE_LEAVE,0,0,0);assert(APPLY());
+    cursor_flag=-1;
+    { int previous=draws;
+      receive(CONSOLE_MOUSE_ENTER,0,0,0);
+      assert(APPLY() && draws==previous && bPointerInSamePlace); }
     mvdm_softpc_mouse_cancel(&bridge);
     /* Video 7 mode 67h is represented as 1bh in the BIOS data area. */
     bios_mode=0x1b;Currently_emulated_video_mode=3;VirtualY=200;
@@ -128,6 +149,6 @@ int main(void)
     receive(CONSOLE_MOUSE_MOVE,0,1000,0);
     assert(APPLY() && old_y==479);
     mvdm_softpc_mouse_cancel(&bridge);
-    puts("PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, cursor drawing untested");
+    puts("PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked");
     return 0;
 }

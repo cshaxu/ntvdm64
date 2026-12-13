@@ -60,9 +60,10 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_restore_dispatch.h"
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_text_cursor.h"
   CONTENT "${show}\n${hide}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_algorithms.h" CONTENT "${algorithms}" @ONLY)
+mouse_io_body(route "GLOBAL void mouse_pointer_route_changed IFN1(int,active)")
 ntvdm_function_body(relative_adapter "${host_mouse}" mvdm_softpc_mouse_apply)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_guest_algorithms.h"
-  CONTENT "${algorithms}\n${relative_adapter}" @ONLY)
+  CONTENT "${algorithms}\n${route}\n${relative_adapter}" @ONLY)
 
 fixture(relative-mouse-adapter CL test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c
   src/compat/mvdm_softpc_mouse_guest.c src/compat/mvdm_softpc_mouse_bridge.c

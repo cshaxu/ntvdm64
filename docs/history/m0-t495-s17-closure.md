@@ -136,3 +136,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P29
 
 [Mouse controls](../etc/evidence/t495-s17-p29.md) verify cursor scaling and input state ownership. Ledger 3453 / 35412, retained scope 1911 / 9434. S17 continues in P30. No Full closure claimed.
+
+## Reopened P30
+
+[Mouse controls](../etc/evidence/t495-s17-p30.md) verify stationary entry and coordinate ownership. Ledger 3453 / 35411, retained scope 1911 / 9433. S17 continues in P31. No Full closure claimed.

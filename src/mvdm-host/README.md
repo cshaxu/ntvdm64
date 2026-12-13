@@ -1599,8 +1599,9 @@ source review disproved their availability in this CCPU40 composition.
 The reviewed 286d54a3 reference's non-MONITOR `mouse_io.c` software cursor
 count, shape/hotspot, geometry, draw/erase and saved-background paths are now
 selected in the candidate. S8 replaces periodic route refresh with consumed
-ENTER/LEAVE and original CPU-owner block edges calling a three-statement
-mouse_pointer_route_changed wrapper over original cursor_update/display/undisplay.
+ENTER/LEAVE and original CPU-owner block edges calling a
+mouse_pointer_route_changed wrapper over original display/undisplay. The input
+owner has already committed the coordinates before this callback.
 No synthetic motion or callback mask is produced for a stationary route edge.
 An ICA-protected worker route snapshot replaces the old presentation binding.
 Real guest cursor count, text/graphics draw/erase and reset/position/input

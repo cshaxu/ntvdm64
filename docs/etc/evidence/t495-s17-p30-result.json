@@ -1,0 +1,171 @@
+{
+  "package": "5824320A-441A-40CB-8D09-2C2471923913",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "40362A1D9DA0667CF928E1F39803A1DDABFEA134FA42FB97253A75FAAE449464",
+  "base": "1ff246401",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Medium, window mouse with fresh stage identity and isolated x86 coordinate controls",
+  "ledger": [
+    3453,
+    35411
+  ],
+  "review": [
+    1911,
+    9433
+  ],
+  "reviewState": {
+    "proven": 281,
+    "pending": 1606,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/keymouse/mouse_io.c": "c104c8a6dab66be45270d2d3b50db1e3f6f721a746e59f9654fb50003ca53108",
+    "test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c": "9d2421c1ad077b8d76cdaad5989ed5a16706bfd3aa2a34ed67e89986eb03956c",
+    "test/integration/ntvdm64-386/verify-mouse-coordinates-guest.cjs": "9617e22f5e7e9001af14267e191fdf6b37c6c23a796436e4541c7ee3bf63faad",
+    "tools/build/fixtures/original-mouse-tests.cmake": "acf4510649f3ab36b5602e36d9f69f47bd380034e4b94fa45c3f2b5abc1a0797",
+    "src/mvdm-host/README.md": "8449aa53af6ed38593d72d93fa9f3793787cea1b175b3cdd511b628477d627bc"
+  },
+  "controls": {
+    "ledger": {
+      "X02991": "Stationary ENTER does not set POSITION. Show on visible ENTER and erase on LEAVE or block. Old cursor_update overwrote the new IRQ position before X02805, remove it.",
+      "X02805": "Copy IRQ position for the next range or mode update. First paint cannot rely on this later copy. Further removal control pending.",
+      "X02846": "Inactive guest set already updates status, not the separate drawing position. Changing this return alone cannot address a pending reset on ENTER.",
+      "X02959": "Preserve original coerce in cursor_update for INT33 API callers. Reapplying on ENTER disagrees with motion. Other guard callers under review.",
+      "X05948": "Both coordinate calls precede the route callback. The second applies range limits after reset or set. Remaining delta and button paths under review."
+    },
+    "coordinates": {
+      "source": "src\\mvdm-host\\softpc.new\\host\\src\\nt_mouse.c",
+      "sourceSha256": "d7229b50427cdb37028721c21f65e52fca8c190e2d8acd54b7eadb2228eed90d",
+      "functions": [
+        {
+          "name": "TextScale",
+          "sha256": "b1a22325ae76a7e012b0126075a7e34311c34830bd95aed4f7d0a1f7a78c0800"
+        },
+        {
+          "name": "LimitCoordinates",
+          "sha256": "32ce79726fc093ebbfc17cc438bffb2e202f4e3f55306d94567c1de604c42621"
+        },
+        {
+          "name": "EmulateCoordinates",
+          "sha256": "6fe001791eb15e23c3caa534dd0815b60301bb58e8b114f5a12a85eb4a16234a"
+        },
+        {
+          "name": "mvdm_softpc_mouse_apply",
+          "sha256": "2ed6dbf2cb983a9f25b7897200750dfeb1ac87d04021f9de2cc3a374721ad1dd"
+        }
+      ],
+      "scope": "Original coordinates and relative mouse bridge with controlled memory and IRQ providers",
+      "architecture": "x86 /MT; CCPU40 profile; no CPU execution",
+      "exitCode": 0,
+      "stdout": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked\r\n",
+      "stderr": ""
+    },
+    "controls": {
+      "current": "input 100,50 status 0,0 draw 0,0 count 1/0\ninput 80,40 status 8,16 draw 8,16 count 3/2\ninput 319,99 status 8,16 draw 8,16 count 4/3\ninput 240,88 status 8,16 draw 8,16 count 5/4\n",
+      "raw": "input 100,50 status 100,50 draw 100,50 count 1/0\ninput 80,40 status 80,40 draw 80,40 count 3/2\ninput 319,99 status 319,99 draw 319,99 count 4/3\ninput 240,88 status 240,88 draw 240,88 count 5/4\n",
+      "sync": "input 100,50 status 96,48 draw 96,48 count 1/0\ninput 80,40 status 80,40 draw 80,40 count 3/2\ninput 319,99 status 312,96 draw 312,96 count 4/3\ninput 240,88 status 240,88 draw 240,88 count 5/4\n",
+      "xp": "input 100,50 status 100,50 draw 0,0 count 0/0\ninput 80,40 status 80,40 draw 0,0 count 0/0\ninput 319,99 status 319,99 draw 0,0 count 0/0\ninput 240,88 status 240,88 draw 0,0 count 0/0\n",
+      "old": "FAIL 5399",
+      "noDraw": "FAIL 81"
+    },
+    "window": [
+      {
+        "name": "count",
+        "marker": "CURSOR-COUNT-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662",
+        "cleaned": true
+      },
+      {
+        "name": "video",
+        "marker": "CURSOR-VIDEO-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "642B672E5D8087E761B6E1616214BDFC3A5661916211F6494CC27C1A0CA45955",
+        "cleaned": true
+      },
+      {
+        "name": "text",
+        "marker": "CURSOR-TEXT-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "D918F3877A74A0137BDB41620A8A2AF7873041D0ED0351E4DAE73B76A5E87A2D",
+        "cleaned": true
+      },
+      {
+        "name": "move",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "retire",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "retiredSource": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "burst",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 1000,
+        "retiredSource": false,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "burst-retire",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 1000,
+        "retiredSource": true,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "latency",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 200,
+        "retiredSource": false,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      }
+    ]
+  }
+}

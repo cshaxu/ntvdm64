@@ -15,6 +15,9 @@ const sourcePath = path.join(root, 'src/mvdm-host/softpc.new/host/src/nt_mouse.c
 const bytes = fs.readFileSync(sourcePath);
 const source = bytes.toString('utf8');
 const names = ['TextScale', 'LimitCoordinates', 'EmulateCoordinates', 'mvdm_softpc_mouse_apply'];
+const owner = fs.readFileSync(path.join(root, 'src/mvdm-host/softpc.new/base/keymouse/mouse_io.c'), 'latin1');
+const routes = [...owner.matchAll(/^GLOBAL void mouse_pointer_route_changed IFN1\(int,active\)\s*\{[\s\S]*?^\}/gm)];
+if (routes.length !== 1) throw new Error('Ambiguous mouse route callback');
 const bodies = names.map(name => {
     const signature = (name === 'mvdm_softpc_mouse_apply' ? '^static BOOL ' : '^void ') + name + '\\([^;{]*\\)';
     const matches = [...source.matchAll(new RegExp(signature + '\\s*\\{[\\s\\S]*?^\\}', 'gm'))];
@@ -24,7 +27,7 @@ const bodies = names.map(name => {
 fs.mkdirSync(output, { recursive: true });
 const defaultMode = source.match(/^#define DEFAULT_VIDEO_MODE[ \t]+.*/m);
 if (!defaultMode) throw new Error('Missing default mouse video mode');
-fs.writeFileSync(path.join(output, 'original_mouse_guest_algorithms.h'), [defaultMode[0], ...bodies].join('\r\n\r\n'));
+fs.writeFileSync(path.join(output, 'original_mouse_guest_algorithms.h'), [defaultMode[0], routes[0][0], ...bodies].join('\r\n\r\n'));
 // Diagnostic replacement of nt_mouse.obj: intercept calls, preserve the body.
 fs.writeFileSync(path.join(output, 'mouse-coordinate-owner.c'),
     source.replace(bodies[2], bodies[2].replace('void EmulateCoordinates', 'void original_coordinates')));

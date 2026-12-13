@@ -5578,7 +5578,6 @@ LOCAL void cursor_undisplay IFN0()
 
 GLOBAL void mouse_pointer_route_changed IFN1(int,active)
 {
-    if (active) cursor_update();
     if (active && cursor_flag == MOUSE_CURSOR_DISPLAYED) cursor_display();
     if (!active) cursor_undisplay();
 }
