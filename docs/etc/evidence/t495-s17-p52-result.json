@@ -1,0 +1,989 @@
+{
+  "package": "3A230BFB-3EC2-4884-A248-7CF3D33B2936",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "F2A65D13B9B83B82B34697FD5AF5106D9D9F02C72B88F9C8FC1AF4AB3080278C",
+  "base": "ad418e6fa",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1057,
+      "buildMs": 170168,
+      "executionMs": 75272,
+      "elapsedMs": 196214
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3449,
+    35336
+  ],
+  "review": [
+    1907,
+    9362
+  ],
+  "reviewState": {
+    "proven": 347,
+    "pending": 1536,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "73fa8648e6b8d3562811a8756dc6e4b4b78df63363d96d6989bff347eaa84c6a",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "8df7187994fb3d47a213b2d145b41a1f64fa3d501a208eeb99ee2631d49be5ec"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "swlive486187": [
+        0,
+        "PASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "swlive486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swearly486187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "swearly486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swxpSP486187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "swxpSP486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swxpESP486187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "swxpESP486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swpaired486187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "swpaired486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swlive386187": [
+        0,
+        "PASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "swlive386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swearly386187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "swearly386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swxpSP386187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "swxpSP386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swxpESP386187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "swxpESP386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "swpaired386187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "swpaired386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checklive486187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checklive486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkearly486187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "checkearly486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkxpSP486187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "checkxpSP486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkxpESP486187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "checkxpESP486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkpaired486187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "checkpaired486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checksplit486187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checksplit486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkafterSel486187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "checkafterSel486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkapp486187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checkapp486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checknoFlags486187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "checknoFlags486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checklive386187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checklive386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkearly386187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "checkearly386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkxpSP386187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "checkxpSP386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkxpESP386187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "checkxpESP386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkpaired386187": [
+        1,
+        "FAIL DPMI stack=0 handler=1 ESP=7f4 expected=123407f4"
+      ],
+      "checkpaired386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checksplit386187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checksplit386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkafterSel386187": [
+        1,
+        "FAIL rejected frame changed flags or stack"
+      ],
+      "checkafterSel386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checkapp386187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "checkapp386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "checknoFlags386187": [
+        1,
+        "FAIL narrow handler crossing 64K on wide stack"
+      ],
+      "checknoFlags386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "verifiedlive486187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "verifiedlive486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "verifiedrestore486187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "verifiedrestore486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "verifiedlive386187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "verifiedlive386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "verifiedrestore386187": [
+        0,
+        "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs"
+      ],
+      "verifiedrestore386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7"
+      ],
+      "386deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "386deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n",
+      "486deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "486deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n"
+    },
+    "blocks": {
+      "live386": [
+        352,
+        "f2972f829b0b33e60ea290f4db499c795505b48f7cc05e577686a1853da2307b",
+        [
+          300
+        ]
+      ],
+      "restore386": [
+        352,
+        "c787f4585a46d3412b793c2ba886a586985c702c2b9cf744958def3ec266cd36",
+        [
+          300
+        ]
+      ],
+      "live486": [
+        352,
+        "cba2cdec0159a7f99668db2098089bcbb6c6ff8ee0c464dc2de3def54f838172",
+        [
+          300
+        ]
+      ],
+      "restore486": [
+        352,
+        "09922c92ce5640889b2738729016de8512a185f61f1aef223356fc775f6a3a2b",
+        [
+          300
+        ]
+      ]
+    },
+    "diagnostics": {
+      "386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore386\\marker.c(541): error C2065: 'checkSp': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore386\\marker.c(549): error C2065: 'checkSp': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore386\\marker.c(553): error C2065: 'checkCs': undeclared identifier"
+      ],
+      "486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore486\\marker.c(541): error C2065: 'checkSp': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore486\\marker.c(549): error C2065: 'checkSp': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p52\\verifiedrestore486\\marker.c(553): error C2065: 'checkCs': undeclared identifier"
+      ]
+    },
+    "case": [
+      187,
+      188
+    ],
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

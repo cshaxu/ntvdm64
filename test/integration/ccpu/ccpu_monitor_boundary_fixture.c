@@ -917,6 +917,35 @@ static int dpmi_shared_stack_frame(void)
     c_setSS(0x27); c_setESP(0x800);
     if (BuildStackFrameWithWidth(3, TRUE, &pointer, &next) ||
         c_getESP()!=0x800) return 0;
+    {
+        /* A six-byte frame can borrow across bit 16 on a 32-bit stack. */
+        ULONG flags;
+        dpmi_scalar_setup(FALSE,0xffff);
+        LdtMaxSel=0x28;
+        Ldt[4].HighWord.Bits.Default_Big=1;
+        Ldt[4].HighWord.Bits.LimitHi=1;
+        c_setSS(0x27); c_setESP(0x10004);
+        DpmiInterruptHandlers[0x31].cs=0x1f;
+        DpmiInterruptHandlers[0x31].flags=0;
+        DpmiInterruptHandlers[0x31].eip=0x1200;
+        c_setEFLAGS(c_getEFLAGS()|0x4100);
+        flags=c_getEFLAGS();
+        if((flags&0x4100)!=0x4100 || !DpmiSwIntHandler(0x31) ||
+            c_getESP()!=0xfffe || (c_getEFLAGS()&0x4100) ||
+            *(USHORT *)c_GetPhyAdd(0x10002)!=(USHORT)(flags&~0x4000u)) {
+            report("FAIL narrow handler crossing 64K on wide stack\n");
+            return 0;
+        }
+        /* A rejected dispatch must leave NT and TF intact for the caller. */
+        c_setESP(4); c_setEFLAGS(c_getEFLAGS()|0x4100);
+        flags=c_getEFLAGS();
+        if((flags&0x4100)!=0x4100 || DpmiSwIntHandler(0x31) ||
+            c_getEFLAGS()!=flags || c_getESP()!=4) {
+            report("FAIL rejected frame changed flags or stack\n");
+            return 0;
+        }
+        report("PASS DPMI stack crossing and rejected NT/TF preservation\n");
+    }
     report("PASS shared DPMI frame widths, original wrapper and rejection contract\n");
     return 1;
 }

@@ -590,16 +590,18 @@ Return Value:
             *(PDWORD16)(VdmStackPointer-8) =  getCS();
             *(PDWORD16)(VdmStackPointer-12) = getEIP();
             setEIP(Handlers[IntNumber].Eip);
-#line 543
+            set_current_SP(NewSP);
+
         } else {
 
             *(PWORD16)(VdmStackPointer-2) = (WORD) SaveEFLAGS;
             *(PWORD16)(VdmStackPointer-4) = (WORD) getCS();
             *(PWORD16)(VdmStackPointer-6) = (WORD) getEIP();
             setEIP((DWORD)LOWORD(Handlers[IntNumber].Eip));
-#line 551
+            set_current_SP(NewSP);
+
         }
-        set_current_SP(NewSP);
+
         setCS(Handlers[IntNumber].CsSelector);
 
 #if DBG

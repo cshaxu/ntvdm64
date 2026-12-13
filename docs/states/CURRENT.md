@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P52 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P53 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P52 |
+| Identifier Mode | Ordinary T495 S17 P53 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review DPMI software interrupt stack and flag publication |
+| Objective | Review DPMI interrupt return and fault dispatch |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P52 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P53 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P51](../etc/evidence/t495-s17-p51.md) restored the XP IRET signature and shared the existing frame flag.
-Retained scope 1908 / 9364. Package 8A5E1D91 dual-published with 886 units and dual CPU descriptor controls.
+[P52](../etc/evidence/t495-s17-p52.md) restored the XP software interrupt SP call sites with SS-aware updates.
+Retained scope 1907 / 9362. Package 3A230BFB dual-published with 886 units and dual CPU descriptor controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.
