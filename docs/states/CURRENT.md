@@ -27,11 +27,11 @@
 [P14](../etc/evidence/t495-s17-p14.md) unified dialog teardown.
 Retained scope 1915 / 9473. Package 8AB905EC dual-published with 886 units.
 
-**M0 T496 S5 closed. S6 admitted for T496 by the owner.**
-[S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98
-recovery. [S6](../proposals/proposal-win95-setup-installation-001.md)
-[P1](../etc/evidence/t496-s6-ios.md) delivered the shared IOS vector pair.
-95/98 desktops verified. Me passed IOS. P2 DOSMGR and P3 remain pending.
+**M0 T496 S6 closed after P1. S7 admitted by the owner.**
+[S6 closure](../history/m0-t496-s6-closure.md) records 1342ba32a.
+[S7](../proposals/proposal-win95-setup-installation-001.md) starts with
+DOSMGR, then integrated startup at 48 MiB, then VMM memory ownership.
+Me reached IOS exchange only. T496 stays open.
 T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
