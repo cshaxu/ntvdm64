@@ -572,9 +572,9 @@ Object.assign(profiles, {
     'dpmi-buffer-state': {
         unitComponent: 'mvdm-host',
         cases: [one('dpmi-buffer-state', [/PASS [1-9]\d* controlled original buffer\/state checks/])],
-        artifacts: ['dpmi-buffer.inc', 'dpmi-state.inc'],
+        artifacts: ['dpmi-buffer.inc', 'dpmi-state.inc', 'dpmi-int21.inc'],
         after: ['src/mvdm-host/dpmi32/buffer.c', 'src/mvdm-host/dpmi32/savestat.c',
-            'test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c']
+            'src/mvdm-host/dpmi32/int21map.c', 'test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c']
     },
     'niddb-no-retry': {
         worker: true, unitComponent: 'mvdm-host',

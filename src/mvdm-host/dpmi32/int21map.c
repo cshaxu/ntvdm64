@@ -199,7 +199,6 @@ Return Value:
     if (ApiXlatTable[DosMajorCode]) {
 
         BOOL returnZero = (DosMajorCode == 6 || getAX() == 0x0c06) && getDL() == 0xff;
-        BOOL zeroFlag;
 #line 201
         ULONG Eip, Esp;
         USHORT Cs, Ss;
@@ -213,7 +212,7 @@ Return Value:
 
         if (getAX() == 0x6300) ReturnDSSI();
         else (*ApiXlatTable[DosMajorCode])();
-        zeroFlag = getZF();
+        BOOL zeroFlag = returnZero ? getZF() : FALSE;
 
         if (getDS() == clientDs) setDS(clientDs);
         if (getES() == clientEs) setES(clientEs);

@@ -41,12 +41,59 @@ VOID DpmiFreeBuffer(PUCHAR, USHORT);
 
 static unsigned checks;
 #define CHECK(x) do { ++checks; if(!(x)) { printf("FAIL line=%d\n",__LINE__); return 1; } } while(0)
+/* Exercise the actual INT 21 dispatch between simulated DOS and IRET. */
+#define MAX_SUPPORTED_DOS_CALL 0x6d
+#define PASS_CARRY_FLAG_16 3
+static USHORT ax, stack_ds, cs;
+static ULONG ip;
+static BYTE dl, zf, result_zf, reads, translated;
+static void (*ApiXlatTable[MAX_SUPPORTED_DOS_CALL])(void);
+static ULONG getSP(void) { return esp; }
+static void setSP(ULONG value) { esp=value; }
+#define GetSPRegister getSP
+#define SetSPRegister setSP
+#define getAH() (ax >> 8)
+#define getAX() ax
+#define getDL() dl
+#define getZF() (++reads, zf)
+#define setZF(v) (zf=(v))
+#define getCS() cs
+#define getEIP() ip
+#define setCS(v) (cs=(v))
+#define setEIP(v) (ip=(v))
+#define Sim32GetVDMPointer(seg, size, pm) ((PUCHAR)&stack_ds)
+static void dos_return(void) {
+    ax=0; dl=0; /* DOS may replace the input registers. */
+    zf=result_zf;
+}
+static void ReturnDSSI(void) { ++translated; dos_return(); setDS(0x33); }
+static void SimulateIret(int how) { assert(how==PASS_CARRY_FLAG_16); zf=!result_zf; }
+#include "dpmi-int21.inc"
+
+static int check_dispatch(void) {
+    static const USHORT requests[]={0x0600,0x06ff,0x0c06,0x0c07,0x6300,0x6301,0x4200};
+    unsigned i, j;
+    for(i=0;i<sizeof requests/sizeof requests[0];++i) for(j=0;j<4;++j) {
+        BOOL input = (requests[i] < 0x0700 || requests[i] == 0x0c06) && (j & 1);
+        ax=requests[i]; dl=(j&1)?0xff:0; result_zf=j>>1;
+        reads=translated=0;
+        esp=0; stack_ds=0x23;
+        ApiXlatTable[getAH()]=dos_return;
+        DpmiXlatInt21Call();
+        CHECK(esp==2 && zf==(input ? result_zf : !result_zf));
+        CHECK(translated==(requests[i]==0x6300) && getDS()==(translated ? 0x33 : stack_ds));
+        CHECK(reads==input);
+    }
+    return 0;
+}
+
 int main(void) {
     PUCHAR a,b,c,high;
     USHORT length;
     unsigned i,j;
     union { ULONG align; VSAVEDSTATE value; } saved[16];
     CHECK(sizeof(void*)==4);
+    CHECK(!check_dispatch());
     CHECK(sizeof(SAVEDCONTEXT)<sizeof(VSAVEDSTATE));
     IntelBase=calloc(1,0x200000);
     CHECK(IntelBase!=NULL);

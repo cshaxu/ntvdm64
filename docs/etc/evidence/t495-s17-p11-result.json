@@ -1,0 +1,77 @@
+{
+  "package": "56FCE2DA-DB48-453F-AB80-33E21BA85D87",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "5B21F4AD17AB895A5A42174D9B424A8DEFCD47ECCB012BC0FA5C08F6EBC7913C",
+  "base": "dc9219be5",
+  "units": {
+    "passed": 884,
+    "byCpu": {
+      "spc486": 625,
+      "spc386": 259
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 271,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 74
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35457
+  ],
+  "review": [
+    1915,
+    9479
+  ],
+  "reviewState": {
+    "proven": 65,
+    "pending": 1826,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/int21map.c": {
+      "candidate": "92bdb40a780d057d7b62dbe053035232feabea0d5a7659b3a82a59d8ed7f824f"
+    }
+  },
+  "dispatchInputs": 28,
+  "packetMismatchOrder": [
+    "metadata",
+    "offset",
+    "track",
+    "extendedError",
+    "load"
+  ],
+  "xp": [
+    20,
+    2,
+    2,
+    1,
+    2
+  ],
+  "present": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "candidate": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

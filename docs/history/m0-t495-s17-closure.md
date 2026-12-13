@@ -60,3 +60,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P10
 
 [Register declarations](../etc/evidence/t495-s17-p10.md) match XP at ten non-i386 setters. Ledger 3458 / 35458, retained scope 1915 / 9480. S17 continues in P11. No Full closure claimed.
+
+## Reopened P11
+
+[INT21 controls](../etc/evidence/t495-s17-p11.md) exercise flag, selector and packet semantics. Ledger 3458 / 35457, retained scope 1915 / 9479. S17 continues in P12. No Full closure claimed.

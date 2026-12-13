@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P11 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P12 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P11 |
+| Identifier Mode | Ordinary T495 S17 P12 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Recheck DPMI INT21 translation state and selector refresh |
+| Objective | Audit DPMI context predicates and original interrupt consumers |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | Original caller state and real translation outcomes |
+| Expected Markers | Correct ownership and original fallback on unowned events |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P11 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P12 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Selector outputs, register widths and status propagation |
+| Similar-Issue Sweep | Hardware, software and exception entry for DOSX and WOW |
 
-[P10](../etc/evidence/t495-s17-p10.md) restored ten CCPU register declarations.
-Retained scope 1915 / 9480. Package DB191330 dual-published with 884 units.
+[P11](../etc/evidence/t495-s17-p11.md) limited ZF reads to polling requests.
+Retained scope 1915 / 9479. Package 56FCE2DA dual-published with 884 units.
 
 **M0 T496 S5 closed. S6 admitted for T496 by the owner.**
 [S5 closure](../history/m0-t496-s5-closure.md) records XMS and Win98
