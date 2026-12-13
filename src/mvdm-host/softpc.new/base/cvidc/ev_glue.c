@@ -849,11 +849,6 @@ void mvdm_cvidc_bind_vectors(void)
 #define MVDM_BIND_PUBLIC(field, provider) Cpu.field = provider;
     MVDM_CVIDC_CPU_PUBLIC_SLOTS(MVDM_BIND_PUBLIC)
 #undef MVDM_BIND_PUBLIC
-    mvdm_cvidc_bind_video_vector();
-    Cpu.Video = (IHP)&Video;
-}
-
-void mvdm_cvidc_bind_video_vector(void)
-{
     Video = C_Video;
+    Cpu.Video = (IHP)&Video;
 }

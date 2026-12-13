@@ -1,0 +1,143 @@
+{
+  "package": "D8196890-211F-4FC7-B4BC-77FE7E76A35D",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "7F456C88067504FA367F20868EA9C3A0EC827BE8264B6FF4C523AD18D8C8AD64",
+  "base": "d8786b707",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1164,
+      "buildMs": 206181,
+      "executionMs": 88414,
+      "elapsedMs": 240501
+    }
+  },
+  "integration": "Medium, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35380
+  ],
+  "review": [
+    1909,
+    9402
+  ],
+  "reviewState": {
+    "proven": 305,
+    "pending": 1580,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "bc92a02fbbfbb918a7a72b76a3f774ab35aa840452f930e19d71a2031108b758",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "3f07c803a4fddd81d69a80b269b4b3e9f76a66c4f5cc9c3748528a713effde13",
+    "src/mvdm-host/README.md": "a4ed9f05612612fc0f7aaaac8e2719c5aae580cb7a8c7a22c415f62d03b6f544",
+    "src/compat/include/mvdm_cvidc_vector_binding.h": "9a41e44226b54412e8dd129a99978b1d0db9b7bb22fefe561173b638a093aed3"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61
+      }
+    },
+    "controls": {
+      "control486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "control486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "once486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "once486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 883: memcmp(&Video, &C_Video, sizeof(Video)) == 0"
+        ]
+      },
+      "inline486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "inline486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "DWORD_RULE_ORACLE cases=24 failures=0",
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "noalias486ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noalias486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 858: Cpu.Video==(IHP)&Video && Cpu.Sas==&Sas && Cpu.Private!=0"
+        ]
+      },
+      "control386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "once386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "inline386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      },
+      "noalias386ccpu-halt-reset-test": {
+        "exit": 0,
+        "markers": [
+          "original-CCPU HALT RESET: AX=beef producer=0 quick=0"
+        ]
+      }
+    }
+  }
+}

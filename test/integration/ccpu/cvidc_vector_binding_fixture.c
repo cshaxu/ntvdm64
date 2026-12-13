@@ -878,7 +878,9 @@ int main(void)
         extern ULONG qevJumpRestart;
         CHECK(Cpu.SetJumpInitialVal == 0);
         qevJumpRestart = 73;
+        memset(&Video, 0, sizeof(Video));
         setup_vga_globals();
+        CHECK(memcmp(&Video, &C_Video, sizeof(Video)) == 0);
         CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==73);
         qevJumpRestart = 100;
     }
