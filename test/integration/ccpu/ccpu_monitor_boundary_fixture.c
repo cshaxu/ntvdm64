@@ -167,15 +167,15 @@ extern unsigned short c_getSI(void),c_getDI(void),c_getCX(void);
 /* A code selector's translated base does not establish a linear host alias
  * for an independently remapped later code page. */
 /* Establish the same table identity that DOSX initialization publishes. */
+enum { TestDosxTableBytes=0x1fff*sizeof(LDT_ENTRY), TestDosxLdt=0x2000+TestDosxTableBytes };
 static void bind_test_dosx_context(void)
 {
-    extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
-    extern ULONG c_getGDT_BASE(void), c_getLDT_BASE(void);
+    extern ULONG Cpu40GdtShadowAddress;
+    extern ULONG c_getGDT_BASE(void);
     extern void *Idt;
     if (!c_getGDT_BASE()) c_setGDT_BASE_LIMIT(0x2000,0xff);
-    if (!c_getLDT_BASE()) c_setLDT_BASE_LIMIT(0x3000,39);
     Cpu40GdtShadowAddress=c_getGDT_BASE();
-    Cpu40LdtShadowAddress=c_getLDT_BASE();
+    c_setLDT_BASE_LIMIT(Cpu40GdtShadowAddress+TestDosxTableBytes,39);
     Idt=c_GetPhyAdd(0x9000);
 }
 extern BOOL DpmiFaultHandler(ULONG,ULONG);
@@ -187,7 +187,7 @@ static int dpmi_remapped_code_page(void) {
     BOOL negative=(test_case>=104 && test_case<=106);
     BOOL cr_case=(test_case>=150 && test_case<=153) || test_case==155 || test_case==156;
     BOOL cr_write=(test_case==155 || test_case==156);
-    extern ULONG Cpu40LdtShadowAddress, IntelBase;
+    extern ULONG IntelBase;
     extern LDT_ENTRY *Ldt;
     extern USHORT DosxRmCodeSelector;
     extern BOOL DpmiEmulateInstruction(void), DpmiFaultHandler(ULONG, ULONG);
@@ -197,7 +197,7 @@ static int dpmi_remapped_code_page(void) {
     c_cpu_init(); *(uint32_t *)(ldt+0x18)=0x0000ffffu; *(uint32_t *)(ldt+0x1c)=0x0000fa0fu;
     *(uint32_t *)(ldt+0x20)=0x0000ffffu; *(uint32_t *)(ldt+0x24)=0x0000f300u;
     if (test_case==98) *(USHORT *)(ldt+0x18)=0x1000; /* Last legal byte is the GS operand. */
-    CopyMemory(c_GetPhyAdd(0x3000),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
+    CopyMemory(c_GetPhyAdd(TestDosxLdt),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
     *(ULONG *)c_GetPhyAdd(0x4000)=0x5007; for(j=0;j<512;j++)pte[j]=(j<<12)|7;
     pte[0xf1]=mode==94 ? 0xf1007 : 0x6007; *c_GetPhyAdd(0xf1000)=0x90;
     if(mode==95) { *c_GetPhyAdd(0xf0fff)=0x8e; *c_GetPhyAdd(0x6000)=test_case==98 ? 0xe8 : 0xe0; }
@@ -220,10 +220,10 @@ static int dpmi_remapped_code_page(void) {
             *c_GetPhyAdd(0xf1002)=0xc0;
         } else { *c_GetPhyAdd(0xf1000)=0x20; *c_GetPhyAdd(0xf1001)=0xc0; }
     }
-    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(0x3000,sizeof(ldt)-1);
+    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(TestDosxLdt,sizeof(ldt)-1);
     c_setPE(1); c_setCPL(3); c_setCS(0x1f); c_setSS(0x27); c_setIOPL(0); c_setEIP(mode==95 ? 0xfff : 0x1000);
-    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000);
-    Cpu40LdtShadowAddress=0x3000; bind_test_dosx_context(); DosxRmCodeSelector=0x1f;
+    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); Ldt=(LDT_ENTRY *)c_GetPhyAdd(TestDosxLdt);
+    bind_test_dosx_context(); DosxRmCodeSelector=0x1f;
     c_setCR3(0x4000); c_setPG(1); expected_cr0=c_getCR0();
     if(cr_write) c_setEAX(expected_cr0 ^ 4u);
     if(test_case>=99 && !negative && !cr_case) {
@@ -242,21 +242,21 @@ static int dpmi_remapped_code_page(void) {
 static int dpmi_remapped_decode_fallback(void) {
     unsigned char ldt[40]={0}; ULONG *pte=(ULONG *)c_GetPhyAdd(0x5000);
     unsigned j; BOOL handled;
-    extern ULONG Cpu40LdtShadowAddress, IntelBase;
+    extern ULONG IntelBase;
     extern LDT_ENTRY *Ldt;
     extern USHORT DosxRmCodeSelector;
     extern BOOL DpmiEmulateInstruction(void);
     c_cpu_init(); *(uint32_t *)(ldt+0x18)=0x0000ffffu; *(uint32_t *)(ldt+0x1c)=0x0000fa0fu;
     *(uint32_t *)(ldt+0x20)=0x0000ffffu; *(uint32_t *)(ldt+0x24)=0x0000f300u;
-    CopyMemory(c_GetPhyAdd(0x3000),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
+    CopyMemory(c_GetPhyAdd(TestDosxLdt),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
     *(ULONG *)c_GetPhyAdd(0x4000)=0x5007; for(j=0;j<512;j++) pte[j]=(j<<12)|7;
     pte[0xf1]=0x6007; pte[0xf2]=0;
     *c_GetPhyAdd(0x6fff)=0x0f; *c_GetPhyAdd(0xf1fff)=0x90;
     *c_GetPhyAdd(0xf2000)=0x20; *c_GetPhyAdd(0xf2001)=0xc0;
-    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(0x3000,sizeof(ldt)-1);
+    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(TestDosxLdt,sizeof(ldt)-1);
     c_setPE(1); c_setCPL(3); c_setCS(0x1f); c_setSS(0x27); c_setIOPL(0); c_setEIP(0x1fff);
-    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000);
-    Cpu40LdtShadowAddress=0x3000; bind_test_dosx_context(); DosxRmCodeSelector=0x1f;
+    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); Ldt=(LDT_ENTRY *)c_GetPhyAdd(TestDosxLdt);
+    bind_test_dosx_context(); DosxRmCodeSelector=0x1f;
     c_setCR3(0x4000); c_setPG(1); handled=DpmiFaultHandler(13,0); c_setPG(0);
     report(handled ? "DPMI_DECODE_FALLBACK mixed-path\n" : "DPMI_DECODE_FALLBACK original-path\n");
     return !handled && c_getEIP()==0x1fff;
@@ -289,7 +289,7 @@ static BOOL dpmi_decode_page_fault(unsigned long vector, unsigned long error) {
 static int dpmi_faulting_decode_page(void) {
     unsigned char gdt[40]={0}, program[]={0x0f,0x0b,0xb8,0xef,0xbe,0xd6,0xfe,0};
     ULONG *pte=(ULONG *)c_GetPhyAdd(0x5000); unsigned i;
-    extern ULONG Cpu40LdtShadowAddress, IntelBase;
+    extern ULONG IntelBase;
     extern LDT_ENTRY *Ldt;
     extern BOOL doing_contributory;
     c_cpu_init();
@@ -305,7 +305,7 @@ static int dpmi_faulting_decode_page(void) {
     c_setGDT_BASE_LIMIT(0x3000,sizeof(gdt)-1); c_setPE(1); c_setCPL(3);
     c_setCS(0x1b); c_setSS(0x23); c_setIOPL(0); c_setIF(1); c_setEIP(0x1000);
     *(uint32_t *)c_GetPhyAdd(0x301c)=0x0000fa02u;
-    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); Cpu40LdtShadowAddress=0x3000; bind_test_dosx_context();
+    IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0); bind_test_dosx_context();
     Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000);
     c_setCR3(0x4000); c_setPG(1); test_fault=0; test_irq=0;
     VdmInstallFaultHandler((void *)dpmi_decode_page_fault);
@@ -342,7 +342,7 @@ extern FAULT_HANDLER DpmiFaultHandlers[32];
 extern USHORT LockedPMStackSel;
 extern ULONG LockedPMStackCount;
 extern LDT_ENTRY *Ldt;
-extern ULONG IntelBase, Cpu40LdtShadowAddress;
+extern ULONG IntelBase;
 extern USHORT CurrentAppFlags;
 extern BOOL DpmiSwIntHandler(ULONG);
 extern BOOL host_swint_hook(long);
@@ -588,14 +588,14 @@ static int dpmi_completed_instruction(void)
     *(ULONG *)(ldt+0x1c)=0x0000fa0fu;
     *(ULONG *)(ldt+0x20)=0x0000ffffu;
     *(ULONG *)(ldt+0x24)=0x0000f300u;
-    CopyMemory(c_GetPhyAdd(0x3000),ldt,sizeof(ldt));
+    CopyMemory(c_GetPhyAdd(TestDosxLdt),ldt,sizeof(ldt));
     CopyMemory(c_GetPhyAdd(0xf1000),test_case==177 ? cli_sti : cr0,
                test_case==177 ? sizeof(cli_sti) : sizeof(cr0));
-    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(0x3000,sizeof(ldt)-1);
+    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(TestDosxLdt,sizeof(ldt)-1);
     c_setPE(1); c_setCPL(3); c_setCS(0x1f); c_setSS(0x27);
     c_setSP(0x800); c_setIOPL(0); c_setEIP(0x1000); c_setBX(0); c_setEAX(0);
     IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0);
-    Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000); Cpu40LdtShadowAddress=0x3000; bind_test_dosx_context();
+    Ldt=(LDT_ENTRY *)c_GetPhyAdd(TestDosxLdt); bind_test_dosx_context();
     ZeroMemory(DpmiFaultHandlers,sizeof(FAULT_HANDLER)*32);
     *(ULONG *)c_GetPhyAdd(FIXED_NTVDMSTATE_LINEAR)=VIRTUAL_INTERRUPT_BIT;
     c_setIOPL(test_case==180 ? 3 : 0);
@@ -652,13 +652,13 @@ static void dpmi_scalar_setup(BOOL big, ULONG limit)
     *(ULONG *)(ldt+0x1c)=0x0000fa0fu|(big ? 0x00400000u : 0);
     *(ULONG *)(ldt+0x20)=0xffff;
     *(ULONG *)(ldt+0x24)=0x0000f300u;
-    CopyMemory(c_GetPhyAdd(0x3000),ldt,sizeof(ldt));
-    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(0x3000,sizeof(ldt)-1);
+    CopyMemory(c_GetPhyAdd(TestDosxLdt),ldt,sizeof(ldt));
+    c_setLDT_SELECTOR(0x28); c_setLDT_BASE_LIMIT(TestDosxLdt,sizeof(ldt)-1);
     c_setPE(1); c_setCPL(3); c_setCS(0x1f); c_setSS(0x27);
     c_setSP(0x800); c_setIOPL(0); c_setEIP(0x1000); c_setEAX(0x12345678);
     CCPU_GR[2]=0x80;
     IntelBase=(ULONG)(ULONG_PTR)c_GetPhyAdd(0);
-    Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x3000); Cpu40LdtShadowAddress=0x3000; bind_test_dosx_context();
+    Ldt=(LDT_ENTRY *)c_GetPhyAdd(TestDosxLdt); bind_test_dosx_context();
     ZeroMemory(DpmiFaultHandlers,sizeof(FAULT_HANDLER)*32);
     c_setEFLAGS(0xed7); c_setIF(1);
     scalar_calls=scalar_width=scalar_bad=scalar_value=0;
@@ -751,7 +751,6 @@ static int dpmi_ownership_rejection(void)
 {
     extern BOOL DpmiHwIntHandler(ULONG);
     extern void *Idt;
-    extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
     extern ULONG c_getESP(void);
     unsigned state,entry;
     for(state=0;state<5;++state) for(entry=0;entry<3;++entry) {
@@ -761,8 +760,8 @@ static int dpmi_ownership_rejection(void)
         LockedPMStackCount=0;
         if(state==0)Ldt=NULL;
         if(state==1)Idt=NULL;
-        if(state==2)Cpu40GdtShadowAddress+=8;
-        if(state==3)Cpu40LdtShadowAddress+=8;
+        if(state==2)c_setGDT_BASE_LIMIT(0x2008,0xff);
+        if(state==3)c_setLDT_BASE_LIMIT(0x3000,39);
         if(state==4)c_setVM(1);
         flags=c_getEFLAGS();ip=c_getEIP();sp=c_getESP();cs=c_getCS();ss=c_getSS();
         handled=entry==0 ? DpmiHwIntHandler(8) : entry==1 ?
@@ -928,7 +927,7 @@ static int dosx_bios_selector(void)
     extern void SetShadowDescriptorEntries(USHORT, USHORT);
     extern LDT_ENTRY *Ldt;
     extern USHORT LdtMaxSel;
-    extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
+    extern ULONG Cpu40GdtShadowAddress;
     extern ULONG c_getDS_BASE(void), c_getDS_LIMIT(void);
     extern ULONG c_getLDT_BASE(void), c_getLDT_LIMIT(void);
     extern USHORT c_getLDT_SELECTOR(void);
@@ -949,24 +948,24 @@ static int dosx_bios_selector(void)
     ZeroMemory(Ldt,0x100);
     Ldt[0x80>>3].BaseLow=0x3456;
     FillMemory(&Ldt[0x40>>3],sizeof(LDT_ENTRY),0xc5);
-    Cpu40GdtShadowAddress=Cpu40LdtShadowAddress=0;
+    Cpu40GdtShadowAddress=0;
     if(VdmQueryFreeVirtualMemory(&available,&largest)!=0 || !largest ||
         VdmAllocateVirtualMemory(&reserved,largest,FALSE)!=0)return 0;
     c_setLDT_SELECTOR(4);
     DpmiCpu40BindDescriptorTables();
     if(VdmFreeVirtualMemory(reserved)!=0 || c_getLDT_SELECTOR()!=0 ||
-        Cpu40GdtShadowAddress || Cpu40LdtShadowAddress)return 0;
+        Cpu40GdtShadowAddress)return 0;
     /* Free decommits pages. Recreate already backed, nonzero guest RAM. */
     if(largest<tableBytes || !VirtualAlloc((PVOID)(IntelBase+reserved),
         tableBytes,MEM_COMMIT,PAGE_READWRITE))return 0;
     FillMemory((PVOID)(IntelBase+reserved),tableBytes,0xa5);
     DpmiCpu40BindDescriptorTables();
-    if(!Cpu40GdtShadowAddress || !Cpu40LdtShadowAddress)return 0;
-    firstGdt=Cpu40GdtShadowAddress; firstLdt=Cpu40LdtShadowAddress;
+    if(!Cpu40GdtShadowAddress)return 0;
+    firstGdt=Cpu40GdtShadowAddress; firstLdt=c_getLDT_BASE();
     if(firstGdt!=reserved || firstLdt-firstGdt>tableBytes-0x88 ||
         ((LDT_ENTRY *)(IntelBase+firstGdt))[0x80>>3].BaseLow!=0x3456 ||
         ((LDT_ENTRY *)(IntelBase+firstLdt))[0x80>>3].BaseLow!=0)return 0;
-    if(firstLdt!=firstGdt+c_getLDT_LIMIT()+1 || c_getLDT_BASE()!=firstLdt)return 0;
+    if(firstLdt!=firstGdt+c_getLDT_LIMIT()+1)return 0;
     c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,0xff);c_setCPL(3);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff ||
@@ -977,7 +976,7 @@ static int dosx_bios_selector(void)
     SetShadowDescriptorEntries(0x40,1);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff ||
-        ((LDT_ENTRY *)(IntelBase+Cpu40LdtShadowAddress))[0x40>>3].LimitLow!=0x123)return 0;
+        ((LDT_ENTRY *)(IntelBase+firstLdt))[0x40>>3].LimitLow!=0x123)return 0;
     c_setGDT_BASE_LIMIT(0x4000,0xff);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x50000 || c_getDS_LIMIT()!=0x1234)return 0;
@@ -1000,7 +999,7 @@ static int dosx_bios_selector(void)
         c_setLDT_BASE_LIMIT(0,0);
         DpmiCpu40BindDescriptorTables();
         if(c_getLDT_SELECTOR()!=4 || c_getLDT_LIMIT()!=firstLdt-firstGdt-1)return 0;
-        if(Cpu40GdtShadowAddress!=firstGdt || Cpu40LdtShadowAddress!=firstLdt ||
+        if(Cpu40GdtShadowAddress!=firstGdt ||
             c_getLDT_BASE()!=firstLdt)return 0;
         if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) || base != 0x9000) return 0;
         idt->HighWord.Bits.Pres = 0;

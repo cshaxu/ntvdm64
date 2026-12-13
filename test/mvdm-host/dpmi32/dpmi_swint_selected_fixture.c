@@ -13,6 +13,7 @@ extern BOOL __cdecl DpmiSwIntHandler(ULONG);
 extern BOOL __cdecl DpmiHwIntHandler(ULONG);
 void *Idt;
 ULONG Cpu40GdtShadowAddress;
+enum { TestDosxLdt=0x1000+0x1fff*sizeof(LDT_ENTRY) };
 static ULONG active_gdt, active_ldt;
 ULONG c_getGDT_BASE(void) { return active_gdt; }
 ULONG c_getLDT_BASE(void) { return active_ldt; }
@@ -40,7 +41,7 @@ static BOOL mapping_unavailable,selector_resolves,flat_mapping_unavailable;
 USHORT CurrentAppFlags, DosxRmCodeSelector, LockedPMStackSel;
 ULONG LockedPMStackCount;
 ULONG PMLockOrigEIP,PMLockOrigSS,PMLockOrigESP,DosxFaultHandlerIret,DosxFaultHandlerIretd;
-ULONG DosxIntHandlerIret,DosxIntHandlerIretd,Cpu40LdtShadowAddress,DosxIret,DosxIretd;
+ULONG DosxIntHandlerIret,DosxIntHandlerIretd,DosxIret,DosxIretd;
 /* Explicitly unreachable non-test object dependencies terminate rather than
  * pretending to implement unrelated DPMI services. */
 #define UNREACHED_TYPED(result, name, parameters) \
@@ -146,20 +147,20 @@ int main(int argc, char **argv){
   if(argc==2 && !strcmp(argv[1],"--monitor-tib-layout"))
     return verify_monitor_tib_layout();
   Cpu40GdtShadowAddress=active_gdt=0x1000;
-  Cpu40LdtShadowAddress=active_ldt=0x2000;
+  active_ldt=TestDosxLdt;
   Idt=descriptors;
   if(argc==2 && !strcmp(argv[1],"--hardware-owner")) {
     msw=1; flags=0x302; sp=0x100; ip=0x30;
     Cpu40GdtShadowAddress=active_gdt=0x1000;
-    Cpu40LdtShadowAddress=active_ldt=0x2000;
+    active_ldt=TestDosxLdt;
     for(mode=0;mode<5;mode++) {
       Ldt=mode==0 ? NULL : descriptors;
       Idt=mode==1 ? NULL : descriptors;
       active_gdt=mode==2 ? 0x3000 : 0x1000;
-      active_ldt=mode==3 ? 0x4000 : 0x2000;
+      active_ldt=mode==3 ? 0x4000 : TestDosxLdt;
       if(mode==4) {
         Cpu40GdtShadowAddress=active_gdt=0;
-        Cpu40LdtShadowAddress=active_ldt=0;
+        active_ldt=0;
       }
       CHECK(!DpmiHwIntHandler(8));
       CHECK(flags==0x302 && sp==0x100 && ip==0x30 && dispatches==0 &&
@@ -231,7 +232,7 @@ int main(int argc, char **argv){
   active_ldt+=8;
   CHECK(!DpmiSwIntHandler(0x31));
   CHECK(!mappings && !dispatches && sp==0x100 && flags==0x4321);
-  active_ldt=Cpu40LdtShadowAddress;
+  active_ldt=TestDosxLdt;
   CHECK(DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);
   CHECK(sp==0xfa && *(USHORT *)(memory+0xfa)==0x30);
   msw=1; sp=2; descriptors[2].LimitLow=0xffff;

@@ -1,0 +1,294 @@
+{
+  "package": "5A41DFB8-EE80-481A-80B4-1029096A0BD9",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "6C474C3832F207A27B13E015C4E189FE2A61A8035DD941E04E6C356F5BE8952F",
+  "base": "3a8c90e2b",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1246,
+      "buildMs": 181642,
+      "executionMs": 79260,
+      "elapsedMs": 213382
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35360
+  ],
+  "review": [
+    1909,
+    9382
+  ],
+  "reviewState": {
+    "proven": 313,
+    "pending": 1572,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/precomp.h": "44844eab8a6732c49f6fbdbcead49bb3efc487432b8e4ff85acfd8346f8fa4aa",
+    "src/mvdm-host/dpmi32/data.c": "a9f16d102748c0aa4852bb5f65d280d420f88f04b0a36f5bf8fdd51085ffa95b",
+    "src/mvdm-host/dpmi32/dpmiint.c": "c634fb4383026a87c5e503bfeb815e222021f38abf27d6cb6df1cbf4ddeaecc4",
+    "src/mvdm-host/dpmi32/dpmiselr.c": "b5908ddf6757be4cfa207ea32173bbfd6987b9fdfd12299a15bed3683f0403a2",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "91b53fd59e3a60c8c1468affd90be24accbea196364dcc0980e1816d3ed7c3bd",
+    "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c": "d270ff2fcd3efbfb0da8a8c70f56f2ac39c872dd71bab3eda8aa47f1c610f511",
+    "test/integration/ccpu/cpu40_descriptor_domain_fixture.c": "363a671507fd5065f8db03fac67b3ffaa1c36a97fc3f91107efb0d2d484ab4bc",
+    "test/integration/wow-callback/t335_s3_callback_test_boundary.c": "1a5dd578e14517d6e7fb78b71debb7fb514d4373f5246e7731042376c96b2282"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "final486dpmi-swint-selected": {
+        "count": 6,
+        "failures": []
+      },
+      "final486ccpu-monitor-boundary": {
+        "count": 61,
+        "failures": []
+      },
+      "old486dpmi-swint-selected": {
+        "count": 6,
+        "failures": [
+          "dpmi-swint-selected",
+          "pm-fault-vector14"
+        ]
+      },
+      "old486ccpu-monitor-boundary": {
+        "count": 61,
+        "failures": [
+          "case-93",
+          "case-94",
+          "case-95",
+          "case-96",
+          "case-97",
+          "case-98",
+          "case-99",
+          "case-100",
+          "case-101",
+          "case-150",
+          "case-151",
+          "case-155",
+          "case-156",
+          "case-177",
+          "case-178",
+          "case-179",
+          "case-180",
+          "case-181",
+          "case-182",
+          "case-183",
+          "case-186",
+          "case-187",
+          "case-188",
+          "case-189",
+          "case-190"
+        ]
+      },
+      "final386dpmi-swint-selected": {
+        "count": 6,
+        "failures": []
+      },
+      "final386ccpu-monitor-boundary": {
+        "count": 61,
+        "failures": []
+      },
+      "old386dpmi-swint-selected": {
+        "count": 6,
+        "failures": [
+          "dpmi-swint-selected",
+          "pm-fault-vector14"
+        ]
+      },
+      "old386ccpu-monitor-boundary": {
+        "count": 61,
+        "failures": [
+          "case-93",
+          "case-94",
+          "case-95",
+          "case-96",
+          "case-97",
+          "case-98",
+          "case-99",
+          "case-100",
+          "case-101",
+          "case-150",
+          "case-151",
+          "case-155",
+          "case-156",
+          "case-177",
+          "case-178",
+          "case-179",
+          "case-180",
+          "case-181",
+          "case-182",
+          "case-183",
+          "case-186",
+          "case-187",
+          "case-188",
+          "case-189",
+          "case-190"
+        ]
+      },
+      "fullnow486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "lo=1234 hi=1234"
+      },
+      "fullskipLo486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "marker": "lo=3456 hi=1234"
+      },
+      "fullskipHi486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "marker": "lo=1234 hi=3456"
+      },
+      "fullshared486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "lo=1234 hi=1234"
+      },
+      "fullnow386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "lo=1234 hi=1234"
+      },
+      "fullskipLo386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "marker": "lo=3456 hi=1234"
+      },
+      "fullskipHi386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "marker": "lo=1234 hi=3456"
+      },
+      "fullshared386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "marker": "lo=1234 hi=1234"
+      }
+    },
+    "decl": {
+      "current486": [
+        "extern void setLDT_SELECTOR(USHORT val);",
+        "extern void c_setLDT_BASE_LIMIT(ULONG base, ULONG limit);",
+        "setLDT_SELECTOR(0);",
+        "setLDT_SELECTOR(4);",
+        "c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,"
+      ],
+      "noDecl486": [
+        "setLDT_SELECTOR(0);",
+        "setLDT_SELECTOR(4);",
+        "c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,"
+      ],
+      "current386": [
+        "extern void setLDT_SELECTOR(USHORT val);",
+        "extern void c_setLDT_BASE_LIMIT(ULONG base, ULONG limit);",
+        "setLDT_SELECTOR(0);",
+        "setLDT_SELECTOR(4);",
+        "c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,"
+      ],
+      "noDecl386": [
+        "setLDT_SELECTOR(0);",
+        "setLDT_SELECTOR(4);",
+        "c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,"
+      ]
+    },
+    "case": 186,
+    "callers": {
+      "386": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      },
+      "486": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -518,7 +518,7 @@ DpmiOwnsContext(VOID)
     return Ldt && Idt && getMODE() == VDM_PM &&
         Cpu40GdtShadowAddress && (c_getGDT_BASE() == Cpu40GdtShadowAddress ||
             mvdm_softpc_wow_page_domain_owns_gdt(Cpu40GdtShadowAddress)) &&
-        c_getLDT_BASE() == Cpu40LdtShadowAddress;
+        c_getLDT_BASE() == Cpu40GdtShadowAddress + Cpu40TableBytes;
 }
 
 #line 475

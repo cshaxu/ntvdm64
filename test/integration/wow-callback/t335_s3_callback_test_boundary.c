@@ -23,4 +23,3 @@ __declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, 
 void *Ldt;
 unsigned long IntelBase;
 unsigned long Cpu40GdtShadowAddress;
-unsigned long Cpu40LdtShadowAddress;

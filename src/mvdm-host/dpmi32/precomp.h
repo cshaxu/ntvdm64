@@ -28,6 +28,7 @@ Abstract:
 #undef getMODE
 #define getMODE() (((getMSW() & MSW_PE) && !(getEFLAGS() & EFLAGS_VM_MASK)) ? VDM_PM : VDM_V86)
 #define DECLARE_LocalVdmContext
-extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
+extern ULONG Cpu40GdtShadowAddress;
+enum { Cpu40TableBytes = LDT_SIZE * sizeof(LDT_ENTRY) };
 VOID DpmiCpu40BindDescriptorTables(VOID);
 BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG base, PUSHORT limit);

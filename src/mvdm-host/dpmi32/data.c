@@ -154,7 +154,6 @@ ULONG DosxIntHandlerIretd;
 ULONG DosxRMReflector;
 
 ULONG Cpu40GdtShadowAddress;
-ULONG Cpu40LdtShadowAddress;
 
 BOOL
 DpmiCpu40GetDosxIdtDescriptor(

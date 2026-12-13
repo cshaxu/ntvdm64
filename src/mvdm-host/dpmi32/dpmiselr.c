@@ -221,8 +221,8 @@ Return Value:
 #endif
 
             FlatAddress[Sel >> 3] = Base;
-            if (Cpu40LdtShadowAddress)
-                ((PLDT_ENTRY)(IntelBase + Cpu40LdtShadowAddress))[Sel >> 3] = Ldt[Sel >> 3];
+            if (Cpu40GdtShadowAddress)
+                ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress + Cpu40TableBytes))[Sel >> 3] = Ldt[Sel >> 3];
             if (Cpu40GdtShadowAddress && Sel != 0x40)
                 ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[Sel >> 3] = Ldt[Sel >> 3];
 #line 220
@@ -496,21 +496,18 @@ VOID DpmiCpu40BindDescriptorTables(VOID)
 {
     if (!Cpu40GdtShadowAddress) {
         static const LDT_ENTRY BiosData = {0xffff, 0x0400, {{0, STD_DATA, 0, 0}}};
-        ULONG Size = 2u * LDT_SIZE * sizeof(LDT_ENTRY);
+        ULONG Size = 2u * Cpu40TableBytes;
         if (!NT_SUCCESS(DpmiAllocateVirtualMemory((PVOID)&Cpu40GdtShadowAddress, &Size))) {
             setLDT_SELECTOR(0);
             return;
         }
-        Cpu40LdtShadowAddress = Cpu40GdtShadowAddress + LDT_SIZE * sizeof(LDT_ENTRY);
         RtlCopyMemory((PVOID)(IntelBase + Cpu40GdtShadowAddress), Ldt,
             (LdtMaxSel & SEL_INDEX_MASK) + sizeof(LDT_ENTRY));
         ((PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress))[0x40 >> 3] = BiosData;
-        RtlZeroMemory((PVOID)(IntelBase + Cpu40LdtShadowAddress),
-            LDT_SIZE * sizeof(LDT_ENTRY));
+        RtlZeroMemory((PVOID)(IntelBase + Cpu40GdtShadowAddress + Cpu40TableBytes), Cpu40TableBytes);
     }
     setLDT_SELECTOR(4);
-    c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,
-        (ULONG)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));
+    c_setLDT_BASE_LIMIT(Cpu40GdtShadowAddress + Cpu40TableBytes, Cpu40TableBytes - 1);
 
 }
 

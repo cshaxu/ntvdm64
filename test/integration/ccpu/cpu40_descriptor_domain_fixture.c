@@ -1,7 +1,6 @@
 #include "precomp.h"
 
 extern ULONG Cpu40GdtShadowAddress;
-extern ULONG Cpu40LdtShadowAddress;
 extern ULONG IntelBase;
 extern BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG Base, PUSHORT Limit);
 
@@ -42,9 +41,6 @@ int main(void)
         FIELD_OFFSET(VDM_DPMIINFO, DosxFaultIret) != 24u ||
         FIELD_OFFSET(VDM_DPMIINFO, DosxFaultIretD) != 28u ||
         FIELD_OFFSET(VDM_DPMIINFO, DosxRmReflector) != 32u) return 12;
-
-    Cpu40GdtShadowAddress = 0x00100000u;
-    Cpu40LdtShadowAddress = 0x00200000u;
 
     /* A fresh worker has no published GDT and cannot inherit an IDTR. */
     IntelBase = (ULONG)gdt - 0x1000u;
