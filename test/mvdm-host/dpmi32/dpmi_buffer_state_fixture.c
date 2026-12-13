@@ -87,6 +87,64 @@ static int check_dispatch(void) {
     return 0;
 }
 
+/* High-memory DS:DX packets. Simulate only the DOS call and mode boundaries. */
+#undef Sim32GetVDMPointer
+#define Sim32GetVDMPointer(seg, size, pm) mapped
+static USHORT packet_dx, packet_fn;
+static unsigned forwarded, tracks, calls, expected_size;
+static int copy_mismatch;
+#define getCL() packet_fn
+#define getDX() packet_dx
+#define setDX(x) (packet_dx=(x))
+static ULONG packet_offset(void) { return packet_dx; }
+#define GetDXRegister packet_offset
+static void NoTranslation(void) { ++forwarded; }
+static void IoctlReadWriteTrack(void) { ++tracks; }
+static void DpmiSwitchToRealMode(void) {}
+static void DpmiSwitchToProtectedMode(void) {}
+#define DPMI_FLAT_TO_SEGMENTED(ptr, seg, off) do { \
+    *(seg)=(USHORT)(((ptr)-IntelBase)>>4); *(off)=(USHORT)(((ptr)-IntelBase)&15); \
+} while(0)
+static void packet_dos(void)
+{
+    PUCHAR packet=IntelBase+((ULONG)getDS()<<4)+getDX();
+    ++calls;
+    if(packet!=SmallXlatBuffer || !SmallBufferInUse) { copy_mismatch=1; return; }
+    /* Make a one-byte overrun in either copy direction observable. */
+    if(memcmp(packet,mapped+7,expected_size) || packet[expected_size]!=0xa5) copy_mismatch=1;
+    memset(packet,0x5a,SMALL_XLAT_BUFFER_SIZE);
+}
+#define DPMI_EXEC_INT(n) packet_dos()
+#include "dpmi-ioctl.inc"
+
+static int check_packets(PUCHAR high)
+{
+    mapped=high;
+    for(packet_fn=0; packet_fn<256; ++packet_fn) {
+        unsigned size=0, i;
+        unsigned track=packet_fn==0x41 || packet_fn==0x61;
+        switch(packet_fn) {
+        case 0x40: size=40; break; /* no track layout entries */
+        case 0x42: case 0x62: size=5; break;
+        case 0x46: case 0x66: size=2+4+11+8; break;
+        case 0x47: case 0x67: size=2; break;
+        case 0x60: size=38; break;
+        case 0x68: size=4; break;
+        }
+        forwarded=tracks=calls=0;
+        setDS(0x23); packet_dx=7;
+        memset(high,0,SMALL_XLAT_BUFFER_SIZE+8);
+        expected_size=size;
+        memset(SmallXlatBuffer,0xa5,SMALL_XLAT_BUFFER_SIZE);
+        IOCTLBlockDevs();
+        CHECK(!copy_mismatch && forwarded==(!size && !track) && tracks==track && calls==!!size);
+        CHECK(getDS()==0x23 && packet_dx==7 && !SmallBufferInUse && !LargeBufferInUseCount);
+        for(i=0;i<SMALL_XLAT_BUFFER_SIZE+8;++i)
+            CHECK(high[i]==(i>=7 && i<7+size ? 0x5a : 0));
+    }
+    return 0;
+}
+
 int main(void) {
     PUCHAR a,b,c,high;
     USHORT length;
@@ -99,6 +157,7 @@ int main(void) {
     CHECK(IntelBase!=NULL);
     SmallXlatBuffer=IntelBase+0x1000; LargeXlatBuffer=IntelBase+0x2000;
     high=IntelBase+0x110000;
+    CHECK(!check_packets(high));
     for(i=0;i<8192;i++) high[i]=(UCHAR)(i*17);
     a=DpmiMapAndCopyBuffer(IntelBase+0x9000,128);
     CHECK(a==IntelBase+0x9000 && !SmallBufferInUse && !LargeBufferInUseCount);

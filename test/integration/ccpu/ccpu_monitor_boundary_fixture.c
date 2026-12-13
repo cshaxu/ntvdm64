@@ -1082,6 +1082,19 @@ static int dpmi_int31_return_frame(void)
     return failed==0;
 }
 
+static int real_reload;
+static void dos_reload_segments(void)
+{
+    extern void DpmiSwitchToRealMode(void), DpmiSwitchToProtectedMode(void);
+    extern ULONG c_getDS_BASE(void), c_getES_BASE(void);
+    DpmiSwitchToRealMode();
+    /* NTDOS msdisp.asm pops both selectors before returning. */
+    c_setDS(0x47);
+    c_setES(0x47);
+    real_reload = c_getDS_BASE()==0x470 && c_getES_BASE()==0x470;
+    DpmiSwitchToProtectedMode();
+}
+
 static int dosx_bios_selector(void)
 {
     extern void DpmiCpu40BindDescriptorTables(void);
@@ -1259,6 +1272,23 @@ static int dosx_bios_selector(void)
             if(c_getCPL()!=3 || !(c_getCR0()&1) || c_getCS()!=0x9f ||
                 c_getCS_BASE()!=0x28000 || c_getSS()!=0x47 || c_getSS_BASE()!=0x23450 ||
                 c_getSS_LIMIT()!=0x123 || c_getESP()!=0x12340080)return 0;
+            {
+                extern void (*ApiXlatTable[])(void);
+                extern void DpmiXlatInt21Call(void);
+                extern ULONG c_getES_BASE(void);
+                void (*saved)(void)=ApiXlatTable[1];
+                USHORT stub[]={0x47,0x40,0x9f,2};
+                c_setES(0x47);
+                c_setESP(0x80);
+                CopyMemory(c_GetPhyAdd(0x23450+0x80),stub,sizeof(stub));
+                c_setEAX(0x0100);
+                real_reload=0;
+                ApiXlatTable[1]=dos_reload_segments;
+                DpmiXlatInt21Call();
+                ApiXlatTable[1]=saved;
+                if(!real_reload || c_getESP()!=0x88 || c_getDS_BASE()!=0x23450 ||
+                   c_getES_BASE()!=0x23450 || c_getDS_LIMIT()!=0x123 || c_getES_LIMIT()!=0x123)return 0;
+            }
         }
         c_setESP(0x80);
         CopyMemory(c_GetPhyAdd(0x23450+0x80),frame,sizeof(frame));

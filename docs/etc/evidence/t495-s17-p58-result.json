@@ -1,0 +1,275 @@
+{
+  "package": "5F4535AE-1734-48FD-AC7B-9454FAB1EEFE",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "19223E8B5282E51FCB1C14165889EB4722E910966D8EF6F559A73AEC11FDA382",
+  "base": "3aa9623d3",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1063,
+      "buildMs": 182529,
+      "executionMs": 82102,
+      "elapsedMs": 216833
+    }
+  },
+  "integration": "Medium, dual CPU monitor boundaries and DPMI selected cases",
+  "ledger": [
+    3448,
+    35318
+  ],
+  "review": [
+    1906,
+    9345
+  ],
+  "reviewState": {
+    "proven": 374,
+    "pending": 1506,
+    "held": 26
+  },
+  "isolated": {
+    "test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c": "004bf3c13dd33ab8f132eae0b11b64d44894398b199b231410bd4d1707f8ac0d",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "7667fe6800a584245dea05bbfaeaf9c7b7c09d7ae8f680561919d070bdb3a92b",
+    "tools/build/fixtures/dpmi-buffer.cmake": "ce72c64c0ff39f8279c1f12bb80a0bb61c21a6762e0ea72c2f5dd807d5ec9e01",
+    "test/support/unit/verify-host-object-fixtures.mjs": "9e1a54f642e179d357305eaa15a5094b410e8e943b2fed7555c09bf79c300c24"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "_ApiXlatTable68": [
+          "_IOCTL",
+          "0x601ce0",
+          "0x560bc0"
+        ],
+        "_IOCTLXlatTable13": [
+          "_IOCTLBlockDevs",
+          "0x601dbc",
+          "0x561dd0"
+        ],
+        "_apfnSVCIoctl13": [
+          "_demIoctlDiskGeneric",
+          "0x60173c",
+          "0x554a30"
+        ],
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6
+      },
+      "486": {
+        "_ApiXlatTable68": [
+          "_IOCTL",
+          "0x602d20",
+          "0x561770"
+        ],
+        "_IOCTLXlatTable13": [
+          "_IOCTLBlockDevs",
+          "0x602dfc",
+          "0x562980"
+        ],
+        "_apfnSVCIoctl13": [
+          "_demIoctlDiskGeneric",
+          "0x60277c",
+          "0x5555d0"
+        ],
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6
+      }
+    },
+    "controls": {
+      "packets": {
+        "skip46": [
+          1,
+          "fn=46 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "skip66": [
+          1,
+          "fn=66 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "skip47": [
+          1,
+          "fn=47 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "skip67": [
+          1,
+          "fn=67 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "live": [
+          0,
+          "PASS 35547 controlled original buffer/state checks; exhaustion sentinel retained\r\n"
+        ],
+        "xp": [
+          1,
+          "fn=46 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "xpmetadata": [
+          1,
+          "fn=46 mismatch=0 forwarded=1 calls=0\r\nFAIL line=160\r\n"
+        ],
+        "short": [
+          1,
+          "fn=46 mismatch=1 forwarded=0 calls=1\r\nFAIL line=160\r\n"
+        ],
+        "long": [
+          1,
+          "fn=47 mismatch=1 forwarded=0 calls=1\r\nFAIL line=160\r\n"
+        ]
+      },
+      "386": {
+        "seglive": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "segnoDS": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=470 ES=23450 dsLimit=ffff esLimit=123"
+          ]
+        ],
+        "segnoES": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=470 dsLimit=123 esLimit=ffff"
+          ]
+        ],
+        "segxp": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=470 ES=470 dsLimit=ffff esLimit=ffff"
+          ]
+        ],
+        "otherorig": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=4f0 ES=4f0 dsLimit=ffff esLimit=ffff",
+            "refresh 1 rm=1 esp=88 DS=4f0 ES=4f0 dsLimit=ffff esLimit=ffff"
+          ]
+        ],
+        "otherunconditional": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "othersaved": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedorig": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedunconditional": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedsaved": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ]
+      },
+      "486": {
+        "seglive": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "segnoDS": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=470 ES=23450 dsLimit=ffff esLimit=123"
+          ]
+        ],
+        "segnoES": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=470 dsLimit=123 esLimit=ffff"
+          ]
+        ],
+        "segxp": [
+          1,
+          [
+            "refresh 0 rm=1 esp=88 DS=470 ES=470 dsLimit=ffff esLimit=ffff"
+          ]
+        ],
+        "otherorig": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=4f0 ES=4f0 dsLimit=ffff esLimit=ffff",
+            "refresh 1 rm=1 esp=88 DS=4f0 ES=4f0 dsLimit=ffff esLimit=ffff"
+          ]
+        ],
+        "otherunconditional": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "othersaved": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedorig": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedunconditional": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=24560 ES=24560 dsLimit=123 esLimit=123"
+          ]
+        ],
+        "translatedsaved": [
+          0,
+          [
+            "refresh 0 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123",
+            "refresh 1 rm=1 esp=88 DS=23450 ES=23450 dsLimit=123 esLimit=123"
+          ]
+        ]
+      }
+    }
+  }
+}

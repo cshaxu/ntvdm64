@@ -248,3 +248,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P57
 
 [CPU controls](../etc/evidence/t495-s17-p57.md) verify debug reads and native header selection. Ledger 3448 / 35318, retained scope 1906 / 9345. S17 continues in P58. No Full closure claimed.
+
+## Reopened P58
+
+[CPU controls](../etc/evidence/t495-s17-p58.md) verify INT 21h segment refresh and IOCTL buffers. Ledger 3448 / 35318, retained scope 1906 / 9345. S17 continues in P59. No Full closure claimed.
