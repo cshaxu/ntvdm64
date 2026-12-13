@@ -25,6 +25,7 @@ a_callback_record: dw 0,0,0    ; calls, A20 enable failures, actual enable attem
 a_enable1612: db 0
 a_old_13: dd 0
 a_xms_entry: dd 0
+a_windows_active: db 0
 a_dos7_descriptor: dw 1,a_bios_a20_callback,0
 a_pathname: db 'O:\WINDOWS\SYSTEM.DAT',0
 a_path_bytes equ $-a_pathname
@@ -85,9 +86,15 @@ a_dos_version:
 .done:
     ret
 a_end_windows:
+    test dl,1                    ; Ignore 286 DOS extender broadcasts.
+    jnz a_chain
+    mov byte [cs:a_windows_active],0
     mov word [cs:a_agent_version],0007h
     jmp a_chain
 a_observe_startup:
+    test dl,1
+    jnz a_chain
+    mov byte [cs:a_windows_active],1
     push ax
     call a_dos_version
     mov [cs:a_agent_version],ax
@@ -98,6 +105,9 @@ a_observe_startup:
     popf
     pushf
     call far [cs:a_old_2f]
+    jcxz .accepted               ; Preserve the predecessor's FLAGS.
+    mov byte [cs:a_windows_active],0
+.accepted:
     mov [cs:a_startup_record+4],cx
     mov [cs:a_startup_record+6],ax
     mov [cs:a_startup_record+10],bx

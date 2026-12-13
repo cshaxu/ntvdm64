@@ -251,6 +251,41 @@ static void verify_xms(machine_bytes payload, const uint32_t *offset)
     }
 }
 
+static void verify_xms_handoff(uc_engine *cpu, const uint32_t *offset)
+{
+    /* The predecessor returns a distinct ES:BX, preserving CX (startup veto). */
+    static const uint8_t provider[] = {0x0e, 0x07, 0xbb, 0x34, 0x12, 0xcf};
+    static const struct { uint16_t event, version, dx, cx, delegated; } cases[] = {
+        {0, 0, 0, 0, 0}, {0x1605, 0x0400, 1, 0, 0},
+        {0x1605, 0x0400, 0, 1, 0}, {0x1605, 0x0400, 0, 0, 1},
+        {0x1606, 0x0400, 1, 0, 1}, {0x1606, 0x0400, 0, 0, 0},
+        {0x1605, 0x040a, 0, 0, 1}, {0x1606, 0x040a, 0, 0, 0},
+        {0x1605, 0x045a, 0, 0, 1}, {0x1606, 0x045a, 0, 0, 0}
+    };
+    CHECK(machine_get(cpu, 0x2f * 4) == 0x20000000u + offset[ROOT_DISPATCH]);
+    UC(uc_mem_write(cpu, 0x35100, provider, sizeof(provider)));
+    machine_put(cpu, DRIVER + offset[OLD2F], 0x35000100);
+    machine_set(cpu, UC_X86_REG_SS, 0x5000);
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        if (cases[i].event) {
+            machine_set(cpu, UC_X86_REG_AX, cases[i].event);
+            machine_set(cpu, UC_X86_REG_DI, cases[i].version);
+            machine_set(cpu, UC_X86_REG_DX, cases[i].dx);
+            machine_set(cpu, UC_X86_REG_CX, cases[i].cx);
+            invoke(cpu, offset[ROOT_DISPATCH], RETURN_IP, 1);
+            CHECK(machine_reg(cpu, UC_X86_REG_CX) == cases[i].cx);
+        }
+        machine_set(cpu, UC_X86_REG_AX, 0x4310);
+        machine_set(cpu, UC_X86_REG_ES, 0);
+        machine_set(cpu, UC_X86_REG_BX, 0);
+        invoke(cpu, offset[ROOT_DISPATCH], RETURN_IP, 1);
+        CHECK(machine_reg(cpu, UC_X86_REG_ES) == (cases[i].delegated ? 0x3500u : 0x2000u));
+        CHECK(machine_reg(cpu, UC_X86_REG_BX) == (cases[i].delegated ? 0x1234 : offset[XMS]));
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x4310);
+        CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 0xffff) == 0x202);
+    }
+}
+
 static void verify_cache_query(machine_bytes payload, const uint32_t *offset)
 {
     static const uint8_t unchanged[] = {0xcf};
@@ -480,6 +515,7 @@ static void verify_installed(uc_engine *cpu, compat_fixture *f, machine_bytes pa
     invoke(cpu, offset[STRATEGY_INTERRUPT], RETURN_IP, 0);
     CHECK(machine_word(cpu, REQUEST_HEADER + 3) == 0x8103);
     machine_equal(cpu, 0, ivt, sizeof(ivt));
+    verify_xms_handoff(cpu, offset);
 }
 
 static void bios_device(uc_engine *cpu, uint32_t address, const uint16_t header[5], const char *name)
