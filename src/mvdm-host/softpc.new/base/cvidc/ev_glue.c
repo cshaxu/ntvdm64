@@ -832,9 +832,7 @@ static void mvdm_cvidc_set_status(IU16 flags)
 void mvdm_cvidc_bind_vectors(void)
 {
 #include "cvidc_cpu_binding.inc"
-#define MVDM_BIND_PRIVATE(field, provider) CvidCpuPrivate.field = provider;
-    MVDM_CVIDC_CPU_PRIVATE_SLOTS(MVDM_BIND_PRIVATE)
-#undef MVDM_BIND_PRIVATE
+    CvidCpuPrivate.SetCPL = c_setCPL;
     Cpu.Private = &CvidCpuPrivate;
 
     Sas.Sas_overwrite_memory = c_sas_overwrite_memory;

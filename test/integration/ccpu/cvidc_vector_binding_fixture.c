@@ -27,6 +27,7 @@ extern ULONG sr_lookup[16];
 extern IHP setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
 extern void screen_refresh_required(void);
+extern ISM32 c_getCPL(void);
 extern void setReadPointers(IUH);
 extern void setWritePointers(void);
 extern void setMarkPointers(IUH);
@@ -856,12 +857,14 @@ int main(void)
     CHECK(setup_global_data_ptr()!=0);
     memset(Gdp,0,65536);
     setup_vga_globals();
-    CHECK(Cpu.Private!=0);
+    CHECK(Cpu.Private && Cpu.Private->SetCPL);
     CHECK(Sas.Sas_overwrite_memory==c_sas_overwrite_memory);
     CHECK(Cpu.ClearHwInt==0);
     CHECK(Cpu.SetSTATUS!=0);
     {
-        IUH cpl, iopl, flags, saved = Cpu.Private->GetCPL();
+        ISM32 cpl, saved = c_getCPL();
+        IUH flags;
+        IU8 iopl;
         for (cpl = 0; cpl < 4; ++cpl) {
             Cpu.Private->SetCPL(cpl);
             for (iopl = 0; iopl < 4; ++iopl) {
@@ -872,7 +875,7 @@ int main(void)
                     CHECK(Cpu.GetSTATUS() == ((flags & 0x7fd5) | 2));
                 }
             }
-            CHECK(Cpu.Private->GetCPL() == cpl);
+            CHECK(c_getCPL() == cpl);
         }
         Cpu.Private->SetCPL(saved);
     }

@@ -1,0 +1,345 @@
+{
+  "package": "8FB90163-CCC4-4AAD-AAF1-A58B0F31DB86",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "0E8189CC4332F7C409207E830E9EE23747B410C7C52651C5C0AAFA893BDC2C2F",
+  "base": "a5ad29b24",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1279,
+      "buildMs": 191108,
+      "executionMs": 80028,
+      "elapsedMs": 222046
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35369
+  ],
+  "review": [
+    1909,
+    9391
+  ],
+  "reviewState": {
+    "proven": 312,
+    "pending": 1573,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "d91bff652c1f3a40724f1b18692e25bb770cd139649239d16c0c25f79ff2fd8a",
+    "src/mvdm-host/dpmi32/dpmiselr.c": "2d743db24ef397423957bb0557ee52c81cd9c659f06097d6b970ba68f78fc503",
+    "tools/build/native/cvidc.cmake": "6c29e14e7cd29ca9b7f2c9396b38b330d10ac7a2e9ab5e0b901d93dc6049f350",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "66e187f1d6ceb2764e0891a9589a819f4e830352667bf22214e22b37858580d2",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "f3a73ca9771609d08fa967fca72fcd5fa7a7bbab4a55430ace0ffe847f3ed706"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "control486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "control486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "paired486cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "paired486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noCpl486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 860: Cpu.Private && Cpu.Private->SetCPL"
+        ]
+      },
+      "noLdt486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldTest486cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 859: Cpu.Private && Cpu.Private->GetCPL"
+        ]
+      },
+      "control386cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "control386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "paired386cvidc-vector-binding-fixture": {
+        "exit": 0,
+        "markers": [
+          "CHAIN4_MODE2 cases=3072 sites=fff failures=0 failed_sites=000 slots=0/0/0/0"
+        ]
+      },
+      "paired386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noCpl386cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 860: Cpu.Private && Cpu.Private->SetCPL"
+        ]
+      },
+      "noLdt386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldTest386cvidc-vector-binding-fixture": {
+        "exit": 1,
+        "markers": [
+          "FAIL line 859: Cpu.Private && Cpu.Private->GetCPL"
+        ]
+      },
+      "once486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "once386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      }
+    },
+    "guards": {
+      "guardpresent486": {
+        "VdmAddDescriptorMapping": "defined",
+        "GetDescriptorMapping": "defined",
+        "FlushSelectorCache": "defined",
+        "pDescMappingHead": "defined"
+      },
+      "guardpair486": {
+        "VdmAddDescriptorMapping": "absent",
+        "GetDescriptorMapping": "undefined",
+        "FlushSelectorCache": "defined",
+        "pDescMappingHead": "absent"
+      },
+      "guardall486": {
+        "VdmAddDescriptorMapping": "absent",
+        "GetDescriptorMapping": "absent",
+        "FlushSelectorCache": "undefined",
+        "pDescMappingHead": "absent"
+      },
+      "guardnoflush486": {
+        "VdmAddDescriptorMapping": "defined",
+        "GetDescriptorMapping": "defined",
+        "FlushSelectorCache": "undefined",
+        "pDescMappingHead": "defined"
+      },
+      "guardpresent386": {
+        "VdmAddDescriptorMapping": "defined",
+        "GetDescriptorMapping": "defined",
+        "FlushSelectorCache": "defined",
+        "pDescMappingHead": "defined"
+      },
+      "guardpair386": {
+        "VdmAddDescriptorMapping": "absent",
+        "GetDescriptorMapping": "undefined",
+        "FlushSelectorCache": "defined",
+        "pDescMappingHead": "absent"
+      },
+      "guardall386": {
+        "VdmAddDescriptorMapping": "absent",
+        "GetDescriptorMapping": "absent",
+        "FlushSelectorCache": "undefined",
+        "pDescMappingHead": "absent"
+      },
+      "guardnoflush386": {
+        "VdmAddDescriptorMapping": "defined",
+        "GetDescriptorMapping": "defined",
+        "FlushSelectorCache": "undefined",
+        "pDescMappingHead": "defined"
+      }
+    },
+    "declarations": {
+      "current486": [
+        0,
+        []
+      ],
+      "xpGuard486": [
+        2,
+        [
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier"
+        ]
+      ],
+      "xpHead486": [
+        2,
+        [
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier"
+        ]
+      ],
+      "noDeclaration486": [
+        0,
+        [
+          "warning C4013: 'setLDT_SELECTOR' undefined; assuming extern returning int",
+          "warning C4013: 'c_setLDT_BASE_LIMIT' undefined; assuming extern returning int"
+        ]
+      ],
+      "current386": [
+        0,
+        []
+      ],
+      "xpGuard386": [
+        2,
+        [
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier"
+        ]
+      ],
+      "xpHead386": [
+        2,
+        [
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier",
+          "error C2065: 'pDescMappingHead': undeclared identifier"
+        ]
+      ],
+      "noDeclaration386": [
+        0,
+        [
+          "warning C4013: 'setLDT_SELECTOR' undefined; assuming extern returning int",
+          "warning C4013: 'c_setLDT_BASE_LIMIT' undefined; assuming extern returning int"
+        ]
+      ]
+    },
+    "matrixPerCpu": 1048576,
+    "callers": {
+      "386": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_setCPL": [
+          "_DpmiSwitchToProtectedMode",
+          "_SetV86Exec",
+          "_switch_to_protected_mode"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ]
+      },
+      "486": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_setCPL": [
+          "_DpmiSwitchToProtectedMode",
+          "_SetV86Exec",
+          "_switch_to_protected_mode"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

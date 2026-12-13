@@ -940,6 +940,7 @@ static int dosx_bios_selector(void)
     extern ULONG Cpu40GdtShadowAddress, Cpu40LdtShadowAddress;
     extern ULONG c_getDS_BASE(void), c_getDS_LIMIT(void);
     extern ULONG c_getLDT_BASE(void), c_getLDT_LIMIT(void);
+    extern USHORT c_getLDT_SELECTOR(void);
     ULONG firstGdt, firstLdt;
     ULONG *guest=(ULONG *)c_GetPhyAdd(0x4000);
     ZeroMemory(guest,0x100);
@@ -990,7 +991,10 @@ static int dosx_bios_selector(void)
         if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) ||
             base != 0x9000 || limit != 0x7ff) return 0;
         idt->BaseLow = 0xa000;
+        c_setLDT_SELECTOR(0);
+        c_setLDT_BASE_LIMIT(0,0);
         DpmiCpu40BindDescriptorTables();
+        if(c_getLDT_SELECTOR()!=4 || c_getLDT_LIMIT()!=firstLdt-firstGdt-1)return 0;
         if(Cpu40GdtShadowAddress!=firstGdt || Cpu40LdtShadowAddress!=firstLdt ||
             c_getLDT_BASE()!=firstLdt)return 0;
         if (!DpmiCpu40GetDosxIdtDescriptor(&base, &limit) || base != 0x9000) return 0;

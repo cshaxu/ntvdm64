@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P42 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P43 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P42 |
+| Identifier Mode | Ordinary T495 S17 P43 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review CCPU private bindings and remaining host declarations |
+| Objective | Audit descriptor mapping and shadow publication on CPU40 |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P42 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P43 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P41](../etc/evidence/t495-s17-p41.md) verified CPU40 video access through screen refresh.
-Retained scope 1909 / 9393. Package 90AB29BA dual-published with 886 units and dual CPU HALT controls.
+[P42](../etc/evidence/t495-s17-p42.md) narrowed the private CPU vector and bound the LDT setter directly.
+Retained scope 1909 / 9391. Package 8FB90163 dual-published with 886 units and dual CPU HALT controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

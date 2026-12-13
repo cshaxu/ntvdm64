@@ -23,11 +23,6 @@ foreach(pair IN ITEMS Simulate=c_cpu_simulate Interrupt=c_cpu_interrupt ClearHwI
   list(GET pair 0 name)
   list(GET pair 1 public_${name})
 endforeach()
-foreach(name IN ITEMS InitNanoCpu PrepareBlocksToCompile GrowRecPool BpiCompileBPI
-    FmDeleteAllStructures GetSadInfoTable GetCpuState SetCpuState SetRegConstraint
-    TrashIntelRegisters ConstraintsFromUnivEpcPtr ConstraintsFromUnivHandle)
-  set(private_${name} 0)
-endforeach()
 file(READ "${BASE}/cvidc/c2cpusad.h" metadata)
 function(vector out group scope macro)
   required(body "char[ \t\r\n]*\\*[ \t\r\n]*${group}\\[\\][ \t\r\n]*=[ \t\r\n]*[{][^}]*[}];" "${metadata}")
@@ -54,8 +49,7 @@ function(vector out group scope macro)
   set(${out}_count "${count}" PARENT_SCOPE)
 endfunction()
 vector(pub CpuVectorNames public MVDM_CVIDC_CPU_PUBLIC_SLOTS)
-vector(priv CpuPrivateVectorNames private MVDM_CVIDC_CPU_PRIVATE_SLOTS)
-set(binding "/* Generated from original cvidc/c2cpusad.h. Do not edit. */\n/* public=${pub_count}; private=${priv_count} */\n${pub}${priv}")
+set(binding "/* Generated from original cvidc/c2cpusad.h. Do not edit. */\n/* public=${pub_count} */\n${pub}")
 file(READ "${BASE}/cvidc/cpu4gen.h" cpu)
 # Protect declaration semicolons while CMake stores the matches as a list.
 string(REPLACE ";" "@SC@" cpu "${cpu}")

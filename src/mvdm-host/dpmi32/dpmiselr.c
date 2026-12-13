@@ -34,7 +34,7 @@ Revision History:
 #include "malloc.h"
 
 extern VOID setLDT_SELECTOR(USHORT val);
-extern int setLDT_BASE_LIMIT(ULONG base, ULONG limit);
+extern VOID c_setLDT_BASE_LIMIT(ULONG base, ULONG limit);
 
 #line 36
 #if !defined(_X86_) || defined(CCPU)
@@ -515,7 +515,7 @@ VOID DpmiCpu40BindDescriptorTables(VOID)
             LDT_SIZE * sizeof(LDT_ENTRY));
     }
     setLDT_SELECTOR(4);
-    setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,
+    c_setLDT_BASE_LIMIT(Cpu40LdtShadowAddress,
         (ULONG)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));
 
 }
