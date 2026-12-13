@@ -3676,7 +3676,6 @@ void WINAPI wow_message_stack_enter(wow_message_stack *scope)
 
 void WINAPI wow_message_stack_leave(wow_message_stack *scope, BOOL abnormal)
 {
-    DWORD error = GetLastError();
     PTD ptd;
     if ((!scope->completed || abnormal) && wow_user_worker_active()) {
         ptd = CURRENTPTD();
@@ -3687,7 +3686,6 @@ void WINAPI wow_message_stack_leave(wow_message_stack *scope, BOOL abnormal)
                 ptd->cStackAlloc16 = scope->allocations;
         }
     }
-    SetLastError(error);
 }
 
 void WINAPI wow_message_unwind32(LPWM32MSGPARAMEX message)

@@ -1,0 +1,60 @@
+{
+  "package": "E25F4784-4092-46B8-BD2B-85A0691AD051",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "C2D16A1BF50906E547B8F36E7A70AF802C2BDEF3412EB14A1FB9FAC4BC1960DD",
+  "base": "e63145a11",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3459,
+    35430
+  ],
+  "review": [
+    1916,
+    9448
+  ],
+  "reviewState": {
+    "proven": 161,
+    "pending": 1731,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/wow32/wmdisp32.c": {
+      "candidate": "0f24ee06cead34b6db2d372fc7aac098c514fb23f1f317e9ad08449b806ad822"
+    }
+  },
+  "controls": {
+    "scenarios": 192,
+    "omitRollbackExit": 1,
+    "omitTaskIdExit": 1,
+    "coldUnprotected": 0,
+    "coldProtected": 17559,
+    "warmLeaveCases": 4,
+    "xpHeaderErrors": [
+      "PSN_HASHELP",
+      "PSN_LASTCHANCEAPPLY"
+    ]
+  }
+}

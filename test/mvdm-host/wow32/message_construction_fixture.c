@@ -504,6 +504,12 @@ static void stack_transactions(void){
    task.vpCBStack==old && task.cStackAlloc16==(INT)mode && task.dwFlags==flags && !owned() && !allocations &&
    GetLastError()==0x4498,"TRANSACTION_COMMDLG_FILTER_UNCHANGED");
  }
+ reset_case();current_task=NULL;
+ SetLastError(0x4497);wow_message_stack_enter(&scope);
+ expect(!scope.task && !scope.cursor && !scope.allocations && !scope.task16 &&
+  !scope.completed && GetLastError()==0x4497,"TRANSACTION_STACK_NO_TASK_ENTER");
+ wow_message_stack_leave(&scope,TRUE);
+ expect(GetLastError()==0x4497,"TRANSACTION_STACK_NO_TASK_EXIT");
  for(mode=0;mode<7;++mode){
   reset_case();old=task.vpCBStack;wow_message_stack_enter(&scope);(void)stackalloc16(8);
   if(mode==0)scope.completed=TRUE;

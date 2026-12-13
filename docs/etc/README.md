@@ -3435,3 +3435,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P16](evidence/t495-s17-p16.md) records short path and environment controls and the ongoing review.
 - [T495 S17 P17](evidence/t495-s17-p17.md) records keyboard reconciliation controls and the ongoing review.
 - [T495 S17 P18](evidence/t495-s17-p18.md) records mouse background ownership controls and the ongoing review.
+- [T495 S17 P19](evidence/t495-s17-p19.md) records WOW call lifetime and header controls and the ongoing review.

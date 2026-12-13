@@ -92,3 +92,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P18
 
 [Mouse controls](../etc/evidence/t495-s17-p18.md) verify saved cell ownership and mode transition dispatch. Ledger 3459 / 35432, retained scope 1916 / 9450. S17 continues in P19. No Full closure claimed.
+
+## Reopened P19
+
+[WOW message controls](../etc/evidence/t495-s17-p19.md) verify private declarations, rollback and last-error semantics. Ledger 3459 / 35430, retained scope 1916 / 9448. S17 continues in P20. No Full closure claimed.

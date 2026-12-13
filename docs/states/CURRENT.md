@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P19 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P20 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P19 |
+| Identifier Mode | Ordinary T495 S17 P20 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review WOW message lifetime and header dependencies |
+| Objective | Verify SDK overlap in NT process declarations |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Isolated MSVC controls, cached build, dual publication, all units |
-| Expected Markers | Preserve nested message state and error contracts |
+| Expected Markers | Restore unneeded exclusions without type or calling convention changes |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P19 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P20 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | WOW stack snapshots, cleanup and private notifications |
+| Similar-Issue Sweep | NT process, thread and job declarations in supported profiles |
 
-[P18](../etc/evidence/t495-s17-p18.md) restored XP mouse ownership guards.
-Retained scope 1916 / 9450. Package 7E1FB7D1 dual-published with 886 units.
+[P19](../etc/evidence/t495-s17-p19.md) removed redundant WOW leave error preservation.
+Retained scope 1916 / 9448. Package E25F4784 dual-published with 886 units.
 
 **M0 T496 S6 reopened by the owner. P2 in progress.**
 [Reopening](../history/m0-t496-s6-closure.md) preserves P1 at 1342ba32a.
