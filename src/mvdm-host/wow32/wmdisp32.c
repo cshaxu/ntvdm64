@@ -672,7 +672,7 @@ BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
                 // This works because wm32mdicreate thunk doesn't use any
                 // parameters except lParam
 
-                WM32MSGPARAMEX wm32mpexT = {0}; /* DIV-349: nested partial construction. */
+                WM32MSGPARAMEX wm32mpexT = { .lpfnM32 = WM32MDICreate }; /* DIV-349 */
                 wm32mpexT.fThunk = lpwm32mpex->fThunk;
                 wm32mpexT.hwnd = lpwm32mpex->hwnd;
                 wm32mpexT.uMsg = WM_MDICREATE;
@@ -1777,10 +1777,8 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
     VPVOID vp;
     register PMDICREATESTRUCT16 pmcs16;
     LPMDICREATESTRUCT lParam = (LPMDICREATESTRUCT) lpwm32mpex->lParam;
-    BOOL completed = FALSE; /* DIV-349: SEH AbnormalTermination includes return. */
-#line 1765
 
-    lpwm32mpex->lpfnM32 = WM32MDICreate;
+
     __try {
 #line 1767
     if (lpwm32mpex->fThunk) {
@@ -1845,9 +1843,7 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
             FLUSHVDMPTR(lpwm32mpex->Parm16.WndProc.lParam, sizeof(MDICREATESTRUCT16), pmcs16);
             FREEVDMPTR(pmcs16);
 
-            completed = TRUE; /* DIV-349: transfer ownership to the caller. */
-#line 1825
-            return (TRUE);
+            __leave; /* DIV-349: transfer the completed record. */
 
           Error:
             LOGDEBUG(LOG_ALWAYS,(" !!!! WM32MDICreate, WM_MDICREATE thunking failed !!!! Window %08lX ", lpwm32mpex->hwnd));
@@ -1873,11 +1869,11 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
         }
     }
 
-    return (TRUE);
     } __finally { /* DIV-349: nested construction can escape before transfer. */
-        if (!completed) wow_message_unwind32(lpwm32mpex);
+        if (AbnormalTermination()) wow_message_unwind32(lpwm32mpex);
     }
-#line 1857
+#line 1856
+    return (TRUE);
 }
 
 

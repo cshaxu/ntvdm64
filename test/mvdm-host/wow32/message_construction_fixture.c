@@ -335,12 +335,14 @@ static void mdi_cases(void){
  expect(WM32MDICreate(&value) && owned()==3,"MDI_NORMAL_CONSTRUCT");
  foreign=allocate_guest(32,3);
  ((PMDICREATESTRUCT16)guest_pointer(value.Parm16.WndProc.lParam))->vpszTitle=foreign;
- value.fThunk=FALSE;expect(WM32MDICreate(&value) && !owned() && !bad_foreign,"MDI_TITLE_OWNERSHIP");
+ value.fThunk=FALSE;value.lpfnM32=WM32MDICreate;
+ ok=WM32MDICreate(&value);wow_message_unwind32(&value);
+ expect(ok && !owned() && !bad_foreign,"MDI_TITLE_OWNERSHIP");
  for(stage=1;stage<=5;++stage){
   reset_case();mdi=mdi_input();memset(&create,0,sizeof(create));
   create.lpszClass="outer";create.lpszName="outer title";create.lpCreateParams=&mdi;
   words.ExStyle=WS_EX_MDICHILD;fail_at=stage;value=make_message(&create,WM_CREATE,0);
-  ok=WM32Create(&value);expect(!ok,"NESTED_CREATE_REJECTION");
+  ok=WM32Create(&value);wow_message_unwind32(&value);expect(!ok,"NESTED_CREATE_REJECTION");
   if(ok){value.fThunk=FALSE;(void)WM32Create(&value);}
   expect(!owned() && !bad_foreign,"NESTED_CREATE_ROLLBACK");
  }
@@ -485,6 +487,13 @@ static void heap_transactions(void){
 }
 static void create_transactions(void){
  unsigned nested,stage;CREATESTRUCT create;MDICREATESTRUCT mdi;WM32MSGPARAMEX value;BOOL trapped;
+ for(stage=1;stage<=3;++stage){
+  reset_case();mdi=mdi_input();value=make_message(&mdi,WM_MDICREATE,0);value.lpfnM32=WM32MDICreate;
+  fault_at=stage;trapped=FALSE;
+  __try{(void)WM32MDICreate(&value);}
+  __except(fault_filter(GetExceptionCode())){trapped=TRUE;}
+  expect(trapped && !owned() && !bad_foreign,"TRANSACTION_MDI_COPY_ABORT");
+ }
  for(nested=0;nested<2;++nested)for(stage=1;stage<=(nested ? 6u : 3u);++stage){
   reset_case();mdi=mdi_input();memset(&create,0,sizeof(create));create.lpszClass="outer";create.lpszName="title";
   if(nested){words.ExStyle=WS_EX_MDICHILD;create.lpCreateParams=&mdi;}

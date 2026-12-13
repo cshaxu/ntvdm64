@@ -1,0 +1,545 @@
+{
+  "decisions": {
+    "X06733": "Direct CBT calls bypass the dispatch table. CREATE must identify its dedicated captured class and title slots.",
+    "X06735": "Capture the allocated class before the potentially escaping class copy.",
+    "X06736": "Capture the allocated name before the potentially escaping title copy.",
+    "X06737": "Only the nested direct call lacks table dispatch. Its initialized temporary frame supplies WM32MDICreate for exception cleanup.",
+    "X06738": "Propagate nested allocation rejection or the guest receives an incomplete CREATE record.",
+    "X06739": "Retain the acquired title key independently of later changes to guest title or style.",
+    "X06740": "Retain the acquired child record key independently of later changes to the guest record address.",
+    "X06741": "XP frees local values without consuming the captured keys. Actual outer finalization then releases stale keys.",
+    "X06742": "Do not reacquire a window or trust mutable guest fields to rediscover allocations after callback. Use the transferred keys.",
+    "X06754": "Remove completion state. Normal transfer leaves the protected block without unwinding.",
+    "X06755": "Keep the exception boundary around the original converter. Dispatch and the sole nested caller both supply function identity.",
+    "X06756": "Capture MDI class before copy. A nested temporary is unreachable to the outer owner during copy failure.",
+    "X06757": "Capture MDI title before copy and before a guest can change the returned title.",
+    "X06759": "A direct return triggers abnormal termination in this SEH region. Leave normally and use the original final return.",
+    "X06760": "XP frees class and title while leaving recorded ownership live on failure. Retain consumption before release.",
+    "X06761": "XP reads the title through a mutable guest structure. Use the original captured title.",
+    "X06763": "Consume the class key before free or ordinary outer finalization repeats it.",
+    "X06765": "Unwind only on abnormal termination. A nested exception before key transfer otherwise leaks locally owned allocations."
+  },
+  "entries": {
+    "X06733": {
+      "id": "X02400",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 603,
+      "current_line": 630,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06735": {
+      "id": "X02401",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 621,
+      "current_line": 650,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06736": {
+      "id": "X02402",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 629,
+      "current_line": 660,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06737": {
+      "id": "X02403",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 642,
+      "current_line": 675,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06738": {
+      "id": "X02404",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 651,
+      "current_line": 684,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06739": {
+      "id": "X02405",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 653,
+      "current_line": 686,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06740": {
+      "id": "X02406",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 654,
+      "current_line": 689,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06741": {
+      "id": "X02407",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 691,
+      "current_line": 728,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06742": {
+      "id": "X02408",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 710,
+      "current_line": 747,
+      "removed": 35,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06754": null,
+    "X06755": {
+      "id": "X02417",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 1767,
+      "current_line": 1782,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06756": {
+      "id": "X02418",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 1779,
+      "current_line": 1796,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06757": {
+      "id": "X02419",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 1796,
+      "current_line": 1815,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06759": {
+      "id": "X02421",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1825,
+      "current_line": 1846,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06760": {
+      "id": "X02422",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1829,
+      "current_line": 1850,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06761": {
+      "id": "X02423",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1836,
+      "current_line": 1857,
+      "removed": 7,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06763": {
+      "id": "X02424",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1847,
+      "current_line": 1863,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06765": {
+      "id": "X02426",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 1856,
+      "current_line": 1872,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "5db3123f2",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "57EE2956-AB4A-42A6-8550-9A71C1D70F6A",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "7A048CA406C9D550837F9A74B485BCB6C46BB6B97BF7343F3B79B7D537B0E08A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "27EDC7ABBDC1ECB3E040168BC51A8FEA8085BD03694E99D388A94885D43D1188"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "80471E7E3820EDD61B938671EE5B2B79A669E880FA8C0C530094072C3221CF17"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "650B0F3912C43863A393CA2C9AD804CA874241979D466C44346721C8D2330D90"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "412445825926284063BD00ED7595BD1DFEA8EF93F250C4F3C2F90A9F2B4F7229"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "14AC2B6CDEF66DE8FCD72A355853ACBB4B177D98E0F6447CF3000EB09B497710"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "F24F56EA6AF512688310348BE9C6EFA3A4446D37D4C31B6C0EBB5BCE315EF4B8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "BBB0E37E4C319F449526567317B6135795A3BA56EC9F69CC9C6551BA7D4643E8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8278DAB56C0D76AE2F59C37A1ADBADFAE44F9948FD50E48CCB7F4C30258FCB0D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "2A5E28FF832BC731DC56D7C2198AA82EE44C4B9EABA8967A35073042EFCB2245"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "C1CF4AD36888FE894DEFBE5D27AC13B90A0D3C8E233A79661891F3D0F4C6EA77"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "0A38BE800B98C61316549232B874A578A011BBB305D6416E18329EAAF9C3B9E1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "DE6197D3C588CF92C2B7CDBFEE9802A995FD320777C88E674C79AE8CF8B939B9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "FA34FF950574B1062217BD75C1669CA80BD7CB82EB703C1D7A2D7303E6BCA98D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "FA34FF950574B1062217BD75C1669CA80BD7CB82EB703C1D7A2D7303E6BCA98D"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1523,
+    "buildMs": 189886,
+    "executionMs": 100778,
+    "elapsedMs": 235938,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2694,
+      "nonerror_lines": 7303
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 723,
+    "verify": 925,
+    "held": 189
+  },
+  "controls": {
+    "176-base": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "176-drop": {
+      "failures": {
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 3,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=4 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "176-outer": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-base": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-early": {
+      "failures": {
+        "FAIL MDI_NORMAL_CONSTRUCT": 1,
+        "FAIL NESTED_NORMAL_CONSTRUCT": 4,
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 4,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 1,
+        "FAIL TRANSACTION_RELEASE_ESCAPE": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=12 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-good": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-missing": {
+      "failures": {
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 3,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=4 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-noclass": {
+      "failures": {
+        "FAIL TRANSACTION_MDI_COPY_ABORT": 1,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-norecord": {
+      "failures": {
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 4,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=6 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "179-notitle": {
+      "failures": {
+        "FAIL MDI_PARTIAL_ROLLBACK": 1,
+        "FAIL MDI_TITLE_OWNERSHIP": 1,
+        "FAIL NESTED_CREATE_ROLLBACK": 1,
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 4,
+        "FAIL TRANSACTION_MDI_COPY_ABORT": 2,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 3,
+        "FAIL TRANSACTION_RELEASE_ESCAPE": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=14 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-1829": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 2
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=2 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-1836": {
+      "failures": {
+        "FAIL MDI_TITLE_OWNERSHIP": 1,
+        "FAIL TRANSACTION_RELEASE_ESCAPE": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-1847": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-603": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 4,
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 4,
+        "FAIL CREATE_DEAD_WINDOW_ROLLBACK": 1,
+        "FAIL TRANSACTION_CBT_ABORT": 3,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=13 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-621": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 4,
+        "FAIL CREATE_DEAD_WINDOW_ROLLBACK": 1,
+        "FAIL TRANSACTION_CREATE_COPY_ABORT": 3,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 6,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=15 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-629": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 3,
+        "FAIL CREATE_DEAD_WINDOW_ROLLBACK": 1,
+        "FAIL TRANSACTION_CREATE_COPY_ABORT": 2,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 5,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=12 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-651": {
+      "failures": {
+        "FAIL NESTED_CREATE_REJECTION": 3
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-653": {
+      "failures": {
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 4,
+        "FAIL TRANSACTION_NESTED_COPY_ABORT": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=6 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-691": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-691_1829": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 2
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=2 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-710": {
+      "failures": {
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 1,
+        "FAIL TRANSACTION_CBT_ABORT": 2,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=4 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "181-710_1836_1847_1852": {
+      "failures": {
+        "FAIL MDI_TITLE_OWNERSHIP": 1,
+        "FAIL NESTED_CAPTURED_OWNERSHIP": 3,
+        "FAIL TRANSACTION_RELEASE_ESCAPE": 1,
+        "FAIL TRANSACTION_CBT_ABORT": 2,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=8 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-1829": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 2
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=2 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-1847": {
+      "failures": {
+        "FAIL MDI_TITLE_OWNERSHIP": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=1 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-1852": {
+      "failures": {
+        "FAIL MDI_TITLE_OWNERSHIP": 1
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=1 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-691": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 4
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=4 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-691_1829": {
+      "failures": {
+        "FAIL NESTED_CREATE_ROLLBACK": 4
+      },
+      "summary": "MESSAGE_CONSTRUCTION failures=4 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "182-base": {
+      "failures": {},
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    }
+  },
+  "transaction": [
+    "MESSAGE_CONSTRUCTION failures=0 scenarios=199 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+  ]
+}
