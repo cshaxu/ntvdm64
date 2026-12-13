@@ -131,9 +131,24 @@ measured memory, launch evidence and remaining installation gates.
 
 ### S6 — IOS and DOSMGR initialization
 
-1. **P1 — IOS.** Trace the paired disk-vector exchange in COMPAT95 and the current IOS
-  provider. Preserve NTDOS keyboard data on success, error and interrupted
-  exchange. The experimental write to 70:106 is not a production design.
+1. **P1 — IOS.** Admitted by the owner after S5 closure at 169f6bc0f.
+   The Me real-mode check in build/t495-me-first/iosrc.txt requests
+   INT 2Fh AH=13h and compares offsets at 0070:00B4 and 0070:0106
+   before restoring the returned pair on either branch. COMPAT95
+   exchanges 00B4 and 00B0. The [earlier layout study](../etc/evidence/win95-ios-tsr-external-study.md)
+   identifies 0106 as NTDOS keyboard data. The S5 experimental exchange
+   reached the later DOSMGR check. It cannot ship as a temporary write
+   followed by blind restoration on the next call.
+
+   Trace the live consumers of both pointers and keyboard bytes before
+   selecting the implementation. Prefer a single authoritative disk
+   vector pair in COMPAT95. Check whether the conflicting storage can
+   be separated while keeping the native keyboard contract intact.
+   No OS or magic probe-value dispatch, guest edits or new allocator.
+   Review IOSCMP95 separately for any actual dependency. Require
+   paired exchange, failure, interruption, unrelated calls and keyboard
+   preservation in the machine fixture. Verify isolated 95, 98 and Me
+   at 48 MiB. Record the next Me boundary separately from IOS acceptance.
 2. **P2 — DOSMGR.** In PDBCMP95 validate the real DOSMGR registration and destination semantics.
   The observed instruction distances of 35h and 2Ah differ. Do not substitute
   one constant for the other or accept an ambiguous match.
