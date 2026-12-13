@@ -46,10 +46,10 @@ extern BOOL mvdm_debugger_read_debug_registers(USHORT, USHORT, PULONG);
 
 static volatile uint32_t halt_quick_count_before_reset;
 
-static int debug_task_switch(int trap)
+static int debug_task_switch(int trap, int prior_bt)
 {
     /* Synthetic protected-mode machine: the original far JMP loads a 386
-     * TSS with its T bit set. The original IDT path must deliver #DB once
+     * TSS with either T bit value. The original IDT path must deliver #DB once
      * before the first new-task instruction, despite sticky DR6.BT. */
     unsigned char gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -87,6 +87,8 @@ static int debug_task_switch(int trap)
     *(USHORT *)(tss + 0x50) = 0x10;
     *(USHORT *)(tss + 0x54) = 0x10;
     tss[0x64] = (unsigned char)trap;
+    /* A previous BT report neither requests nor suppresses a new trap. */
+    if (prior_bt) MOV_DR(6, 0x8000);
     c_setGDT_BASE_LIMIT(0x1000, sizeof(gdt) - 1);
     c_setIDT_BASE_LIMIT(0x9000, 15);
     c_setPE(1);
@@ -99,7 +101,7 @@ static int debug_task_switch(int trap)
     c_setIP(0x1000);
     c_cpu_simulate();
     return c_getAX() == 0xbeef && *c_GetPhyAdd(0x306) == trap &&
-        *c_GetPhyAdd(0x308) == 1 && !!(CCPU_DR[6] & 0x8000) == trap &&
+        *c_GetPhyAdd(0x308) == 1 && !!(CCPU_DR[6] & 0x8000) == (trap || prior_bt) &&
         !debug_exception_pending;
 }
 
@@ -351,7 +353,8 @@ int main(void)
     report("S38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK\n");
     if (!debug_descriptor_preflight()) return 9;
     report("S38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK\n");
-    if (!debug_task_switch(1) || !debug_task_switch(0)) return 10;
+    if (!debug_task_switch(1, 0) || !debug_task_switch(0, 0) ||
+        !debug_task_switch(1, 1) || !debug_task_switch(0, 1)) return 10;
     report("S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\n");
     if (!stale_pic_notification()) return 11;
     report("T430_CCPU_STALE_PIC_SENTINEL_OK\n");

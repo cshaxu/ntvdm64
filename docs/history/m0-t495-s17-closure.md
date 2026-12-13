@@ -144,3 +144,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P31
 
 [Mouse controls](../etc/evidence/t495-s17-p31.md) verify reset and position ordering. Ledger 3453 / 35411, retained scope 1911 / 9433. S17 continues in P32. No Full closure claimed.
+
+## Reopened P32
+
+[CPU controls](../etc/evidence/t495-s17-p32.md) verify typed declarations and single delivery. Ledger 3453 / 35411, retained scope 1911 / 9433. S17 continues in P33. No Full closure claimed.

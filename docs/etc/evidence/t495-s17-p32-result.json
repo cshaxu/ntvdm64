@@ -1,0 +1,282 @@
+{
+  "package": "FF89C50D-123A-48DE-92F3-7EB8ABB9683D",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "8A2363805B9687516F70328E471356E494ABD2909A72CCC33B2052F9DF38B688",
+  "base": "6e869f6d3",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1064,
+      "buildMs": 166922,
+      "executionMs": 83599,
+      "elapsedMs": 203954
+    }
+  },
+  "integration": "Medium, CCPU debug context and TSS instruction matrix for both CPU profiles",
+  "ledger": [
+    3453,
+    35411
+  ],
+  "review": [
+    1911,
+    9433
+  ],
+  "reviewState": {
+    "proven": 292,
+    "pending": 1595,
+    "held": 24
+  },
+  "isolated": {
+    "test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c": "8d38e9d3ac6b0fc37004a3a631aeb40b574d709c55eaecc27a2b7d0abbea2b2b",
+    "test/integration/ccpu/ccpu_halt_reset_test.c": "a303a2318278cf01e32b46c508f6d0e0e58a1d699c187003e32bb944f48287e8"
+  },
+  "controls": {
+    "ledger": {
+      "X00815": "One typed EFLAGS declaration serves PUSHF and interrupt code. XP leaves implicit int in both. Adding CpuH at each caller costs two sites and 77 extra macro diagnostics per TU.",
+      "X00816": "A pending event must be distinct from sticky guest DR6. A single CPU-owned flag serves data, instruction and task checks, with task save/restore across host context switches.",
+      "X00817": "A data hit must set pending even when the status bit is already set. Removing the write missed the watched write. Read and adjacent controls stayed clear.",
+      "X00818": "A code hit must set pending independently of old status. Removing the write lost the exact instruction match. Adjacent address must not fire.",
+      "X00819": "The owner declaration is required by both main and task-switch TUs. XP header alone gave C2065 in each. Local extern copies would duplicate it.",
+      "X00930": "Test pending at retirement. Restoring the DR6 test reissued the same BT trap inside the handler at 1104h and also failed fault cancellation.",
+      "X00931": "Test a new instruction event after the RF gate. XP treats existing DR6 status as a match and failed the real IRET resume test.",
+      "X00956": "Reset must clear pending even when DR6 is cleared. Restoring both reset statements failed the seeded init control. Resume-check reset still requires separate isolation.",
+      "X00964": "CPU continuation consumes pending independently of guest status. Without this clear a second dispatch at 1104h retained pending=1. Faulted DIV also failed.",
+      "X01031": "The TSS path needs the pending declaration from c_debug.h. CpuH does not supply it. Paired removal with its writer loses the task trap.",
+      "X01034": "A TSS T bit is a new event even with old BT status. XP left BT=1 but delivered zero traps. Restoring the XP consumer as well doubles delivery."
+    },
+    "controls": {
+      "386": {
+        "exitCodes": {
+          "baseline": 0,
+          "control": 0,
+          "task": 10,
+          "xpTaskConsumer": 7,
+          "stickyTask": 7,
+          "stickyInst": 8,
+          "continuation": 7,
+          "init": 6,
+          "match": 0,
+          "match271": 1,
+          "match344": 1
+        },
+        "isolatedReset": {
+          "noResume": 0,
+          "noPending": 6
+        },
+        "taskDispatch": {
+          "countControl": {
+            "code": 0,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=1\ninput=1 ax=beef delivered=1 task=1 dr6=8000 pending=0\n"
+          },
+          "countXP": {
+            "code": 15,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ninput=1 ax=beef delivered=0 task=1 dr6=8000 pending=0\n"
+          },
+          "countSticky": {
+            "code": 71,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=0\ndispatch=2 eip=1104 dr6=8000 pending=0\n"
+          },
+          "countNoClear": {
+            "code": 71,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=1\ndispatch=2 eip=1104 dr6=8000 pending=1\n"
+          }
+        },
+        "unboundedControlExit": {
+          "taskcontrol": 0,
+          "taskXP": 15,
+          "taskSticky": 3221225477,
+          "taskNoClear": 3221225477
+        }
+      },
+      "486": {
+        "exitCodes": {
+          "baseline": 0,
+          "control": 0,
+          "task": 10,
+          "xpTaskConsumer": 7,
+          "stickyTask": 7,
+          "stickyInst": 8,
+          "continuation": 7,
+          "init": 6,
+          "match": 0,
+          "match271": 1,
+          "match344": 1
+        },
+        "isolatedReset": {
+          "noResume": 0,
+          "noPending": 6
+        },
+        "taskDispatch": {
+          "countControl": {
+            "code": 0,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=1\ninput=1 ax=beef delivered=1 task=1 dr6=8000 pending=0\n"
+          },
+          "countXP": {
+            "code": 15,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ninput=1 ax=beef delivered=0 task=1 dr6=8000 pending=0\n"
+          },
+          "countSticky": {
+            "code": 71,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=0\ndispatch=2 eip=1104 dr6=8000 pending=0\n"
+          },
+          "countNoClear": {
+            "code": 71,
+            "output": "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\ninput=0 ax=beef delivered=0 task=1 dr6=0 pending=0\ndispatch=1 eip=1300 dr6=8000 pending=1\ndispatch=2 eip=1104 dr6=8000 pending=1\n"
+          }
+        },
+        "unboundedControlExit": {
+          "taskcontrol": 0,
+          "taskXP": 15,
+          "taskSticky": 3221225477,
+          "taskNoClear": 3221225477
+        }
+      }
+    },
+    "headers": {
+      "386": {
+        "xpBasic-pushf": "C4013: 'c_getEFLAGS'",
+        "xpBasic-c_intr": "C4013: 'c_getEFLAGS'",
+        "xpDebug-c_tsksw": "C2065: 'debug_exception_pending'",
+        "xpDebug-c_main": "C2065: 'debug_exception_pending'",
+        "cpuH-pushf": "77 additional C4005",
+        "cpuH-c_intr": "77 additional C4005",
+        "forced-pushf": "error C2061",
+        "forced-c_intr": "error C2061"
+      },
+      "486": {
+        "xpBasic-pushf": "C4013: 'c_getEFLAGS'",
+        "xpBasic-c_intr": "C4013: 'c_getEFLAGS'",
+        "xpDebug-c_tsksw": "C2065: 'debug_exception_pending'",
+        "xpDebug-c_main": "C2065: 'debug_exception_pending'",
+        "cpuH-pushf": "77 additional C4005",
+        "cpuH-c_intr": "77 additional C4005",
+        "forced-pushf": "error C2061",
+        "forced-c_intr": "error C2061"
+      }
+    },
+    "monitor": {
+      "resumeControl386": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeReset386": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeDispatch386": {
+        "109": 1,
+        "110": 1,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeRF386": {
+        "109": 0,
+        "110": 0,
+        "111": 1,
+        "112": 0,
+        "117": 0
+      },
+      "resumePriority386": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 1
+      },
+      "resumePending386": {
+        "109": 0,
+        "110": 1,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeControl486": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeReset486": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeDispatch486": {
+        "109": 1,
+        "110": 1,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      },
+      "resumeRF486": {
+        "109": 0,
+        "110": 0,
+        "111": 1,
+        "112": 0,
+        "117": 0
+      },
+      "resumePriority486": {
+        "109": 0,
+        "110": 0,
+        "111": 0,
+        "112": 0,
+        "117": 1
+      },
+      "resumePending486": {
+        "109": 0,
+        "110": 1,
+        "111": 0,
+        "112": 0,
+        "117": 0
+      }
+    },
+    "targets": {
+      "386": [
+        "S38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK",
+        "S38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK",
+        "S38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK",
+        "S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK",
+        "T430_CCPU_STALE_PIC_SENTINEL_OK",
+        "CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1"
+      ],
+      "486": [
+        "S38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK",
+        "S38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK",
+        "S38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK",
+        "S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK",
+        "T430_CCPU_STALE_PIC_SENTINEL_OK",
+        "CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1"
+      ]
+    }
+  }
+}

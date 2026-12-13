@@ -53,6 +53,13 @@ int main(void)
     CHECK(!debug_exception_pending && (CCPU_DR[6] & 1));
     check_for_inst_exception(0x1000);
     CHECK(debug_exception_pending && (CCPU_DR[6] & 1));
+    /* A prior task switch is status only. A fresh hit must preserve BT. */
+    debug_exception_pending = 0;
+    CCPU_DR[6] = 0x8000;
+    check_for_inst_exception(0x1001);
+    CHECK(!debug_exception_pending && CCPU_DR[6] == 0x8000);
+    check_for_inst_exception(0x1000);
+    CHECK(debug_exception_pending && CCPU_DR[6] == 0x8001);
     puts("S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK");
     return 0;
 }
