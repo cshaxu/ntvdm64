@@ -1,0 +1,214 @@
+{
+  "package": "FE13B7B3-685A-4968-86C0-7DC665D87B23",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "9CEE2F886A6EBC49F6A6CBB18BF7ABE0172DAC1B30C82A8465630BE6701174B6",
+  "base": "f07146f30",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Targeted monitor boundary both profiles",
+  "ledger": [
+    3453,
+    35416
+  ],
+  "review": [
+    1911,
+    9438
+  ],
+  "reviewState": {
+    "proven": 277,
+    "pending": 1610,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "d935fecfa26ffb463379976fd7edd12698e2744cc8658a2d9253a140e958e87d",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "8acceeef407daccc4cedd886629c753c5a566900af050aecaec421dfb3c8680d",
+    "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c": "d4a2f699e3d5cfded7a26cd61c0b1241eab433316e35920009f42e8ae0950dc7"
+  },
+  "controls": {
+    "ledger": {
+      "X00208": "Restore XP braces and the original diagnostic anchor for the 0F failure branch. The helper and dispatch remain under review.",
+      "X00209": "Restore the XP opening brace. Use the mapped byte reader because XP checking increment 2 rejects GS at the last legal byte.",
+      "X00210": "Restored XP closing brace at 1221 and removed the old 1222 compensation.",
+      "X00211": "Operand comparison must consume the mapped byte. A linear alias admitted the wrong operand in case 106 and rejected valid FS and GS."
+    },
+    "profiles": [
+      386,
+      486
+    ],
+    "controls": {
+      "now386": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 0,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "now486": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 0,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "paired386": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 0,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "paired486": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 0,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "limit386": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 1,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "limit486": {
+        "93": 0,
+        "94": 0,
+        "95": 0,
+        "98": 1,
+        "101": 0,
+        "104": 0,
+        "105": 0,
+        "106": 0,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "alias386": {
+        "93": 1,
+        "94": 0,
+        "95": 1,
+        "98": 1,
+        "101": 1,
+        "104": 0,
+        "105": 0,
+        "106": 1,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      },
+      "alias486": {
+        "93": 1,
+        "94": 0,
+        "95": 1,
+        "98": 1,
+        "101": 1,
+        "104": 0,
+        "105": 0,
+        "106": 1,
+        "150": 0,
+        "151": 0,
+        "152": 0,
+        "153": 0,
+        "154": 0,
+        "155": 0,
+        "156": 0,
+        "182": 0
+      }
+    },
+    "386": {
+      "dpmi-swint-selected": 6,
+      "ccpu-monitor-boundary": 61
+    },
+    "486": {
+      "dpmi-swint-selected": 6,
+      "ccpu-monitor-boundary": 61
+    }
+  }
+}

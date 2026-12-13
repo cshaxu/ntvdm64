@@ -1331,8 +1331,10 @@ Return Value:
         case 0xf:
             if (!DpmiNextCodeByte(Offset, &Length, &Operands[0]) ||
                 (Operands[0] != 0x20 && Operands[0] != 0x22) ||
-                !DpmiNextCodeByte(Offset, &Length, &Operands[1]))
+                !DpmiNextCodeByte(Offset, &Length, &Operands[1])) {
+#line 1207
                 break;
+            }
             bReturn = DpmiOp0f(Operands);
             break;
 
@@ -1343,9 +1345,9 @@ Return Value:
             // then zero them out.
             // BUGBUG currently only looking for FS, GS
             //
-            if (!DpmiNextCodeByte(Offset, &Length, &Operands[0]))
+            if (!DpmiNextCodeByte(Offset, &Length, &Operands[0])) {
                 break;
-#line 1222
+            }
             //
             // Look for code in dxutil.asm EnterProtectedMode
             //

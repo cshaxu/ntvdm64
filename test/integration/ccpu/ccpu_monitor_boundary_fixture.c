@@ -197,10 +197,11 @@ static int dpmi_remapped_code_page(void) {
     if (negative && !cr_case) mode=test_case==104 ? 93 : test_case==105 ? 94 : 95;
     c_cpu_init(); *(uint32_t *)(ldt+0x18)=0x0000ffffu; *(uint32_t *)(ldt+0x1c)=0x0000fa0fu;
     *(uint32_t *)(ldt+0x20)=0x0000ffffu; *(uint32_t *)(ldt+0x24)=0x0000f300u;
+    if (test_case==98) *(USHORT *)(ldt+0x18)=0x1000; /* Last legal byte is the GS operand. */
     CopyMemory(c_GetPhyAdd(0x3000),ldt,sizeof(ldt)); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
     *(ULONG *)c_GetPhyAdd(0x4000)=0x5007; for(j=0;j<512;j++)pte[j]=(j<<12)|7;
     pte[0xf1]=mode==94 ? 0xf1007 : 0x6007; *c_GetPhyAdd(0xf1000)=0x90;
-    if(mode==95) { *c_GetPhyAdd(0xf0fff)=0x8e; *c_GetPhyAdd(0x6000)=0xe0; }
+    if(mode==95) { *c_GetPhyAdd(0xf0fff)=0x8e; *c_GetPhyAdd(0x6000)=test_case==98 ? 0xe8 : 0xe0; }
     else { unsigned long code=mode==94 ? 0xf1000 : 0x6000;
         *c_GetPhyAdd(code)=0x8e; *c_GetPhyAdd(code+1)=0xe0; }
     if(negative) {

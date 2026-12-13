@@ -82,8 +82,11 @@ void *WINAPI VdmMapFlat(USHORT selector,ULONG offset,ULONG mode)
 UNREACHED_TYPED(UCHAR, getAL, (void))
 UNREACHED_TYPED(void, setAL, (UCHAR value))
 UNREACHED_TYPED(ULONG, c_getCS_BASE, (void))
-UNREACHED_TYPED(ULONG, c_getCS_LIMIT, (void))
-UNREACHED_TYPED(USHORT, c_getCS_AR, (void))
+extern BOOL CheckEIP(ULONG);
+static ULONG code_limit;
+static USHORT code_ar;
+ULONG c_getCS_LIMIT(void){if(!code_limit) abort(); return code_limit;}
+USHORT c_getCS_AR(void){if(!code_limit) abort(); return code_ar;}
 UNREACHED_TYPED(unsigned int, c_getCPL, (void))
 UNREACHED_TYPED(int, c_getVM, (void))
 UNREACHED_TYPED(void, IN8, (PULONG value, ULONG port))
@@ -363,6 +366,14 @@ int main(int argc, char **argv){
             *(ULONG *)(memory+original-4u)==0x202u);
     } else CHECK(ss==16 && sp==0x10020u);
   }
+  /* Increment is the last byte offset, not the instruction length. */
+  ip=0x10000fffu; code_limit=0x1000;
+  CHECK(CheckEIP(1) && !CheckEIP(2));
+  code_ar=0x4000;
+  CHECK(!CheckEIP(0));
+  ip=0xfffffffeu; code_limit=0xffffffffu;
+  CHECK(CheckEIP(1) && !CheckEIP(2));
+  puts("DPMI_IP_LIMIT_OK");
   /* Each return case above checks the restored registers and full frame. */
   puts("DPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full");
   return 0;

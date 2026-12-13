@@ -128,3 +128,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P27
 
 [Keyboard controls](../etc/evidence/t495-s17-p27.md) verify initialization and DOS handoff. Ledger 3454 / 35416, retained scope 1912 / 9438. S17 continues in P28. No Full closure claimed.
+
+## Reopened P28
+
+[DPMI controls](../etc/evidence/t495-s17-p28.md) verify segment limits and page crossings. Ledger 3453 / 35416, retained scope 1911 / 9438. S17 continues in P29. No Full closure claimed.
