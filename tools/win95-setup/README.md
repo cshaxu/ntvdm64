@@ -99,16 +99,6 @@ from *vmouse, msmouse.vxd to *vmd only with [boot] mouse.drv=mouse.drv.
 Missing, commented, ambiguous and custom bindings are left alone. The CAB replacement
 therefore stays at SYSTEM\MOUSE.DRV with mouse.drv=mouse.drv; no second mouse
 copy or redirection is installed in PATCH.
-
-During that same handoff, SETUP.CMD leaves an existing INF\MSDISP.INF
-untouched, including native Video Seven installations. When the detector
-needs that filename but the installed files supply only INF\MILLDISP.INF,
-the script checks the display class, standard VGA model, registration section
-and SYSTEM\VGA.DRV. If the Video Seven ID is absent it creates a separate
-MSDISP.INF with a *PNP0901 entry using the installed VGA section. This
-provides standard VGA mode without installing VIDEO7.VXD or changing
-MILLDISP.INF. WIN.CMD does not regenerate the file.
-
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts
 WIN.COM. It does not need a setup-specific option. COMPAT95 supplies the
 bounded DOS-version compatibility; SETVER and INIT95 are not required.
