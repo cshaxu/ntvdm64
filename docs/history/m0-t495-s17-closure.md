@@ -296,3 +296,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P69
 
 [BIOS controls](../etc/evidence/t495-s17-p69.md) verified 16 points. Ledger 3386 / 34913, retained 1847 / 8937. Single publication by owner instruction. S17 continues in P70.
+
+## Reopened P70
+
+[MIDI controls](../etc/evidence/t495-s17-p70.md) covered four points. Ledger 3384 / 34901, retained 1845 / 8926. Single publication by owner instruction. S17 continues in P71.

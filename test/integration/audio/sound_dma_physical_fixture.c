@@ -17,7 +17,7 @@ extern IU8 *c_GetLinAdd(IU32);
 extern int mvdm_softpc_guest_memory_begin(session *);
 extern void mvdm_softpc_guest_memory_end(session *);
 extern BOOL PrepareWaveInitialization(void);
-extern void CleanUpWave(void), TableMunger(BYTE), DspWrite(BYTE);
+extern void ResetDSP(void), CleanUpWave(void), TableMunger(BYTE), DspWrite(BYTE);
 extern DMA_ADAPT *pDmaAdp;
 extern DMA_CNTRL *pDcp;
 extern WORD Chan;
@@ -30,6 +30,7 @@ extern IU16 MixerGetVoiceGain(void);
 static lib_u16 observed_gain;
 static DMA_ADAPT dma;
 static BYTE output[65536];
+static BYTE midi_data;
 static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
 static Q_CALLBACK_FN scheduled;
@@ -76,7 +77,7 @@ BOOL SoundRegister(int irq,EOIHOOKPROC fn)
 BOOL SoundRemove(int irq,EOIHOOKPROC fn)
 { (void)irq; if(eoi==fn)eoi=NULL; return TRUE; }
 void SoundMidi(BYTE data)
-{ (void)data; midi_bytes++; }
+{ midi_data=data; midi_bytes++; }
 static void complete(void)
 { Q_CALLBACK_FN fn=scheduled; scheduled=NULL; if(fn)fn(0); else overflow=1; }
 static void start(WORD address,int reverse)
@@ -179,10 +180,28 @@ int main(void)
         DspWrite(0xd3);if(observed_gain!=0)return 22;
         DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
     }
-    DspWrite(0x38);DspWrite(0x90);
-    if(midi_bytes!=1)return 10;
-    DspWrite(0x35);DspWrite(0x38);DspWrite(0x90);
-    if(midi_bytes!=1)return 11;
+    /* UART commands ignore further bytes until reset. Poll consumes one. */
+    for(i=0x33;i<=0x39;i++) {
+        unsigned before=midi_bytes;
+        DspWrite((BYTE)i);
+        if(i==0x38) {
+            DspWrite(0x91);
+            if(midi_bytes!=before+1 || midi_data!=0x91)return 27;
+        }
+        DspWrite(0x38);DspWrite(0x90);
+        if(i>=0x34 && i<=0x37) {
+            if(midi_bytes!=before)return 10;
+        } else if(midi_bytes!=before+1+(i==0x38) || midi_data!=0x90)return 11;
+        if(i>=0x34 && i<=0x37) {
+            unsigned data;
+            for(data=0;data<256;data++)DspWrite((BYTE)data);
+            if(midi_bytes!=before || scheduled || overflow)return 26;
+        }
+        ResetDSP();
+        before=midi_bytes;
+        DspWrite(0x38);DspWrite(0x92);
+        if(midi_bytes!=before+1 || midi_data!=0x92)return 25;
+    }
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || scheduled || eoi || overflow || opens!=closes)return 12;
     mvdm_softpc_guest_memory_end(&owner);

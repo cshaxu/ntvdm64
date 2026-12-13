@@ -188,7 +188,7 @@ enum {
     BlockSizeFirstByteRead,
     BlockSizeSecondByteRead,
     MidiOutPoll,
-    UnsupportedMidiUart
+    UnsupportedMidiUart = MIDI_READ_POLL_WRITE_POLL_UART
 #line 171
 }
 DSPWriteState = WriteCommand; // state of current command/data being written
@@ -919,10 +919,6 @@ Return Value:
         DSPWriteState = WriteCommand;
         break;
 
-    case UnsupportedMidiUart:
-        break;
-
-#line 693
     case CardIdent:
         dprintf0(("wt ID"));
         IdentByte = data;
@@ -1087,19 +1083,12 @@ Return Value:
 --*/
 
 {
+    if (command >= MIDI_READ_POLL_WRITE_POLL_UART && command <= MIDI_WRITE_POLL) {
+        DSPWriteState = command == MIDI_WRITE_POLL ? MidiOutPoll : UnsupportedMidiUart;
+        return;
+    }
+#line 851
     switch (command) {
-    case MIDI_WRITE_POLL:
-        DSPWriteState = MidiOutPoll;
-        break;
-
-    case MIDI_READ_POLL_WRITE_POLL_UART:
-    case MIDI_READ_INTERRUPT_WRITE_POLL_UART:
-    case MIDI_READ_TIMESTAMP_POLL_WRITE_POLL_UART:
-    case MIDI_READ_TIMESTAMP_INTERRUPT_WRITE_POLL_UART:
-        DSPWriteState = UnsupportedMidiUart;
-        break;
-
-#line 852
     case DSP_GET_VERSION:
         dprintf2(("Cmd-GetVer"));
         DSPReadState = FirstVersionByte;

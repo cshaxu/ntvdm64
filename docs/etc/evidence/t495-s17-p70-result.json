@@ -1,0 +1,154 @@
+{
+  "decisions": {
+    "X08289": "Restore XP header. The UART interval includes 36h without a separate definition.",
+    "X08233": "Give the UART state the existing XP UART case value. Plain numeric assignment passes data checks but leaves C4063 on case 52.",
+    "X08236": "Restore XP fall-through to the original ignored UART data handler by removing the second identical case.",
+    "X08240": "Decode 34h through 38h at command entry. Poll consumes one byte, UART ignores input to reset. Tested adjacent values and all data bytes."
+  },
+  "controls": {
+    "high": 11,
+    "named": 0,
+    "new": 0,
+    "old": 0,
+    "reuse": 0,
+    "skip36": 10,
+    "unhandled": 10,
+    "wide": 11,
+    "xp": 11
+  },
+  "base": "d5e3ed84d",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "softpc": "779606d8",
+  "package": "72F7D33C-C7D1-4C9A-BD65-17275ADB55DD",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "B6A4D796C0B0C93DC035B085ACBA59A3A7DDBEFC9CFECD36543EA8BF664C9C33"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "58D7EF306430EB9205E1B1139307E82C47E0A77BA8A800E3F040901F415DC638"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "E2C1DDC29A1FFB859E3D8F8BD87B74BB1CB184A9A294E71E0212EB52A15BD89F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "BD09EC5CEB2BA886D5CAD5D26D68DFE94D14A23A2DD490A26B2549C58DF41D67"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "398EC8C55188E928E996234DC822BBCDEE566C750D0BB65E7F6ABB1EE651EB40"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5F197973D4EF948CCA1413EA2E4877ECC526B2C191ED6FAC6A37B5D3221F7078"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "330E824766099D8E5824C23E3FE74D91B1CEA5A3B1EA40D5FC342AE0DEDE93AC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "800EB34782B0C361F251AD3AED93794B86CB40C7FE749B88A7B5515FFFBBB246"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "ABD516A551C679319E45142851D25ED21D5B233683EA418B22FF2063DD6048C0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "2DCCFC9520EEB7F7FA71118386B34AF3152ECDCD3E814FEA3FB07C5D2203A631"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "3BA7B0E5710D7A211DD887E28D8BEF96CE8EBA95CCF75EF26E2DE904DB63A613"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "6006FE5B74F515D0365C357CD714693C951B90DBC61279695B767FF9C3A4E85B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "93EB65383A35E73C66E3DF617902DD815EE179FF575395C7A5DF5884580EADE4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "56237CDEF75430A2201DE0F41478A36032F92B6393417E9207017D6E7CE4B380"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "56237CDEF75430A2201DE0F41478A36032F92B6393417E9207017D6E7CE4B380"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1096,
+    "buildMs": 176515,
+    "executionMs": 90094,
+    "elapsedMs": 218146,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2704,
+      "nonerror_lines": 7358
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 616,
+    "verify": 1040,
+    "held": 189
+  }
+}
