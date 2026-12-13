@@ -217,6 +217,10 @@ int main(int argc, char **argv){
     CHECK(!DpmiFaultHandler(14, 2));
     CHECK(!mappings && !LockedPMStackCount && sp==0x200 && flags==0x3302);
     active_gdt=Cpu40GdtShadowAddress;
+    flags|=0x20000;
+    CHECK(!DpmiFaultHandler(14, 2));
+    CHECK(!mappings && !LockedPMStackCount && sp==0x200 && flags==0x23302);
+    flags=0x3302;
     CHECK(DpmiFaultHandler(14, 2));
     CHECK(flags==0x3002 && ss==0x17 && sp==0xfd0 && cs==0x0f && ip==0x555);
     CHECK(*(USHORT *)(memory+0xfd4)==2 && *(USHORT *)(memory+0xfd6)==0x1234 &&
@@ -233,6 +237,10 @@ int main(int argc, char **argv){
   CHECK(!DpmiSwIntHandler(0x31));
   CHECK(!mappings && !dispatches && sp==0x100 && flags==0x4321);
   active_ldt=TestDosxLdt;
+  flags|=0x20000;
+  CHECK(!DpmiSwIntHandler(0x31));
+  CHECK(!mappings && !dispatches && sp==0x100 && flags==0x24321);
+  flags=0x4321;
   CHECK(DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);
   CHECK(sp==0xfa && *(USHORT *)(memory+0xfa)==0x30);
   msw=1; sp=2; descriptors[2].LimitLow=0xffff;

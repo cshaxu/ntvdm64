@@ -3471,3 +3471,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P44](evidence/t495-s17-p44.md) records descriptor write and initialization controls.
 - [T495 S17 P45](evidence/t495-s17-p45.md) records the contiguous descriptor layout and paired controls.
 - [T495 S17 P46](evidence/t495-s17-p46.md) records the protected entry IDT contract and dispatch correction.
+- [T495 S17 P47](evidence/t495-s17-p47.md) records V86 and selector reload controls.

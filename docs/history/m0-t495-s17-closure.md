@@ -204,3 +204,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P46
 
 [CPU controls](../etc/evidence/t495-s17-p46.md) verify DOSX protected entry and descriptor limits. Ledger 3451 / 35358, retained scope 1909 / 9380. S17 continues in P47. No Full closure claimed.
+
+## Reopened P47
+
+[CPU controls](../etc/evidence/t495-s17-p47.md) verify V86 rejection and live DS refresh. Ledger 3451 / 35358, retained scope 1909 / 9380. S17 continues in P48. No Full closure claimed.

@@ -1,0 +1,475 @@
+{
+  "package": "6A061784-453A-42AA-9D6A-AD5AE2B86E40",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "5144C2F031B11C4149A8ED9E5761422DEFE9EE5B89828C7305793C51FBE40ED2",
+  "base": "21a2d0f38",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1217,
+      "buildMs": 163819,
+      "executionMs": 74378,
+      "elapsedMs": 190359
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35358
+  ],
+  "review": [
+    1909,
+    9380
+  ],
+  "reviewState": {
+    "proven": 323,
+    "pending": 1562,
+    "held": 24
+  },
+  "isolated": {
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "efe4b0062e08ba75a0c20111e46657ab0025cec267d33dcb82efd175504393bd",
+    "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c": "f534c6b15a87de0a9f764016f3a3db8abda7b548839bbe4f4adbb747b9dced40"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "current486ccpu-monitor-boundary-test": [
+        0,
+        "PASS shared DPMI frame widths, original wrapper and rejection contract"
+      ],
+      "xpMode486ccpu-monitor-boundary-test": [
+        1,
+        ""
+      ],
+      "current386ccpu-monitor-boundary-test": [
+        0,
+        "PASS shared DPMI frame widths, original wrapper and rejection contract"
+      ],
+      "xpMode386ccpu-monitor-boundary-test": [
+        1,
+        ""
+      ],
+      "flushxpBoth486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=400"
+      ],
+      "flushxpBoth386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=400"
+      ],
+      "flushcurrent486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450"
+      ],
+      "flushxpFlush486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=400"
+      ],
+      "flushxpProto486": [
+        2,
+        "C2371"
+      ],
+      "flushcurrent386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450"
+      ],
+      "flushxpFlush386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=400"
+      ],
+      "flushxpProto386": [
+        2,
+        "C2371"
+      ],
+      "flushmapNow486ccpu-monitor-boundary-test": [
+        0,
+        "mapped=345000"
+      ],
+      "flushmapXP486ccpu-monitor-boundary-test": [
+        1,
+        "mapped=400"
+      ],
+      "flushmapNow386ccpu-monitor-boundary-test": [
+        0,
+        "mapped=345000"
+      ],
+      "flushmapXP386ccpu-monitor-boundary-test": [
+        1,
+        "mapped=400"
+      ],
+      "runcurrent486": [],
+      "runxpMode486": [],
+      "runnoLocal486": [
+        "dpmi-swint-owner",
+        "dpmi-stack-owner"
+      ],
+      "runvm486": [
+        "dpmi-swint-owner",
+        "dpmi-stack-owner"
+      ],
+      "runcurrent386": [],
+      "runxpMode386": [],
+      "runnoLocal386": [
+        "dpmi-swint-owner",
+        "dpmi-stack-owner"
+      ],
+      "runvm386": [
+        "dpmi-swint-owner",
+        "dpmi-stack-owner"
+      ],
+      "pairedcurrent486": [],
+      "pairedxpMode486": [
+        "",
+        "--pm-fault-vector14"
+      ],
+      "pairedcurrent386": [],
+      "pairedxpMode386": [
+        "",
+        "--pm-fault-vector14"
+      ],
+      "prodcurrent486": {
+        "dosmem.c": "pass",
+        "dpmi32.c": "pass",
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "int21map.c": "pass",
+        "int2f.c": "pass",
+        "int31.c": "pass",
+        "modesw.c": "pass",
+        "savestat.c": "pass",
+        "stack.c": "pass",
+        "vxd.c": "pass"
+      },
+      "prodnoLocal486": {
+        "dosmem.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmi32.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiint.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiselr.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int21map.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int2f.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int31.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "modesw.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "savestat.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "stack.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "vxd.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier"
+      },
+      "prodxpMode486": {
+        "dosmem.c": "pass",
+        "dpmi32.c": "pass",
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "int21map.c": "pass",
+        "int2f.c": "pass",
+        "int31.c": "pass",
+        "modesw.c": "pass",
+        "savestat.c": "pass",
+        "stack.c": "pass",
+        "vxd.c": "pass"
+      },
+      "prodcurrent386": {
+        "dosmem.c": "pass",
+        "dpmi32.c": "pass",
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "int21map.c": "pass",
+        "int2f.c": "pass",
+        "int31.c": "pass",
+        "modesw.c": "pass",
+        "savestat.c": "pass",
+        "stack.c": "pass",
+        "vxd.c": "pass"
+      },
+      "prodnoLocal386": {
+        "dosmem.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmi32.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiint.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiselr.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int21map.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int2f.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "int31.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "modesw.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "savestat.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "stack.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "vxd.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier"
+      },
+      "prodxpMode386": {
+        "dosmem.c": "pass",
+        "dpmi32.c": "pass",
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "int21map.c": "pass",
+        "int2f.c": "pass",
+        "int31.c": "pass",
+        "modesw.c": "pass",
+        "savestat.c": "pass",
+        "stack.c": "pass",
+        "vxd.c": "pass"
+      },
+      "now486": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpType486": {
+        "dpmiint.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "dpmiselr.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "data.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "stack.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition"
+      },
+      "xpMapping486": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "C2061: syntax error: identifier 'pDescMappingHead'",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpRegisters486": {
+        "dpmiint.c": "C2065: 'SetRegisterByIndex': undeclared identifier",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpBoth486": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "now386": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpType386": {
+        "dpmiint.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "dpmiselr.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "data.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition",
+        "stack.c": "C2011: '_LDT_ENTRY': 'struct' type redefinition"
+      },
+      "xpMapping386": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "C2061: syntax error: identifier 'pDescMappingHead'",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpRegisters386": {
+        "dpmiint.c": "C2065: 'SetRegisterByIndex': undeclared identifier",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpBoth386": {
+        "dpmiint.c": "pass",
+        "dpmiselr.c": "pass",
+        "data.c": "pass",
+        "stack.c": "pass"
+      },
+      "xpStack486": {
+        "dpmiint.c": "C2065: '_LocalVdmTib': undeclared identifier",
+        "dpmiselr.c": "pass",
+        "data.c": "C2143: syntax error: missing ')' before '->'",
+        "stack.c": "C2065: '_LocalVdmTib': undeclared identifier"
+      },
+      "xpPair486": {
+        "dpmiint.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiselr.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "data.c": "C2143: syntax error: missing ')' before '->'",
+        "stack.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier"
+      },
+      "xpStack386": {
+        "dpmiint.c": "C2065: '_LocalVdmTib': undeclared identifier",
+        "dpmiselr.c": "pass",
+        "data.c": "C2143: syntax error: missing ')' before '->'",
+        "stack.c": "C2065: '_LocalVdmTib': undeclared identifier"
+      },
+      "xpPair386": {
+        "dpmiint.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "dpmiselr.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier",
+        "data.c": "C2143: syntax error: missing ')' before '->'",
+        "stack.c": "C2065: 'DECLARE_LocalVdmContext': undeclared identifier"
+      }
+    },
+    "case": [
+      186,
+      187
+    ],
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -860,6 +860,10 @@ static int dpmi_shared_stack_frame(void)
         DpmiInterruptHandlers[0x31].cs=0x1f;
         DpmiInterruptHandlers[0x31].flags=wide ? VDM_INT_32 : 0;
         DpmiInterruptHandlers[0x31].eip=0x1200;
+        /* The same installed handler must decline V86 without touching the frame. */
+        c_setVM(1);
+        if (DpmiSwIntHandler(0x31) || c_getESP()!=initial) return 0;
+        c_setVM(0);
         if (!DpmiSwIntHandler(0x31) || c_getESP()!=expected) {
             wsprintfA(line,"FAIL DPMI stack=%u handler=%u ESP=%lx expected=%lx\n",
                 big,wide,c_getESP(),expected);
@@ -977,6 +981,23 @@ static int dosx_bios_selector(void)
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff ||
         ((LDT_ENTRY *)(IntelBase+firstLdt))[0x40>>3].LimitLow!=0x123)return 0;
+    {
+        extern void SetDescriptorBase(USHORT, ULONG);
+        extern USHORT LdtSel;
+        /* Map the editable LDT and change a selector already cached in DS. */
+        LdtSel=0x97;
+        Ldt[LdtSel>>3]=Ldt[0x40>>3];
+        Ldt[LdtSel>>3].BaseLow=0x5000;
+        SetShadowDescriptorEntries(0x90,1);
+        c_setDS(0x47);
+        if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0x123)return 0;
+        SetDescriptorBase(0x47,0x23450);
+        {char msg[110];wsprintfA(msg,"DOSX LDT baseLow=%x cached DS=%lx\n",
+            ((LDT_ENTRY *)(IntelBase+firstLdt))[0x40>>3].BaseLow,c_getDS_BASE()); report(msg);}
+        if(c_getDS_BASE()!=0x23450 || c_getDS_LIMIT()!=0x123)return 0;
+        c_setDS(0x40);
+        if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff)return 0;
+    }
     c_setGDT_BASE_LIMIT(0x4000,0xff);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x50000 || c_getDS_LIMIT()!=0x1234)return 0;
