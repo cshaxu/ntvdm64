@@ -199,14 +199,7 @@ as S10. The subsequent items move forward by one.
   Compare Me GRPCONV with 3.1 File Manager and 95/98 My Computer.
   Distinguish generic IOCTL dispatch, absolute reads/writes and volume
   open failures. Record each request before thread-local deduplication.
-- P2 should return the existing unsupported-function result for 440Dh
-  CX=0872h before missing disk metadata can produce a warning. Decide
-  separately whether a failed boot-sector probe warrants a silent
-  error. Preserve supported operations, actual writes and volume errors.
-  Measure any necessary XP mirror change before implementation.
-- P3 checks Me GRPCONV through RunOnceEx, all three desktop paths,
-  returned flags and errors, mapped and unmapped drives and genuine
-  disk warnings. This does not certify first login.
+Closed after P1 by owner decision. Keep XP disk warnings and failure codes. Cancel P2 and P3. The diagnostic bypass is not a release change.
 
 #### P1 investigation
 
@@ -239,23 +232,20 @@ The test endpoint was the opened window, not a normal guest shutdown.
 | disktr11 / disktr14 | Me GRPCONV reached the same generic warning. Early invalid function allowed progress to RunOnceEx. |
 | c1098 | 98 My Computer listed drives without intervention or a disk warning in the diag14 invalid-function control. This diagnostic build also has exception tracing. |
 
-### S11 — Registration and localized first login
+The owner reached the Me desktop on O:/drivecme. Retire the planned
+first-login investigation. The historical DLIMPORT observation remains
+in the S9 record and is not a confirmed defect on this installation.
 
-Investigate [the first-login stall](../history/m0-t496-s9-closure.md)
-during media library import, including DLIMPORT and the 0D error after
-manual termination. Require a desktop without intervention or recovery.
-Check RunOnce, RunOnceEx, PostRunOnce, the four crypto DLLs and shell32 in
-actual Setup. Verify that Setup finishes, check State Manager shutdown and
-trace incorrect conversions in registry, disk names, titles and menus.
-Exercise a second locale where available and record missing coverage.
+### S11 — DOS virtual machine and A20
 
-### S12 — DOS virtual machine and A20
+Admit the former S12 as an investigation. Start with an isolated copy
+of O:/drivecme in host-command mode. From the Me MS-DOS prompt launch
+O:/WINNT/EDIT.EXE and O:/WINNT/EDIT.COM separately in a window and
+full screen. Confirm visible entry, exit and another command in the same
+prompt. Distinguish application behavior from an A20 alias test.
+No memory changes without a demonstrated defect.
 
-Keep paged Windows memory accessible while preserving virtual DOS A20
-semantics. Check provider queries, aliases, DOS startup diagnostics, DIR,
-VER, EDIT and EXIT back to Explorer. Regress real DOS, DPMI and Win3.x.
-
-### S13 — Fresh installation, cold boot and release acceptance
+### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
   APPLY, through SETUP, deployment, installed WIN.CMD and each manual restart.

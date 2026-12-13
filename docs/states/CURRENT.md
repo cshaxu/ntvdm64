@@ -26,7 +26,7 @@
 
 [P68](../etc/evidence/t495-s17-p68.md) restored two write continuations. Retained 1847 / 8937. Single publication 5D3E8A80. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S9 closed](../history/m0-t496-s9-closure.md).** Cold mouse and display passed after recovery. [S10](../proposals/proposal-win95-setup-installation-001.md) P1 traced all three disk warnings. 98 and Me use 0872h, 3.1 reads sector zero, 95 My Computer did not warn. P2 pending. Restart stays manual. S11 retains the first-login stall. T495 retains the single local execution slot.
+**M0 T496 [S10 closed, S11 admitted](../proposals/proposal-win95-setup-installation-001.md).** Keep XP warnings. Retire first-login investigation after owner desktop acceptance. S11 P1 checks both EDIT programs in both Me DOS views on a private copy. Restart stays manual. T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
