@@ -24,7 +24,12 @@ input hook. Expected final readiness is 63 with zero faults. The release
 contains no test-only mutation API; PDB_TEST_API is confined to isolated
 fixture builds.
 
-The driver is bound to the registered original, not arbitrary Win95 builds.
+DOSMGR must have a unique DOS+330h store between 35h and 2Ah bytes before
+the allocation return, immediately followed by a DOS+323h store to the next
+dword. Both the allocation arguments and live CurrentPDB pointer must match.
+See the [three-system comparison](../../../../docs/etc/evidence/t496-s6-dosmgr.md).
+
+Other layouts remain unverified.
 Static provenance and experiment history are in the
 [research](../../../../docs/etc/evidence/win95-currentpdb-external-study.md).
 

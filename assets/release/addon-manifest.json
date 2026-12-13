@@ -149,10 +149,10 @@
   "file" : "pdbcmp95.386",
   "id" : "pdbcmp95",
   "source" : "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
-  "sourceSha256" : "5621F09A32C9BABEF58917331F3293358A4EA06E61C44F404B27E8ABDE222488",
+  "sourceSha256" : "F0B158DA576AA1294B7CCBA18233B6BA2BDFE5D4806AE41CA56F56CDAE85508C",
   "validation" : "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
-"sha256":"7EB6D7C41553CCDADAF96C1B41732948711B182E28AD6A5AB104071A9C7480D4"}
+"sha256":"62A6B868C6A561AAFCCB81115C8CDE8D4C7C465448A169372F421F18AEE3D748"}
 ,
 {
   "acceptance" : "candidate",

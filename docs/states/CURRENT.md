@@ -27,10 +27,10 @@
 [P19](../etc/evidence/t495-s17-p19.md) removed redundant WOW leave error preservation.
 Retained scope 1916 / 9448. Package E25F4784 dual-published with 886 units.
 
-**M0 T496 S6 reopened by the owner. P2 in progress.**
+**M0 T496 S6 open. P2 verified. P3 next.**
 [Reopening](../history/m0-t496-s6-closure.md) preserves P1 at 1342ba32a.
-[S6 P2](../proposals/proposal-win95-setup-installation-001.md) reproduced
-the PDBCMP95 halt on Me. P3 owns joint startup. S7 awaits S6 acceptance.
+[S6 P2](../etc/evidence/t496-s6-dosmgr.md) restored DOSMGR readiness on Me.
+95/98 desktops passed. Me reached the KRNL386 memory halt. S7 awaits S6.
 T495 retains the single local execution slot.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.

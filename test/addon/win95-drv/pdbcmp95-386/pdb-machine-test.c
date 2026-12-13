@@ -116,6 +116,42 @@ void run_pdb_unit(machine_bytes payload)
     CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
     CHECK(!machine_get(cpu, fixture.symbols[FAULT]));
     CHECK(machine_get(cpu, fixture.symbols[CALLS]) == 2);
+    /* DOSMGR saves two adjacent DOS pointers before allocating the CB area.
+     * Exercise both observed distances, a middle layout and rejected callers. */
+    static const unsigned distances[] = {0x35, 0x2a, 0x30, 0x36, 0x29, 0x35, 0x35, 0x35, 0x35, 0x35};
+    for (unsigned i = 0; i < sizeof(distances) / sizeof(distances[0]); ++i) {
+        const uint32_t target = 0x12004e, slot = 0x80010, base = DOS + 0x10000;
+        const uint32_t adjacent = slot + (i == 6 ? 8 : 4);
+        const uint32_t initial = base + (i == 7 ? 0x334 : 0x330);
+        uint8_t code[0x50] = {0};
+        unsigned at = sizeof(code) - distances[i];
+        memcpy(code + at, "\x8d\x81\x30\x03\x00\x00\xa3", 7);
+        memcpy(code + at + 7, &slot, 4);
+        memcpy(code + at + 11, "\x8d\x81\x23\x03\x00\x00\xa3", 7);
+        memcpy(code + at + 18, &adjacent, 4);
+        memcpy(code + sizeof(code) - 10, "\x6a\x00\x6a\x64", 4);
+        if (i == 5) code[at + 13] = 0x30; /* duplicate */
+        if (i == 8) code[sizeof(code) - 7] = 0;
+        if (i == 9) code[at + 17] = 0;
+        UC(uc_mem_write(cpu, target - sizeof(code), code, sizeof(code)));
+        machine_put(cpu, fixture.symbols[PA], target);
+        machine_put(cpu, fixture.symbols[READY], 0x3d);
+        machine_put(cpu, fixture.symbols[FAULT], 0);
+        machine_put_word(cpu, 0x703, DOS >> 4);
+        machine_put(cpu, VM + 4, base - DOS);
+        machine_put(cpu, slot, initial);
+        machine_put(cpu, slot + 4, base + 0x323);
+        for (unsigned repeat = 0; repeat < 2; ++repeat) {
+            machine_set(cpu, UC_X86_REG_EFLAGS, 0x246);
+            run(&fixture, AREA, target, VM, 1000);
+            CHECK(machine_get(cpu, slot) == initial + (i < 3 ? 2u : 0u));
+            CHECK(machine_get(cpu, slot + 4) == base + 0x323);
+            CHECK(machine_get(cpu, fixture.symbols[READY]) == (i < 3 ? 0x3fu : 0x3du));
+            CHECK(machine_get(cpu, fixture.symbols[FAULT]) == (i == 7 ? 8u : 0u));
+            CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
+            machine_equal(cpu, target - sizeof(code), code, sizeof(code));
+        }
+    }
     /* Same original cache store, at both observed return distances and
      * an intermediate layout; unrelated or out-of-range stores stay intact. */
     for (unsigned scenario = 0; scenario < 6; ++scenario) {
@@ -193,6 +229,7 @@ void run_pdb(machine_bytes payload, machine_bytes original)
     /* Relocate the existing caller samples inside the private machine. */
     UC(uc_mem_write(cpu, 0x120000, machine_slice(original, 0x19c000, 0x4e), 0x4e));
     machine_put(cpu, 0x120020, 0x80010);
+    machine_put(cpu, 0x12002b, 0x80014);
     UC(uc_mem_write(cpu, 0x13006b, machine_slice(original, 0x8b96b, 0x4b), 0x4b));
     machine_put(cpu, 0x130079, 0x80020);
     for (i = 0; i < _countof(callers); ++i) {

@@ -150,7 +150,7 @@ measured memory, launch evidence and remaining installation gates.
    paired exchange, failure, interruption, unrelated calls and keyboard
    preservation in the machine fixture. Verify isolated 95, 98 and Me
    at 48 MiB. Record the next Me boundary separately from IOS acceptance.
-2. **P2 — DOSMGR (in progress).** In PDBCMP95 validate the real DOSMGR registration and destination semantics.
+2. **P2 — DOSMGR.** [Verified](../etc/evidence/t496-s6-dosmgr.md) on 95, 98 and Me. In PDBCMP95 validate the real DOSMGR registration and destination semantics.
   The observed instruction distances of 35h and 2Ah differ. Do not substitute
   one constant for the other or accept an ambiguous match.
 3. **P3 — Integrated startup.** Recheck Me V86MMGR with the released drivers

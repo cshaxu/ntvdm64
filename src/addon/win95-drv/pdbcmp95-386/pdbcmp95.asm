@@ -116,16 +116,41 @@ cb_area:
  test dword [ready],2
  jnz .chain
  mov esi,[esp+36]
- ; Return address 19C04Eh: check original LEA and adjacent allocation args.
- cmp dword [esi-35h],0330818dh
- jne .chain
- cmp word [esi-31h],0
- jne .chain
- cmp byte [esi-2fh],0a3h
- jne .chain
+ ; DOSMGR's intervening instructions vary. Locate a unique
+ ; LEA EAX,[ECX+330h] / MOV [slot],EAX before the same allocation.
  cmp dword [esi-0ah],0646a006ah
  jne .chain
- mov edi,[esi-2eh]
+ sub esi,35h
+ mov ecx,35h-2ah+1
+ xor edx,edx
+.locate:
+ cmp dword [esi],0330818dh
+ jne .next
+ cmp word [esi+4],0
+ jne .next
+ cmp byte [esi+6],0a3h
+ jne .next
+ test edx,edx
+ jnz .chain
+ mov edx,esi
+.next:
+ inc esi
+ loop .locate
+ test edx,edx
+ jz .chain
+ ; The following DOS+323h store must address the next dword.
+ cmp dword [edx+11],0323818dh
+ jne .chain
+ cmp word [edx+15],0
+ jne .chain
+ cmp byte [edx+17],0a3h
+ jne .chain
+ mov edi,[edx+7]
+ test edi,edi
+ jz .bad
+ lea eax,[edi+4]
+ cmp eax,[edx+18]
+ jne .chain
  mov eax,[edi]
  movzx ecx,word [703h]
  shl ecx,4
