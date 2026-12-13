@@ -1,0 +1,891 @@
+{
+  "decisions": {
+    "X06482": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06483": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06484": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06485": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06486": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06487": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06488": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06489": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06490": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06491": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06492": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06493": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06498": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06499": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06500": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06501": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06502": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06503": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06504": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06505": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06506": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06507": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06508": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06509": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06510": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06511": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06512": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06513": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06517": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06518": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06748": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06751": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06752": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06753": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06771": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06772": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06793": "Capture the completed guest allocation before a copy or callback can fail. XP allocation alone leaks on abort.",
+    "X06794": "Release the captured key exactly once before the shared finalizer. XP free alone leaves the key live. Paired restoration leaks on abort.",
+    "X06758": "MDI acquires a guest record before field copies can fail. Capture it before exposing it to the caller.",
+    "X06764": "Consume the MDI record after HWND result conversion and before outer cleanup using the same slot as acquisition.",
+    "X06808": "XP Notify stores stack length in scratch 1. COPYDATA stores borrowed data there too. Use scratch 2 for heap capture and drop the special skip. Remaining helper block stays open."
+  },
+  "entries": {
+    "X06482": {
+      "id": "X02272",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 107,
+      "current_line": 109,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06483": {
+      "id": "X02273",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 113,
+      "current_line": 115,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06484": {
+      "id": "X02274",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 131,
+      "current_line": 133,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06485": {
+      "id": "X02275",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 137,
+      "current_line": 139,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06486": {
+      "id": "X02276",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 186,
+      "current_line": 188,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06487": {
+      "id": "X02277",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 200,
+      "current_line": 202,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06488": {
+      "id": "X02278",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 238,
+      "current_line": 240,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06489": {
+      "id": "X02279",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 252,
+      "current_line": 254,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06490": {
+      "id": "X02280",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 307,
+      "current_line": 309,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06491": {
+      "id": "X02281",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 314,
+      "current_line": 316,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06492": {
+      "id": "X02282",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 396,
+      "current_line": 398,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06493": {
+      "id": "X02283",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 406,
+      "current_line": 408,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06498": {
+      "id": "X02288",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 541,
+      "current_line": 552,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06499": {
+      "id": "X02289",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 562,
+      "current_line": 573,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06500": {
+      "id": "X02290",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 580,
+      "current_line": 591,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06501": {
+      "id": "X02291",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 586,
+      "current_line": 597,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06502": {
+      "id": "X02292",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 720,
+      "current_line": 731,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06503": {
+      "id": "X02293",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 753,
+      "current_line": 764,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06504": {
+      "id": "X02294",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 817,
+      "current_line": 828,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06505": {
+      "id": "X02295",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 828,
+      "current_line": 839,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06506": {
+      "id": "X02296",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 848,
+      "current_line": 859,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06507": {
+      "id": "X02297",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 856,
+      "current_line": 867,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06508": {
+      "id": "X02298",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 873,
+      "current_line": 884,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06509": {
+      "id": "X02299",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 880,
+      "current_line": 891,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06510": {
+      "id": "X02300",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 895,
+      "current_line": 906,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06511": {
+      "id": "X02301",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 901,
+      "current_line": 912,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06512": {
+      "id": "X02302",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 955,
+      "current_line": 966,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06513": {
+      "id": "X02303",
+      "path": "src/mvdm-host/wow32/wcntl32.c",
+      "kind": "replace",
+      "original_line": 965,
+      "current_line": 976,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06517": {
+      "id": "X02305",
+      "path": "src/mvdm-host/wow32/wcommdlg.c",
+      "kind": "replace",
+      "original_line": 431,
+      "current_line": 433,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06518": {
+      "id": "X02306",
+      "path": "src/mvdm-host/wow32/wcommdlg.c",
+      "kind": "replace",
+      "original_line": 438,
+      "current_line": 440,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06748": {
+      "id": "X02412",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 913,
+      "current_line": 924,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06751": {
+      "id": "X02414",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1002,
+      "current_line": 1017,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06752": {
+      "id": "X02415",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1170,
+      "current_line": 1185,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06753": {
+      "id": "X02416",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1182,
+      "current_line": 1197,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06771": {
+      "id": "X02433",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2041,
+      "current_line": 2072,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06772": {
+      "id": "X02434",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2051,
+      "current_line": 2082,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06793": {
+      "id": "X02452",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2786,
+      "current_line": 2857,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06794": {
+      "id": "X02453",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2805,
+      "current_line": 2876,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06758": {
+      "id": "X02421",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1808,
+      "current_line": 1831,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06764": {
+      "id": "X02426",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 1852,
+      "current_line": 1872,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06808": {
+      "id": "X02466",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "insert",
+      "original_line": 3517,
+      "current_line": 3609,
+      "removed": 0,
+      "added": 114,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "c8c3387c1",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "D06B7880-CD4F-4FAB-9B95-A7816730DDD7",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "3D0D1C55746BDA262F34EF86B109BAD715CC0343453327CF47BF692C9338586A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "E7F87F226D0863E6DE6B3D113F3066DED54355EEBB73B83F7F866ACCA4BC47BE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "C6F22BB27E04AE711CD72A764E2A8B374F7ADC0127296F617B65A54C86E6534B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "08B75A2874450B11ED2DD4F70F32CAABBF6EA0B0531C07B64EF3CC6A0CBE41A1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "95858ADE99ED9E6897116A6B000B1966F85A898FEB264FE0D4C16F3F14D89FCB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "FBC43783DC7C692CC08A8E7C9CA9513479C2717665E555CA3F555EF056108EDD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "82EBB89F134861F409B75500713886B8F721689D65545F05661036F81FA39AEC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "D1396809C36B21E9CA72D097D3583240C7B3D897BCFE5B1965FD202D9981C77A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "9DA0DCBA7838D69D8AF4D450FBB05274CC5B85FC1A77B5B29BF10D5F11C20B58"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "48A4DDB9E9D0798A9586CA0E992096CD1806C2965E5362B53BF9836FF798DAB4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "BBD241EE5DAC5C4A1969C1D258757EF67EB5A988744D2E2536E98AF2C7444C16"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "2DD9F2354687AEFAF11B13EEB8BDDD6858511C026CAC5A894E392300713B1257"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "95277C3FFBE83ED143C3321A635A11F60E77AC56BF3554CF43B4CC230EEE3EBE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "3FB82716C25A600C4B1C8E181A55A45F225C86E9C4471DBB857B98C0DCB3614B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "3FB82716C25A600C4B1C8E181A55A45F225C86E9C4471DBB857B98C0DCB3614B"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 23273,
+    "buildMs": 180628,
+    "executionMs": 119126,
+    "elapsedMs": 265681,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2695,
+      "nonerror_lines": 7307
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 706,
+    "verify": 943,
+    "held": 189
+  },
+  "controls": {
+    "173-old": {
+      "failures": {
+        "FAIL TRANSACTION_NOTIFY_NO_HEAP_FREE": 1,
+        "FAIL TRANSACTION_NOTIFY_ABORT": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1
+      },
+      "families": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "173-slot": {
+      "failures": {},
+      "families": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "175-original": {
+      "failures": {},
+      "families": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "175-paired": {
+      "failures": {
+        "FAIL TRANSACTION_HEAP_ABORT": 19,
+        "FAIL TRANSACTION_COPYBACK_ABORT": 11,
+        "FAIL TRANSACTION_HEAP_PRECALL_COPY_ABORT": 19,
+        "FAIL TRANSACTION_PARTIAL_COPY_RELEASE_ONLY": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1,
+        "FAIL DIALOG_HEAP_LIFETIME": 1
+      },
+      "families": [
+        3,
+        2,
+        3,
+        2,
+        3,
+        2,
+        2,
+        3,
+        2,
+        3,
+        3,
+        3,
+        3,
+        2,
+        3,
+        2,
+        3,
+        3,
+        2
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=52 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "175-restore_alloc": {
+      "failures": {
+        "FAIL GETTEXT_ORIGINAL_QUIRKS": 4,
+        "FAIL GETTEXT_ZERO_UNTOUCHED": 1,
+        "FAIL GETTEXT_ZERO_LEGACY_COPY": 1,
+        "FAIL DLGCODE_RELEASE": 1,
+        "FAIL ASKFORMAT_RELEASE": 1,
+        "FAIL TRANSACTION_HEAP_ABORT": 19,
+        "FAIL TRANSACTION_COPYBACK_ABORT": 38,
+        "FAIL TRANSACTION_HEAP_PRECALL_COPY_ABORT": 19,
+        "FAIL TRANSACTION_PARTIAL_COPY_RELEASE_ONLY": 1,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1,
+        "FAIL DIALOG_HEAP_LIFETIME": 3
+      },
+      "families": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=89 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    },
+    "175-restore_release": {
+      "failures": {
+        "FAIL TRANSACTION_COPYBACK_ABORT": 27,
+        "FAIL TRANSACTION_CONTROL_ABORT": 1,
+        "FAIL DIALOG_NO_INVALID_RELEASE": 2
+      },
+      "families": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "summary": "MESSAGE_CONSTRUCTION failures=30 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+    }
+  },
+  "addonFixed": [
+    "lfncmp95-vdd-request",
+    "tmrcmp98-vdd-clock",
+    "winlogo",
+    "locale",
+    "cab",
+    "grp",
+    "lnk",
+    "pif",
+    "ini",
+    "reg-shared-values",
+    "reg-creg",
+    "pif-hash",
+    "szdd",
+    "winpath",
+    "compat-instructions",
+    "ios-instructions",
+    "mouse-real",
+    "mouse-reflector",
+    "mouse-reentry",
+    "mouse-previous-owner",
+    "fatcmp95-device-request",
+    "sftcon-device-request",
+    "pehook-instructions",
+    "insignia-instructions",
+    "mltitask-instructions",
+    "tmrcmp-instructions",
+    "lfncmp-instructions",
+    "jft-instructions",
+    "lfnjft-instructions",
+    "rmm-instructions",
+    "pdb-instructions",
+    "krnl-instructions",
+    "nlsset-instructions"
+  ],
+  "integration": [
+    {
+      "Gate": "wow-native-launch",
+      "StartMs": 39031,
+      "ElapsedMs": 26626,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-sol-options",
+      "StartMs": 65661,
+      "ElapsedMs": 25061,
+      "CleanupMs": 0,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "StartMs": 39013,
+      "ElapsedMs": 65622,
+      "CleanupMs": 84,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "witness": [
+    "NOTIFY_STACK normal=1 abort=1 copydata=1 errors=0",
+    "MESSAGE_CONSTRUCTION failures=0 scenarios=196 abi=72 scratch_offset=56 scratch_slots=4 parm=16"
+  ]
+}

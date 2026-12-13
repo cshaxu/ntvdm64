@@ -1869,7 +1869,7 @@ BOOL FASTCALL WM32MDICreate(LPWM32MSGPARAMEX lpwm32mpex)
 
 
             lpwm32mpex->lReturn = (LONG)HWND32(LOWORD(lpwm32mpex->lReturn));
-            wow_message_free16(&lpwm32mpex->dwTmp[1], FALSE); /* DIV-349: preserve result conversion order. */
+            wow_message_free16(&lpwm32mpex->dwTmp[2], FALSE); /* DIV-349: preserve result conversion order. */
         }
     }
 
@@ -3609,12 +3609,11 @@ Err:
 
 /* DIVERGENCE(MVDM-HOST-DIV-903): original message lifetime ownership. */
 #include "compat/include/wow_worker_state.h"
-/* ADAPTER-WOW-101: use the original allocators, not a second resource map.
- * dwTmp[1] is the captured heap token except in CREATE/MDICREATE/COPYDATA.
- * No other original converter uses that slot (CB_GETLBTEXT uses dwTmp[0]). */
+/* ADAPTER-WOW-101: capture heap keys in dwTmp[2]. CREATE and clipboard
+ * have dedicated cleanup. XP NOTIFY and COPYDATA use dwTmp[1]. */
 DWORD WINAPI wow_message_heap32(LPWM32MSGPARAMEX message, DWORD value)
 {
-    message->dwTmp[1] = value;
+    message->dwTmp[2] = value;
     return value;
 }
 
@@ -3638,7 +3637,6 @@ static void release_mdi(DWORD *class_key, DWORD *title_key, DWORD *record_key)
 void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
 {
     DWORD value, handle, unlocked;
-    if (message->uMsg == WM_COPYDATA) return; /* Original protocol owns it. */
     if (message->lpfnM32 == WM32Create) {
         __try { release_mdi(&message->dwParam, &message->dwTmp[2], &message->dwTmp[3]); }
         __finally {
@@ -3646,7 +3644,7 @@ void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
             __finally { wow_message_free16(&message->dwTmp[1], FALSE); }
         }
     } else if (message->lpfnM32 == WM32MDICreate) {
-        release_mdi(&message->dwParam, &message->dwTmp[0], &message->dwTmp[1]);
+        release_mdi(&message->dwParam, &message->dwTmp[0], &message->dwTmp[2]);
     } else if (message->lpfnM32 == WM32SizeClipBoard || message->lpfnM32 == WM32WinHelp) {
         value = message->dwParam;
         handle = message->dwTmp[2];
@@ -3658,7 +3656,7 @@ void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
             WOWGlobalUnlockFree16(value);
         }
     } else {
-        wow_message_free16(&message->dwTmp[1], FALSE);
+        wow_message_free16(&message->dwTmp[2], FALSE);
     }
 }
 

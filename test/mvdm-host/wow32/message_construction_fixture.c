@@ -277,6 +277,10 @@ static BOOL fixture_isdialog(HWND w,MSG *m){
 #undef IsDialogMessage
 #define IsDialogMessage fixture_isdialog
 #endif
+#define GetNMHDRextensionSize(p) (++failures,sizeof(*(p)))
+#ifndef NM_LAST
+#define NM_LAST ((UINT)-99)
+#endif
 #include "message_construction_exact_body.h"
 
 static void expect(BOOL condition,const char *name){if(!condition){printf("FAIL %s\n",name);++failures;}}
@@ -417,6 +421,26 @@ static void heap_transactions(void){
   {WM32LBGetItemRect,LB_GETITEMRECT,0,FALSE},{WM32LBAddString,LB_ADDSTRING,0,FALSE},
   {WM32msgSHAREVIOLATION,0xc001,0,FALSE}};
  unsigned i,mode,family_before=0;BYTE payload[256];WM32MSGPARAMEX value;BOOL constructed,trapped;
+ {
+  NMHDR notify={0};DWORD cursor;wow_message_stack scope;
+  reset_case();cursor=task.vpStack;notify.code=(UINT)-2;
+  value=make_message(&notify,WM_NOTIFY,0);value.lpfnM32=WM32Notify;value.fFree=TRUE;
+  expect(WM32Notify(&value) && value.dwTmp[1]==sizeof(notify),"TRANSACTION_NOTIFY_STACK_SIZE");
+  value.fThunk=FALSE;
+  expect(WM32Notify(&value) && task.vpCBStack==cursor && !task.cStackAlloc16,"TRANSACTION_NOTIFY_RETURN");
+  wow_message_unwind32(&value);
+  expect(!bad_foreign && !release_calls,"TRANSACTION_NOTIFY_NO_HEAP_FREE");
+  reset_case();wow_message_stack_enter(&scope);cursor=task.vpCBStack;
+  value=make_message(&notify,WM_NOTIFY,0);value.lpfnM32=WM32Notify;
+  expect(WM32Notify(&value),"TRANSACTION_NOTIFY_CONSTRUCT");
+  wow_message_finish32(&value,&scope);
+  expect(!bad_foreign && !release_calls && task.vpCBStack==cursor && !task.cStackAlloc16,"TRANSACTION_NOTIFY_ABORT");
+  reset_case();value=make_message(&notify,WM_COPYDATA,0);value.lpfnM32=WM32CopyData;
+  value.dwTmp[1]=(DWORD)&notify;
+  wow_message_unwind32(&value);
+  expect(!bad_foreign && !release_calls,"TRANSACTION_COPYDATA_BORROWED_POINTER");
+  printf("NOTIFY_STACK normal=1 abort=1 copydata=1 errors=%u\n",failures);
+ }
  for(i=0;i<ARRAYCOUNT(cases);++i)for(mode=0;mode<5;++mode){
   if(!mode)family_before=failures;
   reset_case();memset(payload,0,sizeof(payload));memcpy(payload,"abc",4);
@@ -554,7 +578,7 @@ static void stack_transactions(void){
   expect(task.vpCBStack==old,"TRANSACTION_NESTED_STACK_OUTER");}
  reset_case();{WM32MSGPARAMEX value=make_message("text",WM_GETTEXT,8);value.lpfnM32=WM32GetText;
   expect(WM32GetText(&value),"TRANSACTION_TERMINAL_CONSTRUCT");worker_live=FALSE;current_task=(PTD)(ULONG_PTR)1;
-  wow_message_unwind32(&value);expect(!value.dwTmp[1] && !release_calls && owned()==1,"TRANSACTION_TERMINAL_ABANDON_NOT_FALSE_FREE");}
+  wow_message_unwind32(&value);expect(!value.dwTmp[2] && !release_calls && owned()==1,"TRANSACTION_TERMINAL_ABANDON_NOT_FALSE_FREE");}
  reset_case();
 }
 static void hook_completion_probe(void) {

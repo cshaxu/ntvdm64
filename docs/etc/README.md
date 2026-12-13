@@ -3507,3 +3507,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P74](evidence/t495-s17-p74.md) covers reverse CBT ownership.
 - [T495 S17 P75](evidence/t495-s17-p75.md) covers reverse message failure status.
 - [T495 S17 P76](evidence/t495-s17-p76.md) covers DDE post ownership.
+- [T495 S17 P77](evidence/t495-s17-p77.md) covers notification and heap ownership.

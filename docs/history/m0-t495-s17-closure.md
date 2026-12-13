@@ -324,3 +324,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P76
 
 [DDE post records](../etc/evidence/t495-s17-p76.md) covered eighteen points. Ledger 3375 / 34852, retained 1838 / 8886. Single publication by owner instruction. S17 continues in P77.
+
+## Reopened P77
+
+[Heap controls](../etc/evidence/t495-s17-p77.md) covered 41 points. Ledger 3375 / 34850, retained 1838 / 8884. Single publication by owner instruction. S17 continues in P78.

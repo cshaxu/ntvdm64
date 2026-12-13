@@ -12,6 +12,7 @@ export function assertWowMessageWitness(output, transaction) {
     assert.match(output, /COMBO_DIR modes=4 errors=0 exact_functions=2 guest_proof=0/);
     assert.match(output, /MESSAGE_CONSTRUCTION failures=0 scenarios=\d+ abi=72 scratch_offset=56 scratch_slots=4 parm=16/);
     if (!transaction) return;
+    assert.match(output, /NOTIFY_STACK normal=1 abort=1 copydata=1 errors=0/);
 
     assert.match(output, /TRANSACTION_GROUP errors=0 heap_families=19 nested=1 global_locks=1 stack=1 cbt=1 guest_proof=0/);
     assert.equal([...output.matchAll(/^HOOK_COMPLETION family=([01]) mode=([0-3]) trapped=([01]) restored=([01])\r?$/gm)].length,
