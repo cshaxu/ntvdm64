@@ -936,6 +936,7 @@ static int dosx_bios_selector(void)
     extern NTSTATUS VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
     extern NTSTATUS VdmFreeVirtualMemory(ULONG);
     ULONG firstGdt, firstLdt, available, largest, reserved;
+    const ULONG tableBytes=2*8192*sizeof(LDT_ENTRY);
     ULONG *guest=(ULONG *)c_GetPhyAdd(0x4000);
     ZeroMemory(guest,0x100);
     guest[0x40/4]=0x00001234; guest[0x44/4]=0x0000f205;
@@ -946,6 +947,7 @@ static int dosx_bios_selector(void)
     c_sas_disable_20_bit_wrapping();
     Ldt=(LDT_ENTRY *)c_GetPhyAdd(0x5000);LdtMaxSel=0xf8;
     ZeroMemory(Ldt,0x100);
+    Ldt[0x80>>3].BaseLow=0x3456;
     FillMemory(&Ldt[0x40>>3],sizeof(LDT_ENTRY),0xc5);
     Cpu40GdtShadowAddress=Cpu40LdtShadowAddress=0;
     if(VdmQueryFreeVirtualMemory(&available,&largest)!=0 || !largest ||
@@ -954,9 +956,16 @@ static int dosx_bios_selector(void)
     DpmiCpu40BindDescriptorTables();
     if(VdmFreeVirtualMemory(reserved)!=0 || c_getLDT_SELECTOR()!=0 ||
         Cpu40GdtShadowAddress || Cpu40LdtShadowAddress)return 0;
+    /* Free decommits pages. Recreate already backed, nonzero guest RAM. */
+    if(largest<tableBytes || !VirtualAlloc((PVOID)(IntelBase+reserved),
+        tableBytes,MEM_COMMIT,PAGE_READWRITE))return 0;
+    FillMemory((PVOID)(IntelBase+reserved),tableBytes,0xa5);
     DpmiCpu40BindDescriptorTables();
-    if(!Cpu40GdtShadowAddress)return 0;
+    if(!Cpu40GdtShadowAddress || !Cpu40LdtShadowAddress)return 0;
     firstGdt=Cpu40GdtShadowAddress; firstLdt=Cpu40LdtShadowAddress;
+    if(firstGdt!=reserved || firstLdt-firstGdt>tableBytes-0x88 ||
+        ((LDT_ENTRY *)(IntelBase+firstGdt))[0x80>>3].BaseLow!=0x3456 ||
+        ((LDT_ENTRY *)(IntelBase+firstLdt))[0x80>>3].BaseLow!=0)return 0;
     if(firstLdt!=firstGdt+c_getLDT_LIMIT()+1 || c_getLDT_BASE()!=firstLdt)return 0;
     c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,0xff);c_setCPL(3);
     c_setDS(0x40);
@@ -964,11 +973,11 @@ static int dosx_bios_selector(void)
         Ldt[0x40>>3].BaseLow!=0xc5c5)return 0;
     /* A real WOW update of LDT 0047 must not overwrite fixed GDT 0040. */
     Ldt[0x40>>3] = ((LDT_ENTRY *)(IntelBase+Cpu40GdtShadowAddress))[0x40>>3];
-    Ldt[0x40>>3].LimitLow=0;
+    Ldt[0x40>>3].LimitLow=0x123;
     SetShadowDescriptorEntries(0x40,1);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff ||
-        ((LDT_ENTRY *)(IntelBase+Cpu40LdtShadowAddress))[0x40>>3].LimitLow!=0)return 0;
+        ((LDT_ENTRY *)(IntelBase+Cpu40LdtShadowAddress))[0x40>>3].LimitLow!=0x123)return 0;
     c_setGDT_BASE_LIMIT(0x4000,0xff);
     c_setDS(0x40);
     if(c_getDS_BASE()!=0x50000 || c_getDS_LIMIT()!=0x1234)return 0;

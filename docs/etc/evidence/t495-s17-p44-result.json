@@ -1,0 +1,307 @@
+{
+  "package": "C7CA3DD7-C8C3-433D-BCBA-7FEC96E3A88A",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "A66B6AD8C0939FCC194FC705A830B86400C7341D30F47643C9FC8620C80B0D26",
+  "base": "e3a1b5cef",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1462,
+      "buildMs": 194982,
+      "executionMs": 89342,
+      "elapsedMs": 231697
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35363
+  ],
+  "review": [
+    1909,
+    9385
+  ],
+  "reviewState": {
+    "proven": 312,
+    "pending": 1573,
+    "held": 24
+  },
+  "isolated": {
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "6b453d4e8549582b819cbf8868bd98c5d8e67ac2faba6cae5e9c01b4cb87bd92"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      },
+      "486": {
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "now486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noCopy486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldNoCopy486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noLdtWrite486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldNoLdtWrite486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noGdtWrite486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "noBiosGuard486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "noZero486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "now386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noCopy386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldNoCopy386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noLdtWrite386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "oldNoLdtWrite386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "noGdtWrite386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "noBiosGuard386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "noZero386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "fieldnow486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "firstGdt=110000 firstLdt=11fff8 previous=00\\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "fieldnoZero486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": [
+          "firstGdt=110000 firstLdt=11fff8 previous=a5\\n"
+        ]
+      },
+      "fieldnow386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "firstGdt=110000 firstLdt=11fff8 previous=00\\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "fieldnoZero386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": [
+          "firstGdt=110000 firstLdt=11fff8 previous=a5\\n"
+        ]
+      },
+      "fullnow486ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "fullnoCopy486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoLdtWrite486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoGdtWrite486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoBiosGuard486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoZero486ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnow386ccpu-monitor-boundary-test": {
+        "exit": 0,
+        "markers": [
+          "PASS DOSX IDT bind, rebind, absent, short and republished descriptor",
+          "PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+        ]
+      },
+      "fullnoCopy386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoLdtWrite386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoGdtWrite386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoBiosGuard386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      },
+      "fullnoZero386ccpu-monitor-boundary-test": {
+        "exit": 1,
+        "markers": []
+      }
+    },
+    "case": 186,
+    "callers": {
+      "386": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      },
+      "486": {
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}
