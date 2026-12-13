@@ -557,7 +557,7 @@ Object.assign(profiles, {
                 ['wow-signature-mode', 'DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined'],
                 ['pm-fault-failure', 'DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1'],
                 ['pm-fault-vector14', 'DPMI_PM_VECTOR14_FRAME_OK'],
-                ['hardware-owner', 'DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1'],
+                ['hardware-owner', 'DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1'],
                 ['monitor-tib-layout', 'DPMI_MONITOR_TIB_LAYOUT_OK']
             ].map(([name, marker]) => one('dpmi-swint-selected', [marker], { name, args: () => ['--' + name] }))
         ], after: ['src/mvdm-host/dpmi32/dpmiint.c', 'src/mvdm-host/dpmi32/stack.c',
@@ -567,7 +567,9 @@ Object.assign(profiles, {
     },
     'pm-entry-contract': {
         unitComponent: 'mvdm-host', worker: true, cases: [one('pm-entry-contract')],
-        after: ['src/mvdm-host/dpmi32/modesw.c', 'test/mvdm-host/dpmi32/pm_entry_contract_fixture.c']
+        artifacts: ['pm_entry_body.inc', 'pm_idt.inc'],
+        after: ['src/mvdm-host/dpmi32/modesw.c', 'src/mvdm-host/dpmi32/data.c',
+            'src/mvdm-host/inc/dpmi.h', 'test/mvdm-host/dpmi32/pm_entry_contract_fixture.c']
     },
     'dpmi-buffer-state': {
         unitComponent: 'mvdm-host',

@@ -11,11 +11,12 @@
 #define getMODE() (msw & MSW_PE)
 #define MSW_PE 1u
 #define EFLAGS_NT_MASK 0x4000u
-#define LDT_SIZE 8192u
+#include "dpmi.h"
 static BYTE frame[16];
 static ULONG flags, msw, cs, ss, ds, es, fs, gs, eip, esp, cpl;
 static ULONG Cpu40GdtShadowAddress, gdt, idt;
-static BOOL valid_idt;
+static LDT_ENTRY table[32];
+static ULONG IntelBase;
 static unsigned writes, reentries, bad_order;
 #define getSS() ((USHORT)ss)
 #define getSP() ((USHORT)esp)
@@ -42,12 +43,10 @@ static PCHAR VdmMapFlat(USHORT segment, ULONG offset, ULONG pm) {
     return (PCHAR)frame;
 }
 static void c_setGDT_BASE_LIMIT(ULONG base, USHORT limit) {
-    if (msw & MSW_PE || limit != 65535) ++bad_order;
+    if (msw & MSW_PE || limit != 0xfff7) ++bad_order;
     gdt=base;
 }
-static BOOL DpmiCpu40GetDosxIdtDescriptor(PULONG base, PUSHORT limit) {
-    *base=0x22000; *limit=0x7ff; return valid_idt;
-}
+#include "pm_idt.inc"
 static void c_setIDT_BASE_LIMIT(ULONG base, USHORT limit) {
     if (msw & MSW_PE || limit != 0x7ff) ++bad_order;
     idt=base;
@@ -65,24 +64,31 @@ static BOOL mvdm_softpc_wow_page_domain_reenter_protected(void) {
 
 int main(void) {
     ULONG input;
+    LDT_ENTRY *gate = &table[0x88 >> 3];
     unsigned test, failed=0;
     USHORT ds0=0x167, ss0=0x17f, cs0=0xcf;
     ULONG ip0=0x1101, sp0=0xff0;
+    IntelBase=(ULONG)(ULONG_PTR)table - 0x11000;
+    gate->HighWord.Bits.Pres=1;
+    gate->BaseLow=0x2000;
+    gate->HighWord.Bytes.BaseMid=2;
     memcpy(frame,&ds0,2); memcpy(frame+2,&sp0,4);
     memcpy(frame+6,&ss0,2); memcpy(frame+8,&ip0,4);
     memcpy(frame+12,&cs0,2);
     /* Exhaust every low FLAGS combination, including NT absent/present,
      * both IF states, every IOPL and arithmetic/direction flags. */
-    for(test=0;test<131072+2;test++) {
+    for(test=0;test<131072+3;test++) {
         input=test<131072 ? test : 0x7297u;
         flags=input; msw=0x10; ss=0x1000; esp=0x20;
         cs=ds=es=fs=gs=0x1000; cpl=0; eip=0;
-        writes=reentries=bad_order=0; gdt=idt=0;
-        valid_idt=test!=131072;
+        writes=reentries=bad_order=0; gdt=0x44000; idt=0x55000;
+        gate->HighWord.Bits.Pres=test!=131072;
+        gate->LimitLow=test==131074 ? 0x7fe : 0x7ff;
         Cpu40GdtShadowAddress=test==131073 ? 0 : 0x11000;
         switch_to_protected_mode();
-        if (!valid_idt) {
-            failed += flags!=input || msw!=0x10 || writes || reentries;
+        if (test>=131072) {
+            failed += flags!=input || msw!=0x10 || writes || reentries ||
+                gdt!=0x44000 || idt!=0x55000;
         } else {
             failed += flags!=(input & ~(EFLAGS_NT_MASK | EFLAGS_RF_MASK)) || msw!=0x11 ||
                 cs!=cs0 || ss!=ss0 || ds!=ds0 || es || fs || gs ||
@@ -91,6 +97,6 @@ int main(void) {
         }
         failed += bad_order!=0;
     }
-    printf("PM_ENTRY_CONTRACT cases=%u failed=%u (mock-boundary, not CPU execution)\n",test,failed);
+    printf("PM_ENTRY_CONTRACT cases=%u failed=%u (production IDT reader, mock CPU)\n",test,failed);
     return failed!=0;
 }

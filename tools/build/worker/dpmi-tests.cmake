@@ -49,10 +49,13 @@ foreach(entry IN ITEMS SetPMExec switch_to_protected_mode)
   string(SUBSTRING "${tail}" 0 ${length} function_body)
   string(APPEND body "${function_body}\n")
 endforeach()
+ntvdm_source_projection(pm_idt.inc "${NTVDM_REPO}/src/mvdm-host/dpmi32/data.c"
+  "BOOL\nDpmiCpu40GetDosxIdtDescriptor(" "#line 156" "" TRUE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/pm_entry_body.inc" CONTENT "${body}" @ONLY)
 worker_unit("obj/tests/pm-entry-contract.obj"
   "${NTVDM_REPO}/test/mvdm-host/dpmi32/pm_entry_contract_fixture.c"
-  "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "pm_entry_body.inc")
+  "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\" /I\"${NTVDM_REPO}/src/mvdm-host/inc\""
+  "pm_entry_body.inc" "pm_idt.inc")
 worker_link("pm-entry-contract.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/pm-entry-contract.obj")
 worker_group(pm-entry-contract "pm-entry-contract.exe")

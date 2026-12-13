@@ -149,16 +149,20 @@ int main(int argc, char **argv){
     msw=1; flags=0x302; sp=0x100; ip=0x30;
     Cpu40GdtShadowAddress=active_gdt=0x1000;
     Cpu40LdtShadowAddress=active_ldt=0x2000;
-    for(mode=0;mode<4;mode++) {
+    for(mode=0;mode<5;mode++) {
       Ldt=mode==0 ? NULL : descriptors;
       Idt=mode==1 ? NULL : descriptors;
       active_gdt=mode==2 ? 0x3000 : 0x1000;
       active_ldt=mode==3 ? 0x4000 : 0x2000;
+      if(mode==4) {
+        Cpu40GdtShadowAddress=active_gdt=0;
+        Cpu40LdtShadowAddress=active_ldt=0;
+      }
       CHECK(!DpmiHwIntHandler(8));
       CHECK(flags==0x302 && sp==0x100 && ip==0x30 && dispatches==0 &&
             LockedPMStackCount==0 && mappings==0);
     }
-    puts("DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1");
+    puts("DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1");
     return 0;
   }
   if(argc==2 && !strcmp(argv[1],"--wow-signature-mode")) {
@@ -205,6 +209,10 @@ int main(int argc, char **argv){
     descriptors[1].HighWord.Bits.Pres=1; descriptors[2].LimitLow=0xffff;
     LockedPMStackSel=0x17; LockedPMStackCount=0; CurrentAppFlags=0;
     DpmiFaultHandlers[14].CsSelector=0x0f; DpmiFaultHandlers[14].Eip=0x555;
+    active_gdt+=8;
+    CHECK(!DpmiFaultHandler(14, 2));
+    CHECK(!mappings && !LockedPMStackCount && sp==0x200 && flags==0x3302);
+    active_gdt=Cpu40GdtShadowAddress;
     CHECK(DpmiFaultHandler(14, 2));
     CHECK(flags==0x3002 && ss==0x17 && sp==0xfd0 && cs==0x0f && ip==0x555);
     CHECK(*(USHORT *)(memory+0xfd4)==2 && *(USHORT *)(memory+0xfd6)==0x1234 &&
@@ -217,6 +225,10 @@ int main(int argc, char **argv){
   if (argc != 1) return 2;
   msw=1; descriptors[2].LimitLow=0xffff; CHECK(!DpmiSwIntHandler(0x31)); CHECK(mappings==0 && flags==0x4321);
   descriptors[1].HighWord.Bits.Pres=1; DpmiInterruptHandlers[0x31].CsSelector=15;
+  active_ldt+=8;
+  CHECK(!DpmiSwIntHandler(0x31));
+  CHECK(!mappings && !dispatches && sp==0x100 && flags==0x4321);
+  active_ldt=Cpu40LdtShadowAddress;
   CHECK(DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);
   CHECK(sp==0xfa && *(USHORT *)(memory+0xfa)==0x30);
   msw=1; sp=2; descriptors[2].LimitLow=0xffff;

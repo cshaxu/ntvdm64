@@ -64,3 +64,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P11
 
 [INT21 controls](../etc/evidence/t495-s17-p11.md) exercise flag, selector and packet semantics. Ledger 3458 / 35457, retained scope 1915 / 9479. S17 continues in P12. No Full closure claimed.
+
+## Reopened P12
+
+[DPMI context controls](../etc/evidence/t495-s17-p12.md) cover GDT and IDT publication and interrupt dispatch. Ledger 3458 / 35454, retained scope 1915 / 9476. S17 continues in P13. No Full closure claimed.

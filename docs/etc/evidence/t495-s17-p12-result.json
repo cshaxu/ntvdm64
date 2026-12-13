@@ -1,0 +1,55 @@
+{
+  "package": "E7040DFB-2F79-40FA-99B8-E9B30937517C",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "0156774FEC4612C4844C017D990419ED57BC14D075718569578E8E9C91691D38",
+  "base": "5f2da7ebe",
+  "units": {
+    "passed": 884,
+    "byCpu": {
+      "spc486": 625,
+      "spc386": 259
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 271,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 74
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35454
+  ],
+  "review": [
+    1915,
+    9476
+  ],
+  "reviewState": {
+    "proven": 69,
+    "pending": 1822,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/modesw.c": {
+      "candidate": "c6b820d930627623733ff1052639716be1a81a17c56c88cedbc6a3cb16733299"
+    },
+    "src/mvdm-host/dpmi32/dpmiint.c": {
+      "candidate": "3370b61b6a3e52ad1298f36c738e34c38f8d7d6750bd44768537bbc04ef15582"
+    }
+  },
+  "extraSpc386": 6,
+  "pmCases": 131075,
+  "preChangeFailures": 2,
+  "postChangeFailures": 0
+}

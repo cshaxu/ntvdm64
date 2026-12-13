@@ -245,11 +245,10 @@ Return Value:
     ULONG idtBase;
     USHORT idtLimit;
 
-    if (Cpu40GdtShadowAddress)
-        c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,
-            (USHORT)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));
     if (!DpmiCpu40GetDosxIdtDescriptor(&idtBase, &idtLimit))
         return;
+    c_setGDT_BASE_LIMIT(Cpu40GdtShadowAddress,
+        (USHORT)(LDT_SIZE * sizeof(LDT_ENTRY) - 1));
     c_setIDT_BASE_LIMIT(idtBase, idtLimit);
     SetPMExec();
 #line 231
