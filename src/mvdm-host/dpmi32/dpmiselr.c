@@ -508,7 +508,6 @@ VOID DpmiCpu40BindDescriptorTables(VOID)
     }
     setLDT_SELECTOR(4);
     c_setLDT_BASE_LIMIT(Cpu40GdtShadowAddress + Cpu40TableBytes, Cpu40TableBytes - 1);
-
 }
 
 #line 484

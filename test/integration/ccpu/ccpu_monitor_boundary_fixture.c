@@ -839,6 +839,30 @@ static int dpmi_ownership_rejection(void)
             *state!=(0x801 | (entry ? VIRTUAL_INTERRUPT_BIT : 0)))return 0;
     }
     report("PASS CLI/STI virtual and CPU IF transitions\n");
+    {
+        extern void DpmiGetFastBopEntry(void);
+        extern USHORT c_getDX(void), c_getES(void);
+        dpmi_scalar_setup(FALSE,0xffff);
+        c_setBX(0x1234); c_setES(0x27);
+        DpmiGetFastBopEntry();
+        if(c_getBX() || c_getDX() || c_getES())return 0;
+        report("PASS CCPU declines native fast BOP\n");
+    }
+    /* ModR/M C3 selects EBX for both directions of a CR0 move. */
+    for(entry=0;entry<2;++entry) {
+        extern ULONG c_getEBX(void), c_getECX(void);
+        extern void c_setECX(ULONG);
+        UCHAR code[]={0x0f,entry ? 0x22 : 0x20,0xc3};
+        ULONG cr;
+        dpmi_scalar_setup(FALSE,0xffff);
+        cr=c_getCR0();
+        c_setECX(cr^8u); c_setEBX(cr^4u);
+        CopyMemory(c_GetPhyAdd(0xf1000),code,sizeof(code));
+        if(!DpmiFaultHandler(13,0) || c_getEIP()!=0x1003 ||
+           c_getECX()!=(cr^8u) || c_getEBX()!=(entry ? cr^4u : cr) ||
+           c_getCR0()!=(entry ? cr^4u : cr))return 0;
+    }
+    report("PASS CR0 moves select EBX and preserve ECX\n");
     report("PASS DPMI three-entry ownership rejection and frame rollback\n");
     return 1;
 }
@@ -1072,7 +1096,7 @@ static int dosx_bios_selector(void)
     extern NTSTATUS VdmAllocateVirtualMemory(PULONG, ULONG, BOOL);
     extern NTSTATUS VdmFreeVirtualMemory(ULONG);
     ULONG firstGdt, firstLdt, available, largest, reserved;
-    const ULONG tableBytes=2*8192*sizeof(LDT_ENTRY);
+    const ULONG tableBytes=2*TestDosxTableBytes;
     ULONG *guest=(ULONG *)c_GetPhyAdd(0x4000);
     ZeroMemory(guest,0x100);
     guest[0x40/4]=0x00001234; guest[0x44/4]=0x0000f205;
@@ -1096,9 +1120,17 @@ static int dosx_bios_selector(void)
     if(largest<tableBytes || !VirtualAlloc((PVOID)(IntelBase+reserved),
         tableBytes,MEM_COMMIT,PAGE_READWRITE))return 0;
     FillMemory((PVOID)(IntelBase+reserved),tableBytes,0xa5);
+    /* Previously committed RAM may contain a usable, unpublished selector. */
+    CopyMemory((PVOID)(IntelBase+reserved+tableBytes/2+0x80),guest+0x40/4,8);
     DpmiCpu40BindDescriptorTables();
     if(!Cpu40GdtShadowAddress)return 0;
     firstGdt=Cpu40GdtShadowAddress; firstLdt=c_getLDT_BASE();
+    {
+        int stale=c_setDS(0x87);
+        char line[80];
+        wsprintfA(line,"DOSX unpublished selector load=%d\n",stale);report(line);
+        if(!stale)return 0;
+    }
     if(firstGdt!=reserved || firstLdt-firstGdt>tableBytes-0x88 ||
         ((LDT_ENTRY *)(IntelBase+firstGdt))[0x80>>3].BaseLow!=0x3456 ||
         ((LDT_ENTRY *)(IntelBase+firstLdt))[0x80>>3].BaseLow!=0)return 0;
@@ -1159,6 +1191,17 @@ static int dosx_bios_selector(void)
         if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff ||
             base != 0x9000) return 0;
         idt->BaseLow = 0xa000;
+        /* InitLDT maps the DOSX LDT alias before entering the binder. */
+        Ldt[0xd0>>3]=Ldt[0x90>>3];
+        SetShadowDescriptorEntries(0xd0,1);
+        {
+            extern void DpmiInitLDT(void), c_setECX(ULONG), c_setEDI(ULONG);
+            c_setEAX(0xd7); c_setECX(0xf8); c_setEDI(0xe0);
+            DpmiInitLDT();
+            if(Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000))return 0;
+        }
+        if(c_getLDT_SELECTOR()!=4 || c_getLDT_LIMIT()!=firstLdt-firstGdt-1)return 0;
+        report("PASS InitLDT via DOSX alias\n");
         c_setLDT_SELECTOR(0);
         c_setLDT_BASE_LIMIT(0,0);
         DpmiCpu40BindDescriptorTables();

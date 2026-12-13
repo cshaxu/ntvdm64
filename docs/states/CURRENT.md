@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P56 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P57 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P56 |
+| Identifier Mode | Ordinary T495 S17 P57 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review DPMI register tables, fast BOP and descriptor publication |
+| Objective | Review i386 DPMI descriptor and debug service boundaries |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P56 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P57 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | C-VID CPU and private vector consumers in supported profiles |
 
-[P55](../etc/evidence/t495-s17-p55.md) removed redundant LOCK rejection and verified instruction boundaries.
-Retained scope 1906 / 9346. Package 262F645C dual-published with 886 units and dual CPU descriptor controls.
+[P56](../etc/evidence/t495-s17-p56.md) verified DPMI register selection and descriptor lifetime, holding final LDT rebinding for review.
+Retained scope 1906 / 9345. Package C0171DF2 dual-published with 886 units and dual CPU descriptor controls.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

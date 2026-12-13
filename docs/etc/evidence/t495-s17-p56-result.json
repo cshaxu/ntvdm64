@@ -1,0 +1,1021 @@
+{
+  "package": "C0171DF2-9D6A-4118-9954-C65B078A34A3",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "E18F4556D9EC806461AD3245476111FC4378FCEC6411762205D7467518BEC6F5",
+  "base": "e14d46765",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1162,
+      "buildMs": 169983,
+      "executionMs": 90741,
+      "elapsedMs": 204210
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3448,
+    35318
+  ],
+  "review": [
+    1906,
+    9345
+  ],
+  "reviewState": {
+    "proven": 367,
+    "pending": 1514,
+    "held": 25
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiselr.c": "a6633acbfbb3bda31d46f7956a073068fed14d75f3d35059e36f375705f25f33",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "5866af9ae5ba8d64f084c37df51eda9505f6d2cda5126da82e610edd03f3d2bf"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "_DpmiDispatchTable2": [
+          "_DpmiInitLDT",
+          "0x601b20",
+          "0x55d9b0"
+        ],
+        "_DpmiDispatchTable3": [
+          "_DpmiGetFastBopEntry",
+          "0x601b24",
+          "0x55e5b0"
+        ],
+        "_GetRegisterByIndex3": [
+          "_getEBX",
+          "0x601b98",
+          "0x4996c0"
+        ],
+        "_SetRegisterByIndex3": [
+          "_setEBX",
+          "0x601bb8",
+          "0x499a00"
+        ],
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "_DpmiDispatchTable2": [
+          "_DpmiInitLDT",
+          "0x602b60",
+          "0x55e560"
+        ],
+        "_DpmiDispatchTable3": [
+          "_DpmiGetFastBopEntry",
+          "0x602b64",
+          "0x55f160"
+        ],
+        "_GetRegisterByIndex3": [
+          "_getEBX",
+          "0x602bd8",
+          "0x49a200"
+        ],
+        "_SetRegisterByIndex3": [
+          "_setEBX",
+          "0x602bf8",
+          "0x49a540"
+        ],
+        "vector": 1
+      }
+    },
+    "controls": {
+      "reglive486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "reglive486150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "reglive486155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regget486185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regget486150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regget486155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regset486185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regset486150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regset486155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regboth486185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regboth486150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regboth486155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "reglive386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "reglive386150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "reglive386155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regget386185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regget386150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regget386155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regset386185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regset386150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regset386155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "regboth386185": [
+        1,
+        "PASS CLI/STI virtual and CPU IF transitions\n"
+      ],
+      "regboth386150": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001003\n"
+      ],
+      "regboth386155": [
+        0,
+        "DPMI_REMAPPED_CODE handled=1 eip=00001002\n"
+      ],
+      "finallive486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "finallive486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalclean486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "finalclean486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalnoZero486186": [
+        1,
+        "DOSX unpublished selector load=0\n"
+      ],
+      "finalnoBind486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalnoFail486186": [
+        1,
+        ""
+      ],
+      "finalnoBios486186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoCopy486186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoSel486186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoCache486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "finalxpLdt486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalxpFast486": [
+        "link",
+        "softpc-fixture-bindings.lib(physical_mapping.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance\ndpmimscr.obj : error LNK2001: unresolved external symbol _GetFastBopEntryAddress\nO:\\repos.hobby\\ntvdm64\\build\\s17p56\\finalxpFast486\\ccpu-monitor-boundary-test.exe : fatal error LNK1120: 1 unresolved externals\n"
+      ],
+      "finallive386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "finallive386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalclean386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "finalclean386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalnoZero386186": [
+        1,
+        "DOSX unpublished selector load=0\n"
+      ],
+      "finalnoBind386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalnoFail386186": [
+        1,
+        ""
+      ],
+      "finalnoBios386186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoCopy386186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoSel386186": [
+        1,
+        "DOSX unpublished selector load=13\n"
+      ],
+      "finalnoCache386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "finalxpLdt386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "finalxpFast386": [
+        "link",
+        "softpc-fixture-bindings.lib(physical_mapping.obj) : MSIL .netmodule or module compiled with /GL found; restarting link with /LTCG; add /LTCG to the link command line to improve linker performance\ndpmimscr.obj : error LNK2001: unresolved external symbol _GetFastBopEntryAddress\nO:\\repos.hobby\\ntvdm64\\build\\s17p56\\finalxpFast386\\ccpu-monitor-boundary-test.exe : fatal error LNK1120: 1 unresolved externals\n"
+      ],
+      "shortlive486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "shortlive486186": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "shortnoBind486186": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\n"
+      ],
+      "shortlive386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "shortlive386186": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "shortnoBind386186": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\n"
+      ],
+      "386matrix181": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386matrix189": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386matrix190": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386deployedCase182": "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n",
+      "386deployedCase185": "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n",
+      "386deployedCase186": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n",
+      "386deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "386deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n",
+      "486matrix181": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486matrix189": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486matrix190": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486deployedCase182": "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n",
+      "486deployedCase185": "PASS CLI/STI virtual and CPU IF transitions\nPASS CCPU declines native fast BOP\nPASS CR0 moves select EBX and preserve ECX\nPASS DPMI three-entry ownership rejection and frame rollback\n",
+      "486deployedCase186": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n",
+      "486deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "486deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n"
+    },
+    "diagnostics": {
+      "386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers386\\marker.c(482): error C2065: 'marker482': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers386\\marker.c(484): error C2065: 'marker484': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers386\\guard.c(227): fatal error C1189: #error:  Unsupported native kernel LDT publication"
+      ],
+      "486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers486\\marker.c(482): error C2065: 'marker482': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers486\\marker.c(484): error C2065: 'marker484': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p56\\markers486\\guard.c(227): fatal error C1189: #error:  Unsupported native kernel LDT publication"
+      ]
+    },
+    "case": [
+      181,
+      182,
+      185,
+      186,
+      187,
+      188,
+      189,
+      190
+    ],
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_DpmiCpu40BindDescriptorTables": [
+          "_DpmiInitDosxRM"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiGetFastBopEntry": [
+          "_DpmiInitDosxRM"
+        ],
+        "_DpmiEmulateInstruction": [
+          "_DpmiFaultHandler"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_DpmiCpu40BindDescriptorTables": [
+          "_DpmiInitDosxRM"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiGetFastBopEntry": [
+          "_DpmiInitDosxRM"
+        ],
+        "_DpmiEmulateInstruction": [
+          "_DpmiFaultHandler"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}
