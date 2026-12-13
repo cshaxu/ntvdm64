@@ -1,0 +1,590 @@
+{
+  "package": "D4AE9005-301E-4E10-8634-E1B26CD49216",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "4C1367CA4E7C7159C32F48C869DAEC6FD164BCAB9653CA2BB46C5988B242F158",
+  "base": "8660505cf",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1076,
+      "buildMs": 156276,
+      "executionMs": 79460,
+      "elapsedMs": 187268
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3451,
+    35353
+  ],
+  "review": [
+    1909,
+    9377
+  ],
+  "reviewState": {
+    "proven": 332,
+    "pending": 1553,
+    "held": 24
+  },
+  "isolated": {
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "8c2c17b0951374b0ff4aa0104c4f9b6d124e4a371e8b4b9292d7e175a5114b5b",
+    "src/mvdm-host/dpmi32/modesw.c": "ba445d38218ee8ad3c9b39bac7502236c6940e2d0c154868cb51267a194aafae"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "vector": 1
+      }
+    },
+    "controls": {
+      "current486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "xpLsl486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=2"
+      ],
+      "current386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "xpLsl386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=2"
+      ],
+      "base486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "loop486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "noCpl486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip0486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip2486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip3486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip4486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip5486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "base386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "loop386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "noCpl386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip0386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip2386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip3386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip4386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "skip5386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finallive486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalrestore486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalxp486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnoCS486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finallateRM486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finallateBop486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnoPmCpl486ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalbadlive486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nrejected SS=1700 esp=12340080 cs=9f cpl=3"
+      ],
+      "finalbadrestore486ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nrejected SS=1700 esp=12340080 cs=9f cpl=3"
+      ],
+      "finallive386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalrestore386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership"
+      ],
+      "finalxp386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnoCS386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finallateRM386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finallateBop386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalnoPmCpl386ccpu-monitor-boundary-test": [
+        1,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor"
+      ],
+      "finalbadlive386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nrejected SS=1700 esp=12340080 cs=9f cpl=3"
+      ],
+      "finalbadrestore386ccpu-monitor-boundary-test": [
+        0,
+        "DOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nrejected SS=1700 esp=12340080 cs=9f cpl=3"
+      ]
+    },
+    "diagnostics": {
+      "486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag486\\modesw.c(357): error C2065: 'marker357': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag486\\modesw.c(358): error C2065: 'marker358': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag486\\modesw.c(361): error C2065: 'marker361': undeclared identifier"
+      ],
+      "386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag386\\modesw.c(357): error C2065: 'marker357': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag386\\modesw.c(358): error C2065: 'marker358': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p48\\diag386\\modesw.c(361): error C2065: 'marker361': undeclared identifier"
+      ]
+    },
+    "case": 186,
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}

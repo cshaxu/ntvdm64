@@ -208,3 +208,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P47
 
 [CPU controls](../etc/evidence/t495-s17-p47.md) verify V86 rejection and live DS refresh. Ledger 3451 / 35358, retained scope 1909 / 9380. S17 continues in P48. No Full closure claimed.
+
+## Reopened P48
+
+[CPU controls](../etc/evidence/t495-s17-p48.md) verify protected stack order and guest string bounds. Ledger 3451 / 35353, retained scope 1909 / 9377. S17 continues in P49. No Full closure claimed.

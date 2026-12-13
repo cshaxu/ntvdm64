@@ -995,6 +995,17 @@ static int dosx_bios_selector(void)
         {char msg[110];wsprintfA(msg,"DOSX LDT baseLow=%x cached DS=%lx\n",
             ((LDT_ENTRY *)(IntelBase+firstLdt))[0x40>>3].BaseLow,c_getDS_BASE()); report(msg);}
         if(c_getDS_BASE()!=0x23450 || c_getDS_LIMIT()!=0x123)return 0;
+        {
+            extern PUCHAR DpmiMapString(USHORT,ULONG,USHORT *);
+            PUCHAR src=c_GetPhyAdd(0x23450);
+            USHORT length=0;
+            PUCHAR dst;
+            char msg[80];
+            CopyMemory(src,"XYZ",4);
+            dst=DpmiMapString(0x47,0,&length);
+            wsprintfA(msg,"DOSX mapped string same=%d length=%u\n",dst==src,length); report(msg);
+            if(dst!=src || length!=8)return 0;
+        }
         c_setDS(0x40);
         if(c_getDS_BASE()!=0x400 || c_getDS_LIMIT()!=0xffff)return 0;
     }
@@ -1034,6 +1045,48 @@ static int dosx_bios_selector(void)
         if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff ||
             base != 0xa000) return 0;
         report("PASS DOSX IDT bind, rebind, absent, short and republished descriptor\n");
+    }
+    {
+        extern void DpmiSwitchToRealMode(void), DpmiSwitchToProtectedMode(void);
+        extern void switch_to_real_mode(void);
+        extern USHORT DosxRmCodeSegment, DosxStackSegment, DosxRmCodeSelector, c_getDS(void);
+        extern ULONG c_getESP(void), c_getSS_BASE(void), c_getCS_BASE(void);
+        USHORT frame[]={0x1800,0x123,0x1700,0x345,0x1600};
+        extern int c_getCPL(void), c_setGS(USHORT);
+        extern ULONG c_getES_LIMIT(void), c_getSS_LIMIT(void), c_getFS_LIMIT(void), c_getGS_LIMIT(void);
+        extern USHORT c_getSS_AR(void);
+        unsigned big;
+        for(big=0;big<2;++big) {
+            Ldt[0x40>>3].HighWord.Bits.Default_Big=big;
+            SetShadowDescriptorEntries(0x40,1);
+            c_setDS(0x47); c_setES(0x47); c_setSS(0x47); c_setFS(0x47); c_setGS(0x47);
+            if(c_getCPL()!=3 || !!(c_getSS_AR()&0x4000)!=big || c_getSS_LIMIT()!=0x123 ||
+                c_getDS_LIMIT()!=0x123 || c_getES_LIMIT()!=0x123 ||
+                c_getFS_LIMIT()!=0x123 || c_getGS_LIMIT()!=0x123)return 0;
+            DosxRmCodeSegment=0x1600; DosxStackSegment=0x1700; DosxRmCodeSelector=0x9f;
+            Ldt[0x98>>3]=Ldt[0x40>>3];
+            Ldt[0x98>>3].HighWord.Bytes.Flags1=0xfa;
+            Ldt[0x98>>3].BaseLow=0x8000;
+            SetShadowDescriptorEntries(0x98,1);
+            c_setESP(0x12340080);
+            DpmiSwitchToRealMode();
+            if(c_getCS()!=0x1600 || c_getCS_BASE()!=0x16000)return 0;
+            if(c_getCPL()!=0 || (c_getCR0()&1) || (c_getSS_AR()&0x4000) ||
+                c_getSS_LIMIT()!=0xffff || c_getDS_LIMIT()!=0xffff ||
+                c_getES_LIMIT()!=0xffff || c_getFS_LIMIT()!=0xffff ||
+                c_getGS_LIMIT()!=0xffff)return 0;
+            c_setSS(0x1700); c_setESP(0x80);
+            DpmiSwitchToProtectedMode();
+            if(c_getCPL()!=3 || !(c_getCR0()&1) || c_getCS()!=0x9f ||
+                c_getCS_BASE()!=0x28000 || c_getSS()!=0x47 || c_getSS_BASE()!=0x23450 ||
+                c_getSS_LIMIT()!=0x123 || c_getESP()!=0x12340080)return 0;
+        }
+        c_setESP(0x80);
+        CopyMemory(c_GetPhyAdd(0x23450+0x80),frame,sizeof(frame));
+        switch_to_real_mode();
+        if(c_getCPL()!=0 || (c_getCR0()&1) || c_getDS()!=0x1800 ||
+            c_getSS()!=0x1700 || c_getESP()!=0x123 || c_getEIP()!=0x345 ||
+            c_getCS()!=0x1600 || c_getCS_BASE()!=0x16000)return 0;
     }
     report("PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n");
     return 1;

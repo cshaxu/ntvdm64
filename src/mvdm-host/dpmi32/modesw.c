@@ -384,12 +384,11 @@ Return Value:
 #line 360
     SetPMExec();
     setCS(DosxRmCodeSelector);
-#line 358
-    setSS(LastLockedPMStackSS);
 #line 357
     setESP(LastLockedPMStackESP);
+    setSS(LastLockedPMStackSS);
+
     (void)mvdm_softpc_wow_page_domain_reenter_protected();
-#line 361
 }
 
 VOID
