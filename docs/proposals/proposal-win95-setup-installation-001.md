@@ -279,8 +279,37 @@ comparison input. Each stage has its own identity in components.json.
   changed the prompt to the physical staging path. EXIT returned to
   Explorer in enddesk.png. Test workers retired after observation.
 
-Keep S11 open for the prompt reset, drive identity and window redraw.
-Verify the startup message separately before assigning a cause.
+The original prompt reset was addressed in ce608f696 by sharing the
+HIMEM entry, without the experimental CPU change. The owner and the
+subsequent Me copies reached the prompt. Keep the drive identity,
+window redraw and startup message findings separate.
+
+#### P5 — Duplicate mouse pointers in windowed DOS
+
+The owner reported a DOS block and occasional extra Windows arrow in
+both editors. Compare the Windows pointer with INT 33h drawing without
+changing the text insertion caret. Keep mouse events working in both
+window and full screen and restore the prior show count on exit.
+
+Local evidence under build/t496-s8/p1 uses two private O:/drivecme
+copies and the same 13 O:/WINNT components with isolated identities.
+The input manifest had stale hashes. Only the test copy was re-indexed.
+Both runs encountered an Explorer RPCRT4 error before the editor test.
+This limits generalization to a clean desktop.
+
+- m11c uses installed MLTITASK.386. In m11d only the call to
+  mouse_pointer_acquire was omitted in a scratch build. The INT 33h
+  callback and snapshot suspend/resume were unchanged.
+- In EDIT.EXE the matched pathB2 frames have an arrow at (310,284).
+  Only m11c contains a 6 by 8 gray block at (282,376). The same block
+  remains when the arrow moves. The text caret blinks independently.
+  This implicates the borrowed cursor but does not justify removing
+  acquisition in full screen.
+- EDIT.COM motion, dragging and full-screen return did not reproduce
+  the reported duplicate reliably. No second moving arrow was verified
+  in captured guest frames. Those frames cannot exclude a host pointer.
+  After the transition the desktop outside the DOS window also showed
+  redraw differences. Keep both issues open. No driver was published.
 
 ### S12 — Fresh installation, cold boot and release acceptance
 
