@@ -100,3 +100,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P20
 
 [Process declarations](../etc/evidence/t495-s17-p20.md) restore XP 878 with the launcher profile correction. Ledger 3458 / 35428, retained scope 1915 / 9447. S17 continues in P21. No Full closure claimed.
+
+## Reopened P21
+
+[Native system headers](../etc/evidence/t495-s17-p21.md) remove redundant device includes. Ledger 3458 / 35427, retained scope 1915 / 9446. S17 continues in P22. No Full closure claimed.

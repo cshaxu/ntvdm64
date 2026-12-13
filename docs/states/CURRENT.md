@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P21 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P22 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P21 |
+| Identifier Mode | Ordinary T495 S17 P22 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify SDK dependencies in native system headers |
+| Objective | Verify VDD service declaration contracts |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P21 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P22 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Native declarations and include ownership in supported profiles |
+| Similar-Issue Sweep | VDD register and address mapping calls in supported profiles |
 
-[P20](../etc/evidence/t495-s17-p20.md) restored the XP kernel PEB macro.
-Retained scope 1915 / 9447. Package 34D8A359 dual-published with 886 units.
+[P21](../etc/evidence/t495-s17-p21.md) restored device type include ownership.
+Retained scope 1915 / 9446. Package 7B7D2443 dual-published with 886 units.
 
 **M0 T496 S6 closed. S7 P1 admitted.**
 [S6 closure](../history/m0-t496-s6-closure.md) reuses P1/P2 startup evidence.

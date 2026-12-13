@@ -3,7 +3,6 @@
 #undef WIN32_NO_STATUS
 #include <ntstatus.h>
 #include <winternl.h>
-#include <devioctl.h>
 #include "compat/include/ntioapi.h"
 #include "compat/include/dem_restart_hint.h"
 

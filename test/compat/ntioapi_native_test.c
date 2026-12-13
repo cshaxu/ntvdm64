@@ -3,7 +3,6 @@
 #undef WIN32_NO_STATUS
 #include <ntstatus.h>
 #include <winternl.h>
-#include <devioctl.h>
 #include "compat/include/ntioapi.h"
 #include "compat/include/dem_restart_hint.h"
 
@@ -14,7 +13,8 @@ _Static_assert(FIELD_OFFSET(IO_STATUS_BLOCK, Information) == sizeof(PVOID) &&
     sizeof(IO_STATUS_BLOCK) == 2 * sizeof(PVOID), "XP pointer-sized completion information");
 _Static_assert(sizeof(((FILE_BOTH_DIR_INFORMATION *)0)->ShortName) == 12 * sizeof(WCHAR),
     "FILE_BOTH_DIR_INFORMATION source layout");
-_Static_assert(sizeof(FILE_FS_DEVICE_INFORMATION) == 2 * sizeof(ULONG),
+_Static_assert(FIELD_OFFSET(FILE_FS_DEVICE_INFORMATION, Characteristics) == sizeof(DEVICE_TYPE) &&
+    sizeof(FILE_FS_DEVICE_INFORMATION) == 2 * sizeof(ULONG),
     "FILE_FS_DEVICE_INFORMATION source layout");
 
 int main(void)

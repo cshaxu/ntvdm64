@@ -3439,3 +3439,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P18](evidence/t495-s17-p18.md) records mouse background ownership controls and the ongoing review.
 - [T495 S17 P19](evidence/t495-s17-p19.md) records WOW call lifetime and header controls and the ongoing review.
 - [T495 S17 P20](evidence/t495-s17-p20.md) records SDK declaration and paired launcher profile controls.
+- [T495 S17 P21](evidence/t495-s17-p21.md) records SDK collision and I/O include ownership checks.

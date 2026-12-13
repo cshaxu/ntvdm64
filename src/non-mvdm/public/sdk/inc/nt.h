@@ -27,7 +27,6 @@ Revision History:
 #ifndef OPENNT_PRODUCT_NT_H
 #define OPENNT_PRODUCT_NT_H
 #include <opennt_support_types.h>
-#include <devioctl.h>
 #line 29
 
 #if defined (_MSC_VER)

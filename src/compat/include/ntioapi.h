@@ -8,6 +8,8 @@
 #ifndef ADAPTER_WIN32_NTIOAPI_H
 #define ADAPTER_WIN32_NTIOAPI_H
 
+#include <devioctl.h>
+
 /* XP ntioapi.h:453-460 and native winternl.h share this completion ABI. */
 typedef IO_STATUS_BLOCK OPENNT_IO_STATUS_BLOCK, *POPENNT_IO_STATUS_BLOCK;
 

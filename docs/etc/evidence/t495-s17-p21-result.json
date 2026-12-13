@@ -1,0 +1,342 @@
+{
+  "package": "7B7D2443-2ECB-4AB6-B17D-72BF03F15E2E",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "6F772A2C1BE373DA7E232DB1E1D5A9160A9DAA31C816C3E5584C2CC6C3FE0A9B",
+  "base": "df3062a7e",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Small, no integration",
+  "ledger": [
+    3458,
+    35427
+  ],
+  "review": [
+    1915,
+    9446
+  ],
+  "reviewState": {
+    "proven": 240,
+    "pending": 1651,
+    "held": 24
+  },
+  "isolated": {
+    "src/non-mvdm/public/sdk/inc/nt.h": "a1e4112fba1041c56f45f596b5ad9038e774dd5b3e303f9fdd900facf4c6c65c",
+    "src/compat/include/ntioapi.h": "2a1350185d1e2377beef3f2225e7f51c246e44460c1eab8e067b3e64d94345a2",
+    "src/compat/dem_restart_hint.c": "e323f2719acc6f00207360f427eb08db4e141b45682fb060bcc015ac00694a47",
+    "test/compat/ntioapi_native_test.c": "56e3b937c20996debaebf1f94f0d762de59062164d758ea023e946c7989c4215"
+  },
+  "controls": {
+    "X07501": {
+      "x64": "C2375: 'NtQuerySystemTime'",
+      "x86": "C2375: 'NtQuerySystemTime'"
+    },
+    "X07502": {
+      "x64": "C2375: 'NtQueryTimerResolution'",
+      "x86": "C2375: 'NtQueryTimerResolution'"
+    },
+    "X07503": {
+      "x64": "C2011: '_SYSTEM_INFORMATION_CLASS'",
+      "x86": "C2011: '_SYSTEM_INFORMATION_CLASS'"
+    },
+    "X07504": {
+      "x64": "C2011: '_SYSTEM_TIMEOFDAY_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_TIMEOFDAY_INFORMATION'"
+    },
+    "X07505": {
+      "x64": "C2011: '_SYSTEM_BASIC_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_BASIC_INFORMATION'"
+    },
+    "X07506": {
+      "x64": "C2011: '_SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_PROCESSOR_PERFORMANCE_INFORMATION'"
+    },
+    "X07507": {
+      "x64": "C2011: '_SYSTEM_PERFORMANCE_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_PERFORMANCE_INFORMATION'"
+    },
+    "X07508": {
+      "x64": "C2011: '_SYSTEM_PROCESS_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_PROCESS_INFORMATION'"
+    },
+    "X07509": {
+      "x64": "C2011: '_SYSTEM_THREAD_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_THREAD_INFORMATION'"
+    },
+    "X07510": {
+      "x64": "C2011: '_SYSTEM_EXCEPTION_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_EXCEPTION_INFORMATION'"
+    },
+    "X07511": {
+      "x64": "C2011: '_SYSTEM_REGISTRY_QUOTA_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_REGISTRY_QUOTA_INFORMATION'"
+    },
+    "X07512": {
+      "x64": "ok",
+      "x86": "C2011: '_SYSTEM_INTERRUPT_INFORMATION'"
+    },
+    "X07513": {
+      "x64": "C2011: '_SYSTEM_LOOKASIDE_INFORMATION'",
+      "x86": "C2011: '_SYSTEM_LOOKASIDE_INFORMATION'"
+    },
+    "X07514": {
+      "x64": "C2375: 'NtQuerySystemInformation'",
+      "x86": "C2375: 'NtQuerySystemInformation'"
+    },
+    "X07554": {
+      "x64": "C2011: '_KEY_SET_INFORMATION_CLASS'",
+      "x86": "C2011: '_KEY_SET_INFORMATION_CLASS'"
+    },
+    "X07555": {
+      "x64": "C2011: '_KEY_VALUE_ENTRY'",
+      "x86": "C2011: '_KEY_VALUE_ENTRY'"
+    },
+    "X07556": {
+      "x64": "C2375: 'NtNotifyChangeMultipleKeys'",
+      "x86": "C2375: 'NtNotifyChangeMultipleKeys'"
+    },
+    "X07557": {
+      "x64": "C2375: 'NtQueryMultipleValueKey'",
+      "x86": "C2375: 'NtQueryMultipleValueKey'"
+    },
+    "X07558": {
+      "x64": "C2375: 'NtRenameKey'",
+      "x86": "C2375: 'NtRenameKey'"
+    },
+    "X07559": {
+      "x64": "C2375: 'NtSetInformationKey'",
+      "x86": "C2375: 'NtSetInformationKey'"
+    },
+    "X07560": {
+      "x64": "ok",
+      "x86": "C2373: 'RtlFirstEntrySList'"
+    },
+    "X07565": {
+      "x64": "C2011: '_RTL_USER_PROCESS_PARAMETERS'",
+      "x86": "C2011: '_RTL_USER_PROCESS_PARAMETERS'"
+    },
+    "X07566": {
+      "x64": "C2143: syntax error",
+      "x86": "ok"
+    },
+    "X07567": {
+      "x64": "C2143: syntax error",
+      "x86": "ok"
+    },
+    "X07568": {
+      "x64": "C2143: syntax error",
+      "x86": "ok"
+    },
+    "X07569": {
+      "x64": "C2143: syntax error",
+      "x86": "ok"
+    },
+    "X07573": {
+      "x64": "C2011: '_MESSAGE_RESOURCE_ENTRY'",
+      "x86": "C2011: '_MESSAGE_RESOURCE_ENTRY'"
+    },
+    "X07574": {
+      "x64": "C2011: '_MESSAGE_RESOURCE_BLOCK'",
+      "x86": "C2011: '_MESSAGE_RESOURCE_BLOCK'"
+    },
+    "X07575": {
+      "x64": "C2011: '_MESSAGE_RESOURCE_DATA'",
+      "x86": "C2011: '_MESSAGE_RESOURCE_DATA'"
+    },
+    "X07576": {
+      "x64": "C2011: '_OSVERSIONINFOA'",
+      "x86": "C2011: '_OSVERSIONINFOA'"
+    },
+    "X07577": {
+      "x64": "C2011: '_OSVERSIONINFOW'",
+      "x86": "C2011: '_OSVERSIONINFOW'"
+    },
+    "X07578": {
+      "x64": "C2011: '_OSVERSIONINFOEXA'",
+      "x86": "C2011: '_OSVERSIONINFOEXA'"
+    },
+    "X07581": {
+      "x64": "C2011: '_RTL_CRITICAL_SECTION_DEBUG'",
+      "x86": "C2011: '_RTL_CRITICAL_SECTION_DEBUG'"
+    },
+    "X07582": {
+      "x64": "C2011: '_RTL_CRITICAL_SECTION'",
+      "x86": "C2011: '_RTL_CRITICAL_SECTION'"
+    },
+    "X07583": {
+      "x64": "C2011: '_HEAP_INFORMATION_CLASS'",
+      "x86": "C2011: '_HEAP_INFORMATION_CLASS'"
+    },
+    "X07584": {
+      "x64": "C2011: '_ACTIVATION_CONTEXT_INFO_CLASS'",
+      "x86": "C2011: '_ACTIVATION_CONTEXT_INFO_CLASS'"
+    },
+    "X07585": {
+      "x64": "C2011: '_ACTIVATION_CONTEXT_QUERY_INDEX'",
+      "x86": "C2011: '_ACTIVATION_CONTEXT_QUERY_INDEX'"
+    },
+    "X07586": {
+      "x64": "C2011: '_ASSEMBLY_FILE_DETAILED_INFORMATION'",
+      "x86": "C2011: '_ASSEMBLY_FILE_DETAILED_INFORMATION'"
+    },
+    "X07587": {
+      "x64": "C2011: '_ACTIVATION_CONTEXT_ASSEMBLY_DETAILED_INFORMATION'",
+      "x86": "C2011: '_ACTIVATION_CONTEXT_ASSEMBLY_DETAILED_INFORMATION'"
+    },
+    "X07588": {
+      "x64": "C2011: '_ACTIVATION_CONTEXT_DETAILED_INFORMATION'",
+      "x86": "C2011: '_ACTIVATION_CONTEXT_DETAILED_INFORMATION'"
+    },
+    "X07485": {
+      "62": {
+        "x64": "C2011: '_CONTEXT'"
+      }
+    },
+    "X07486": {
+      "65": {
+        "x86": "C2373: 'opennt_support_current_teb'"
+      }
+    },
+    "X07488": {
+      "79": {
+        "x64": "C2011: '_GENERIC_MAPPING'",
+        "x86": "C2011: '_GENERIC_MAPPING'"
+      },
+      "80": {
+        "x64": "C2011: '_OBJECT_INFORMATION_CLASS'",
+        "x86": "C2011: '_OBJECT_INFORMATION_CLASS'"
+      },
+      "81": {
+        "x64": "C2011: '_IMAGE_DOS_HEADER'",
+        "x86": "C2011: '_IMAGE_DOS_HEADER'"
+      },
+      "82": {
+        "x64": "C2011: '_LDR_DATA_TABLE_ENTRY'",
+        "x86": "C2011: '_LDR_DATA_TABLE_ENTRY'"
+      }
+    },
+    "X07489": {
+      "84": {
+        "x64": "C2011: '_EXCEPTION_RECORD'",
+        "x86": "C2011: '_EXCEPTION_RECORD'"
+      }
+    },
+    "X07490": {
+      "88": {
+        "x64": "C2011: '_SYSTEM_POWER_STATE'",
+        "x86": "C2011: '_SYSTEM_POWER_STATE'"
+      }
+    },
+    "X07491": {
+      "90": {
+        "x64": "C2011: '_MEMORY_BASIC_INFORMATION'",
+        "x86": "C2011: '_MEMORY_BASIC_INFORMATION'"
+      }
+    },
+    "X07492": {
+      "92": {
+        "x64": "C2011: '_EVENTLOGRECORD'",
+        "x86": "C2011: '_EVENTLOGRECORD'"
+      },
+      "93": {
+        "x64": "C2011: '_CM_SERVICE_NODE_TYPE'",
+        "x86": "C2011: '_CM_SERVICE_NODE_TYPE'"
+      }
+    },
+    "X07494": {
+      "100": {
+        "x64": "C2371: 'opennt_support_current_teb'"
+      }
+    },
+    "X07483": {
+      "guard": {
+        "x64": "C2061: syntax error",
+        "x86": "C2061: syntax error"
+      },
+      "nodev": {
+        "x64": "C2061: syntax error",
+        "x86": "C2061: syntax error"
+      },
+      "paired": {
+        "x64dem_restart_hint": "ok",
+        "x64ntioapi_completion_test": "ok",
+        "x64ntioapi_native_test": "ok",
+        "x64probe": "ok",
+        "x86dem_restart_hint": "ok",
+        "x86ntioapi_completion_test": "ok",
+        "x86ntioapi_native_test": "ok",
+        "x86probe": "ok"
+      },
+      "missing": {
+        "x64dem_restart_hint": "ok",
+        "x64ntioapi_completion_test": "ok",
+        "x64ntioapi_native_test": "ok",
+        "x64probe": "C2061: syntax error",
+        "x86dem_restart_hint": "ok",
+        "x86ntioapi_completion_test": "ok",
+        "x86ntioapi_native_test": "ok",
+        "x86probe": "C2061: syntax error"
+      },
+      "livenodev": {
+        "386dem_demerror": "ok",
+        "386opennt_rtl_environ": "ok",
+        "386opennt_rtl_error": "ok",
+        "486dem_demerror": "ok",
+        "486opennt_rtl_environ": "ok",
+        "486opennt_rtl_error": "ok",
+        "64opennt_rtl_error": "ok",
+        "launcherenvironkeep": "ok"
+      }
+    },
+    "X07493": {
+      "nopragma": {
+        "x64": "C2375: 'RtlUniform'",
+        "x86": "C2375: 'RtlUniform'"
+      },
+      "livebase": {
+        "386dem_demerror": "ok",
+        "386opennt_rtl_environ": "ok",
+        "386opennt_rtl_error": "ok",
+        "486dem_demerror": "ok",
+        "486opennt_rtl_environ": "ok",
+        "486opennt_rtl_error": "ok",
+        "64opennt_rtl_error": "ok",
+        "launcherenvironkeep": "ok"
+      },
+      "livent98": {
+        "386dem_demerror": "C2375: 'RtlUniform'",
+        "386opennt_rtl_environ": "C2061: syntax error",
+        "386opennt_rtl_error": "C2371: 'RtlSetLastWin32Error'",
+        "486dem_demerror": "C2375: 'RtlUniform'",
+        "486opennt_rtl_environ": "C2061: syntax error",
+        "486opennt_rtl_error": "C2371: 'RtlSetLastWin32Error'",
+        "64opennt_rtl_error": "C4013: 'RtlNtStatusToDosErrorNoTeb' undefined; assuming extern returning int",
+        "launcherenvironkeep": "C2061: syntax error"
+      }
+    }
+  },
+  "abbreviatedParentheses": {
+    "x86": "ok",
+    "x64": "C2059 at 4018 4040 4049 4058"
+  }
+}
