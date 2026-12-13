@@ -1,0 +1,241 @@
+{
+  "package": "2AA2E66D-82A8-4BBB-9DF6-B3F742F99390",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "A5ED962CCB5CA2860EF6AB3A6B405345EA1F187BB84724FBD69CF8F3D291DD1F",
+  "base": "87d3f532e",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198
+  },
+  "integration": "Medium, window mouse with fresh stage identity and isolated x86 coordinate controls",
+  "ledger": [
+    3453,
+    35411
+  ],
+  "review": [
+    1911,
+    9433
+  ],
+  "reviewState": {
+    "proven": 282,
+    "pending": 1605,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/softpc.new/host/src/nt_mouse.c": "02196df9aa1c0eed815b461f4e4b5497d1bb6b8b691ff314546076ba858a18c1",
+    "test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c": "337822d886b56b3bef6ba1566950f4da47bf3a3d33874af739a7a83ed5f298fb",
+    "tools/build/fixtures/original-mouse-tests.cmake": "37884d57537253979804fa903d7a1ae6e9c2a21d54d49c093bb36dd0c5227afa",
+    "test/integration/ntvdm64-386/verify-mouse-coordinates-guest.cjs": "cf3a70ba1977ccf62700f6b55ebeee0a4de13554ad2d579d6af4b62e9d2e87e7"
+  },
+  "controls": {
+    "ledger": {
+      "X05913": "Reset invalidates old bounds and pending INT33/4. Otherwise a second EmulateCoordinates consumes the stale target instead of the delta. Original hidden pointer path unchanged. Inactive scope remains open.",
+      "X05918": "XP checks only WINDOWED with pointer hidden. Software route while visible must retain a position until the next IRQ. Restoring the old predicate lost set after reset.",
+      "X05919": "Reverse order requires clearing reset on active set. Reusing one route sample without affecting the hidden pointer fallback is still under study.",
+      "X05948": "Process LEAVE once, retiring before erase, and ENTER once, without altering masks. Delta and button handling still open."
+    },
+    "coordinates": {
+      "source": "src\\mvdm-host\\softpc.new\\host\\src\\nt_mouse.c",
+      "sourceSha256": "02196df9aa1c0eed815b461f4e4b5497d1bb6b8b691ff314546076ba858a18c1",
+      "functions": [
+        {
+          "name": "TextScale",
+          "sha256": "b1a22325ae76a7e012b0126075a7e34311c34830bd95aed4f7d0a1f7a78c0800"
+        },
+        {
+          "name": "LimitCoordinates",
+          "sha256": "32ce79726fc093ebbfc17cc438bffb2e202f4e3f55306d94567c1de604c42621"
+        },
+        {
+          "name": "EmulateCoordinates",
+          "sha256": "6fe001791eb15e23c3caa534dd0815b60301bb58e8b114f5a12a85eb4a16234a"
+        },
+        {
+          "name": "mvdm_softpc_mouse_apply",
+          "sha256": "8e545296970e967d944be678e79b4a2ddcd1f6eca76c66eba976e6f5f71396e7"
+        },
+        {
+          "name": "mouse_reset",
+          "sha256": "7db87ebfd0482130fefef242b2c7d10f48abd16aacb06e43487c62496093f32b"
+        },
+        {
+          "name": "mouse_set_position",
+          "sha256": "b2707cd973014a38cb8598d107391293ce7f6888177dbdf93ac1eed910af4319"
+        }
+      ],
+      "scope": "Original coordinates and relative mouse bridge with controlled memory and IRQ providers",
+      "architecture": "x86 /MT; CCPU40 profile; no CPU execution",
+      "exitCode": 0,
+      "stdout": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked\r\n",
+      "stderr": ""
+    },
+    "controls": {
+      "before": "FAIL 151",
+      "after": "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked",
+      "noSetCancel": "FAIL 155",
+      "noBounds": "FAIL 149"
+    },
+    "guest": {
+      "pre": [
+        {
+          "case": "reset",
+          "coordinates": [
+            335,
+            103
+          ],
+          "guestExit": 0,
+          "sha256": "cf769aa0964d86b58cee5ed432f7703174f80a25801028f3b3514cb2221a17d1",
+          "cleaned": true
+        },
+        {
+          "case": "both",
+          "coordinates": [
+            160,
+            80
+          ],
+          "guestExit": 4,
+          "sha256": "6dc4d940f040ab532f6413209f5dbd320acf4a5ebc3795a3cc8f36e85a16ecf4",
+          "cleaned": true
+        },
+        {
+          "case": "last",
+          "coordinates": [
+            176,
+            84
+          ],
+          "guestExit": 0,
+          "sha256": "e951e562a05829147cf29ebbcd62dd4627dc273ef67c137593c45d809586c6b1",
+          "cleaned": true
+        }
+      ],
+      "post": [
+        {
+          "case": "reset",
+          "coordinates": [
+            335,
+            103
+          ],
+          "guestExit": 0,
+          "sha256": "cf769aa0964d86b58cee5ed432f7703174f80a25801028f3b3514cb2221a17d1",
+          "cleaned": true
+        },
+        {
+          "case": "both",
+          "coordinates": [
+            335,
+            103
+          ],
+          "guestExit": 0,
+          "sha256": "6dc4d940f040ab532f6413209f5dbd320acf4a5ebc3795a3cc8f36e85a16ecf4",
+          "cleaned": true
+        },
+        {
+          "case": "last",
+          "coordinates": [
+            176,
+            84
+          ],
+          "guestExit": 0,
+          "sha256": "e951e562a05829147cf29ebbcd62dd4627dc273ef67c137593c45d809586c6b1",
+          "cleaned": true
+        }
+      ]
+    },
+    "window": [
+      {
+        "name": "count",
+        "marker": "CURSOR-COUNT-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662",
+        "cleaned": true
+      },
+      {
+        "name": "video",
+        "marker": "CURSOR-VIDEO-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "642B672E5D8087E761B6E1616214BDFC3A5661916211F6494CC27C1A0CA45955",
+        "cleaned": true
+      },
+      {
+        "name": "text",
+        "marker": "CURSOR-TEXT-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "D918F3877A74A0137BDB41620A8A2AF7873041D0ED0351E4DAE73B76A5E87A2D",
+        "cleaned": true
+      },
+      {
+        "name": "move",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "retiredSource": false,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "retire",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "retiredSource": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "burst",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 1000,
+        "retiredSource": false,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "burst-retire",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 1000,
+        "retiredSource": true,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      },
+      {
+        "name": "latency",
+        "marker": "WINDOW-MOUSE-PASS",
+        "exit": 0,
+        "burst": 200,
+        "retiredSource": false,
+        "inputSinkAcknowledged": true,
+        "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+        "hookSha256": "500025FBD172BF3CEA1742483B25CF11A0F8ABF8BF4ACA397AD05759D3CC4AFD",
+        "cleaned": true
+      }
+    ]
+  }
+}

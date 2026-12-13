@@ -14,12 +14,14 @@ if (!relative || relative.startsWith('..') || path.isAbsolute(relative))
 const sourcePath = path.join(root, 'src/mvdm-host/softpc.new/host/src/nt_mouse.c');
 const bytes = fs.readFileSync(sourcePath);
 const source = bytes.toString('utf8');
-const names = ['TextScale', 'LimitCoordinates', 'EmulateCoordinates', 'mvdm_softpc_mouse_apply'];
+const names = ['TextScale', 'LimitCoordinates', 'EmulateCoordinates', 'mvdm_softpc_mouse_apply', 'mouse_reset', 'mouse_set_position'];
 const owner = fs.readFileSync(path.join(root, 'src/mvdm-host/softpc.new/base/keymouse/mouse_io.c'), 'latin1');
 const routes = [...owner.matchAll(/^GLOBAL void mouse_pointer_route_changed IFN1\(int,active\)\s*\{[\s\S]*?^\}/gm)];
 if (routes.length !== 1) throw new Error('Ambiguous mouse route callback');
 const bodies = names.map(name => {
-    const signature = (name === 'mvdm_softpc_mouse_apply' ? '^static BOOL ' : '^void ') + name + '\\([^;{]*\\)';
+    const prefix = name === 'mvdm_softpc_mouse_apply' ? '^static BOOL ' :
+        name.startsWith('mouse_') ? '^GLOBAL void ' : '^void ';
+    const signature = prefix + name + (name === 'mouse_set_position' ? ' IFN2' : '') + '\\([^;{]*\\)';
     const matches = [...source.matchAll(new RegExp(signature + '\\s*\\{[\\s\\S]*?^\\}', 'gm'))];
     if (matches.length !== 1) throw new Error('Ambiguous source boundary: ' + name);
     return matches[0][0];

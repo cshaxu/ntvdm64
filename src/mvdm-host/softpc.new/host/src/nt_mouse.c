@@ -349,6 +349,7 @@ GLOBAL void mouse_reset()
 if(mvdm_softpc_mouse_route_active())
    {
    confine.bF7 = confine.bF8 = FALSE;
+   bFunctionFour = FALSE;
    bFunctionZeroReset = TRUE;
    }
 #line 344
@@ -2769,12 +2770,11 @@ static BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *co
     old_x=cursor->position.x;old_y=cursor->position.y;
     os_pointer_data.button_l=(SHORT)(input.buttons&1);
     os_pointer_data.button_r=(SHORT)((input.buttons>>1)&1);
+    /* Stationary route edges paint without a POSITION callback. */
     if(input.action==CONSOLE_MOUSE_LEAVE) {
         mvdm_softpc_mouse_leave(state);
-    }
-    /* Consume the route edge on the original CPU owner, after committing
-     * guest position and route state. Do not invent POSITION callback bits. */
-    if(input.action==CONSOLE_MOUSE_ENTER || input.action==CONSOLE_MOUSE_LEAVE)
-        mouse_pointer_route_changed(input.action==CONSOLE_MOUSE_ENTER);
+        mouse_pointer_route_changed(FALSE);
+    } else if(input.action==CONSOLE_MOUSE_ENTER)
+        mouse_pointer_route_changed(TRUE);
     return TRUE;
 }

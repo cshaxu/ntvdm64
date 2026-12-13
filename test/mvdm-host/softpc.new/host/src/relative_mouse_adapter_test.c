@@ -7,6 +7,8 @@
 #include <sas.h>
 #include <mouse_io.h>
 #include <nt_mouse.h>
+#include <conapi.h>
+#include <nt_graph.h>
 #include <nt_uis.h>
 #include <host_rrr.h>
 #include "compat/include/mvdm_softpc_mouse_guest.h"
@@ -25,6 +27,9 @@ MOUSE_STATUS os_pointer_data;
 static MM_INSTANCE_DATA mouse_instance;
 static MM_INSTANCE_DATA *mouse_instance_ptr=&mouse_instance;
 MM_INSTANCE_DATA_HANDLE mm_handle=&mouse_instance_ptr;
+SCREEN_DESCRIPTION sc;
+BOOL bPointerOff;
+static short m2pX,m2pY;
 static BOOL bFunctionZeroReset,bFunctionFour,bPointerInSamePlace;
 static int old_x=100,old_y=50;
 static IS16 newF4x,newF4y;
@@ -135,6 +140,17 @@ int main(void)
     { int previous=draws;
       receive(CONSOLE_MOUSE_ENTER,0,0,0);
       assert(APPLY() && draws==previous && bPointerInSamePlace); }
+    /* The last INT33 request wins even when no IRQ separates the calls. */
+    mouse_set_position(80,40);
+    confine.bF7=confine.bF8=TRUE;
+    mouse_reset();
+    assert(!confine.bF7 && !confine.bF8);
+    receive(CONSOLE_MOUSE_MOVE,3,5,0);
+    assert(APPLY() && old_x==322 && old_y==104);
+    mouse_reset();
+    mouse_set_position(80,40);
+    receive(CONSOLE_MOUSE_MOVE,3,5,0);
+    assert(APPLY() && old_x==83 && old_y==45);
     mvdm_softpc_mouse_cancel(&bridge);
     /* Video 7 mode 67h is represented as 1bh in the BIOS data area. */
     bios_mode=0x1b;Currently_emulated_video_mode=3;VirtualY=200;

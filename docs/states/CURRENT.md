@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P31 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P32 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P31 |
+| Identifier Mode | Ordinary T495 S17 P32 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Verify INT33 reset and route state ownership |
+| Objective | Verify CCPU declaration consumers in both profiles |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,12 +20,12 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P31 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P32 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
-| Similar-Issue Sweep | Mouse reset and range consumers in supported profiles |
+| Similar-Issue Sweep | CCPU include and declaration consumers in supported profiles |
 
-[P30](../etc/evidence/t495-s17-p30.md) removed stale mouse position replay.
-Retained scope 1911 / 9433. Package 5824320A dual-published with 886 units and eight DOS mouse cases.
+[P31](../etc/evidence/t495-s17-p31.md) retired superseded mouse requests.
+Retained scope 1911 / 9433. Package 2AA2E66D dual-published with 886 units and eight DOS mouse cases.
 
 **M0 T496 S7 closed. S8 P1 implemented.**
 [S7 closure](../history/m0-t496-s7-closure.md) accepts graphical Me Setup.

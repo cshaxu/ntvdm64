@@ -3453,3 +3453,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P28](evidence/t495-s17-p28.md) records DPMI operand controls.
 - [T495 S17 P29](evidence/t495-s17-p29.md) records mouse state controls.
 - [T495 S17 P30](evidence/t495-s17-p30.md) records mouse route handoff.
+- [T495 S17 P31](evidence/t495-s17-p31.md) records consecutive INT33 requests.
