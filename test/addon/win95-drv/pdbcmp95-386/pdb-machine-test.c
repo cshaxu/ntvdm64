@@ -2,7 +2,7 @@
 
 enum {
     CONTROL, AREA, THREAD, SERVICE, DIAGNOSTIC, READY, FAULT, CALLS, PRIOR, PA, PT, IR, CR, IH, AC,
-    DEBUG_INPUT, DISPLAY_PDBS, PREVIOUS_DEBUG, DEBUG_CALLS, REAL_INIT, SYMBOL_COUNT
+    DEBUG_INPUT, DISPLAY_PDBS, PREVIOUS_DEBUG, DEBUG_CALLS, REAL_INIT, PAGE_IO, PREV_IO, SYMBOL_COUNT
 };
 enum { VM = 0x50000, DOS = 0x60000, VMM = 0x100000, STACK = 0x180000, STOP = 0x190000, LOAD = 0x200000 };
 
@@ -160,6 +160,70 @@ static void real_init_cases(machine_bytes payload, uint32_t offset)
     UC(uc_close(cpu));
 }
 
+typedef struct { uint32_t pos, calls, fail; } page_file;
+
+static void file_service(uc_engine *cpu, uint32_t number, void *user)
+{
+    page_file *f = user;
+    unsigned ax = machine_reg(cpu, UC_X86_REG_AX);
+    uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u;
+    CHECK(number == 0x21 && machine_reg(cpu, UC_X86_REG_BX) == 6);
+    if (++f->calls == f->fail) {
+        machine_set(cpu, UC_X86_REG_EAX, 5);
+        flags |= 1;
+    } else if ((ax >> 8) == 0x3f) {
+        f->pos += 512;
+        machine_set(cpu, UC_X86_REG_EAX, 512);
+    } else {
+        CHECK(ax == 0x4201 || ax == 0x4200);
+        if (ax == 0x4200)
+            f->pos = (machine_reg(cpu, UC_X86_REG_CX) << 16) | machine_reg(cpu, UC_X86_REG_DX);
+        machine_set(cpu, UC_X86_REG_DX, f->pos >> 16);
+        machine_set(cpu, UC_X86_REG_AX, f->pos & 65535);
+    }
+    machine_set(cpu, UC_X86_REG_EFLAGS, flags);
+}
+
+static void page_cases(pdb_machine *fixture)
+{
+    uc_engine *cpu = fixture->cpu;
+    const uint8_t pair[] = {
+        0x6a,0x21,0xff,0x15,0,0,8,0,0x72,0x11,0x8b,0x55,0x10,0x8b,0x4d,0x14,
+        0x8a,0x65,0x20,0x6a,0x21,0xff,0x15,0,0,8,0
+    };
+    const uint8_t service[] = {0xcd,0x21,0xc2,4,0};
+    uc_hook hook;
+    page_file file;
+    machine_put(cpu, fixture->symbols[PREV_IO], 0x110080);
+    machine_put(cpu, 0x80000, fixture->symbols[PAGE_IO]);
+    UC(uc_mem_write(cpu, 0x110080, service, sizeof(service)));
+    UC(uc_mem_write(cpu, 0x192000, pair, sizeof(pair)));
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)file_service, &file, 1, 0));
+    for (unsigned n = 0; n <= 5; ++n) {
+        file.pos = 0x189ab;
+        file.calls = 0;
+        file.fail = n;
+        machine_set(cpu, UC_X86_REG_ESP, STACK);
+        machine_set(cpu, UC_X86_REG_EBP, 0x70000);
+        machine_put(cpu, 0x70020, 0x3f);
+        machine_put(cpu, 0x70014, 4096);
+        machine_set(cpu, UC_X86_REG_EBX, 6);
+        machine_set(cpu, UC_X86_REG_EAX, 0x4200);
+        machine_set(cpu, UC_X86_REG_ECX, 0);
+        machine_set(cpu, UC_X86_REG_EDX, 0x2000);
+        if (n == 5) machine_put(cpu, 0x192000 + 23, 0x80004);
+        machine_put(cpu, 0x80004, fixture->symbols[PAGE_IO]);
+        UC(uc_emu_start(cpu, 0x192000, 0x192000 + sizeof(pair), 0, 500));
+        CHECK(machine_reg(cpu, UC_X86_REG_EIP) == 0x192000 + sizeof(pair));
+        CHECK(machine_reg(cpu, UC_X86_REG_ESP) == STACK);
+        CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 1) == (unsigned)(n > 0 && n < 5));
+        CHECK(machine_reg(cpu, UC_X86_REG_AX) == (n > 0 && n < 5 ? 5u : 512u));
+        CHECK(file.pos == (n >= 4 ? 0x2200u : 0x189abu));
+        CHECK(file.calls == (n == 5 ? 2 : n == 1 || n == 2 ? n : 4));
+    }
+    UC(uc_hook_del(cpu, hook));
+}
+
 void run_pdb_unit(machine_bytes payload)
 {
     pdb_machine fixture = {0};
@@ -172,6 +236,7 @@ void run_pdb_unit(machine_bytes payload)
     real_init_cases(payload, fixture.symbols[REAL_INIT] - LOAD);
     CHECK(payload.size <= 0x200000);
     UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
+    page_cases(&fixture);
     machine_put(cpu, fixture.symbols[PRIOR], STOP);
     machine_set(cpu, UC_X86_REG_EFLAGS, 0x247);
     run(&fixture, SERVICE, STOP, VM, 1000);

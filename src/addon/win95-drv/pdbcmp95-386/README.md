@@ -44,3 +44,13 @@ distances through one bounded 17-byte search for the same original LEA/store
 sequence. The cached value must still equal the original NTDOS CurrentPDB
 address before adjustment. This accommodates the observed Win98 layout
 without changing original instructions or introducing a version switch.
+
+## Mapped file reads
+
+VWIN32 selects a paging PSP and issues a serialized DOS seek/read pair.
+The paging handle and the caller can share one DOS file position.
+PDBCMP95 qualifies the paired call sites and read operation, queries the
+original position through DOS before seeking and restores it after the read,
+including failed reads. The matching frame and return address scope the
+saved position. A nested pair fails before seeking. Ordinary DOS seeks,
+duplicate handles and writes retain their normal behavior.

@@ -59,6 +59,11 @@ control:
  vmm_call 90h
  jc .failed
  mov [previous_thread],esi
+ mov eax,1013bh
+ mov esi,page_io
+ vmm_call 90h
+ jc .failed
+ mov [previous_io],esi
  mov eax,10041h
  mov esi,int_registration
  vmm_call 90h
@@ -169,6 +174,116 @@ cb_area:
  popad
  popfd
  jmp [previous_area]
+
+ ; VWIN32 serializes its DOS paging pair inside the same critical section.
+ ; Only this caller uses the fallback below. Preserve ordinary DOS dup semantics.
+page_io:
+ pushfd
+ cmp dword [esp+8],21h
+ jne .chain
+ cmp ah,3fh
+ je .read
+ cmp ax,4200h
+ jne .chain
+ push esi
+ mov esi,[esp+8]
+ ; jc error / mov edx,[ebp+10h] / mov ecx,[ebp+14h]
+ ; mov ah,[ebp+20h] / push 21h / call [same VMM service]
+ cmp dword [esi],558b1172h
+ jne .other
+ cmp dword [esi+4],144d8b10h
+ jne .other
+ cmp dword [esi+8],6a20658ah
+ jne .other
+ cmp word [esi+12],0ff21h
+ jne .other
+ cmp byte [esi+14],15h
+ jne .other
+ cmp word [esi-8],216ah
+ jne .other
+ cmp word [esi-6],15ffh
+ jne .other
+ mov esi,[esi+15]
+ push edi
+ mov edi,[esp+12]
+ cmp esi,[edi-4]
+ pop edi
+ jne .other
+ cmp byte [ebp+20h],3fh
+ jne .other
+ pop esi
+ pushad
+ ; Fail a nested pair before seeking rather than overwrite the outer position.
+ xor eax,eax
+ lock cmpxchg [page_frame],ebp
+ jne .nested
+ mov eax,4201h
+ xor ecx,ecx
+ xor edx,edx
+ push byte 21h
+ call [previous_io]
+ jc .query_failed
+ ; DOS returns DX:AX. The caller restores its PSP only after the read.
+ mov [page_low],ax
+ mov [page_high],dx
+ mov eax,[esp+36]
+ add eax,19
+ mov [page_return],eax
+ popad
+ popfd
+ push dword [esp+4]
+ call [previous_io]
+ jnc .done
+ mov dword [page_frame],0
+.done:
+ ret 4
+.nested:
+ mov eax,21h
+ jmp short .error
+.query_failed:
+ mov dword [page_frame],0
+.error:
+ mov [esp+28],eax
+ popad
+ popfd
+ stc
+ ret 4
+.other:
+ pop esi
+.chain:
+ popfd
+ jmp [previous_io]
+.read:
+ test ebp,ebp
+ jz .chain
+ cmp ebp,[page_frame]
+ jne .chain
+ push eax
+ mov eax,[esp+8]
+ cmp eax,[page_return]
+ pop eax
+ jne .chain
+ popfd
+ push dword [esp+4]
+ call [previous_io]
+ pushfd
+ pushad
+ movzx ecx,word [page_high]
+ movzx edx,word [page_low]
+ mov eax,4200h
+ push byte 21h
+ call [previous_io]
+ jnc .restored
+ test byte [esp+32],1
+ jnz .restored
+ mov [esp+28],eax
+ or byte [esp+32],1
+.restored:
+ mov dword [page_frame],0
+ popad
+ popfd
+ ret 4
+
 
 thread_handle:
  pushfd
@@ -581,6 +696,11 @@ pdbcmp95_ddb:
 previous_psp dd 0
 previous_area dd 0
 previous_thread dd 0
+previous_io dd 0
+page_frame dd 0
+page_return dd 0
+page_low dw 0
+page_high dw 0
 previous_int_registration dd 0
 previous_callback_registration dd 0
 previous_debug_input dd 0
@@ -679,5 +799,5 @@ align 4
 dd control,cb_area,thread_handle,psp_service,diagnostic
 dd ready,fault,psp_calls,previous_psp,previous_area,previous_thread
 dd int_registration,callback_registration,int2f_handler,application_callback
-dd debug_input,display_pdbs,previous_debug_input,debug_calls,real_init
+dd debug_input,display_pdbs,previous_debug_input,debug_calls,real_init,page_io,previous_io
 %endif
