@@ -672,7 +672,7 @@ static int dpmi_scalar_matrix(void)
 {
     const UCHAR opcodes[]={0xe4,0xe5,0xe6,0xe7,0xec,0xed,0xee,0xef};
     unsigned big,prefix,k,total=0;
-    for(big=0;big<2;++big) for(prefix=0;prefix<3;++prefix) for(k=0;k<8;++k) {
+    for(big=0;big<2;++big) for(prefix=0;prefix<4;++prefix) for(k=0;k<8;++k) {
         UCHAR code[20]; unsigned n=0,width,expected_calls;
         ULONG mask,expected; BOOL ok; char line[220];
         dpmi_scalar_setup(big,0xffff);
@@ -683,6 +683,10 @@ static int dpmi_scalar_matrix(void)
         }
         if(prefix) code[n++]=0x66;
         if(prefix==2) {code[n++]=0x66;code[n++]=0x67;code[n++]=0x2e;}
+        if(prefix==3) {
+            static const UCHAR extra[]={0x26,0x36,0x3e,0x64,0x65,0xf2,0xf3,0x2e};
+            code[n++]=extra[k];
+        }
         code[n++]=opcodes[k]; if(k<4) code[n++]=0x80;
         dpmi_escape_ip=0x1000+n;
         code[n++]=0xd6;code[n++]=0xfe;
@@ -705,7 +709,7 @@ static int dpmi_scalar_matrix(void)
             big,prefix,opcodes[k],ok,width,scalar_calls,test_fault,dpmi_declines,c_getEFLAGS(),dpmi_completed_ip);
         report(line); if(!ok)return 0; ++total;
     }
-    return total==48;
+    return total==64;
 }
 
 static int dpmi_decode_boundaries(void)
@@ -727,6 +731,26 @@ static int dpmi_decode_boundaries(void)
             if(handled!=(BOOL)k || c_getEIP()!=(k ? 0x1003 : 0x1000))return 0;
         }
         report("PASS prefixed GS operand at and beyond CS limit\n");
+    }
+    /* Neither LOCK nor an unsupported 0F opcode may fetch the next page. */
+    for(k=0;k<2;++k) {
+        ULONG *pte;
+        dpmi_scalar_setup(FALSE,0xffff);
+        pte=(ULONG *)c_GetPhyAdd(0x5000);
+        ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
+        *(ULONG *)c_GetPhyAdd(0x4000)=0x5007;
+        for(i=0;i<512;++i)pte[i]=(i<<12)|7;
+        offset=k ? 0xffe : 0xfff;
+        *c_GetPhyAdd(0xf0ffe)=0x0f;
+        *c_GetPhyAdd(0xf0fff)=k ? 0x06 : 0xf0;
+        *c_GetPhyAdd(0xf1000)=0xee;
+        c_setEIP(offset);before=c_getEFLAGS();
+        c_setCR3(0x4000);c_setPG(1);
+        handled=DpmiEmulateInstruction();
+        c_setPG(0);
+        wsprintfA(line,"stop=%u pte0=%lx pte1=%lx ip=%lx\n",k,pte[0xf0],pte[0xf1],c_getEIP());report(line);
+        if(handled || scalar_calls || c_getEIP()!=offset || c_getEFLAGS()!=before ||
+            !(pte[0xf0]&0x20) || (pte[0xf1]&0x20))return 0;
     }
     for(k=0;k<16;++k) {
         dpmi_scalar_setup(FALSE,k==9 ? 0x1000 : 0xffff);
@@ -798,6 +822,23 @@ static int dpmi_ownership_rejection(void)
         if(handled || c_getEFLAGS()!=flags || c_getEIP()!=ip || c_getESP()!=sp ||
            c_getSS()!=0x27 || LockedPMStackCount!=(entry==2 ? 1u : 0u))return 0;
     }
+    for(entry=0;entry<2;++entry) {
+        extern void (*DpmiMajorFunctionTable[])(void);
+        ULONG *state, before;
+        dpmi_scalar_setup(FALSE,0xffff);
+        state=(ULONG *)c_GetPhyAdd(FIXED_NTVDMSTATE_LINEAR);
+        *state=0x801 | (entry ? 0 : VIRTUAL_INTERRUPT_BIT);
+        c_setIF(!entry);
+        before=c_getEFLAGS();
+        *c_GetPhyAdd(0xf1000)=entry ? 0xfb : 0xfa;
+        if(!DpmiFaultHandler(13,0) || c_getEIP()!=0x1001 ||
+            c_getEFLAGS()!=(before^0x200))return 0;
+        c_setEAX(0x0902);
+        DpmiMajorFunctionTable[9]();
+        if(c_getAL()!=entry ||
+            *state!=(0x801 | (entry ? VIRTUAL_INTERRUPT_BIT : 0)))return 0;
+    }
+    report("PASS CLI/STI virtual and CPU IF transitions\n");
     report("PASS DPMI three-entry ownership rejection and frame rollback\n");
     return 1;
 }

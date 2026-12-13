@@ -1284,7 +1284,6 @@ Return Value:
         case 0x66: Operand32 = !Big; continue;
         case 0x67: case 0x26: case 0x2e: case 0x36: case 0x3e:
         case 0x64: case 0x65: case 0xf2: case 0xf3: continue;
-        case 0xf0: return FALSE; /* LOCK is invalid for these instructions. */
         }
         break;
     }

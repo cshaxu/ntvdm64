@@ -236,3 +236,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P54
 
 [CPU controls](../etc/evidence/t495-s17-p54.md) verify prefixed operands and noncontiguous instruction reads. Ledger 3448 / 35320, retained scope 1906 / 9347. S17 continues in P55. No Full closure claimed.
+
+## Reopened P55
+
+[CPU controls](../etc/evidence/t495-s17-p55.md) verify instruction completion and page boundaries. Ledger 3448 / 35319, retained scope 1906 / 9346. S17 continues in P56. No Full closure claimed.

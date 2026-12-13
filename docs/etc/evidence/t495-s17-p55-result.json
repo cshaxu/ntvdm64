@@ -1,0 +1,990 @@
+{
+  "package": "262F645C-F405-4912-B4E0-0203D753B7FB",
+  "publication": [
+    "O:\\WINNT\\system32",
+    "O:\\repos.hobby\\ntvdm64\\assets\\release"
+  ],
+  "verifiedImages": 26,
+  "verifiedManifests": 4,
+  "releaseManifestSha256": "F07C1E54E1DF092AD78CB893C9F9D5233A907B8C023E1232E9448DAF2F8C6A02",
+  "base": "7afd601ad",
+  "units": {
+    "passed": 886,
+    "byCpu": {
+      "spc486": 626,
+      "spc386": 260
+    },
+    "lanes": {
+      "test-support": 44,
+      "ctest": 170,
+      "addon": 33,
+      "native-contracts": 107,
+      "host-objects": 272,
+      "cpu-ctest-spc386": 170,
+      "cpu-native-spc386": 15,
+      "cpu-host-spc386": 75
+    },
+    "outsideSelection": 198,
+    "timesMs": {
+      "preparationMs": 1119,
+      "buildMs": 165788,
+      "executionMs": 85442,
+      "elapsedMs": 202542
+    }
+  },
+  "integration": "Medium, DPMI selected objects, CCPU debug context and monitor boundaries for both CPU profiles",
+  "ledger": [
+    3448,
+    35319
+  ],
+  "review": [
+    1906,
+    9346
+  ],
+  "reviewState": {
+    "proven": 363,
+    "pending": 1519,
+    "held": 24
+  },
+  "isolated": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "371816bf87a54bb294593d5a3b4d62350ecb13929a2dd7ad58831d1cb1b6efd6",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "89a0637fa1f467fb1f8db8d62a4b984f503ce94b3a3c26059f7e780b306483bf"
+  },
+  "controls": {
+    "targets": {
+      "386": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "major9": [
+          "0x601e2c",
+          "0x563310"
+        ],
+        "vector": 1
+      },
+      "486": {
+        "domain": 1,
+        "ccpu-debug-context": 3,
+        "ccpu-monitor-boundary": 61,
+        "dpmi-swint-selected": 6,
+        "pm-entry-contract": 1,
+        "major9": [
+          "0x602e6c",
+          "0x563ec0"
+        ],
+        "vector": 1
+      }
+    },
+    "controls": {
+      "verifiedlive486177": [
+        0,
+        "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive486178": [
+        0,
+        "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive486179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+      ],
+      "verifiedlive486180": [
+        0,
+        "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive486181": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedlive486182": [
+        0,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+      ],
+      "verifiedlive486183": [
+        0,
+        "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+      ],
+      "verifiedlive486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "verifiedlive486189": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedlive486190": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop486177": [
+        0,
+        "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop486178": [
+        0,
+        "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop486179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+      ],
+      "verifieddrop486180": [
+        0,
+        "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop486181": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop486182": [
+        0,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+      ],
+      "verifieddrop486183": [
+        0,
+        "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+      ],
+      "verifieddrop486185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "verifieddrop486189": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop486190": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedpref486182": [
+        1,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1027 ip=1001\n"
+      ],
+      "verifiedlate486182": [
+        1,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1027 ip=ffe\n"
+      ],
+      "verifiedtoggle486181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e6 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e7 pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=ec pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ed pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=1 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e5 pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e6 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e7 pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=ec pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ed pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ef pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=2 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1006\nDPMI_SCALAR big=0 prefix=2 opcode=e5 pass=0 width=4 calls=1 faults=1 decline=0 flags=ed7 trap=1006\n"
+      ],
+      "verifiednoIF486185": [
+        1,
+        ""
+      ],
+      "verifiednoShare486185": [
+        1,
+        ""
+      ],
+      "verifiedallComplete486183": [
+        1,
+        "DPMI_IRQ_BOUNDARY pass=0 faults=2 irq=1 ip=1003 bx=0 state=200 isr=0 irr=0\n"
+      ],
+      "verifiednoComplete486179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001006\n"
+      ],
+      "verifiednoComplete486181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0\n"
+      ],
+      "verifiednoIO486181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+      ],
+      "verifiedlive386177": [
+        0,
+        "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive386178": [
+        0,
+        "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive386179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+      ],
+      "verifiedlive386180": [
+        0,
+        "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifiedlive386181": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedlive386182": [
+        0,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+      ],
+      "verifiedlive386183": [
+        0,
+        "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+      ],
+      "verifiedlive386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "verifiedlive386189": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedlive386190": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop386177": [
+        0,
+        "DPMI_COMPLETION case=177 pass=1 faults=2 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop386178": [
+        0,
+        "DPMI_COMPLETION case=178 pass=1 faults=1 declined=0 flags=00000ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop386179": [
+        0,
+        "DPMI_COMPLETION case=179 pass=1 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001003\n"
+      ],
+      "verifieddrop386180": [
+        0,
+        "DPMI_COMPLETION case=180 pass=1 faults=1 declined=0 flags=00003ed7 traps=0 trap_ip=00000000\n"
+      ],
+      "verifieddrop386181": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop386182": [
+        0,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n"
+      ],
+      "verifieddrop386183": [
+        0,
+        "DPMI_IRQ_BOUNDARY pass=1 faults=2 irq=1 ip=1006 bx=1111 state=200 isr=0 irr=0\n"
+      ],
+      "verifieddrop386185": [
+        0,
+        "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n"
+      ],
+      "verifieddrop386189": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifieddrop386190": [
+        0,
+        "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23"
+      ],
+      "verifiedpref386182": [
+        1,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1027 ip=1001\n"
+      ],
+      "verifiedlate386182": [
+        1,
+        "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1027 ip=ffe\n"
+      ],
+      "verifiedtoggle386181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e5 pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e6 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=e7 pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=0 opcode=ec pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ed pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=0 opcode=ef pass=1 width=2 calls=1 faults=1 decline=0 flags=ed7 trap=1001\nDPMI_SCALAR big=0 prefix=1 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e5 pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e6 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=e7 pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1003\nDPMI_SCALAR big=0 prefix=1 opcode=ec pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ed pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ee pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=1 opcode=ef pass=1 width=4 calls=2 faults=1 decline=0 flags=ed7 trap=1002\nDPMI_SCALAR big=0 prefix=2 opcode=e4 pass=1 width=1 calls=1 faults=1 decline=0 flags=ed7 trap=1006\nDPMI_SCALAR big=0 prefix=2 opcode=e5 pass=0 width=4 calls=1 faults=1 decline=0 flags=ed7 trap=1006\n"
+      ],
+      "verifiednoIF386185": [
+        1,
+        ""
+      ],
+      "verifiednoShare386185": [
+        1,
+        ""
+      ],
+      "verifiedallComplete386183": [
+        1,
+        "DPMI_IRQ_BOUNDARY pass=0 faults=2 irq=1 ip=1003 bx=0 state=200 isr=0 irr=0\n"
+      ],
+      "verifiednoComplete386179": [
+        1,
+        "DPMI_COMPLETION case=179 pass=0 faults=1 declined=0 flags=00000ed7 traps=1 trap_ip=00001006\n"
+      ],
+      "verifiednoComplete386181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=1 faults=1 decline=0 flags=fd7 trap=0\n"
+      ],
+      "verifiednoIO386181": [
+        1,
+        "DPMI_SCALAR big=0 prefix=0 opcode=e4 pass=0 width=1 calls=0 faults=1 decline=1 flags=ed7 trap=0\n"
+      ],
+      "386matrix181": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386matrix189": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386matrix190": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "386deployedCase182": "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n",
+      "386deployedCase185": "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n",
+      "386deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "386deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n",
+      "486matrix181": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486matrix189": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486matrix190": "37698ea2bd730a12a96c62c8e908c01b1854341533202ee278cb5c5ad6732f23",
+      "486deployedCase182": "PASS prefixed GS operand at and beyond CS limit\nstop=0 pte0=f0027 pte1=f1007 ip=fff\nstop=1 pte0=f0027 pte1=f1007 ip=ffe\nDPMI_DECODE_BOUNDARY case=0 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=1 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=2 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=3 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=4 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=5 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=6 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=7 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=8 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=9 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=10 pass=1 handled=1 calls=1 ip=100f\nDPMI_DECODE_BOUNDARY case=11 pass=1 handled=0 calls=0 ip=1000\nDPMI_DECODE_BOUNDARY case=12 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=13 pass=1 handled=0 calls=0 ip=fff\nDPMI_DECODE_BOUNDARY case=14 pass=1 handled=1 calls=1 ip=1001\nDPMI_DECODE_BOUNDARY case=15 pass=1 handled=0 calls=0 ip=fff\n",
+      "486deployedCase185": "PASS CLI/STI virtual and CPU IF transitions\nPASS DPMI three-entry ownership rejection and frame rollback\n",
+      "486deployedCase187": "PASS DPMI stack crossing and rejected NT/TF preservation\nPASS shared DPMI frame widths, original wrapper and rejection contract\nPASS DPMI callback PUSHF across both frame widths and four IOPLs\n",
+      "486deployedCase188": "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\n"
+    },
+    "diagnostics": {
+      "386": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1190): error C2065: 'marker1190': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1194): error C2065: 'marker1194': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1204): error C2065: 'marker1204': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1209): error C2065: 'marker1209': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1226): error C2065: 'marker1226': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1230): error C2065: 'marker1230': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers386\\marker.c(1236): error C2065: 'marker1236': undeclared identifier"
+      ],
+      "486": [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1190): error C2065: 'marker1190': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1194): error C2065: 'marker1194': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1204): error C2065: 'marker1204': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1209): error C2065: 'marker1209': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1226): error C2065: 'marker1226': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1230): error C2065: 'marker1230': undeclared identifier",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p55\\markers486\\marker.c(1236): error C2065: 'marker1236': undeclared identifier"
+      ]
+    },
+    "case": [
+      181,
+      182,
+      185,
+      187,
+      188,
+      189,
+      190
+    ],
+    "callers": {
+      "386": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiEmulateInstruction": [
+          "_DpmiFaultHandler"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      },
+      "486": {
+        "_c_setGDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setIDT_BASE_LIMIT": [
+          "_switch_to_protected_mode"
+        ],
+        "_c_setLDT_BASE_LIMIT": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT"
+        ],
+        "_set_current_SP": [
+          "_IRET",
+          "_LEAVE16",
+          "_LEAVE32",
+          "_DpmiSwIntHandler"
+        ],
+        "_host_simulate": [
+          "_biosDoInst",
+          "_softpc_run_initialized",
+          "_rtc_int",
+          "_mouse_set_text",
+          "_INT15",
+          "_PAUSE",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_keyboard_int",
+          "_do_search_for_roms",
+          "_diskette_int",
+          "_hd_wait",
+          "_motor_on",
+          "_motor_on",
+          "_wait_int",
+          "_wait_int",
+          "_vd_write_teletype",
+          "_vd_write_teletype",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_demBiosDiskIoRW",
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_IoctlReadWriteTrack",
+          "_SetDosDTA",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_VdmInstallFaultHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_VdmInstallSoftwareIntHandler": [
+          "_DpmiEnableIntHooks"
+        ],
+        "_host_exint_hook": [
+          "_DF",
+          "_Int0",
+          "_PF",
+          "_benign_exception",
+          "_contributory_exception",
+          "_contributory_idt_exception"
+        ],
+        "_host_swint_hook": [
+          "_INTO",
+          "_INTx"
+        ],
+        "_VdmAllocateVirtualMemory": [
+          "_VdmAddVirtualMemory",
+          "_VdmReallocateVirtualMemory",
+          "_XMSInit",
+          "_DpmiAllocateVirtualMemory"
+        ],
+        "_setEFLAGS": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToPM",
+          "_DpmiSwitchToProtectedMode",
+          "_SetRMClientRegs",
+          "_SetV86Exec",
+          "_switch_to_protected_mode",
+          "_DpmiFaultHandler",
+          "_DpmiFaultHandlerIret32",
+          "_DpmiHwIntHandler",
+          "_DpmiSwIntHandler",
+          "_Int31VirtualIntState",
+          "_EmulateV86Int",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem",
+          "_ntvdm_debug_setEFLAGS@4"
+        ],
+        "_DpmiEnableIntHooks": [
+          "_InitialiseDosEmulation"
+        ],
+        "_DpmiRMCallBackCall": [],
+        "_DpmiSwitchToProtectedMode": [
+          "_DpmiRMCall",
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_SetPSP",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_DpmiSwitchToRealMode": [
+          "_DpmiRMCallBackCall",
+          "_NoTranslation",
+          "_DisplayString",
+          "_BufferedKeyboardInput",
+          "_FlushBuffReadKbd",
+          "_FindFileFCB",
+          "_MapFCB",
+          "_RenameFCB",
+          "_GetDriveData",
+          "_CreatePSP",
+          "_ParseFilename",
+          "_ReturnESBX",
+          "_GetSetCountry",
+          "_MapASCIIZDSDX",
+          "_ReadWriteFile",
+          "_GetCurDir",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_FindNextFileHandle",
+          "_SetPSP",
+          "_GetPSP",
+          "_RenameFile",
+          "_CreateTempFile",
+          "_Func5Fh",
+          "_Func5Fh",
+          "_GetExtendedCountryInfo",
+          "_MapASCIIZDSSI",
+          "_MapDSDXLenCX",
+          "_IOCTLMap2Bytes",
+          "_IOCTLBlockDevs",
+          "_MapDPL",
+          "_GetMachineName",
+          "_GetPrinterSetup",
+          "_SetPrinterSetup",
+          "_DpmiXlatInt21Call",
+          "_IoctlReadWriteTrack",
+          "_PMInt2fHandler",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem",
+          "_DpmiSizeDosMem"
+        ],
+        "_SetV86Exec": [
+          "_DpmiRMCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DpmiSwitchToRealMode",
+          "_switch_to_real_mode"
+        ],
+        "_switch_to_protected_mode": [],
+        "_FlushSelectorCache": [
+          "_Int31SelectorManagement",
+          "_Int31SelectorManagement"
+        ],
+        "_SetDescriptorBase": [
+          "_DpmiRMCallBackCall",
+          "_DpmiRMCallBackCall",
+          "_Int31SelectorManagement"
+        ],
+        "_DpmiEmulateInstruction": [
+          "_DpmiFaultHandler"
+        ],
+        "_DpmiFaultHandler": [
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32"
+        ],
+        "_DpmiIntHandlerIret16": [],
+        "_DpmiIntHandlerIret32": [],
+        "_DpmiSwIntHandler": [
+          "_DpmiReflectIntrToPM"
+        ],
+        "_DpmiCpu40GetDosxIdtDescriptor": [
+          "_switch_to_protected_mode"
+        ],
+        "_BuildStackFrame": [
+          "_DpmiRMCallBackCall",
+          "_DpmiReflectIntrToPM",
+          "_DpmiFaultHandler",
+          "_DpmiHwIntHandler",
+          "_DpmiIntHandlerIret16",
+          "_DpmiIntHandlerIret32",
+          "_DpmiAllocateDosMem",
+          "_DpmiFreeDosMem"
+        ],
+        "_BuildStackFrameWithWidth": [
+          "_DpmiSwIntHandler"
+        ],
+        "_SimulateIret": [
+          "_DpmiReflectIntrToPM",
+          "_DpmiReflectIntrToV86",
+          "_DispatchPMInt",
+          "_DpmiXlatInt21Call"
+        ],
+        "_SimulateIretWithWidth": [
+          "_DpmiInt31Entry"
+        ],
+        "_DpmiAllocateVirtualMemory": [
+          "_DpmiCpu40BindDescriptorTables",
+          "_DpmiInitLDT",
+          "_DpmiAllocateXmem"
+        ],
+        "_DpmiMapString": [
+          "_MapASCIIZDSDX",
+          "_LoadExec",
+          "_FindFirstFileHandle",
+          "_RenameFile",
+          "_RenameFile",
+          "_Func5Fh",
+          "_MapASCIIZDSSI"
+        ],
+        "_mvdm_softpc_wow_page_domain_activate_wow_context": [
+          "_MS_bop_1"
+        ],
+        "_mvdm_softpc_wow_page_domain_enter": [
+          "_MS_bop_1"
+        ]
+      }
+    },
+    "after": {
+      "386ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "386ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "386cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ],
+      "486ntvdm.exe": [
+        2,
+        0,
+        0
+      ],
+      "486ccpu-halt-reset-test.exe": [
+        2,
+        0,
+        0
+      ],
+      "486cvidc-vector-binding-fixture.exe": [
+        6,
+        0,
+        0
+      ]
+    }
+  }
+}
