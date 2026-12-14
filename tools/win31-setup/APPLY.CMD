@@ -22,7 +22,7 @@ for %%F in (SETUP.CMD WIN.CMD) do if exist "%PATCH%\%%F" (
 if exist "%PATCH%\DRVCFG.CMD" fc /b "%PATCH%\DRVCFG.CMD" "%~dp0..\common\drvcfg.cmd" >nul || (echo Preserve unrecognised PATCH\DRVCFG.CMD& set "RESULT=5"& goto cleanup)
 if exist "%PATCH%\MOUSE.DRV" fc /b "%PATCH%\MOUSE.DRV" "%RELEASE%\MOUSE.DRV" >nul || (echo Preserve unrecognised PATCH\MOUSE.DRV& set "RESULT=5"& goto cleanup)
 if exist "%PATCH%\PIF.EXE" fc /b "%PATCH%\PIF.EXE" "%RELEASE%\PIF.EXE" >nul || (echo Preserve unrecognised PATCH\PIF.EXE& set "RESULT=5"& goto cleanup)
-for %%F in (HASH.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if exist "%PATCH%\%%F" fc /b "%PATCH%\%%F" "%RELEASE%\%%F" >nul || (echo Preserve unrecognised PATCH\%%F& set "RESULT=5"& goto cleanup)
+for %%F in (INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if exist "%PATCH%\%%F" fc /b "%PATCH%\%%F" "%RELEASE%\%%F" >nul || (echo Preserve unrecognised PATCH\%%F& set "RESULT=5"& goto cleanup)
 copy /y "%TARGET%\MOUSE.DR_" "%WORK%\MOUSE-CURRENT.DR_" >nul || (set "RESULT=6"& goto cleanup)
 if exist "%TARGET%\MOUSE.DR_.BAK" (
   expand.exe "%TARGET%\MOUSE.DR_.BAK" "%WORK%\MOUSE-RETAIL.DRV" >nul || (set "RESULT=6"& goto cleanup)
@@ -42,7 +42,7 @@ copy /y "%WORK%\MOUSE.DR_" "%TARGET%\MOUSE.DR_" >nul || (set "RESULT=6"& goto ro
 for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (set "RESULT=6"& goto rollback)
 copy /b /y "%~dp0..\common\drvcfg.cmd" "%PATCH%\DRVCFG.CMD" >nul || (set "RESULT=6"& goto rollback)
 copy /y "%RELEASE%\PIF.EXE" "%PATCH%\PIF.EXE" >nul || (set "RESULT=6"& goto rollback)
-for %%F in (HASH.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (set "RESULT=6"& goto rollback)
+for %%F in (INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (set "RESULT=6"& goto rollback)
 set "RESULT=0"
 echo Prepared %PATCH%\SETUP.CMD
 goto cleanup

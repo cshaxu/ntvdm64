@@ -24,8 +24,6 @@ fc /b "%WORK%\MOUSE.CHECK" "%RELEASE%\MOUSE.DRV" >nul || goto rollback
 for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || goto rollback
 copy /b /y "%~dp0..\common\drvcfg.cmd" "%PATCH%\DRVCFG.CMD" >nul || goto rollback
 for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || goto rollback
->"%PATCH%\WIN30-PACKAGE.ID" echo win30-setup-v1
-if errorlevel 1 goto rollback
 for %%F in (MOUSE.DRV) do move /y "%TARGET%\%%F" "%TARGET%\%%F.BAK" >nul || goto restore
 copy /y "%WORK%\MOUSE.DRV" "%TARGET%\MOUSE.DRV" >nul || goto restore
 rmdir /s /q "%WORK%"
@@ -37,7 +35,7 @@ for %%F in (MOUSE.DRV) do if exist "%TARGET%\%%F.BAK" move /y "%TARGET%\%%F.BAK"
 :rollback
 rem Only remove the files created by this invocation.
 if exist "%WORK%\" rmdir /s /q "%WORK%"
-for %%F in (SETUP.CMD WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS WIN30-PACKAGE.ID) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
+for %%F in (SETUP.CMD WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
 rmdir "%PATCH%" 2>nul
 set "RESULT=6"
 :done

@@ -79,8 +79,9 @@ SETUP.CMD owns both installation launch and installed-Windows configuration;
 there is no separate INSTALL.CMD or DATA directory. Required tools, drivers,
 WIN.CMD (the installed-launcher template), DRVCFG.CMD and recovery metadata
 remain alongside it. UNAPPLY.CMD is the media recovery entry, not an installation
-step. Generated CONFIG/AUTOEXEC/PIF files and logs live in the existing TEMP
-directory. SETUP loads FATCMP95 and launches original FORCEDOS with `run16 --wait`.
+step. Setup removes its temporary CONFIG.NT, AUTOEXEC.NT and SETUP.PIF
+only after the installed PATCH is ready. An incomplete handoff leaves the
+launch profile available for diagnosis. Logs and unrelated TEMP files are preserved. SETUP loads FATCMP95 and launches original FORCEDOS with `run16 --wait`.
 APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
 Unsupported arguments are rejected before file operations. Tests supply
 interactive input and an owned fake launcher; there is no preparation-only mode.

@@ -41,17 +41,13 @@ async function verifyMediaRoundtrip(original, version) {
     const input = root + '\r\n';
     await run('apply', apply, [], input);
     for (const name of names.filter(name => name !== mouse)) assert.equal(hashFile(path.join(root, name)), hashes[name], name);
-    for (const driver of ['KRNLEXEC.SYS', 'SFTCON.SYS']) {
-        assert.equal(hashFile(path.join(patch, driver)), hashFile(path.join(release, driver)), driver);
-    }
-    if (!win30) {
-        const payload = { 'SETUP.CMD': path.join(tools, 'SETUP.CMD'), 'WIN.CMD': path.join(tools, 'WIN.CMD'),
-            'DRVCFG.CMD': path.join(repo, 'tools/common/drvcfg.cmd'),
-            ...Object.fromEntries([...components, 'HASH.EXE'].map(name => [name, path.join(release, name)])) };
-        for (const [name, input] of Object.entries(payload)) assert.equal(hashFile(path.join(patch, name)), hashFile(input), name);
-        assert.deepEqual(fs.readdirSync(patch).map(name => name.toUpperCase()).sort(), [...Object.keys(payload), 'KEEP.TXT'].sort(),
-            'Unexpected Win31 media PATCH payload');
-    }
+    const payload = { 'SETUP.CMD': path.join(tools, 'SETUP.CMD'), 'WIN.CMD': path.join(tools, 'WIN.CMD'),
+        'DRVCFG.CMD': path.join(repo, 'tools/common/drvcfg.cmd'),
+        ...Object.fromEntries(components.map(name => [name, path.join(release, name)])) };
+    for (const [name, file] of Object.entries(payload)) assert.equal(hashFile(path.join(patch, name)), hashFile(file), name);
+    const expected = Object.keys(payload);
+    if (!win30) expected.push('KEEP.TXT');
+    assert.deepEqual(fs.readdirSync(patch).map(name => name.toUpperCase()).sort(), expected.sort());
     assert.equal(hashFile(path.join(root, mouse + '.BAK')), hashes[mouse], 'Original mouse backup differs');
     const expanded = path.join(root, 'mouse-check.bin');
     await run('expand-mouse', path.join(process.env.SystemRoot, 'System32/expand.exe'), [path.join(root, mouse), expanded]);
@@ -62,6 +58,9 @@ async function verifyMediaRoundtrip(original, version) {
     const nested = path.join(patch, 'TEMP', 'KEEP.TXT');
     fs.mkdirSync(path.dirname(nested), { recursive: true });
     fs.writeFileSync(nested, 'nested owner');
+    assertAbsent(patch, ['HASH.EXE', 'WIN30-PACKAGE.ID']);
+    if (win30) fs.writeFileSync(path.join(patch, 'WIN30-PACKAGE.ID'), 'win30-setup-v1\r\n');
+    else fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(patch, 'HASH.EXE'));
     await run('unapply', unapply, [], input);
     for (const name of names) assert.equal(hashFile(path.join(root, name)), hashes[name], 'Recovery changed ' + name);
     for (const name of backups) assert.equal(fs.readFileSync(path.join(root, name + '.BAK'), 'utf8'), 'unrelated-backup');
@@ -105,6 +104,19 @@ for (const version of Version ? [Version] : ['30', '31']) {
     const { run, shim, count, launches, results } = profileFixture(dir, bin);
     assert.doesNotMatch(fs.readFileSync(setup, 'utf8'), /\bpowershell\b|\.ps1\b/i);
     shim(37);
+    // Force the PIF creation command to fail before run16 can be invoked.
+    const pifTool = path.join(patch, 'PIF.EXE');
+    fs.renameSync(pifTool, pifTool + '.saved');
+    fs.copyFileSync(path.join(release, 'HASH.EXE'), pifTool);
+    fs.mkdirSync(temp);
+    fs.writeFileSync(path.join(temp, 'KEEP.TXT'), 'owner');
+    await run('setup-pif-error', setup, [], '', 4);
+    assert.equal(count(), 0);
+    assert.deepEqual(fs.readdirSync(temp), ['KEEP.TXT']);
+    assert.equal(fs.readFileSync(path.join(temp, 'KEEP.TXT'), 'utf8'), 'owner');
+    fs.unlinkSync(path.join(temp, 'KEEP.TXT'));
+    fs.unlinkSync(pifTool);
+    fs.renameSync(pifTool + '.saved', pifTool);
     await run('setup-child-error', setup, [], '', 37);
     assert.equal(fs.readFileSync(launches, 'utf8').trim(), path.join(temp, 'SETUP.PIF'));
     assertAbsent(patch, ['TEMP', 'SETUP.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'WORK']);
@@ -129,6 +141,8 @@ for (const version of Version ? [Version] : ['30', '31']) {
     for (const name of [...components, 'WIN.CMD', 'DRVCFG.CMD']) {
         assert.equal(hashFile(path.join(dest, name)), hashFile(path.join(patch, name)), name);
     }
+    assertAbsent(install, ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF']);
+    assertAbsent(patch, ['TEMP']);
     assertAbsent(dest, ['WIN.PIF', ...legacy]);
     const settings = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 0]];
     if (version === '30') settings.push([0, 2], [1, 2], [0, 0]);

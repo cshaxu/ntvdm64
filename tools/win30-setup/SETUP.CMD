@@ -36,12 +36,17 @@ for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS WI
 >>"%TEMP%\AUTOEXEC.NT" echo SET TEMP=%TEMP%
 >>"%TEMP%\AUTOEXEC.NT" echo SET TMP=%TEMP%
 "%~dp0PIF.EXE" create "%TEMP%\SETUP.PIF" --title "Windows 3.0 Setup" --program "%MEDIA%\SETUP.EXE" --directory "%MEDIA%" --arguments "" --config "%TEMP%\CONFIG.NT" --autoexec "%TEMP%\AUTOEXEC.NT" --close-on-exit
-if errorlevel 1 (popd& exit /b 4)
+if errorlevel 1 (
+  echo Could not create the Setup PIF.
+  set "setup_result=4"
+  goto cleanup_profile
+)
 call :run_setup "%RUN16%" "%TEMP%\SETUP.PIF" "%SystemRoot%" "%MEDIA%;%RUNTIME%" "%TEMP%"
 set "setup_result=%errorlevel%"
+echo Original Setup/run16 exit code: %setup_result%
+:cleanup_profile
 popd
 for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if exist "%TEMP%\%%F" del /q "%TEMP%\%%F"
-echo Original Setup/run16 exit code: %setup_result%
 if not "%setup_result%"=="0" (
   echo Setup did not report success.  No installed PATCH has been generated.
   rmdir "%TEMP%" 2>nul

@@ -49,6 +49,12 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (WININIT.EXE WININIT.INI) do if not exist "%TARGET%\%%F" (echo Incomplete first-stage installation: missing %%F.& exit /b 3)
 call :configure_installed || exit /b 4
 for %%F in (FATCMP95.SYS FATCMP95.DLL) do copy /b /y "%PATCH%%%F" "%TARGET%\PATCH\%%F" >nul || exit /b 4
+rem Only retire the launch profile after the installed PATCH is ready.
+for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if exist "%TEMP%\%%F" (
+  del /q "%TEMP%\%%F"
+  if exist "%TEMP%\%%F" (echo Could not remove "%TEMP%\%%F".& exit /b 4)
+)
+rmdir "%TEMP%" 2>nul
 echo First-stage files and installed PATCH are ready.
 echo Run "%TARGET%\PATCH\WIN.CMD" to continue Windows Setup.
 exit /b 0
