@@ -520,6 +520,42 @@ and visible by 103854587. Zero deltas indicate equal tick readings.
 The long variable wait precedes the callback. Later delivery and capture
 also cost time and have not been individually attributed.
 
+#### P1 window update experiments (isolated only)
+
+At command_apply_work after a successful screen apply and mouse resume,
+ask SHELL_PostMessage (17h service 2) to send the VM's display update
+041Ah, preserving the apply result and existing host acknowledgement.
+This matches the message used by WIN386.EXE, V7VDD.386 and VDD.VXD.
+The addon has no completion state. The direct candidate passes null
+callback and reference data. It leaves the guest timer, semaphore and
+screen renderer intact. An earlier extra VM event also worked but was
+unnecessary. No production files or installed copies were changed.
+
+Local evidence under build/t496-s8/p1, notify2/mltitask.asm and
+MLTITASK.386 (SHA256 E73C6D396A2ADFF292658D1D619F3131106F68B9B49E7E761E52C680007CAECC).
+Times are from input injection to first positive window pixel sample,
+including capture overhead. Each Win95 comparison uses a w95c copy.
+
+| Win95 host | inputs per driver | original median / worst ms | direct median / worst ms |
+| --- | ---: | ---: | ---: |
+| diagnostic vddtest1 / nfy2w95 | 16 | 1105 / 2004 | 408 / 560 |
+| uninstrumented S11 p234 nfyab0w95 / nfyab1w95 | 16 | 1088 / >3822 | 518 / 586 |
+
+The uninstrumented original key 13 was still missing at 3822 ms.
+settled.bmp confirms it appeared before resuming at key 14. The median
+does not depend on the exact censored value. A further 16-key burst
+reached column 33 on both, sampled 634 vs 172 ms after injection ended.
+In the diagnostic candidate the first observed VDD callback after video
+memory update was within 62 ms on all 16 trials, down from up to 1625 ms.
+This does not establish a new timer interval or a hard latency bound.
+
+Six inputs each on nfy2w30, nfy2w31 and nfy2pw98 gave medians 407, 430.5
+and 285.5 ms. Win3.1 control nfy0w31 was 404.5 ms. No speedup claimed
+there. The Win98 trial used Program Manager. All four candidates switched
+to full screen and back, retained typed text and exited to the prompt.
+The old Me setup snapshot failed before EDIT, so Me remains unverified.
+All nfy private stages were removed. S12 remains open.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
