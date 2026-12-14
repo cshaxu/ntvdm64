@@ -340,7 +340,7 @@ const profiles = {
     },
     'wow-registry-provider': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
-        cases: [{ image: 'wow-registry-provider', args: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1/ }],
+        cases: [{ image: 'wow-registry-provider', args: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ }],
         frozenInputs: ['src/compat/mvdm_shadow_registry.c', 'src/compat/wow_registry_binding.c', 'test/compat/wow_registry_provider_fixture.c']
     },
     'wow-registration-trace': {

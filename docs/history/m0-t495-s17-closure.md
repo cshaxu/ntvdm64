@@ -480,3 +480,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P115
 
 [WOW idle dispatch and task exit](../etc/evidence/t495-s17-p115.md) reviewed 17 points. Ledger 3372 / 34642, retained 1837 / 8700. S17 continues in P116.
+
+## Reopened P116
+
+[WOW startup](../etc/evidence/t495-s17-p116.md) reviewed 9 points. Ledger 3371 / 34637, retained 1836 / 8696. S17 continues in P117.

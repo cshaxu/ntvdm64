@@ -932,8 +932,8 @@ ULONG FASTCALL WK32WOWInitTask(PVDMFRAME pFrame)
         W32Thread((LPVOID)vpStack);    // SHOULD NEVER RETURN
 
         WOW32ASSERTMSG(FALSE, "\nWOW32: WK32WOWInitTask ERROR - Main Thread Returning - Contact DaveHart\n");
-        W32ExitWowProcess(EXIT_FAILURE);
-#line 926
+        ExitVDM(WOWVDM, ALL_TASKS);
+        ExitProcess(EXIT_FAILURE);
     }
 
     //

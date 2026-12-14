@@ -55,6 +55,11 @@ int main(int argc,char **argv)
     if(!ntvdm_shadow_registry_initialize() ||
         ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Concurrent",&native_key) ||
         wow_registry_open_key(HKEY_CLASSES_ROOT,"Concurrent",&token))return 8;
+    {
+        HKEY missing=native_key;
+        if(ntvdm_shadow_reg_open_key_ex(HKEY_CLASSES_ROOT,"Absent",0,KEY_QUERY_VALUE,&missing)
+                !=ERROR_FILE_NOT_FOUND || missing!=NULL)return 18;
+    }
     start_event=CreateEventW(NULL,TRUE,FALSE,NULL); if(!start_event)return 9;
     for(i=0;i<4;++i) { threads[i]=CreateThread(NULL,0,reader,(void *)(ULONG_PTR)(i%2),0,NULL); if(!threads[i])return 10; }
     threads[4]=CreateThread(NULL,0,writer,NULL,0,NULL); if(!threads[4])return 10;
@@ -77,7 +82,7 @@ int main(int argc,char **argv)
     wow_registry_binding_shutdown(); ntvdm_shadow_registry_shutdown();
     CloseHandle(start_event);
     if(!DeleteFileA(fixture_path))return 17;
-    printf("PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 ms=%.3f\n",
+    printf("PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1 ms=%.3f\n",
         1000.0*(double)(end.QuadPart-begin.QuadPart)/(double)frequency.QuadPart);
     return 0;
 }

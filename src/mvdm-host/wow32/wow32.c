@@ -687,7 +687,6 @@ BOOL W32Init(BOOL fMEoW)
              )) != 0){
         LOGDEBUG(0,("    W32INIT ERROR: Registry Opening failed\n"));
         if (cb != ERROR_FILE_NOT_FOUND) return FALSE;
-        WowKey = NULL;
 #line 683
     }
 

@@ -1033,7 +1033,8 @@ softpc.new/base/support/terminat.c SHA256
 B085166424614A154A41F794BF3505F50A77A2EA60338BCEFCB845BE8E092E53;
 softpc.new/host/src/nt_reset.c SHA256
 9AA8120237FFA104C87318EF39747A0E66C28BF56BFE9AF03511BDDF13F11B47.
-The same registration covers WOW's five whole-process exits in wkman.c and
+T495 S17 P116 restored the XP fallback after W32Thread, whose sole return
+path ends in host_ExitThread. This leaves four managed exits in wkman.c and
 wow32.c: the parent NtvdmAuthorizeExit export preserves their selected exit code
 unless the service has died (ERROR_INVALID_HANDLE). Original ExitVDM and
 ExitProcess stay in their original order; no single-task retirement is
