@@ -472,3 +472,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P113
 
 [WOW DDE packet ownership](../etc/evidence/t495-s17-p113.md) reviewed 15 points. Ledger 3373 / 34659, retained 1838 / 8717. S17 continues in P114.
+
+## Reopened P114
+
+[WOW message ownership](../etc/evidence/t495-s17-p114.md) reviewed 13 points. Ledger 3373 / 34644, retained 1838 / 8702. S17 continues in P115.

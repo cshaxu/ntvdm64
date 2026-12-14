@@ -2919,7 +2919,6 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
                     vpData16 = GlobalAllocLock16(GMEM_DDESHARE, lpCDS32->cbData, &hMem16);
                     lpwm32mpex->dwTmp[0] = vpData16;
                     if (!vpData16) goto CopyDataFailed;
-                    lpwm32mpex->dwParam |= WOW_COPY_DATA;
 #line 2888
                     GETMISCPTR(vpData16, lpMem16);
                     if (lpMem16 && lpCDS32->lpData) {
@@ -2948,7 +2947,7 @@ BOOL FASTCALL WM32CopyData (LPWM32MSGPARAMEX lpwm32mpex)
         lpwm32mpex->dwParam = 0;
         if (owned & WOW_COPY_HEADER_NODE)
             CopyDataDeleteNode(GETHWND16(lpwm32mpex->hwnd), lpwm32mpex->Parm16.WndProc.wParam, lpwm32mpex->lParam);
-        if (owned & WOW_COPY_DATA) GlobalUnlockFree16(lpwm32mpex->dwTmp[0]);
+        if (owned && lpwm32mpex->dwTmp[0]) GlobalUnlockFree16(lpwm32mpex->dwTmp[0]);
         if (owned & WOW_COPY_HEADER) GlobalUnlockFree16(lpwm32mpex->Parm16.WndProc.lParam);
 #line 2920
     }
@@ -3635,13 +3634,9 @@ void WINAPI wow_message_stack_leave(wow_message_stack *scope, BOOL abnormal)
 void WINAPI wow_message_unwind32(LPWM32MSGPARAMEX message)
 {
     DWORD error = GetLastError();
-    if (message->uMsg == WM_COPYDATA && message->dwParam) {
-        message->fThunk = UNTHUNKMSG;
-        (void)WM32CopyData(message);
-    }
-    /* ADAPTER-WOW-098: only these original input-only unthunkers are pure. */
-    if ((message->lpfnM32 == WM32SetText || message->lpfnM32 == WM32CBDir) &&
-            message->fThunk && message->dwParam) {
+    if (message->fThunk && message->dwParam &&
+            (message->lpfnM32 == WM32CopyData || message->lpfnM32 == WM32SetText ||
+             message->lpfnM32 == WM32CBDir)) {
         message->fThunk = UNTHUNKMSG;
         (void)message->lpfnM32(message);
     }

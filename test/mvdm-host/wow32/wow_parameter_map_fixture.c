@@ -184,6 +184,19 @@ static void cache_cases(void){
 }
 static void mutation_cases(void){
  MSGPARAMEX v;unsigned abort;
+ reset();AddParamMap((DWORD)text[0],KEY_A);v=reverse(WM_USER+18,KEY_A);v.lpfnUnThunk16=UnThunkCBMsg16;
+ v.uMsg=CB_DIR;v.MsgBuffer->rect.left=WOW_TEXT_MAPPED;++scenarios;v.lpfnUnThunk16(&v);wow_message_unwind16(&v);
+ expect(references(KEY_A)==1 && v.MsgBuffer->rect.left==WOW_TEXT_MAPPED,"native CB_DIR cannot claim unrelated output");
+ reset();task.dwWOWCompatFlags=WOWCF_NOCBDIRTHUNK;AddParamMap((DWORD)text[0],KEY_A);mode_fault=1;
+ v=reverse(OLDCB_DIR,KEY_A);++scenarios;expect(reverse_start(&v),"combo refresh failure");
+ v.lpfnUnThunk16(&v);wow_message_unwind16(&v);expect(references(KEY_A)==1,"combo failed refresh retains outer mapping");
+ reset();AddParamMap((DWORD)text[0],KEY_A);mode_fault=1;v=reverse(WM_SETTEXT,KEY_A);++scenarios;
+ expect(reverse_start(&v) && v.lParam==(LONG)text[0],"failed refresh retains direct text");
+ v.lpfnUnThunk16(&v);wow_message_unwind16(&v);
+ expect(references(KEY_A)==1,"failed refresh does not release outer mapping");
+ reset();v=reverse(WM_SETTEXT,KEY_A);++scenarios;expect(reverse_start(&v),"text mapped before mutation");
+ v.lParam=(LONG)text[19];v.lpfnUnThunk16(&v);wow_message_unwind16(&v);
+ expect(!node_count(),"release by original guest key");
  reset();AddParamMap((DWORD)text[0],KEY_A);fail_map=TRUE;v=reverse(WM_SETTEXT,KEY_B);++scenarios;expect(reverse_start(&v),"text optional constructor before native filter");v.lParam=(LONG)text[19];v.lpfnUnThunk16(&v);wow_message_unwind16(&v);
  expect(references(KEY_A)==1,"REVERSE_TEXT_MUTATION");
  for(abort=0;abort<2;++abort){

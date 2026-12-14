@@ -288,7 +288,7 @@ static void reset(unsigned failure) {
     input16.dwData=123;input16.cbData=8;input16.lpData=0x02000000u;
 }
 static WM32MSGPARAMEX forward(COPYDATASTRUCT *input) {
-    WM32MSGPARAMEX p={0};p.hwnd=(HWND)1;p.uParam=2;p.uMsg=WM_COPYDATA;p.lParam=(LONG)input;p.fThunk=TRUE;p.fFree=TRUE;return p;
+    WM32MSGPARAMEX p={0};p.hwnd=(HWND)1;p.uParam=2;p.uMsg=WM_COPYDATA;p.lpfnM32=aw32Msg[WM_COPYDATA].lpfnM32;p.lParam=(LONG)input;p.fThunk=TRUE;p.fFree=TRUE;return p;
 }
 static MSGPARAMEX reverse(void) {
     MSGPARAMEX p={0};p.Parm16.WndProc.hwnd=1;p.Parm16.WndProc.wParam=2;p.Parm16.WndProc.wMsg=WM_COPYDATA;p.Parm16.WndProc.lParam=0x01000000;return p;
@@ -336,6 +336,12 @@ int main(void) {
     wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
     reset(0);input16.lpData=0;x=reverse();
     (void)ThunkMsg16(&x);CHECK(x.fThunkFailed);wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
+    reset(0);a=forward(native);CHECK(a.lpfnM32(&a)&&live==3);
+    a.fThunk=FALSE;CHECK(a.lpfnM32(&a)&&!live&&!pCPDataFirst);
+    wow_message_unwind32(&a);CHECK(!live&&!pCPDataFirst);
+    reset(0);x=reverse();CHECK(ThunkMsg16(&x)==(HWND)1&&live==3);
+    UnThunkWMMsg16(&x);CHECK(!live&&!pCPDataFirst);
+    wow_message_unwind16(&x);CHECK(!live&&!pCPDataFirst);
     reset(4);a=forward(native);CHECK(WM32CopyData(&a)&&attempt==3);
     CHECK(!memcmp(guest_pointer(a.dwTmp[0]),input_bytes,8));
     wow_message_unwind32(&a);CHECK(!live&&!pCPDataFirst);

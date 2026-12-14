@@ -1097,7 +1097,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                 if (lpCDS32->cbData = lpCDS16->cbData) {
                     if (lpMem32 = malloc_w(lpCDS32->cbData)) {
                         lpmpex->MsgBuffer->copydata.data = (DWORD)lpMem32;
-                        lpmpex->MsgBuffer->copydata.flags |= WOW_COPY_DATA;
 #line 1019
                         GETMISCPTR(lpCDS16->lpData, lpMem16);
                         if (!lpMem16) goto CopyData16Failed;
@@ -1546,11 +1545,11 @@ VOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex)
     case WM_WININICHANGE:   // 01Ah, <SLPre,       LS>
     case WM_DEVMODECHANGE:  // 01Bh, <SLPre,       LS>
         {
-            DWORD owned = lpmpex->MsgBuffer->ownershipFlags;
-            BOOL fFreePtr = TRUE;
-            lpmpex->MsgBuffer->ownershipFlags = 0;
-            if (owned & WOW_TEXT_MAPPED)
+            BOOL fFreePtr;
+            if (lpmpex->MsgBuffer->ownershipFlags & WOW_TEXT_MAPPED) {
+                lpmpex->MsgBuffer->ownershipFlags = 0;
                 DeleteParamMap(lpmpex->Parm16.WndProc.lParam, PARAM_16, &fFreePtr);
+            } else fFreePtr = TRUE;
 #line 1462
             if (fFreePtr) {
                 FREEPSZPTR((LPSZ)lpmpex->lParam);
@@ -1711,7 +1710,7 @@ VOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex)
             DWORD data = lpmpex->MsgBuffer->copydata.data;
             lpmpex->MsgBuffer->copydata.flags = 0;
             if (owned & WOW_COPY_HEADER_NODE) CopyDataDeleteNode(hwnd16, wParam, header);
-            if (owned & WOW_COPY_DATA) free_w((PVOID)data);
+            if (owned && data) free_w((PVOID)data);
             if (owned & WOW_COPY_HEADER) free_w((PVOID)header);
 #line 1626
         }

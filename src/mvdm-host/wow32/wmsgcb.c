@@ -156,15 +156,9 @@ BOOL FASTCALL ThunkCBMsg16(LPMSGPARAMEX lpmpex)
 
 VOID FASTCALL UnThunkCBMsg16(LPMSGPARAMEX lpmpex)
 {
-    if (lpmpex->Parm16.WndProc.wMsg == OLDCB_DIR) {
-        DWORD owned = lpmpex->MsgBuffer->ownershipFlags;
-        lpmpex->MsgBuffer->ownershipFlags = 0;
-        if (owned & WOW_TEXT_MAPPED)
-            DeleteParamMap(lpmpex->Parm16.WndProc.lParam, PARAM_16, NULL);
-        return;
-    }
-#line 155
-    switch(lpmpex->uMsg) {
+    BOOL fDir = lpmpex->Parm16.WndProc.wMsg == OLDCB_DIR;
+    switch(fDir ? CB_DIR : lpmpex->uMsg) {
+#line 156
 
         case CB_GETLBTEXT:
 	        {
@@ -193,7 +187,16 @@ VOID FASTCALL UnThunkCBMsg16(LPMSGPARAMEX lpmpex)
             FREEPSZPTR((LPSZ)lpmpex->lParam);
             break;
 
-#line 192
+        case CB_DIR:
+            if (fDir && (lpmpex->MsgBuffer->ownershipFlags & WOW_TEXT_MAPPED)) {
+                lpmpex->MsgBuffer->ownershipFlags = 0;
+                DeleteParamMap(lpmpex->Parm16.WndProc.lParam, PARAM_16, NULL);
+#line 187
+            }
+
+            FREEPSZPTR((LPSZ)lpmpex->lParam);
+            break;
+
         case CB_GETDROPPEDCONTROLRECT:
             if (lpmpex->lParam) {
                 putrect16((VPRECT16)lpmpex->Parm16.WndProc.lParam, (LPRECT)lpmpex->lParam);
