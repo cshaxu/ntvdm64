@@ -41,7 +41,7 @@ move /y "%WORK%\PEHOST.PIF" "%ROOT%\PEHOST.PIF" >nul || goto done
 if exist "%ROOT%\PIF\" copy /b /y "%ROOT%\PEHOST.PIF" "%ROOT%\PIF\PEHOST.PIF" >nul || goto done
 if /i "%~3"=="refresh" goto success
 copy /b /y "%MEDIA%pehook16.exe" "%ROOT%\pehook16.exe" >nul || goto done
-copy /b /y "%~f0" "%PATCH%\PEHOOK16.CMD" >nul || goto done
+copy /b /y "%~f0" "%PATCH%\ph16hlpr.cmd" >nul || goto done
 if exist "%WORK%\win.ini" move /y "%WORK%\win.ini" "%PROFILE%" >nul || goto done
 for %%F in (PEHKCMD.COM PEHKCMD.PIF PIF\PEHKCMD.PIF PATCH\PEHKW101.CMD) do if exist "%ROOT%\%%F" del /q "%ROOT%\%%F" || goto done
 :success

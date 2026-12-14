@@ -76,7 +76,7 @@ if exist "%TARGET%\MOUSE.DRV.BAK" (
     goto done
   )
 )
-copy /b /y "%~dp0..\pehook16-profile.cmd" "%PATCH%\PEHOOK16.CMD" >nul || (
+copy /b /y "%~dp0..\common\ph16hlpr.cmd" "%PATCH%\ph16hlpr.cmd" >nul || (
   set "RESULT=5"
   goto done
 )

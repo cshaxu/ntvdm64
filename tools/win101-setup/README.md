@@ -10,7 +10,7 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`,
-`SETVER.EXE`, `INI.EXE`, `pehook16.exe`, and the shared `PEHOOK16.CMD` profile helper.
+`SETVER.EXE`, `INI.EXE`, `pehook16.exe`, and the shared `ph16hlpr.cmd` profile helper.
 `APPLY.CMD` takes the binaries and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
@@ -35,7 +35,7 @@ task opened by Windows 1.01. DOSONLY still controls host command routing.
 After Setup, the real-mode Windows startup list loads one Win16 addon,
 `pehook16.exe`. It forwards recognized PE launches to the host when DOSONLY
 is 0. Setup leaves EXE associations alone and preserves other startup entries.
-The helper generates PEHOST.PIF with CloseOnExit, pointing to the original
+The shared helper tools/common/ph16hlpr.cmd generates PEHOST.PIF with CloseOnExit, pointing to the original
 COMMAND.COM next to the selected run16.exe. The installed WIN.CMD refreshes
 that PIF from the runtime it actually starts. No copy of COMMAND.COM is
 installed in the guest Windows directory.
@@ -52,8 +52,8 @@ spaces or shell metacharacters; PIF string fields are bounded. `run16` is
 resolved through `PATH` and no drive path is hard-coded.
 
 To restore prepared media, run `UNAPPLY.CMD` and enter the same media root.
-It restores `MOUSE.DRV` directly from `MOUSE.DRV.BAK` and deletes the entire
-media `PATCH` directory, including any files placed there by the user.
+It restores `MOUSE.DRV` directly from `MOUSE.DRV.BAK` and removes the helpers from the
+media PATCH directory, preserving unrelated files.
 
 WIN.CMD is copied from the tool package, uses the same option validation and
 staged CONFIG.NT/AUTOEXEC.NT/WIN.PIF regeneration as Win2.03, and takes no user

@@ -11,7 +11,7 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 assert(path.join(out, 'm/PATCH/TEMP/CONFIG.NT').length <= 63, 'Use a short physical BuildRoot for the PIF field');
 const display = Version === '101' ? '1.01' : '2.03';
 const kernel = Version === '101' ? 'WIN100' : 'WIN200';
-const helpers = ['HASH.EXE', 'INI.EXE', 'PEHOOK16.CMD', 'PEHOOK16.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
+const helpers = ['HASH.EXE', 'INI.EXE', 'PEHOOK16.EXE', 'PH16HLPR.CMD', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
 const hash = file => hashFile(file);
 const read = file => fs.readFileSync(file, 'utf8');
 const exists = file => fs.existsSync(file);
@@ -121,6 +121,7 @@ const guestPatch = path.join(install, 'PATCH');
 requireFiles(guestPatch, ['WIN' + Version + '.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'WIN.CMD', 'PIF.EXE', 'SETVER.EXE']);
 for (const file of [path.join(guestPatch, 'CONFIG.NT'), path.join(install, 'CONFIG.NT')]) assertConfig(file, false);
 await viewPif('installed-pif', path.join(guestPatch, 'WIN' + Version + '.PIF'), 'STANDARD.CLOSE_ON_EXIT=YES');
+assert.equal(hash(path.join(guestPatch, 'ph16hlpr.cmd')), hash(path.join(patch, 'ph16hlpr.cmd')));
 const launcher = path.join(guestPatch, 'WIN.CMD');
 assert.match(read(launcher), /^call "%RUN16%" /im);
 assert.match(read(launcher), /^set "TEMP=%PATCH%TEMP"/im);
@@ -134,7 +135,7 @@ const launchEnv = { ...process.env, PATH: launchBin + ';' + path.join(process.en
 const winIni = path.join(install, 'WIN.INI');
 fs.writeFileSync(winIni, '[windows]\nrun=KEEP.EXE PEHKW101.EXE PEHOOK16.EXE\n');
 const upgrade = path.join(out, 'upgrade.cmd');
-fs.writeFileSync(upgrade, '@call ' + quote(path.join(patch, 'PEHOOK16.CMD')) + ' ' +
+fs.writeFileSync(upgrade, '@call ' + quote(path.join(patch, 'ph16hlpr.cmd')) + ' ' +
     quote(install) + ' ' + quote(path.join(launchBin, 'run16.exe')) + '\n');
 await batch('upgrade-startup', upgrade, '', 0, launchEnv);
 assert.match(read(winIni), /^run=KEEP\.EXE PEHOOK16\.EXE\s*$/im);
@@ -155,8 +156,9 @@ fs.writeFileSync(path.join(patch, 'TEMP/KEEP.TXT'), 'nested owner');
 assert((await patchMedia('unapply', 'UNAPPLY', source)).includes('Windows ' + display + ' media restored.'));
 assert.equal(hash(mouse), prior);
 assert(!exists(mouse + '.BAK'));
-for (const name of ['HASH.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD']) assert(!exists(path.join(patch, name)));
-const unapplyResidue = ['INI.EXE', 'PEHOOK16.CMD', 'PEHOOK16.EXE'].filter(name => exists(path.join(patch, name)));
+
+const unapplyResidue = helpers.filter(name => exists(path.join(patch, name)));
+assert.deepEqual(unapplyResidue, []);
 assert.equal(read(path.join(patch, 'KEEP.TXT')), 'owner content');
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);
@@ -180,4 +182,3 @@ await patchMedia('conflict', 'APPLY', conflict, 5);
 assert.equal(hash(conflictMouse), beforeConflict);
 writeJson(path.join(out, 'result.json'), { version: Version, results, unapplyResidue });
 console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, and original mouse restoration');
-if (unapplyResidue.length) console.log('UNAPPLY retained: ' + unapplyResidue.join(', '));
