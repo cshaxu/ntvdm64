@@ -1009,9 +1009,7 @@ Return Value:
             ULONG dMAPhysicalAddress;
 
             if ((dMAPhysicalAddress=GetDMATransferAddress()) != -1L) {
-                BYTE silence = 0x80;
-                sas_PWS(dMAPhysicalAddress, &silence, 1);
-#line 790
+                sas_PW8(dMAPhysicalAddress, 0x80);
             }
             GenerateInterrupt(2);
         }
@@ -1333,7 +1331,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PWS(dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);
@@ -1353,7 +1351,7 @@ Return Value:
             dprintf1(("Unable to get dma address"));
             return;
         }
-        sas_PWS(dMAPhysicalAddress, &data, 1);
+        sas_PW8(dMAPhysicalAddress, data);
 
         // Update virtual DMA status
         QueryDMA(&dMAInfo);

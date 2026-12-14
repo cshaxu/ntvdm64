@@ -146,6 +146,10 @@ int main(void)
         }
         pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
         pDcp->mode[1].all=0;pDcp->current_count[1][0]=10;
+        sas_PW8(0x84000,0x55);
+        sas_PW8(0x84001,0x66);
+        DspWrite(0x24);DspWrite(1);DspWrite(0);
+        if(sas_PR8(0x84000)!=0x80 || sas_PR8(0x84001)!=0x66 || sas_PR8(0x90000)!=0xee)return 70;
         TableMunger(0);TableMunger(0);
         if(sas_PR8(0x84000)!=0x20 || sas_PR8(0x84001)!=0xc5)return 8;
     }

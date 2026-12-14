@@ -1,0 +1,180 @@
+{
+  "base": "8ec7744b7",
+  "source": {
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c": "811cff948f38e6900fee946fbf1eec27e0db94e57f5c027bbeb557838b7f2e0a",
+    "test/integration/audio/sound_dma_physical_fixture.c": "0a7f7302028a1a4f6fd2cbbe89753511f7f8121502d3213071c896b58410e4ff"
+  },
+  "counts": {
+    "proven": 1248,
+    "held": 212,
+    "verify": 366
+  },
+  "effective": [
+    1826,
+    8613
+  ],
+  "controls": {
+    "486live": 0,
+    "486direct": 0,
+    "486skip": 70,
+    "486offset": 8,
+    "386live": 0,
+    "386direct": 0,
+    "386skip": 70,
+    "386offset": 8
+  },
+  "units": 1075,
+  "packageId": "534C5A88-66D3-4774-A745-F5B7A0DD479F",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "49E7106CCBDBD0E6AA8C42C793341EF1C6D77BAE2C9E261A534E713845A37FF8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "2159E684E16852369DFFD38037C05F9235EADDDCC4A3BB387978DFEAAD70FBC0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "B699D50162DC4034D222C84B68BE41B7FB5902AF69A3E599AB1A7E19BABCFA76"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "0F9BD3C5BB8E1694386918120A9E3229BBB33F0230884F970B12B1A927F7730E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "024A25854B4454A95F5A805794D178BAE2CC3642B255CF0C61B759E23E117DAA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "9E67B2B2E2CD5DEB6E349512D756B96438CDB23BFB3EEECFF0A83050973CCBF2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "156F7B5A77784B4ED250A2483CE7FEBD46C3EADA639BBE8C2419FC4E9D0747DA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "D66C8FBACB948A3EB0ED369D74E339860BC0908E19FC4D784771254D286F9968"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C52C2C5808E6722A9FDF6662CBA1804DDB1D7E3E444B6927659E4B6864D53E50"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "6D9C03A9F723AF31EAFC8D9CEA891B1BBC2D1F3934CE4E0A091054EC0DBEB5A6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "39B242A23216E53E2B5C9929C640E85EB64F990CAC5915C1A86BD97C33709BFE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "F39EAAA35423AC460DFA6D3B5CABB186BEEF92E6DA8D4A0190D9BB3BA8ECD663"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "FAAAF7B2FD232DF2AA5AECD32EEA3AC1D36A02988EBFB98EBE4E2F200BE22E8C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "5D3982C06D93F23B580E7659212998F005E242DC4EA52A90F994925CA29C4B00"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "5D3982C06D93F23B580E7659212998F005E242DC4EA52A90F994925CA29C4B00"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "49E7106CCBDBD0E6AA8C42C793341EF1C6D77BAE2C9E261A534E713845A37FF8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "2159E684E16852369DFFD38037C05F9235EADDDCC4A3BB387978DFEAAD70FBC0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "B699D50162DC4034D222C84B68BE41B7FB5902AF69A3E599AB1A7E19BABCFA76"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "0F9BD3C5BB8E1694386918120A9E3229BBB33F0230884F970B12B1A927F7730E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "024A25854B4454A95F5A805794D178BAE2CC3642B255CF0C61B759E23E117DAA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "9E67B2B2E2CD5DEB6E349512D756B96438CDB23BFB3EEECFF0A83050973CCBF2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "156F7B5A77784B4ED250A2483CE7FEBD46C3EADA639BBE8C2419FC4E9D0747DA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "D66C8FBACB948A3EB0ED369D74E339860BC0908E19FC4D784771254D286F9968"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "C52C2C5808E6722A9FDF6662CBA1804DDB1D7E3E444B6927659E4B6864D53E50"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "6D9C03A9F723AF31EAFC8D9CEA891B1BBC2D1F3934CE4E0A091054EC0DBEB5A6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "39B242A23216E53E2B5C9929C640E85EB64F990CAC5915C1A86BD97C33709BFE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "F39EAAA35423AC460DFA6D3B5CABB186BEEF92E6DA8D4A0190D9BB3BA8ECD663"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "FAAAF7B2FD232DF2AA5AECD32EEA3AC1D36A02988EBFB98EBE4E2F200BE22E8C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "5D3982C06D93F23B580E7659212998F005E242DC4EA52A90F994925CA29C4B00"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "5D3982C06D93F23B580E7659212998F005E242DC4EA52A90F994925CA29C4B00"
+    ]
+  ]
+}

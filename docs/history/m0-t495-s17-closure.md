@@ -592,3 +592,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P144
 
 [Private vector binding](../etc/evidence/t495-s17-p144.md) removes three lines. Effective 1826 / 8614. Dual 3F1FE242, 1075 unit cases.
+
+## Reopened P145
+
+[DSP physical writes](../etc/evidence/t495-s17-p145.md) save one effective line. Effective 1826 / 8613. Dual 534C5A88, 1075 unit cases.
