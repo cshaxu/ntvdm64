@@ -1795,7 +1795,10 @@ ULONG FASTCALL WWS32WSACancelAsyncRequest(PVDMFRAME pFrame)
 {
     ULONG ul;
     register PWSACANCELASYNCREQUEST16 parg16;
-    HANDLE asyncTaskHandle32;
+    HANDLE asyncTaskHandle32 = NULL;
+    HAND16 asyncTaskHandle16;
+    DWORD threadSerialNumber;
+    PLIST_ENTRY listEntry;
     PWINSOCK_ASYNC_CONTEXT_BLOCK context;
 #line 1771
 
@@ -1808,10 +1811,22 @@ ULONG FASTCALL WWS32WSACancelAsyncRequest(PVDMFRAME pFrame)
 
     //ul = GETWORD16((*wsockapis[WOW_WSACANCELASYNCREQUEST].lpfn)(
     //                    ));
-    asyncTaskHandle32 = WWS32FindAsyncTaskHandle32(
-                            GETWORD16( parg16->hAsyncTaskHandle ),
-                            WWS32ThreadSerialNumber
-                            );
+    asyncTaskHandle16 = GETWORD16( parg16->hAsyncTaskHandle );
+    threadSerialNumber = WWS32ThreadSerialNumber;
+    RtlEnterCriticalSection( &WWS32CriticalSection );
+    for ( listEntry = WWS32AsyncContextBlockListHead.Flink;
+          listEntry != &WWS32AsyncContextBlockListHead;
+          listEntry = listEntry->Flink ) {
+        context = CONTAINING_RECORD(listEntry, WINSOCK_ASYNC_CONTEXT_BLOCK,
+                                    ContextBlockListEntry);
+        if ( context->AsyncTaskHandle16 == asyncTaskHandle16 &&
+             context->ThreadSerialNumber == threadSerialNumber ) {
+            asyncTaskHandle32 = context->AsyncTaskHandle32;
+            break;
+        }
+    }
+    RtlLeaveCriticalSection( &WWS32CriticalSection );
+
     if ( asyncTaskHandle32 != NULL ) {
         ul = GETWORD16((*wsockapis[WOW_WSACANCELASYNCREQUEST].lpfn)(
                             asyncTaskHandle32
@@ -1930,44 +1945,6 @@ WWS32GetAsyncTaskHandle16 (
 
 } // WWS32GetAsyncTaskHandle16
 
-HANDLE
-WWS32FindAsyncTaskHandle32 (
-    IN HAND16 AsyncTaskHandle16,
-    IN DWORD ThreadSerialNumber
-    )
-{
-    PWINSOCK_ASYNC_CONTEXT_BLOCK context;
-    PLIST_ENTRY listEntry;
-    HANDLE asyncTaskHandle32;
-
-    asyncTaskHandle32 = NULL;
-    RtlEnterCriticalSection( &WWS32CriticalSection );
-
-    for ( listEntry = WWS32AsyncContextBlockListHead.Flink;
-          listEntry != &WWS32AsyncContextBlockListHead;
-          listEntry = listEntry->Flink ) {
-
-        context = CONTAINING_RECORD(
-                      listEntry,
-                      WINSOCK_ASYNC_CONTEXT_BLOCK,
-                      ContextBlockListEntry
-                      );
-
-        if ( context->AsyncTaskHandle16 == AsyncTaskHandle16 &&
-             context->ThreadSerialNumber == ThreadSerialNumber ) {
-
-            asyncTaskHandle32 = context->AsyncTaskHandle32;
-            break;
-        }
-    }
-
-    RtlLeaveCriticalSection( &WWS32CriticalSection );
-
-    return asyncTaskHandle32;
-
-} // WWS32FindAsyncTaskHandle32
-
-
 VOID
 WWS32CancelAsyncRequestsForTask(
     IN DWORD ThreadSerialNumber

@@ -169,12 +169,6 @@ WWS32FindAndRemoveAsyncContext (
     IN HANDLE AsyncTaskHandle32
     );
 
-HANDLE
-WWS32FindAsyncTaskHandle32 (
-    IN HAND16 AsyncTaskHandle16,
-    IN DWORD ThreadSerialNumber
-    );
-
 VOID
 WWS32CancelAsyncRequestsForTask(
     IN DWORD ThreadSerialNumber

@@ -1,0 +1,297 @@
+{
+  "decisions": {
+    "X06580": "Retire siblings before calling the provider. Started excludes pending cancellations from the next scan. Active pins the request across reentry and completed reports a response during that interval.",
+    "X06581": "Alias alone cannot identify a task. Retain owner serial and per-request state in the native context. Global or TLS flags cannot distinguish concurrent siblings.",
+    "X06582": "Removed the private lookup declaration. Task rundown remains a cross-file call from wsext and wkman into wsdata.",
+    "X07157": "Capture WORD alias and TLS serial once before entering the list lock. Preserve only the matched native handle through the provider call. Reuse the context pointer for removal.",
+    "X07158": "Resolve the native handle in the sole cancellation caller. An absent alias must reach the original WSAEINVAL exit. A provider failure preserves the request for a later completion or explicit retry.",
+    "X07160": "Removed the single-use native handle lookup. The remaining shared rundown handles task exit and explicit final WSACleanup, including pending provider callbacks.",
+    "X07161": "Last WSACleanup can occur while the WOW task remains alive. After clearing TLS use the saved thread data before freeing the guest result areas.",
+    "X07162": "Removing a request under the internal list lock alone leaves a window before guest conversion finishes. Serialize dispatch with retirement through conversion.",
+    "X07163": "A converter exception skips ordinary unlock. The finally releases the dispatch lock for other threads without consuming the exception."
+  },
+  "controls": {
+    "old": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+      "sha256": "a30978e111a1201279b6cd872cd5813dc229b0a2cb8a33e5a2223b8f2f02e026",
+      "errors": []
+    },
+    "xp": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=373 failures=6",
+      "sha256": "4cfc1bacab8b6de25724023d15f098093fb0b206d3ccdd81541a06fc7d95f5e4",
+      "errors": [
+        "FAIL cancelled alias disappears",
+        "FAIL explicit retry uses original request",
+        "FAIL late explicit completion does not release twice",
+        "FAIL retired completion suppresses guest delivery",
+        "FAIL same alias selected by task",
+        "FAIL sibling request survives"
+      ]
+    },
+    "candidate": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+      "sha256": "a30978e111a1201279b6cd872cd5813dc229b0a2cb8a33e5a2223b8f2f02e026",
+      "errors": []
+    },
+    "owner": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=5",
+      "sha256": "531c14e945b6711fcf3cb640f04689836bc49c6a2cfa9d8a85bf788c07fbd13d",
+      "errors": [
+        "FAIL cancelled alias disappears",
+        "FAIL same alias selected by task",
+        "FAIL sibling request survives",
+        "FAIL unknown alias rejected before provider",
+        "FAIL unknown task rejected"
+      ]
+    },
+    "alias": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=390 failures=5",
+      "sha256": "5f19b6570866335bf98b7d4adc663fa62cb63579a8d57c0b5453409ddcc4a661",
+      "errors": [
+        "FAIL cancelled alias disappears",
+        "FAIL explicit retry uses original request",
+        "FAIL same alias selected by task",
+        "FAIL sibling request survives",
+        "FAIL unknown alias rejected before provider"
+      ]
+    },
+    "failure": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=385 failures=3",
+      "sha256": "c51dc5f5485a244d39cd2f458a47ecb80eea45925419e856864ae894bc7117d1",
+      "errors": [
+        "FAIL explicit retry uses original request",
+        "FAIL provider failure keeps both allocations",
+        "FAIL provider finished before buffer release"
+      ]
+    },
+    "live": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+      "sha256": "a30978e111a1201279b6cd872cd5813dc229b0a2cb8a33e5a2223b8f2f02e026",
+      "errors": []
+    },
+    "dispatchXP": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=1",
+      "sha256": "ba8000bbce7256b25c6616cfcc49c57114e737f1ec86828584a29a2ac90293fb",
+      "errors": [
+        "FAIL completion retains retirement lock through buffer conversion"
+      ]
+    },
+    "manual": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=1",
+      "sha256": "772f0de3315de75c1d843d5d457dbeab7c33cd832b1906e65703be4b10d83635",
+      "errors": [
+        "FAIL finally releases lock for another thread"
+      ]
+    },
+    "completed": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=386 failures=6",
+      "sha256": "bff8f8e077728d8e2276a50b7e646ddbdcfe815dd27afcfc77a8345f29400ca2",
+      "errors": [
+        "FAIL terminal request retired"
+      ]
+    },
+    "retired": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=344 failures=39",
+      "sha256": "5bd49b8236bb8bf5e93e7681d0d3726749bd67b756dd469bfb0fa6c190a620f4",
+      "errors": [
+        "FAIL late completion retires exactly once",
+        "FAIL other retired request completes during cancel",
+        "FAIL retired completion suppresses guest delivery",
+        "FAIL terminal request retired"
+      ]
+    },
+    "tls": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=398 failures=0",
+      "sha256": "350cee09e46351641c4492de379b2dc86a3ac71bf2cea99140905d13f2c275b6",
+      "errors": []
+    },
+    "tlsXP": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=390 failures=2",
+      "sha256": "160df8c9b9afe20a9cf2d7cf166e596fc1bc9590edcf813a5101670a8b52631d",
+      "errors": [
+        "FAIL final cleanup retires while task remains alive",
+        "FAIL retire exactly this task before first guest free"
+      ]
+    }
+  },
+  "timing": {
+    "preparationMs": 1142,
+    "buildMs": 165254,
+    "executionMs": 89967,
+    "elapsedMs": 203035
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "911C39A7770A67F95A8670C52B46EFD0780377ED1AB7E3CB4772D8DE83DBCC7A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "510A99026C4405D391CFAD19DC86303396C51D830D5F9D7946E97691446E9897"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "4947EADAD44B39A4514F2BB4DE82D1E60513D32B8F1FD87DB54417124D13C5F2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "7B1E8AD7F0044CE368EB617912F09BB248A92209CD95D57713DD38108822F7E1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E526B75FFED4DDEF199CBFAD45AAAF9E60ACF7716DF8D4876F4BBFE1406D37FA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "2C3A943393EC51D594B31E431AEBA1A1DAB9523FAB2C9274F258B8092B261EFD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "46241AEAD0D64F219216FA248DA70F7B1B63BCEA7E174F0A95F863C2221BDFE9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "C2C137C1DE91C06589583EE62ED8BC7B6C6FEDEB204D53B3BC57887061270334"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "B1477628BD2F939D12CEEDEEDB0478CB916C9974EA3EB7A5EA57C8EDDDAAA8B5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "B9106CC9FBB93AE2A159B7D81D168F18C4AD8B11D2BD5DFA14A4CA2B2D6D0076"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "0069AF4ACA45C12E4B942863A89CB23D77C357E95456E068E05449F5D5D7E16F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "66FD87665FBDCD06347345B60D04FE1A5C190EDC02BF7F6106DC69B7588BFA43"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "74B6EEAEA5D4974FE46780E904E237B1DDE3A4BE7CB474740968CFA940A4E349"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "A516FAD00F4927EB247B3037FA0ABA41686FB8E42E0AA211D29B206DD60FB870"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "A516FAD00F4927EB247B3037FA0ABA41686FB8E42E0AA211D29B206DD60FB870"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "911C39A7770A67F95A8670C52B46EFD0780377ED1AB7E3CB4772D8DE83DBCC7A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "510A99026C4405D391CFAD19DC86303396C51D830D5F9D7946E97691446E9897"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "4947EADAD44B39A4514F2BB4DE82D1E60513D32B8F1FD87DB54417124D13C5F2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "7B1E8AD7F0044CE368EB617912F09BB248A92209CD95D57713DD38108822F7E1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "E526B75FFED4DDEF199CBFAD45AAAF9E60ACF7716DF8D4876F4BBFE1406D37FA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "2C3A943393EC51D594B31E431AEBA1A1DAB9523FAB2C9274F258B8092B261EFD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "46241AEAD0D64F219216FA248DA70F7B1B63BCEA7E174F0A95F863C2221BDFE9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "C2C137C1DE91C06589583EE62ED8BC7B6C6FEDEB204D53B3BC57887061270334"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "B1477628BD2F939D12CEEDEEDB0478CB916C9974EA3EB7A5EA57C8EDDDAAA8B5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "B9106CC9FBB93AE2A159B7D81D168F18C4AD8B11D2BD5DFA14A4CA2B2D6D0076"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "0069AF4ACA45C12E4B942863A89CB23D77C357E95456E068E05449F5D5D7E16F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "66FD87665FBDCD06347345B60D04FE1A5C190EDC02BF7F6106DC69B7588BFA43"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "74B6EEAEA5D4974FE46780E904E237B1DDE3A4BE7CB474740968CFA940A4E349"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "A516FAD00F4927EB247B3037FA0ABA41686FB8E42E0AA211D29B206DD60FB870"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "A516FAD00F4927EB247B3037FA0ABA41686FB8E42E0AA211D29B206DD60FB870"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "03DE1945-5EB1-4F8A-B48F-995C4EFF83D1",
+  "effective": {
+    "points": 1838,
+    "lines": 8755,
+    "proven": 987,
+    "verify": 662,
+    "held": 189
+  }
+}

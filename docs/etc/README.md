@@ -3548,3 +3548,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P106](evidence/t495-s17-p106.md) covers reverse DDE conversion.
 - [T495 S17 P107](evidence/t495-s17-p107.md) covers DDE rollback records.
 - [T495 S17 P108](evidence/t495-s17-p108.md) covers WOW request rundown.
+- [T495 S17 P109](evidence/t495-s17-p109.md) covers WOW cancellation and dispatch.

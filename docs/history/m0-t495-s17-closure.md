@@ -452,3 +452,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P108
 
 [WOW request rundown](../etc/evidence/t495-s17-p108.md) verified 19 retained points. Ledger 3373 / 34730, retained 1838 / 8784. S17 continues in P109.
+
+## Reopened P109
+
+[WOW cancellation and dispatch](../etc/evidence/t495-s17-p109.md) verified six new points and revisited three. Ledger 3373 / 34701, retained 1838 / 8755. S17 continues in P110.

@@ -43,7 +43,7 @@ foreach(name IN ITEMS WG32DeviceMode WG32ExtDeviceMode WG32DeviceCapabilities WG
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/loader_prefixes.h" CONTENT "${prefixes}" @ONLY)
 set(bodies "")
-foreach(name IN ITEMS WWS32FindAsyncTaskHandle32 WWS32CancelAsyncRequestsForTask WWS32FindAndRemoveAsyncContext WWS32DispatchPostMessage)
+foreach(name IN ITEMS WWS32CancelAsyncRequestsForTask WWS32FindAndRemoveAsyncContext WWS32WSACancelAsyncRequest WWS32DispatchPostMessage)
   if(name STREQUAL "WWS32DispatchPostMessage")
     set(source "${owner}/wsext.c")
   else()

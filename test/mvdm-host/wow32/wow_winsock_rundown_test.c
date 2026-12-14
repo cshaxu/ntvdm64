@@ -41,7 +41,27 @@ static BOOL conversion(HWND,UINT,WPARAM,LPARAM);
 #define WWS32PostAsyncGetProto conversion
 #define WWS32PostAsyncGetServ conversion
 static BOOL (*WWS32PostDispatchTable[])(HWND,UINT,WPARAM,LPARAM)={conversion,conversion,conversion,conversion};
+typedef struct { WORD hAsyncTaskHandle; } WSACANCELASYNCREQUEST16, *PWSACANCELASYNCREQUEST16, *PVDMFRAME;
+static DWORD WWS32ThreadSerialNumber;
+static int released;
+#define WWS32IsThreadInitialized (WWS32ThreadSerialNumber != 0)
+#define GETARGPTR(frame,size,arg) ((arg) = (frame))
+#define FREEARGPTR(arg) (++released)
+#define GETWORD16(value) (value)
+#define RETURN(value) return (value)
+#ifndef FASTCALL
+#define FASTCALL __fastcall
+#endif
 #include "winsock_rundown_exact.h"
+static ULONG request(DWORD serial, WORD alias) {
+ WSACANCELASYNCREQUEST16 frame={alias};
+ ULONG result;
+ WWS32ThreadSerialNumber=serial;
+ released=0;
+ result=WWS32WSACancelAsyncRequest(&frame);
+ check(released==(serial!=0),"release mapped arguments exactly once");
+ return result;
+}
 static HANDLE converting,release_conversion;
 static BOOL conversion(HWND window,UINT message,WPARAM value,LPARAM failure) {
  (void)window;(void)message;(void)value;
@@ -92,7 +112,7 @@ static void setup(int error,int callback,int other){int i;
  for(i=0;i<3;i++){owned[i].p=calloc(1,sizeof(*owned[i].p));owned[i].p->Buffer32=calloc(1,256);owned[i].p->ThreadSerialNumber=i==2?12:11;owned[i].p->AsyncTaskHandle32=(HANDLE)(ULONG_PTR)(7+i);owned[i].p->AsyncTaskHandle16=(HAND16)(i==1?102:101);owned[i].active=1;owned[i].buffreed=owned[i].ctxfreed=0;list_insert(&WWS32AsyncContextBlockListHead,&owned[i].p->ContextBlockListEntry);}
 }
 static void finish(void){int i;for(i=0;i<3;i++){free(owned[i].p->Buffer32);free(owned[i].p);}}
-int main(void){int errors[]={0,WSAEALREADY,WSAEINVAL,WSAEINPROGRESS,WSAENETDOWN,WSANOTINITIALISED};int e,r,i;HANDLE native;PWINSOCK_ASYNC_CONTEXT_BLOCK context;
+int main(void){int errors[]={0,WSAEALREADY,WSAEINVAL,WSAEINPROGRESS,WSAENETDOWN,WSANOTINITIALISED};int e,r,i;
  InitializeCriticalSection(&WWS32CriticalSection);wsockapis[0].lpfn=(ULONG(*)())cancel;wsockapis[1].lpfn=last_error;
  setup(0,0,0);
  WWS32CancelAsyncRequestsForTask(12);
@@ -103,17 +123,18 @@ int main(void){int errors[]={0,WSAEALREADY,WSAEINVAL,WSAEINPROGRESS,WSAENETDOWN,
  check(cancel_calls==3,"empty list does not reuse last context");
  finish();
  setup(0,0,0);
- native=WWS32FindAsyncTaskHandle32(101,11);
- check(native==(HANDLE)7,"alias resolves to native request for its task");
- check(WWS32FindAsyncTaskHandle32(101,12)==(HANDLE)9,"same alias retains other task identity");
- check(!WWS32FindAsyncTaskHandle32(101,99)&&!WWS32FindAsyncTaskHandle32(999,11),"unknown owner or alias rejected");
- check(cancel(native)==0,"explicit native cancellation succeeds");
- context=WWS32FindAndRemoveAsyncContext(native);
- check(context==owned[0].p,"original native lookup removes cancelled request");
- if(context){tracked_free(context->Buffer32);tracked_free(context);}
- check(!WWS32FindAsyncTaskHandle32(101,11),"cancelled alias disappears");
- check(WWS32FindAsyncTaskHandle32(101,12)==(HANDLE)9&&!owned[2].ctxfreed,"sibling alias survives cancellation");
+ check(request(0,101)==SOCKET_ERROR&&GetLastError()==WSANOTINITIALISED,"uninitialized task rejected");
+ check(request(99,101)==SOCKET_ERROR&&GetLastError()==WSAEINVAL,"unknown task rejected");
+ check(request(11,999)==SOCKET_ERROR&&GetLastError()==WSAEINVAL&&!cancel_calls,"unknown alias rejected before provider");
+ check(request(12,101)==0&&owned[2].ctxfreed==1&&!owned[0].ctxfreed,"same alias selected by task");
+ check(request(12,101)==SOCKET_ERROR&&cancel_calls==1,"cancelled alias disappears");
+ check(request(11,101)==0&&owned[0].ctxfreed==1&&!owned[1].ctxfreed,"sibling request survives");
  complete(0);check(owned[0].buffreed==1&&owned[0].ctxfreed==1,"late explicit completion does not release twice");
+ finish();
+ setup(WSAEINPROGRESS,0,0);
+ check(request(11,102)==SOCKET_ERROR&&!owned[1].ctxfreed&&!owned[1].buffreed,"provider failure keeps both allocations");
+ error_code=0;
+ check(request(11,102)==0&&cancel_calls==2&&owned[1].ctxfreed==1,"explicit retry uses original request");
  finish();
  for(e=0;e<6;e++)for(r=0;r<2;r++){
   setup(errors[e],r,0);WWS32CancelAsyncRequestsForTask(99);check(!cancel_calls,"unrelated task ignored");WWS32CancelAsyncRequestsForTask(11);
