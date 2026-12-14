@@ -21,7 +21,6 @@ PVOID WINAPI wow_original_button_data(struct tagWND *window)
 
 /* Image-attach composition only: finish immutable original geometry before
  * publishing the B resource provider; no allocation or new lifetime owner. */
-#include "compat/include/wow_button_resources.h"
 #include "compat/include/wow_button_style_table.h"
 static OEMBITMAPINFO wow_button_images[OBI_COUNT];
 static BOOL WINAPI wow_original_button_render(HDC dc, const RECT *region)

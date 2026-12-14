@@ -632,3 +632,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P154
 
 [Text and dialog changes](../etc/evidence/t495-s17-p154.md) restore XP pitch and bound text dimensions. Effective 1815 / 8514. Dual 25242641, 1079 units and WOW controls.
+
+## Reopened P155
+
+[USER client reductions](../etc/evidence/t495-s17-p155.md) share dialog cleanup and trim redundant declarations. Effective 1812 / 8503. Dual 197CC80E, 1079 units and Full 35 + 2 on retry.

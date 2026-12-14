@@ -197,7 +197,6 @@ BOOL gfLogonProcess;
 
 #include "wow_registration_provider.h"
 #include "wow_user_registration_state.h"
-#include "wow_dialog_creation_binding.h"
 #include "wow_private_user_compat.h"
 #include "wow_bitmap_bindings.h"
 #include "wow_user_private_access.h"

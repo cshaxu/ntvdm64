@@ -635,10 +635,7 @@ DoKeyStuff:
 
             code = (UINT)SendMessage(hwnd2, WM_GETDLGCODE, lpMsg->wParam,
                     (LPARAM)lpMsg);
-            if (pwnd2->fnid & FNID_STATUS_BITS) {
-                ThreadUnlock(&tlpwnd2);
-                goto ReturnProcessed;
-            }
+            if (pwnd2->fnid & FNID_STATUS_BITS) goto UnlockGroupItem;
 #line 638
 
             /*
@@ -682,6 +679,8 @@ DoKeyStuff:
                 DlgSetFocus(hwnd2);
                 xxxCheckDefPushButton(pwndDlg, lpMsg->hwnd, hwnd2);
             }
+UnlockGroupItem:
+#line 672
             ThreadUnlock(&tlpwnd2);
             ThreadUnlock(&tlpwnd);
             if (fLockDlg)
@@ -734,8 +733,6 @@ HaveWindow:
                         MAKELONG(iOK, BN_CLICKED), (LPARAM)HW(pwnd2));
             }
 
-ReturnProcessed:
-#line 724
             ThreadUnlock(&tlpwnd);
             if (fLockDlg)
                 ThreadUnlock(&tlpwndDlg);

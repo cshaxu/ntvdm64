@@ -129,6 +129,7 @@ ULONG_PTR _GetWindowLongPtr(
                 }
 
 #ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
+            case DWLP_MSGRESULT:
                 return wow_dialog_host_get(HW(pwnd), index, bAnsi);
 #else
 #line 131
@@ -164,14 +165,8 @@ ULONG_PTR _GetWindowLongPtr(
                  * return proc (or CPD handle)
                  */
                 return dwProc;
-#endif
-#line 163
 
             case DWLP_MSGRESULT:
-#ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
-                 return wow_dialog_host_get(HW(pwnd), index, bAnsi);
-#else
-#line 165
                  return (ULONG_PTR)((PDIALOG)pwnd)->resultWP;
 #endif
 #line 166

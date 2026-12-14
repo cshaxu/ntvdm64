@@ -567,8 +567,7 @@ BOOL _DefSetText(
     ERRORTRAP(0);
     ENDCALL(BOOL);
 }
-#endif
-#ifdef WOW_ORIGINAL_CLASS_QUERY
+#elif defined(WOW_ORIGINAL_CLASS_QUERY)
 #line 2107
 DWORD CalcCharacterPositionAtoW(
     DWORD dwCharPosA,

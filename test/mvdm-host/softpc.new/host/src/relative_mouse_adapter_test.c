@@ -174,6 +174,10 @@ int main(void)
         mouse_instance_ptr=&dos;
         bios_mode=3;current_video_mode=3;
         virtual_screen.bottom_right.x=640;virtual_screen.bottom_right.y=200;
+        /* Reset must use this VM's 640x200 bounds even with stale mode 62h globals. */
+        VirtualX=800;VirtualY=600;
+        mouse_reset();
+        assert(APPLY() && cursor_status.position.x==319 && cursor_status.position.y==99);
         cursor_status.position.x=128;cursor_status.position.y=72;
         receive(CONSOLE_MOUSE_MOVE,1,0,0);
         assert(APPLY() && cursor_status.position.x==129 && cursor_status.position.y==72);
