@@ -575,7 +575,7 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
                     pDdeInfo->h16 = 0;
                     if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                         (HAND16)hDib16, hDib32, pDdeInfo)) {
-                        if (hDib32) GlobalFree(hDib32);
+                        if (hDib32) hDib32 = GlobalFree(hDib32);
                         fFailed = TRUE;
                     }
 #line 536
@@ -634,30 +634,35 @@ HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pD
                             pDdeInfo->h16 = 0;
                             if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                                 (HAND16)hMeta16, hMeta32, pDdeInfo)) {
-                                GlobalFree(hMeta32);
+                                GlobalUnlock(hMeta32);
+                                hMeta32 = GlobalFree(hMeta32);
                                 fFailed = TRUE;
+                                goto UnlockMeta16;
                             }
 #line 590
 
                             hMF16 = FETCHWORD(lpMemMeta16->hMF);
 
-                            if (!fFailed && hMF16) {
+                            if (hMF16) {
                                 hMF32 = (HMETAFILE) HMFFromWinMetaFile(hMF16, FALSE);
                                 pDdeInfo->Flags = DDE_METAFILE;
                                 if (!DDETrackhandle(pConversion, To_hwnd, From_hwnd,
                                                     (HAND16)hMF16, hMF32, pDdeInfo)) {
                                     if (hMF32) DeleteMetaFile(hMF32);
+                                    hMF32 = NULL;
                                     fFailed = TRUE;
                                 }
 #line 597
                             }
 
-                            if (!fFailed) {
-                                lpMemMeta32->hMF = (HMETAFILE) hMF32;
-                            }
-#line 600
+                            lpMemMeta32->hMF = (HMETAFILE) hMF32;
                             GlobalUnlock(hMeta32);
                         }
+                        else {
+                            fFailed = TRUE;
+                        }
+UnlockMeta16:
+#line 602
                         GlobalUnlock16(hMeta16);
                         FREEMISCPTR(lpMemMeta16);
                     }

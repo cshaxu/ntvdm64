@@ -1,0 +1,220 @@
+{
+  "decisions": {
+    "X06538": "Send owns a local conversion and Post needs it until the later post result. Private copy-only state loses nested handles on late rollback.",
+    "X06539": "A live outer allocation cannot distinguish a failed child from an absent guest handle. Carry the failure until common unlock and rollback.",
+    "X06540": "Track the DIB child for packet rollback. Release an unpublished native DIB and propagate failure before returning the packet.",
+    "X06541": "Failed descriptor registration requires native unlock before free. Skip the child read and join the original guest unlock.",
+    "X06542": "Restore the XP metafile handle test. Descriptor failure now exits before the fetch.",
+    "X06543": "Registration failure must delete an untracked metafile and clear the handle before the original assignment. A tracked descriptor still belongs to rollback.",
+    "X06544": "Restore the original assignment. Only live descriptors reach it and a failed child has a null value.",
+    "X06545": "After balancing guest locks retire prior tracked children and release the outer native allocation on conversion failure.",
+    "X12461": "A valid guest descriptor that fails native allocation must reject the packet. Absent guest handles keep XP behavior. Both failures join the guest unlock."
+  },
+  "controls": {
+    "matrix-xp": {
+      "total": 48,
+      "errors": 16,
+      "sha256": "21db79676f746d24a11c30a8edb90ec1f1544576856307b5d2ec482f0b451f89"
+    },
+    "matrix-live": {
+      "total": 48,
+      "errors": 6,
+      "sha256": "7e85a39cb7c5c5e204cb0bf65fba64a5d27901ac6893a94e58e4d22991fb9881"
+    },
+    "matrix-candidate": {
+      "total": 48,
+      "errors": 0,
+      "sha256": "3f689b59daf84128dc856b539fde4a308ad07f8f8b09f6965041ea17c32465ff"
+    },
+    "matrix-skipalloc": {
+      "total": 48,
+      "errors": 3,
+      "sha256": "d72f049908995b9728f0b4f86aac778e609428b42de287978e6eed9862713290"
+    },
+    "matrix-lost": {
+      "total": 48,
+      "errors": 6,
+      "sha256": "412ef401a5e2cb6ee0028fb52bc0a017db49e5aa519156b4e9ae2c25a720ba15"
+    },
+    "outer": {
+      "total": 48,
+      "errors": 0,
+      "sha256": "3f689b59daf84128dc856b539fde4a308ad07f8f8b09f6965041ea17c32465ff"
+    },
+    "private": {
+      "total": 48,
+      "errors": 18,
+      "sha256": "1b428d5a436fc1b8793d09447f16d6dd623227a12d83b417362636ba3175f07f"
+    }
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "1CD53B783717065F47C5963DFF571832DFC3D33FF1E85F047688308297C6951E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "E806B9A24943865B53FB657616BD6F35EB75AAD37A8FD421E736D4840E0CABCD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "527C63B3870D66E924D5A5EB317297AFC46CF8338F45ABBE6BB9BA32A7EDBFDC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "6BDF3B25A5F61E29654787F3359F43871ADD210716FF0F31A18FE0E3650369A6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "461E111E3B3E9D9CE7962EE64E5FDBFA37713909AF8CF0E815A28A19E660BA95"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "1F5F5139F38A6B5944BBCF266471FA20DCCB99CADC0FDF4532E41CC957611A0C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "872665EC1298CE1B2B910D48B04E29AE9474BCA0BD53AC7783E94850845BEF9B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "9D86C09BA6F14C8A06D088BD410899A1692C35FD9C986A9DB53330B4C827C887"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "B5218E4244270240F784D1EF5AAB799486ABA32170C23987DA40890963D199E5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "0F094327A173A0D7C457CE790363774B5094E0BF10A3FBCFC6E53429C6EF3CBD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "39586213B79DF20B7E2BDC91E93E67C3FFFA2603962ABAB00EDFB21F817BBB10"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "A99C48188B4FB16778307D1C93F85F834F2E481024EE0FDD34F83EF780E1BBC5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "F24FB9408B725BD89463BFA8F8C700D8CF2CB0C4A42099F06555AF172EC35A23"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "45C576CD78674B59ADCEF1ADD9515FDAF38C4A873A1AD8C9A8C7BFC84FF8211E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "45C576CD78674B59ADCEF1ADD9515FDAF38C4A873A1AD8C9A8C7BFC84FF8211E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "1CD53B783717065F47C5963DFF571832DFC3D33FF1E85F047688308297C6951E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "E806B9A24943865B53FB657616BD6F35EB75AAD37A8FD421E736D4840E0CABCD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "527C63B3870D66E924D5A5EB317297AFC46CF8338F45ABBE6BB9BA32A7EDBFDC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "6BDF3B25A5F61E29654787F3359F43871ADD210716FF0F31A18FE0E3650369A6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "461E111E3B3E9D9CE7962EE64E5FDBFA37713909AF8CF0E815A28A19E660BA95"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "1F5F5139F38A6B5944BBCF266471FA20DCCB99CADC0FDF4532E41CC957611A0C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "872665EC1298CE1B2B910D48B04E29AE9474BCA0BD53AC7783E94850845BEF9B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "9D86C09BA6F14C8A06D088BD410899A1692C35FD9C986A9DB53330B4C827C887"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "B5218E4244270240F784D1EF5AAB799486ABA32170C23987DA40890963D199E5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "0F094327A173A0D7C457CE790363774B5094E0BF10A3FBCFC6E53429C6EF3CBD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "39586213B79DF20B7E2BDC91E93E67C3FFFA2603962ABAB00EDFB21F817BBB10"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "A99C48188B4FB16778307D1C93F85F834F2E481024EE0FDD34F83EF780E1BBC5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "F24FB9408B725BD89463BFA8F8C700D8CF2CB0C4A42099F06555AF172EC35A23"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "45C576CD78674B59ADCEF1ADD9515FDAF38C4A873A1AD8C9A8C7BFC84FF8211E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "45C576CD78674B59ADCEF1ADD9515FDAF38C4A873A1AD8C9A8C7BFC84FF8211E"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "B37D26E1-C29E-47DC-82DB-035F9FBB4295",
+  "effective": {
+    "points": 1838,
+    "lines": 8788,
+    "proven": 958,
+    "verify": 691,
+    "held": 189
+  }
+}

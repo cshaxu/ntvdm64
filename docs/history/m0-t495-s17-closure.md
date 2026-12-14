@@ -440,3 +440,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P105
 
 [DDE packet controls](../etc/evidence/t495-s17-p105.md) retired nine points and split a header block. Ledger 3374 / 34733, retained 1839 / 8787. Dual publication resumed. S17 continues in P106.
+
+## Reopened P106
+
+[Reverse DDE](../etc/evidence/t495-s17-p106.md) retired two points and added the missing failure exit. Ledger 3373 / 34734, retained 1838 / 8788. S17 continues in P107.
