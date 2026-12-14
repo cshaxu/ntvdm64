@@ -588,3 +588,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P143
 
 [Device controls](../etc/evidence/t495-s17-p143.md) resolve five of six points. Effective 1826 / 8617 unchanged. No production changes.
+
+## Reopened P144
+
+[Private vector binding](../etc/evidence/t495-s17-p144.md) removes three lines. Effective 1826 / 8614. Dual 3F1FE242, 1075 unit cases.

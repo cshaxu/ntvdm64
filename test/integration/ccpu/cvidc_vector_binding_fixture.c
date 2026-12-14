@@ -1049,12 +1049,15 @@ int main(void)
     CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==100);
     {
         extern ULONG qevJumpRestart;
+        struct CpuPrivateVector *saved_private = Cpu.Private;
         CHECK(Cpu.SetJumpInitialVal == 0);
         qevJumpRestart = 73;
+        Cpu.Private = 0;
         Sas.Sas_overwrite_memory = 0;
         memset(&Video, 0, sizeof(Video));
         setup_vga_globals();
         CHECK(memcmp(&Video, &C_Video, sizeof(Video)) == 0);
+        CHECK(Cpu.Private == saved_private && Cpu.Private->SetCPL);
         CHECK(Sas.Sas_overwrite_memory==c_sas_overwrite_memory);
         CHECK(Cpu.GetJumpCalibrateVal()==0 && Cpu.GetJumpInitialVal()==73);
         qevJumpRestart = 100;

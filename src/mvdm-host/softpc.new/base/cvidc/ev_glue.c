@@ -810,17 +810,13 @@ setup_global_data_ptr IFN0()
 #include "sas.h"
 IMPORT VOID setFLAGS IPT1(IU32, flags);
 IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
-
 extern ULONG qevJumpRestart;
-
 extern IUH c_cpu_q_ev_get_calibration(void);
 
-IUH mvdm_cvidc_get_jump_restart(void)
+static IUH mvdm_cvidc_get_jump_restart(void)
 {
     return (IUH)qevJumpRestart;
 }
-
-static struct CpuPrivateVector CvidCpuPrivate;
 
 static void mvdm_cvidc_set_status(IU16 flags)
 {
@@ -832,6 +828,7 @@ static void mvdm_cvidc_set_status(IU16 flags)
 void mvdm_cvidc_bind_vectors(void)
 {
 #include "cvidc_cpu_binding.inc"
+    static struct CpuPrivateVector CvidCpuPrivate;
     CvidCpuPrivate.SetCPL = c_setCPL;
     Cpu.Private = &CvidCpuPrivate;
 

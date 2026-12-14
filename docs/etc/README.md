@@ -3583,3 +3583,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P141](evidence/t495-s17-p141.md) covers SAS transfer consolidation.
 - [T495 S17 P142](evidence/t495-s17-p142.md) covers protected BIOS read retries.
 - [T495 S17 P143](evidence/t495-s17-p143.md) covers device, linkage and declaration controls.
+- [T495 S17 P144](evidence/t495-s17-p144.md) narrows C-VID vector ownership.
