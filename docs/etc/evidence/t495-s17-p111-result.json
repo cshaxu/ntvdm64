@@ -1,0 +1,408 @@
+{
+  "decisions": {
+    "X07187": "Class getter needs the origin returned alongside the value. The same FFFF high word can be guest or native.",
+    "X07188": "Read the retained class target via the typed provider. XP GetClassLong cannot identify an owned guest entry by value alone.",
+    "X07189": "Restore XP IsWOWProc. Inside the tagged range the provider result alone selects native thunk versus guest unmark. Verified against both owner kinds.",
+    "X07190": "Keep the old class origin independently of the replacement. The two values may have different origins.",
+    "X07191": "IsThunkWindowProc returned a native predecessor. Use native registration even if the target class is guest-owned.",
+    "X07192": "The marked guest address must update the class behavior through the guest callback, not become a callable native address.",
+    "X07193": "Restore the outer XP test. A typed native predecessor uses the thunk path even when WOW marker bits overlap.",
+    "X07290": "Remove private duplicate DialogProcedureValue. Use the existing Compat decoder through a project-private declaration. Keep dialog slot and immutable entry declarations.",
+    "X07293": "Getter needs one typed result for both GWL_WNDPROC and DWL_DLGPROC. Native values cannot be classified by marker alone.",
+    "X07294": "Read the native dialog slot separately from the window procedure owner. Both use exact entry decoding. The generic GetWindowLong carrier loses procedure origin.",
+    "X07295": "Restore original IsWOWProc. A genuine FFFF guest selector still needs guest decoding. Native tagged values require the thunk path.",
+    "X07296": "The previous owner can differ from the new owner. Preserve it through the slot exchange to choose the return conversion.",
+    "X07297": "Use the thunk's native value directly for the dialog slot. Remove its extra LONG. Ordinary windows must retain typed native origin.",
+    "X07298": "For nonzero marked dialog procedures create a callable guest entry, decline a failed allocation before mutation and leave zero untouched. Reuse the existing local after marking. Ordinary window binding owns a different callback.",
+    "X07299": "Return the exchanged predecessor by origin inside XP IsWOWProc. Native lookup and unmark paths are disjoint even for high word FFFF.",
+    "X07300": "Captured key and acquisition flag verified. Error scratch provisionally held with X07304 because normal cache cleanup did not demonstrate clobbering.",
+    "X07302": "The guest argument block can change during SetWindowText. Capture the key first. Exception cleanup must run after reentry or abort.",
+    "X07303": "Record actual acquisition. An existing same-key node can fail refresh and undo its temporary reference. Unconditional cleanup then consumes the outer reference.",
+    "X07304": "Finally must release by captured key after relocation or exception. Last-error preservation remains held pending evidence for out-of-cache release. Omitting the restore passed 61 controls."
+  },
+  "controls": {
+    "dialoglive": {
+      "summary": "dialog checks=6 failures=0",
+      "sha256": "7a827932e8103d3c770836fe829ee12dfa160707f5eddffde54aafd7c4154adc"
+    },
+    "dialogxp": {
+      "summary": "dialog checks=6 failures=5",
+      "sha256": "95f75a1b440d757112170951d8ddae67663892109e25a639ee90352449e6cd42"
+    },
+    "dialognew": {
+      "summary": "dialog checks=6 failures=0",
+      "sha256": "7a827932e8103d3c770836fe829ee12dfa160707f5eddffde54aafd7c4154adc"
+    },
+    "maplive2": {
+      "summary": "PARAMETER_MAP failures=0 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "d09beb266c1e81a60c383f8ad223519b98b56d0c7edc74cb21fac9e717c83402"
+    },
+    "mapxp2": {
+      "summary": "PARAMETER_MAP failures=5 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "a125c81c4243dc1ba34dab1f2a12ab5ea5b392f20ebaf4efaa0112cd6abe416c"
+    },
+    "mutable2": {
+      "summary": "PARAMETER_MAP failures=2 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "883c41b621b151439a0e9f40b107224726c083de9330f68e1af33a2d8945fd46"
+    },
+    "alias2": {
+      "summary": "PARAMETER_MAP failures=1 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "0da8a057ab08478c7b889e25b697968d5040e6b7b2d6253adb537e1365bbb4e5"
+    },
+    "unpaired2": {
+      "summary": "PARAMETER_MAP failures=1 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "9e049f3d5d648c691c4f28f53610693aa1a5d2670bd1cc780c99291e83e9637a"
+    },
+    "error2": {
+      "summary": "PARAMETER_MAP failures=0 scenarios=61 reverse=148 buffer=84 forward=72",
+      "sha256": "d09beb266c1e81a60c383f8ad223519b98b56d0c7edc74cb21fac9e717c83402"
+    },
+    "trial": {
+      "summary": "cases=3145728 candidate_mismatch=0 xp_mismatch=393216",
+      "sha256": "85736045026afb5d393c921f1970562ff6653b3e1382c772e6af32c39b7412ad"
+    }
+  },
+  "typed": [
+    "WOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4",
+    "WOW_FIXTURE_OK case=class-procedure"
+  ],
+  "quiet": {
+    "input": "7460626ec27ef69a1287ee974955e51a4c33c6c7b636daecd19dbb239985a216",
+    "output": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+    "setting": "Explorer/Tips/Show",
+    "old": 1,
+    "new": 0
+  },
+  "full": {
+    "full": {
+      "guest-media": [
+        true,
+        9894
+      ],
+      "native-monitor": [
+        true,
+        10822
+      ],
+      "console-input-batch": [
+        true,
+        24219
+      ],
+      "ntvdm-export-ordinals": [
+        true,
+        480
+      ],
+      "ntvdmd-live": [
+        true,
+        19528
+      ],
+      "rpc": [
+        true,
+        20082
+      ],
+      "native-gui": [
+        true,
+        20638
+      ],
+      "wow-frontiers": [
+        true,
+        66515
+      ],
+      "version-negatives": [
+        true,
+        1881
+      ],
+      "guest-audio": [
+        true,
+        73638
+      ],
+      "strict-dir": [
+        true,
+        12153
+      ],
+      "win30-enhanced": [
+        true,
+        84401
+      ],
+      "dos-install-drivers": [
+        true,
+        84105
+      ],
+      "Console-17": [
+        true,
+        49042
+      ],
+      "modern-edit-return": [
+        true,
+        37691
+      ],
+      "dos-redirector-netapi": [
+        true,
+        34815
+      ],
+      "win31-standard": [
+        true,
+        62654
+      ],
+      "Window-17": [
+        true,
+        44729
+      ],
+      "cooked-return": [
+        true,
+        42952
+      ],
+      "rapid-relaunch": [
+        true,
+        4475
+      ],
+      "interactive-relaunch": [
+        true,
+        7974
+      ],
+      "session-isolation": [
+        true,
+        9972
+      ],
+      "win31-desktop-audio": [
+        true,
+        106654
+      ],
+      "dos-vdd-devices": [
+        true,
+        38153
+      ],
+      "patch-relocation": [
+        true,
+        10525
+      ],
+      "retirement-wiring": [
+        true,
+        30373
+      ],
+      "keyb-tsr-exit": [
+        true,
+        7482
+      ],
+      "nested-window-handoff": [
+        true,
+        7717
+      ],
+      "compat95-version": [
+        true,
+        85225
+      ],
+      "mixed-batch-hooks": [
+        true,
+        42386
+      ],
+      "dos4gw-nesticle": [
+        true,
+        20470
+      ],
+      "compat95-xms": [
+        true,
+        19647
+      ],
+      "wow-native-launch": [
+        true,
+        28754
+      ],
+      "wow-sol-options": [
+        true,
+        39525
+      ],
+      "win95-desktop-audio": [
+        true,
+        190485
+      ],
+      "fatcmp95": [
+        true,
+        124014
+      ],
+      "guest-lfn": [
+        true,
+        28264
+      ]
+    }
+  },
+  "timing": {
+    "preparationMs": 1412,
+    "buildMs": 174774,
+    "executionMs": 97151,
+    "elapsedMs": 214694
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "B3D16FED5B701B4AAD20E4D0133353A4D240C06D19C583FBCB5D708A2AC4D22A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "8804B4C58586284A61C32CF99DC2345FE4CA19F4993F86D928149B15766245A2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "6086BDB3B5337D61108D08222BA34D631D66B7417EA4930462FEF654247CF723"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "EF7753E811F11CAF2AA7857D27E3A9ABF7D8FDAAED5DCBD262143E4A245FC12C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "1CB66EE45B0AED4F54C98BB1C0930C6A6CEB11452F50D5F89C777CFA18317DBF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "E639E9B0D3535F363901F509CB1242D2CB9C1244AF681F277DD7FFC27742C520"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "E1E96035BC9667C2DAF0CB46CEC4F483204387A812527FD37F105C1940CFF623"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "173C62FB7F1C2B34FD56A9880D5632D05EFFBC344DC5395AC1AC2902BC0D4F96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8022ECC45450C135E38FD1249DE6A7999BF9E2AA6D10241701C4F9F01105D59C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "91E144C43C47F3721C4D906C8FDDEFA48D055D9359CDDABCD34862F17FEBE5B8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "626BE21EE56DE7958502FCE055B037E1A959FF7B4108BD56D062C1F55F6CBBDE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "319982C383C1FB58797A79C99751F0042B6B4A1B49077D9CA2E022F42A1A35F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "C98FF3F31BFCD9C398BB0CD2DB0587BE3CC602BA115510F219C93102AB7F5177"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "849394EECDBC248E1A9C8594097E795670F665503DD71C502A412DDF34555BC0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "849394EECDBC248E1A9C8594097E795670F665503DD71C502A412DDF34555BC0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "B3D16FED5B701B4AAD20E4D0133353A4D240C06D19C583FBCB5D708A2AC4D22A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "8804B4C58586284A61C32CF99DC2345FE4CA19F4993F86D928149B15766245A2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "6086BDB3B5337D61108D08222BA34D631D66B7417EA4930462FEF654247CF723"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "EF7753E811F11CAF2AA7857D27E3A9ABF7D8FDAAED5DCBD262143E4A245FC12C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "1CB66EE45B0AED4F54C98BB1C0930C6A6CEB11452F50D5F89C777CFA18317DBF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "E639E9B0D3535F363901F509CB1242D2CB9C1244AF681F277DD7FFC27742C520"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "E1E96035BC9667C2DAF0CB46CEC4F483204387A812527FD37F105C1940CFF623"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "173C62FB7F1C2B34FD56A9880D5632D05EFFBC344DC5395AC1AC2902BC0D4F96"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "8022ECC45450C135E38FD1249DE6A7999BF9E2AA6D10241701C4F9F01105D59C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "91E144C43C47F3721C4D906C8FDDEFA48D055D9359CDDABCD34862F17FEBE5B8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "626BE21EE56DE7958502FCE055B037E1A959FF7B4108BD56D062C1F55F6CBBDE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "319982C383C1FB58797A79C99751F0042B6B4A1B49077D9CA2E022F42A1A35F1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "C98FF3F31BFCD9C398BB0CD2DB0587BE3CC602BA115510F219C93102AB7F5177"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "849394EECDBC248E1A9C8594097E795670F665503DD71C502A412DDF34555BC0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "849394EECDBC248E1A9C8594097E795670F665503DD71C502A412DDF34555BC0"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "B6239C88-D38B-45EF-8753-755EC4F5B93B",
+  "effective": {
+    "points": 1838,
+    "lines": 8721,
+    "proven": 1021,
+    "verify": 626,
+    "held": 191
+  }
+}

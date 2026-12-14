@@ -160,11 +160,17 @@ static void forward_cases(void){
 static void api_cases(void){
  VDMFRAME frame={0};BOOL trapped;
  reset();AddParamMap((DWORD)text[0],KEY_A);arguments.f1=1;arguments.f2=KEY_B;fail_map=TRUE;++scenarios;expect(WU32SetWindowText(&frame)==0 && native_calls==1 && references(KEY_A)==1,"API_OPTIONAL");
+ reset();AddParamMap((DWORD)text[0],KEY_A);arguments.f1=1;arguments.f2=KEY_A;mode_fault=1;++scenarios;
+ expect(WU32SetWindowText(&frame)==0 && native_calls==1 && references(KEY_A)==1,"failed nested map update leaves original reference");
  reset();arguments.f1=1;arguments.f2=KEY_A;native_fault=TRUE;trapped=FALSE;++scenarios;
  __try{WU32SetWindowText(&frame);}__except(caught(GetExceptionCode())){trapped=TRUE;}
  expect(trapped && !node_count() && GetLastError()==0x7361,"API_ABORT");
  reset();arguments.f1=1;arguments.f2=KEY_A;mutate_arguments=TRUE;++scenarios;expect(WU32SetWindowText(&frame)==0 && !node_count() && arguments.f2==KEY_B,"API cleanup uses captured guest key");
  reset();arguments.f1=1;arguments.f2=KEY_A;relocate_text=TRUE;++scenarios;expect(WU32SetWindowText(&frame)==0 && !node_count(),"API cleanup survives expired native alias");
+ reset();arguments.f1=1;arguments.f2=KEY_A;mutate_arguments=TRUE;native_fault=TRUE;trapped=FALSE;
+ AddParamMap((DWORD)text[0],KEY_A);++scenarios;
+ __try{WU32SetWindowText(&frame);}__except(caught(GetExceptionCode())){trapped=TRUE;}
+ expect(trapped && arguments.f2==KEY_B && references(KEY_A)==1 && node_count()==1,"API abort preserves outer reference after argument mutation");
  reset();arguments.f1=1;arguments.f2=0;++scenarios;expect(WU32SetWindowText(&frame)==0 && native_calls==1 && !node_count(),"NULL native text preserves void contract");
 }
 static void cache_cases(void){

@@ -15,14 +15,6 @@
 #include "precomp.h"
 #include "compat/include/wow_dialog_slots.h"
 #include "compat/include/wow_window_procedure_entry.h"
-
-static DWORD DialogProcedureValue(LONG entry, BOOL *guest)
-{
-    wow_window_dispatch_target target;
-    *guest = wow_window_entry_guest_target((WNDPROC)entry, &target);
-    return *guest ? target.procedure : (DWORD)entry;
-}
-
 #line 16
 #pragma hdrstop
 
@@ -1494,16 +1486,14 @@ ULONG FASTCALL WU32GetWindowLong(PVDMFRAME pFrame)
                     goto defgwl;
                 }
                 if (iOffset == DWL_DLGPROC) {
-                    dwWndProc32Cur = DialogProcedureValue(wow_dialog_host_get(HWND32(parg16->f1), iOffset, TRUE), &procedureIsGuest);
+                    dwWndProc32Cur = wow_user_decode_procedure(wow_dialog_host_get(HWND32(parg16->f1), iOffset, TRUE), &procedureIsGuest);
                 } else {
                     dwWndProc32Cur = wow_user_get_procedure(HWND32(parg16->f1), FALSE, &procedureIsGuest);
                 }
 #line 1484
 
-                if ( HIWORD(dwWndProc32Cur) == WNDPROC_HANDLE ||
-                     (procedureIsGuest && IsWOWProc(dwWndProc32Cur)) ) {
-                    if ( HIWORD(dwWndProc32Cur) == WNDPROC_HANDLE && !procedureIsGuest ) {
-#line 1487
+                if (IsWOWProc (dwWndProc32Cur)) {
+                    if ( !procedureIsGuest ) {
                         /*
                         ** Has a 32-bit WindowProc that is a handle-based value
                         ** (if it needs a 32-bit Ansi-Unicode transition, or
@@ -2232,8 +2222,7 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                 // routine.  We can just set it back to the 32-bit routine.
                 //
                 if (iOffset == DWL_DLGPROC) {
-                    LONG entry = dwWndProc32New;
-                    dwWndProc32Old = DialogProcedureValue(wow_dialog_host_set(HWND32(parg16->f1), iOffset, entry, TRUE), &previousIsGuest);
+                    dwWndProc32Old = wow_user_decode_procedure(wow_dialog_host_set(HWND32(parg16->f1), iOffset, dwWndProc32New, TRUE), &previousIsGuest);
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, dwWndProc32New, FALSE, &previousIsGuest);
                 }
@@ -2264,13 +2253,12 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                 }
 
                 if (iOffset == DWL_DLGPROC) {
-                    LONG entry = l;
-                    if (entry) {
-                        wow_window_dispatch_target target = {(DWORD)entry, (wow_window_callback)W32Win16DlgProcEx, TRUE};
-                        entry = (LONG)wow_window_entry_for_guest(&target);
-                        if (!entry) goto SWL_Cleanup;
+                    if (l) {
+                        wow_window_dispatch_target target = {(DWORD)l, (wow_window_callback)W32Win16DlgProcEx, TRUE};
+                        l = (LONG)wow_window_entry_for_guest(&target);
+                        if (!l) goto SWL_Cleanup;
                     }
-                    dwWndProc32Old = DialogProcedureValue(wow_dialog_host_set(HWND32(parg16->f1), iOffset, entry, TRUE), &previousIsGuest);
+                    dwWndProc32Old = wow_user_decode_procedure(wow_dialog_host_set(HWND32(parg16->f1), iOffset, l, TRUE), &previousIsGuest);
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, l, TRUE, &previousIsGuest);
                 }
@@ -2283,10 +2271,8 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
 
             }
 
-            if ( HIWORD(dwWndProc32Old) == WNDPROC_HANDLE ||
-                 (previousIsGuest && IsWOWProc(dwWndProc32Old)) ) {
-                if ( HIWORD(dwWndProc32Old) == WNDPROC_HANDLE && !previousIsGuest ) {
-#line 2249
+            if ( IsWOWProc (dwWndProc32Old)) {
+                if ( !previousIsGuest ) {
                     //
                     // If the return value was a handle to a proc (due to
                     // the need for unicode-ansi transitions, or vice versa)

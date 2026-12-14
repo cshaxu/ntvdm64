@@ -101,6 +101,10 @@ int __cdecl wow_typed_procedure_callers(HWND window, HWND sibling)
         CHECK(update(window,(BOOL)kind,0x7fff0008)==0x7fff0004);
         CHECK(query(window,(BOOL)kind)==0x7fff0008);
         CHECK(update(window,(BOOL)kind,0x7fff0004)==0x7fff0008);
+        /* A guest selector can retain FFFF even after MarkWOWProc. */
+        CHECK(update(window,(BOOL)kind,0xffff0004u)==0x7fff0004u);
+        CHECK(query(window,(BOOL)kind)==0xffff0004u);
+        CHECK(update(window,(BOOL)kind,0x7fff0004u)==0xffff0004u);
         errors+=check_native_predecessor(window,(BOOL)kind,0x7fff0004u);
         encoded=wow_user_set_procedure(window,(BOOL)kind,original,TRUE,&previous_guest);
         CHECK(encoded==encoded_test && previous_guest);

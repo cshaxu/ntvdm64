@@ -264,10 +264,8 @@ ULONG FASTCALL WU32GetClassLong(PVDMFRAME pFrame)
 
                 dwProc32 = wow_user_get_procedure(hwnd, TRUE, &procedureIsGuest);
 
-                if ( HIWORD(dwProc32) == WNDPROC_HANDLE ||
-                     (procedureIsGuest && IsWOWProc(dwProc32)) ) {
-                    if ( HIWORD(dwProc32) == WNDPROC_HANDLE && !procedureIsGuest ) {
-#line 267
+                if ( IsWOWProc (dwProc32)) {
+                    if ( !procedureIsGuest ) {
                         //
                         // Class has a window proc which is really a handle
                         // to a proc.  This happens when there is some
@@ -670,10 +668,8 @@ ULONG FASTCALL WU32SetClassLong(PVDMFRAME pFrame)
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), TRUE, l, TRUE, &previousIsGuest);
                 }
 
-                if ( HIWORD(dwWndProc32Old) == WNDPROC_HANDLE ||
-                     (previousIsGuest && IsWOWProc(dwWndProc32Old)) ) {
-                    if ( HIWORD(dwWndProc32Old) == WNDPROC_HANDLE && !previousIsGuest ) {
-#line 669
+                if ( IsWOWProc (dwWndProc32Old)) {
+                    if ( !previousIsGuest ) {
                         //
                         // If the return value is a handle, then just thunk it.
                         //

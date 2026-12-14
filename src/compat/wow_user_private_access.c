@@ -10,7 +10,7 @@
 #include "compat/include/wow32_provider_private.h"
 #include "compat/include/wow_page_domain.h"
 
-static DWORD decoded_procedure(DWORD native, BOOL *guest)
+DWORD WINAPI wow_user_decode_procedure(DWORD native, BOOL *guest)
 {
     wow_window_dispatch_target target;
     *guest = wow_window_entry_guest_target((WNDPROC)native, &target);
@@ -31,7 +31,7 @@ DWORD WINAPI wow_user_get_procedure(HWND window, BOOL class_procedure, BOOL *gue
     SetLastError(error);
     native = class_procedure ? GetClassLongA(window, GCL_WNDPROC) :
         (DWORD)GetWindowLongA(window, GWL_WNDPROC);
-    return decoded_procedure(native, guest);
+    return wow_user_decode_procedure(native, guest);
 }
 
 DWORD WINAPI wow_user_set_procedure(HWND window, BOOL class_procedure,
@@ -58,7 +58,7 @@ DWORD WINAPI wow_user_set_procedure(HWND window, BOOL class_procedure,
         if (guest) { SetLastError(ERROR_INVALID_STATE); return 0; }
         SetLastError(error);
         previous = wow_native_SetClassLongA(window, GCL_WNDPROC, (LONG)procedure);
-        return decoded_procedure(previous, previous_guest);
+        return wow_user_decode_procedure(previous, previous_guest);
     }
     if (guest) {
         runtime = wow_user_runtime_current();
@@ -78,7 +78,7 @@ DWORD WINAPI wow_user_set_procedure(HWND window, BOOL class_procedure,
             SetLastError(error);
             if (!wow_window_procedure_adopt_native(window, target.procedure,
                     &previous)) return 0;
-            return decoded_procedure(previous, previous_guest);
+            return wow_user_decode_procedure(previous, previous_guest);
         }
         wow_window_words_release(binding);
     }
@@ -104,7 +104,7 @@ DWORD WINAPI wow_user_set_procedure(HWND window, BOOL class_procedure,
         wow_window_words_release(binding);
     }
     SetLastError(error);
-    return decoded_procedure(previous, previous_guest);
+    return wow_user_decode_procedure(previous, previous_guest);
 }
 
 /* ADAPTER-WOW-033/072: bind private indices to owned WW/WC aliases. Public
