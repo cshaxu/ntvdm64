@@ -1,0 +1,220 @@
+{
+  "decisions": {
+    "X07166": "The selected APPHELP import consumes eight arguments, including optional outputs. Restoring the six-argument XP call fails C2198. A second import wrapper would only duplicate the two null outputs.",
+    "X07167": "Native RTL owns environment edits and destruction. Process-heap validation and native destruction succeed for inherited and cloned blocks. Empty input yields a one-byte counted source and requires zeroed tail space. Return STATUS_NO_MEMORY at failed allocation without publishing or converting.",
+    "X07168": "Restored the XP condition. Early failure return at allocation ensures a valid buffer for the explicit environment branch. Removing the status check alone attempts conversion and loses the failure status.",
+    "X07169": "A 40002-byte environment exceeds the USHORT Unicode destination size. The XP converter alone fails this case. The selected counted RTL conversion retains the complete block and the original failure cleanup."
+  },
+  "controls": {
+    "env": {
+      "current": [
+        0,
+        "WOW_ENVIRONMENT checks=17 failures=0"
+      ],
+      "guardonly": [
+        1,
+        "FAIL allocation failure leaves output untouched\r\nFAIL no conversion after allocation failure\r\nWOW_ENVIRONMENT checks=17 failures=2"
+      ],
+      "candidate": [
+        0,
+        "WOW_ENVIRONMENT checks=17 failures=0"
+      ],
+      "xpwidth": [
+        1,
+        "FAIL long block exceeds USHORT unicode length\r\nWOW_ENVIRONMENT checks=14 failures=1"
+      ]
+    },
+    "heap": {
+      "heap": [
+        0,
+        "WOW_ENVIRONMENT checks=22 failures=0"
+      ],
+      "poison": [
+        1,
+        "FAIL double termination including empty block\r\nFAIL empty second terminator\r\nFAIL double termination including empty block\r\nFAIL double termination including empty block\r\nWOW_ENVIRONMENT checks=22 failures=4"
+      ]
+    },
+    "abi": "wshimdb.c(110): error C2198: 'BOOL ApphelpGetNTVDMInfo(LPCWSTR,LPCWSTR,LPCWSTR,LPWSTR,PNTVDM_FLAGS,PAPPHELP_INFO,HSDB *,PSDBQUERYRESULT)': too few arguments for call",
+    "unit": "WOW_ENVIRONMENT checks=17 failures=0"
+  },
+  "timing": {
+    "preparationMs": 1088,
+    "buildMs": 150674,
+    "executionMs": 89266,
+    "elapsedMs": 190462
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "E24C629D16F7619C892B5061AA1F5FD8B9297D038706E7E81E3EA5D464F5F9F4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "50D66D270965F168AE9F4AB880AED57EAF20E2E7D4ABD09073DB07736D491745"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3960F4D3041B0C226041092E7495C4922ADF8295D34B23C9452BD15B38AAB317"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "5F87AB5994C4AECBE7AED518F552FCE4D011EE79F31A83563671BE130FA5EC4F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "5CA32950201F542061752B85EBCF02AE152046CA6D37DCDB719119D7B43AE56A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "C619237E082FE4712AAB250D015F97431306D40B91806E5C806E0892BFBFF9D6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "2B6732DFB8011F2C30CE2581712D528C9D39CD6AB4D494483504945888CA1EDE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "6D7E6FE280BC8ABEF160C15023EB0D585564305E83956256F909D86FE00751F6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8DBA11B3A85F2598B7FF34F4E2C83382BED17A09AEE900A2182AE17058C84B20"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "FBB8A700262B1BF82A2619CCF2EF6BE25D41B488CC1B71BFF4D5186E8D1D256C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "AEA3F3402D6A3BD9153D712D4491AF718B457993225F3F6A6FA203CBD4E65FC8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "AE3D3E35416C55B057603BFFB5C0FF652D43FCD5BA438860F40BB313A7BD7CBD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "6DAF0F794D24F63A6A8D6FF9B123B66EF662696F8C3981A35D367D864558A39E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "807C70E5E24C5766D2E8EFAB96E884E02F73D579AC26B2D40A5A8D7DED8960A9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "807C70E5E24C5766D2E8EFAB96E884E02F73D579AC26B2D40A5A8D7DED8960A9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "E24C629D16F7619C892B5061AA1F5FD8B9297D038706E7E81E3EA5D464F5F9F4"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "50D66D270965F168AE9F4AB880AED57EAF20E2E7D4ABD09073DB07736D491745"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "3960F4D3041B0C226041092E7495C4922ADF8295D34B23C9452BD15B38AAB317"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "5F87AB5994C4AECBE7AED518F552FCE4D011EE79F31A83563671BE130FA5EC4F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "5CA32950201F542061752B85EBCF02AE152046CA6D37DCDB719119D7B43AE56A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "C619237E082FE4712AAB250D015F97431306D40B91806E5C806E0892BFBFF9D6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "2B6732DFB8011F2C30CE2581712D528C9D39CD6AB4D494483504945888CA1EDE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "6D7E6FE280BC8ABEF160C15023EB0D585564305E83956256F909D86FE00751F6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "8DBA11B3A85F2598B7FF34F4E2C83382BED17A09AEE900A2182AE17058C84B20"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "FBB8A700262B1BF82A2619CCF2EF6BE25D41B488CC1B71BFF4D5186E8D1D256C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "AEA3F3402D6A3BD9153D712D4491AF718B457993225F3F6A6FA203CBD4E65FC8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "AE3D3E35416C55B057603BFFB5C0FF652D43FCD5BA438860F40BB313A7BD7CBD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "6DAF0F794D24F63A6A8D6FF9B123B66EF662696F8C3981A35D367D864558A39E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "807C70E5E24C5766D2E8EFAB96E884E02F73D579AC26B2D40A5A8D7DED8960A9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "807C70E5E24C5766D2E8EFAB96E884E02F73D579AC26B2D40A5A8D7DED8960A9"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "36227F95-613D-44BB-A911-03DBBB43B6BB",
+  "effective": {
+    "points": 1831,
+    "lines": 8664,
+    "proven": 1121,
+    "verify": 508,
+    "held": 202
+  }
+}

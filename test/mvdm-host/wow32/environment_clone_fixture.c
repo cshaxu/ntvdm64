@@ -10,7 +10,7 @@ typedef NTSTATUS (NTAPI *CREATE)(BOOLEAN,PVOID*);
 typedef NTSTATUS (NTAPI *DESTROY)(PVOID);
 typedef NTSTATUS (NTAPI *CONVERT)(PWSTR,ULONG,PULONG,PCSTR,ULONG);
 static CREATE create_env;static DESTROY destroy_env;static CONVERT convert_env;
-static int fail_alloc,fail_convert,allocated,destroyed,checks,errors;
+static int conversions,fail_alloc,fail_convert,allocated,destroyed,checks,errors;
 static void check(int ok, const char *name)
 {
     ++checks;
@@ -34,6 +34,8 @@ static NTSTATUS destroy(PVOID environment)
 }
 static NTSTATUS convert(PWSTR buffer, ULONG size, PULONG written, PCSTR text, ULONG bytes)
 {
+    ++conversions;
+    if (!buffer) return STATUS_INVALID_PARAMETER;
     return fail_convert ? STATUS_INVALID_PARAMETER :
         convert_env(buffer, size, written, text, bytes);
 }
@@ -84,12 +86,14 @@ int main(void)
     status = WOWCloneEnvironment(&environment, NULL);
     check(status == 0 && environment != NULL, "inherit native environment");
     if (environment) check(destroy_env(environment) == 0, "destroy inherited");
+    conversions = 0;
     fail_alloc = 1;
     environment = (void *)1;
     destroyed_before = destroyed;
     status = WOWCloneEnvironment(&environment, ordinary);
     check(status == STATUS_NO_MEMORY && environment == (void *)1 &&
           destroyed == destroyed_before, "allocation failure leaves output untouched");
+    check(!conversions, "no conversion after allocation failure");
     fail_alloc = 0;
     fail_convert = 1;
     environment = (void *)1;

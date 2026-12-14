@@ -450,11 +450,11 @@ WOWCloneEnvironment(
         MemoryInformation.RegionSize = (dwEnvSize + 2) * sizeof(UNICODE_NULL);
         lpEnvNew = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, /* DIVERGENCE: native RTL frees heap blocks. */
                              MemoryInformation.RegionSize);
-        Status = lpEnvNew ? STATUS_SUCCESS : STATUS_NO_MEMORY;
+        if (!lpEnvNew) return STATUS_NO_MEMORY;
 #line 457
     }
 
-    if (NT_SUCCESS(Status) && NULL != lpEnvironment) { /* DIVERGENCE: do not convert after allocation failure. */
+    if (NULL != lpEnvironment) {
 
         UNICODE_STRING UnicodeBuffer;
         OEM_STRING     OemBuffer;

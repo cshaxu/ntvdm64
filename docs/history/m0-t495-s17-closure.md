@@ -516,3 +516,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P124
 
 [WOW profile and callback ownership](../etc/evidence/t495-s17-p124.md) reviewed 2 points. Ledger 3367 / 34605, retained 1832 / 8666. S17 continues in P125.
+
+## Reopened P125
+
+[WOW environment allocation and conversion](../etc/evidence/t495-s17-p125.md) reviewed 4 points. Ledger 3366 / 34603, retained 1831 / 8664. S17 continues in P126.
