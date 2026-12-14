@@ -1,0 +1,318 @@
+{
+  "decisions": {
+    "X07056": "Keep the null initializer because the cleanup tests the pointer after pre-allocation registry errors. A poisoned initial value attempted three foreign releases.",
+    "X07057": "The raw MULTI_SZ belongs to a successful pointer list only. XP leaked it on three exits. Retain the conditional release alone. IsFaxPrinterSupportedDevice checks the list before it reads the count.",
+    "X07059": "Only AddPrinter returns a printer handle. Dropping its worker ClosePrinter lost two successful handles. AddPrinterDriver returns a boolean.",
+    "X07060": "The driver-already-installed and printer-already-exists errors are distinct. Classify them on the worker that receives the error. The XP predicate alone failed install ordering.",
+    "X07061": "Consume the worker boolean. XP checked the waiting thread last error, so stale already-installed masked driver failure even when both original predicates were restored.",
+    "X07172": "After a successful StartDocPrinter the native handle has no CloseJob consumer if GetPrn16 returns zero. Removing the close failed exactly the carrier allocation case.",
+    "X07173": "On StartDocPrinter failure the opened handle stays local. Save the failure first because ClosePrinter changes last error. Removing only this close leaked the failed-start handle.",
+    "X06559": "W32HandleDibDrv owns an HBITMAP from CreateDIBSection. After deleting its DC and closing the section, XP CloseHandle left 64 readable bitmaps and 64 GDI objects. DeleteObject left none.",
+    "X06572": "Copy only the actual nonzero count. XP copied a requested tail and unavailable data. Passing zero to putkerningpairs16 still mapped and flushed a guest record on failure."
+  },
+  "controls": {
+    "xp": [
+      "FAIL empty/failure heap retired",
+      "FAIL empty/failure heap retired",
+      "FAIL empty/failure heap retired",
+      "WOW_FAX_FAILURE checks=144 failures=3"
+    ],
+    "noinit": [
+      "FAIL foreign/double heap release",
+      "FAIL foreign/double heap release",
+      "FAIL foreign/double heap release",
+      "WOW_FAX_FAILURE checks=147 failures=3"
+    ],
+    "oldtest": [
+      "FAIL empty/failure count zero",
+      "WOW_FAX_FAILURE checks=142 failures=1"
+    ],
+    "prior": [
+      "WOW_FAX_FAILURE checks=150 failures=0"
+    ],
+    "candidate": [
+      "WOW_FAX_FAILURE checks=150 failures=0"
+    ],
+    "printer": [
+      "FAIL successful printer retired",
+      "FAIL successful printer retired",
+      "WOW_FAX_FAILURE checks=148 failures=2"
+    ],
+    "driver": [
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL successful printer retired",
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL installation ordering",
+      "WOW_FAX_FAILURE checks=146 failures=6"
+    ],
+    "caller": [
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL successful printer retired",
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL installation ordering",
+      "WOW_FAX_FAILURE checks=154 failures=6"
+    ],
+    "both": [
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL successful printer retired",
+      "FAIL installation result",
+      "FAIL installation ordering",
+      "FAIL installation ordering",
+      "WOW_FAX_FAILURE checks=154 failures=6"
+    ],
+    "spool": [
+      "WOW_SPOOL_FAILURE checks=72 failures=0"
+    ],
+    "carrier": [
+      "FAIL allocation failure closes native printer",
+      "WOW_SPOOL_FAILURE checks=71 failures=1"
+    ],
+    "startdoc": [
+      "FAIL failed start retires native handle",
+      "WOW_SPOOL_FAILURE checks=71 failures=1"
+    ],
+    "spoolxp": [
+      "FAIL failed start retires native handle",
+      "FAIL allocation failure closes native printer",
+      "WOW_SPOOL_FAILURE checks=70 failures=2"
+    ],
+    "fontlive": [
+      "NATIVE metrics return=48 first=00 last=00",
+      "NATIVE bitmap return=60 tail=00 last=00",
+      "NATIVE kerning return=120 tail=a5 last=a5",
+      "FONT_OUTPUT checks=17 failures=0"
+    ],
+    "fontxp": [
+      "NATIVE metrics return=48 first=00 last=00",
+      "NATIVE bitmap return=60 tail=00 last=00",
+      "NATIVE kerning return=120 tail=a5 last=a5",
+      "FAIL kerning tail untouched",
+      "FAIL no unavailable kerning output",
+      "FONT_OUTPUT checks=18 failures=2"
+    ],
+    "fontcount": [
+      "NATIVE metrics return=48 first=00 last=00",
+      "NATIVE bitmap return=60 tail=00 last=00",
+      "NATIVE kerning return=120 tail=a5 last=a5",
+      "FAIL zero-size call still maps and flushes",
+      "FONT_OUTPUT checks=18 failures=1"
+    ],
+    "dibxpflush": [
+      "bytes=24 DC_null=1 surviving_type=7"
+    ],
+    "dibliveflush": [
+      "bytes=0 DC_null=1 surviving_type=7"
+    ],
+    "dibold64": [
+      "readable=64 gui_before=0 gui_after=64"
+    ],
+    "dibnew64": [
+      "readable=0 gui_before=0 gui_after=0"
+    ],
+    "pairlive": [
+      "count=0 maps=0 flushes=0 allocations=0"
+    ],
+    "paircount": [
+      "count=0 maps=1 flushes=1 allocations=0"
+    ]
+  },
+  "owners": [
+    "0001:0000eac0       _WG32GetKerningPairs@4     1000fac0 f   wgdi31.c.obj",
+    "0001:0001c2d0       _AddPrinterThread@4        1001d2d0 f   wow32fax.c.obj",
+    "0001:0001c850       _DoAddPrinterStuff@8       1001d850 f   wow32fax.c.obj",
+    "0001:0001cc10       _InstallWowFaxPrinter@12   1001dc10 f   wow32fax.c.obj",
+    "0001:0001ced0       _IsFaxPrinterSupportedDevice@4 1001ded0 f   wow32fax.c.obj",
+    "0001:0001d290       _WOW32FaxHandler@8         1001e290 f   wow32fax.c.obj",
+    "0001:00034470       _WG32CloseJob@4            10035470 f   wspool.c.obj",
+    "0001:00034600       _WG32OpenJob@4             10035600 f   wspool.c.obj",
+    "0001:00035390       _W32HandleDibDrv@4         10036390 f   wdib.c.obj"
+  ],
+  "productionFiles": [
+    "src/mvdm-host/wow32/wow32fax.c"
+  ],
+  "timing": {
+    "preparationMs": 1086,
+    "buildMs": 159644,
+    "executionMs": 95895,
+    "elapsedMs": 202887
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "EBB0862B0ABBE90CBB71759CD7194EC71683406E211EB2E3C35689A05DA25A81"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "FA34C5E2E9511FD02D27F623760A55E0C343405CC08BF15A796270C8F0EE7C70"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "0D72272C009F1FF23979D783304561F6F5C169A7E112DB7AEF592A68C3698D25"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "D84B2D912820172D3D0C31C6132162A64C7F432268778864EFDE03A160B36D8F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "51A32297495FB34158988EB4990580E7C60B49D3D3334E79694A83C8F1656778"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5E135487DAD76B16D183B02B355A88F8AE961C3D505E3D61C36A7CC1F7D95EA8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "13EBC445C18F3B77E531043F978DDF68682BEB506F504F5557EA63F1FBA7EB7B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "3277C0BB35B1BA6A475C5CE5687D5856E7A2F7C657C81D6B232AB66190F9DF07"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "219A383487B55DD9CBFB9A448A87B5310741BD7F407B77FF2BA0DD2E0357AB9F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "A71652BCB450B75436D5C6FFEE4BC155547672FDD57F2402EDE173439C0A1151"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "CB92C5CA9B99739E184A25EEC6D64613C8320C7D5BAF5A29C3FDE60E9A10BA12"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "4423D0FF084D82F9692A30684441F8B6CF5E231F6F8CEDE9E212EE18EB046259"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "F41456EF8A0DD60FEEA97A2F73A57C12B4B78D26CBF380565163640EA1B23C9D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "22748B93D5BC3FCCF5A6AE928952E68561A2626AD7F51A5559B4A1117840C662"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "22748B93D5BC3FCCF5A6AE928952E68561A2626AD7F51A5559B4A1117840C662"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "EBB0862B0ABBE90CBB71759CD7194EC71683406E211EB2E3C35689A05DA25A81"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "FA34C5E2E9511FD02D27F623760A55E0C343405CC08BF15A796270C8F0EE7C70"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "0D72272C009F1FF23979D783304561F6F5C169A7E112DB7AEF592A68C3698D25"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "D84B2D912820172D3D0C31C6132162A64C7F432268778864EFDE03A160B36D8F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "51A32297495FB34158988EB4990580E7C60B49D3D3334E79694A83C8F1656778"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "5E135487DAD76B16D183B02B355A88F8AE961C3D505E3D61C36A7CC1F7D95EA8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "13EBC445C18F3B77E531043F978DDF68682BEB506F504F5557EA63F1FBA7EB7B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "3277C0BB35B1BA6A475C5CE5687D5856E7A2F7C657C81D6B232AB66190F9DF07"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "219A383487B55DD9CBFB9A448A87B5310741BD7F407B77FF2BA0DD2E0357AB9F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "A71652BCB450B75436D5C6FFEE4BC155547672FDD57F2402EDE173439C0A1151"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "CB92C5CA9B99739E184A25EEC6D64613C8320C7D5BAF5A29C3FDE60E9A10BA12"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "4423D0FF084D82F9692A30684441F8B6CF5E231F6F8CEDE9E212EE18EB046259"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "F41456EF8A0DD60FEEA97A2F73A57C12B4B78D26CBF380565163640EA1B23C9D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "22748B93D5BC3FCCF5A6AE928952E68561A2626AD7F51A5559B4A1117840C662"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "22748B93D5BC3FCCF5A6AE928952E68561A2626AD7F51A5559B4A1117840C662"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "54C12CA9-C8C8-4684-8C7A-2E2CCBD7BF16",
+  "effective": {
+    "points": 1833,
+    "lines": 8673,
+    "proven": 1104,
+    "verify": 528,
+    "held": 201
+  }
+}

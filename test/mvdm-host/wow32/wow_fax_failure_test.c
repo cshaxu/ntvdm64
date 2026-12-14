@@ -101,7 +101,17 @@ static PSZ pszSystemDirectory="X:\\fixture";
 #define StrDup duplicate
 /* Preserve exact source, including original assignment-in-condition idioms. */
 #define WOW32_stricmp _stricmp
+static UINT uNumSupFaxDrv;
+static LPSTR *SupFaxDrv;
+/* A successful wait on the caller does not convey the worker last error. */
+static BOOL WINAPI close_worker(HANDLE worker) {
+    BOOL ok=CloseHandle(worker);
+    SetLastError(ERROR_PRINTER_DRIVER_ALREADY_INSTALLED);
+    return ok;
+}
+#define CloseHandle close_worker
 #include "fax_exact.h"
+#undef CloseHandle
 static void list_case(int which) {
     UINT count=99; LPSTR *list=NULL; DWORD exception=0;
     reset();
@@ -111,12 +121,18 @@ static void list_case(int which) {
     __try { list=GetSupportedFaxDrivers(&count); }
     __except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
     check(!exception,"list no access violation");
+    SupFaxDrv=list;uNumSupFaxDrv=count;
     if(which==0){
       check(count==3&&list,"three supported drivers");
+      check(IsFaxPrinterSupportedDevice("Middle"),"known fax driver");
+      check(!IsFaxPrinterSupportedDevice("NotListed"),"missing fax driver");
       if(list&&count==3)check(!strcmp(list[0],"alpha")&&!strcmp(list[1],"Middle")&&!strcmp(list[2],"Zulu"),"original sorted names");
       check(live==2,"array retains its backing MULTI_SZ");
     }else{
-      check(count==0,"empty/failure count zero");
+      /* A failed pointer-array allocation can leave a nonzero element count.
+       * The actual consumer must reject the null list before reading it. */
+      if(which!=7)check(!count,"no names counted");
+      check(!IsFaxPrinterSupportedDevice("alpha"),"failed list is not consumed");
       check(calls==(which<=3?0u:which==7?2u:1u),"allocation failure stage");
       check(list==NULL,"empty/failure pointer null");
       check(live==0,"empty/failure heap retired");

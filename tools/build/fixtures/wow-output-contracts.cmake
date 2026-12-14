@@ -12,7 +12,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/embedding_exact.h" CONTENT "${bodies}
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/embedding_provider_path.h" CONTENT "#include \"${NTVDM_REPO}/src/compat/mvdm_shadow_registry.c\"\n" @ONLY)
 construction_read(fax "${owner}/wow32fax.c")
 construction_region(bodies "${fax}" "typedef struct _WOWADDPRINTER" "} WOWADDPRINTER, *PWOWADDPRINTER;")
-foreach(name IN ITEMS SortedInsert BuildStrList GetSupportedFaxDrivers BuildPath AddPrinterThread DoAddPrinterStuff InstallWowFaxPrinter)
+foreach(name IN ITEMS SortedInsert BuildStrList GetSupportedFaxDrivers IsFaxPrinterSupportedDevice BuildPath AddPrinterThread DoAddPrinterStuff InstallWowFaxPrinter)
   ntvdm_function_body(body "${owner}/wow32fax.c" "${name}")
   string(APPEND bodies "${body}\n\n")
 endforeach()

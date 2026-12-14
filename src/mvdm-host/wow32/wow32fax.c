@@ -204,10 +204,7 @@ GSFD_error:
     LOGDEBUG(0,("WOW32!GetSupportedFaxDrivers failed!\n"));
 
 GSFD_exit:
-    if (!alpSupFaxDrvList && lpSupFaxDrvBuf) {
-        free_w(lpSupFaxDrvBuf);
-        *uCount = 0;
-    }
+    if (!alpSupFaxDrvList && lpSupFaxDrvBuf) free_w(lpSupFaxDrvBuf);
 #line 207
     if (hKey) {
         RegCloseKey(hKey);

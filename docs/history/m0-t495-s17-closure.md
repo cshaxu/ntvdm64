@@ -500,3 +500,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P120
 
 [USER16 shared addresses](../etc/evidence/t495-s17-p120.md) reviewed 7 points. Ledger 3368 / 34616, retained 1833 / 8676. S17 continues in P121.
+
+## Reopened P121
+
+[WOW fax, spool and GDI ownership](../etc/evidence/t495-s17-p121.md) reviewed 9 points. Ledger 3368 / 34613, retained 1833 / 8673. S17 continues in P122.
