@@ -620,3 +620,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P151
 
 [Stream exit and WOW notification](../etc/evidence/t495-s17-p151.md) restore two XP points. Effective 1822 / 8563. Dual B620CDFB, 1079 units and Full 37/37.
+
+## Reopened P152
+
+[USER headers and cleanup](../etc/evidence/t495-s17-p152.md) restore four XP points. Effective 1818 / 8549. Dual 93CD0B7F, 1079 units and 11 lifecycle checks.

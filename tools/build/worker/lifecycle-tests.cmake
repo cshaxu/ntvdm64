@@ -67,7 +67,7 @@ softpc-activity-check.lib
 original-ccpu386.lib
 )
 get_target_property(page_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
-foreach(leaf IN ITEMS publish_menu publish_menus retire_menu publish_named_class
+foreach(leaf IN ITEMS publish_menu publish_menus retire_menu retire_menus publish_named_class
     retire_class release_class set_expected_windows_version exchange_client_context)
   string(APPEND page_flags " /Dmvdm_softpc_wow_page_domain_${leaf}=wow_fixture_real_page_${leaf}")
 endforeach()

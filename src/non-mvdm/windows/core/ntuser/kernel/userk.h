@@ -4984,7 +4984,7 @@ NTSTATUS xxxInitProcessInfo(PW32PROCESS);
 
 PTHREADINFO (PtiFromThreadId)(DWORD idThread);
 BOOL    zzzAttachThreadInput(PTHREADINFO ptiAttach, PTHREADINFO ptiAttachTo, BOOL fAttach);
-BOOL    (zzzReattachThreads)(BOOL fJournalAttach);
+BOOL    zzzReattachThreads(BOOL fJournalAttach);
 PQ      AllocQueue(PTHREADINFO, PQ);
 VOID    FreeQueue(PQ pq);
 
@@ -5316,6 +5316,14 @@ __inline BOOL ExitMenuLoop (PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu)
 {
     return  (!pMenuState->fInsideMenuLoop || ppopupmenu->fDestroyed);
 }
+__inline PMENUSTATE GetpMenuState (PWND pwnd)
+{
+    return (GETPTI(pwnd)->pMenuState);
+}
+__inline PPOPUPMENU GetpGlobalPopupMenu (PWND pwnd)
+{
+    return (GetpMenuState(pwnd) ? GetpMenuState(pwnd)->pGlobalPopupMenu : NULL);
+}
 #line 5386
 __inline PITEM MNGetToppItem(PMENU pMenu)
 {
@@ -5333,7 +5341,13 @@ __inline BOOL MNIsScrollArrowSelected(PPOPUPMENU ppopupmenu)
 {
     return ((ppopupmenu->posSelectedItem == MFMWFP_UPARROW)
             || (ppopupmenu->posSelectedItem == MFMWFP_DOWNARROW));
-#line 5409
+}
+__inline BOOL IsModelessMenuNotificationWindow (PWND pwnd)
+{
+    PMENUSTATE pMenuState;
+    return (((pMenuState = GetpMenuState(pwnd)) != NULL)
+                && pMenuState->fModelessMenu
+                && (pMenuState->pGlobalPopupMenu->spwndNotify == pwnd));
 }
 __inline BOOL IsRecursedMenuState(PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu)
 {
@@ -5684,7 +5698,7 @@ HANDLE _ConvertMemHandle(LPBYTE lpData, UINT cbData);
 VOID zzzRegisterSystemThread (DWORD flags, DWORD reserved);
 
 VOID zzzUpdateCursorImage();
-void (zzzCalcStartCursorHide)(PW32PROCESS Process, DWORD timeAdd);
+void zzzCalcStartCursorHide(PW32PROCESS Process, DWORD timeAdd);
 BOOL FinalUserInit();
 BOOL LW_RegisterWindows(BOOL fSystem);
 

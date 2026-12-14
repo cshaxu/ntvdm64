@@ -11,12 +11,13 @@
 \***************************************************************************/
 
 #define WOW_ORIGINAL_TASK_ORDER
-#include "wow_task_init_bindings.h"
+#include "wow_task_order_bindings.h"
 #include "wow_user_exception_filter.h"
 #define GetAppCompatFlags wow_kernel_GetAppCompatFlags
 #define GetAppCompatFlags2 wow_kernel_GetAppCompatFlags2
 #undef InitiateShutdown
 #include "userk.h"
+#include "wow_task_init_bindings.h"
 #line 14
 #pragma hdrstop
 

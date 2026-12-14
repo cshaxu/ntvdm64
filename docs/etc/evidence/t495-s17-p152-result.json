@@ -1,0 +1,1453 @@
+{
+  "base": "12aa5d197",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1370,
+    "held": 211,
+    "verify": 237
+  },
+  "effective": [
+    1818,
+    8549
+  ],
+  "physical": [
+    3093,
+    33167
+  ],
+  "withTemplates": [
+    3351,
+    34471
+  ],
+  "controls": {
+    "preaudit/headers": {
+      "base": "ee564faaa88cba04829bd3df6c023eb6866afa05",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "compiler": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x86/cl.exe",
+      "ninja": "323352419b5059c4f92ea23b249f16a8a1e010fc55c2f00f81f0ac4001e76da1",
+      "inputs": {
+        "taskman": {
+          "source": "a6d249d72c45da1b2d3a5aa53f66c9c809cb67228b70686ec2aab85e7aff044b",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        },
+        "queue": {
+          "source": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        },
+        "cleanup": {
+          "source": "57490431e27f2a6bd1cfa5cec78f1ccd92ab8df4c0d4f8f289820f5b8a063a20",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        }
+      },
+      "cases": {
+        "base": {
+          "header": "ca1c69eb107cb10fc17bdeb9f6c57713b8dbcc183ce9d8bf1d8d33ece5e851d4",
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "code_sections": 11,
+            "text_relocations": "16f16b65a2c758ac99ee05744a7e30870c63d456bfc872422c9cc93e0f6ffff1",
+            "coff_excluding_time": "16901c80dac61b14ba69fe29112dfb327b313994952670b142c341693f721ac0"
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "code_sections": 15,
+            "text_relocations": "583d87af35da614cb72ffb1444b55d56e6a6b1e58ffe94d1bf74497865fc6df5",
+            "coff_excluding_time": "8fb2a960811daf63c700479ca12a3eade370cc5d9ff3673373757854213d4139"
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "code_sections": 3,
+            "text_relocations": "437642973cb472059e5a1afc735f5a247abc18a4818e2b7a8f5032e3bc2baa4e",
+            "coff_excluding_time": "8c37fee7d686fcd3d890823f119141a6f1a03c928117b20a14a91b7b6672519d"
+          }
+        },
+        "model_only": {
+          "header": "6352aa7e9004ba4b0d150538ae48497eebe6ff7c5dcbe47c9666ff2158875b3e",
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 2,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h(5406): warning C4013: 'GetpMenuState' undefined; assuming extern returning int"
+            ],
+            "same_code": true,
+            "same_coff": false
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 2,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h(5406): warning C4013: 'GetpMenuState' undefined; assuming extern returning int"
+            ],
+            "same_code": true,
+            "same_coff": false
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 2,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm/windows/core/ntuser/kernel/userk.h(5406): warning C4013: 'GetpMenuState' undefined; assuming extern returning int"
+            ],
+            "same_code": true,
+            "same_coff": false
+          }
+        },
+        "getters_only": {
+          "header": "f95e058747ab4378abc1cb0055b8aad3c097fd31924aed0db1c593b6697494f8",
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          }
+        },
+        "first_model": {
+          "header": "ccf2d09f68e7dc036523c31134d0f12568d32656a3dbfa6cc66ae6140a3cdce7",
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          }
+        },
+        "getters_model": {
+          "header": "dae39b01b5528db902ea1b16604ec067877b281bdadfa8fa4b4aecd0e08260c9",
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "first": [],
+            "same_code": true,
+            "same_coff": false
+          }
+        },
+        "full_menu": {
+          "header": "69672ab4082f4831332a2e736f8f9fcc8d729cc6e05a4a0330fa0a9701f1b722",
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 6,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h(5380): error C2039: 'pMenuState': is not a member of 'wow_task_order_thread'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 6,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h(5380): error C2039: 'pMenuState': is not a member of 'wow_task_order_thread'"
+            ]
+          },
+          "cleanup": {
+            "exit": 2,
+            "new_diagnostics": 6,
+            "first": [
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p283\\headers\\non-mvdm/windows/core/ntuser/kernel/userk.h(5380): error C2039: 'pMenuState': is not a member of 'wow_task_order_thread'"
+            ]
+          }
+        },
+        "ntuser_only": {
+          "header": "830c67d268bad911b88e28a0a4689e987ab37aa38088961748dc43280e7f7345",
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          },
+          "cleanup": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          }
+        },
+        "getters_model_ntuser": {
+          "header": "e506c722f3fe11bce6d434f67c5c84344b5d058b98206f6e68ea86c950ee64e5",
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          },
+          "cleanup": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "first": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+            ]
+          }
+        }
+      },
+      "same_output_path_recheck": {
+        "taskman": {
+          "coff_sha256_excluding_timestamp": "42517d68bedc85eff79379a92f7612b9d1579d7981cd67fec4b875a7fe30cf51",
+          "same": true,
+          "bytes": 6693
+        },
+        "queue": {
+          "coff_sha256_excluding_timestamp": "387b1f12ba314ab4b98fa500a6cf003e9b128f020f317ee945ba48a121a513d9",
+          "same": true,
+          "bytes": 8420
+        },
+        "cleanup": {
+          "coff_sha256_excluding_timestamp": "65e83d9318572c75e63b56ef198c338bcedb26580d5972cf63214b50477a707e",
+          "same": true,
+          "bytes": 3232
+        }
+      },
+      "method": "Actual MSVC x86 Ninja includes and flags. Isolated copies of three pinned translation units and override header. Initial distinct output paths differ in .debug$S and .chks64. Common /Fo recheck compares complete COFF except 4-byte timestamp.",
+      "xp_ranges": {
+        "getters": [
+          5370,
+          5377
+        ],
+        "first": [
+          5370,
+          5373
+        ],
+        "model": [
+          5402,
+          5408
+        ],
+        "full_menu_extra": [
+          5378,
+          5385
+        ],
+        "ntuser": [
+          7500,
+          7500
+        ]
+      },
+      "decision": "getters_model compiles without new diagnostics. Omit direct thread helpers. ntuser.h requires HARDERRORCONTROL, USERTHREADSTATECLASS, WINDOWINFOCLASS."
+    },
+    "preaudit/cleanup": {
+      "firstMatrix": [
+        {
+          "name": "current-existing",
+          "exit": 1,
+          "sha256": "1d3c9800a9e66b58eba318c608c5db87cd2a16ed46d294667c64ec09a0b0bfd2",
+          "owner": "current.obj",
+          "markers": [
+            "Private desktop CleanupTest29488",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=0",
+            "FAIL line=1766 error=5023",
+            "FAIL line=1767 error=5023",
+            "FAIL line=1768 error=5023",
+            "FAIL line=1772 error=5023",
+            "WOW_MENU_CLEANUP errors=4",
+            "FAIL line=1785 error=5023",
+            "FAIL line=1786 error=5023",
+            "FAIL line=1787 error=5023"
+          ]
+        },
+        {
+          "name": "xp250-existing",
+          "exit": 1,
+          "sha256": "6a8b3e2610ea137cd0626da219fba27307b8bfcd6678fbcf2c80462335aa0eb9",
+          "owner": "xp250.obj",
+          "markers": [
+            "Private desktop CleanupTest22636",
+            "FAIL line=1362 error=0",
+            "FAIL line=1364 error=0",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=2",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=2",
+            "FAIL line=1766 error=5023",
+            "FAIL line=1767 error=5023",
+            "FAIL line=1768 error=5023",
+            "FAIL line=1772 error=5023",
+            "WOW_MENU_CLEANUP errors=6",
+            "FAIL line=1785 error=5023",
+            "FAIL line=1786 error=5023",
+            "FAIL line=1787 error=5023",
+            "WOW_USER_TASK_LIFECYCLE errors=9 native_direct=5"
+          ]
+        },
+        {
+          "name": "xp250-paired",
+          "exit": 1,
+          "sha256": "cdd1d447b02f149fb77e4a2042e41113d03e4ec5a5dc557b91a284686c8e0546",
+          "owner": "xp250.obj",
+          "markers": [
+            "Private desktop CleanupTest13184",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=0",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=0",
+            "FAIL line=1787 error=5023",
+            "FAIL line=1788 error=5023",
+            "FAIL line=1789 error=5023",
+            "FAIL line=1793 error=5023",
+            "WOW_MENU_CLEANUP errors=4",
+            "FAIL line=1806 error=5023",
+            "FAIL line=1807 error=5023",
+            "FAIL line=1808 error=5023",
+            "WOW_USER_TASK_LIFECYCLE errors=7 native_direct=5"
+          ]
+        },
+        {
+          "name": "current-paired",
+          "exit": 1,
+          "sha256": "4b273df8d6d8c13108f3eab30e111b2b0159123337a1d073fb8ba5b9c5766e85",
+          "owner": "current.obj",
+          "markers": [
+            "Private desktop CleanupTest23696",
+            "FAIL line=1364 error=0",
+            "FAIL line=1365 error=0",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=2",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=2",
+            "FAIL line=1787 error=5023",
+            "FAIL line=1788 error=5023",
+            "FAIL line=1789 error=5023",
+            "FAIL line=1793 error=5023",
+            "WOW_MENU_CLEANUP errors=6",
+            "FAIL line=1806 error=5023",
+            "FAIL line=1807 error=5023",
+            "FAIL line=1808 error=5023",
+            "WOW_USER_TASK_LIFECYCLE errors=9 native_direct=5"
+          ]
+        }
+      ],
+      "fixtureControl": "parent-fixed.c and isolated page-fixed.obj redirect batch retire_menus through the same fixture storage as retire_menu. Other support inputs reused.",
+      "baseline": "ee564faaa",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "id": "X07942",
+      "line": 250,
+      "control": "x86 menu-cleanup with existing msvc-x86-release support objects, fresh per-run private desktop, no desktop switch",
+      "files": {
+        "current.c": "57490431e27f2a6bd1cfa5cec78f1ccd92ab8df4c0d4f8f289820f5b8a063a20",
+        "xp250.c": "65fadaa7d75e48c1983ee4e5f3f97715ab200f8b47efc12a28acf4d31453249f",
+        "existing.c": "740d2e567a9d4d0ee955127bcdbdd3d289b83c5c734e6f87b4ca2ee1bc4853ae",
+        "paired.c": "59b22cedbce1f99b980bb56ba4c4da31f26356ec4c19b518057fccbf0938a52b",
+        "isolate.c": "a1317cdeffb977e1ed28f971a2b80b36b7cfa2afb324f4028a3fc321925c688c"
+      },
+      "runs": [
+        {
+          "name": "fixed-current-existing",
+          "exit": 0,
+          "sha256": "2f9b7e69f2fe69a6666bf741d40ecf22ea4daa97c942bec61fe6f3391007d48e",
+          "owner": "current.obj",
+          "markers": [
+            "Private desktop CleanupTest19952",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=0",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=0",
+            "WOW_MENU_CLEANUP errors=0",
+            "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+          ]
+        },
+        {
+          "name": "fixed-xp250-existing",
+          "exit": 1,
+          "sha256": "40fc81634da4d9740aef5da1fd43c4665d70578bbd8da1adc2f52ac23bb90010",
+          "owner": "xp250.obj",
+          "markers": [
+            "Private desktop CleanupTest26964",
+            "FAIL line=1362 error=0",
+            "FAIL line=1364 error=0",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=2",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=2",
+            "WOW_MENU_CLEANUP errors=2",
+            "WOW_USER_TASK_LIFECYCLE errors=2 native_direct=5"
+          ]
+        },
+        {
+          "name": "fixed-xp250-paired",
+          "exit": 0,
+          "sha256": "bdcd2704b206ce61611d2a07ce9281016b54756bc8bf872308e94f931c57bd79",
+          "owner": "xp250.obj",
+          "markers": [
+            "Private desktop CleanupTest17896",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=0",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=0",
+            "WOW_MENU_CLEANUP errors=0",
+            "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+          ]
+        },
+        {
+          "name": "fixed-current-paired",
+          "exit": 1,
+          "sha256": "75adf7b9a9baa9ef780464194bcc2dcfda5789478a95599014cfa462b89b957a",
+          "owner": "current.obj",
+          "markers": [
+            "Private desktop CleanupTest20068",
+            "FAIL line=1364 error=0",
+            "FAIL line=1365 error=0",
+            "WOW_TASK_WINDOW_MODULE_DETACH errors=2",
+            "WOW_ORIGINAL_CLEANUP_OWNERSHIP retired=3 preserved=4 native_retry=1 task_windows=1 errors=2",
+            "WOW_MENU_CLEANUP errors=2",
+            "WOW_USER_TASK_LIFECYCLE errors=2 native_direct=5"
+          ]
+        }
+      ]
+    },
+    "preaudit/events": {
+      "base": "ee564faaa88cba04829bd3df6c023eb6866afa05",
+      "source": "nt_event.c",
+      "flags": "-MT /nologo /TC /W4 -IO:\\repos.hobby\\ntvdm64\\src -IO:\\repos.hobby\\ntvdm64\\src\\ntvdm-exe\\softpc\\include -I.",
+      "toolchain": "x86 MSVC14.43 /MT, mvdm_keyboard_history.c additionally /WX, /OPT:REF user32.lib",
+      "projections": "All eight fixture slices verified against pinned source",
+      "joint": "Keep selected age, remove zero guard, restore XP EventType index, use UnusedKeyEvents and InputRecords[0].",
+      "controls": "xp_count restores N+1 against joint. xp_age restores XP unselected history lookup against current.",
+      "results": {
+        "current": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "absent": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=0 present=0 count/order/type/cleanup"
+            ]
+          }
+        },
+        "joint": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 1,
+            "summary": [
+              "PASS requested=0 present=0 count/order/type/cleanup",
+              "FAIL line=170: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=3 present=2 sent=3 expected=2",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "absent": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=2 present=0 sent=2 expected=0",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          }
+        },
+        "xp_count": {
+          "calculated": {
+            "exit": 1,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "FAIL line=196: sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R'"
+            ]
+          }
+        },
+        "xp_age": {
+          "calculated": {
+            "exit": 1,
+            "summary": [
+              "PASS returned receipt retired before next input batch",
+              "FAIL line=252: captured[k].EventType==KEY_EVENT && captured[k].Event.KeyEvent.wVirtualKeyCode==expect[k]"
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "current": {
+          "keyboard_origin_get": "5181b4990408e4c86cc37fb5e0d7f2fb63dc3797e3aa7217d7c9f22c39bedcf5",
+          "unused_key_return": "7d3990aa8505fba9f9dda7937adb27431064e7a566be09f399db32622d302118"
+        },
+        "joint": {
+          "keyboard_origin_get": "bd4f7c4bbc160433f80dd7dbcb98e75b7932cfc6e15694c934f6d618d1dba747",
+          "unused_key_return": "143ba47599c14cc01fb52c3ceca4355f7e542aed80c8c48c40969d99acd858f1"
+        },
+        "xp_count": {
+          "keyboard_origin_get": "5181b4990408e4c86cc37fb5e0d7f2fb63dc3797e3aa7217d7c9f22c39bedcf5",
+          "unused_key_return": "b15b6a089915e807328c1bf69ed518389094fcbe8f9db2b59262a172ab31d166"
+        },
+        "xp_age": {
+          "keyboard_origin_get": "eb158e46d5ca69a50273e8cfd68d1d6e9f43c30e488c8df212badb4d573dfcc3",
+          "unused_key_return": "7d3990aa8505fba9f9dda7937adb27431064e7a566be09f399db32622d302118"
+        }
+      },
+      "scope": "Controlled device and sink. 10100 calculated batches plus 7072 sparse masks. Direct short and absent use manually requested counts. No guest or real device test."
+    },
+    "macro": {
+      "pin": "12aa5d19781f42d0ca34160f2fce664ed25c24d5",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "compiler": "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Tools/MSVC/14.43.34808/bin/Hostx64/x86/cl.exe",
+      "inputs": {
+        "taskman": {
+          "source": "a6d249d72c45da1b2d3a5aa53f66c9c809cb67228b70686ec2aab85e7aff044b",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        },
+        "queue": {
+          "source": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        },
+        "cleanup": {
+          "source": "57490431e27f2a6bd1cfa5cec78f1ccd92ab8df4c0d4f8f289820f5b8a063a20",
+          "flags": "105ba58edde6bc5854b47e771f3ca6d4d1b5c26e51045938553b1d5930ba4058"
+        }
+      },
+      "cases": {
+        "base": {
+          "restored": [],
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "code_sections": 11,
+            "text_relocations": "16f16b65a2c758ac99ee05744a7e30870c63d456bfc872422c9cc93e0f6ffff1",
+            "coff_excluding_time": "61e9d3bc7b497c6c447678ff0a3017fe571711d509c3bb47b2072ca63fc88b98"
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "code_sections": 15,
+            "text_relocations": "583d87af35da614cb72ffb1444b55d56e6a6b1e58ffe94d1bf74497865fc6df5",
+            "coff_excluding_time": "de24e8b592bf799050c2c8fee2ef05a8728a2bad40c69a38b2fd2e9dfa730d4d"
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "code_sections": 3,
+            "text_relocations": "437642973cb472059e5a1afc735f5a247abc18a4818e2b7a8f5032e3bc2baa4e",
+            "coff_excluding_time": "ddec04e5d32794d2b92665ff7c456e307ceb74af08a2e4ee927f785e613de712"
+          },
+          "fixture": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "code_sections": 17,
+            "text_relocations": "301e27d7cba6c2c544a9d39f170fc54240379390aa1a24480a975538aa1510e2",
+            "coff_excluding_time": "e16353215b62a11fea4f26027d38939b4313ff8b09dedc8be39b80efe9b777df"
+          }
+        },
+        "eight": {
+          "restored": [
+            5036,
+            5127,
+            5129,
+            5824,
+            6253,
+            7115,
+            5038,
+            5759
+          ],
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5036): error C2143: syntax error: missing '{' before '->'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 17,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5036): error C2143: syntax error: missing '{' before '->'"
+            ]
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true
+          },
+          "fixture": {
+            "exit": 2,
+            "new_diagnostics": 17,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5036): error C2143: syntax error: missing '{' before '->'"
+            ]
+          }
+        },
+        "early": {
+          "restored": [
+            5036,
+            5127,
+            5129,
+            5824,
+            6253,
+            7115,
+            5038,
+            5759
+          ],
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 52,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc/user.h(703): error C2061: syntax error: identifier 'KBDTABLE_MULTI'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 52,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc/user.h(703): error C2061: syntax error: identifier 'KBDTABLE_MULTI'"
+            ]
+          }
+        },
+        "order_only": {
+          "restored": [
+            5036,
+            5127,
+            5129,
+            5824,
+            6253,
+            7115
+          ],
+          "taskman": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5036): error C2143: syntax error: missing '{' before '->'"
+            ]
+          },
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 14,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5036): error C2143: syntax error: missing '{' before '->'"
+            ]
+          }
+        },
+        "init_only": {
+          "restored": [
+            5038,
+            5759
+          ],
+          "queue": {
+            "exit": 2,
+            "new_diagnostics": 3,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5038): error C2143: syntax error: missing '{' before '->'"
+            ]
+          },
+          "fixture": {
+            "exit": 2,
+            "new_diagnostics": 3,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5038): error C2143: syntax error: missing '{' before '->'"
+            ]
+          }
+        },
+        "split": {
+          "restored": [
+            5038,
+            5759
+          ],
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true
+          },
+          "fixture": {
+            "exit": 2,
+            "new_diagnostics": 3,
+            "sample": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(5038): error C2143: syntax error: missing '{' before '->'"
+            ]
+          }
+        },
+        "fixture": {
+          "restored": [
+            5038,
+            5759
+          ],
+          "fixture": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false
+          }
+        },
+        "simple": {
+          "restored": [
+            5038,
+            5759
+          ],
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true,
+            "removed": [],
+            "header_sha256": "fc7c41852dc14c7698853f34c10c2c9bf347a696e50ae21a10588f744be570f7",
+            "changed_functions": {}
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false,
+            "removed": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(6276): warning C4273: 'GetQueueStatus': inconsistent dll linkage"
+            ],
+            "header_sha256": "fc7c41852dc14c7698853f34c10c2c9bf347a696e50ae21a10588f744be570f7",
+            "changed_functions": {
+              "__GetInputState@0:": [
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: E8 00 00 00 00     call        _GetQueueStatus@4",
+                  "  0000000A: A8 05              test        al,5",
+                  "  0000000C: B8 00 00 00 00     mov         eax,0",
+                  "  00000011: 0F 95 C0           setne       al",
+                  "  00000014: C3                 ret"
+                ],
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: FF 15 00 00 00 00  call        dword ptr [__imp__GetQueueStatus@4]",
+                  "  0000000B: A8 05              test        al,5",
+                  "  0000000D: B8 00 00 00 00     mov         eax,0",
+                  "  00000012: 0F 95 C0           setne       al",
+                  "  00000015: C3                 ret"
+                ]
+              ]
+            }
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true,
+            "removed": [],
+            "header_sha256": "fc7c41852dc14c7698853f34c10c2c9bf347a696e50ae21a10588f744be570f7",
+            "changed_functions": {}
+          },
+          "fixture": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false,
+            "removed": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(6276): warning C4273: 'GetQueueStatus': inconsistent dll linkage"
+            ],
+            "header_sha256": "fc7c41852dc14c7698853f34c10c2c9bf347a696e50ae21a10588f744be570f7",
+            "changed_functions": {
+              "__GetInputState@0:": [
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: E8 00 00 00 00     call        _GetQueueStatus@4",
+                  "  0000000A: A8 05              test        al,5",
+                  "  0000000C: B8 00 00 00 00     mov         eax,0",
+                  "  00000011: 0F 95 C0           setne       al",
+                  "  00000014: C3                 ret"
+                ],
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: FF 15 00 00 00 00  call        dword ptr [__imp__GetQueueStatus@4]",
+                  "  0000000B: A8 05              test        al,5",
+                  "  0000000D: B8 00 00 00 00     mov         eax,0",
+                  "  00000012: 0F 95 C0           setne       al",
+                  "  00000015: C3                 ret"
+                ]
+              ]
+            }
+          }
+        },
+        "joint": {
+          "restored": [
+            5038,
+            5759
+          ],
+          "taskman": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true,
+            "removed": [],
+            "header_sha256": "8abc549ea2b24c6b90acaabee6264d576fd6bcdd120c048cf82a201936f12b7b",
+            "changed_functions": {}
+          },
+          "queue": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false,
+            "removed": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(6276): warning C4273: 'GetQueueStatus': inconsistent dll linkage"
+            ],
+            "header_sha256": "8abc549ea2b24c6b90acaabee6264d576fd6bcdd120c048cf82a201936f12b7b",
+            "changed_functions": {
+              "__GetInputState@0:": [
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: E8 00 00 00 00     call        _GetQueueStatus@4",
+                  "  0000000A: A8 05              test        al,5",
+                  "  0000000C: B8 00 00 00 00     mov         eax,0",
+                  "  00000011: 0F 95 C0           setne       al",
+                  "  00000014: C3                 ret"
+                ],
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: FF 15 00 00 00 00  call        dword ptr [__imp__GetQueueStatus@4]",
+                  "  0000000B: A8 05              test        al,5",
+                  "  0000000D: B8 00 00 00 00     mov         eax,0",
+                  "  00000012: 0F 95 C0           setne       al",
+                  "  00000015: C3                 ret"
+                ]
+              ]
+            }
+          },
+          "cleanup": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": true,
+            "same_coff": true,
+            "removed": [],
+            "header_sha256": "8abc549ea2b24c6b90acaabee6264d576fd6bcdd120c048cf82a201936f12b7b",
+            "changed_functions": {}
+          },
+          "fixture": {
+            "exit": 0,
+            "new_diagnostics": 0,
+            "sample": [],
+            "same_code": false,
+            "same_coff": false,
+            "removed": [
+              "O:/repos.hobby/ntvdm64/build/s17p284/macro/src/non-mvdm/windows/core/ntuser/kernel/userk.h(6276): warning C4273: 'GetQueueStatus': inconsistent dll linkage"
+            ],
+            "header_sha256": "8abc549ea2b24c6b90acaabee6264d576fd6bcdd120c048cf82a201936f12b7b",
+            "changed_functions": {
+              "__GetInputState@0:": [
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: E8 00 00 00 00     call        _GetQueueStatus@4",
+                  "  0000000A: A8 05              test        al,5",
+                  "  0000000C: B8 00 00 00 00     mov         eax,0",
+                  "  00000011: 0F 95 C0           setne       al",
+                  "  00000014: C3                 ret"
+                ],
+                [
+                  "  00000000: 68 7F 04 00 00     push        47Fh",
+                  "  00000005: FF 15 00 00 00 00  call        dword ptr [__imp__GetQueueStatus@4]",
+                  "  0000000B: A8 05              test        al,5",
+                  "  0000000D: B8 00 00 00 00     mov         eax,0",
+                  "  00000012: 0F 95 C0           setne       al",
+                  "  00000015: C3                 ret"
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "method": "Pinned TU copies. Native x86 /Gz /O2 Ninja compiler profile plus isolated src first. Compared code/relocations and COFF except timestamp. Normalized slash direction for path diagnostics. simple restores 5038 and 5759, joint also includes XP 5370-5377 and 5402-5408.",
+      "import_map": [
+        "0001:00087913       _GetQueueStatus@4          10088913 f   user32:USER32.dll",
+        "0003:00000da8       __imp__GetQueueStatus@4    100a2da8     user32:USER32.dll"
+      ]
+    },
+    "events": {
+      "base": "12aa5d19781f42d0ca34160f2fce664ed25c24d5",
+      "source": "nt_event.c",
+      "flags": "-MT /nologo /TC /W4 -IO:\\repos.hobby\\ntvdm64\\src -IO:\\repos.hobby\\ntvdm64\\src\\ntvdm-exe\\softpc\\include -I.",
+      "toolchain": "x86 MSVC14.43 /MT, mvdm_keyboard_history.c additionally /WX, /OPT:REF user32.lib",
+      "projections": "All eight fixture slices verified against pinned source",
+      "variants": "xp_type restores X05363 alone. no_zero drops X05285 zero guard alone. both combines both. bound adds a selected-count clamp and rescans 100 slots, requiring extra coupling for BIOS-only provider. All keep X05364/65 unchanged.",
+      "results": {
+        "current": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "absent": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=0 present=0 count/order/type/cleanup"
+            ]
+          }
+        },
+        "xp_type": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 1,
+            "summary": [
+              "PASS requested=0 present=0 count/order/type/cleanup",
+              "FAIL line=173: captured[key].EventType == KEY_EVENT"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 1,
+            "summary": [
+              "type[1]=2 vk=2",
+              "FAIL line=176: captured[key].EventType == KEY_EVENT"
+            ]
+          },
+          "absent": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=0 present=0 count/order/type/cleanup"
+            ]
+          }
+        },
+        "no_zero": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 1,
+            "summary": [
+              "PASS requested=0 present=0 count/order/type/cleanup",
+              "FAIL line=170: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=3 present=2 sent=3 expected=2",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "absent": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=2 present=0 sent=2 expected=0",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          }
+        },
+        "both": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 1,
+            "summary": [
+              "PASS requested=0 present=0 count/order/type/cleanup",
+              "FAIL line=170: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "bios": {
+            "exit": 0,
+            "summary": [
+              "PASS matching-release records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS no-hardware records=2 expected=2 E-make/up=1/1 drained=1",
+              "PASS same-scan-different-key records=3 expected=3 E-make/up=1/1 drained=1"
+            ]
+          },
+          "short": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=3 present=2 sent=3 expected=2",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          },
+          "absent": {
+            "exit": 1,
+            "summary": [
+              "DIRECT requested=2 present=0 sent=2 expected=0",
+              "FAIL line=172: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)"
+            ]
+          }
+        },
+        "bound": {
+          "calculated": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS sparse duplicate/held/prefix/output/overwritten 7072"
+            ]
+          },
+          "stock": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "short": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=2 present=2 count/order/type/cleanup"
+            ]
+          },
+          "absent": {
+            "exit": 0,
+            "summary": [
+              "PASS suspend precedes input and terminal disconnect applies only to reads",
+              "PASS returned receipt retired before next input batch",
+              "PASS requested=0 present=0 count/order/type/cleanup"
+            ]
+          }
+        }
+      },
+      "sha256": {
+        "current": {
+          "keyboard_origin_get": "5181b4990408e4c86cc37fb5e0d7f2fb63dc3797e3aa7217d7c9f22c39bedcf5",
+          "unused_key_return": "7d3990aa8505fba9f9dda7937adb27431064e7a566be09f399db32622d302118"
+        },
+        "xp_type": {
+          "keyboard_origin_get": "5181b4990408e4c86cc37fb5e0d7f2fb63dc3797e3aa7217d7c9f22c39bedcf5",
+          "unused_key_return": "a9b8cacf87eaccd80c95fb10890d20e28e355c3fe2be903f3ab73891bb8aa6d2"
+        },
+        "no_zero": {
+          "keyboard_origin_get": "bd4f7c4bbc160433f80dd7dbcb98e75b7932cfc6e15694c934f6d618d1dba747",
+          "unused_key_return": "7d3990aa8505fba9f9dda7937adb27431064e7a566be09f399db32622d302118"
+        },
+        "both": {
+          "keyboard_origin_get": "bd4f7c4bbc160433f80dd7dbcb98e75b7932cfc6e15694c934f6d618d1dba747",
+          "unused_key_return": "a9b8cacf87eaccd80c95fb10890d20e28e355c3fe2be903f3ab73891bb8aa6d2"
+        },
+        "bound": {
+          "keyboard_origin_get": "bd4f7c4bbc160433f80dd7dbcb98e75b7932cfc6e15694c934f6d618d1dba747",
+          "unused_key_return": "aa48201ba954107f999446e32cde06271c325b9b2ff4d8744f2f512ac1966a80"
+        }
+      },
+      "scope": "Controlled device and sink. 10100 calculated batches plus 7072 sparse masks. Direct short and absent use manually requested counts. No guest or real device test."
+    }
+  },
+  "packageId": "93CD0B7F-DDDA-4831-9EB3-049B1F734646",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "4F95A7750003FCC1605C7B99DE2A5500204F9AFE598AC081CEC62F2A45D354D6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D851157FC11B6ED42584629CE52028086965B23E840A60D8ECCB359CC207432F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "BBA35D5B116B882C62449F02CF3A8EC1752D87C658073DA56759D9F7081AD876"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "C997AB8D6BC85B97038A23CC9F956117DDD72F1A748E0EA9DC40D3E3660D6EED"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "6132AE9A468EE010E401682D209F3DFCA17276551C23002ADD0233ACED85534C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "3723FDA6F7E06598E6804419462FD6DD21A2FFA9569E48EA1A8E0860644C843A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "D1956D99FB59F0281D2D84ACBB1B0DB375A11D2BB6E392046C051755CD5ABC68"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "A31DAC7D9BAB2EF0EC7142901FD8A57F5E4294A75878BB958772F5B33671FE68"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "A7A34BB390961363969B4E3FD16FA1E939D4836C87CAA8DCF7768A8C30ACF5DF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "70FB9DC393E5F6498A9B743006E0BCA4E36C393B86BAC184C18A1B0BB2C3B47C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "21AE8D7EDEC35811FEEE8D10863C640E9D1CFA492A21F4C5EB8614F71E632706"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "86F1411A5345547F99D207D56647058A31180B39C8D09AE4FD289086E58E247F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "AE474761EC74B8EC448016011B5412C2513D547A8BD7F750D277E6656A129ADE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "8EABEF518466D45026E134E7C93E7025ABAB57BE14BDD3F55DAA1E858588D56E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "8EABEF518466D45026E134E7C93E7025ABAB57BE14BDD3F55DAA1E858588D56E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "4F95A7750003FCC1605C7B99DE2A5500204F9AFE598AC081CEC62F2A45D354D6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "D851157FC11B6ED42584629CE52028086965B23E840A60D8ECCB359CC207432F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "BBA35D5B116B882C62449F02CF3A8EC1752D87C658073DA56759D9F7081AD876"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "C997AB8D6BC85B97038A23CC9F956117DDD72F1A748E0EA9DC40D3E3660D6EED"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "6132AE9A468EE010E401682D209F3DFCA17276551C23002ADD0233ACED85534C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "3723FDA6F7E06598E6804419462FD6DD21A2FFA9569E48EA1A8E0860644C843A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "D1956D99FB59F0281D2D84ACBB1B0DB375A11D2BB6E392046C051755CD5ABC68"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "A31DAC7D9BAB2EF0EC7142901FD8A57F5E4294A75878BB958772F5B33671FE68"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "A7A34BB390961363969B4E3FD16FA1E939D4836C87CAA8DCF7768A8C30ACF5DF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "70FB9DC393E5F6498A9B743006E0BCA4E36C393B86BAC184C18A1B0BB2C3B47C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "21AE8D7EDEC35811FEEE8D10863C640E9D1CFA492A21F4C5EB8614F71E632706"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "86F1411A5345547F99D207D56647058A31180B39C8D09AE4FD289086E58E247F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "AE474761EC74B8EC448016011B5412C2513D547A8BD7F750D277E6656A129ADE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "8EABEF518466D45026E134E7C93E7025ABAB57BE14BDD3F55DAA1E858588D56E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "8EABEF518466D45026E134E7C93E7025ABAB57BE14BDD3F55DAA1E858588D56E"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1830,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1980
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9540,
+      "preparationMs": 581,
+      "executionMs": 8061,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 18329
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 26110,
+      "preparationMs": 2,
+      "executionMs": 30875,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 57152
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 44786,
+      "preparationMs": 145,
+      "executionMs": 18321,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 63408
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 39821,
+      "preparationMs": 44,
+      "executionMs": 22114,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 62146
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9130,
+      "preparationMs": 448,
+      "executionMs": 6983,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 16732
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 48667,
+      "preparationMs": 44,
+      "executionMs": 6553,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 55426
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16964,
+      "preparationMs": 13,
+      "executionMs": 6527,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 23680
+    }
+  ],
+  "checks": [
+    "task-lifecycle 0",
+    "menu-cleanup 0",
+    "init-rollback 0",
+    "task-order 0",
+    "init-notification 0",
+    "class-query 0",
+    "process-retirement 0",
+    "window-reclaim 0",
+    "standard-class 0",
+    "menu-resource 0",
+    "terminal-schedule 0"
+  ]
+}

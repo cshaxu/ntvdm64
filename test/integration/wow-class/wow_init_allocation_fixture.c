@@ -1,6 +1,8 @@
 /* Controlled allocation boundary around the selected original queue.c.
  * No original InitTask body or production allocator is replaced. */
 #define WOW_ORIGINAL_TASK_ORDER
+#include "wow_task_order_bindings.h"
+#include "non-mvdm/windows/core/ntuser/kernel/userk.h"
 #include "wow_task_init_bindings.h"
 
 unsigned wow_init_alloc_calls, wow_init_fail_at, wow_init_name_live;

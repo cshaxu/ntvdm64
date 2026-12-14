@@ -52,9 +52,7 @@ const wow_cleanup_provider wow_original_cleanup_provider = {
 static const struct { BYTE bObjectCreateFlags; } gahti[TYPE_CTYPES] = {
     {0}, {0}, {OCF_PROCESSOWNED}, {OCF_PROCESSOWNED}, /* free/window/menu/cursor */
     {0}, {0}, {0}, {OCF_PROCESSOWNED}, /* swp/hook/clipdata/callproc */
-    {OCF_PROCESSOWNED}, {0}, {0}, {0}, /* accel/ddeaccess/ddeconv/ddexact */
-    {0}, {0}, {0}, {0}, /* monitor/kbdlayout/kbdfile/winevent */
-    {0}, {0}, {0}, {0} /* timer/imc/hid/device */
+    {OCF_PROCESSOWNED} /* accel */
 };
 #line 14
 #pragma hdrstop
@@ -306,8 +304,7 @@ VOID _WOWCleanup(
 
                 pwnd = (PWND) pheT->phead;
                 if (!TestWF(pwnd, WFSERVERSIDEPROC)) {
-                    wow_cleanup_set_window_procedure(context, pwnd, (WNDPROC_PWND)gpsi->apfnClientA.pfnDefWindowProc);
-#line 251
+                    pwnd->lpfnWndProc = (WNDPROC_PWND)gpsi->apfnClientA.pfnDefWindowProc;
                 }
             }
         }

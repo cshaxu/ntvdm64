@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P151 delivered.** T495 and T496 remain open.
+**Active: M0 T495 S17 P152 delivered.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P151 |
+| Identifier Mode | Ordinary T495 S17 P152 |
 | Admission And Approval | Owner directed ongoing XP minimization following coordinated P139 handback |
-| Objective | Validate XP stream exit and WOW termination against live object ownership |
+| Objective | Recover USER menu helpers, verify task cleanup ownership and keyboard history bounds |
 | Non-goals | No original guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | Fixed XP a2f6d7c93, NT ee564faaa and read-only SoftPC |
-| Files And ABI Surface | nt_fulsc, wkman, controls and S17 ledgers. No ABI growth |
+| Reference Baseline | Fixed XP a2f6d7c93, NT 12aa5d197 and read-only SoftPC |
+| Files And ABI Surface | userk.h, queue.c, cleanup.c, nt_event.c and lifecycle tests and S17 ledgers. No ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
-| Verification | XP controls, production linkage and targeted tests. Cached build, publication and complete units plus Full on production change |
+| Verification | XP controls, production linkage and targeted tests. Cached build, publication complete units and targeted lifecycle checks |
 | Expected Markers | Behavioral controls and full census |
 | Asset Needs | Dual publication when idle, otherwise assets only for production changes |
 | Reporting Requirements | Point review, full scan and statistics after each P |
@@ -24,7 +24,7 @@
 | Original Owner Request | Investigate paired restoration and minimal retained differences |
 | Similar-Issue Sweep | Original owners, production consumers and shared declarations |
 
-[S17 history](../history/m0-t495-s17-closure.md) through [P150](../etc/evidence/t495-s17-p150.md). [P151](../etc/evidence/t495-s17-p151.md) effective 1822 / 8563. Dual B620CDFB, 1079 units, Full 37/37 first pass after eleven production files. Zero files accumulated since Full. S17 open.
+[S17 history](../history/m0-t495-s17-closure.md) through [P151](../etc/evidence/t495-s17-p151.md). [P152](../etc/evidence/t495-s17-p152.md) effective 1818 / 8549. Dual 93CD0B7F, 1079 units, 11 lifecycle checks. Three files since P151 Full. S17 open.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

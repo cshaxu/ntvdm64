@@ -42,6 +42,23 @@ int __cdecl mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu)
 #endif
 }
 
+int __cdecl mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
+    mvdm_softpc_wow_menu_retirement *requests)
+{
+#ifdef WOW_MENU_CLEANUP_FIXTURE
+    unsigned long i;
+    for (i = 0; i < count; ++i) {
+        if (!mvdm_softpc_wow_page_domain_retire_menu(requests[i].menu)) return 0;
+        requests[i].retired = 1;
+    }
+    return 1;
+#else
+    extern int __cdecl wow_fixture_real_page_retire_menus(unsigned long,
+        mvdm_softpc_wow_menu_retirement *);
+    return wow_fixture_real_page_retire_menus(count, requests);
+#endif
+}
+
 #ifdef WOW_CLASS_CLIENT_FIXTURE
 DWORD wow_class_fixture_words[2], wow_class_fixture_task;
 unsigned wow_class_fixture_publications;

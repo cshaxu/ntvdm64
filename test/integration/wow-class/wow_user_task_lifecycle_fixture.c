@@ -1340,7 +1340,6 @@ static void verify_original_cleanup_ownership(void)
         CHECK(wow_class_words_unregister(&classes, atom, wc.hInstance, NULL));
         return;
     }
-    classes.pclsPrivateList->flags |= CSF_WOWDEFERDESTROY;
     CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
 
     windows[0].bType = windows[1].bType = TYPE_WINDOW;
@@ -1359,6 +1358,28 @@ static void verify_original_cleanup_ownership(void)
     window_view.serverSideProc = FALSE;
     wow_cleanup_provider_current()->cleanup((HANDLE)1, task.hTaskWow, &context);
     CHECK(!context.object_release_failed && window_view.lpfnWndProc == DefWindowProcA);
+    /* Task retirement prepares native windows before entering this owner.
+     * This direct, unprepared call changes only the original local field. */
+    CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == cleanup_fixture_window_proc);
+    CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
+    {
+        wow_cleanup_window root = {0};
+        wow_cleanup_desktop_info info = {&root};
+        wow_input_desktop desk = {0};
+        desk.pDeskInfo = &info;
+        thread.rpdesk = &desk;
+        root.spwndChild = &window_view;
+        window_view.thread = &thread;
+        window_view.pcls = classes.pclsPrivateList;
+        window_view.lpfnWndProc = cleanup_fixture_window_proc;
+        classes.pclsPrivateList->cWndReferenceCount = 1;
+        wow_cleanup_provider_current()->module_unload((HANDLE)(ULONG_PTR)HIWORD(wc.hInstance), &context);
+        CHECK(!context.object_release_failed && window_view.lpfnWndProc == DefWindowProcA);
+        CHECK(classes.pclsPrivateList && classes.pclsPrivateList->cWndReferenceCount == 1);
+        CHECK(classes.pclsPrivateList && (classes.pclsPrivateList->flags & CSF_WOWDEFERDESTROY));
+        if (classes.pclsPrivateList) classes.pclsPrivateList->cWndReferenceCount = 0;
+        thread.rpdesk = NULL;
+    }
     CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == DefWindowProcA);
     CHECK(IsWindow(window) && classes.pclsPrivateList);
     CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0);
