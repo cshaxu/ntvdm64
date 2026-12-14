@@ -229,8 +229,9 @@ static void getintarray16(VPVOID value,INT count,INT *array){
 #define PUTEVENTMSG16(p,v) ((p)->message=(WORD)(v)->message,(p)->paramL=(WORD)(v)->paramL,(p)->paramH=(WORD)(v)->paramH,(p)->time=(v)->time)
 #define PUTMOUSEHOOKSTRUCT16(p,v) ((p)->pt.x=(SHORT)(v)->pt.x,(p)->pt.y=(SHORT)(v)->pt.y,(p)->hwnd=GETHWND16((v)->hwnd))
 #define GETMOUSEHOOKSTRUCT16(p,v) ((v)->pt.x=(p)->pt.x,(v)->pt.y=(p)->pt.y,(v)->hwnd=HWND32((p)->hwnd))
+static unsigned callback_count;
 static BOOL CallBack16(INT id,PARM16 *parameters,VPPROC procedure,PVPVOID result){
- (void)parameters;(void)procedure;
+ (void)parameters;(void)procedure;++callback_count;
  if(id!=RET_HOOKPROC && id!=RET_WNDPROC)++failures;
  if(callback_fault)RaiseException(fault_code,0,0,NULL);
  if(post_callback_fault)fault_at=1;
@@ -283,6 +284,15 @@ static BOOL fixture_isdialog(HWND w,MSG *m){
 #endif
 #define GetNMHDRextensionSize(p) (++failures,sizeof(*(p)))
 #ifndef NM_LAST
+
+typedef struct {DWORD Flags,vpData;} COMMON_DIALOG_INPUT,*PCOMMDLGTD;
+enum { msgFILEOK=0xc000,msgSHAREVIOLATION,msgCOLOROK,msgWOWDIRCHANGE,msgWOWLFCHANGE,msgWOWCHOOSEFONT,
+WM_CHOOSEFONT_GETLOGFONT,WOWCD_ISCHOOSEFONT=1 };
+#define WM32msgFILEOK WM32NoThunking
+#define WM32msgCOLOROK WM32NoThunking
+#define WM32msgWOWDIRCHANGE WM32NoThunking
+#define WM32msgWOWLFCHANGE WM32NoThunking
+#define WM32msgCHOOSEFONTGETLOGFONT WM32NoThunking
 #define NM_LAST ((UINT)-99)
 #endif
 #include "message_construction_exact_body.h"
@@ -567,12 +577,34 @@ static void cbt_transactions(void){
   if(mode!=2)expect(task.vpCBStack==cursor && (task.cStackAlloc16==0),"TRANSACTION_CBT_FAILED_STACK");
  }
 }
+
+static void common_dialog_transactions(void){
+ COMMON_DIALOG_INPUT info={0};unsigned before=failures,mode;DWORD old;BOOL caught;
+ NMHDR note={0}; note.code=(UINT)-2;
+ aw32Msg[WM_NOTIFY].lpfnM32=WM32Notify;
+ for(mode=0;mode<7;mode++){
+  reset_case();old=task.vpCBStack;caught=FALSE;callback_count=0;
+  callback_fault=(mode==1||mode==4);callback_reject=(mode==2||mode==5);
+  if(mode==6)fail_at=1;
+  __try{
+   (void)WCD32CommonDialogProc((HWND)1,(mode<3||mode==6)?msgSHAREVIOLATION:WM_NOTIFY,0,(mode<3||mode==6)?(LPARAM)"input":(LPARAM)&note,&info,1);
+  }__except(GetExceptionCode()==fault_code?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+  expect(caught==callback_fault,"common exception");
+  expect(callback_count==(mode==6?0u:1u),"common callback count");
+  expect(allocations==(mode<3||mode==6?1u:0u) && !owned(),"common heap");
+  expect(task.vpCBStack==(mode==3?task.vpStack:old),"common cursor");
+  expect(task.cStackAlloc16==0,"common count");
+ }
+ printf("COMMON_DIALOG modes=7 errors=%u guest_proof=0\n",failures-before);
+}
+
 static void stack_transactions(void){
+ COMMON_DIALOG_INPUT info={WOWCD_ISCHOOSEFONT,0};
  wow_message_stack scope;DWORD old;PTD_VALUE other;unsigned mode;
  for(mode=0;mode<2;++mode){
   DWORD flags;reset_case();task.cStackAlloc16=mode;
   ++scenarios;flags=task.dwFlags;old=task.vpCBStack;SetLastError(0x4498);
-  expect(fixture_common_dialog_filter(0xc180,0xc180)==FALSE &&
+  expect(WCD32CommonDialogProc((HWND)1,msgWOWCHOOSEFONT,0,0,&info,1)==FALSE &&
    task.vpCBStack==old && task.cStackAlloc16==(INT)mode && task.dwFlags==flags && !owned() && !allocations &&
    GetLastError()==0x4498,"TRANSACTION_COMMDLG_FILTER_UNCHANGED");
  }
@@ -728,7 +760,7 @@ int main(void){
  combo_dir_cases();
 #ifdef TRANSACTION_GROUP
  transaction_group();
- reverse_cbt();dialog_transactions();
+ reverse_cbt();dialog_transactions();common_dialog_transactions();
 #endif
  printf("MESSAGE_CONSTRUCTION failures=%u scenarios=%u abi=%zu scratch_offset=%zu scratch_slots=%zu parm=%zu\n",
   failures,scenarios,sizeof(WM32MSGPARAMEX),offsetof(WM32MSGPARAMEX,dwTmp),

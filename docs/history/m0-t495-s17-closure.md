@@ -464,3 +464,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P111
 
 [WOW procedure decoding](../etc/evidence/t495-s17-p111.md) reviewed 19 points. Ledger 3373 / 34663, retained 1838 / 8721. S17 continues in P112.
+
+## Reopened P112
+
+[WOW common dialog callbacks](../etc/evidence/t495-s17-p112.md) reviewed 8 points. Ledger 3373 / 34663, retained 1838 / 8721. S17 continues in P113.

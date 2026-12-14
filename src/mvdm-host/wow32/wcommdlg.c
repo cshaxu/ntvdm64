@@ -21,7 +21,7 @@ Revision History:
 
 --*/
 #include "precomp.h"
-#include "wow_message_lifetime.h" /* DIVERGENCE(MVDM-HOST-DIV-349): call-owned share message. */
+#include "wow_message_lifetime.h"
 #line 24
 #pragma   hdrstop
 #include <cderr.h>
@@ -675,7 +675,7 @@ Routine Description:
 {
     BOOL            fSuccess;
     LPFNM32         pfnThunkMsg;
-    WM32MSGPARAMEX  wm32mpex = { .fFree = TRUE }; /* Synchronous callback owns DDE cleanup. */
+    WM32MSGPARAMEX  wm32mpex = { .fFree = TRUE };
     BOOL            fMessageNeedsThunking;
     wow_message_stack stack;
     wow_message_stack_enter(&stack);
@@ -833,7 +833,7 @@ Routine Description:
     if(!fSuccess)
         goto Error;
 
-    stack.completed = TRUE; /* DIV-349: after original callback/output conversion. */
+    stack.completed = TRUE;
 #line 830
 Done:
     // Uncomment this to receive message on exit

@@ -3551,3 +3551,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P109](evidence/t495-s17-p109.md) covers WOW cancellation and dispatch.
 - [T495 S17 P110](evidence/t495-s17-p110.md) covers WOW clipboard handling.
 - [T495 S17 P111](evidence/t495-s17-p111.md) covers WOW procedure decoding.
+- [T495 S17 P112](evidence/t495-s17-p112.md) covers WOW common dialog callbacks.

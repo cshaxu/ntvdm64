@@ -17,6 +17,7 @@ export function assertWowMessageWitness(output, transaction) {
     assert.match(output, /TRANSACTION_GROUP errors=0 heap_families=19 nested=1 global_locks=1 stack=1 cbt=1 guest_proof=0/);
     assert.equal([...output.matchAll(/^HOOK_COMPLETION family=([01]) mode=([0-3]) trapped=([01]) restored=([01])\r?$/gm)].length,
         8, 'Missing journal/mouse completion paths');
+    assert.match(output, /COMMON_DIALOG modes=7 errors=0 guest_proof=0/);
     assert.match(output, /DIALOG_GROUP errors=0 original_control=0 guest_proof=0/);
     assert.equal([...output.matchAll(/^DIALOG_ENTRY original=0 mode=/gm)].length, 5, 'Missing dialog entry cases');
     assert.equal([...output.matchAll(/^ISDIALOG_ENTRY original=0 mode=/gm)].length, 3, 'Missing IsDialogMessage entry cases');
