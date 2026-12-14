@@ -10,6 +10,8 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
+#include "compat/include/mvdm_firmware.h"
+#include "compat/include/mvdm_vm_bridge.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 
 /* Formal original CCPU/SAS providers, not replacement decode/reset bodies. */
@@ -1510,6 +1512,62 @@ static int dosx_bios_selector(void)
     report("PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n");
     return 1;
 }
+extern void (*BIOS[])(void);
+extern uint32_t c_sas_dw_at(uint32_t), c_getEDX(void), c_getCR2(void);
+extern uint16_t c_sas_w_at(uint32_t);
+extern void phy_w32(uint32_t, uint32_t);
+
+static BOOL bios_read_page_in(unsigned long vector, unsigned long error)
+{
+    if (vector != 14 || (error & 3) || c_getCR2() != 0x4000 || ++test_fault != 1)
+        ExitProcess(41);
+    frame_fault_eip = c_getEIP();
+    phy_w32(0x2010, 0x4007);
+    c_setCR3(0x1000);
+    return TRUE;
+}
+
+static int protected_bios_read(unsigned width)
+{
+    /* Legacy Device_Init with two LDT selectors, then return to the fixture. */
+    static const unsigned char init[] = {
+        0x66,0xb8,1,0,0,0, 0xbb,0x0f,0, 0xb9,0x17,0, 0xba,0x66,0,
+        0xc4,0xc4,0xb1, 0xc4,0xc4,0xfe
+    };
+    uint32_t i, value;
+    char line[100];
+
+    if (!ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP]) ||
+        mvdm_softpc_firmware_read_embedded_rom("bios1.rom", c_GetPhyAdd(0xf0000), 65536) < 0x30d7)
+        return 0;
+    c_setGDT_BASE_LIMIT(0x6000, 39);
+    c_setLDT_SELECTOR(0x28);
+    c_setLDT_BASE_LIMIT(0x7000, 39);
+    phy_w32(0x6018, 0xffff); phy_w32(0x601c, 0x0000fa00);
+    phy_w32(0x6020, 0xffff); phy_w32(0x6024, 0x0000f300);
+    CopyMemory(c_GetPhyAdd(0x3000), init, sizeof(init));
+    c_setPE(1); c_setCPL(3);
+    c_setCS(0x1b); c_setSS(0x23); c_setDS(0x23);
+    c_setSP(0x9000); c_setEIP(0x3000);
+    c_cpu_simulate();
+    if (c_getEDX() != (102u << 16)) return 0;
+
+    /* Leave only the operand page absent. The ROM instruction must retry. */
+    for (i = 0; i < 512; ++i) phy_w32(0x2000 + i * 4, i * 4096 + 7);
+    phy_w32(0x1000, 0x2007);
+    phy_w32(0x4000, 0x12345678);
+    phy_w32(0x2010, 0);
+    c_setCR3(0x1000); c_setPG(1);
+    VdmInstallFaultHandler((void *)bios_read_page_in);
+    value = width == 2 ? c_sas_w_at(0x4000) : c_sas_dw_at(0x4000);
+    VdmInstallFaultHandler(NULL);
+    wsprintfA(line, "PM_BIOS width=%u value=%08lx faults=%u ip=%lx\n",
+        width, (ULONG)value, test_fault, (ULONG)frame_fault_eip);
+    report(line);
+    return test_fault == 1 && frame_fault_eip == (width == 2 ? 0x30c0 : 0x30d0) &&
+        value == (width == 2 ? 0x5678 : 0x12345678);
+}
+
 int main(int argc, char **argv) {
     session owner;
     int ok;
@@ -1524,7 +1582,8 @@ int main(int argc, char **argv) {
     sas_init(test_case==186 ? 0x800000 : 0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
-    if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
+    if(test_case==192 || test_case==193) ok=protected_bios_read(test_case==192 ? 2 : 4);
+    else if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();
     else if(test_case==188) ok=dpmi_int31_return_frame();
     else if(test_case==187) ok=dpmi_shared_stack_frame() && dpmi_callback_flags();
     else if(test_case==186) ok=dosx_bios_selector();

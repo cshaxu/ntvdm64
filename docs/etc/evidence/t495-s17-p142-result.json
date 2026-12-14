@@ -1,0 +1,140 @@
+{
+  "counts": {
+    "proven": 1240,
+    "held": 212,
+    "verify": 374
+  },
+  "decisions": {
+    "X01091": "Legacy B1 Device_Init reaches the original WORD BIOS read after one page fault. XP returns 78h rather than 5678h on both profiles. Keep full width for that interface.",
+    "X01094": "Legacy B1 Device_Init reaches the original DWORD BIOS read after one page fault. XP returns 78h rather than 12345678h on both profiles. Keep full width for that interface."
+  },
+  "controls": {
+    "486-W-192": [
+      1,
+      "PM_BIOS width=2 value=00000078 faults=1 ip=30c0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "486-W-193": [
+      0,
+      "PM_BIOS width=4 value=12345678 faults=1 ip=30d0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "486-D-192": [
+      0,
+      "PM_BIOS width=2 value=00005678 faults=1 ip=30c0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "486-D-193": [
+      1,
+      "PM_BIOS width=4 value=00000078 faults=1 ip=30d0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "386-W-192": [
+      1,
+      "PM_BIOS width=2 value=00000078 faults=1 ip=30c0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "386-W-193": [
+      0,
+      "PM_BIOS width=4 value=12345678 faults=1 ip=30d0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "386-D-192": [
+      0,
+      "PM_BIOS width=2 value=00005678 faults=1 ip=30c0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ],
+    "386-D-193": [
+      1,
+      "PM_BIOS width=4 value=00000078 faults=1 ip=30d0",
+      " 0001:00000600       _c_sas_w_at                00401600 f   entry.obj"
+    ]
+  },
+  "files": {
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "39bd2b8bb28f6e3e36186958bc4ff67d7c3c249a50d2af294402ea788806d629",
+    "test/support/unit/verify-host-object-fixtures.mjs": "cbb795dc8428d7428d468106c985504e12855738c138f083809722f0767cebcd",
+    "src/mvdm-guest/softpc.new/roms/bios1.rom": "1ce33544249fef59865b91308faf60f354563cf854f80eb196d47c968899a574",
+    "src/addon/win3x-win95-drv/insignia-386/insignia.asm": "d3c2e05139b67a9e43ffecbbc987d7d6d469242b1fef69bd77d4f85e7a4e7a8f",
+    "assets/release/ntvdm.exe": "55da4d263498d5a69d68c2b9c1b89efd863e2b29678f8139df1916bd8b6ee9b3"
+  },
+  "runs": {
+    "486": {
+      "owners": [
+        "0001:00001b20       _c_SasRegisterVirtualSelectors 00402b20 f   original-ccpu386:ccpusas4.obj",
+        "0001:00002130       _c_sas_w_at                00403130 f   original-ccpu386:ccpusas4.obj",
+        "0001:00002170       _c_sas_dw_at               00403170 f   original-ccpu386:ccpusas4.obj",
+        "0001:0000b100       _host_simulate             0040c100 f   original-softpc-host-fixture-roots:nt_cpu.obj",
+        "0001:00024040       _virtual_device_trap       00425040 f   original-softpc-bios:virtual.obj",
+        "0001:0011bc20       _mvdm_softpc_firmware_read_embedded_rom 0051cc20 f   softpc-fixture-bindings:mvdm_firmware.obj",
+        "0001:0011bd50       _ntvdm_vm_services_initialize 0051cd50 f   softpc-fixture-bindings:mvdm_vm_binding.obj",
+        "0001:0011bda0       _vm_device_bop             0051cda0 f   softpc-fixture-bindings:mvdm_vm_binding.obj"
+      ],
+      "results": [
+        {
+          "suite": "ccpu-sas-pm-read",
+          "case": "case-192",
+          "architecture": "x86",
+          "component": "mvdm-host",
+          "elapsedMs": 187,
+          "exit": 0,
+          "expectedExit": 0,
+          "passed": true
+        },
+        {
+          "suite": "ccpu-sas-pm-read",
+          "case": "case-193",
+          "architecture": "x86",
+          "component": "mvdm-host",
+          "elapsedMs": 60,
+          "exit": 0,
+          "expectedExit": 0,
+          "passed": true
+        }
+      ],
+      "outputs": [
+        "PM_BIOS width=2 value=00005678 faults=1 ip=30c0",
+        "PM_BIOS width=4 value=12345678 faults=1 ip=30d0"
+      ],
+      "image": "2f05b1520ac935bdee4f0c322359d42eafe6fbc7a53c2daccaff0f9651be7350"
+    },
+    "386": {
+      "owners": [
+        "0001:00001b20       _c_SasRegisterVirtualSelectors 00402b20 f   original-ccpu386:ccpusas4.obj",
+        "0001:00002130       _c_sas_w_at                00403130 f   original-ccpu386:ccpusas4.obj",
+        "0001:00002170       _c_sas_dw_at               00403170 f   original-ccpu386:ccpusas4.obj",
+        "0001:0000b100       _host_simulate             0040c100 f   original-softpc-host-fixture-roots:nt_cpu.obj",
+        "0001:00024000       _virtual_device_trap       00425000 f   original-softpc-bios:virtual.obj",
+        "0001:0011bb70       _mvdm_softpc_firmware_read_embedded_rom 0051cb70 f   softpc-fixture-bindings:mvdm_firmware.obj",
+        "0001:0011bca0       _ntvdm_vm_services_initialize 0051cca0 f   softpc-fixture-bindings:mvdm_vm_binding.obj",
+        "0001:0011bcf0       _vm_device_bop             0051ccf0 f   softpc-fixture-bindings:mvdm_vm_binding.obj"
+      ],
+      "results": [
+        {
+          "suite": "ccpu-sas-pm-read",
+          "case": "case-192",
+          "architecture": "x86",
+          "component": "mvdm-host",
+          "elapsedMs": 171,
+          "exit": 0,
+          "expectedExit": 0,
+          "passed": true
+        },
+        {
+          "suite": "ccpu-sas-pm-read",
+          "case": "case-193",
+          "architecture": "x86",
+          "component": "mvdm-host",
+          "elapsedMs": 51,
+          "exit": 0,
+          "expectedExit": 0,
+          "passed": true
+        }
+      ],
+      "outputs": [
+        "PM_BIOS width=2 value=00005678 faults=1 ip=30c0",
+        "PM_BIOS width=4 value=12345678 faults=1 ip=30d0"
+      ],
+      "image": "b876a7e3ad0eeb04bea8262a1bb648d16925f843bf860cf1c1a6dc1365b93196"
+    }
+  }
+}

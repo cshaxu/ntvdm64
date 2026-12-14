@@ -400,6 +400,16 @@ Object.assign(profiles, {
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
+    'ccpu-sas-pm-read': {
+        worker: true, unitComponent: 'mvdm-host', target: 'ccpu-monitor-boundary-test.exe',
+        cases: [[192, 'width=2 value=00005678 faults=1 ip=30c0'], [193, 'width=4 value=12345678 faults=1 ip=30d0']]
+            .map(([id, marker]) => one('ccpu-monitor-boundary-test', ['PM_BIOS ' + marker], {
+                name: 'case-' + id, args: () => [String(id)],
+                source: 'test/integration/ccpu/ccpu_monitor_boundary_fixture.c',
+                map: [mapOwner('virtual_device_trap', 'virtual.obj'), mapOwner('c_SasRegisterVirtualSelectors', 'ccpusas4.obj'),
+                    mapOwner('host_simulate', 'nt_cpu.obj'), mapOwner('vm_device_bop', 'mvdm_vm_binding.obj')]
+            }))
+    },
     'ccpu-stack-transition': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('ccpu-stack-transition-test', ['CCPU_STACK_PROFILE cases=96 failures=0'], {

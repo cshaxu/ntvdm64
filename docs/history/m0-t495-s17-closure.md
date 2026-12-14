@@ -580,3 +580,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P141
 
 [SAS transfer](../etc/evidence/t495-s17-p141.md) removed 13 lines. Effective 1826 / 8617. Dual 4EA0F774, units 1071.
+
+## Reopened P142
+
+[Protected BIOS reads](../etc/evidence/t495-s17-p142.md) confirm both widths through the legacy B1 entry. Four targeted cases passed. Effective 1826 / 8617 unchanged.
