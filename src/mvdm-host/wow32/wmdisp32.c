@@ -2394,16 +2394,10 @@ BOOL FASTCALL WM32DDEAdvise(LPWM32MSGPARAMEX lpwm32mpex)
                              (HANDLE) lLo,
                              &DdeInfo)) {
                     GlobalUnlockFree16(GlobalLock16(h16, NULL));
-                    if (fThunkDDEmsg) FreeDDElParam(lpwm32mpex->uMsg, lpwm32mpex->lParam);
-                    return (FALSE);
+                    h16 = 0;
                 }
 #line 2371
                 LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
-            }
-            else {
-                if (fThunkDDEmsg) FreeDDElParam(lpwm32mpex->uMsg, lpwm32mpex->lParam);
-                return (FALSE);
-#line 2372
             }
         }
 
@@ -2412,6 +2406,8 @@ BOOL FASTCALL WM32DDEAdvise(LPWM32MSGPARAMEX lpwm32mpex)
         if (fThunkDDEmsg) {
             FreeDDElParam(lpwm32mpex->uMsg, lpwm32mpex->lParam);
         }
+        if (!h16) return (FALSE);
+#line 2380
     }
     else {
         //

@@ -172,13 +172,25 @@ static VOID FindAndReleaseHDrop16(HAND16 handle)
 {
     released_drop = handle;
 }
+static BYTE payload16[16];
+static BOOL receiving, reject_buffer;
+static unsigned copies, unlocks;
 static VPVOID GlobalAllocLock16(UINT flags, DWORD bytes, HAND16 *handle)
 {
-    (void)flags; (void)bytes; *handle = 0; ++failures; return 0;
+    if (!receiving || flags != GMEM_DDESHARE || bytes > sizeof(payload16)) {
+        ++failures;
+        return 0;
+    }
+    if (reject_buffer) return 0;
+    ++copies;
+    *handle = 73;
+    return (VPVOID)payload16;
 }
 static BOOL GlobalUnlock16(HAND16 handle)
 {
-    (void)handle; ++failures; return FALSE;
+    if (!receiving || handle != 73) ++failures;
+    ++unlocks;
+    return FALSE;
 }
 /* Bodies remain externally linked exactly as extracted; previous prototypes
  * carry internal linkage in this single translation-unit fixture. */
@@ -212,6 +224,58 @@ static void initiate(WM32MSGPARAMEX *out, MSGPARAMEX *in, unsigned direction, BO
         if (start) in->Parm16.WndProc.wParam = 44;
         initiate16(in, start);
     }
+}
+
+#undef GlobalFree
+static void receive_packets(void)
+{
+    /* New pair, reused pair, node failure, mark rejection and ADVISE buffer failure. */
+    unsigned execute, consume, mode;
+    HGLOBAL input = GlobalAlloc(GMEM_FIXED, sizeof(DDEADVISE));
+    if (!input) { ++failures; return; }
+    memset(input, 0x5a, sizeof(DDEADVISE));
+    receiving = TRUE;
+    for (execute = 0; execute < 2; ++execute)
+        for (consume = 0; consume < 2; ++consume)
+            for (mode = 0; mode < (execute ? 4u : 5u); ++mode) {
+                WM32MSGPARAMEX m = {0};
+                unsigned freed = guest_frees, packets = packet_frees;
+                BOOL ok;
+                m.fThunk = TRUE;
+                m.hwnd = (HWND)1;
+                m.uParam = 2;
+                m.uMsg = execute ? WM_DDE_EXECUTE : WM_DDE_ADVISE;
+                m.lParam = execute ? (LONG)input : 123;
+                m.Parm16.WndProc.lParam = m.lParam;
+                fThunkDDEmsg = consume;
+                packet_low = (UINT)input;
+                packet_high = 27;
+                copies = unlocks = 0;
+                memset(payload16, 0, sizeof(payload16));
+                if (mode == 1 && !add(1, 2, 73, (unsigned)input, (WORD)m.uMsg, DDE_PACKET)) ++failures;
+                allocation_fail = mode == 2;
+                reject_mark = mode == 3;
+                reject_buffer = mode == 4;
+                ok = execute ? WM32DDEExecute(&m) : WM32DDEAdvise(&m);
+                CHECK("receive-result", ok == (mode < 2));
+                CHECK("receive-packet", packet_frees == packets + (!execute && consume));
+                CHECK("receive-ownership", guest_frees == freed + (mode == 2 || mode == 3) &&
+                    live_nodes == (unsigned)(mode < 2) && marked[73] == (mode < 2));
+                CHECK("receive-copy", copies == (unsigned)(mode != 1 && mode != 4) && unlocks == copies &&
+                    (!copies || !memcmp(payload16, input, sizeof(DDEADVISE))));
+                CHECK("receive-alias", DDEFindPair16(1, 2, input) == (mode < 2 ? 73 : 0));
+                CHECK("receive-output", !ok || m.Parm16.WndProc.lParam ==
+                    (DWORD)(execute ? MAKELONG(0, 73) : MAKELONG(73, 27)));
+                if (live_nodes) {
+                    DDEDeletehandle(73, input);
+                    W32UnMarkDDEHandle(73);
+                }
+                reject_mark = reject_buffer = FALSE;
+                allocation_fail = 0;
+            }
+    fThunkDDEmsg = TRUE;
+    receiving = FALSE;
+    GlobalFree(input);
 }
 
 static void nested_initiators(void)
@@ -475,6 +539,7 @@ int __cdecl main(void)
     }
 #endif
     nested_initiators();
+    receive_packets();
     printf("DDE_ALIAS cases=%u errors=%u nodes=%u guest_proof=0 transport_proof=0\n",
         cases, failures, live_nodes);
     return failures ? 1 : 0;

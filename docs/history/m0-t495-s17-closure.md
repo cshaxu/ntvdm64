@@ -468,3 +468,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P112
 
 [WOW common dialog callbacks](../etc/evidence/t495-s17-p112.md) reviewed 8 points. Ledger 3373 / 34663, retained 1838 / 8721. S17 continues in P113.
+
+## Reopened P113
+
+[WOW DDE packet ownership](../etc/evidence/t495-s17-p113.md) reviewed 15 points. Ledger 3373 / 34659, retained 1838 / 8717. S17 continues in P114.
