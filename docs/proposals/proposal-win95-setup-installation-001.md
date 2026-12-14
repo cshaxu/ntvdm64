@@ -332,7 +332,26 @@ Do not change original guest files. [P2 to P4](../etc/evidence/t496-s11-p234.md)
 Retain the independent host coordinate fix and test. Supply missing VMD
 through Setup and verify windowed and full-screen mouse input on five guests.
 
-### S12 — Fresh installation, cold boot and release acceptance
+#### Closure — S11
+
+Owner closed S11 after P1–P8. The shared HIMEM entry fixed Me DOS
+startup. P2–P4 repaired directory identity, redraw and command search.
+P7 records 1,068 unit cases and 38/38 cumulative Full gates on its host;
+P2–P4 have their own Medium results. Final addon-only P8 used targeted
+verification, restored INSIGNIA and supplied missing VMD. These runs
+do not constitute a fresh three-system installation or a new combined
+Full. No experimental A20 mask shipped. The Win3.0 selection symptom
+observed during P8 is transferred below.
+
+### S12 — Windowed Windows 3.0 DOS editor investigation
+
+P1: reproduce slow host EDIT.EXE interaction and the DOS pointer shadow
+with DOSONLY=0, 386 enhanced mode. Compare windowed and full screen,
+Win3.1 and the installed driver and PIF settings. Distinguish guest
+selection, mouse ownership and display latency. Use isolated copies,
+preserve original installations and record evidence before proposing fixes.
+
+### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
   APPLY, through SETUP, deployment, installed WIN.CMD and each manual restart.

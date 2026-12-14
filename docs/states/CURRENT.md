@@ -26,7 +26,7 @@
 
 [P100](../etc/evidence/t495-s17-p100.md) verified 18 EGA read and BIOS store points. Retained 1851 / 8811. Single publication 9E93066B. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P8](../etc/evidence/t496-s11-p8.md) restores INSIGNIA, supplies VMD and retains P7 host coordinates. [P2/P3/P4](../etc/evidence/t496-s11-p234.md) delivered caller CWD, graphics blink and command search path. Dual host publication authorized for P7 and this batch only. T495 retains its packet.
+**M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
