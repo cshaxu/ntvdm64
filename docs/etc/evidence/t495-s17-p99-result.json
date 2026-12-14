@@ -1,0 +1,1696 @@
+{
+  "base": "48e5bc997",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "1C12818D-41C4-4C13-8809-1ACDC81B527B",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "DF579CF819E894A9520E15D300574B39C6D5903A9812B61CAC566E2B783359AD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "BAE2DE966C4C96357D0A2DEB1CCD47FE51906C1D99E2FC238AC4CEDC23BFE23A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "6BCB0F8AAE15435F125BDAEF54257E1A06788A525263C1855F16B396910ADA3A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "BE2355F6A6E48E333C6C2C457115D1DAFB4C41CC19CAFF97E357D8CEF141D1F6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "506786B5E070792FF674E354FBB29024160D948097F76EA8E63CC4D653B5B05A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "2A66D5FDFD9169957F2014D4146274CE7F2019022F4E3E49772F3F16FBB39131"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "27CCC9BA240E32422DC7E5525636A57641F40B3BF469CAF6EDFCBBB8674B7738"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "EC8DB526DD27BA009AA2F5815B5B5318C62C3C1E4286D0E63E21F0523F7422B7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "9665E0B0D85D0DE75DC076DFAD7460BB0781B60369F44CB1BF8787B172041F99"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "368E8DD10771A7843FB5104E0D85A8D70B4D18ABA623245643C7F9A0D4778AA7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "97C68D6B6F49B87D8EA5CE8797D8A951C137C9606F7CD1599916D84BC72D2DA2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "0202B3755D5AC170DBA25AE2E278BC394A3A5BFE93B80D4DA6063B98B4C19A1D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "35BC84509763A1554788ACC87A9F3D2CFD8DE725EFEA89602E6851A7105AA043"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "2ECD3E8BD4F72D6A5925F1445C56FE77A5B416E868FF3523E165D933E4E75EF6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "2ECD3E8BD4F72D6A5925F1445C56FE77A5B416E868FF3523E165D933E4E75EF6"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 21931,
+    "buildMs": 166174,
+    "executionMs": 127825,
+    "elapsedMs": 260411,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2709,
+      "nonerror_lines": 7229
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 419,
+      "nonerror_lines": 26228
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 898,
+    "verify": 764,
+    "held": 189
+  },
+  "parent": "59124664d1e3b45dce641d16f137f1c599635fb1",
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "2259cda5aa0fffa01cff66773aaf7aebec9bdedc71fc695369820d0c91ab242c",
+    "test/mvdm-host/softpc.new/base/video/vga_mode_test.c": "251e9ed9509529250b63eed3a0f8cd1933669b3de91e06af900c79a3fe7067e5",
+    "test/support/unit/verify-host-object-fixtures.mjs": "dcce3f6fd30d463178701bd0ce7a3fa4f8547431eb1a29bf374f1433bcacb467",
+    "tools/build/fixtures/blocked-video.cmake": "401e947d72eb31424ae0533b20ba83badeb5203c1f0ceef4f4466cb4982aa637"
+  },
+  "xpSource": "3d8218d31fa1c9845900b431e5c25d1a6df6fa6ed61fb42d084a93ad3d323a4e",
+  "preSource": "652d04bf368def56eb76f128cff9dbfcbf636fee470b420e423039f1b729e714",
+  "candidate": "2259cda5aa0fffa01cff66773aaf7aebec9bdedc71fc695369820d0c91ab242c",
+  "softpc": "3ff98873",
+  "consumersBeforeBuild": {
+    "386": {
+      "_setCPL": [
+        [
+          "0x55d597",
+          "_DpmiSwitchToProtectedMode+0x37"
+        ],
+        [
+          "0x55d752",
+          "_SetV86Exec+0x22"
+        ],
+        [
+          "0x55d81c",
+          "_switch_to_protected_mode+0x8c"
+        ]
+      ],
+      "_host_get_jump_restart": [
+        [
+          "0x47a46e",
+          "_q_event_init+0xe"
+        ]
+      ],
+      "_setSTATUS": [
+        [
+          "0x55f06d",
+          "_DpmiFaultHandlerIret16+0x6d"
+        ],
+        [
+          "0x55fb48",
+          "_DpmiUnhandledExceptionHandler+0x208"
+        ],
+        [
+          "0x564269",
+          "_SimulateIret+0xf9"
+        ],
+        [
+          "0x56428d",
+          "_SimulateIret+0x11d"
+        ],
+        [
+          "0x564395",
+          "_SimulateIretWithWidth+0xf5"
+        ],
+        [
+          "0x5643b9",
+          "_SimulateIretWithWidth+0x119"
+        ]
+      ],
+      "_sas_overwrite_memory": [
+        [
+          "0x44f23f",
+          "_Sim32FlushVDMPointer+0x8f"
+        ],
+        [
+          "0x44f3a8",
+          "_VdmFlushCache+0xd8"
+        ],
+        [
+          "0x4520a5",
+          "_VdmAddVirtualMemory+0x55"
+        ],
+        [
+          "0x4522fa",
+          "_VdmDeCommitVirtualMemory+0xa"
+        ],
+        [
+          "0x45238b",
+          "_VdmFreeVirtualMemory+0x5b"
+        ],
+        [
+          "0x45255a",
+          "_VdmReallocateVirtualMemory+0xea"
+        ],
+        [
+          "0x45275a",
+          "_VdmRemoveVirtualMemory+0x2a"
+        ],
+        [
+          "0x54909f",
+          "_LIM_b_write+0x5f"
+        ],
+        [
+          "0x54910f",
+          "_LIM_w_write+0x5f"
+        ],
+        [
+          "0x549d71",
+          "_patch_pages+0xe1"
+        ],
+        [
+          "0x55c776",
+          "_xmsMoveMemory+0x26"
+        ],
+        [
+          "0x5a005b",
+          "_host_copy_EM_to_con+0x2b"
+        ],
+        [
+          "0x5a00f5",
+          "_host_copy_con_to_con+0x25"
+        ],
+        [
+          "0x5a0247",
+          "_host_exchg_con_to_EM+0x57"
+        ],
+        [
+          "0x5a02d1",
+          "_host_exchg_con_to_con+0x51"
+        ],
+        [
+          "0x5a02f5",
+          "_host_exchg_con_to_con+0x75"
+        ]
+      ],
+      "_c_getIOPL": [
+        [
+          "0x402ba2",
+          "_c_IOVirtualised+0x32"
+        ]
+      ]
+    },
+    "486": {
+      "_setCPL": [
+        [
+          "0x55e207",
+          "_DpmiSwitchToProtectedMode+0x37"
+        ],
+        [
+          "0x55e3c2",
+          "_SetV86Exec+0x22"
+        ],
+        [
+          "0x55e48c",
+          "_switch_to_protected_mode+0x8c"
+        ]
+      ],
+      "_host_get_jump_restart": [
+        [
+          "0x47b09e",
+          "_q_event_init+0xe"
+        ]
+      ],
+      "_setSTATUS": [
+        [
+          "0x55fcdd",
+          "_DpmiFaultHandlerIret16+0x6d"
+        ],
+        [
+          "0x5607b8",
+          "_DpmiUnhandledExceptionHandler+0x208"
+        ],
+        [
+          "0x564ee9",
+          "_SimulateIret+0xf9"
+        ],
+        [
+          "0x564f0d",
+          "_SimulateIret+0x11d"
+        ],
+        [
+          "0x565015",
+          "_SimulateIretWithWidth+0xf5"
+        ],
+        [
+          "0x565039",
+          "_SimulateIretWithWidth+0x119"
+        ]
+      ],
+      "_sas_overwrite_memory": [
+        [
+          "0x44fe2f",
+          "_Sim32FlushVDMPointer+0x8f"
+        ],
+        [
+          "0x44ff98",
+          "_VdmFlushCache+0xd8"
+        ],
+        [
+          "0x452ca5",
+          "_VdmAddVirtualMemory+0x55"
+        ],
+        [
+          "0x452efa",
+          "_VdmDeCommitVirtualMemory+0xa"
+        ],
+        [
+          "0x452f8b",
+          "_VdmFreeVirtualMemory+0x5b"
+        ],
+        [
+          "0x45315a",
+          "_VdmReallocateVirtualMemory+0xea"
+        ],
+        [
+          "0x45335a",
+          "_VdmRemoveVirtualMemory+0x2a"
+        ],
+        [
+          "0x549cff",
+          "_LIM_b_write+0x5f"
+        ],
+        [
+          "0x549d6f",
+          "_LIM_w_write+0x5f"
+        ],
+        [
+          "0x54a9d1",
+          "_patch_pages+0xe1"
+        ],
+        [
+          "0x55d3d6",
+          "_xmsMoveMemory+0x26"
+        ],
+        [
+          "0x5a0cfb",
+          "_host_copy_EM_to_con+0x2b"
+        ],
+        [
+          "0x5a0d95",
+          "_host_copy_con_to_con+0x25"
+        ],
+        [
+          "0x5a0ee7",
+          "_host_exchg_con_to_EM+0x57"
+        ],
+        [
+          "0x5a0f71",
+          "_host_exchg_con_to_con+0x51"
+        ],
+        [
+          "0x5a0f95",
+          "_host_exchg_con_to_con+0x75"
+        ]
+      ],
+      "_c_getIOPL": [
+        [
+          "0x402ba2",
+          "_c_IOVirtualised+0x32"
+        ]
+      ]
+    }
+  },
+  "prebuildSha": {
+    "386": "9ed00b479816ab26d285d98bb0758971d7dcc5a4d691b94d8ef9775c3404d66a",
+    "486": "06c4529c164f29a1ad2e1774a780e6525cd48658236136091a8c127cc6bf6b44"
+  },
+  "decisions": {
+    "X01750": "The SAS overwrite slot is called via accessfn even though the selected CCPU provider does nothing. Private SetCPL has DPMI consumers. Direct call coverage alone does not settle indirect public slots.",
+    "X03950": "Address the selected CHAIN2 cell row at four VRAM bytes per display byte. The cast now agrees with the eight-byte element.",
+    "X03951": "Restore XP post-increment with the cell type and read the first word once.",
+    "X03952": "Restore XP rollback and backward indexing. Array pointer arithmetic now includes the plane spacing.",
+    "X12458": "The first word carries the character and attribute. Read it once to preserve XP post-increment without consuming other planes.",
+    "X12459": "One CHAIN2 pair occupies eight bytes. Four USHORTs per element let the XP cursor advance and index in cell units.",
+    "X03967": "CHAIN2 combined top origin. XP restoration lost 800 visible cache words in the first differing case. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03968": "CHAIN2 pre-wrap pitch. XP restoration lost 319 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03969": "CHAIN2 post-wrap pitch. XP restoration lost 280 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03970": "CHAIN2 unwrapped split redundant reset to the wrong origin. XP restoration lost 800 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03971": "CHAIN2 unwrapped top pitch. XP restoration lost 799 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03972": "CHAIN2 bottom pitch. XP restoration lost 199 visible cache words in the first differing case. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03973": "CHAIN2 wrapped split comparison origin. XP restoration detected damage on unchanged rows. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03974": "CHAIN2 unwrapped split comparison origin. XP restoration detected damage on unchanged rows. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03976": "CHAIN2 split origin. XP restoration lost 800 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03977": "CHAIN2 split upper pitch. XP restoration lost 799 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03978": "CHAIN2 split lower pitch. XP restoration lost 199 visible cache words in the first differing case. Differences persist in 2 cases per CPU after correcting the two independent wrap effects.",
+    "X03979": "CHAIN2 split comparison origin. XP restoration detected damage on unchanged rows. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03981": "CHAIN2 wrap origin. XP restoration lost 1000 visible cache words in the first differing case. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03982": "CHAIN2 wrap copy pitch. XP restoration lost 999 visible cache words in the first differing case. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03983": "CHAIN2 crossing comparison origin. XP restoration detected damage on unchanged rows. Differences persist in 4 cases per CPU after correcting the two independent wrap effects.",
+    "X03984": "CHAIN2 post-scroll comparison origin. XP restoration detected damage on unchanged rows. Differences persist in 4 cases per CPU after correcting the two independent wrap effects."
+  },
+  "controls": {
+    "x86xp": 1,
+    "x86current": 0,
+    "x86new": 0,
+    "x86stride": 1,
+    "x86origin": 1,
+    "x86attribute": 1,
+    "x86tail": 1,
+    "x64xp": 1,
+    "x64current": 0,
+    "x64new": 0,
+    "x64stride": 1,
+    "x64origin": 1,
+    "x64attribute": 1,
+    "x64tail": 1
+  },
+  "matrix25": {
+    "X03967": {
+      "indices": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 800,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fourRowChanges": 4
+    },
+    "X03968": {
+      "indices": [
+        4,
+        10
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 1,
+        "full": 1,
+        "bad": 319,
+        "paints": 33,
+        "first": 260864,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        4,
+        10
+      ],
+      "fourRowChanges": 2
+    },
+    "X03969": {
+      "indices": [
+        4,
+        10
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 1,
+        "full": 1,
+        "bad": 280,
+        "paints": 33,
+        "first": 260864,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        4,
+        10
+      ],
+      "fourRowChanges": 0
+    },
+    "X03970": {
+      "indices": [
+        1,
+        7
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 800,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        1,
+        7
+      ],
+      "fourRowChanges": 2
+    },
+    "X03971": {
+      "indices": [
+        1,
+        7
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 799,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        1,
+        7
+      ],
+      "fourRowChanges": 2
+    },
+    "X03972": {
+      "indices": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 199,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        1,
+        4,
+        7,
+        10
+      ],
+      "fourRowChanges": 4
+    },
+    "X03973": {
+      "indices": [
+        3,
+        5,
+        9,
+        11
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 1,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 260864,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        3,
+        5,
+        9,
+        11
+      ],
+      "fourRowChanges": 4
+    },
+    "X03974": {
+      "indices": [
+        0,
+        2,
+        6,
+        8
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        0,
+        2,
+        6,
+        8
+      ],
+      "fourRowChanges": 4
+    },
+    "X03976": {
+      "indices": [
+        13,
+        16
+      ],
+      "first": {
+        "mode": 1,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 800,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        13,
+        16
+      ],
+      "fourRowChanges": 2
+    },
+    "X03977": {
+      "indices": [
+        13,
+        16
+      ],
+      "first": {
+        "mode": 1,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 799,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        13,
+        16
+      ],
+      "fourRowChanges": 2
+    },
+    "X03978": {
+      "indices": [
+        13,
+        16
+      ],
+      "first": {
+        "mode": 1,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 199,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        13,
+        16
+      ],
+      "fourRowChanges": 2
+    },
+    "X03979": {
+      "indices": [
+        12,
+        14,
+        15,
+        17
+      ],
+      "first": {
+        "mode": 1,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        12,
+        14,
+        15,
+        17
+      ],
+      "fourRowChanges": 4
+    },
+    "X03981": {
+      "indices": [
+        19,
+        22,
+        25,
+        28
+      ],
+      "first": {
+        "mode": 2,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 1000,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        19,
+        22,
+        25,
+        28
+      ],
+      "fourRowChanges": 4
+    },
+    "X03982": {
+      "indices": [
+        19,
+        22,
+        25,
+        28
+      ],
+      "first": {
+        "mode": 2,
+        "w": 40,
+        "wrap": 0,
+        "full": 1,
+        "bad": 999,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        19,
+        22,
+        25,
+        28
+      ],
+      "fourRowChanges": 4
+    },
+    "X03983": {
+      "indices": [
+        21,
+        23,
+        27,
+        29
+      ],
+      "first": {
+        "mode": 2,
+        "w": 40,
+        "wrap": 1,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 260864,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        21,
+        23,
+        27,
+        29
+      ],
+      "fourRowChanges": 4
+    },
+    "X03984": {
+      "indices": [
+        18,
+        20,
+        24,
+        26
+      ],
+      "first": {
+        "mode": 2,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      },
+      "withCorrections": [
+        18,
+        20,
+        24,
+        26
+      ],
+      "fourRowChanges": 4
+    },
+    "xp": {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 999,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      }
+    },
+    "group": {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      }
+    },
+    "correctXP": {
+      "indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "first": {
+        "mode": 0,
+        "w": 40,
+        "wrap": 0,
+        "full": 0,
+        "bad": 0,
+        "paints": 25,
+        "first": 5120,
+        "hooks": 1,
+        "dirty": 0
+      }
+    }
+  },
+  "baseline25": [
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 260876,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 33,
+      "first": 260864,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 259596,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 33,
+      "first": 259584,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 260876,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 1,
+      "bad": 680,
+      "paints": 25,
+      "first": 260864,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 259596,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 1,
+      "bad": 1360,
+      "paints": 25,
+      "first": 259584,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    }
+  ],
+  "experimentalOracle": [
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 260876,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 260864,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 40,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 259596,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 259584,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 0,
+      "w": 80,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 1,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 5132,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 5120,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 260876,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 260864,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 40,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 10252,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 10240,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 0,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 0,
+      "bad": 0,
+      "paints": 25,
+      "first": 259596,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 1,
+      "bad": 0,
+      "paints": 25,
+      "first": 259584,
+      "hooks": 1,
+      "dirty": 0
+    },
+    {
+      "mode": 2,
+      "w": 80,
+      "wrap": 1,
+      "full": 2,
+      "bad": 0,
+      "paints": 0,
+      "first": -1,
+      "hooks": 1,
+      "dirty": 0
+    }
+  ],
+  "selected": [
+    {
+      "lane": "native-contracts",
+      "cpuProfile": "spc486",
+      "profile": "ccpu-shared-xp-video",
+      "case": "cvidc-vector-binding-fixture",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 1017,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "vga-mode-contract",
+      "case": "vga-mode-contract",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 49,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "vga-mode-contract",
+      "case": "vga-mode-contract",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 29,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-native-spc386",
+      "cpuProfile": "spc386",
+      "profile": "ccpu-shared-xp-video",
+      "case": "cvidc-vector-binding-fixture",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 840,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "vga-mode-contract",
+      "case": "vga-mode-contract",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 29,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "vga-mode-contract",
+      "case": "vga-mode-contract",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 25,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ]
+}

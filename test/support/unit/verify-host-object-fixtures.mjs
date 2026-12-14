@@ -466,7 +466,7 @@ Object.assign(profiles, {
     },
     'vga-mode-contract': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'], cases: [one('vga-mode-contract', [/VGA_APPLICATION_PASS/])],
-        artifacts: ['vga_apply_exact.h', 'vga_invalidate_exact.h'],
+        artifacts: ['vga_apply_exact.h', 'vga_invalidate_exact.h', 'vga_text_exact.h'],
         before: () => ['src/mvdm-host/softpc.new/base/video/vga_mode.c',
             'src/mvdm-host/softpc.new/base/video/gfx_updt.c',
             'test/mvdm-host/softpc.new/base/video/vga_mode_test.c']

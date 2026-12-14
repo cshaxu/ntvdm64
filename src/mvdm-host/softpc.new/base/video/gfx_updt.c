@@ -514,7 +514,7 @@ static	void	paint_records IFN2(int, start_rec, int, end_rec)
 #ifdef BIGEND
 #error "Unsupported SoftPC mirror configuration: BIGEND"
 #else
-#define get_char_attr(unsigned_long_ptr)     (((*(unsigned_long_ptr)) & 0xffff))
+#define get_char_attr(cell)     ((*(cell))[0])
 #endif
 
 #ifdef EGG
@@ -532,20 +532,20 @@ static	int	ega_text_find_dirty_lines IFN5(byte *, vcopy, byte *, planes,
 	register	int	offset,cur_y;
 	register	int	char_height=get_host_char_height();
 	register	int	opl=get_offset_per_line();
-	register	IU32	*from;
+	register	USHORT	(*from)[4];
 	register	USHORT	*to;
 
 	for(i=start_line,offset=0,cur_y=start_line*char_height; i<end_line;
 						i++,offset += opl, cur_y += char_height )
 	{
 		to = (USHORT *) &vcopy[offset];
-		from = (IU32 *) &planes[(offset<<2)];
-		for(j=0;j<shorts_per_line;j++,from+=2)
+		from = (USHORT (*)[4]) &planes[(offset<<2)];
+		for(j=0;j<shorts_per_line;j++)
 		{
-			if(*to++ != get_char_attr(from))
+			if(*to++ != get_char_attr(from++))
 			{
-				to--;
-				for(k=shorts_per_line-1-j;*(to+k) == get_char_attr(from+(k<<1));k--)
+				to--;from--;
+				for(k=shorts_per_line-1-j;*(to+k) == get_char_attr(from+k);k--)
 					;
 
 				/*

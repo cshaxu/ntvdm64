@@ -3538,3 +3538,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P96](evidence/t495-s17-p96.md) compares shared XP branches and independent CPU, device and video controls. [Coordinates](evidence/t495-s17-p96-joint.tsv) and [results](evidence/t495-s17-p96-result.json).
 - [T495 S17 P97](evidence/t495-s17-p97.md) covers WOW scheduler and cleanup controls.
 - [T495 S17 P98](evidence/t495-s17-p98.md) covers C-VID header generation and vector declarations.
+- [T495 S17 P99](evidence/t495-s17-p99.md) covers CHAIN2 text stride and split/wrap controls.

@@ -50,5 +50,8 @@ ntvdm_source_projection(vga_apply_exact.h "${vga_root}/vga_mode.c"
   "boolean\tchoose_vga_display_mode()" "\n#endif /* EGG */" "" TRUE)
 ntvdm_source_projection(vga_invalidate_exact.h "${vga_root}/gfx_updt.c"
   "void    flag_mode_change_required IFN0()" "/*\n * Update the window to look like the regen buffer says it should\n */\n#ifdef EGG\n\n#ifdef SEGMENTATION" "" TRUE)
+file(STRINGS "${vga_root}/gfx_updt.c" cell_read REGEX "^#define get_char_attr[(]")
+ntvdm_source_projection(vga_text_exact.h "${vga_root}/gfx_updt.c"
+  "static\tint\tega_text_find_dirty_lines IFN5(" "static\tvoid\tega_text_paint_dirty_recs IFN2(" "${cell_read}\n" TRUE)
 fixture(vga-mode-contract CL test/mvdm-host/softpc.new/base/video/vga_mode_test.c)
 target_include_directories(vga-mode-contract_objects PRIVATE "${CMAKE_BINARY_DIR}")
