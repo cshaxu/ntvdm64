@@ -755,10 +755,47 @@ static void dialog_transactions(void){
 }
 #endif
 
+#ifdef TRANSACTION_GROUP
+#include "compat/include/wow_window_dispatch_bindings.h"
+/* Before template conversion, the guest procedure must become a native entry. */
+static BOOL reject_entry;
+static DWORD requested_procedure;
+static WNDPROC wow_window_entry_for_guest(const wow_window_dispatch_target *target){
+ expect(target->wow_encoded && target->callback==(wow_window_callback)W32Win16DlgProcEx,"dialog callback owner");
+ requested_procedure=target->procedure;
+ return reject_entry ? NULL : (WNDPROC)(ULONG_PTR)0x12345678;
+}
+#define DWORD32(v) (v)
+static ULONG dialog_entry(DWORD proc,BOOL modal){
+ struct {DWORD f4;BOOL f7;} args={proc,modal}, *parg16=&args;
+ WNDPROC vpDlgProc=NULL;
+#include "message_construction_dialog.h"
+ return vpDlgProc ? (ULONG)vpDlgProc : 7; /* Continued to template conversion. */
+}
+#undef DWORD32
+static void dialog_creation(void){
+ unsigned before=failures;
+ unsigned high,modal;
+ for(modal=0;modal<2;++modal){
+  requested_procedure=0;
+  expect(dialog_entry(0,modal)==7 && !requested_procedure,"absent dialog procedure");
+  for(high=0;high<4;++high){
+   DWORD proc=(high<<30)|0x12371234u;
+   reject_entry=FALSE;
+   expect(dialog_entry(proc,modal)==0x12345678u &&
+          requested_procedure==(0xd2311234u|(high<<17)),"dialog procedure encoding");
+   reject_entry=TRUE;
+   expect(dialog_entry(proc,modal)==(modal?(ULONG)-1:0),"dialog entry allocation failure");
+  }
+ }
+ printf("DIALOG_CREATION cases=18 errors=%u\n",failures-before);
+}
+#endif
 int main(void){
  get_text_cases();mdi_cases();map_cases();adjacent_cases();reset_case();
  combo_dir_cases();
 #ifdef TRANSACTION_GROUP
+ dialog_creation();
  transaction_group();
  reverse_cbt();dialog_transactions();common_dialog_transactions();
 #endif

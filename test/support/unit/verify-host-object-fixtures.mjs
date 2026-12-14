@@ -41,7 +41,7 @@ Object.assign(profiles, {
         after: [
             'test/support/wow-message-witness.mjs', 'test/mvdm-host/wow32/message_construction_fixture.c',
             'tools/build/fixtures/wow-construction.cmake', 'tools/build/SourceProjection.cmake',
-            ...['exact_body', 'types', 'map_types', 'messages', 'lifetime'].map(name =>
+            ...['exact_body', 'types', 'map_types', 'messages', 'lifetime', 'dialog'].map(name =>
                 'build/.ninja/fixtures-x86/message-transaction/message_construction_' + name + '.h')
         ],
         cases: [one('wow-message-transaction-contract', [], {
