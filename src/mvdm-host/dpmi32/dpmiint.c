@@ -39,7 +39,7 @@ Comments:
 #pragma hdrstop
 #include <softpc.h>
 #include <dpmiint.h>
-extern ULONG c_getCS_BASE(void), c_getCS_LIMIT(void);
+extern ULONG c_getCS_BASE(void), c_getCS_LIMIT(void), c_getGDT_BASE(void), c_getLDT_BASE(void);
 extern USHORT c_getCS_AR(void);
 extern int c_getCPL(void);
 extern unsigned char *c_GetPhyAdd(unsigned long);
@@ -503,7 +503,7 @@ Notes:
 
     LockedPMStackSel = getES();
     LockedPMStackCount = 0;
-#line 470
+
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM stack publication
 #endif
@@ -512,7 +512,6 @@ Notes:
 static BOOL
 DpmiOwnsContext(VOID)
 {
-    extern ULONG c_getGDT_BASE(void), c_getLDT_BASE(void);
     return Ldt && Idt && getMODE() == VDM_PM &&
         Cpu40GdtShadowAddress && (c_getGDT_BASE() == Cpu40GdtShadowAddress ||
             mvdm_softpc_wow_page_domain_owns_gdt(Cpu40GdtShadowAddress)) &&

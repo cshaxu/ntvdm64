@@ -3574,3 +3574,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P132](evidence/t495-s17-p132.md) covers DEM file buffer lifetime.
 - [T495 S17 P133](evidence/t495-s17-p133.md) covers DEM directory restart and LFN callbacks.
 - [T495 S17 P134](evidence/t495-s17-p134.md) covers DPMI descriptor publication.
+- [T495 S17 P135](evidence/t495-s17-p135.md) covers DPMI dispatch ownership.

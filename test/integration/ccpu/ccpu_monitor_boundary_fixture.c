@@ -1486,6 +1486,25 @@ static int dosx_bios_selector(void)
         if(!mvdm_softpc_wow_page_domain_owns_gdt(firstGdt) ||
             c_getCS_BASE()!=0x28000 || c_getSS_BASE()!=0x23450 ||
             c_getDS()!=0xb7 || c_getEIP()!=0x345)return 0;
+        {
+            extern void DpmiInitIDT(void);
+            extern void *Idt;
+            extern void DpmiInitPmStackInfo(void);
+            LockedPMStackCount=1;
+            c_setES(0xb7);
+            DpmiInitPmStackInfo();
+            if(LockedPMStackSel!=0xb7 || LockedPMStackCount)return 0;
+            c_setEAX(0x8f);
+            c_setBX(0);
+            DpmiInitIDT();
+            if(Idt!=c_GetPhyAdd(0xa000) || c_getGDT_BASE()==firstGdt)return 0;
+            c_setEIP(0x20);
+            *c_GetPhyAdd(0x28020)=0xfa;
+            c_setIF(1);
+            if(!DpmiFaultHandler(13,0) || c_getEIP()!=0x21 ||
+                (c_getEFLAGS()&0x200))return 0;
+            report("PASS WOW DOSX CLI dispatch\n");
+        }
         report("PASS WOW DOSX internal and BOP page restoration\n");
     }
     report("PASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n");
