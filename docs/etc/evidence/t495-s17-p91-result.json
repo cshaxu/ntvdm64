@@ -1,0 +1,461 @@
+{
+  "decisions": {
+    "X05260": "Each of eleven deletions loses a declaration on both CPUs. Existing activation header costs the same line. Keep open for removal with a consumer.",
+    "X05276": "Removed one added separator before the XP diagnostic reset. Relative mouse consumer remains under review.",
+    "X05285": "Removed one extra separator before line 562. Missing ordinal in calculated batches remains unproven.",
+    "X05328": "Authorization remains necessary. A second completion is redundant after success, but deletion may change pending parent status if a control callback wins before completion. Keep open.",
+    "X05342": "Separate sessions can select keep-open. Software FULLSCREEN does not authorize a Win32 desktop change. XP issued three such requests in the eight routing combinations.",
+    "X05346": "The final DOS handoff must release the active console after producers quiesce. Omitting it left stale mouse state. Failed release needs error reporting.",
+    "X05349": "Without reacquisition input stays detached. Resource failure cannot fall through to resume. Removed the extra separator.",
+    "X05366": "Original pre-close enters the participant wait before submitting the console transaction. The adjacent WM_CLOSE rationale describes a window the worker does not own.",
+    "X05367": "Posting a local message submits no broker request. Synchronous Console scope preserves reply and retires only the requesting thread."
+  },
+  "entries": {
+    "X05260": {
+      "id": "X02006",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 89,
+      "current_line": 89,
+      "removed": 0,
+      "added": 12,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05276": {
+      "id": "X02014",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 449,
+      "current_line": 467,
+      "removed": 0,
+      "added": 5,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05285": {
+      "id": "X02017",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 562,
+      "current_line": 589,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05328": {
+      "id": "X02021",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1711,
+      "current_line": 1747,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05342": {
+      "id": "X02026",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 1826,
+      "current_line": 1871,
+      "removed": 4,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05346": {
+      "id": "X02027",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1929,
+      "current_line": 1971,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05349": {
+      "id": "X02028",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1950,
+      "current_line": 1995,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05366": {
+      "id": "X02037",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 2264,
+      "current_line": 2329,
+      "removed": 14,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05367": {
+      "id": "X02038",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 2279,
+      "current_line": 2331,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "911444610",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "8D4592A8-A298-4703-9943-AA65815DAF66",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "369238FC91F0B1CD155F6A78E304953EE31FB1B9BC140177BDF5A33725C7E2C7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "922A86AD519D232ADB41495052FEA80682725D1CA4EE7148F164C7408FAD9104"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "A21FAB9082640B4226A51219700770E2CB3633C77643CA02FD740FF42101566C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "FD2D5936F87C30A6638C6C7C2C265FB297C8C027634D23E5B20F6A1D940CE002"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "C72E9C6BE8715AC409E8EEB14D9248D6FFE5D0896D01F441286FF1803D935A45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "D6E48D86F17911F95AEE2FD4D075AAA434B3E03500543989D9210A15D0ECA3D2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "B1092B2F078CDC2719C00FD7BC5582FECC140E98A574ED41B3D7107A4F46D6D8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "814D96FBF77B9A227780F90EC71AE029B03B59884F2E487C3151BC60BC3E7566"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "809728BACCD9807C4E9896F631719591B714B722C16186E1C4AB528D573C595A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "12AF8E18D43734BF8A645280808E22447461C7DA6374884FA9A0B8394ABBD660"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "D7ACCCDC96BCC014FA164B2995136C43104F3B356BD82D9EDC5BCBD586737F91"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "67D2414112015A20439EC3C752A43915DBAC2E3A0157B43CE0592C2779DD0CDC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "8D89C88365BE75AF4348F6E4134856FB97BC08E17F6D453F1A3C1518D52EEFE0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C363942928E2CC682176C6F081F1FE2809DBB949084215648ECAE05D8130997F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C363942928E2CC682176C6F081F1FE2809DBB949084215648ECAE05D8130997F"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1130,
+    "buildMs": 193336,
+    "executionMs": 87859,
+    "elapsedMs": 229055,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2691,
+      "nonerror_lines": 7242
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 842,
+    "verify": 803,
+    "held": 189
+  },
+  "softpc": "e127f509",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "worker-lifecycle",
+      "case": "input-terminal",
+      "architecture": "x86",
+      "component": "ntvdm-exe",
+      "elapsedMs": 133,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "worker-lifecycle",
+      "case": "console-exit-request",
+      "architecture": "x86",
+      "component": "ntvdm-exe",
+      "elapsedMs": 35,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "worker-lifecycle",
+      "case": "natural-exit",
+      "architecture": "x86",
+      "component": "ntvdm-exe",
+      "elapsedMs": 24,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "worker-lifecycle",
+      "case": "natural-console",
+      "architecture": "x86",
+      "component": "ntvdm-exe",
+      "elapsedMs": 23,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_return",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 296,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_return",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 162,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceP90": [
+    "src/mvdm-host/softpc.new/host/src/nt_event.c"
+  ],
+  "controls": {
+    "current.txt": "first=1 completion=1 requests=1 posts=0 pending=1\nreply=21",
+    "xp.txt": "first=0 completion=0 requests=0 posts=0 pending=1",
+    "early.txt": "first=0 completion=0 requests=0 posts=0 pending=1",
+    "window.txt": "first=258 completion=1 requests=0 posts=1 pending=0",
+    "route.txt": "block=0 requested=0 graphics=0 software=0 XP_desktop_requests=0\nblock=0 requested=0 graphics=1 software=1 XP_desktop_requests=0\nblock=0 requested=1 graphics=0 software=1 XP_desktop_requests=0\nblock=0 requested=1 graphics=1 software=1 XP_desktop_requests=0\nblock=1 requested=0 graphics=0 software=0 XP_desktop_requests=0\nblock=1 requested=0 graphics=1 software=1 XP_desktop_requests=1\nblock=1 requested=1 graphics=0 software=1 XP_desktop_requests=1\nblock=1 requested=1 graphics=1 software=1 XP_desktop_requests=1",
+    "control.out": "PASS Console-group request is synchronous, preserves the broker result and never grants local cleanup",
+    "omitted.out": "FAIL 75 error=0",
+    "repeat.out": "FAIL 17 error=187",
+    "ignored.out": "FAIL 78 error=0",
+    "activation/live.txt": "PASS release and reacquire, two error returns, stable wake",
+    "activation/skip-pause.txt": "FAIL 338 error=170",
+    "activation/skip-resume.txt": "FAIL 350 error=8",
+    "normal": [
+      "P91 worker_failed=0",
+      "P91 parent=signalled record=absent workerWait=0"
+    ],
+    "twice": [
+      "P91 worker_failed=0",
+      "P91 parent=signalled record=absent workerWait=0"
+    ],
+    "console": [
+      "P91 worker_failed=1",
+      "P91 parent=signalled record=absent workerWait=0"
+    ],
+    "rundown": [
+      "P91 worker_failed=1",
+      "P91 parent=signalled record=absent workerWait=1"
+    ],
+    "386": {
+      "path_normalized_asm_sha256": "f1844103f2e5359471f4dc8139c993ac4a5a3fb8b309fc75c3c0a857a835c646",
+      "declaration_omissions": [
+        [
+          89,
+          "error C2065"
+        ],
+        [
+          90,
+          "error C2065"
+        ],
+        [
+          91,
+          "warning C4013"
+        ],
+        [
+          92,
+          "warning C4013"
+        ],
+        [
+          93,
+          "error C2065"
+        ],
+        [
+          94,
+          "warning C4013"
+        ],
+        [
+          95,
+          "warning C4013"
+        ],
+        [
+          96,
+          "warning C4013"
+        ],
+        [
+          97,
+          "warning C4013"
+        ],
+        [
+          98,
+          "warning C4013"
+        ],
+        [
+          99,
+          "warning C4013"
+        ]
+      ]
+    },
+    "486": {
+      "path_normalized_asm_sha256": "03fd9208cb13efd8b330ebc686181485ae92c3d581d793fe9e1783e8dd27e098",
+      "declaration_omissions": [
+        [
+          89,
+          "error C2065"
+        ],
+        [
+          90,
+          "error C2065"
+        ],
+        [
+          91,
+          "warning C4013"
+        ],
+        [
+          92,
+          "warning C4013"
+        ],
+        [
+          93,
+          "error C2065"
+        ],
+        [
+          94,
+          "warning C4013"
+        ],
+        [
+          95,
+          "warning C4013"
+        ],
+        [
+          96,
+          "warning C4013"
+        ],
+        [
+          97,
+          "warning C4013"
+        ],
+        [
+          98,
+          "warning C4013"
+        ],
+        [
+          99,
+          "warning C4013"
+        ]
+      ]
+    }
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "5f735709cb804dee98afd3f14840ab5b559d27fe4d8da291ea13168f7e963625",
+    "test/ntvdm-exe/win32/worker_lifecycle_test.c": "f9d1651318be37e16f777ca10b95f94feed88518a8b399ad5cb75b50174edf43",
+    "tools/build/worker/generated.cmake": "4d27ba4c7298d451ad12af0bce11a312bc739420c625ae0c2c3fd81cbba4f9b6",
+    "tools/build/worker/units.cmake": "ba5dbc9599ee7b5245c00f5e4f2d4f473bec2be982b513d023a94b6f2b95994c"
+  },
+  "xp_blob_sha256": "f515eee09745f016d9e940caaad89631ffd04f957d713abaaeee38dc661f06cb"
+}

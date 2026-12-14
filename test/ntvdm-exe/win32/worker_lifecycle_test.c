@@ -7,10 +7,22 @@ static DWORD WINAPI synchronous_command(void *request)
     return compat_command_start_child(request);
 }
 
+static BOOL VDMForWOW;
+static ULONG CntrlHandlerState;
+#define CNTRL_PUSHEXIT 0x80000
+static LONG completions;
+static void ExitVDM(BOOL wow, ULONG task)
+{
+    CHECK(!wow && !task && (CntrlHandlerState & CNTRL_PUSHEXIT));
+    CHECK(!console_requests && InterlockedIncrement(&completions) == 1);
+}
+#include "console-group-exit.inc"
+
 static DWORD WINAPI request_console_group_exit(void *context)
 {
     (void)context;
-    return mvdm_softpc_request_console_exit();
+    cmdPushExitInConsoleBuffer();
+    return ERROR_INVALID_FUNCTION;
 }
 
 static DWORD WINAPI natural_wow_exit(void *context)
@@ -54,9 +66,13 @@ int main(int argc,char **argv)
         console_intent=CreateEventW(NULL,TRUE,FALSE,NULL);
         console_reply=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(console_intent && console_reply && !ntvdm_worker_lifecycle_activate());
+        VDMForWOW=TRUE;
+        cmdPushExitInConsoleBuffer();
+        CHECK(!CntrlHandlerState && !completions && !console_requests);
+        VDMForWOW=FALSE;
         thread=CreateThread(NULL,0,request_console_group_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(console_intent,5000)==WAIT_OBJECT_0);
-        CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
+        CHECK(completions==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         CHECK(!ntvdm_worker_lifecycle_input_terminal() && !vm_frontend_closes);
         CHECK(SetEvent(console_reply) && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&result) && result==ERROR_NOT_READY);

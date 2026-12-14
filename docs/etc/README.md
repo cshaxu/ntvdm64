@@ -3526,3 +3526,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P88](evidence/t495-s17-p88.md) covers SAS access and width.
 - [T495 S17 P89](evidence/t495-s17-p89.md) covers SAS lease preparation.
 - [T495 S17 P90](evidence/t495-s17-p90.md) covers keyboard return and input waits.
+- [T495 S17 P91](evidence/t495-s17-p91.md) covers Console completion and handoff.

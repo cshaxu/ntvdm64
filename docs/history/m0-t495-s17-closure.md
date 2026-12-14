@@ -380,3 +380,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P90
 
 [Keyboard controls](../etc/evidence/t495-s17-p90.md) reviewed 14 groups. Ledger 3371 / 34788, retained 1834 / 8829. Single publication by owner instruction. S17 continues in P91.
+
+## Reopened P91
+
+[Console controls](../etc/evidence/t495-s17-p91.md) reviewed nine groups. Ledger 3371 / 34785, retained 1834 / 8826. Single publication by owner instruction. S17 continues in P92.

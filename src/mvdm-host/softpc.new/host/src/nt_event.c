@@ -468,7 +468,6 @@ DWORD nt_event_loop(void)
                   if ((status=mvdm_softpc_mouse_receive(&InputRecord[loop])) != ERROR_SUCCESS)
                       DisplayErrorTerm(EHS_FUNC_FAILED,status,__FILE__,__LINE__);
                   break;
-
 #line 449
               case MOUSE_EVENT:
 #if defined(NEC_98)
@@ -589,7 +588,6 @@ int GetHistoryKeyEvent(PKEY_EVENT_RECORD LastKeyEvent, int KeyNumber)
 
     KeyNumber = mvdm_keyboard_history_age(&nt_keyboard_history,KeyNumber);
     if (!KeyNumber) return FALSE;
-
 #line 562
     if(key_history_count >= KeyNumber)
     {
@@ -1996,7 +1994,6 @@ void nt_resume_event_thread(void)
 
     if (!ntvdm_console_set_active(TRUE))
         DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(), __FILE__,__LINE__);
-
 #line 1950
     /* re-enable stream io if the application is terminating */
 

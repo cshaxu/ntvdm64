@@ -587,7 +587,7 @@ worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-po
 worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_49}")
 worker_unit("obj/tests/console_client.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/console_client.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c" "${profile_49}")
-worker_unit("obj/tests/worker_lifecycle_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_lifecycle_test.c" "${profile_49}")
+worker_unit("obj/tests/worker_lifecycle_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_lifecycle_test.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/console-group-exit.inc")
 worker_link("worker-lifecycle-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib ntdll.lib"
   INPUTS "obj/tests/worker_lifecycle_test.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/command_services.obj"
     "obj/adapter-softpc/mvdm_softpc_event_thread.obj" "obj/compat/mvdm_softpc_worker_exit.obj" "worker-base.lib")
