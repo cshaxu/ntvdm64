@@ -73,8 +73,9 @@ int __cdecl main(void)
     if (errors || type!=REG_SZ || bytes<4 || bytes>sizeof(output) || output[bytes/sizeof(WCHAR)-1]) {
         RegCloseKey(key);return 1;
     }
-    CHECK(wow_original_profile_int(10,L"CurrentBuildNumber",0xffffffffu)==(UINT)_wtoi(output));
-    CHECK(wow_original_profile_int(10,L"S40_41865857_MISSING_VALUE",357)==357);
+    CHECK(wow_profile_bind(FastGetProfileIntW));
+    CHECK(wow_profile_int(10,L"CurrentBuildNumber",0xffffffffu)==(UINT)_wtoi(output));
+    CHECK(wow_profile_int(10,L"S40_41865857_MISSING_VALUE",357)==357);
     bytes=sizeof(output);
     CHECK(RegQueryValueExW(key,L"S40_41865857_MISSING_VALUE",NULL,NULL,(BYTE *)output,&bytes)==ERROR_FILE_NOT_FOUND);
     RegCloseKey(key);
@@ -112,11 +113,12 @@ static void policy_only(void)
     CHECK(!FastGetProfileStringW(NULL,10,L"Missing",L"x",output,2,0x0010));
     CHECK(output[0]==L'?');
 }
-static UINT WINAPI other_profile(UINT section, LPCWSTR key, UINT fallback)
+static BOOL WINAPI other_profile(PUNICODE_STRING user, UINT section, LPCWSTR key,
+    UINT fallback, PUINT value, DWORD policy)
 {
-    (void)section;
-    (void)key;
-    return fallback + 1;
+    (void)user; (void)section; (void)key; (void)policy;
+    *value = fallback + 1;
+    return TRUE;
 }
 int __cdecl main(void)
 {
@@ -125,8 +127,8 @@ int __cdecl main(void)
     HKEY key=NULL;
     LONG status;
     CHECK(!wow_profile_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(wow_profile_bind(wow_original_profile_int));
-    CHECK(wow_profile_bind(wow_original_profile_int));
+    CHECK(wow_profile_bind(FastGetProfileIntW));
+    CHECK(wow_profile_bind(FastGetProfileIntW));
     CHECK(!wow_profile_bind(other_profile) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_profile_int(10, L"S40_PROFILE_MISSING", 123) == 123);
     status=RegOpenKeyExW(HKEY_LOCAL_MACHINE,

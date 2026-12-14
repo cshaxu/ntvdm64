@@ -13,7 +13,6 @@
 //----------------------------------------------------------------------------
 
 #include "wow_ole_descriptor_private.h"
-#include "interop.hxx"
 #include "obj16.hxx"
 #include "thi.hxx"
 #include "thopint.hxx"

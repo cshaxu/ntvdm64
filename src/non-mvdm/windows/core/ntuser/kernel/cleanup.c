@@ -26,7 +26,7 @@ typedef wow_cleanup_process_object *wow_cleanup_pprocobjhead;
 #define PPROCOBJHEAD wow_cleanup_pprocobjhead
 #define WNDPROC_PWND WNDPROC
 #define gptiCurrent (context->thread)
-#define PpiCurrent() (context->thread->ppi)
+#define W32GetCurrentProcess() (context->thread->ppi)
 #define pclsPrivateList classes->pclsPrivateList
 #define pclsPublicList classes->pclsPublicList
 #define pclsNext next

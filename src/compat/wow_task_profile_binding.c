@@ -14,6 +14,8 @@ BOOL WINAPI wow_profile_bind(wow_profile_int_provider provider)
 
 UINT WINAPI wow_profile_int(UINT section, LPCWSTR key, UINT fallback)
 {
+    UINT value;
     if (!profile_int) RaiseFailFastException(NULL, NULL, 0);
-    return profile_int(section, key, fallback);
+    profile_int(NULL, section, key, fallback, &value, 0);
+    return value;
 }

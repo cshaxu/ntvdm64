@@ -584,11 +584,3 @@ BOOL FastWriteProfileStringW(PUNICODE_STRING pProfileUserName OPTIONAL,
 
     return (NT_SUCCESS(Status));
 }
-
-
-UINT WINAPI wow_original_profile_int(UINT section, LPCWSTR key, UINT fallback)
-{
-    UINT value;
-    FastGetProfileIntW(NULL, section, key, fallback, &value, 0);
-    return value;
-}

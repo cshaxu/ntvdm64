@@ -5,12 +5,11 @@
 #include <stddef.h>
 #include "wow_profile_native.h"
 #include <wchar.h>
-typedef UINT (WINAPI *wow_profile_int_provider)(UINT, LPCWSTR, UINT);
+typedef BOOL (WINAPI *wow_profile_int_provider)(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
 BOOL WINAPI wow_profile_bind(wow_profile_int_provider);
 UINT WINAPI wow_profile_int(UINT, LPCWSTR, UINT);
 DWORD WINAPI FastGetProfileStringW(PUNICODE_STRING, UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD, DWORD);
 BOOL WINAPI FastGetProfileIntW(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
-UINT WINAPI wow_original_profile_int(UINT, LPCWSTR, UINT);
 BOOL WINAPI FastGetProfileDwordW(PUNICODE_STRING, UINT, LPCWSTR, DWORD, PDWORD, DWORD);
 /* XP userk.h:6933, machine IMM startup preference. */
 #define PMAP_IMM 32

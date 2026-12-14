@@ -250,7 +250,7 @@ add_custom_target(original-default-bits-boundary DEPENDS "${CMAKE_BINARY_DIR}/bi
 control_link(wow_original_dde_free_fixture.exe "" dde_data_fixture dde_data_owner)
 add_custom_target(original-dde-data-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_original_dde_free_fixture.exe")
 control_link(wow_task_profile_fixture.exe "advapi32.lib ntdll.lib" profile_fixture profile_owner profile_binding profile_native)
-control_link(wow_task_profile_existing_fixture.exe "advapi32.lib ntdll.lib" profile_existing_fixture profile_owner)
+control_link(wow_task_profile_existing_fixture.exe "advapi32.lib ntdll.lib" profile_existing_fixture profile_owner profile_binding)
 add_custom_target(original-profile-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_task_profile_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_task_profile_existing_fixture.exe")
 control_link(wow_dialog_native_owner_probe.exe "" dialog_native_owner_probe dialog_procedure_adapter dialog_slots native_environment native_getset_reader native_getset_client native_getset_server)
 add_custom_target(dialog-native-owner-research DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_dialog_native_owner_probe.exe")

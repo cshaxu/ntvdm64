@@ -448,7 +448,7 @@ WCHAR *WINAPI wow_original_promote_window_state(struct tagWND *destination,
         PWND parent = destination->spwndParent;
         PWND child = destination->spwndChild, owner = destination->spwndOwner;
         previous = destination->strName.Buffer;
-        CopyMemory(destination, source, sizeof(WND) + (SIZE_T)source->cbwndExtra);
+        CopyMemory(destination, source, wow_original_window_state_extent(source));
         destination->head.pSelf = (PBYTE)destination;
         destination->spwndNext = next; destination->spwndPrev = prev;
         destination->spwndParent = parent;

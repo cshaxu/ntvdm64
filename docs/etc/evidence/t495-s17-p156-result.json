@@ -1,0 +1,1479 @@
+{
+  "base": "9df447494",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1562,
+    "held": 210,
+    "verify": 38
+  },
+  "effective": [
+    1810,
+    8496
+  ],
+  "physical": [
+    3088,
+    33120
+  ],
+  "withTemplates": [
+    3346,
+    34424
+  ],
+  "controls": {
+    "host/headers": {
+      "base": "498c44bb22f982fc66628904c2d4fda565775b3f",
+      "results": {
+        "nt_event": {
+          "0": [
+            0,
+            []
+          ],
+          "89": [
+            2,
+            [
+              "nt_event.c: error C2065: 'EGA_TICK_DELAY': undeclared identifier",
+              "nt_event.c: warning C4018: '<': signed/unsigned mismatch"
+            ]
+          ],
+          "90": [
+            2,
+            [
+              "nt_event.c: error C2065: 'CONSOLE_INPUT_RELATIVE_MOUSE': undeclared identifier",
+              "nt_event.c: warning C4013: 'mvdm_softpc_mouse_receive' undefined; assuming extern returning int",
+              "nt_event.c: error C2051: case expression not constant",
+              "nt_event.c: warning C4013: 'mvdm_softpc_mouse_pending' undefined; assuming extern returning int"
+            ]
+          ],
+          "91": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'mvdm_softpc_event_thread_alert_and_join' undefined; assuming extern returning int",
+              "nt_event.c: warning C4013: 'ntvdm_worker_lifecycle_input_terminal' undefined; assuming extern returning int",
+              "nt_event.c: warning C4013: 'mvdm_softpc_request_console_exit' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event91\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "92": [
+            2,
+            [
+              "nt_event.c: warning C4013: 'mvdm_keyboard_history_begin' undefined; assuming extern returning int",
+              "nt_event.c: error C2065: 'nt_keyboard_history': undeclared identifier",
+              "nt_event.c: warning C4013: 'mvdm_keyboard_history_end' undefined; assuming extern returning int",
+              "nt_event.c: error C2065: 'nt_keyboard_history': undeclared identifier"
+            ]
+          ],
+          "93": [
+            2,
+            [
+              "nt_event.c: error C2065: 'NTVDM_PC_INPUT_RECORDS': undeclared identifier",
+              "nt_event.c: error C2057: expected constant expression",
+              "nt_event.c: error C2466: cannot allocate an array of constant size 0",
+              "nt_event.c: error C2133: 'InputRecord': unknown size"
+            ]
+          ],
+          "94": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'NtvdmConsoleUpdateText' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event94\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "95": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'ntvdm_console_video_async' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event95\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "96": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'ntvdm_console_set_active' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event96\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "97": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'mouse_pointer_route_changed' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event97\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "98": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'PendingKeyboardHistory' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event98\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ],
+          "99": [
+            0,
+            [
+              "nt_event.c: warning C4013: 'Reset6805and8042' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_event99\\nt_event.c(1712) : warning C4702: unreachable code"
+            ]
+          ]
+        },
+        "nt_graph": {
+          "0": [
+            0,
+            []
+          ],
+          "55": [
+            0,
+            [
+              "nt_graph.c: warning C4013: 'ntvdm_console_video_async' undefined; assuming extern returning int",
+              "nt_graph.c: warning C4013: 'ntvdm_console_graphics_begin_update' undefined; assuming extern returning int",
+              "nt_graph.c: warning C4013: 'ntvdm_console_graphics_end_update' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph55\\nt_graph.c(1150) : warning C4702: unreachable code"
+            ]
+          ],
+          "56": [
+            0,
+            [
+              "nt_graph.c: warning C4013: 'NtvdmConsoleUpdateText' undefined; assuming extern returning int",
+              "nt_graph.c: warning C4013: 'NtvdmConsoleUpdateTextConfiguration' undefined; assuming extern returning int",
+              "nt_graph.c: warning C4013: 'NtvdmConsoleTextColours' undefined; assuming extern returning int",
+              "nt_graph.c: warning C4013: 'NtvdmConsoleTextRequested' undefined; assuming extern returning int"
+            ]
+          ],
+          "57": [
+            2,
+            [
+              "nt_graph.c: error C2143: syntax error: missing ')' before '*'",
+              "nt_graph.c: error C2143: syntax error: missing '{' before '*'",
+              "nt_graph.c: error C2059: syntax error: ')'",
+              "nt_graph.c: warning C4431: missing type specifier - int assumed. Note: C no longer supports default-int"
+            ]
+          ],
+          "58": [
+            2,
+            [
+              "nt_graph.c: error C2065: 'DAC_data_bits': undeclared identifier",
+              "nt_graph.c: error C2065: 'DAC_data_bits': undeclared identifier",
+              "nt_graph.c: error C2065: 'DAC_data_bits': undeclared identifier",
+              "nt_graph.c: error C2065: 'DAC_data_bits': undeclared identifier"
+            ]
+          ],
+          "59": [
+            0,
+            [
+              "nt_graph.c: warning C4013: 'draw_v7ptr' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph59\\nt_graph.c(1150) : warning C4702: unreachable code",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph59\\nt_graph.c(1225) : warning C4702: unreachable code",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph59\\nt_graph.c(1151) : warning C4702: unreachable code"
+            ]
+          ],
+          "60": [
+            0,
+            [
+              "nt_graph.c: warning C4013: 'original_text_video_sync_route' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph60\\nt_graph.c(1150) : warning C4702: unreachable code",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph60\\nt_graph.c(1151) : warning C4702: unreachable code",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_graph60\\nt_graph.c(1155) : warning C4702: unreachable code"
+            ]
+          ]
+        },
+        "nt_bop": {
+          "0": [
+            0,
+            []
+          ],
+          "210": [
+            2,
+            [
+              "nt_bop.c: error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'"
+            ]
+          ]
+        },
+        "nt_unix": {
+          "0": [
+            0,
+            []
+          ],
+          "43": [
+            2,
+            [
+              "nt_unix.c: error C2090: function returns array"
+            ]
+          ]
+        },
+        "stubs": {
+          "0": [
+            0,
+            []
+          ],
+          "4": [
+            2,
+            [
+              "stubs.c: error C2146: syntax error: missing ')' before identifier 'VdmTib'",
+              "stubs.c: error C2081: 'PVDM_TIB': name in formal parameter list illegal",
+              "stubs.c: error C2061: syntax error: identifier 'VdmTib'",
+              "stubs.c: error C2059: syntax error: ';'"
+            ]
+          ]
+        },
+        "nt_reset": {
+          "0": [
+            0,
+            []
+          ],
+          "51": [
+            0,
+            [
+              "nt_reset.c: warning C4013: 'ntvdm_worker_lifecycle_authorize_exit' undefined; assuming extern returning int"
+            ]
+          ]
+        },
+        "nt_fdisk": {
+          "0": [
+            0,
+            []
+          ],
+          "40": [
+            0,
+            [
+              "nt_fdisk.c: warning C4013: 'compat_guest_fs_raw_disk_allowed' undefined; assuming extern returning int",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_fdisk40\\nt_fdisk.c(778) : warning C4701: potentially uninitialized local variable 'write_buffer' used",
+              "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\host\\nt_fdisk40\\nt_fdisk.c(778) : warning C4703: potentially uninitialized local pointer variable 'write_buffer' used"
+            ]
+          ]
+        },
+        "config": {
+          "0": [
+            0,
+            []
+          ],
+          "26": [
+            0,
+            []
+          ]
+        }
+      }
+    },
+    "host/entry": {
+      "base": "498c44bb22f982fc66628904c2d4fda565775b3f",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "results": {
+        "ntvdm": {
+          "0": {
+            "exit": 0,
+            "diag": [],
+            "symbols": [
+              "_DbgBreakPoint@0",
+              "_ntvdm_shadow_nt_open_key@12",
+              "_ntvdm_shadow_nt_enumerate_value_key@24",
+              "_ntvdm_shadow_nt_close@4",
+              "_host_main",
+              "_mvdm_softpc_prepare"
+            ]
+          },
+          "14": {
+            "exit": 0,
+            "diag": [],
+            "symbols": [
+              "_NtClose@4",
+              "__imp__NtEnumerateValueKey@24",
+              "__imp__NtOpenKey@12",
+              "_DbgBreakPoint@0",
+              "_host_main",
+              "_mvdm_softpc_prepare"
+            ]
+          },
+          "36": {
+            "exit": 0,
+            "diag": [
+              "ntvdm.c: warning C4431: missing type specifier - int assumed. Note: C no longer supports default-int"
+            ],
+            "symbols": [
+              "_DbgBreakPoint@0",
+              "_ntvdm_shadow_nt_open_key@12",
+              "_ntvdm_shadow_nt_enumerate_value_key@24",
+              "_ntvdm_shadow_nt_close@4",
+              "_host_main",
+              "_main"
+            ]
+          },
+          "79": {
+            "exit": 2,
+            "diag": [
+              "ntvdm.c: error C2373: 'DbgBreakPoint': redefinition; different type modifiers"
+            ]
+          },
+          "251": {
+            "exit": 0,
+            "diag": [],
+            "symbols": [
+              "_opennt_support_current_teb@0",
+              "_DbgBreakPoint@0",
+              "_ntvdm_shadow_nt_open_key@12",
+              "_ntvdm_shadow_nt_enumerate_value_key@24",
+              "_ntvdm_shadow_nt_close@4",
+              "_host_main",
+              "_mvdm_softpc_prepare"
+            ]
+          }
+        },
+        "vcdex": {
+          "0": {
+            "exit": 0,
+            "diag": [],
+            "symbols": [
+              "_VDDInitialize@12"
+            ],
+            "link": 0
+          },
+          "100": {
+            "exit": 0,
+            "diag": [],
+            "symbols": [
+              "_VDDInitialize"
+            ],
+            "link": 1120
+          }
+        }
+      }
+    },
+    "nonuser/summary": {
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "controls": {
+        "thoputil": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "thoputil-no-interop.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(66): error C3861: 'INDEX_IIDIDX': identifier not found",
+            "test.cxx(70): error C3861: 'IID_IIDIDX': identifier not found"
+          ],
+          "warnings": []
+        },
+        "thoputil-no-obj16.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2065: 'THUNK3216OBJ': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2065: 'ptoThis': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2513: 'DWORD *': no variable declared before '='"
+          ],
+          "warnings": []
+        },
+        "thoputil-no-thi.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(62): error C2065: 'THI_COUNT': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "thoputil-no-thopint.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(64): error C2065: 'aittIidToThi': undeclared identifier",
+            "test.cxx(64): error C2660: 'IsEqualGUID': function does not take 1 arguments",
+            "test.cxx(66): error C2065: 'aittIidToThi': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "thoputil-no-alias.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(41): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int",
+            "test.cxx(41): error C2146: syntax error: missing ';' before identifier 'gAliases32'"
+          ],
+          "warnings": []
+        },
+        "facadeFirst": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "noWowNT32": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(1574): error C3861: 'HBITMAP_32': identifier not found",
+            "test.cxx(1585): error C3861: 'HBITMAP_16': identifier not found",
+            "test.cxx(1600): error C2065: 'WOW_TYPE_FULLHWND': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "xpTouch": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(662): error C2065: 'gdata16Data': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "xpRelease": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(3061): error C2065: 'g_cfObjectDescriptor': undeclared identifier",
+            "test.cxx(3061): error C2065: 'g_cfLinkSourceDescriptor': undeclared identifier",
+            "test.cxx(3116): error C3861: 'ReleaseOnObj16': identifier not found"
+          ],
+          "warnings": []
+        },
+        "iidtothi": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "iidtothi-no-interop.hxx": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "iidtothi-no-obj16.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2065: 'THUNK3216OBJ': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2065: 'ptoThis': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\src\\non-mvdm\\com\\ole32\\olethunk\\olethk32\\thopint.hxx(20): error C2513: 'DWORD *': no variable declared before '='"
+          ],
+          "warnings": []
+        },
+        "iidtothi-no-thi.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(22): error C2065: 'THI_IUnknown': undeclared identifier",
+            "test.cxx(23): error C2065: 'THI_IClassFactory': undeclared identifier",
+            "test.cxx(24): error C2065: 'THI_IMarshal': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "iidtothi-no-thopint.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(20): error C2143: syntax error: missing ';' before 'const'",
+            "test.cxx(20): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int",
+            "test.cxx(20): error C4430: missing type specifier - int assumed. Note: C++ does not support default-int"
+          ],
+          "warnings": []
+        },
+        "alias": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "alias-no-alias.hxx": {
+          "code": 2,
+          "firstErrors": [
+            "test.cxx(27): error C2653: 'CAliasBlock': is not a class or namespace name",
+            "test.cxx(27): error C2065: 'ALIAS': undeclared identifier",
+            "test.cxx(27): error C2146: syntax error: missing ')' before identifier 'aliasBase'"
+          ],
+          "warnings": []
+        },
+        "sfence": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "xpSfence": {
+          "code": 1,
+          "firstErrors": [
+            "test.asm(799) : error A2085:instruction or register not accepted in current CPU mode",
+            "test.asm(801) : fatal error A1008:unmatched macro nesting"
+          ],
+          "warnings": []
+        },
+        "dem_demsrchcurrent": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "dem_demsrchxp": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "host_ntvdm_entrycurrent": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "host_ntvdm_entryxp": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(248): error C2065: 'VDM_TIB': undeclared identifier",
+            "test.c(248): error C2065: 'VDMICAUSERDATA': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "wshimdbcurrent": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "wshimdbxp": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(115): error C2197: 'BOOL ApphelpGetNTVDMInfo(LPCWSTR,LPCWSTR,LPCWSTR,LPWSTR,PNTVDM_FLAGS,PAPPHELP_INFO)': too many arguments for call",
+            "test.c(115): error C2197: 'BOOL ApphelpGetNTVDMInfo(LPCWSTR,LPCWSTR,LPCWSTR,LPWSTR,PNTVDM_FLAGS,PAPPHELP_INFO)': too many arguments for call"
+          ],
+          "warnings": []
+        },
+        "wow32current": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "wow32xp": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(293): error C2065: 'USER_SHARED_DATA': undeclared identifier",
+            "test.c(293): error C2223: left of '->SuiteMask' must point to struct/union",
+            "test.c(293): error C2065: 'TerminalServer': undeclared identifier"
+          ],
+          "warnings": []
+        },
+        "client_client": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "client_client-ntcsrmsg.h": {
+          "code": 2,
+          "firstErrors": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/base/win32/inc/basemsg.h(57): error C2065: 'BASESRV_FIRST_API_NUMBER': undeclared identifier",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/base/win32/inc/basemsg.h(57): error C2057: expected constant expression",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/base/win32/inc/basemsg.h(390): error C2061: syntax error: identifier 'PCSR_CAPTURE_HEADER'"
+          ],
+          "warnings": []
+        },
+        "client_client-base_config.h": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(2465): error C4013: 'OpenNtBaseGetVDMKeyword' undefined; assuming extern returning int",
+            "test.c(2505): error C4013: 'OpenNtBaseVdmImageEnd' undefined; assuming extern returning int",
+            "test.c(2538): error C4013: 'sprintf' undefined; assuming extern returning int"
+          ],
+          "warnings": []
+        },
+        "client_client-wchar.h": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": [
+            "C:\\Program Files (x86)\\Windows Kits\\10\\include\\10.0.22621.0\\ucrt\\corecrt_wstdio.h(1484): warning C4030: first formal parameter list longer than the second list"
+          ]
+        },
+        "vdm_vdm": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "vdm_vdm-zwapi.h": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": [
+            "test.c(3125): warning C4013: 'NtAllocateVirtualMemory' undefined; assuming extern returning int",
+            "test.c(3276): warning C4013: 'NtFreeVirtualMemory' undefined; assuming extern returning int"
+          ]
+        },
+        "current": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "X07349": {
+          "code": 2,
+          "firstErrors": [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p288\\nonuser\\X07349\\basesrv.h(30): fatal error C1083: Cannot open include file: 'ntos.h': No such file or directory"
+          ],
+          "warnings": []
+        },
+        "X07350": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(243): error C4013: 'LdrLoadDll' undefined; assuming extern returning int",
+            "test.c(267): error C4013: 'LdrGetProcedureAddress' undefined; assuming extern returning int",
+            "test.c(304): error C4013: 'LdrUnloadDll' undefined; assuming extern returning int"
+          ],
+          "warnings": []
+        },
+        "X07364": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(979): error C2039: 'ReenterCompletionPending': is not a member of '_CONSOLERECORD'",
+            "test.c(980): error C2039: 'ReenterCompletionPending': is not a member of '_CONSOLERECORD'",
+            "test.c(3562): error C2039: 'ReenterCompletionPending': is not a member of '_CONSOLERECORD'"
+          ],
+          "warnings": []
+        },
+        "mgmt": {
+          "code": 0,
+          "firstErrors": [],
+          "warnings": []
+        },
+        "X07365": {
+          "code": 2,
+          "firstErrors": [
+            "test.c(65): error C4013: 'BaseSrvFindSharedWowBySequence' undefined; assuming extern returning int"
+          ],
+          "warnings": []
+        }
+      },
+      "candidate": {
+        "iidtothi": {
+          "current": {
+            "sections": "4b30b1e1d85438d689b2b706d32a79d568eaa6de57c600e9a971bcc2fd5ab287",
+            "relocs": 57,
+            "symbols": "392728b87f136b7d57bdde771d6b90137af7bc2e6a1b50a60235dc8575f5869f",
+            "externals": 58,
+            "warnings": "2cc0e0794aed8f2bc7488984c7d0939cd7dbaecdaf9622bf983332517c74a1f4",
+            "warningCount": 1
+          },
+          "candidate": {
+            "sections": "4b30b1e1d85438d689b2b706d32a79d568eaa6de57c600e9a971bcc2fd5ab287",
+            "relocs": 57,
+            "symbols": "392728b87f136b7d57bdde771d6b90137af7bc2e6a1b50a60235dc8575f5869f",
+            "externals": 58,
+            "warnings": "2cc0e0794aed8f2bc7488984c7d0939cd7dbaecdaf9622bf983332517c74a1f4",
+            "warningCount": 1
+          },
+          "same": true
+        },
+        "thoputil": {
+          "current": {
+            "sections": "4e3b1e50df0974d9752748d96b3617faab090d4939336b13f4c39f5f21f81b31",
+            "relocs": 165,
+            "symbols": "31fe9f29c9917651c1cdbe1672b0d92d13e6c1851a8b3ddd4d651165feabaa6b",
+            "externals": 96,
+            "warnings": "65910c6c62a2681b2e4e88c1b6416cd68c1b6922fc79e967bd9991ba66f2dd07",
+            "warningCount": 11
+          },
+          "candidate": {
+            "sections": "4e3b1e50df0974d9752748d96b3617faab090d4939336b13f4c39f5f21f81b31",
+            "relocs": 165,
+            "symbols": "31fe9f29c9917651c1cdbe1672b0d92d13e6c1851a8b3ddd4d651165feabaa6b",
+            "externals": 96,
+            "warnings": "65910c6c62a2681b2e4e88c1b6416cd68c1b6922fc79e967bd9991ba66f2dd07",
+            "warningCount": 11
+          },
+          "same": true
+        }
+      },
+      "demSymbols": {
+        "dem_demsrchcurrent": [
+          "0D8 00000000 UNDEF  notype ()    External     | _NtVdmControl"
+        ],
+        "dem_demsrchxp": [
+          "0D8 00000000 UNDEF  notype       External     | __imp__NtVdmControl"
+        ]
+      },
+      "apphelp": {
+        "sha256": "8a12089d4a7381b427b4fbaa9c9bf2c9a92ebf21fb33ee7b7b64af8c07f1907b",
+        "export": [
+          "58   11 00044B20 ApphelpGetNTVDMInfo"
+        ],
+        "abi": [
+          "10044B43: 8B 7D 1C           mov         edi,dword ptr [ebp+1Ch]",
+          "10044B4A: 6A 48              push        48h",
+          "10044B57: 8B 45 20           mov         eax,dword ptr [ebp+20h]",
+          "10044B61: 83 7D 24 00        cmp         dword ptr [ebp+24h],0",
+          "10044BC3: C2 20 00           ret         20h"
+        ]
+      },
+      "scope": "Independent cl / ml objects only. No product link or execution. Client uses adjacent vdm.h as in production. Initial extra.py client trials with wrong header are superseded by client.py."
+    },
+    "user/result": {
+      "nt": "498c44bb22f982fc66628904c2d4fda565775b3f",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "checks": {
+        "X07930": {
+          "xp": true,
+          "current": true
+        },
+        "X07935": {
+          "xp": true,
+          "current": true
+        },
+        "X07944": {
+          "xp": true,
+          "current": true
+        },
+        "X07945": {
+          "xp": true,
+          "current": true
+        },
+        "X07948": {
+          "xp": true,
+          "current": true
+        },
+        "X07952": {
+          "xp": true,
+          "current": true
+        },
+        "X07953": {
+          "xp": true,
+          "current": true
+        },
+        "X07968": {
+          "xp": true,
+          "current": true
+        },
+        "X07969": {
+          "xp": true,
+          "current": true
+        },
+        "X07974": {
+          "xp": true,
+          "current": true
+        },
+        "X07975": {
+          "xp": true,
+          "current": true
+        },
+        "X07991": {
+          "xp": true,
+          "current": true
+        },
+        "X08003": {
+          "xp": true,
+          "current": true
+        },
+        "X08004": {
+          "xp": true,
+          "current": true
+        },
+        "X08005": {
+          "xp": true,
+          "current": true
+        },
+        "X08020": {
+          "xp": true,
+          "current": true
+        },
+        "X08037": {
+          "xp": true,
+          "current": true
+        },
+        "X08121": {
+          "xp": true,
+          "current": true
+        },
+        "X08142": {
+          "xp": true,
+          "current": true
+        },
+        "X08158": {
+          "xp": true,
+          "current": true
+        },
+        "X08329": {
+          "xp": true,
+          "current": true
+        },
+        "X08160": {
+          "xp": true,
+          "current": true
+        },
+        "X08161": {
+          "xp": true,
+          "current": true
+        },
+        "X08174": {
+          "xp": true,
+          "current": true
+        },
+        "X08180": {
+          "xp": true,
+          "current": true
+        },
+        "X08183": {
+          "xp": true,
+          "current": true
+        },
+        "X08184": {
+          "xp": true,
+          "current": true
+        },
+        "X08185": {
+          "xp": true,
+          "current": true
+        },
+        "X08189": {
+          "xp": true,
+          "current": true
+        },
+        "X08201": {
+          "xp": true,
+          "current": true
+        }
+      },
+      "note": "Unit.c and unit.obj, SHA256 omitting COFF timestamp bytes 4:8 only.",
+      "results": {
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-15": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(3881): error C2061: syntax error: identifier 'PPROCESSINFO'",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(3963): error C2059: syntax error: '}'"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-16": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(3913): error C2061: syntax error: identifier 'PTDB'",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(3915): error C2059: syntax error: '}'"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-28": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(47): error C2065: 'gptiCurrent': undeclared identifier",
+            "unit.c(154): error C2065: 'gptiCurrent': undeclared identifier"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-29": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": "06581ab68defe57e14794f872bf3a78c28439938162a4348a3b86a86230f2599",
+          "equal": false,
+          "errors": [],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-33": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": "c6337c155c42100a10f2913ecac5de549feb097973fe443272fd38c6b3cdcf87",
+          "equal": false,
+          "errors": [],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-37": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(179): error C2065: 'gpfnwp': undeclared identifier",
+            "unit.c(179): error C2109: subscript requires array or pointer type"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-38": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(159): error C2039: 'CSF_flags': is not a member of 'wow_class_lookup_entry'",
+            "unit.c(167): error C2039: 'CSF_flags': is not a member of 'wow_class_lookup_entry'"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-39": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(167): error C2039: 'cbclsExtra': is not a member of 'wow_class_lookup_entry'"
+          ],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-no-42": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": "f59ee97c8d410802d31b935ff9ebcaa59a4213e15b3f2ef298f6183a082c8919",
+          "equal": false,
+          "errors": [],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj-ppi": {
+          "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "candidate": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+          "equal": true,
+          "errors": [],
+          "warnings": [
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(171): warning C4013: 'UserFreePool' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:/repos.hobby/ntvdm64/src\\non-mvdm/windows/core/ntuser/kernel/userk.h(185): warning C4013: 'KeSetEvent' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_private-word-setter_obj-nopage": {
+          "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(1038): error C2143: syntax error: missing ')' before '*'",
+            "unit.c(1038): error C2143: syntax error: missing '{' before '*'"
+          ],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_private-word-setter_obj-noaccess": {
+          "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(1054): error C2143: syntax error: missing '{' before '*'",
+            "unit.c(1056): error C2146: syntax error: missing ';' before identifier 'layout'"
+          ],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_private-word-setter_obj-extent": {
+          "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+          "candidate": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+          "equal": true,
+          "errors": [],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_default-messages_obj-no-13": {
+          "current": "c14f336834244dbabc41ef923183aa836491b873b1394054ba4ef1a42a8a4369",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(78): error C2373: 'szUSER32': redefinition; different type modifiers"
+          ],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_default-messages_obj-no-14": {
+          "current": "c14f336834244dbabc41ef923183aa836491b873b1394054ba4ef1a42a8a4369",
+          "candidate": "ac6fe04dba9fd32180ec9cddcdbf1a95cc325484d887d7fbe3a5745b3de5e6ab",
+          "equal": false,
+          "errors": [],
+          "warnings": [
+            "unit.c(951): warning C4013: 'UserAssert' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_default-messages_obj-no-15": {
+          "current": "c14f336834244dbabc41ef923183aa836491b873b1394054ba4ef1a42a8a4369",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(2326): error C2065: 'PMAP_IMM': undeclared identifier"
+          ],
+          "warnings": [
+            "unit.c(2326): warning C4013: 'FastGetProfileDwordW' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_default-messages_obj-no-54": {
+          "current": "c14f336834244dbabc41ef923183aa836491b873b1394054ba4ef1a42a8a4369",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(37): error C2157: 'InitCreateUserCrit': must be declared before use in pragma list"
+          ],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_queue_obj-xpqueue": {
+          "current": "5ee9e00297bebf4c9298614dabfe9637c1c79f86a8377f530b9bbbf4470ddfb7",
+          "candidate": "19d9fd3eb05722e0b5e96031678c6a5d0316d6c9702bcda495f14e87247ed804",
+          "equal": false,
+          "errors": [],
+          "warnings": [
+            "O:\\repos.hobby\\ntvdm64/src/non-mvdm/windows/core/ntuser/kernel\\userk.h(183): warning C4013: 'KeResetEvent' undefined; assuming extern returning int",
+            "O:\\repos.hobby\\ntvdm64/src/non-mvdm/windows/core/ntuser/kernel\\userk.h(5052): warning C4013: 'ExFreeToPagedLookasideList' undefined; assuming extern returning int",
+            "O:\\repos.hobby\\ntvdm64/src/non-mvdm/windows/core/ntuser/kernel\\userk.h(5163): warning C4013: 'PsLookupProcessByProcessId' undefined; assuming extern returning int"
+          ]
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_exitwin_obj-explicit": {
+          "current": "a91d4358c4e8a96cc168e22e6a9ed8e49a0b9a759c9f692076f110fe0184651c",
+          "candidate": "a91d4358c4e8a96cc168e22e6a9ed8e49a0b9a759c9f692076f110fe0184651c",
+          "equal": true,
+          "errors": [],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_control-view-winmgr_obj-nogpsi": {
+          "current": "a6c3c1439faa1d9cc1843d3ce2cc4dc17a6c83dee82c7683fd0fd4e068275d93",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(599): error C2039: 'gclBorder': is not a member of 'wow_edit_context'"
+          ],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_control-text-rtl_obj-xpdraw": {
+          "current": "864ac788070e827625499e2e79476480f9cc1d32d606ebb288600dc11d29b58a",
+          "candidate": "0d35e11314e68fa4b86f6f223cbd7d0eb711d1c1a9f0a4ce72113e3712a048f5",
+          "equal": false,
+          "errors": [],
+          "warnings": []
+        },
+        "msvc-x86-spc386-release-obj_opennt-user_control-draw_obj-xpdraw": {
+          "current": "78c0cd7129911931635cc96d9c65052c4a095d15fa8948e498f34cad1cd59457",
+          "candidate": null,
+          "equal": false,
+          "errors": [
+            "unit.c(539): error C2039: 'hbrGray': is not a member of 'wow_edit_context'",
+            "unit.c(1202): error C2039: 'hbrGray': is not a member of 'wow_edit_context'"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    "user/profile": {
+      "base": "498c44bb22f982fc66628904c2d4fda565775b3f",
+      "compiled": {
+        "msvc-x86-spc386-release-owner": "obj_opennt-user_profile_obj",
+        "msvc-x86-spc386-release-binding": "obj_compat_wow_task_profile_binding_obj",
+        "msvc-x86-spc386-release-bridge": "obj_wow32-dll-entry-bridge_obj",
+        "msvc-x86-spc486-release-ccache-owner": "obj_opennt-user_profile_obj",
+        "msvc-x86-spc486-release-ccache-binding": "obj_compat_wow_task_profile_binding_obj",
+        "msvc-x86-spc486-release-ccache-bridge": "obj_wow32-dll-entry-bridge_obj",
+        "msvc-x86-release-owner": "obj_opennt-user_profile_obj",
+        "msvc-x86-release-binding": "obj_compat_wow_task_profile_binding_obj",
+        "msvc-x86-release-bridge": "obj_wow32-dll-entry-bridge_obj",
+        "profile_fixture": "control_profile_fixture",
+        "profile_existing_fixture": "control_profile_existing_fixture",
+        "profile_owner": "control_profile_owner",
+        "profile_binding": "control_profile_binding",
+        "trial-task": "lifecycle_task",
+        "trial-window-borrow": "lifecycle_window-borrow",
+        "trial-task-order": "lifecycle_task-order",
+        "trial-init-notification": "lifecycle_init-notification",
+        "trial-process-retirement": "lifecycle_process-retirement"
+      },
+      "linked": {
+        "profile_existing_fixture.map": [
+          "0001:00000c30       _FastGetProfileIntW@24     00401c30 f   profile_owner.obj",
+          "0001:00000e70       _wow_profile_bind@4        00401e70 f   profile_binding.obj",
+          "0001:00000ea0       _wow_profile_int@12        00401ea0 f   profile_binding.obj"
+        ],
+        "profile_fixture.map": [
+          "0001:00000600       _FastGetProfileIntW@24     00401600 f   profile_owner.obj",
+          "0001:00000840       _wow_profile_bind@4        00401840 f   profile_binding.obj",
+          "0001:00000870       _wow_profile_int@12        00401870 f   profile_binding.obj"
+        ],
+        "trial-init-notification.map": [
+          "0001:00004ca0       _FastGetProfileIntW@24     00405ca0 f   msvc-x86-release-owner.obj",
+          "0001:00004ee0       _wow_profile_bind@4        00405ee0 f   msvc-x86-release-binding.obj",
+          "0001:00004f10       _wow_profile_int@12        00405f10 f   msvc-x86-release-binding.obj"
+        ],
+        "trial-process-retirement.map": [
+          "0001:00004ce0       _FastGetProfileIntW@24     00405ce0 f   msvc-x86-release-owner.obj",
+          "0001:00004f20       _wow_profile_bind@4        00405f20 f   msvc-x86-release-binding.obj",
+          "0001:00004f50       _wow_profile_int@12        00405f50 f   msvc-x86-release-binding.obj"
+        ],
+        "trial-task-order.map": [
+          "0001:000084c0       _FastGetProfileIntW@24     004094c0 f   msvc-x86-release-owner.obj",
+          "0001:00008700       _wow_profile_bind@4        00409700 f   msvc-x86-release-binding.obj",
+          "0001:00008730       _wow_profile_int@12        00409730 f   msvc-x86-release-binding.obj"
+        ],
+        "trial-task.map": [
+          "0001:00007460       _FastGetProfileIntW@24     00408460 f   msvc-x86-release-owner.obj",
+          "0001:000076a0       _wow_profile_bind@4        004086a0 f   msvc-x86-release-binding.obj",
+          "0001:000076d0       _wow_profile_int@12        004086d0 f   msvc-x86-release-binding.obj"
+        ],
+        "trial-window-borrow.map": [
+          "0001:0001eb90       _FastGetProfileIntW@24     0041fb90 f   msvc-x86-release-owner.obj",
+          "0001:0001edd0       _wow_profile_bind@4        0041fdd0 f   msvc-x86-release-binding.obj",
+          "0001:0001ee00       _wow_profile_int@12        0041fe00 f   msvc-x86-release-binding.obj"
+        ]
+      },
+      "runtime": false
+    },
+    "user/supplement": {
+      "msvc-x86-spc386-release-obj_opennt-user_cleanup_obj": {
+        "variant": "ppi",
+        "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "candidate": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "equal": true
+      },
+      "msvc-x86-spc386-release-obj_opennt-user_private-word-setter_obj": {
+        "variant": "extent",
+        "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "candidate": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "equal": true
+      },
+      "msvc-x86-spc486-release-ccache-obj_opennt-user_cleanup_obj": {
+        "variant": "ppi",
+        "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "candidate": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "equal": true
+      },
+      "msvc-x86-spc486-release-ccache-obj_opennt-user_private-word-setter_obj": {
+        "variant": "extent",
+        "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "candidate": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "equal": true
+      },
+      "msvc-x86-release-obj_opennt-user_cleanup_obj": {
+        "variant": "ppi",
+        "current": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "candidate": "1a2c80aa0a8238ffab53455cdf92c6f48e8ac23da8a77b54f75910cb4f98b04b",
+        "equal": true
+      },
+      "msvc-x86-release-obj_opennt-user_private-word-setter_obj": {
+        "variant": "extent",
+        "current": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "candidate": "ce36586e25e96eb3878a67b996b32cc4938e8446324f38d4b9aed36c2cb11cac",
+        "equal": true
+      },
+      "msvc-x86-release-control_getset_server": {
+        "variant": "extent",
+        "current": "aeaa098772cb0e1d29fd24adda9c059920cbb98e88d779aba8b055ee88460e87",
+        "candidate": "aeaa098772cb0e1d29fd24adda9c059920cbb98e88d779aba8b055ee88460e87",
+        "equal": true
+      },
+      "msvc-x86-release-control_native_getset_server": {
+        "variant": "extent",
+        "current": "f7e0cda08997146da80d8b2ea8908510dba6bb0cd205534d31a4c11edc08ee6d",
+        "candidate": "f7e0cda08997146da80d8b2ea8908510dba6bb0cd205534d31a4c11edc08ee6d",
+        "equal": true
+      }
+    }
+  },
+  "checks": [
+    "wow_dialog_getset_fixture",
+    "wow_dialog_creator_lifetime_fixture",
+    "wow_dialog_lifetime_fixture",
+    "wow_default_messages_fixture",
+    "wow_default_state_fixture",
+    "wow_dialog_call_fixture",
+    "wow_edit_call_fixture",
+    "wow_edit_memory_callbacks_fixture",
+    "wow_control_brush_fixture",
+    "wow_default_window_binding_fixture",
+    "wow_default_native_fixture",
+    "wow_dialog_context_fixture",
+    "wow_dialog_creation_entry_fixture",
+    "wow_dialog_finalization_fixture",
+    "wow_dialog_end_original_fixture",
+    "wow_dialog_keyboard_entry_fixture",
+    "wow_dialog_mnemonic_lifetime_fixture",
+    "wow_dialog_keyboard_lifetime_fixture",
+    "wow_control_string_fixture",
+    "wow_text_measure_failure_fixture",
+    "wow_mnemonic_drawing_fixture",
+    "wow_default_original_fixture",
+    "wow_button_drawing_fixture",
+    "wow_button_resources_fixture",
+    "wow_control_draw_state_fixture",
+    "wow_dialog_navigation_fixture",
+    "wow_edit_view_fixture",
+    "wow_button_lifetime_fixture",
+    "wow_button_dc_fixture",
+    "wow_dialog_native_owner_probe",
+    "wow_control_fnid_fixture",
+    "wow_native_controls_fixture",
+    "wow_dialog_initialization_fixture",
+    "wow_dialog_template_fixture",
+    "wow_task_profile_fixture",
+    "wow_task_profile_existing_fixture",
+    "wow_edit_lookaside_fixture",
+    "wow_edit_conversion_fixture",
+    "wow_def_window_bits_fixture",
+    "wow_original_dde_free_fixture"
+  ],
+  "lifecycle": {
+    "task-lifecycle": "WOW_FIXTURE_OK case=task-lifecycle",
+    "task-order": "WOW_FIXTURE_OK case=task-order",
+    "window-borrow": "WOW_FIXTURE_OK case=window-borrow",
+    "init-notification": "WOW_FIXTURE_OK case=init-notification",
+    "process-retirement": "WOW_FIXTURE_OK case=process-retirement",
+    "class-client": "WOW_FIXTURE_OK case=class-client",
+    "class-lifetime": "WOW_FIXTURE_OK case=class-lifetime"
+  },
+  "packageId": "A0F20647-B79A-46EE-97BE-C1FFA2E485A8",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "FC2D3B554748AD9A5CA4BCAE1D6B46925975FDB20473D3FC39A3D17AFB864569"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "B888EA7E396F91F45AF3F7D58242102156C6AB2DF86EB3A9D26AB7941584DE97"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "2E0D2AB365B88CC834C520B3B6D145EAF29D39E018CF4909E226E14FECCF35D4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "F5A1D94A6AC6069DE5A9A2DB47575E8F4C310173FE4121F1DA2535D887E589EC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "977BC300F978E0A214EDA2A0F98BA82287556EE1FF079BB5EEBEA90047B446C2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "617E9E6B6F14F5BCA5C3CD924460471278FA9261CE39F72F457DE44AB34BD29E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "094A5BBC07821ED33D5F8128216A6A49DFC9F32BC122F4F819F76CE1A2942BA7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "2D8585D6B14E00BDA9294856D27C82D00A84E4236FFFD8BB1BCE5628C6B5834D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "4510A92F48D566920A347B149AFBB513C81A6BFC377117612E1DCE9EB991CEEC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "CD49CBB19AE26A75984D99EE0966EDD79DD6228E47090442E9F9C6F49F661D06"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "4E9C8805D41C5D1428917EA7443D7D667E9D78A1FEA6AEE4E9BE50D062C7AEC5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "3FC97DD33A509676955AD94A78082295F9A519E444E9C072C39FA00B19E41236"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "764F6D0FC5ACA805C1B1E75AB89AB8BCF411B8E3E8E4C9366467B3967E59ACF6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "BD7A8598AE3849B0A7809B6ADF17D15815B30BC895C68B71FF8E6EECC46ADE70"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "BD7A8598AE3849B0A7809B6ADF17D15815B30BC895C68B71FF8E6EECC46ADE70"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "FC2D3B554748AD9A5CA4BCAE1D6B46925975FDB20473D3FC39A3D17AFB864569"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "B888EA7E396F91F45AF3F7D58242102156C6AB2DF86EB3A9D26AB7941584DE97"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "2E0D2AB365B88CC834C520B3B6D145EAF29D39E018CF4909E226E14FECCF35D4"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "F5A1D94A6AC6069DE5A9A2DB47575E8F4C310173FE4121F1DA2535D887E589EC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "977BC300F978E0A214EDA2A0F98BA82287556EE1FF079BB5EEBEA90047B446C2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "617E9E6B6F14F5BCA5C3CD924460471278FA9261CE39F72F457DE44AB34BD29E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "094A5BBC07821ED33D5F8128216A6A49DFC9F32BC122F4F819F76CE1A2942BA7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "2D8585D6B14E00BDA9294856D27C82D00A84E4236FFFD8BB1BCE5628C6B5834D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "4510A92F48D566920A347B149AFBB513C81A6BFC377117612E1DCE9EB991CEEC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "CD49CBB19AE26A75984D99EE0966EDD79DD6228E47090442E9F9C6F49F661D06"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "4E9C8805D41C5D1428917EA7443D7D667E9D78A1FEA6AEE4E9BE50D062C7AEC5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "3FC97DD33A509676955AD94A78082295F9A519E444E9C072C39FA00B19E41236"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "764F6D0FC5ACA805C1B1E75AB89AB8BCF411B8E3E8E4C9366467B3967E59ACF6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "BD7A8598AE3849B0A7809B6ADF17D15815B30BC895C68B71FF8E6EECC46ADE70"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "BD7A8598AE3849B0A7809B6ADF17D15815B30BC895C68B71FF8E6EECC46ADE70"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1606,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1748
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 8211,
+      "preparationMs": 536,
+      "executionMs": 7146,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 16031
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 25561,
+      "preparationMs": 2,
+      "executionMs": 30216,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 55919
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 46716,
+      "preparationMs": 129,
+      "executionMs": 17935,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 64917
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 34642,
+      "preparationMs": 46,
+      "executionMs": 22277,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 57133
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 8863,
+      "preparationMs": 319,
+      "executionMs": 7494,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 16848
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 50264,
+      "preparationMs": 44,
+      "executionMs": 5866,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 56345
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 13079,
+      "preparationMs": 13,
+      "executionMs": 6344,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 19582
+    }
+  ],
+  "pending": [
+    "X08203",
+    "X05806",
+    "X06105",
+    "X07325",
+    "X07326",
+    "X07327",
+    "X07332",
+    "X07363",
+    "X07385",
+    "X07968",
+    "X08037",
+    "X08121",
+    "X08329",
+    "X05977",
+    "X08229",
+    "X06442",
+    "X06443",
+    "X08256",
+    "X08258",
+    "X05974",
+    "X05978",
+    "X07930",
+    "X07367",
+    "X08337",
+    "X07969"
+  ]
+}

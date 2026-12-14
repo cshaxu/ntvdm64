@@ -636,3 +636,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P155
 
 [USER client reductions](../etc/evidence/t495-s17-p155.md) share dialog cleanup and trim redundant declarations. Effective 1812 / 8503. Dual 197CC80E, 1079 units and Full 35 + 2 on retry.
+
+## Reopened P156
+
+[WOW ownership changes](../etc/evidence/t495-s17-p156.md) remove profile forwarding and redundant headers. Effective 1810 / 8496. Dual A0F20647, 1079 units and 47 WOW checks.

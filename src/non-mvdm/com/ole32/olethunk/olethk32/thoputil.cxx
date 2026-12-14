@@ -11,12 +11,11 @@
 //
 //----------------------------------------------------------------------------
 
-#include <windows.h>
+#include "wow_ole_descriptor_private.h"
 extern "C" {
 #include "wownt32.h"
 }
 #include "wow32fn.h"
-#include "wow_ole_descriptor_private.h"
 #include "interop.hxx"
 #include "obj16.hxx"
 #include "thi.hxx"
