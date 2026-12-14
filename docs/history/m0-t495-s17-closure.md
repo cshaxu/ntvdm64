@@ -408,3 +408,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P97
 
 [WOW controls](../etc/evidence/t495-s17-p97.md) reviewed 30 IDs. Ledger 3386 / 34765, retained 1851 / 8815. Single publication by owner instruction. S17 continues in P98.
+
+## Reopened P98
+
+[Header controls](../etc/evidence/t495-s17-p98.md) reviewed 14 IDs. Ledger 3386 / 34765, retained 1851 / 8815. Single publication by owner instruction. S17 continues in P99.

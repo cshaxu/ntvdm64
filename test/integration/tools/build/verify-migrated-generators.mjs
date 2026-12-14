@@ -41,15 +41,15 @@ const cvidc = path.join(out, 'cvidc_cpu_binding.inc');
 run('cmake', ['-DOUTPUT=' + cvidc, '-DBASE=' + path.join(repo, 'src/mvdm-host/softpc.new/base'), '-P', tool('cvidc.cmake')], 0);
 const expected = {
     'cvidc_accessor_cases.inc': 'f69b1244cd763084239d4775c76a6d5414009ddac7b1ad2c02bf926616cf3a49',
-    'cvidc_cpu_binding.inc': 'f6f480d0bff8a1cab2c495506c831e69bf17276d82775f4037f435578c7d5e7e',
-    'cvidc_selected_providers.inc': 'e088fa7905fc642ffa2b2726a5d2301c2869335d7e3149fbbfdf42b52e836b67',
+    'cvidc_cpu_binding.inc': '2b931486dcec083ea014511cd80e8aaad6fb81dbc9c08bdb20f0d6a39af45266',
     'v7_selected_plane.h': '4b29b95ae0c805b0383a73f42306e60cbe16177b7f3d46a67bdc48b50bc0f856'
 };
 for (const [name, digest] of Object.entries(expected)) assert.equal(sha(path.join(out, name)), digest);
+assert(!fs.existsSync(path.join(out, 'cvidc_selected_providers.inc')), 'Duplicate CPU/SAS declarations');
 const invalidBase = path.join(out, 'missing-source');
 run('cmake', ['-DOUTPUT=' + cvidc, '-DBASE=' + invalidBase, '-P', tool('cvidc.cmake')], 1);
 assert.equal(sha(cvidc), expected['cvidc_cpu_binding.inc']);
-console.log('PASS four original C-VID outputs and missing-input rejection');
+console.log('PASS three original C-VID outputs and missing-input rejection');
 
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const map = path.join(worker, 'ntvdm.exe.map');

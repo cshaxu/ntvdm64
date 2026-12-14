@@ -1,0 +1,363 @@
+{
+  "base": "38832b404",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "7450E08E-816A-48B7-82F9-FFA98BCF3E58",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "505BA5387ABD834279D20C01A63B025C48CBF684D0570C5F56222E70A1E72BA6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "A52924D45A8F1FFDE07EBBCFBFF6DF049800E0934FE9D17F517D04CEBD28FB15"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "4924DA458ED3D97653D634B02C64BE507C4B2B06C4C2EB11A544FEAE4AAAAD12"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "F5E0E1583115EE457275E54CAD79AF6FDAD682BD5260CA0512F62E6C4DFA62CC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "DF994361A973B99C338EF76BBADDE0A98A0118F5BA30EBCD9D458126261DD6DB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "992365FB2CFC1D51BD8DC5336D55343D45061B6586E528C65019EC8145E2CA62"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "3C7CF3FE1E93E8434B8D712AF5E28D0495D6F6779291E7CDE861B0B9858E7EE9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "E9AED272EF2FD743D0FCDD57F5F90EF512611263874C3C552F31B678B8540042"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "F579A9764BFDE687E9F48982A9DD6B111DC51D13818DD083B5B81F7757E81C60"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "054CE1E42B4FED74079FFA1C8550A36D4103A0D03EFF6B40863B3BCDBA6B048E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "1CCDE2F3196C47E9E181F5E6D9FD2CC4741D01503A285B7D33EA7F7C9C44196E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "F873C9753334675096F0E1F5928A095C30D4523DE5C32EF97C2A3EDE63C21645"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "456BEAC638F2016758ABEE05EC5D2A61F21BD64469E4F5B5375570D276C8AD9E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "6DDED4FAE54A05DB045D911BD34937134720BBE2C5CAD61370B4DC9290680C72"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "6DDED4FAE54A05DB045D911BD34937134720BBE2C5CAD61370B4DC9290680C72"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1424,
+    "buildMs": 174182,
+    "executionMs": 87603,
+    "elapsedMs": 214155,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2709,
+      "nonerror_lines": 7233
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 419,
+      "nonerror_lines": 26228
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 882,
+    "verify": 780,
+    "held": 189
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "bf6a392d7c7bd22066d8b52bcf7b83b26216cbc80b8f49374c2afaec6ebd8166",
+    "tools/build/native/cvidc.cmake": "53d0e86e5ce261abb3a85019e76946a8c6a8f38af3650021e8e8d1ef700233a3",
+    "tools/build/worker/source-groups.cmake": "d290181d4487885de711afffb35211278a7d511811513407b3dfa67388d56d57",
+    "tools/build/worker/generated.cmake": "20bb1c9a0d985a94a187924305058e3613ca6d30dc5405b1e233250b0afe3367",
+    "test/integration/tools/build/verify-migrated-generators.mjs": "79db3785c62fc8de2da3b2c7b44c5c9712e817dab9de3970f864fdbf918818a2"
+  },
+  "controls": {
+    "386": {
+      "equalVideoSections": 29,
+      "missingSas": "C2065",
+      "xpLiveRegSections": 170,
+      "changedIndexAndBytes": [
+        [
+          61,
+          "a130000000c3",
+          "a030000000c3"
+        ]
+      ],
+      "typedChecks": {
+        "xp": {
+          "error C4057": 23,
+          "error C4133": 1,
+          "warning C4113": 18
+        },
+        "live": {
+          "error C4057": 23,
+          "error C4133": 1,
+          "warning C4113": 18
+        },
+        "alt": {
+          "error C4057": 0,
+          "error C4133": 0,
+          "warning C4113": 18
+        }
+      }
+    },
+    "486": {
+      "equalVideoSections": 29,
+      "missingSas": "C2065",
+      "xpLiveRegSections": 183,
+      "changedIndexAndBytes": [
+        [
+          65,
+          "a130000000c3",
+          "a030000000c3"
+        ]
+      ],
+      "typedChecks": {
+        "xp": {
+          "error C4057": 23,
+          "error C4133": 1,
+          "warning C4113": 18
+        },
+        "live": {
+          "error C4057": 23,
+          "error C4133": 1,
+          "warning C4113": 18
+        },
+        "alt": {
+          "error C4057": 0,
+          "error C4133": 0,
+          "warning C4113": 18
+        }
+      }
+    }
+  },
+  "activeReturnPairs": {
+    "c_getAF": [
+      "GetAF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getCF": [
+      "GetCF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getDF": [
+      "GetDF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getEM": [
+      "GetEM",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getIF": [
+      "GetIF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getIOPL": [
+      "GetIOPL",
+      "ISM32",
+      "IU8"
+    ],
+    "c_getMP": [
+      "GetMP",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getNT": [
+      "GetNT",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getOF": [
+      "GetOF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getPE": [
+      "GetPE",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getPF": [
+      "GetPF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getPG": [
+      "GetPG",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getRF": [
+      "GetRF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getSF": [
+      "GetSF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getTF": [
+      "GetTF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getTS": [
+      "GetTS",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getVM": [
+      "GetVM",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_getZF": [
+      "GetZF",
+      "ISM32",
+      "IBOOL"
+    ],
+    "c_setCS": [
+      "SetCS",
+      "ISM32",
+      "IUH"
+    ],
+    "c_setDS": [
+      "SetDS",
+      "ISM32",
+      "IUH"
+    ],
+    "c_setES": [
+      "SetES",
+      "ISM32",
+      "IUH"
+    ],
+    "c_setFS": [
+      "SetFS",
+      "ISM32",
+      "IUH"
+    ],
+    "c_setGS": [
+      "SetGS",
+      "ISM32",
+      "IUH"
+    ],
+    "c_setSS": [
+      "SetSS",
+      "ISM32",
+      "IUH"
+    ]
+  },
+  "generator": {
+    "cvidc_accessor_cases.inc": "f69b1244cd763084239d4775c76a6d5414009ddac7b1ad2c02bf926616cf3a49",
+    "cvidc_cpu_binding.inc": "2b931486dcec083ea014511cd80e8aaad6fb81dbc9c08bdb20f0d6a39af45266",
+    "v7_selected_plane.h": "4b29b95ae0c805b0383a73f42306e60cbe16177b7f3d46a67bdc48b50bc0f856"
+  },
+  "p35Binding": "f6f480d0bff8a1cab2c495506c831e69bf17276d82775f4037f435578c7d5e7e",
+  "generatorChecks": [
+    "PASS pinned font, independent glyph readback and rejected altered input",
+    "PASS three original C-VID outputs and missing-input rejection",
+    "PASS actual TIB owner, truncated COFF and wrong linked owner controls"
+  ],
+  "xpReg": "f45a5ba41c77ffafa583d90f3113b6acc2c37c567f4c822b4e8eb68408b75a49",
+  "vector": [
+    {
+      "lane": "native-contracts",
+      "cpuProfile": "spc486",
+      "profile": "ccpu-shared-xp-video",
+      "case": "cvidc-vector-binding-fixture",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 845,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-native-spc386",
+      "cpuProfile": "spc386",
+      "profile": "ccpu-shared-xp-video",
+      "case": "cvidc-vector-binding-fixture",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 839,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ]
+}

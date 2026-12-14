@@ -20,12 +20,10 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DOUTPUT=${CMAKE_BINARY_DIR}/generat
 # Reconfigure if a generated unit was removed from an existing build.
 file(GLOB cvid_units CONFIGURE_DEPENDS "${cvid_output}/*.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${cvidc_tool}")
-foreach(file IN ITEMS cvidc/c2cpusad.h cvidc/cpu4gen.h inc/sas.h cvidc/evidgen.h
+foreach(file IN ITEMS cvidc/c2cpusad.h cvidc/evidgen.h
     cpu/src/evid/vglob.c inc/egaports.h)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${base}/${file}")
 endforeach()
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-  "${NTVDM_REPO}/src/compat/include/generated/x86/prod/sas4gen.h")
 file(READ "${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc" binding)
 string(REGEX MATCHALL "X[(][^,]+,[ \t]*[A-Za-z_][A-Za-z0-9_]*[)]" matches "${binding}")
 set(providers)

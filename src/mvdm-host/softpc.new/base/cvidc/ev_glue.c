@@ -807,7 +807,7 @@ setup_global_data_ptr IFN0()
 #endif	/* C_VID */
 
 #include "cpu4.h"
-#include "cvidc_selected_providers.inc"
+#include "sas.h"
 IMPORT VOID setFLAGS IPT1(IU32, flags);
 IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
 
