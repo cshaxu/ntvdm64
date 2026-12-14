@@ -504,3 +504,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P121
 
 [WOW fax, spool and GDI ownership](../etc/evidence/t495-s17-p121.md) reviewed 9 points. Ledger 3368 / 34613, retained 1833 / 8673. S17 continues in P122.
+
+## Reopened P122
+
+[WOW control and parameter ownership](../etc/evidence/t495-s17-p122.md) reviewed 9 points. Ledger 3368 / 34613, retained 1833 / 8673. S17 continues in P123.

@@ -642,7 +642,7 @@ const profiles = {
     'wow-parameter-map': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'wow-parameter-map', name: 'body', copyAs: 'unit.exe',
-            marker: /PARAMETER_MAP failures=0 scenarios=65 reverse=148 buffer=84 forward=72/i }],
+            marker: /PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72/i }],
         frozenInputs: [
             ...['wow.h', 'wowusr.h', 'wowcmpat.h'].map(file => 'src/mvdm-host/inc/' + file),
             ...['walias.h', 'wmdisp32.h', 'wparam.h', 'wcall16.h', 'wparam.c', 'wmsg16.c',

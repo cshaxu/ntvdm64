@@ -1,0 +1,255 @@
+{
+  "decisions": {
+    "X06890": "EM_REPLACESEL must stop before dispatch on LocalAlloc failure. XP falls through with no replacement text.",
+    "X06891": "Positive edit tab counts exceeding MsgBuffer require a destination before getintarray16. Allocation failure otherwise reaches conversion.",
+    "X06892": "Edit tab construction uses signed INT32. XP unsigned cleanup treats 0xffff as an acquired buffer and attempts to release the untouched guest address.",
+    "X06895": "LB_GETSELITEMS must not dispatch a nonzero selection count with a null output array when allocation fails.",
+    "X06896": "Positive list tab counts exceeding MsgBuffer require a destination before getintarray16. A common dispatch check would run too late.",
+    "X06897": "List tab allocation uses signed INT32. XP unsigned cleanup attempts to release the borrowed address for 0xffff.",
+    "X07120": "Reject a null flat pointer before insertion. PARAM_16 lookup returns dwPtr32 and cannot distinguish a zero-valued node from absence. CB_DIR reproduced an orphan.",
+    "X07121": "Refresh may call back into 16-bit code on a nonpresent selector. Late acquisition loses the node on successful nested retirement. A raw decrement strands the last node on failed refresh. Unwind through DeleteParamMap on null and SEH, preserving last error.",
+    "X07128": "A missing FlatAddress returns NULL. Check it before publishing the new view or changing aliases. XP overwrites a live address and prevents PARAM_16 rollback."
+  },
+  "controls": {
+    "reversenow": [
+      0,
+      "REVERSE_CONSTRUCTION failures=0 scenarios=21 buffer=84 record=148"
+    ],
+    "reversexp": [
+      1,
+      "FAIL EDIT_REPLACE_ALLOC\r\nFAIL EDIT_TABS_ALLOC\r\nFAIL EDIT_TABS_SIGNED_RELEASE\r\nFAIL LIST_SELECTION_ALLOC\r\nFAIL LIST_TABS_ALLOC\r\nFAIL LIST_TABS_SIGNED_RELEASE\r\nREVERSE_CONSTRUCTION failures=8 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsgem143": [
+      1,
+      "FAIL EDIT_REPLACE_ALLOC\r\nREVERSE_CONSTRUCTION failures=1 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsgem163": [
+      1,
+      "FAIL EDIT_TABS_ALLOC\r\nREVERSE_CONSTRUCTION failures=1 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsgem237": [
+      1,
+      "FAIL EDIT_TABS_SIGNED_RELEASE\r\nREVERSE_CONSTRUCTION failures=2 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsglb158": [
+      1,
+      "FAIL LIST_SELECTION_ALLOC\r\nREVERSE_CONSTRUCTION failures=1 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsglb178": [
+      1,
+      "FAIL LIST_TABS_ALLOC\r\nREVERSE_CONSTRUCTION failures=1 scenarios=21 buffer=84 record=148"
+    ],
+    "reversewmsglb240": [
+      1,
+      "FAIL LIST_TABS_SIGNED_RELEASE\r\nREVERSE_CONSTRUCTION failures=2 scenarios=21 buffer=84 record=148"
+    ],
+    "parameternow": [
+      0,
+      "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterxp": [
+      1,
+      "FAIL RETIRE_DURING_FAILURE\r\nFAIL NULL_PAIR\r\nFAIL UPDATE_FALSE_ROLLBACK\r\nFAIL UPDATE_SEH_ROLLBACK\r\nFAIL NULL CB_DIR no node\r\nFAIL failed nested map update leaves original reference\r\nFAIL combo failed refresh retains outer mapping\r\nFAIL failed refresh does not release outer mapping\r\nPARAMETER_MAP failures=8 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterwparam207": [
+      1,
+      "FAIL NULL_PAIR\r\nFAIL NULL CB_DIR no node\r\nPARAMETER_MAP failures=2 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterwparam214": [
+      1,
+      "FAIL RETIRE_DURING_FAILURE\r\nFAIL UPDATE_FALSE_ROLLBACK\r\nFAIL UPDATE_SEH_ROLLBACK\r\nPARAMETER_MAP failures=3 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterwparam305": [
+      1,
+      "FAIL RETIRE_DURING_FAILURE\r\nFAIL UPDATE_FALSE_ROLLBACK\r\nFAIL failed nested map update leaves original reference\r\nFAIL combo failed refresh retains outer mapping\r\nFAIL failed refresh does not release outer mapping\r\nPARAMETER_MAP failures=5 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterdecrement": [
+      1,
+      "FAIL RETIRE_DURING_FAILURE\r\nPARAMETER_MAP failures=1 scenarios=67 reverse=148 buffer=84 forward=72"
+    ],
+    "parameterlate": [
+      1,
+      "FAIL RETIRE_DURING_SUCCESS\r\nPARAMETER_MAP failures=1 scenarios=67 reverse=148 buffer=84 forward=72"
+    ]
+  },
+  "timing": {
+    "preparationMs": 1068,
+    "buildMs": 138826,
+    "executionMs": 92834,
+    "elapsedMs": 180007
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "FE390A1086234EA7EC40D1D9748B73EA8C6F222B8F84CA9EA4B7C6B9BA0459FC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D3839E0FE4F91087AB55DCA82B044FAAF7A315685B3015B232C11D74F117F778"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "66943592C1E25BB6EDB16DC7E9DF74BC02AFEBE0EF28C2066FB85289BAC40485"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "411B90D4AFD33CA7C24988B9C06F74E7C227AB53E85352C2BBE461EA49F6009C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "65BDA2850B460666EDA57C72B95CB92CAAE938C9B9CF8C71B0ADB2991647F77B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "53FBE12E3ECB24FAF23DFFD1EC1BF1C949568DF8F5A41EB8A5E159DFDEABD154"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "8A76CBFF56CB103F982C7A42D38B367173F5BD3E63AFFA8977622F68D4BC7F67"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "F9AE394A3451B3E231C87F1BA2351B08646BF9A56338B538B7C26F2420631689"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "1BCBD1A1466178EE7804441FF9E815D4DE50898E16A8EA876A3DB3F7A8C739B7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "14BF86AA6CE88382280F150A4D79D590BBF33605C38D2CF403E92CCFAFCDDD06"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "6155E5976D14B8FC740F6B40EC9CD1709DF57028D93F6D1F64DE8C7F4CB9B387"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "C842A6D7A4F68CBF97EAF903FE955A2AC1669FFBEFF6991B4CD5E7D4FFC8FD1A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "AB4645A68DAC4AAEBD47CA29481D53E5E593DC92455C13707293997E2D6E0F87"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C58161D8A55C29A7D542B7693C0724EF73079CD3ADBBF95986ABA09C9AB73F64"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C58161D8A55C29A7D542B7693C0724EF73079CD3ADBBF95986ABA09C9AB73F64"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "FE390A1086234EA7EC40D1D9748B73EA8C6F222B8F84CA9EA4B7C6B9BA0459FC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "D3839E0FE4F91087AB55DCA82B044FAAF7A315685B3015B232C11D74F117F778"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "66943592C1E25BB6EDB16DC7E9DF74BC02AFEBE0EF28C2066FB85289BAC40485"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "411B90D4AFD33CA7C24988B9C06F74E7C227AB53E85352C2BBE461EA49F6009C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "65BDA2850B460666EDA57C72B95CB92CAAE938C9B9CF8C71B0ADB2991647F77B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "53FBE12E3ECB24FAF23DFFD1EC1BF1C949568DF8F5A41EB8A5E159DFDEABD154"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "8A76CBFF56CB103F982C7A42D38B367173F5BD3E63AFFA8977622F68D4BC7F67"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "F9AE394A3451B3E231C87F1BA2351B08646BF9A56338B538B7C26F2420631689"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "1BCBD1A1466178EE7804441FF9E815D4DE50898E16A8EA876A3DB3F7A8C739B7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "14BF86AA6CE88382280F150A4D79D590BBF33605C38D2CF403E92CCFAFCDDD06"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "6155E5976D14B8FC740F6B40EC9CD1709DF57028D93F6D1F64DE8C7F4CB9B387"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "C842A6D7A4F68CBF97EAF903FE955A2AC1669FFBEFF6991B4CD5E7D4FFC8FD1A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "AB4645A68DAC4AAEBD47CA29481D53E5E593DC92455C13707293997E2D6E0F87"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "C58161D8A55C29A7D542B7693C0724EF73079CD3ADBBF95986ABA09C9AB73F64"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "C58161D8A55C29A7D542B7693C0724EF73079CD3ADBBF95986ABA09C9AB73F64"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "CA9DD7D8-AC6E-4B5D-AD08-C7DC76FB0892",
+  "effective": {
+    "points": 1833,
+    "lines": 8673,
+    "proven": 1113,
+    "verify": 519,
+    "held": 201
+  }
+}

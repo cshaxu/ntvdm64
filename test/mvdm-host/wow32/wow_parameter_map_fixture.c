@@ -51,6 +51,12 @@ static void *GetPModeVDMPointer(DWORD key,DWORD ignored){
  if(mode==1){SetLastError(0x7341);return NULL;}
  if(mode==2){SetLastError(0x7342);RaiseException(fault_code,0,0,NULL);}
  if(mode==3){DWORD borrowed;mode_fault=0;pin_seen=references(KEY_A);borrowed=GetParam16((DWORD)text[0]);if(borrowed)DeleteParamMap(borrowed,PARAM_16,NULL);}
+ if(mode==4 || mode==5){
+  /* A nested callback retires the caller's previous reference during refresh. */
+  mode_fault=0;
+  DeleteParamMap(KEY_A,PARAM_16,NULL);
+  if(mode==4)return NULL;
+ }
  return view(key);
 }
 static void *malloc_w(DWORD bytes){return HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,bytes);}
@@ -110,6 +116,12 @@ static void map_cases(void){
  expect(trapped && references(KEY_A)==1 && GetLastError()==0x7342,"UPDATE_SEH_ROLLBACK");
  reset();AddParamMap((DWORD)text[0],KEY_A);mode_fault=3;++scenarios;
  expect(AddParamMap((DWORD)text[0],KEY_A)!=NULL && pin_seen>=2 && references(KEY_A)==2,"pin survives nested refresh borrow");DeleteParamMap(KEY_A,PARAM_16,NULL);
+ reset();AddParamMap((DWORD)text[0],KEY_A);mode_fault=4;++scenarios;
+ expect(!AddParamMap((DWORD)text[0],KEY_A) && !node_count(),"RETIRE_DURING_FAILURE");
+ reset();AddParamMap((DWORD)text[0],KEY_A);mode_fault=5;++scenarios;
+ expect(AddParamMap((DWORD)text[0],KEY_A)==text[0] && references(KEY_A)==1,"RETIRE_DURING_SUCCESS");
+ DeleteParamMap(KEY_A,PARAM_16,NULL);
+ expect(!node_count(),"last refresh owner released");
  reset();AddParamMap((DWORD)text[0],KEY_A);++scenarios;
  for(i=1;i<20;++i){view_shift=i;expect(ParamMapUpdateNode((DWORD)text[i-1],PARAM_32,NULL)==text[i],"original pointer relocation");}
  expect(gParamMap.pHead->nAliasCount==16 && gParamMap.pHead->rgdwAlias[0]==(DWORD)text[18],"original bounded alias policy");
