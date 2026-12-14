@@ -61,6 +61,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_text_cursor.h"
   CONTENT "${show}\n${hide}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_algorithms.h" CONTENT "${algorithms}" @ONLY)
 mouse_body(mouse_text route "GLOBAL void mouse_pointer_route_changed IFN1(int,active)")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/original_mouse_route.h" CONTENT "${route}" @ONLY)
 file(READ "${host_mouse}" host_text)
 string(REPLACE "\r\n" "\n" host_text "${host_text}")
 mouse_body(host_text reset "GLOBAL void mouse_reset()")

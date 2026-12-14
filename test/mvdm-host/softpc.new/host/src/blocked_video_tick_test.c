@@ -12,8 +12,16 @@
 #define ALL_ADAPT_VERBOSE 0
 #define sub_note_trace0(a,b) ((void)0)
 #define STREAM_IO 2
-#define VGA 1
-#define EGA 2
+#include "video_adapters.inc"
+enum { C_GFX_ADAPTER };
+static void *configured_adapter(int key)
+{
+    struct { int index; } selection, *values=&selection;
+    switch (key) {
+#include "video_selection.inc"
+    }
+    return NULL;
+}
 #define CNTRL_VDMBLOCKED 0x20000
 #define EHS_FUNC_FAILED 1001
 static ULONG CntrlHandlerState;
@@ -67,6 +75,8 @@ static void final_paint(void)
 int main(void)
 {
     unsigned case_index;
+    video_adapter=(int)(INT_PTR)configured_adapter(C_GFX_ADAPTER);
+    CHECK(video_adapter==VGA);
     presentation_updated=TRUE;CursorResizeNeeded=1;flush_count=TICKS_PER_FLUSH-1;
     CntrlHandlerState=CNTRL_VDMBLOCKED;
     nt_graphics_tick();
@@ -91,15 +101,15 @@ int main(void)
     /* Mode selection alone must not consume the previous completed paint. */
     changing=1;mode_change_now=1;presentation_updated=TRUE;
     nt_graphics_tick();CHECK(!changing && presentation_updated && frames==5);
-    /* CGA/MDA use the alternate tick path. A pending text notification
-     * survives the first tick and is published once on the flush tick. */
-    video_adapter=0;flush_count=0;paints=frames=0;
-    nt_graphics_tick();
-    CHECK(!paints && !frames && presentation_updated && flush_count==1);
-    nt_graphics_tick();
-    CHECK(paints==1 && frames==1 && !presentation_updated && !flush_count);
-    nt_graphics_tick();
-    CHECK(paints==1 && frames==1 && flush_count==1);
+    /* BIOS CGA/MDA modes retain the VGA adapter. A forced alternate adapter
+     * exercises XP repaint without the NT VGA frame transport. */
+    for (video_adapter=MDA; video_adapter<=CGA; ++video_adapter) {
+        flush_count=0;paints=frames=0;
+        nt_graphics_tick();
+        CHECK(!paints && !frames && presentation_updated && flush_count==1);
+        nt_graphics_tick();
+        CHECK(paints==1 && !frames && presentation_updated && !flush_count);
+    }
     /* The original scheduler latches the delay, applies once while pending,
      * and resumes ordinary paint on the next complete flush interval. */
     video_adapter=VGA;changing=1;mode_change_now=0;flush_count=0;
@@ -131,6 +141,10 @@ int main(void)
         CHECK(frames==(unsigned)(case_index==5));
     }
     CHECK(rearms==1);
+    /* A clean flush must not send another copy of the previous text. */
+    ConsoleNoUpdates=TRUE;flush_count=TICKS_PER_FLUSH-1;
+    frames=0;nt_graphics_tick();CHECK(!frames && !presentation_updated);
+    ConsoleNoUpdates=FALSE;
     fail_async=TRUE;errors=paints=frames=0;
     nt_flush_screen();
     CHECK(errors==1 && rearms==2 && !paints && !frames);

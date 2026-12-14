@@ -1,0 +1,433 @@
+{
+  "decisions": {
+    "X05332": "The handoff must restore the saved text cell without a prior leave edge. A repeated leave does not write the cell twice.",
+    "X05634": "A pending completed paint survives a non-flush tick. Clearing it at mode settlement or sending without a dirty flag loses or repeats a frame.",
+    "X05698": "No new text frame on clean or suppressed updates. The clean, consume and transport error controls discriminate all three operations.",
+    "X05714": "The actual VGA tick needs the completed text publication. Without it the first resumed flush repaints but sends no frame.",
+    "X05719": "Restore XP alternate adapter flush. Config and reset select VGA even in guest CGA modes. The old fixture forced MDA and asserted the extra frame without a production selector.",
+    "X11953": "Line 1096 already anchors the whole restored block. Both CPU profiles diagnose lines 1111 and 1114 without the extra reset.",
+    "X05721": "Begin removes the previous V7 overlay and defers intermediate publication. Mark the text paint for the tick. Either omission fails the isolated update test.",
+    "X05722": "Reapply the pointer before completing a graphics update. Omitting either call or reversing them broke the overlay or single notification contract."
+  },
+  "entries": {
+    "X05332": {
+      "id": "X02023",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1787,
+      "current_line": 1829,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05634": {
+      "id": "X02060",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 97,
+      "current_line": 96,
+      "removed": 0,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05698": {
+      "id": "X02078",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 975,
+      "current_line": 790,
+      "removed": 0,
+      "added": 10,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05714": {
+      "id": "X02086",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 1089,
+      "current_line": 927,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05719": {
+      "id": "X02088",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 1111,
+      "current_line": 952,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X11953": {
+      "id": "X02089",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 1114,
+      "current_line": 957,
+      "removed": 0,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05721": {
+      "id": "X02090",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 1122,
+      "current_line": 966,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05722": {
+      "id": "X02091",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "replace",
+      "original_line": 1129,
+      "current_line": 976,
+      "removed": 1,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "97da7e86e",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "7C9D31A9-D987-48A7-BC0C-BCA058A0EA13",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "1209AC002DECCA98748CCF17C7EDDBA3C02EF64D54988E524FC1D8E5A468B3E2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "DB7F5A82BCCC195C5D1EA9903D96E25388E739B47B5658DE493A01B0EE080EB3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "8C5E83B6F3A99F2399CAD77BB20271DBD9769DDC7A1B960FAD83B7F977EBB7EA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "B0549A7B30310DCD13B0701E0D5C9F78BD3F5DCA32C4B38B6A840801F11D3685"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "9571E373F4EAD1ACC4BC30CF4F883C9BA9043A68338C1526F01EE4F232E2B717"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "A73EA964142DDED09BC398CFCC9F05FCA2D2E4363E04D1A0814419B6B9C5C738"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "EC8DD5F30999AF0B471C3ECBDAE080A90DBBD2131BD0B77406991DD25E131E5B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "8FCC920103578774DF96115A70BB838CAA5EC96A46AD14146A257ED6BAB02B11"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "13A04166200E34EBD17C72A1242D0A6D2D4D7613DB60166631277E7D142B4FB9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "74FD95CB7DB915937CB0165CA400A333C4573DFD93CF66BE16B4A2283059F671"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "72C49D07C2E90DF15853042FF1B5F995027F98EAB87DB63CBA9BD14BD96B5D56"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "B8110DCCE47D0659E33BB8FC2E83F262C76C2F207A29DC217103B0419EE76C3D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "05194A5E7C3368ED6FF46DA2DE2B87C2A01D855EE84164B869D5494E436A6DFA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "D01A4C7F414EA7BDFE7328439E29D14D5FD1BA13071832A82103923D3E7DC71A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "D01A4C7F414EA7BDFE7328439E29D14D5FD1BA13071832A82103923D3E7DC71A"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1148,
+    "buildMs": 193409,
+    "executionMs": 93068,
+    "elapsedMs": 239014,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2690,
+      "nonerror_lines": 7224
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 854,
+    "verify": 791,
+    "held": 189
+  },
+  "softpc": "79878b49",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "original-mouse-units",
+      "case": "original-mouse-cursor-state",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 157,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 133,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 110,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "v7-graphics",
+      "case": "v7-graphics-test",
+      "architecture": "x86",
+      "component": "compat",
+      "elapsedMs": 63,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "original-mouse-units",
+      "case": "original-mouse-cursor-state",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 41,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 51,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 26,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceP92": [
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c"
+  ],
+  "controls": {
+    "adapter": {
+      "current": [
+        0,
+        "PASS handoff pauses before cursor removal and settles pending mode before final text\r\nPASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes\r\nPASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation"
+      ],
+      "current-new-test": [
+        1,
+        "FAIL line 111: paints==1 && !frames && presentation_updated && !flush_count"
+      ],
+      "no-clean": [
+        1,
+        "FAIL line 89: routes==1 && paints==1 && frames==1 && shapes==1 && !presentation_updated && !errors"
+      ],
+      "no-dirty": [
+        1,
+        "FAIL line 146: !frames && !presentation_updated"
+      ],
+      "no-vga": [
+        1,
+        "FAIL line 89: routes==1 && paints==1 && frames==1 && shapes==1 && !presentation_updated && !errors"
+      ],
+      "restored": [
+        0,
+        "PASS handoff pauses before cursor removal and settles pending mode before final text\r\nPASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes\r\nPASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation"
+      ],
+      "swap": [
+        1,
+        "FAIL line 79: video_adapter==VGA"
+      ],
+      "xp-old-test": [
+        1,
+        "FAIL line 100: paints==1 && frames==1 && !presentation_updated && !flush_count"
+      ]
+    },
+    "overlay": {
+      "live": [
+        0,
+        "PASS Video7 surface readiness, restoration and batched publication"
+      ],
+      "no_begin": [
+        1,
+        "FAIL line 1155 error 0"
+      ],
+      "no_end": [
+        1,
+        "FAIL line 1157 error 0"
+      ],
+      "no_pointer": [
+        1,
+        "FAIL line 1157 error 0"
+      ],
+      "no_dirty": [
+        1,
+        "FAIL line 1155 error 0"
+      ],
+      "late_pointer": [
+        1,
+        "FAIL line 1157 error 0"
+      ]
+    },
+    "handoff": [
+      "request=0 pending=0 routes=0 rearms=0 mode=0 async=0 frames=1",
+      "request=0 pending=1 routes=2 rearms=0 mode=1 async=0 frames=1",
+      "request=1 pending=0 routes=0 rearms=0 mode=0 async=0 frames=1",
+      "request=1 pending=1 routes=2 rearms=2 mode=1 async=1 frames=1"
+    ],
+    "386": {
+      "cells": [
+        "PASS original software text cursor: masks, saved-position restore, page offset, conditional exclusion, off-screen exclusion; memory/geometry mocked",
+        "leave=0 handoff=0 cell=7041 saved=1 extra=0",
+        "leave=0 handoff=1 cell=0741 saved=0 extra=1",
+        "leave=1 handoff=0 cell=0741 saved=0 extra=0",
+        "leave=1 handoff=1 cell=0741 saved=0 extra=0"
+      ],
+      "diagnostics": [
+        "nt_graph.c(1111): fatal error C1189: #error:  PROBE1111",
+        "diag2.c(1114): fatal error C1189: #error:  PROBE1114"
+      ]
+    },
+    "486": {
+      "cells": [
+        "PASS original software text cursor: masks, saved-position restore, page offset, conditional exclusion, off-screen exclusion; memory/geometry mocked",
+        "leave=0 handoff=0 cell=7041 saved=1 extra=0",
+        "leave=0 handoff=1 cell=0741 saved=0 extra=1",
+        "leave=1 handoff=0 cell=0741 saved=0 extra=0",
+        "leave=1 handoff=1 cell=0741 saved=0 extra=0"
+      ],
+      "diagnostics": [
+        "nt_graph.c(1111): fatal error C1189: #error:  PROBE1111",
+        "diag2.c(1114): fatal error C1189: #error:  PROBE1114"
+      ]
+    },
+    "original_lines_1096_1114_difference": [
+      1106
+    ]
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "8c04db2b4adc010204c7ef28b179902fdc64091409e96601048cb749755f2222",
+    "test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c": "009776cf531e3e6f31fb8e82d9d18a4e5fec42ada153290228e464d412e301e2",
+    "tools/build/fixtures/blocked-video.cmake": "54a0e47af9ddea972490ba95e032e6fd1c23b5e9171c05274be3b56aa086530a",
+    "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c": "251a12421ea87b4f2b58bd55129a1850e0b0702afe2f3c315fbcbdea665ce926",
+    "tools/build/fixtures/original-mouse-tests.cmake": "3d307dbfaa3ed5af6277582ea71939da21f7558600b78ef5892eb45a80f46b5e"
+  },
+  "xp_blob_sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "04d2d0046f8b9e4a96f149e02cabf005be941e21a7918aeab6fb80f6eedcbf50"
+  }
+}

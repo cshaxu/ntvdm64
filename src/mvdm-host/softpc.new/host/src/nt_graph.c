@@ -949,12 +949,9 @@ void nt_graphics_tick(void)
                     (void)(*update_alg.calc_update)();
 
             flush_count = 0;
-            publish_text_update();
-#line 1111
         }
     }
 #endif // !NEC_98
-#line 1114
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/

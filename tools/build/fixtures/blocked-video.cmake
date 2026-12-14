@@ -22,6 +22,10 @@ endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/blocked_video_tick.inc" CONTENT "${video_body}" @ONLY)
 ntvdm_source_projection(video_handoff.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_event.c"
   "if (!ntvdm_console_video_async(FALSE))" "// Put Console back the way it was when we started up" "" TRUE)
+ntvdm_source_projection(video_adapters.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc/config.h"
+  "#define NO_ADAPTOR" "/* Floppy drive states" "" TRUE)
+ntvdm_source_projection(video_selection.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/config.c"
+  "case C_GFX_ADAPTER:" "case C_WIN_SIZE:" "" TRUE)
 fixture(blocked-video-tick CL test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c)
 set_property(TARGET blocked-video-tick_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX /TC)
 target_include_directories(blocked-video-tick_objects PRIVATE "${CMAKE_BINARY_DIR}")

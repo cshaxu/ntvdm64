@@ -26,6 +26,11 @@ static void VGA_graphics_cursor_undisplay(void) { ++vga_restores; }
 static void graphics_cursor_undisplay(void) { ++cga_restores; }
 static void hardware_text_cursor_undisplay(void) { ++other_restores; }
 #include "original_mouse_restore_dispatch.h"
+#define IFN1(t,x) (t x)
+#define MOUSE_CURSOR_DISPLAYED 0
+static int cursor_flag;
+static void cursor_display(void) { assert(0); }
+#include "original_mouse_route.h"
 int main(void)
 {
     const unsigned slot=163, other=2163;
@@ -35,7 +40,10 @@ int main(void)
     software_text_cursor.screen=0xffff; software_text_cursor.cursor=0x7700;
     cursor_status.position=(POINT_VALUE){24,16}; video_offset=0;
     cells[slot]=0x0741; cells[other]=0x1f42;
-    software_text_cursor_display(); cursor_undisplay();
+    software_text_cursor_display();
+    assert(cells[slot]==0x7041 && save_area_in_use);
+    mouse_pointer_route_changed(FALSE);
+    { unsigned previous=writes; mouse_pointer_route_changed(FALSE); assert(writes==previous); }
     assert(cells[slot]==0x0741 && !save_area_in_use && ega_restores==0);
     software_text_cursor_display(); hardware_text=0;
     cursor_undisplay();
