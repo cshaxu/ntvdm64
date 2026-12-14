@@ -34,8 +34,12 @@ COMMAND.COM next to the selected run16.exe. The installed WIN.CMD refreshes
 that PIF from the runtime it actually starts. No copy of COMMAND.COM is
 installed in the guest Windows directory.
 
-The installed PATCH contains WIN.CMD, PIF.EXE, WIN203.PIF, CONFIG.NT, AUTOEXEC.NT and
-SETVER.EXE. Root WIN.PIF and NT profiles match the Win1.01 package convention.
+Use `PATCH\WIN.CMD` to start Windows. Setup writes `WIN.PIF`, `CONFIG.NT`
+and `AUTOEXEC.NT` only inside the installed `PATCH`. The launcher refreshes
+those files for the selected DOSONLY option. The root keeps `PEHOOK16.EXE`
+and `PEHOST.PIF` for host program launches. If original Setup copied the
+temporary media CONFIG.NT, AUTOEXEC.NT or SETUP.PIF into the installed root,
+the helper removes only byte-identical copies. Other root profiles are left alone.
 The TEMP directory is created when needed. No diagnostic TSR is installed.
 
 APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehook16.exe and MOUSE.DRV

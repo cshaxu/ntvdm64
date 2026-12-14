@@ -76,11 +76,16 @@ if errorlevel 1 exit /b 1
   echo SET TMP=%ROOT%\PATCH\TEMP
   echo SET PATH=%ROOT%;%ROOT%\PATCH;%%SystemRoot%%\system32
 ) || exit /b 1
-"%PATCH%\PIF.EXE" create "%ROOT%\PATCH\WIN101.PIF" --title "Windows 1.01" --program "%ROOT%\WIN.COM" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
-copy /y "%ROOT%\PATCH\CONFIG.NT" "%ROOT%\CONFIG.NT" >nul || exit /b 1
-copy /y "%ROOT%\PATCH\AUTOEXEC.NT" "%ROOT%\AUTOEXEC.NT" >nul || exit /b 1
-copy /y "%ROOT%\PATCH\WIN101.PIF" "%ROOT%\WIN.PIF" >nul || exit /b 1
-if exist "%ROOT%\SETUP.EXE" "%PATCH%\PIF.EXE" create "%ROOT%\SETUP.PIF" --title "Windows 1.01 Setup" --program "%ROOT%\SETUP.EXE" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
+"%PATCH%\PIF.EXE" create "%ROOT%\PATCH\WIN.PIF" --title "Windows 1.01" --program "%ROOT%\WIN.COM" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
+rem Original Setup can copy the temporary media profile. Leave unrelated files alone.
+for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if exist "%ROOT%\%%F" (
+  "%SystemRoot%\System32\fc.exe" /b "%PATCH%\%%F" "%ROOT%\%%F" >nul
+  if errorlevel 2 exit /b 1
+  if not errorlevel 1 (
+    del /q "%ROOT%\%%F"
+    if exist "%ROOT%\%%F" exit /b 1
+  )
+)
 copy /y "%PATCH%\WIN.CMD" "%ROOT%\PATCH\WIN.CMD" >nul || exit /b 1
 copy /y "%PATCH%\PIF.EXE" "%ROOT%\PATCH\PIF.EXE" >nul || exit /b 1
 call "%PATCH%\ph16hlpr.cmd" "%ROOT%" "%RUN16%" || exit /b 1

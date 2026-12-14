@@ -11,13 +11,13 @@ Windows 1.01 NTVDM installer patch
    installed PATCH\WIN.CMD and its PIF/configuration files.
 4. Run installed PATCH\WIN.CMD. It resolves run16 from PATH.
 
-Media PATCH contains only SETUP.CMD, PIF.EXE, HASH.EXE and SETVER.EXE. APPLY.CMD
-gets PIF.EXE, HASH.EXE, SETVER.EXE and MOUSE.DRV from the repository release directory;
-its tool directory does not retain duplicate utility or mouse-driver copies. Its transient
-PIF/configuration files are removed on normal return, including an original
-Setup failure.
+Media PATCH contains SETUP.CMD, WIN.CMD, ph16hlpr.cmd, PEHOOK16.EXE,
+PIF.EXE, HASH.EXE, INI.EXE and SETVER.EXE. Setup removes its transient
+media profiles on normal return, including an original Setup failure.
+The installed WIN.PIF, CONFIG.NT and AUTOEXEC.NT live in PATCH only.
+PEHOST.PIF and PEHOOK16.EXE stay in the Windows root.
 
 No guest core image is patched directly. Original Setup is responsible for
 assembling WIN100.BIN from the root-level replacement MOUSE.DRV.
 
-To restore prepared media, run this tool's UNAPPLY.CMD and enter the same media root. It restores MOUSE.DRV.BAK directly and deletes the entire media PATCH directory, including user files.
+To restore prepared media, run this tool's UNAPPLY.CMD and enter the same media root. It restores MOUSE.DRV.BAK directly and removes patch helpers while preserving unrelated files.

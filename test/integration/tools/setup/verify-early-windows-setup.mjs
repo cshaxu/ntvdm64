@@ -42,7 +42,9 @@ async function batch(label, script, input, expected, env) {
         '"call ' + quote(script) + ' < ' + quote(filename) + '"'], { expected, env, verbatim: true });
 }
 async function viewPif(label, file, row) {
-    assert((await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/).includes(row), row);
+    const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
+    for (const expected of [row, 'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
+        'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
 }
 function media(name) {
     const directory = path.join(out, name);
@@ -57,7 +59,7 @@ function patchMedia(label, command, source, expected = 0) {
     return batch(label, path.join(tool, command + '.CMD'), source + '\r\n\r\n\r\n', expected);
 }
 async function setup(label, source, install, expected) {
-    const bin = path.join(out, 'bin-' + label);
+    const bin = path.join(out, 'b-' + path.basename(install));
     fs.mkdirSync(bin);
     fs.writeFileSync(path.join(bin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
     const fake = path.join(bin, 'run16.cmd');
@@ -76,6 +78,7 @@ async function setup(label, source, install, expected) {
         'if not "' + expected + '"=="0" exit /b ' + expected,
         'mkdir ' + quote(install) + ' >nul 2>nul',
         'echo [windows]>' + quote(path.join(install, 'WIN.INI')),
+        'for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if not exist "' + install + '\\%%F" copy /b "%~dp1%%F" "' + install + '\\%%F" >nul',
         'for %%F in (WIN.COM ' + kernel + '.BIN ' + kernel + '.OVL SETUP.EXE) do type nul > ' + quote(install).slice(0, -1) + '\\%%F"',
         'exit /b 0', ''
     ].join('\r\n'), 'ascii');
@@ -113,14 +116,21 @@ assert.equal(hash(mouse + '.BAK'), prior);
 for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
     'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
 await setup('setup', source, install, 0);
-requireFiles(install, ['setver-command.txt', 'WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'PEHOST.PIF', 'PEHOOK16.EXE']);
+requireFiles(install, ['setver-command.txt', 'PEHOST.PIF', 'PEHOOK16.EXE']);
+const rootProfiles = ['CONFIG.NT', 'AUTOEXEC.NT', 'WIN.PIF', 'SETUP.PIF'];
+function checkLayout() {
+    for (const name of rootProfiles) assert(!exists(path.join(install, name)), 'Unexpected root profile: ' + name);
+    assert.deepEqual(fs.readdirSync(guestPatch).filter(name => /\.pif$/i.test(name)), ['WIN.PIF']);
+}
 assert.match(read(path.join(install, 'WIN.INI')), /^run\s*=\s*PEHOOK16\.EXE\s*$/im);
 assert(!exists(path.join(patch, 'TEMP')));
 checkHelpers(patch);
 const guestPatch = path.join(install, 'PATCH');
-requireFiles(guestPatch, ['WIN' + Version + '.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'WIN.CMD', 'PIF.EXE', 'SETVER.EXE']);
-for (const file of [path.join(guestPatch, 'CONFIG.NT'), path.join(install, 'CONFIG.NT')]) assertConfig(file, false);
-await viewPif('installed-pif', path.join(guestPatch, 'WIN' + Version + '.PIF'), 'STANDARD.CLOSE_ON_EXIT=YES');
+requireFiles(guestPatch, ['WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'WIN.CMD', 'PIF.EXE', 'SETVER.EXE']);
+checkLayout();
+assertConfig(path.join(guestPatch, 'CONFIG.NT'), false);
+const chosenPif = path.join(guestPatch, 'WIN.PIF');
+await viewPif('installed-pif', chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
 assert.equal(hash(path.join(guestPatch, 'ph16hlpr.cmd')), hash(path.join(patch, 'ph16hlpr.cmd')));
 const launcher = path.join(guestPatch, 'WIN.CMD');
 assert.match(read(launcher), /^call "%RUN16%" /im);
@@ -139,16 +149,23 @@ fs.writeFileSync(upgrade, '@call ' + quote(path.join(patch, 'ph16hlpr.cmd')) + '
     quote(install) + ' ' + quote(path.join(launchBin, 'run16.exe')) + '\n');
 await batch('upgrade-startup', upgrade, '', 0, launchEnv);
 assert.match(read(winIni), /^run=KEEP\.EXE PEHOOK16\.EXE\s*$/im);
-const chosenPif = path.join(guestPatch, 'WIN.PIF');
 for (const [index, option] of ['', '0', '1', '0'].entries()) {
     await batch('launch-' + index, launcher, option + '\r\n', 0, launchEnv);
     assertConfig(path.join(guestPatch, 'CONFIG.NT'), option === '1', true);
     await viewPif('launch-pif-' + index, chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
+    await viewPif('pehost-' + index, path.join(install, 'PEHOST.PIF'), 'PROGRAM=' + path.join(launchBin, 'COMMAND.COM'));
+    checkLayout();
     assert(!exists(path.join(guestPatch, 'WINCFG')));
 }
 const beforeInvalid = hash(chosenPif);
 await batch('launch-invalid', launcher, '9\r\n', 4, launchEnv);
 assert.equal(hash(chosenPif), beforeInvalid);
+
+const custom = path.join(out, 'u');
+fs.mkdirSync(custom);
+for (const name of rootProfiles) fs.writeFileSync(path.join(custom, name), 'owner ' + name);
+await setup('custom-profiles', source, custom, 0);
+for (const name of rootProfiles) assert.equal(read(path.join(custom, name)), 'owner ' + name);
 
 fs.writeFileSync(path.join(patch, 'KEEP.TXT'), 'owner content');
 fs.mkdirSync(path.join(patch, 'TEMP'));
