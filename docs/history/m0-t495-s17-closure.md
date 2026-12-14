@@ -352,3 +352,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P83
 
 [Hook controls](../etc/evidence/t495-s17-p83.md) covered six groups. Ledger 3372 / 34813, retained 1835 / 8852. Single publication by owner instruction. S17 continues in P84.
+
+## Reopened P84
+
+[Hook controls](../etc/evidence/t495-s17-p84.md) covered twelve groups. Ledger 3372 / 34807, retained 1835 / 8846. Single publication by owner instruction. S17 continues in P85.

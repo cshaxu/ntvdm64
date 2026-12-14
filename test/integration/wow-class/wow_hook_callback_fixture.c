@@ -15,7 +15,7 @@ static unsigned enrollments, rollbacks, accepted_creations;
 /* Original-context service doubles only; production globals stay in wowhooks. */
 __declspec(thread) HOOKPARAMS vHookParams;
 __declspec(thread) INT viCurrentHookStateDataIndex;
-__declspec(thread) BOOL fThunkDDEmsg, fWhoCalled;
+__declspec(thread) BOOL fThunkDDEmsg;
 static wow_user_runtime_thread runtime;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL line=%d\n", __LINE__); } } while (0)
 
@@ -110,20 +110,21 @@ VOID WINAPI wow_user_borrow_leave_required(wow_user_borrow_scope *scope)
 }
 LONG WINAPI WowOriginalStdHookProc(INT code, LONG wp, LONG lp, INT index)
 {
-    HOOKPARAMS previous;
+    LONG previous;
     CHECK(task_depth && task_depth == borrow_depth);
     ++original_calls;
     vHookParams.nCode = code; vHookParams.wParam = wp; vHookParams.lParam = lp;
-    viCurrentHookStateDataIndex = index; fThunkDDEmsg = TRUE; fWhoCalled = TRUE;
+    viCurrentHookStateDataIndex = index; fThunkDDEmsg = TRUE;
     if (raise_original) RaiseException(0xe0447004u, 0, 0, NULL);
     if (index == 3) {
         CHECK(enrollments);
         return veto_creation ? 1 : 0;
     }
     if (index == 2) {
-        previous = vHookParams;
-        CHECK(WU32StdHookProc(1, 2, 3, 1) == 7);
-        CHECK(viCurrentHookStateDataIndex == 2 && !memcmp(&previous, &vHookParams, sizeof(previous)));
+        previous = vHookParams.lParam;
+        fThunkDDEmsg = FALSE;
+        CHECK(WU32StdHookProc(4, 5, 6, 1) == 16);
+        CHECK(viCurrentHookStateDataIndex == 2 && previous == vHookParams.lParam && !fThunkDDEmsg);
     }
     return code + wp + lp + index;
 }
@@ -163,7 +164,7 @@ int __cdecl main(void)
     __except (GetExceptionCode() == 0xe0447004u ?
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
     CHECK(caught && !task_depth && !borrow_depth);
-    CHECK(!viCurrentHookStateDataIndex && !fThunkDDEmsg && !fWhoCalled);
+    CHECK(!viCurrentHookStateDataIndex && !fThunkDDEmsg && !vHookParams.lParam);
     raise_original = FALSE;
     CHECK(WU32StdHookProc(1, 2, 3, 2) == 8 && original_calls == 4);
     CHECK(!task_depth && !borrow_depth);

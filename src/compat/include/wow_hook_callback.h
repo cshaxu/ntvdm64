@@ -2,10 +2,9 @@
 #define WOW_HOOK_CALLBACK_H
 #include <windows.h>
 typedef struct wow_hook_context {
-    INT code;
-    LONG wp, lp;
+    LONG lp;
     INT index;
-    BOOL dde, who;
+    BOOL dde;
 } wow_hook_context;
 typedef struct wow_hook_callbacks {
     void (WINAPI *capture)(wow_hook_context *);

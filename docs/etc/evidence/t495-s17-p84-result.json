@@ -1,0 +1,358 @@
+{
+  "decisions": {
+    "X07113": "Keep only the payload, hook index and DDE selector across suspended calls. Independent omissions fail nested assertions. Original parameters code and wp have no product reader and USER dispatch owns who_called. Hook type query remains for creation.",
+    "X07239": "WU32CallMsgFilter via getmsg16 must release partially acquired COPYDATA on allocation failure and copy exception. No normal unthunk at this boundary.",
+    "X07242": "WU32CallWindowProc via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07245": "WU32DefDlgProc via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07247": "WU32DefFrameProc via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07250": "WU32DefMDIChildProc via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07253": "WU32DefWindowProc via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07258": "WU32DispatchMessage via getmsg16 must release partially acquired COPYDATA on allocation failure and copy exception. No normal unthunk at this boundary.",
+    "X07268": "WU32PostAppMessage via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07272": "WU32PostMessage via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception. Separate DDE rollback order remains under review.",
+    "X07275": "WU32SendDlgItemMessage via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception.",
+    "X07277": "WU32SendMessage via ThunkMsg16 must release partially acquired COPYDATA on allocation failure and copy exception. A normal unthunk cannot cover a failed conversion or exception."
+  },
+  "entries": {
+    "X07113": {
+      "id": "X02570",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 2065,
+      "current_line": 2149,
+      "removed": 0,
+      "added": 24,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07239": {
+      "id": "X02643",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 115,
+      "current_line": 121,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07242": {
+      "id": "X02645",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 240,
+      "current_line": 252,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07245": {
+      "id": "X02647",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 351,
+      "current_line": 369,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07247": {
+      "id": "X02649",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 490,
+      "current_line": 514,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07250": {
+      "id": "X02651",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 601,
+      "current_line": 631,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07253": {
+      "id": "X02653",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 673,
+      "current_line": 709,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07258": {
+      "id": "X02656",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 740,
+      "current_line": 784,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07268": {
+      "id": "X02663",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1330,
+      "current_line": 1389,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07272": {
+      "id": "X02667",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1501,
+      "current_line": 1576,
+      "removed": 0,
+      "added": 16,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07275": {
+      "id": "X02669",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1775,
+      "current_line": 1868,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07277": {
+      "id": "X02671",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1948,
+      "current_line": 2047,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "c43d5918d",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "8AB11C61-A9D9-4E50-BD0A-2F773847D046",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "0A98DAF4FE0585BE2120F0D559F1446B1DF9BC3C425FF0466E7E3E4A1B2D00F2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D0E7C46DF25E58A3B0BBFB28B0E100B19A4AA1E40F27241D7A3E4040838764BC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "451DBFFBFABDF4D7F849ABF3B9733916021EDBAB32618CC2696DD3F393114594"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "D6BACC538C4EFDF74CB62BD7F220AB063430041DBB9B9819C59FE3C3A6AAC535"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "8B7760D7CDC585E0E76AA0D645617A813487DE129D50237E66FFEA44767465C3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "A4A2EF3053E3BD35BD12B86305D2629CFD86181117412F7FEAA155070B3755B1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "2E9BBDDDAD7AC4B51A5BAA9BFC1AD44E27BDD4D6B200CC68E1B28594A796C25C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "9021894ED84DCD8563FE2329B97200D91AD3D49B8CC3BBCC1754CDC008FC7BCB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "7667AAD7D3DE460F1CE472AE66D23A3BD81CB65E53329FC9EB30091FA868337E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "422805DD8C9DB69605E84F8B19251713DFC23B8CFAEDCF7E0ED6B2D4DE680831"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "093311D35F2E2905CE86E4EA3289C429ED7ADC3335FABE18D075B3E9BA5BEF51"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "113049FBCAEDE59C2A95E3BC3E7DBCBFDEB1BC780F248A6E7A4F941818494FBE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "AA0682C52662B4D320FAAC4B8AE6F0D58BBB6714BE579A00AFDF5032805EF027"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "46ABDA43F91D4D0568A087DF6F7799F4D2C86E8629B218EE46B20C98F069594F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "46ABDA43F91D4D0568A087DF6F7799F4D2C86E8629B218EE46B20C98F069594F"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1057,
+    "buildMs": 169868,
+    "executionMs": 89475,
+    "elapsedMs": 207530,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7264
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 790,
+    "verify": 856,
+    "held": 189
+  },
+  "controls": {
+    "206-baseline": [
+      "WOW_HOOK_CREATION_GUARD errors=0 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=0 calls=9 denied/normal/nested/exception checked"
+    ],
+    "206-drop_dde": [
+      "FAIL line=168",
+      "FAIL line=128",
+      "WOW_HOOK_CREATION_GUARD errors=2 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=2 calls=9 denied/normal/nested/exception checked"
+    ],
+    "206-drop_index": [
+      "FAIL line=168",
+      "FAIL line=128",
+      "WOW_HOOK_CREATION_GUARD errors=2 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=2 calls=9 denied/normal/nested/exception checked"
+    ],
+    "206-drop_lp": [
+      "FAIL line=128",
+      "WOW_HOOK_CREATION_GUARD errors=1 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=1 calls=9 denied/normal/nested/exception checked"
+    ],
+    "206-minimal": [
+      "WOW_HOOK_CREATION_GUARD errors=0 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=0 calls=9 denied/normal/nested/exception checked"
+    ],
+    "206-old_test": [
+      "FAIL line=166",
+      "WOW_HOOK_CREATION_GUARD errors=1 enrollment=6 accepted=1 rollback=4",
+      "WOW_HOOK_CALLBACK_SCOPE errors=1 calls=9 denied/normal/nested/exception checked"
+    ]
+  },
+  "creation": [
+    "WOW_HOOK_CREATION_GUARD errors=0 enrollment=6 accepted=1 rollback=4",
+    "WOW_HOOK_CALLBACK_SCOPE errors=0 calls=9 denied/normal/nested/exception checked"
+  ],
+  "ownership": [
+    "route=0 variant=0 mode=0 live=0 nodes=0 caught=0 failed=1",
+    "route=0 variant=0 mode=1 live=0 nodes=0 caught=0 failed=1",
+    "route=0 variant=0 mode=2 live=0 nodes=0 caught=1 failed=0",
+    "route=0 variant=0 mode=3 live=0 nodes=0 caught=1 failed=0",
+    "route=0 variant=0 mode=4 live=0 nodes=0 caught=0 failed=0",
+    "route=0 variant=1 mode=0 live=1 nodes=0 caught=0 failed=1",
+    "route=0 variant=1 mode=1 live=2 nodes=0 caught=0 failed=1",
+    "route=0 variant=1 mode=2 live=2 nodes=0 caught=1 failed=0",
+    "route=0 variant=1 mode=3 live=3 nodes=1 caught=1 failed=0",
+    "route=0 variant=1 mode=4 live=0 nodes=0 caught=0 failed=0",
+    "route=0 variant=2 mode=0 live=0 nodes=0 caught=0 failed=1",
+    "route=0 variant=2 mode=1 live=0 nodes=0 caught=0 failed=1",
+    "route=0 variant=2 mode=2 live=2 nodes=0 caught=1 failed=0",
+    "route=0 variant=2 mode=3 live=3 nodes=1 caught=1 failed=0",
+    "route=0 variant=2 mode=4 live=0 nodes=0 caught=0 failed=0",
+    "route=1 variant=0 mode=0 live=0 nodes=0 caught=0 failed=1",
+    "route=1 variant=0 mode=1 live=0 nodes=0 caught=0 failed=1",
+    "route=1 variant=0 mode=2 live=0 nodes=0 caught=1 failed=0",
+    "route=1 variant=0 mode=3 live=0 nodes=0 caught=1 failed=0",
+    "route=1 variant=0 mode=4 live=0 nodes=0 caught=0 failed=0",
+    "route=1 variant=1 mode=0 live=1 nodes=0 caught=0 failed=1",
+    "route=1 variant=1 mode=1 live=2 nodes=0 caught=0 failed=1",
+    "route=1 variant=1 mode=2 live=2 nodes=0 caught=1 failed=0",
+    "route=1 variant=1 mode=3 live=3 nodes=1 caught=1 failed=0",
+    "route=1 variant=1 mode=4 live=3 nodes=1 caught=0 failed=0",
+    "route=1 variant=2 mode=0 live=0 nodes=0 caught=0 failed=1",
+    "route=1 variant=2 mode=1 live=0 nodes=0 caught=0 failed=1",
+    "route=1 variant=2 mode=2 live=2 nodes=0 caught=1 failed=0",
+    "route=1 variant=2 mode=3 live=3 nodes=1 caught=1 failed=0",
+    "route=1 variant=2 mode=4 live=3 nodes=1 caught=0 failed=0"
+  ],
+  "markers": [
+    "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+    "QUEUE_SELECTOR cases=24 owners=3 modes=4 errors=0 full_queue_proof=0 guest_proof=0",
+    "REVERSE_SELECTOR cases=16 families=2 modes=4 errors=0 guest_proof=0",
+    "COPYDATA_LIFETIME errors=0 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+  ]
+}
