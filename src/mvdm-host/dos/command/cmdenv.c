@@ -402,16 +402,12 @@ VOID cmdGetInitEnvironment(VOID)
             }
             cchInitEnvironment = 0;
         }
-        if (VDMForWOW && lpszzInitEnvironment != NULL) {
-            ULONG projectedBytes = cchInitEnvironment;
-            if (!mvdm_softpc_project_wow_initial_environment(
-                    &lpszzInitEnvironment, &projectedBytes) ||
-                projectedBytes + cbComSpec >= 0x8000u) {
-                RcErrorDialogBox(EG_ENVIRONMENT_ERR, NULL, NULL);
-                TerminateVDM();
-                return;
-            }
-            cchInitEnvironment = (WORD)projectedBytes;
+        if (VDMForWOW && lpszzInitEnvironment &&
+            !mvdm_softpc_project_wow_initial_environment(&lpszzInitEnvironment,
+                                                         &cchInitEnvironment, cbComSpec)) {
+            RcErrorDialogBox(EG_ENVIRONMENT_ERR, NULL, NULL);
+            TerminateVDM();
+            return;
         }
 #line 402
     }

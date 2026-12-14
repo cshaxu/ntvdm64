@@ -3,8 +3,8 @@
 #include <stdlib.h>
 #include "include/system_root.h"
 
-DWORD common_guest_environment_root(PCSTR input,DWORD bytes,PCSTR root,
-    PSTR *output,DWORD *output_bytes)
+static DWORD project_root(PCSTR input,DWORD bytes,PCSTR root,
+    PSTR *output,DWORD *output_bytes,BOOL boot,WORD comspec_bytes)
 {
     static const char prefix[]="SYSTEMROOT=";
     DWORD offset=0;
@@ -31,8 +31,9 @@ DWORD common_guest_environment_root(PCSTR input,DWORD bytes,PCSTR root,
     while(root_bytes && (root[root_bytes-1u]=='\\' || root[root_bytes-1u]=='/'))--root_bytes;
     if(!root_bytes)return ERROR_INVALID_PARAMETER;
     total=kept+sizeof(prefix)-1u+root_bytes+2u;
-    if(total>=65535u)return ERROR_BUFFER_OVERFLOW;
-    copy=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,total+1u);
+    if(total>=65535u || (boot && total+comspec_bytes>=0x8000u))
+        return ERROR_BUFFER_OVERFLOW;
+    copy=boot ? calloc(total,1) : HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,total+1u);
     if(!copy)return ERROR_NOT_ENOUGH_MEMORY;
     destination=copy;
     for(offset=0;input[offset];offset+=(DWORD)entry) {
@@ -47,12 +48,18 @@ DWORD common_guest_environment_root(PCSTR input,DWORD bytes,PCSTR root,
     return ERROR_SUCCESS;
 }
 
+DWORD common_guest_environment_root(PCSTR input,DWORD bytes,PCSTR root,
+    PSTR *output,DWORD *output_bytes)
+{
+    return project_root(input,bytes,root,output,output_bytes,FALSE,0);
+}
+
 /* WOW's kernel obtains SYSTEMROOT from the initial guest PDB, before the
  * first submitted Win16 record. Keep the original saved/native environment
  * untouched: only replace the finished guest MULTI_SZ before its copy. */
-int mvdm_softpc_project_wow_initial_environment(char **environment,unsigned long *bytes)
+int mvdm_softpc_project_wow_initial_environment(char **environment,WORD *bytes,WORD comspec_bytes)
 {
-    char root[MAX_PATH],short_root[MAX_PATH],*projected=NULL,*copy;
+    char root[MAX_PATH],short_root[MAX_PATH],*projected=NULL;
     DWORD error,length,projected_bytes=0;
     if(!environment || !*environment || !bytes){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
     error=compat_system_root_a(root,sizeof(root));
@@ -60,13 +67,10 @@ int mvdm_softpc_project_wow_initial_environment(char **environment,unsigned long
     length=GetShortPathNameA(root,short_root,sizeof(short_root));
     if(!length)return 0;
     if(length>=sizeof(short_root)){SetLastError(ERROR_FILENAME_EXCED_RANGE);return 0;}
-    error=common_guest_environment_root(*environment,*bytes,short_root,&projected,&projected_bytes);
+    error=project_root(*environment,*bytes,short_root,&projected,&projected_bytes,
+                       TRUE,comspec_bytes);
     if(error){SetLastError(error);return 0;}
-    copy=malloc(projected_bytes);
-    if(!copy){HeapFree(GetProcessHeap(),0,projected);SetLastError(ERROR_NOT_ENOUGH_MEMORY);return 0;}
-    memcpy(copy,projected,projected_bytes);
-    HeapFree(GetProcessHeap(),0,projected);
     free(*environment);
-    *environment=copy;*bytes=projected_bytes;
+    *environment=projected;*bytes=(WORD)projected_bytes;
     return 1;
 }

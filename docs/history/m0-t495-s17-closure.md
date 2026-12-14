@@ -528,3 +528,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P127
 
 [NTVDMD calling conventions and register ownership](../etc/evidence/t495-s17-p127.md) reviewed 25 points. Ledger 3366 / 34597, retained 1831 / 8658. S17 continues in P128.
+
+## Reopened P128
+
+[COMMAND paths and WOW boot environment](../etc/evidence/t495-s17-p128.md) reviewed 11 points. Ledger 3366 / 34593, retained 1831 / 8654. S17 continues in P129.
