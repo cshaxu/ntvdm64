@@ -1,0 +1,109 @@
+/* Exercise the current stream exit and route owners together. Console I/O
+ * and VGA operations record order without selecting a screen route. */
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define GLOBAL
+#define WINDOWED 0
+#define FULLSCREEN 1
+#define STREAM_IO 2
+#define GRAPHICS 1
+#define VGA_WIDTH 80
+#define note_entrance0(name) ((void)0)
+#define DisplayErrorTerm(...) abort()
+#define ErrorExit() abort()
+#define GetConsoleMode(handle,mode) (*(mode) = 3, TRUE)
+#define SetConsoleMode(handle,mode) TRUE
+#undef CreateEvent
+#define CreateEvent(...) ((HANDLE)1)
+#define RegisterConsoleVDM(...) (step('R'), textBufferSize.X == 80 && textBufferSize.Y == 50)
+
+typedef unsigned char UTINY;
+static struct { DWORD ScreenState, ModeType, Focus; HANDLE FocusEvent, ActiveOutputBufferHandle; } sc;
+static COORD textBufferSize;
+static CONSOLE_SCREEN_BUFFER_INFO ConsBufferInfo;
+static int ConsoleNoUpdates, ConsoleInitialised, stdoutRedirected, ConTopLine, ConVGAHeight;
+static int StartupCharHeight, stream_io_enabled, host_stream_io_enabled, requested, rows;
+static int enables, enabled_windowed;
+static char trace[32];
+static void step(char op)
+{
+    size_t n = strlen(trace);
+    if (n + 1 >= sizeof(trace)) abort();
+    trace[n] = op;
+    trace[n + 1] = 0;
+}
+static void stream_io_update(void) { step('S'); }
+static void disable_gfx_update_routines(void) { step('D'); }
+static void enable_gfx_update_routines(void)
+{
+    step('E');
+    ++enables;
+    enabled_windowed = sc.ScreenState == WINDOWED && ConsoleNoUpdates;
+}
+static void calcScreenParams(USHORT *height, USHORT *lines)
+{
+    step('G');
+    *height = rows > 28 ? 8 : rows == 28 ? 14 : 16;
+    *lines = (USHORT)rows;
+}
+static void choose_display_mode(void) { step('M'); }
+static void copyConsoleToRegen(int x, int y, int width, int height)
+{
+    if (x || y || width != VGA_WIDTH || height != rows) abort();
+    step('C');
+}
+static void setVDMCursorPosition(UTINY height, PCOORD pos)
+{
+    if (height != StartupCharHeight || pos->Y != rows - 1) abort();
+    step('P');
+}
+static void MouseAttachMenuItem(HANDLE menu)
+{
+    if (!host_stream_io_enabled || sc.ScreenState != WINDOWED) abort();
+    step('A');
+}
+static int NtvdmConsoleTextRequested(BOOL *value) { *value = requested; return 1; }
+static int ntvdm_console_video_async(int active) { step('V'); return active && !host_stream_io_enabled; }
+static void nt_mark_screen_refresh(void) { step('F'); }
+static void nt_cursor_size_changed(int x, int y) { step('T'); }
+
+@CALLBACK@
+
+#define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed line %d: %s\n",__LINE__,#x); return 1; } } while (0)
+enum { DIRECT, REQUESTED, BYPASS };
+static int exercise(int path)
+{
+    trace[0] = 0;
+    enables = enabled_windowed = ConsoleNoUpdates = ConsoleInitialised = 0;
+    host_stream_io_enabled = stream_io_enabled = TRUE;
+    sc.ScreenState = STREAM_IO;
+    ConsBufferInfo.dwCursorPosition.Y = (SHORT)(rows + 8);
+    requested = path == REQUESTED;
+    if (path == DIRECT) disable_stream_io();
+    else CHECK(original_text_video_sync_route());
+    if (path == BYPASS) {
+        CHECK(!trace[0] && stream_io_enabled && host_stream_io_enabled && sc.ScreenState == STREAM_IO);
+        return 0;
+    }
+    CHECK(enables == 1 && enabled_windowed && !ConsoleNoUpdates);
+    CHECK(ConsoleInitialised && !host_stream_io_enabled && !stream_io_enabled);
+    CHECK(sc.ScreenState == (requested ? FULLSCREEN : WINDOWED));
+    CHECK(!strcmp(trace, requested ? "SRDGMCPEAVFT" : "SRDGMCPEA"));
+    return 0;
+}
+int main(void)
+{
+    const int sizes[] = {22, 25, 28, 43, 50};
+    for (unsigned i = 0; i < ARRAYSIZE(sizes); ++i) {
+        rows = sizes[i];
+        for (stdoutRedirected = 0; stdoutRedirected <= 1; ++stdoutRedirected)
+            for (sc.ModeType = 0; sc.ModeType <= GRAPHICS; ++sc.ModeType)
+                for (int path = DIRECT; path <= BYPASS; ++path)
+                    if (exercise(path)) return 1;
+    }
+    puts("PASS stream exit enables windowed updates before route selection");
+    return 0;
+}

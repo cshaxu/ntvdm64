@@ -142,11 +142,15 @@ Object.assign(profiles, {
         ['font', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_font.c.in',
             host + 'nt_fulsc.c', 'PASS font restoration and same-height downloaded glyph preservation',
             /failed line \d+: cell_height==heights\[i\] && font_height==heights\[i\]/],
+        ['stream', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_stream.c.in',
+            [host + 'nt_fulsc.c', host + 'nt_det.c', host + 'nt_graph.c', 'src/mvdm-host/softpc.new/base/video/video.c'],
+            'PASS stream exit enables windowed updates before route selection',
+            /failed line \d+: enables == 1 && enabled_windowed && !ConsoleNoUpdates/],
         ['startup', 'ntvdm-exe', 'test/ntvdm-exe/softpc/presentation_startup.c.in',
             'src/ntvdm-exe/softpc/mvdm_standalone_worker.c', 'PASS native Window, frame-only VM, disabled option and startup errors',
             /failed line \d+: StreamIoSwitchOn/]
     ].map(([kind, unitComponent, source, owner, pass, control]) => ['presentation-contract-' + kind, {
-        unitComponent, after: [owner], cases: [
+        unitComponent, after: [owner].flat(), cases: [
             one('presentation-' + kind + '-fixed', [pass], { source }),
             one('presentation-' + kind + '-regression-control', [control], { source, exit: 1 })
         ]

@@ -3590,3 +3590,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P148](evidence/t495-s17-p148.md) recovers the guarded DSP stop and verifies DMA stride.
 - [T495 S17 P149](evidence/t495-s17-p149.md) restores both XP FM service calls.
 - [T495 S17 P150](evidence/t495-s17-p150.md) consolidates client headers across eleven build configurations.
+- [T495 S17 P151](evidence/t495-s17-p151.md) verifies stream exit and WOW task cancellation.

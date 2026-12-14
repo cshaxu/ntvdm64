@@ -4205,8 +4205,6 @@ DWORD W32HungAppNotifyThread(UINT htaskKill)
     } else { // task not found
 
         LOGDEBUG(LOG_ALWAYS,("W32HungAppNotifyThread: Task already Terminated \n"));
-        ExitThread(ERROR_CANCELLED);
-#line 4197
 
     }
 

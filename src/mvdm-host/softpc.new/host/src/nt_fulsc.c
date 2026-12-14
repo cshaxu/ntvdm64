@@ -3885,7 +3885,7 @@ void host_disable_stream_io(void)
     setVDMCursorPosition((UTINY)StartupCharHeight,
                                 &ConsBufferInfo.dwCursorPosition);
 
-#line 3856
+    if (sc.ScreenState == WINDOWED)
         enableUpdates();
 
     MouseAttachMenuItem(sc.ActiveOutputBufferHandle);

@@ -616,3 +616,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P150
 
 [Client headers](../etc/evidence/t495-s17-p150.md) remove three redundant lines. Effective 1824 / 8565. Dual 8C41538E, 1075 units.
+
+## Reopened P151
+
+[Stream exit and WOW notification](../etc/evidence/t495-s17-p151.md) restore two XP points. Effective 1822 / 8563. Dual B620CDFB, 1079 units and Full 37/37.
