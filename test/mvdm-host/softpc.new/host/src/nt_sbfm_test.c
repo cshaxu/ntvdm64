@@ -65,6 +65,12 @@ int main(void)
             ResetFM();
             if (!OpenFMDevice() || FMActive) return 1;
             if ((HFM != NULL) != (scenario == 3)) return 2;
+            FMRegisterSelect(0x20);
+            FMDataWrite(0x01);
+            if (Position != 2) return 7;
+            FMRegisterSelect(0xb0);
+            FMDataWrite(0x20);
+            if (Position != 0) return 8;
             FMRegisterSelect(AD_MASK);
             FMDataWrite(0x80);
             FMStatusRead(&status);

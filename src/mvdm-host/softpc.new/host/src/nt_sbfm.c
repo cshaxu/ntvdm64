@@ -269,13 +269,13 @@ Return Value:
 
             MixerSetMidiVolume(0x8);        // set to default volume
             ServiceData.Action =  ADLIB_DIRECT_IO;
-            FMActive = NT_SUCCESS(NtVdmControl(VdmAdlibEmulation, &ServiceData));
+            NtVdmControl(VdmAdlibEmulation, &ServiceData);
             dprintf2(("Direct IO access for Adlib"));
         }
     }
     if (HFM == NULL) {
         ServiceData.Action =  ADLIB_KERNEL_EMULATION;
-        FMActive = NT_SUCCESS(NtVdmControl(VdmAdlibEmulation, &ServiceData));
+        NtVdmControl(VdmAdlibEmulation, &ServiceData);
         dprintf2(("Kernel mode emulation for Adlib"));
     }
 
