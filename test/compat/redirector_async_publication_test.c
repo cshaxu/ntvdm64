@@ -56,9 +56,10 @@ static int acquire_location(const mvdm_guest_location *location, uint32_t count,
     uint32_t address = (uint32_t)location->segment * 16u + location->offset;
     if (!location->valid || address > sizeof(memory.bytes) ||
             count > sizeof(memory.bytes) - address ||
-            (address == 0x100 && count > memory.request_limit) ||
-            !guest_memory_lease_prepare(context, address, count, access, &out->lease, &out->bytes))
-        return 0;
+            (address == 0x100 && count > memory.request_limit)) return 0;
+    out->lease = guest_memory_lease_prepare(context, address, count, access);
+    if (!out->lease) return 0;
+    out->bytes = out->lease->bounce;
     memcpy(out->bytes, memory.bytes + address, count);
     guest_memory_lease_publish(context, out->lease, address, count, access);
     return 1;

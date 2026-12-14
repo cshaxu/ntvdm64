@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P89 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P90 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P89 |
+| Identifier Mode | Ordinary T495 S17 P90 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Audit SAS guest memory lease and copy paths |
+| Objective | Audit pending NT keyboard event return differences |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P89 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P90 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P88](../etc/evidence/t495-s17-p88.md) reviewed SAS access and width. Retained 1835 / 8838. Single publication 29F3A47B. Owner reserves O:/WINNT until the override is lifted.
+[P89](../etc/evidence/t495-s17-p89.md) simplified SAS lease preparation. Retained 1835 / 8830. Single publication 8077097A. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S10 closed, S11 admitted](../proposals/proposal-win95-setup-installation-001.md).** Keep XP warnings. Retire first-login investigation after owner desktop acceptance. S11 P1 found a reset before either prompt. Diagnostic EDIT.COM exposed a host path and stale window. Restart stays manual. T495 retains the single local execution slot.
 

@@ -1935,7 +1935,6 @@ GLOBAL IBOOL c_sas_PigCmpPage IFN3(IU32, src, IU8 *, dest, IU32, len)
 {
 	return(FALSE);
 }
-/* Checked SAS provider; approved T483 S14 ownership adaptation. */
 int mvdm_softpc_guest_memory_range_valid(uint32_t address,
     uint32_t byte_count, int write)
 {
@@ -1992,17 +1991,17 @@ int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
     guest_memory_lease **lease_out, uint8_t **bytes_out)
 {
     guest_memory_lease *lease;
-    uint8_t *bytes;
     *lease_out = NULL;
     *bytes_out = NULL;
-    if (!guest_memory_lease_prepare(context, address, byte_count, access, &lease, &bytes)) return 0;
-    if (byte_count != 0u && !mvdm_softpc_guest_memory_read(context, address, bytes, byte_count)) {
+    lease = guest_memory_lease_prepare(context, address, byte_count, access);
+    if (!lease) return 0;
+    if (byte_count && !mvdm_softpc_guest_memory_read(context, address, lease->bounce, byte_count)) {
         guest_memory_lease_discard(lease);
         return 0;
     }
     guest_memory_lease_publish(context, lease, address, byte_count, access);
     *lease_out = lease;
-    *bytes_out = bytes;
+    *bytes_out = lease->bounce;
     return 1;
 }
 int ccpu_guest_memory_release(guest_memory_lease_context *context,
@@ -2048,17 +2047,13 @@ static int release(compat_host_context *owner, guest_memory_lease *lease,
 int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,
     uint32_t access, guest_memory_lease **lease_out, uint8_t **bytes_out)
 {
-    compat_host_context *owner = compat_host_context_current();
-
-    return acquire(owner, address, byte_count, access,
-        lease_out, bytes_out);
+    return acquire(compat_host_context_current(), address, byte_count,
+        access, lease_out, bytes_out);
 }
 
 int mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
 {
-    compat_host_context *owner = compat_host_context_current();
-
-    return release(owner, lease, commit);
+    return release(compat_host_context_current(), lease, commit);
 }
 
 static int copy_guest_memory(uint32_t address, uint8_t *destination,
@@ -2122,16 +2117,13 @@ int mvdm_guest_location_acquire_vm(mvdm_guest_location const *location,
     uint32_t linear_base, uint32_t byte_count, uint32_t access,
     mvdm_guest_location_lease *lease_out)
 {
-    compat_host_context *instance = compat_host_context_current();
     uint32_t address;
 
     memset(lease_out, 0, sizeof(*lease_out));
     if (location == NULL || location->valid != 1u) return 0;
     address = ((uint32_t)location->segment << 4) + location->offset;
     if (linear_base > UINT32_MAX - address) return 0;
-    address += linear_base;
-
-    return acquire(instance, address, byte_count, access,
+    return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,
         &lease_out->lease, &lease_out->bytes);
 }
 

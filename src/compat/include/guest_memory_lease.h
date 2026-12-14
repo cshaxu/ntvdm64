@@ -27,9 +27,8 @@ typedef struct guest_memory_lease_context {
 int guest_memory_lease_context_valid(const guest_memory_lease_context *context);
 int guest_memory_lease_begin(guest_memory_lease_context *context);
 void guest_memory_lease_end(guest_memory_lease_context *context);
-int guest_memory_lease_prepare(guest_memory_lease_context *context,
-    uint32_t address, uint32_t byte_count, uint32_t access,
-    guest_memory_lease **lease_out, uint8_t **bytes_out);
+guest_memory_lease *guest_memory_lease_prepare(guest_memory_lease_context *context,
+    uint32_t address, uint32_t byte_count, uint32_t access);
 void guest_memory_lease_publish(guest_memory_lease_context *context,
     guest_memory_lease *lease, uint32_t address, uint32_t byte_count, uint32_t access);
 int guest_memory_lease_validate(guest_memory_lease_context *context,

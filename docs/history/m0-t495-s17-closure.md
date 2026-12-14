@@ -372,3 +372,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P88
 
 [SAS controls](../etc/evidence/t495-s17-p88.md) covered ten groups. Ledger 3372 / 34798, retained 1835 / 8838. Single publication by owner instruction. S17 continues in P89.
+
+## Reopened P89
+
+[SAS lease controls](../etc/evidence/t495-s17-p89.md) covered X01101. Ledger 3372 / 34790, retained 1835 / 8830. Single publication by owner instruction. S17 continues in P90.

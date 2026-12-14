@@ -1,0 +1,341 @@
+{
+  "decisions": {
+    "X01101": "Kept the page preflight and stable copy owner. Single-result lease preparation and direct current-owner forwarding reduce the insertion from 213 to 205 lines. Equivalence of a no-bounce bulk copy is still open."
+  },
+  "entries": {
+    "X01101": {
+      "id": "X00520",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": 1960,
+      "current_line": 1938,
+      "removed": 0,
+      "added": 205,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "5fff9dc5c",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "8077097A-AD48-4C3C-BD96-893700468BAB",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "906A08801E8CC4C0CED03477B87544C2A7E6987C255730963CB78D0196F96887"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D3861B321383853E167F8C52DA731FFA4D88C0E06DB72B29E93F2BED69AF229A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "9957368CD2A5D1B63091DC81375A2051C6202D758AB27020A8519B9F9BA3FDC9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E4F4629291C2220A9B4FB23B34A5C56E763E9BCAC690002A8EAE87F7B0250FF3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "B651C86EF3E61A783B3DD0C173C94207C0462A0BFD4391FBFF26F703E48B4D95"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "43233DE636014A1E23893506C4B6E2F1D41E6678B051B084862CEBA1C0CDF6AB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "336821DC0D1F8B83672936D587A96099DF2DAA201956748D0FF2A7CD518E4F65"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "1EE06DF54183AC1CF2324885635711D5CFB6B9881C83FC218C15A73B6CEE8BF8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "5624973BC67043918F1EDFD3F9835CEC0B72E4E6E2C5752A3C32D7F94D5022A2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "CC39FA0D3357869E8D19DDE6A9AC1ABE2D46AC2572DE833DF2C3440308560BAE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "0604D6F89F582CBC1B4DA0F11E8A24923185B74B5433E133D093443E02CBFA15"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "AA5473F4F7AFB9CAC51F8825E2C8EB88E68D35CE4BF1BE22BE45326353F63BA3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "265DF00483307E710B5270B4256365C99C53A53A15106CF2DE27233CC8F45B2C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "E82FBDCFA799B8FD67C6870CDE81693BC6F972DFEA576FF0F3E1173D54D13861"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "E82FBDCFA799B8FD67C6870CDE81693BC6F972DFEA576FF0F3E1173D54D13861"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 23953,
+    "buildMs": 288009,
+    "executionMs": 122183,
+    "elapsedMs": 379467,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7247
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 827,
+    "verify": 819,
+    "held": 189
+  },
+  "softpc": "f876d165",
+  "targeted": [
+    {
+      "lane": "native-contracts",
+      "cpuProfile": "spc486",
+      "profile": "redirector-async",
+      "case": "result",
+      "architecture": "x86",
+      "component": "compat",
+      "elapsedMs": 135,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "native-contracts",
+      "cpuProfile": "spc486",
+      "profile": "redirector-async",
+      "case": "result",
+      "architecture": "x64",
+      "component": "compat",
+      "elapsedMs": 90,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_lease_boundary_test",
+      "architecture": "x86",
+      "component": "compat",
+      "elapsedMs": 154,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_lease_test",
+      "architecture": "x86",
+      "component": "ntvdm-exe",
+      "elapsedMs": 133,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_coordination_test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 151,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_location_test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 145,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_lease_boundary_test",
+      "architecture": "x64",
+      "component": "compat",
+      "elapsedMs": 108,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_lease_test",
+      "architecture": "x64",
+      "component": "ntvdm-exe",
+      "elapsedMs": 98,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_memory_coordination_test",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 122,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "guest-memory",
+      "case": "guest_location_test",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 109,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "guest-memory",
+      "case": "guest_memory_coordination_test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 151,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "guest-memory",
+      "case": "guest_location_test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 132,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "guest-memory",
+      "case": "guest_memory_coordination_test",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 98,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "guest-memory",
+      "case": "guest_location_test",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 92,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDelta": [
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
+  ],
+  "controls": {
+    "base": "LEASE_BOUNDARY_PASS checks=71",
+    "candidate": "LEASE_BOUNDARY_PASS checks=71",
+    "direct": "LEASE_BOUNDARY_FAIL line=107 checks=42",
+    "rebind": "LEASE_BOUNDARY_FAIL line=122 checks=50"
+  },
+  "xp_blob_sha256": "1673d63843341ed4861a1cada87e9c62bcc8d020587e68638fb97a663fceaab5",
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "c1e821fd3649d2a8940d41d77437537e9817a32dcddb350fbd3f489dbbfd2a86",
+    "src/compat/guest_memory_lease.c": "ae05736537eea4edd2fce24c898057ae12c835574cd8efd9e4ddecf488009639",
+    "src/compat/include/guest_memory_lease.h": "5afffa0a4c14c3faea77b86c015d0abb180fd02e573c6320cfc0b01a20ea3a60",
+    "test/compat/guest_memory_lease_boundary_test.c": "e8f701ced916ee23ba39e75877364e9d613d649c95442534f034b7ca58337006",
+    "test/compat/redirector_async_publication_test.c": "ea176faf2e76822e067153257e3ffcd7dc99bbacc407a7090f6b7d5e90a1f390",
+    "test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c": "66665978ade0c09e432e20ea1017c04a13d6f896d1067b8ae41eb8ca9035a59a"
+  }
+}

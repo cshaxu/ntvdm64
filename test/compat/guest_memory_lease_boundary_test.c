@@ -13,7 +13,6 @@ int main(void)
     guest_memory_lease *lease, *slots[GUEST_MEMORY_LEASE_MAXIMUM];
     guest_memory_lease foreign = {0};
     mvdm_guest_location location = {0};
-    uint8_t *bytes;
     unsigned checks = 0, i;
 
     CHECK(!mvdm_guest_location_from_far_value(NULL, 0x89ab0123u));
@@ -22,39 +21,43 @@ int main(void)
     CHECK(mvdm_guest_location_set_real_mode(&location, 0u, UINT16_MAX));
     CHECK(location.valid && location.segment == 0u && location.offset == UINT16_MAX);
 
+    CHECK(!guest_memory_lease_prepare(NULL, 0, 1, GUEST_MEMORY_ACCESS_READ));
+    CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ));
     CHECK(!guest_memory_lease_begin(NULL));
     CHECK(guest_memory_lease_begin(&a));
     CHECK(!guest_memory_lease_begin(&a));
     CHECK(guest_memory_lease_begin(&b));
     CHECK(a.epoch == b.epoch);
-    CHECK(!guest_memory_lease_prepare(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
-    CHECK(!lease && !bytes);
-    CHECK(!guest_memory_lease_prepare(&a, 0, 1, 0, &lease, &bytes));
-    CHECK(guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(!guest_memory_lease_prepare(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ));
+    CHECK(!guest_memory_lease_prepare(&a, 0, 1, 0));
+    lease = guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE);
+    CHECK(lease);
     /* Preparing storage must not publish a live lease before C hydration. */
-    CHECK(!lease->active && lease->bounce == bytes);
+    CHECK(!lease->active && lease->bounce);
     CHECK(!guest_memory_lease_validate(&a, lease));
     guest_memory_lease_discard(lease);
     CHECK(!lease->active && !lease->bounce);
-    CHECK(guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
-    bytes[0] = 0x42;
+    lease = guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE);
+    CHECK(lease);
+    lease->bounce[0] = 0x42;
     guest_memory_lease_publish(&a, lease, 8, 2, GUEST_MEMORY_ACCESS_WRITE);
     CHECK(guest_memory_lease_validate(&a, lease));
     CHECK(!guest_memory_lease_validate(&b, lease));
     CHECK(!guest_memory_lease_validate(&a, &foreign));
     CHECK(!guest_memory_lease_validate(&a, (guest_memory_lease *)1));
-    CHECK(lease->bounce == bytes && bytes[0] == 0x42);
+    CHECK(lease->bounce[0] == 0x42);
     guest_memory_lease_discard(lease);
     CHECK(!guest_memory_lease_validate(&a, lease));
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i) {
-        CHECK(guest_memory_lease_prepare(&a, i, 1, GUEST_MEMORY_ACCESS_WRITE, &slots[i], &bytes));
+        slots[i] = guest_memory_lease_prepare(&a, i, 1, GUEST_MEMORY_ACCESS_WRITE);
+        CHECK(slots[i]);
         guest_memory_lease_publish(&a, slots[i], i, 1, GUEST_MEMORY_ACCESS_WRITE);
     }
-    CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
-    CHECK(!lease && !bytes);
+    CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ));
     guest_memory_lease_discard(slots[3]);
-    CHECK(guest_memory_lease_prepare(&a, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
-    CHECK(lease == slots[3] && bytes);
+    lease = guest_memory_lease_prepare(&a, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_READ);
+    CHECK(lease);
+    CHECK(lease == slots[3] && lease->bounce);
     guest_memory_lease_publish(&a, lease, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_READ);
     CHECK(!guest_memory_lease_copy_enter(&a, a.epoch + 1));
     CHECK(guest_memory_lease_copy_enter(&a, a.epoch));

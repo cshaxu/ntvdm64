@@ -3523,3 +3523,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P86](evidence/t495-s17-p86.md) covers nested DDE initiation.
 - [T495 S17 P87](evidence/t495-s17-p87.md) covers x87 layout and status.
 - [T495 S17 P88](evidence/t495-s17-p88.md) covers SAS access and width.
+- [T495 S17 P89](evidence/t495-s17-p89.md) covers SAS lease preparation.

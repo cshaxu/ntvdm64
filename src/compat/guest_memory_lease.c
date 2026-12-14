@@ -36,29 +36,19 @@ static void lease_end(guest_memory_lease_context *context)
     context->active = 0u;
 }
 
-int guest_memory_lease_prepare(guest_memory_lease_context *context,
-    uint32_t address, uint32_t byte_count, uint32_t access,
-    guest_memory_lease **lease_out, uint8_t **bytes_out)
+guest_memory_lease *guest_memory_lease_prepare(guest_memory_lease_context *context,
+    uint32_t address, uint32_t byte_count, uint32_t access)
 {
-    guest_memory_lease *lease = NULL;
     uint32_t index;
-    if (lease_out != NULL) *lease_out = NULL;
-    if (bytes_out != NULL) *bytes_out = NULL;
     if (!guest_memory_lease_context_valid(context) || context->active == 0u ||
-        lease_out == NULL || bytes_out == NULL || !access_valid(access) ||
-        byte_count > UINT32_MAX - address) return 0;
+        !access_valid(access) || byte_count > UINT32_MAX - address) return NULL;
     for (index = 0u; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index) {
-        if (context->leases[index].active == 0u) {
-            lease = &context->leases[index];
-            break;
-        }
+        guest_memory_lease *lease = &context->leases[index];
+        if (lease->active) continue;
+        lease->bounce = (uint8_t *)malloc(byte_count == 0u ? 1u : byte_count);
+        return lease->bounce ? lease : NULL;
     }
-    if (lease == NULL) return 0;
-    lease->bounce = (uint8_t *)malloc(byte_count == 0u ? 1u : byte_count);
-    if (lease->bounce == NULL) return 0;
-    *lease_out = lease;
-    *bytes_out = lease->bounce;
-    return 1;
+    return NULL;
 }
 
 void guest_memory_lease_publish(guest_memory_lease_context *context,

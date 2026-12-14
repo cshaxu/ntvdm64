@@ -63,6 +63,11 @@ int main(void)
     CHECK(lease->active && lease->bounce == saved && bytes[0] == 0x42u);
     CHECK(ccpu_guest_memory_release(&b, lease, 1));
     CHECK(mb.bytes[8] == 0x42u && mb.writes == 1u);
+    CHECK(!ccpu_guest_memory_acquire(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
+    CHECK(!lease && !bytes);
+    CHECK(ccpu_guest_memory_acquire(&a, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(lease->active && bytes && bytes == lease->bounce);
+    CHECK(ccpu_guest_memory_release(&a, lease, 1));
     ma.fail_read = 1;
     CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(a.leases[0].active == 0u && a.leases[0].bounce == NULL);
@@ -103,6 +108,16 @@ int main(void)
     CHECK(!memcmp(ma.bytes, copied, 4096));
     CHECK(!memcmp(ma.bytes + 4096, reference + 4096, 4096));
     ma.fail_address = 0;
+    ma.fail_write = 1;
+    CHECK(!mvdm_softpc_guest_memory_copy_to(4096, copied, 4096));
+    CHECK(!memcmp(ma.bytes + 4096, reference + 4096, 4096));
+    CHECK(!a.leases[0].active && !a.leases[0].bounce);
+    ma.fail_write = 0;
+    ma.fail_read = 1;
+    memset(copied, 0xcd, sizeof(copied));
+    CHECK(!mvdm_softpc_guest_memory_copy_from(0, copied, sizeof(copied)));
+    CHECK(copied[0] == 0xcd && copied[sizeof(copied)-1] == 0xcd);
+    ma.fail_read = 0;
     ma.switch_from = &ca; ma.switch_to = &cb;
     CHECK(mvdm_softpc_guest_memory_copy_from(0, copied, sizeof(copied)));
     CHECK(!memcmp(copied, ma.bytes, sizeof(copied)));
