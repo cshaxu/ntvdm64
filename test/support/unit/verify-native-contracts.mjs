@@ -455,7 +455,8 @@ const profiles = {
         cases: [
             { image: 'wow-file-file_attributes_cleanup' },
             { image: 'wow-file-known_dll' },
-            { image: 'wow-file-module_filename_boundary' }
+            { image: 'wow-file-profile_selection', marker: /WOW_PROFILE_SELECTION null=1 qualified=1 fallback=1 shadow=1/ },
+            { image: 'wow-file-module_filename_boundary', marker: /overlap allocated=2 flushed=2/ }
         ],
         inOutput: true, timeout: 30000
     },

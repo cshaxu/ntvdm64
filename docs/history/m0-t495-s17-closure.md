@@ -488,3 +488,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P117
 
 [WOW dispatch exceptions](../etc/evidence/t495-s17-p117.md) reviewed 6 points. Ledger 3371 / 34632, retained 1836 / 8691. S17 continues in P118.
+
+## Reopened P118
+
+[WOW profile and module filename handling](../etc/evidence/t495-s17-p118.md) reviewed 10 points. Ledger 3371 / 34624, retained 1836 / 8683. S17 continues in P119.

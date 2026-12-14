@@ -3557,3 +3557,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P115](evidence/t495-s17-p115.md) covers WOW idle dispatch and task exit.
 - [T495 S17 P116](evidence/t495-s17-p116.md) covers WOW startup.
 - [T495 S17 P117](evidence/t495-s17-p117.md) covers WOW dispatch exceptions.
+- [T495 S17 P118](evidence/t495-s17-p118.md) covers WOW profile and module filename handling.

@@ -19,11 +19,8 @@ MODNAME(wkernel.c);
 
 static PSZ W32PrivateProfileFileName(PSZ filename, CHAR path[MAX_PATH])
 {
-    if (filename != NULL && !_stricmp(filename, "system.ini") &&
-        mvdm_softpc_profile_shadow_system_ini(path, MAX_PATH)) {
-        return path;
-    }
-    return filename;
+    return filename && !_stricmp(filename, "system.ini") &&
+        mvdm_softpc_profile_shadow_system_ini(path, MAX_PATH) ? path : filename;
 }
 
 #line 20
@@ -712,12 +709,7 @@ ULONG FASTCALL WK32GetModuleFileName(PVDMFRAME pFrame)
 
     GETARGPTR(pFrame, sizeof(GETMODULEFILENAME16), parg16);
     cch = INT32(parg16->f3);
-
-    if (cch <= 0) {
-        FREEARGPTR(parg16);
-        RETURN(0);
-    }
-
+    if (cch <= 0) RETURN(0);
 #line 698
     ALLOCVDMPTR(parg16->f2, parg16->f3, psz2);
     //
