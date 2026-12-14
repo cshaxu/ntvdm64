@@ -452,8 +452,6 @@ DWORD nt_event_loop(void)
            //
         else {
            if (!NT_SUCCESS(status)) {
-                if (ntvdm_worker_lifecycle_input_terminal()) return 0;
-#line 437
                 DisplayErrorTerm(EHS_FUNC_FAILED,status,__FILE__,__LINE__);
                 }
            return 0;

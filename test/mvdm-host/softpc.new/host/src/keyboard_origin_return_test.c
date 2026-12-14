@@ -48,6 +48,63 @@ static void Reset6805and8042(void)
 #include "keyboard_origin_get.inc"
 #include "keyboard_origin_calculate.inc"
 #include "unused_key_return.inc"
+/* Project the production wait/dispatch through the first nonempty batch.
+ * A permanently ready input must not starve a simultaneous suspend. */
+#include "compat/include/console_input.h"
+#define WaitAny 1
+#define CONSOLE_READ_NOWAIT 2
+#define NT_SUCCESS(s) ((s) >= 0)
+static HANDLE hConsoleSuspend, input_ready;
+static BOOL closing;
+static unsigned pauses, errors;
+static HANDLE GetConsoleInputWaitHandle(void) { return input_ready; }
+static BOOL ntvdm_worker_lifecycle_input_terminal(void) { return closing; }
+static void nt_process_suspend_event(void) { CHECK(++pauses == 1); }
+#define DisplayErrorTerm(a,b,c,d) (++errors)
+static LONG NtWaitForMultipleObjects(ULONG count, HANDLE *events, int kind,
+                                     BOOLEAN alertable, LARGE_INTEGER *timeout)
+{
+    DWORD result;
+    CHECK(count == 2 && kind == WaitAny && alertable && !timeout);
+    result = WaitForMultipleObjects(count, events, FALSE, 0);
+    CHECK(result != WAIT_TIMEOUT);
+    return (LONG)result;
+}
+BOOL ntvdm_console_read_pc_input(HANDLE h, PINPUT_RECORD records, DWORD capacity,
+                                  LPDWORD count, USHORT flags)
+{
+    CHECK(h == sc.InputHandle && records && capacity == NTVDM_PC_INPUT_RECORDS);
+    CHECK(flags == CONSOLE_READ_NOWAIT && pauses == 1);
+    *count = 0;
+    SetLastError(ERROR_PIPE_NOT_CONNECTED);
+    return FALSE;
+}
+static DWORD dispatch_input(void)
+{
+    DWORD RecordsRead;
+    LONG status;
+#include "keyboard_input_wait.inc"
+        CHECK(0);
+    }
+    return 0;
+}
+static void input_wait(void)
+{
+    hConsoleSuspend = CreateEventW(NULL, FALSE, TRUE, NULL);
+    input_ready = CreateEventW(NULL, TRUE, TRUE, NULL);
+    CHECK(hConsoleSuspend && input_ready);
+    dispatch_input();
+    CHECK(pauses == 1 && errors == 1);
+    closing = TRUE;
+    dispatch_input();
+    CHECK(errors == 1);
+    CloseHandle(input_ready);
+    input_ready = NULL;
+    dispatch_input();
+    CHECK(errors == 2);
+    CloseHandle(hConsoleSuspend);
+    puts("PASS suspend precedes input and terminal disconnect applies only to reads");
+}
 static void fresh(void)
 {
     Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=write_calls=0;fail_write=FALSE;
@@ -120,10 +177,57 @@ static void direct_return_cases(void)
     }
 }
 
+static void receipt_retirement(void)
+{
+    INPUT_RECORD event = {0};
+    uint64_t receipt = 91, live[MAX_KEY_EVENTS];
+    fresh();
+    event.EventType = KEY_EVENT;
+    event.Event.KeyEvent.wVirtualKeyCode = 'R';
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history, &receipt, 1));
+    update_key_history(&event, 1);
+    CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
+    slot(nt_keyboard_history.active);
+    mvdm_keyboard_history_end(&nt_keyboard_history);
+    CHECK(mvdm_keyboard_history_live(&nt_keyboard_history, live) == 1 && live[0] == receipt);
+    ReturnUnusedKeyEvents(CalcNumberOfUnusedKeyEvents());
+    CHECK(sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R');
+    CHECK(!mvdm_keyboard_history_live(&nt_keyboard_history, live));
+    puts("PASS returned receipt retired before next input batch");
+}
+
+static void selected_batches(void)
+{
+    unsigned tail, count, i;
+    for (tail = 0; tail < MAX_KEY_EVENTS; ++tail) {
+        for (count = 0; count <= MAX_KEY_EVENTS; ++count) {
+            int pending;
+            fresh();
+            for (i = 1; i <= MAX_KEY_EVENTS + tail; ++i) {
+                mvdm_key_origin id = raw((WORD)i, TRUE);
+                if (i <= tail + count) slot(id);
+            }
+            pending = CalcNumberOfUnusedKeyEvents();
+            CHECK(pending == (int)count && resets == 1);
+            ReturnUnusedKeyEvents(pending);
+            CHECK(sent == count && write_calls == (DWORD)(count != 0));
+            for (i = 0; i < count; ++i) {
+                CHECK(captured[i].EventType == KEY_EVENT);
+                CHECK(captured[i].Event.KeyEvent.wVirtualKeyCode == tail + i + 1);
+            }
+            CHECK(!count || first_returned_key.wVirtualKeyCode == tail + 1);
+        }
+    }
+    puts("PASS 10100 calculated keyboard batches, wrap, type, order and first record");
+}
+
 int main(void)
 {
     mvdm_key_origin make,release;unsigned i;
+    input_wait();
+    receipt_retirement();
     direct_return_cases();
+    selected_batches();
     fresh();make=raw('M',TRUE);raw('E',FALSE);slot(make);returned(1,'M',TRUE);
     puts("PASS ignored release after unread make does not displace it");
     fresh();raw('E',FALSE);make=raw('M',TRUE);slot(make);returned(1,'M',TRUE);

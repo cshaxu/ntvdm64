@@ -1,0 +1,405 @@
+{
+  "decisions": {
+    "X05270": "Five scanless OEM keys require forty transitions. Five slots either reject the batch or consume it without output.",
+    "X05271": "Put auto-reset suspend first. A level-ready input otherwise wins 256 consecutive waits.",
+    "X05272": "Match read dispatch to input index one, so suspension cannot enter the reader.",
+    "X05273": "Retain terminal read handling. ERROR_PIPE_NOT_CONNECTED during service teardown must not open a modal error.",
+    "X05274": "Match suspend dispatch to event zero. The two return statuses must follow the same permutation.",
+    "X05275": "Restored XP wait failure reporting. Both wait events remain owned through loop retirement. Thread alert is nonnegative. Only the read crosses the service boundary.",
+    "X05280": "Begin the normalized record identity before device translation. Without it a pending device key has no selected origin.",
+    "X05281": "End the record even when translation produces no bytes. Otherwise the next record cannot acquire its own origin.",
+    "X05285": "Selected age is essential. A short selection still needs an independent production witness for its defensive bound.",
+    "X05286": "Retire the selected receipts before reusing the history ring. Without it returned identities remain live.",
+    "X05363": "XP reverse-index marking misses the first initialized slot for a short batch. Natural short reachability remains open.",
+    "X05364": "Return the initialized suffix and actual count. XP writes an extra record. Independent necessity of the zero guard remains open.",
+    "X05368": "Select pending identities while device markers still exist. Halting and resetting first loses the requested key.",
+    "X05369": "Reset once after selection. XP marker counting does not select identities and paired restoration scans the device twice."
+  },
+  "entries": {
+    "X05270": {
+      "id": "X02009",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 376,
+      "current_line": 392,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05271": {
+      "id": "X02010",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 382,
+      "current_line": 398,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05272": {
+      "id": "X02011",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 403,
+      "current_line": 419,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05273": {
+      "id": "X02012",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 418,
+      "current_line": 434,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05274": {
+      "id": "X02013",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 426,
+      "current_line": 444,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05280": {
+      "id": "X02015",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 478,
+      "current_line": 502,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05281": {
+      "id": "X02016",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 479,
+      "current_line": 505,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05285": {
+      "id": "X02017",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 562,
+      "current_line": 590,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05286": {
+      "id": "X02018",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 589,
+      "current_line": 621,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05363": {
+      "id": "X02034",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 2241,
+      "current_line": 2303,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05364": {
+      "id": "X02035",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 2244,
+      "current_line": 2306,
+      "removed": 1,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05368": {
+      "id": "X02039",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 2293,
+      "current_line": 2348,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05369": {
+      "id": "X02040",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 2295,
+      "current_line": 2352,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "aa6ee4341",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "338A9643-9A18-4C52-892A-02B25DA873C4",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "63E2124D3E0407C6BC0DE4BA5567037CC22154993ABDC910F52D4B484FB6D009"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "1C69A770329F11B005F295BF6EA70958D8B5467A6B84707233CB62DD218CE840"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "7189534562A9E03B6C93AD31BBD540E509E50F45B38B7A16AB3707492C431477"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "1A492A33D08D57F3E7B9542D24DCDEC88CD52DAD38407F830E719B32E0771B91"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "D84DDC915FAAA80A01CC9C3CCE33425AD8CF0FDDBCF9943A42B30FFF08604C0B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8E04A000A3409EB0C85F27F8B9AF1106E45F384BDD6840AC90924390C6C15D34"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "EBEB764346B3FA77F810FD64E7F544C07C0AC7644E3F44D192DA5F9D1AA7D8F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "7914EB52D78E32FBCFA6D0DED4232045BE0EB2A714B8B86A94F92298832A6DC9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "90B136B79A3D750278E8F84AA57B73208635B80CE6E38DAC4C5EE2B3D2177B96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "94501A21C7CE0253F72FEC2B75D42236DAF96E7363A7F6811C8CEF9C6375437C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "32504509C6CF93E76422E843B2CFC8B0433EBA7D1B2662314397CA52CD09EB91"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "0744529E346EFE4DB5D2ACBB1433783ABC69C3E6AFF519EF8B2B1693438D0689"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "2568ED231E0399350EAF5EA293E6EC05ACF3E0FB3C2161710F2767AC701279AA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "ED6399550AC3191E03DF824567A563623D433F041F97306B8701A6E0DDBDF7BE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "ED6399550AC3191E03DF824567A563623D433F041F97306B8701A6E0DDBDF7BE"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1480,
+    "buildMs": 214057,
+    "executionMs": 101557,
+    "elapsedMs": 262232,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2691,
+      "nonerror_lines": 7245
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 837,
+    "verify": 808,
+    "held": 189
+  },
+  "softpc": "8294b795",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_bios_join",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 67,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_device",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 64,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_return",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 346,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_bios_join",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 45,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_device",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 37,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "keyboard-contracts",
+      "case": "keyboard_origin_return",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 159,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceP89": [
+    "src/mvdm-host/softpc.new/host/src/nt_event.c",
+    "src/mvdm-host/softpc.new/host/src/nt_mouse.c"
+  ],
+  "controls": {
+    "final-begin/result.txt": "FAIL line=154: pending == (int)count && resets == 1",
+    "final-complete/result.txt": "FAIL line=113: sent == (DWORD)expected && write_calls == (DWORD)(expected != 0)",
+    "final-current/result.txt": "PASS failed Console prepend keeps original cleanup and no fabricated BIOS join",
+    "final-dropage/result.txt": "FAIL line=159: captured[i].Event.KeyEvent.wVirtualKeyCode == tail + i + 1",
+    "final-end/result.txt": "FAIL line=154: pending == (int)count && resets == 1",
+    "final-late/result.txt": "FAIL line=137: sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R'",
+    "final-onlyindex/result.txt": "FAIL line=116: captured[key].EventType == KEY_EVENT",
+    "final-paired/result.txt": "PASS failed Console prepend keeps original cleanup and no fabricated BIOS join",
+    "final-plain/result.txt": "FAIL line=137: sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R'",
+    "final-stale/result.txt": "FAIL line=138: !mvdm_keyboard_history_live(&nt_keyboard_history, live)",
+    "final-xpcalc/result.txt": "FAIL line=137: sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R'",
+    "final-xpcount/result.txt": "FAIL line=137: sent == 1 && captured[0].Event.KeyEvent.wVirtualKeyCode == 'R'",
+    "projection-after/result.txt": "PASS failed Console prepend keeps original cleanup and no fabricated BIOS join",
+    "projection-before/result.txt": "FAIL line=104: errors == 2",
+    "projection-order/result.txt": "FAIL line=77: flags == CONSOLE_READ_NOWAIT && pauses == 1",
+    "wait-live": "both suspended=1 reads=1\nread live=1 closing=0\ninvalid wait live=1 closing=0",
+    "wait-noguard": "both suspended=1 reads=1\nread live=1 closing=1\ninvalid wait live=1 closing=1",
+    "wait-waitonly": "both suspended=1 reads=1\nread live=1 closing=0\ninvalid wait live=1 closing=1",
+    "wait-xporder": "both suspended=0 reads=256\nread live=1 closing=0\ninvalid wait live=1 closing=0",
+    "normal": "requested=1 capacity=5 ok=0 consumed=0 emitted=0 issued=0\nrequested=1 capacity=40 ok=1 consumed=1 emitted=8 issued=8\nrequested=5 capacity=5 ok=0 consumed=0 emitted=0 issued=0\nrequested=5 capacity=40 ok=1 consumed=5 emitted=40 issued=40",
+    "relaxed": "requested=1 capacity=5 ok=1 consumed=1 emitted=0 issued=0\nrequested=1 capacity=40 ok=1 consumed=1 emitted=8 issued=8\nrequested=5 capacity=5 ok=1 consumed=5 emitted=0 issued=0\nrequested=5 capacity=40 ok=1 consumed=5 emitted=40 issued=40"
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "53af1aef15b4f30cf04788f80f84837707b0cdb71845272cf4e36473dee34c70",
+    "test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c": "9f3948811bdc922e75da3c1d0be11d5b0892378ae6f9718e206c1bea57606c7f",
+    "tools/build/fixtures/keyboard-tests.cmake": "e6f92bc0d2a98ea459a1d684bb00cf16403cb841ff77893768742dd701447dbc"
+  },
+  "xp_blob_sha256": "f515eee09745f016d9e940caaad89631ffd04f957d713abaaeee38dc661f06cb"
+}

@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P90 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P91 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P90 |
+| Identifier Mode | Ordinary T495 S17 P91 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Audit pending NT keyboard event return differences |
+| Objective | Audit NT console group exit and completion ordering |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P90 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P91 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P89](../etc/evidence/t495-s17-p89.md) simplified SAS lease preparation. Retained 1835 / 8830. Single publication 8077097A. Owner reserves O:/WINNT until the override is lifted.
+[P90](../etc/evidence/t495-s17-p90.md) restored XP wait diagnostics. Retained 1834 / 8829. Single publication 338A9643. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. Owner allowed dual host publication for P7 only. P2 mapped path, P3 repaint and P4 startup remain separate. T495 retains its packet.
 

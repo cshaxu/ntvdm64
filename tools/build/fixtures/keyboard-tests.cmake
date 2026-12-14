@@ -30,6 +30,8 @@ function(keyboard_function output source signature)
   endif()
   keyboard_slice("${output}" "${source}" "${start}" "\n}" TRUE)
 endfunction()
+keyboard_slice(keyboard_input_wait "${events}" "HANDLE Events[2];"
+  "// Process the Input Events" FALSE)
 keyboard_function(keyboard_origin_init "${events}" "void InitKeyHistory")
 keyboard_function(keyboard_origin_update "${events}" "void update_key_history")
 keyboard_function(keyboard_origin_get "${events}" "int GetHistoryKeyEvent")
