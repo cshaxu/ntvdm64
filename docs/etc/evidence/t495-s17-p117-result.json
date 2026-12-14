@@ -1,0 +1,291 @@
+{
+  "decisions": {
+    "X06911": "The thunk scope header supplies the mode and frame types as proven by P116. Declare the local filter beside it. The function no longer goes through Compat and back to this translation unit. No exported declaration is needed.",
+    "X06956": "Restore both XP locals. A single nullable task pointer records completed setup. Passing the address of vpCurrentStack does not read its value before initialization. The filter dereferences it only for a published task. The early getSS exception passes with zero stack writes.",
+    "X06961": "Publish only after assigning the saved 16-bit stack. Earlier exceptions may have no valid input frame. Later callbacks may already have changed the active stack. Testing the value of the guest address alone cannot establish that setup completed.",
+    "X06966": "The invoked function may change the caller's DDE mode and borrow a window before recursively dispatching. The real invocation scope owns both on normal and exceptional return. The dispatch exception fixture substitutes this call, so use the separate linked thunk-scope control for this decision.",
+    "X06971": "A handled fault must return both task state and CPU stack to the API entry. XP leaves the CPU stack on the callback in phase 2. Bare W32Exception with only the handler repair visits the wrong logical stack during the modal policy in phase 5.",
+    "X07002": "The private filter temporarily selects the API frame during first pass and restores the pending callback on every disposition. Removing the finally assignment fails phase 3. Remove the provider round trip. Capture and restore serve the live invocation. Hold the combined point for the separate diagnostic trace view."
+  },
+  "controls": {
+    "live": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=3 sets=1 calls=1 dialogs=0 resumed=1",
+      "DISPATCH_EXCEPTION phase=5 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=6 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=7 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=8 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_SEARCH debugger-first-chance=1 child-exit=0",
+      "HARD_ERROR_SCOPE mode=0 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=1 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=2 enter=1 leave=1 dialogs=1 exception=e4470007",
+      "HARD_ERROR_SCOPE mode=3 enter=1 leave=0 dialogs=0 exception=e4470008",
+      "HARD_ERROR_SCOPE mode=4 enter=1 leave=1 dialogs=1 exception=e4470008",
+      "WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1",
+      "PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries"
+    ],
+    "new": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=3 sets=1 calls=1 dialogs=0 resumed=1",
+      "DISPATCH_EXCEPTION phase=5 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=6 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=7 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=8 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_SEARCH debugger-first-chance=1 child-exit=0",
+      "HARD_ERROR_SCOPE mode=0 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=1 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=2 enter=1 leave=1 dialogs=1 exception=e4470007",
+      "HARD_ERROR_SCOPE mode=3 enter=1 leave=0 dialogs=0 exception=e4470008",
+      "HARD_ERROR_SCOPE mode=4 enter=1 leave=1 dialogs=1 exception=e4470008",
+      "WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1",
+      "PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries"
+    ],
+    "nogl": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=3 sets=1 calls=1 dialogs=0 resumed=1",
+      "DISPATCH_EXCEPTION phase=5 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=6 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=7 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=8 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_SEARCH debugger-first-chance=1 child-exit=0",
+      "HARD_ERROR_SCOPE mode=0 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=1 enter=1 leave=1 dialogs=1 exception=00000000",
+      "HARD_ERROR_SCOPE mode=2 enter=1 leave=1 dialogs=1 exception=e4470007",
+      "HARD_ERROR_SCOPE mode=3 enter=1 leave=0 dialogs=0 exception=e4470008",
+      "HARD_ERROR_SCOPE mode=4 enter=1 leave=1 dialogs=1 exception=e4470008",
+      "WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1",
+      "PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries"
+    ],
+    "xp": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_ABORT_WRONG phase=2 logical=17871000 cpu=17870fda entryret=0000 nestedret=0005",
+      "COUNTERS errors=0 sets=0 calls=1 dialogs=1 resumed=0 box=1/1/0 idle=0/0 stack=0/0 unwind=0"
+    ],
+    "direct": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=3 sets=1 calls=1 dialogs=0 resumed=1",
+      "DISPATCH_ABORT_WRONG phase=5 logical=17871000 cpu=17871000 entryret=0000 nestedret=0005",
+      "COUNTERS errors=1 sets=1 calls=1 dialogs=1 resumed=0 box=1/1/0 idle=0/0 stack=0/0 unwind=0"
+    ],
+    "unrestored": [
+      "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+      "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+      "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+      "DISPATCH_ABORT_WRONG phase=3 logical=17871000 cpu=17871000 entryret=0000 nestedret=0005",
+      "COUNTERS errors=1 sets=1 calls=1 dialogs=0 resumed=1 box=0/0/0 idle=0/0 stack=0/0 unwind=0"
+    ]
+  },
+  "dispatch": [
+    "DISPATCH_EXCEPTION phase=0 sets=1 calls=1 dialogs=0 resumed=0",
+    "DISPATCH_EXCEPTION phase=1 sets=0 calls=0 dialogs=1 resumed=0",
+    "DISPATCH_EXCEPTION phase=2 sets=1 calls=1 dialogs=1 resumed=0",
+    "DISPATCH_EXCEPTION phase=3 sets=1 calls=1 dialogs=0 resumed=1",
+    "DISPATCH_EXCEPTION phase=5 sets=1 calls=1 dialogs=1 resumed=0",
+    "DISPATCH_EXCEPTION phase=6 sets=1 calls=1 dialogs=1 resumed=0",
+    "DISPATCH_EXCEPTION phase=7 sets=1 calls=1 dialogs=1 resumed=0",
+    "DISPATCH_EXCEPTION phase=8 sets=1 calls=1 dialogs=1 resumed=0",
+    "DISPATCH_SEARCH debugger-first-chance=1 child-exit=0",
+    "HARD_ERROR_SCOPE mode=0 enter=1 leave=1 dialogs=1 exception=00000000",
+    "HARD_ERROR_SCOPE mode=1 enter=1 leave=1 dialogs=1 exception=00000000",
+    "HARD_ERROR_SCOPE mode=2 enter=1 leave=1 dialogs=1 exception=e4470007",
+    "HARD_ERROR_SCOPE mode=3 enter=1 leave=0 dialogs=0 exception=e4470008",
+    "HARD_ERROR_SCOPE mode=4 enter=1 leave=1 dialogs=1 exception=e4470008",
+    "WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1",
+    "PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries"
+  ],
+  "owners": [
+    "0001:00080310       _wow_user_invoke_thunk@8   10081310 f   wow_user_thunk_scope.c.obj",
+    "0001:00000750       _W32DispatchException@16   10001750 f   wow32.c.obj"
+  ],
+  "thunk-scope": "WOW_USER_THUNK_SCOPE errors=0 calls=4 exception=1",
+  "page-domain": "WOW_PAGE_DOMAIN_LIFECYCLE_OK",
+  "timing": {
+    "preparationMs": 1046,
+    "buildMs": 155981,
+    "executionMs": 89401,
+    "elapsedMs": 196110
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "381463B6A6C3D18D5FB7F6954DAB13382AE61791C0C8636EA7DF8B6025C4A63A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "C915346F863F9DA8F4AD83483ACADA7B1FD72925D455B54F2A10CF343EE50355"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "62416E904D895A3D9CA64EF9867800B5811A550164ACDB016AC555DDDAC3EB45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "CCCDEC7D8CD626631000FAFECE9C1B08CE13A64A7C5A8C9CC0F209D1CAA12D78"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "358AA8D4F98DA10FD490034ED55A89F1D32A2734C754A799F5FCF53FB8A6E5B9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8F8A5072049596970311F306200EAE27AD268AED9B779223B23E1F88B8E2F798"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "26DC74F24C414ADECEB6E7094B3C48BA23C3FCDE676EA6EA943C6E2415B96DC0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "C64897E8DA09A59BDF5F7394E789096AAD020148915B63B7E0C613D76E76EE90"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "943EB57C0B93B95BD6746880ED21E29EE995087B8F5276C91662A96A6A310E64"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "B0BE1C7C0072A260020D83F15FDB1FED542E129F67532EFA00867E298E65DC93"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "DCD6A3B16779BF2D3F830B48A06E47183628F5979BB20BE0DBFBF06A025C0959"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "0BFE8B26BF1F2DD940E6C08F4723F996A8CDA06C263391511BF7230D1B9A1898"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "6597E9657C51C71970B5183C25091619ACFCBBA718F39A564134480ACBA931D8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "2A0975F6E20103A764920FB197A9815E9695BE23212F4A40A931B996067D75F2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "2A0975F6E20103A764920FB197A9815E9695BE23212F4A40A931B996067D75F2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "381463B6A6C3D18D5FB7F6954DAB13382AE61791C0C8636EA7DF8B6025C4A63A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "C915346F863F9DA8F4AD83483ACADA7B1FD72925D455B54F2A10CF343EE50355"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "62416E904D895A3D9CA64EF9867800B5811A550164ACDB016AC555DDDAC3EB45"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "CCCDEC7D8CD626631000FAFECE9C1B08CE13A64A7C5A8C9CC0F209D1CAA12D78"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "358AA8D4F98DA10FD490034ED55A89F1D32A2734C754A799F5FCF53FB8A6E5B9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "8F8A5072049596970311F306200EAE27AD268AED9B779223B23E1F88B8E2F798"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "26DC74F24C414ADECEB6E7094B3C48BA23C3FCDE676EA6EA943C6E2415B96DC0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "C64897E8DA09A59BDF5F7394E789096AAD020148915B63B7E0C613D76E76EE90"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "943EB57C0B93B95BD6746880ED21E29EE995087B8F5276C91662A96A6A310E64"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "B0BE1C7C0072A260020D83F15FDB1FED542E129F67532EFA00867E298E65DC93"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "DCD6A3B16779BF2D3F830B48A06E47183628F5979BB20BE0DBFBF06A025C0959"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "0BFE8B26BF1F2DD940E6C08F4723F996A8CDA06C263391511BF7230D1B9A1898"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "6597E9657C51C71970B5183C25091619ACFCBBA718F39A564134480ACBA931D8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "2A0975F6E20103A764920FB197A9815E9695BE23212F4A40A931B996067D75F2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "2A0975F6E20103A764920FB197A9815E9695BE23212F4A40A931B996067D75F2"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "34103FB8-363E-4B60-BF11-BBB7759BA528",
+  "effective": {
+    "points": 1836,
+    "lines": 8691,
+    "proven": 1071,
+    "verify": 564,
+    "held": 201
+  }
+}

@@ -20,6 +20,7 @@
 
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
+static INT W32DispatchException(DWORD, PEXCEPTION_POINTERS, PTD, const VPVOID *);
 #line 22
 #pragma hdrstop
 #include "wktbl.h"
@@ -1167,10 +1168,10 @@ VOID W32Dispatch()
     INT iFun;
     ULONG ulReturn;
     DWORD  dwThunkCSIP;
-    BOOL fStackEstablished = FALSE;
-    VPVOID vpCurrentStack = 0; // DIV-348: filter arguments precede setup too
-    register PTD ptd = NULL;
-#line 1164
+    PTD established = NULL;
+#line 1162
+    VPVOID vpCurrentStack;
+    register PTD ptd;
     register PVDMFRAME pFrame;
 #ifdef DEBUG_OR_WOWPROFILE
 #error Excluded unsupported WOW profiling configuration
@@ -1203,7 +1204,7 @@ VOID W32Dispatch()
 
         ptd = CURRENTPTD();                         // Setup Task Pointer
         ptd->vpStack = vpCurrentStack;              // Save 16 bit ss:sp
-        fStackEstablished = TRUE;                 // DIV-337
+        established = ptd;
 #line 1196
 
         // ssync 16-bit & 32-bit common dialog structs (see wcommdlg.c)
@@ -1297,11 +1298,11 @@ VOID W32Dispatch()
 
         SETVDMSTACK(ptd->vpStack);
 
-    } except (wow_user_dispatch_exception(GetExceptionCode(),
-            GetExceptionInformation(), ptd, vpCurrentStack, fStackEstablished)) { // DIV-348
-        if (fStackEstablished) { // DIVERGENCE(MVDM-HOST-DIV-348)
-            ptd->vpStack = vpCurrentStack;
-            SETVDMSTACK(ptd->vpStack);
+    } except (W32DispatchException(GetExceptionCode(), GetExceptionInformation(),
+            established, &vpCurrentStack)) {
+        if (established) {
+            established->vpStack = vpCurrentStack;
+            SETVDMSTACK(established->vpStack);
         }
 #line 1290
     }
@@ -2978,20 +2979,18 @@ VOID WINAPI wow_original_thunk_frame(PVDMFRAME frame, wow_thunk_frame *view)
 /* ADAPTER-WOW-099: filters run before unwind. Let the original policy write
  * its kill signal on the API frame that its handler will actually resume,
  * without prematurely replacing the still-live callback's frame identity. */
-INT WINAPI wow_original_dispatch_exception(DWORD code, PEXCEPTION_POINTERS info,
-    PTD task, VPVOID entry, BOOL established)
+static INT W32DispatchException(DWORD code, PEXCEPTION_POINTERS info,
+    PTD task, const VPVOID *entry)
 {
     VPVOID pending;
-    INT disposition;
-    if (!established) return W32Exception(code, info);
+    if (!task) return W32Exception(code, info);
     pending = task->vpStack;
     __try {
-        task->vpStack = entry;
-        disposition = W32Exception(code, info);
+        task->vpStack = *entry;
+        return W32Exception(code, info);
     } __finally {
         task->vpStack = pending;
     }
-    return disposition;
 }
 #line 2947
 

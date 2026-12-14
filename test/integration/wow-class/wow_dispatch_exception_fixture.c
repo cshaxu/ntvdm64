@@ -3,7 +3,6 @@
  * The Shell Close/Ignore guest tests provide the complementary runtime proof. */
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
-#include "../../support/wow_thunk_provider.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_native_call.h"
 #include "wow_message_lifetime.h"
@@ -142,6 +141,7 @@ ULONG __cdecl WOWSysErrorBox(LPSTR title,LPSTR text,USHORT first,
 {
     (void)title;(void)text;(void)second;
     ++dialogs;
+    if ((phase==5 || phase==6) && task.vpStack!=caller_stack) ++errors;
     if(box_live!=1 || GetLastError()!=box_entry_error)++errors;
     if(first!=SEB_CLOSE || third!=(SEB_IGNORE|SEB_DEFBUTTON)) ++errors;
     SetLastError(0x2021);
@@ -183,9 +183,11 @@ ULONG WINAPI wow_user_invoke_thunk(LPFNW32 thunk,PVDMFRAME supplied)
     }
     if(phase==2 || phase==4) RaiseException(0xe4470004,0,0,NULL);
     if(phase==3) {
+        task.vpStack=callback_stack;
         RaiseException((DWORD)STATUS_INVALID_HANDLE,0,0,NULL);
         ++resumed;
-        if(sets || VDMSTACK()!=callback_stack) ++errors;
+        if(sets || VDMSTACK()!=callback_stack || task.vpStack!=callback_stack) ++errors;
+        task.vpStack=caller_stack;
     }
     if(phase==7 || phase==8){
         VPWNDPROC marked;
@@ -285,7 +287,6 @@ int __cdecl main(int argc,char **argv)
     unsigned only=argc==2 && !strcmp(argv[1],"--abort-ignore") ? 5u :
         argc==2 && !strcmp(argv[1],"--abort-close") ? 6u : 0u;
     setvbuf(stdout, NULL, _IONBF, 0);
-    if (!wow_thunk_bind(&thunk_provider)) return 13;
     teb.WOW32Reserved=&task;
     teb.ClientId.UniqueThread=(HANDLE)1;
     peb.FastPebLock=&peb_lock;

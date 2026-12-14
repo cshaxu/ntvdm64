@@ -11,7 +11,7 @@ static const wow_thunk_provider *provider;
 BOOL WINAPI wow_thunk_bind(const wow_thunk_provider *value)
 {
     const wow_thunk_provider *previous;
-    if (!value || !value->exception || !value->capture || !value->restore || !value->frame) {
+    if (!value || !value->capture || !value->restore || !value->frame) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
     previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider, (PVOID)value, NULL);
@@ -47,12 +47,6 @@ ULONG __cdecl wow_user_sys_error_box(LPSTR title, LPSTR message,
         SetLastError(error);
     }
     return response;
-}
-
-INT WINAPI wow_user_dispatch_exception(DWORD code, PEXCEPTION_POINTERS info,
-    struct _TD *task, DWORD entry, BOOL established)
-{
-    return current_provider()->exception(code, info, task, entry, established);
 }
 
 /* The invocation owns its admitted output and identity. Native stack unwind

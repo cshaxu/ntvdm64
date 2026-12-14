@@ -20,7 +20,7 @@ static const wow_registration_provider registration_provider = { FreeDDEData, Ge
 #include "wow_native_extension_provider.h"
 #include "wow_thunk_provider.h"
 static const wow_thunk_provider thunk_provider = {
-    wow_original_dispatch_exception, wow_original_thunk_capture,
+    wow_original_thunk_capture,
     wow_original_thunk_restore, wow_original_thunk_frame };
 static const wow_native_extension_provider extension_provider = {
     wow_original_kernel_resource_return, wow_original_callback_guarded,
