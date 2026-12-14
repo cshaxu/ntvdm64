@@ -67,6 +67,27 @@ static BOOL WINAPI trap_ioctl(HANDLE h,DWORD code,LPVOID in,DWORD ni,LPVOID out,
 #define CHECK(x) do {if(!(x)){printf("RAW_FAIL line=%u error=%lu\n",__LINE__,GetLastError());goto done;}}while(0)
 static DWORD failed_context(void *arg,compat_guest_drives **out)
 {(void)arg;*out=NULL;return ERROR_INVALID_STATE;}
+/* Exercise the BDS-missing geometry path without opening any volume. */
+static unsigned dpm_opens;
+static DWORD dpm_error;
+static BOOL dpm_carry;
+#define demGetDiskFreeSpace(d,a,b,c,e) (SetLastError(ERROR_PATH_NOT_FOUND),space_ok)
+#define CreateFileA(a,b,c,d,e,f,g) (++dpm_opens,SetLastError(ERROR_ACCESS_DENIED),INVALID_HANDLE_VALUE)
+#define demWinErrorToDosError(error) (error)
+#define setAX(value) (dpm_error=(value))
+#define setCF(value) (dpm_carry=(value))
+static void geometry(BYTE Drive, BOOL space_ok)
+{
+    HANDLE hVolume;
+    CHAR achRoot[]="\\\\.\\?:";
+    dpm_error=dpm_carry=0;
+#include "raw-dem-dpm.inc"
+}
+#undef demGetDiskFreeSpace
+#undef CreateFileA
+#undef demWinErrorToDosError
+#undef setAX
+#undef setCF
 static BOOL blocked_io(void)
 {
     LARGE_INTEGER off;off.QuadPart=0;
@@ -90,6 +111,12 @@ int main(void)
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
     CHECK(!compat_guest_drives_open(ini,&context) && context);
     compat_guest_fs_bind(context);
+    geometry(2,FALSE);
+    CHECK(dpm_carry && dpm_error==ERROR_PATH_NOT_FOUND && !dpm_opens);
+    geometry(2,TRUE);
+    CHECK(dpm_carry && dpm_error==ERROR_NOT_SUPPORTED && !dpm_opens);
+    geometry(26,TRUE);
+    CHECK(dpm_carry && dpm_error==ERROR_INVALID_DRIVE && !dpm_opens);
     fixed.drive_letter='C';fixed.fdisk_fd=INVALID_HANDLE_VALUE;
     floppy_data[0].diskette_fd=INVALID_HANDLE_VALUE;
     CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
@@ -101,7 +128,12 @@ int main(void)
     compat_guest_fs_select_provider(failed_context,NULL);
     CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
     CHECK(GetLastError()==ERROR_INVALID_STATE);
+    geometry(2,TRUE);
+    CHECK(dpm_carry && dpm_error==ERROR_INVALID_STATE && !dpm_opens);
     compat_guest_fs_select_provider(NULL,NULL);
+    geometry(4,TRUE);
+    CHECK(dpm_carry && dpm_error==ERROR_ACCESS_DENIED && dpm_opens==1);
+    puts("DEM_GEOMETRY_ORDER_AND_VOLUME_BOUNDARY_OK");
     /* Sensitivity: unconfigured E and no-map A really reach the fake I/O. */
     fixed.drive_letter='E';fixed.fdisk_fd=INVALID_HANDLE_VALUE;
     {LARGE_INTEGER off;off.QuadPart=0;CHECK(nt_fdisk_write(0,&off,512,scratch)==512);}

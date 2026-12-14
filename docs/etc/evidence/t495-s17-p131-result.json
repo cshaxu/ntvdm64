@@ -1,0 +1,301 @@
+{
+  "decisions": {
+    "X00072": "The system_root declaration selects the package helper in DemInit. XP imports the host API. A global override would also redirect unrelated system directory calls.",
+    "X00074": "nt_msscs calls DemInit before demmisc constructs BIOS and DOS paths from pszDefaultDOSDirectory. A native System32 directory cannot supply the selected package images.",
+    "X08343": "Keep guest_fs declaration for the no-BDS popup decision. Removed repeated header rationale. Other physical I/O guards do not control this dialog.",
+    "X08344": "No-BDS requests still set drive-not-ready and carry. Suppress the host callback and dialog for mapped drives or failed selection. The upper bound is XP code. Removing it gives no mirror reduction.",
+    "X00106": "The boot registry, DOSWOW registration, CCPU epoch copy and mapped ProcessDeviceMap call each need their respective declarations. Process-wide rebinding would affect host calls.",
+    "X00107": "Publish DS:SI when the DOSWOW record arrives. INSIGNIA requests the current CDS via VM bridge operation 6 after registration, not at the DOS service call.",
+    "X00108": "XP pads the volume label a second time using the file-system length. A short file-system name destroys label bytes. Change only the destination field.",
+    "X00109": "The CDS address can change within a live DOSWOW record. Read the current pointer and confirm the entire range for the VMM instance descriptor. Omitting the read or checking one byte fails invalid-read case 13. Keep the DOS-owned layout here.",
+    "X08345": "The projected disk policy is used for both the unsupported-device dialog and the geometry volume. Removed duplicate include comment.",
+    "X08346": "A missing BDS on non-geometry requests retains DOS file-not-found. The geometry check is unreachable here. Mapped drives must not trigger a host volume dialog.",
+    "X08347": "Check volume eligibility after successful space query, reusing its existing DOS error return. Both original CreateFileA lines restored. Do not reorder the checks or return the selection error ahead of a failed space query.",
+    "X08348": "Restored the original closing argument. The mapped-drive decision is made once at the preceding error branch under X08347."
+  },
+  "controls": {
+    "controls": {
+      "xp-popup": [
+        1,
+        "cases=4608 failures=288"
+      ],
+      "xp-label": [
+        1,
+        "S37_MEDIA_FAIL line=101"
+      ],
+      "current-popup": [
+        0,
+        "cases=4608 failures=0"
+      ],
+      "current-label": [
+        0,
+        "S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK"
+      ],
+      "paired-popup": [
+        0,
+        "cases=4608 failures=0"
+      ]
+    },
+    "dpm": {
+      "xp-dpm": [
+        1,
+        "cases=1536 failures=742"
+      ],
+      "current-dpm": [
+        0,
+        "cases=1536 failures=0"
+      ],
+      "paired-dpm": [
+        0,
+        "cases=1536 failures=0"
+      ]
+    },
+    "ioctl": {
+      "xp-ioctl": [
+        1,
+        "cases=1536 failures=738"
+      ],
+      "prod-ioctl": [
+        0,
+        "cases=1536 failures=0"
+      ]
+    },
+    "owner": {
+      "xp": [
+        "__imp__GetSystemDirectoryA@8"
+      ],
+      "prod": [
+        "_NtvdmGetSystemDirectoryA"
+      ],
+      "full": [
+        0,
+        "DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1"
+      ],
+      "noCheck": [
+        13,
+        ""
+      ],
+      "firstOnly": [
+        13,
+        ""
+      ]
+    },
+    "bindings": {
+      "original": [
+        "__imp__RegOpenKeyExA@20",
+        "_NtQueryInformationProcess@20"
+      ],
+      "worker": [
+        "_ntvdm_shadow_reg_open_key_ex@20",
+        "_compat_command_current_services",
+        "_ccpu_guest_memory_copy",
+        "_compat_guest_query_process_information@20"
+      ],
+      "wow_registry": [
+        "__imp__RegOpenKeyExA@20",
+        "_compat_command_current_services",
+        "_ccpu_guest_memory_copy",
+        "_compat_guest_query_process_information@20"
+      ],
+      "guest_device_map_bindings": [
+        "_NtQueryInformationProcess@20",
+        "_ntvdm_shadow_reg_open_key_ex@20",
+        "_compat_command_current_services",
+        "_ccpu_guest_memory_copy"
+      ],
+      "guest_memory_lease": "compile failed",
+      "command_guest_directory": [
+        "_ntvdm_shadow_reg_open_key_ex@20",
+        "_ccpu_guest_memory_copy",
+        "_compat_guest_query_process_information@20",
+        "_mvdm_command_guest_state_register_doswow"
+      ]
+    }
+  },
+  "markers": [
+    "S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK",
+    "DEM_GEOMETRY_ORDER_AND_VOLUME_BOUNDARY_OK",
+    "PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened",
+    "DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1"
+  ],
+  "timing": {
+    "preparationMs": 1202,
+    "buildMs": 169118,
+    "executionMs": 94731,
+    "elapsedMs": 211224
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "1D997547D5B04F6A66E5E612E6DFC61F09EEBF1B1518B69EC1DC7E3A486B7ABE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "14391401AE098426DF109092CC75318176B6515079060CC5A58C043EB67A0E74"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "116B0B203F02E1BF06960D70CA418803EBDE82B5D95B063227607061472B1F46"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E29C1B2944349C3C4F9A7853F55FC430E994E8ADD1A04C906AAA4BF697157ED5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "25AA7A85F2004AB81AC74A4EB08D6F801875E8D2BCB30DB15CCC5F3B38EF98F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "B632F6C0513C2BB095F30EEFE4138746AE771AA427D44D93B4BCC1FC28DAC2C0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "EA31EB644EA5170AA6CF3448B87D9425AE5A839D999F59BA8F7FF222E5D816F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "A3A7E4AFEB352FD432017F1A16C0E8B9394A2243A80178B1A54B82A3CEAB9A6A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "564AC23A69D38C5D958C6776950D90C9692E0C327749AF2ACFE01D29AA6A1133"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "F7E4516C5D63DD2A6BA9E578AA6462E46735C250B3990584C715032D322BD2B8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "584823837E60A7A48EFC567335697472E323A432D8E47A9123F3FF27BFF98EFF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "2368BED8AA10BD90001B6E1977B2E4B3CFB86B02AC5CC9ABFE8949F412710E22"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "40098FDDE9FF657CDF9ACAE07F677B02EC9E30C3B57F6463776F374262ECD536"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "39A7B522054C9AC60E5EAAD836D62279F0EC52C6090463A40A35B73C33A3E5C7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "39A7B522054C9AC60E5EAAD836D62279F0EC52C6090463A40A35B73C33A3E5C7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "1D997547D5B04F6A66E5E612E6DFC61F09EEBF1B1518B69EC1DC7E3A486B7ABE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "14391401AE098426DF109092CC75318176B6515079060CC5A58C043EB67A0E74"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "116B0B203F02E1BF06960D70CA418803EBDE82B5D95B063227607061472B1F46"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "E29C1B2944349C3C4F9A7853F55FC430E994E8ADD1A04C906AAA4BF697157ED5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "25AA7A85F2004AB81AC74A4EB08D6F801875E8D2BCB30DB15CCC5F3B38EF98F1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "B632F6C0513C2BB095F30EEFE4138746AE771AA427D44D93B4BCC1FC28DAC2C0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "EA31EB644EA5170AA6CF3448B87D9425AE5A839D999F59BA8F7FF222E5D816F1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "A3A7E4AFEB352FD432017F1A16C0E8B9394A2243A80178B1A54B82A3CEAB9A6A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "564AC23A69D38C5D958C6776950D90C9692E0C327749AF2ACFE01D29AA6A1133"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "F7E4516C5D63DD2A6BA9E578AA6462E46735C250B3990584C715032D322BD2B8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "584823837E60A7A48EFC567335697472E323A432D8E47A9123F3FF27BFF98EFF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "2368BED8AA10BD90001B6E1977B2E4B3CFB86B02AC5CC9ABFE8949F412710E22"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "40098FDDE9FF657CDF9ACAE07F677B02EC9E30C3B57F6463776F374262ECD536"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "39A7B522054C9AC60E5EAAD836D62279F0EC52C6090463A40A35B73C33A3E5C7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "39A7B522054C9AC60E5EAAD836D62279F0EC52C6090463A40A35B73C33A3E5C7"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "C830C569-D92E-481B-91F5-8AB85860DE0E",
+  "effective": {
+    "points": 1830,
+    "lines": 8642,
+    "proven": 1192,
+    "verify": 436,
+    "held": 202
+  }
+}

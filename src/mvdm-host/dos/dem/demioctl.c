@@ -14,7 +14,6 @@
 #include <softpc.h>
 #include <winbase.h>
 #include "demdasd.h"
-/* DIVERGENCE MVDM-HOST-DIV-912: mapped drives have no host raw volume. */
 #include "compat/include/guest_fs.h"
 
 PFNSVC	apfnSVCIoctl [] = {
@@ -409,7 +408,7 @@ VOID demIoctlDiskGeneric (VOID)
 					    &ClusterSize,
 					    &TotalClusters,
 					    &FreeClusters
-					    )){
+					    ) || !compat_guest_fs_raw_disk_allowed(Drive)){ /* DIVERGENCE MVDM-HOST-DIV-912: no volume for a mapped directory. */
 			setAX(demWinErrorToDosError(GetLastError()));
 			setCF(1);
 			return;
@@ -417,13 +416,13 @@ VOID demIoctlDiskGeneric (VOID)
 
 		    achRoot[4] = Drive + 'A';
 
-		    hVolume = compat_guest_fs_raw_disk_allowed(Drive) ? CreateFileA(achRoot,
+		    hVolume = CreateFileA(achRoot,
 					  FILE_READ_ATTRIBUTES | SYNCHRONIZE,
 					  FILE_SHARE_READ | FILE_SHARE_WRITE,
 					  NULL,
 					  OPEN_EXISTING,
 					  0,
-					  NULL) : INVALID_HANDLE_VALUE;
+					  NULL);
 		    if (hVolume == INVALID_HANDLE_VALUE) {
 			setAX(demWinErrorToDosError(GetLastError()));
 			setCF(1);

@@ -540,3 +540,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P130
 
 [COMMAND directory and keyboard handling](../etc/evidence/t495-s17-p130.md) reviewed 7 points. Ledger 3366 / 34585, retained 1831 / 8646. S17 continues in P131.
+
+## Reopened P131
+
+[DEM drive and directory ownership](../etc/evidence/t495-s17-p131.md) reviewed 12 points. Ledger 3365 / 34581, retained 1830 / 8642. S17 continues in P132.

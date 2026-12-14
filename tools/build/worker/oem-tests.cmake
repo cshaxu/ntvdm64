@@ -92,6 +92,8 @@ oem_test(oemuni-pif-caller-fixture test/mvdm-host/dos/command/oemuni_pif_caller_
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
   "obj/command/cmdpif.obj" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 # Original disk call paths with test-only native I/O traps (never host volumes).
+oem_projection(raw-dem-dpm.inc src/mvdm-host/dos/dem/demioctl.c
+  "if (!demGetDiskFreeSpace(Drive," "if (!DeviceIoControl(hVolume," FALSE)
 oem_projection(raw-fixed-handles.inc src/mvdm-host/softpc.new/host/src/nt_fdisk.c
   "BOOL get_fdisk_handle(PFDISKDATA fdisk_data, USHORT pdb, BOOL auto_lock)" "void fdisk_heart_beat(void)" FALSE)
 oem_projection(raw-fixed-io.inc src/mvdm-host/softpc.new/host/src/nt_fdisk.c

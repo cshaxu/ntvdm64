@@ -11,7 +11,6 @@
 #include "stdio.h"
 #include "windows.h"
 #include "demdasd.h"
-/* DIVERGENCE MVDM-HOST-DIV-912: mapped raw requests return DOS errors, not host-volume dialogs. */
 #include "compat/include/guest_fs.h"
 #include "softpc.h"
 
