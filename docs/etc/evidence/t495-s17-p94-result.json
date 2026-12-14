@@ -1,0 +1,411 @@
+{
+  "decisions": {
+    "X05331": "Restore the XP pre-flush boundary. The wait remains necessary but mode settlement can undo it. Move it into X05336 before final repaint.",
+    "X05332": "Restore the text cell before mode settlement. The old frame contains a copy. The event test no longer assumes the publisher must already be idle to restore guest memory.",
+    "X05336": "Drain copied frames after the last route tick and before the final paint. With a delayed publisher the old order closed the endpoint before the final frame could be sent.",
+    "X05337": "The final text transfer has to see asynchronous admission disabled. Controlled handoffs with held and pending frames preserved the final text and the barrier order.",
+    "X05346": "The Console RPC barrier serializes only submitted requests. It cannot see the outstanding publisher queue. Draining under the endpoint lock would also block the sender."
+  },
+  "entries": {
+    "X05331": {
+      "id": "X02022",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1785,
+      "current_line": 1824,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05332": {
+      "id": "X02023",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1787,
+      "current_line": 1829,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05336": {
+      "id": "X02024",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 1801,
+      "current_line": 1845,
+      "removed": 4,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05337": {
+      "id": "X02025",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1806,
+      "current_line": 1849,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05346": {
+      "id": "X02027",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1929,
+      "current_line": 1972,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "a52db7ffd",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "F853B615-C725-4E2A-BB19-E82670D1C9ED",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "BA7DFF5F913F1732BE68CD4869FF2C561AB93D6F08FC9F214607DBAA06AD6BDE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "08833B4B4F856DEE5396776738E7217C35BC7788A34393A59D1F55622C77B131"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "B4AB9491B794ACA282CF1EF98201FA5FE2DE6CCE7B4F617506BA8D4BB800B2F4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "055BC766B256E56324597BD0C3161B93D1C5067583A5FE025D809084A2AEEB1A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E80C1E71D22292F34FE17493D6BD50EECAEB3F61DBE0C56EEB79F645735B2EAA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5A46CD2EAE57AA3447F94A20D53D0048C47AD44FBB329CB161CCA035107A6E8D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "A556E4190FFFF5AFED8149F8E93ACDA9DF959FD7073AE8770AE64C1E111BCADB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "803936FF06022628F19D42E967068CDC8192D79DFBB932A5AE8CEAEE18D2B74B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "103800A0DE4BABC04188E8BF1B5628BAA135811A77C31340A4D5C4C18FA69A44"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "39D03B608F9525AFA364EC38BA2C14A6A0316E0E12183F10AE6DC65955F0D592"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "CB07B0B0ED7DD2E9B8AC4FD122A6603CB80A4839D237B2A438A2001105324C96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "BBD1984D63391D977E2F7479AAFC7A33C40EE932755B9A7CA2F92AEA53BD7345"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "68073EBEA6D761CF22569107E7B1F5A753EE2AF3CEE4348C8BD552ECD493C635"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "CDE6525399B898EE0F6E8001C271666A10892BEE9FC1076C81EADC16F4E9EBB4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "CDE6525399B898EE0F6E8001C271666A10892BEE9FC1076C81EADC16F4E9EBB4"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 989,
+    "buildMs": 167972,
+    "executionMs": 82145,
+    "elapsedMs": 200882,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2690,
+      "nonerror_lines": 7225
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 853,
+    "verify": 792,
+    "held": 189
+  },
+  "softpc": "79878b49",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "original-mouse-units",
+      "case": "original-mouse-cursor-state",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 23,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 123,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 79,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "v7-graphics",
+      "case": "v7-graphics-test",
+      "architecture": "x86",
+      "component": "compat",
+      "elapsedMs": 44,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "original-mouse-units",
+      "case": "original-mouse-cursor-state",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 34,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 39,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 23,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceT496P234": [
+    "src/mvdm-host/softpc.new/host/src/nt_event.c"
+  ],
+  "controls": {
+    "test": {
+      "current": [
+        1,
+        "FAIL line 168: rearms==EGA_TICK_DELAY && !frame_async"
+      ],
+      "moved": [
+        0,
+        "PASS handoff drains after mode settlement and before final text"
+      ],
+      "missing": [
+        1,
+        "FAIL line 168: rearms==EGA_TICK_DELAY && !frame_async"
+      ],
+      "after-paint": [
+        1,
+        "FAIL line 168: rearms==EGA_TICK_DELAY && !frame_async"
+      ],
+      "no-tick": [
+        1,
+        "FAIL line 168: rearms==EGA_TICK_DELAY && !frame_async"
+      ]
+    },
+    "result": [
+      "drain=0 keep=0 win=0 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=0 win=0 mode=1 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=0 win=1 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=0 win=1 mode=1 at_barrier=0 before=0 delivered=0 late=0 error=21",
+      "drain=0 keep=1 win=0 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=1 win=0 mode=1 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=1 win=1 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=0 keep=1 win=1 mode=1 at_barrier=-1 before=0 delivered=1 late=0 error=0",
+      "drain=1 keep=0 win=0 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=0 win=0 mode=1 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=0 win=1 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=0 win=1 mode=1 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=1 win=0 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=1 win=0 mode=1 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=1 win=1 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=1 keep=1 win=1 mode=1 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=0 win=0 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=0 win=0 mode=1 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=0 win=1 mode=0 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=0 win=1 mode=1 at_barrier=1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=1 win=0 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=1 win=0 mode=1 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=1 win=1 mode=0 at_barrier=-1 before=1 delivered=1 late=0 error=0",
+      "drain=2 keep=1 win=1 mode=1 at_barrier=-1 before=1 delivered=1 late=0 error=0"
+    ],
+    "move": [
+      "prior=0 keep=0 win=0 mode=0 at_barrier=1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=0 win=0 mode=1 at_barrier=1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=0 win=1 mode=0 at_barrier=1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=0 win=1 mode=1 at_barrier=1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=1 win=0 mode=0 at_barrier=-1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=1 win=0 mode=1 at_barrier=-1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=1 win=1 mode=0 at_barrier=-1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=0 keep=1 win=1 mode=1 at_barrier=-1 before=1 delivered=1 first=0741 last=0741 error=0",
+      "prior=1 keep=0 win=0 mode=0 at_barrier=2 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=0 win=0 mode=1 at_barrier=2 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=0 win=1 mode=0 at_barrier=2 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=0 win=1 mode=1 at_barrier=2 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=1 win=0 mode=0 at_barrier=-1 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=1 win=0 mode=1 at_barrier=-1 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=1 win=1 mode=0 at_barrier=-1 before=2 delivered=2 first=7041 last=0741 error=0",
+      "prior=1 keep=1 win=1 mode=1 at_barrier=-1 before=2 delivered=2 first=7041 last=0741 error=0"
+    ],
+    "held": [
+      "held=1 keep=0 win=0 mode=0 completed=2 barrier=2 first=7041 last=0741",
+      "held=1 keep=0 win=0 mode=1 completed=2 barrier=2 first=7041 last=0741",
+      "held=1 keep=0 win=1 mode=0 completed=2 barrier=2 first=7041 last=0741",
+      "held=1 keep=0 win=1 mode=1 completed=2 barrier=2 first=7041 last=0741",
+      "held=1 keep=1 win=0 mode=0 completed=2 barrier=-1 first=7041 last=0741",
+      "held=1 keep=1 win=0 mode=1 completed=2 barrier=-1 first=7041 last=0741",
+      "held=1 keep=1 win=1 mode=0 completed=2 barrier=-1 first=7041 last=0741",
+      "held=1 keep=1 win=1 mode=1 completed=2 barrier=-1 first=7041 last=0741"
+    ],
+    "transportBaseline": "8ded55874",
+    "stageInputs": {
+      "held.c": "a0b7dcfb48efd0138a989366490ebfd925d30ecf5c673603ca3366790dc1b0b6",
+      "move.c": "b9168d2a0626f0c5e114b9db5d7e40cfe852c0642dfebb791397f79526bcd470",
+      "probe.c": "bffda079181902afad1423e5c17b064e16fd5a8a9f8918683f56b62177a1c85a"
+    }
+  },
+  "frontend": [
+    {
+      "name": "console-client-test-normal",
+      "expected": "00000049",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-client-test-broken",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-client-test-close-hang",
+      "expected": "c000013a",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-text-handoff-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "handoff": "FRONTEND-TEXT-HANDOFF checks=49 failures=0 production-storage=yes runtime-guest=no",
+  "return": "PASS modern EDIT screen and Ctrl+Q, CMD echo, DOS MEM and original COMMAND exit 1",
+  "shortStageRemoved": true,
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "a7b0acbdbdc572427f255ad549e7e93c21650e9deee4bbb9bdc5918137a3234f",
+    "test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c": "276119fd938a1d8058b6da399d8a522e0aa7d34340d77152a14ae4d7f173f759",
+    "tools/build/fixtures/blocked-video.cmake": "cf8e64fa3f28bdc5c79497a0d5aa826ade0ad2309c10580ca79a695f4a8d6b77"
+  },
+  "xp_blob_sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "f515eee09745f016d9e940caaad89631ffd04f957d713abaaeee38dc661f06cb"
+  }
+}

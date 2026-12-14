@@ -392,3 +392,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P93
 
 [Video controls](../etc/evidence/t495-s17-p93.md) reviewed seven groups. Ledger 3370 / 34767, retained 1834 / 8812. Single publication by owner instruction. S17 continues in P94.
+
+## Reopened P94
+
+[Video controls](../etc/evidence/t495-s17-p94.md) reviewed five groups. Ledger 3370 / 34768, retained 1834 / 8814. Single publication by owner instruction. S17 continues in P95.

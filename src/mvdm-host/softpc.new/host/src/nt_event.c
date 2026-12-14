@@ -1821,9 +1821,6 @@ BOOL CntrlHandler(ULONG CtrlType)
             }
 
 
-        if (!ntvdm_console_video_async(FALSE))
-            DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
-#line 1785
         /*::::::::::::::::::::::::::::::::: Flush screen output, reset console */
 
         mouse_pointer_route_changed(FALSE);
@@ -1844,6 +1841,8 @@ BOOL CntrlHandler(ULONG CtrlType)
 #else  // !NEC_98
                 for (dw = 0; dw < EGA_TICK_DELAY && get_mode_change_required(); ++dw)
                     host_graphics_tick();
+                if (!ntvdm_console_video_async(FALSE))
+                    DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #line 1805
                 (*update_alg.calc_update)();
             if (sc.ModeType == TEXT && !NtvdmConsoleUpdateText(sc.ColPalette))

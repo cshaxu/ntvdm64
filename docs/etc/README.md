@@ -3531,3 +3531,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P91](evidence/t495-s17-p91.md) covers Console completion and handoff.
 - [T495 S17 P92](evidence/t495-s17-p92.md) covers software video handoff.
 - [T495 S17 P93](evidence/t495-s17-p93.md) covers adapter selection and cursor publication.
+- [T495 S17 P94](evidence/t495-s17-p94.md) covers final text handoff ordering.

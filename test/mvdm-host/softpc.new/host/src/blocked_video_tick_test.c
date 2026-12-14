@@ -25,7 +25,7 @@ static void *configured_adapter(int key)
 #define CNTRL_VDMBLOCKED 0x20000
 #define EHS_FUNC_FAILED 1001
 static ULONG CntrlHandlerState;
-static struct { int ModeType,ScreenState;HPALETTE ColPalette; } sc;
+static struct { int ModeType;DWORD ScreenState;HPALETTE ColPalette; } sc;
 static BOOL presentation_updated,ConsoleInitialised=TRUE,ConsoleNoUpdates;
 static int flush_count,video_adapter=VGA,mode_change_now,update_vlt;
 static int ega_tick_delay,CursorResizeNeeded,changing;
@@ -33,9 +33,13 @@ static unsigned routes,paints,frames,configs,streams,shapes,errors,modes;
 static unsigned mouse_delays, palette_changes;
 static int palette_pending, mouse_delay, pending_at_apply;
 static DWORD send_error;
-static int original_text_video_sync_route(void){++routes;return 1;}
+static BOOL window_requested, async_on, frame_async;
+static int NtvdmConsoleTextRequested(BOOL *value){++routes;*value=window_requested;return 1;}
+static void disable_stream_io(void){sc.ScreenState=WINDOWED;}
+static void nt_mark_screen_refresh(void){}
+static void nt_cursor_size_changed(int x,int y){(void)x;(void)y;}
 static BOOL NtvdmConsoleUpdateText(HPALETTE p)
-{(void)p;++frames;SetLastError(send_error);return !send_error;}
+{(void)p;++frames;frame_async=async_on;SetLastError(send_error);return !send_error;}
 static BOOL NtvdmConsoleUpdateTextConfiguration(HPALETTE p)
 {(void)p;++configs;SetLastError(send_error);return !send_error;}
 static void DisplayErrorTerm(int n,DWORD e,const char *f,int l)
@@ -55,13 +59,14 @@ static BOOL fail_async;
 static unsigned rearms, pauses, undraws;
 static BOOL ntvdm_console_video_async(BOOL active)
 {
+    async_on=active;
     if(active)++rearms;else ++pauses;
     return !fail_async;
 }
 #include "blocked_video_tick.inc"
 static void mouse_pointer_route_changed(int active)
 {
-    if (!active && pauses && !paints) ++undraws;
+    if (!active && !paints) ++undraws;
 }
 static void final_paint(void)
 {
@@ -145,6 +150,7 @@ int main(void)
     ConsoleNoUpdates=TRUE;flush_count=TICKS_PER_FLUSH-1;
     frames=0;nt_graphics_tick();CHECK(!frames && !presentation_updated);
     ConsoleNoUpdates=FALSE;
+    sc.ScreenState=FULLSCREEN;
     fail_async=TRUE;errors=paints=frames=0;
     nt_flush_screen();
     CHECK(errors==1 && rearms==2 && !paints && !frames);
@@ -156,17 +162,19 @@ int main(void)
     ConsoleInitialised=TRUE;nt_flush_screen();
     CHECK(rearms==3 && paints==1 && frames==1);
     CntrlHandlerState=0;sc.ScreenState=WINDOWED;sc.ModeType=TEXT;
+    window_requested=TRUE;pauses=rearms=0;
     paints=frames=errors=modes=0;changing=1;mode_change_now=0;
     final_paint();
+    CHECK(rearms==EGA_TICK_DELAY && !frame_async);
     CHECK(pauses==1 && undraws==1 && modes==1 && !changing);
     CHECK(paints==1 && frames==1 && !errors);
     sc.ModeType=GRAPHICS;paints=0;final_paint();
     CHECK(pauses==2 && undraws==2 && paints==1 && frames==1);
     sc.ScreenState=STREAM_IO;paints=streams=0;final_paint();
-    CHECK(pauses==3 && undraws==3 && streams==1 && !paints && frames==1);
+    CHECK(pauses==2 && !async_on && undraws==3 && streams==1 && !paints && frames==1);
     sc.ScreenState=WINDOWED;sc.ModeType=TEXT;fail_async=TRUE;
     final_paint();CHECK(errors==1);
-    puts("PASS handoff pauses before cursor removal and settles pending mode before final text");
+    puts("PASS handoff drains after mode settlement and before final text");
     puts("PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes");
     puts("PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation");
     return 0;

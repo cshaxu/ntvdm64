@@ -3,9 +3,9 @@ file(READ "${video_source}" video_text)
 string(REPLACE "\r\n" "\n" video_text "${video_text}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${video_source}")
 set(video_body)
-foreach(signature IN ITEMS "static void publish_text_update(void)" "void nt_graphics_tick(void)" "void nt_flush_screen(void)")
-  string(FIND "${video_text}" "${signature}\n{" begin)
-  string(FIND "${video_text}" "${signature}\n{" last REVERSE)
+foreach(signature IN ITEMS "static int original_text_video_sync_route(void)" "static void publish_text_update(void)" "void nt_graphics_tick(void)" "void nt_flush_screen(void)")
+  string(FIND "${video_text}" "${signature}\n" begin)
+  string(FIND "${video_text}" "${signature}\n" last REVERSE)
   if(begin LESS 0 OR NOT begin EQUAL last)
     message(FATAL_ERROR "Missing or ambiguous video function: ${signature}")
   endif()
@@ -21,7 +21,7 @@ foreach(signature IN ITEMS "static void publish_text_update(void)" "void nt_grap
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/blocked_video_tick.inc" CONTENT "${video_body}" @ONLY)
 ntvdm_source_projection(video_handoff.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_event.c"
-  "if (!ntvdm_console_video_async(FALSE))" "// Put Console back the way it was when we started up" "" TRUE)
+  "/*::::::::::::::::::::::::::::::::: Flush screen output, reset console */" "// Put Console back the way it was when we started up" "" TRUE)
 ntvdm_source_projection(video_adapters.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc/config.h"
   "#define NO_ADAPTOR" "/* Floppy drive states" "" TRUE)
 ntvdm_source_projection(video_selection.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/config.c"

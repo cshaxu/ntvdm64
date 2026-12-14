@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P94 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P95 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P94 |
+| Identifier Mode | Ordinary T495 S17 P95 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Audit video transport ordering across pending mode changes |
+| Objective | Audit VGA DAC width and graphics palette selection |
 | Non-goals | No functional changes, guest changes or altered counting |
 | Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P94 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P95 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P93](../etc/evidence/t495-s17-p93.md) restored the XP alternate display tick. Retained 1834 / 8812. Single publication 7C9D31A9. Owner reserves O:/WINNT until the override is lifted.
+[P94](../etc/evidence/t495-s17-p94.md) moved the existing drain after mode settlement. Retained 1834 / 8814. Single publication F853B615. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. [P2/P3/P4](../etc/evidence/t496-s11-p234.md) delivered caller CWD, graphics blink and command search path. Dual host publication authorized for P7 and this batch only. T495 retains its packet.
 
