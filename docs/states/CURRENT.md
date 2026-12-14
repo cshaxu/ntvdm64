@@ -2,17 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P101 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P102 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P101 |
+| Identifier Mode | Ordinary T495 S17 P102 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review video mode selection and BIOS cursor handling |
+| Objective | Review V7 mode entry and VGA initialization |
 | Non-goals | No guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | XP a2f6d7c93, NT P100 delivery, read-only SoftPC 39dd22cd and P5 inventory |
+| Reference Baseline | XP a2f6d7c93, NT P101 delivery, read-only SoftPC 39dd22cd and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Independent controls, cached build, assets/release per reservation, dual CPU units and applicable integration gates |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P101 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P102 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Owner directs ongoing XP minimization, controls and delivery after the P96 handback |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P100](../etc/evidence/t495-s17-p100.md) verified 18 EGA read and BIOS store points. Retained 1851 / 8811. Single publication 9E93066B. Owner reserves O:/WINNT until the override is lifted.
+[P101](../etc/evidence/t495-s17-p101.md) unified VGA display selection. Retained 1849 / 8808. Single publication 32D5D725. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

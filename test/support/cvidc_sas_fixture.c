@@ -34,6 +34,12 @@ void cvidc_sas_fixture_end(void)
 #include "gfx_upd.h"
 #include CpuH
 #include "video.h"
+#include "xt.h"
+#include "config.h"
+#include "gvi.h"
+#include "egagraph.h"
+#include "vgaports.h"
+#include "egamode.h"
 extern void ega_mode2_chn_b_write(ULONG, ULONG);
 static unsigned legacy_marks;
 static boolean legacy_mark(int offset) { (void)offset; ++legacy_marks; return TRUE; }
@@ -121,4 +127,114 @@ int cvidc_legacy_plane_enable(IU8 *planes)
     setVideoplane_enable(enable); update_alg.mark_byte = mark;
     fprintf(stderr, "LEGACY_PLANE_ENABLE cases=8 failures=%u marks=%u\n", failures, legacy_marks);
     return failures || legacy_marks != 8;
+}
+
+int cvidc_bios_pixel_checks(IU8 *planes)
+{
+    unsigned mode, row, x, op, failed = 0, cases = 0;
+    IU8 saved = video_adapter;
+    video_adapter = VGA;
+    EGA_planes = planes;
+    update_alg.mark_byte = legacy_mark;
+    for (mode = 4; mode <= 5; ++mode) {
+        sas_store(vd_video_mode, (IU8)mode);
+        for (row = 0; row < 4; ++row) for (x = 8; x < 16; ++x) for (op = 0; op < 2; ++op) {
+            unsigned addr = (row & 1) * 8192 + (row / 2) * 80 + x / 4;
+            unsigned index = (addr / 2) * 8 + (addr & 1);
+            unsigned shift = (3 - x % 4) * 2;
+            unsigned old = 0x55, colour = 3u << shift;
+            unsigned expected = op ? old ^ colour : old | colour;
+            planes[index] = (IU8)old;
+            setCX((IU16)x);
+            setDX((IU16)row);
+            setAL((IU8)(op ? 0x83 : 3));
+            vd_write_dot();
+            ++cases;
+            if (planes[index] != expected) ++failed;
+        }
+    }
+    video_adapter = saved;
+    fprintf(stderr, "BIOS_PIXEL cases=%u failures=%u\n", cases, failed);
+    return failed != 0;
+}
+extern void do_new_cursor(void);
+static void cursor_notify(int a, int b) { (void)a; (void)b; }
+int cvidc_cursor_checks(void)
+{
+    IU8 adapter = video_adapter;
+    VIDEOFUNCS callbacks = {0}, *saved = working_video_funcs;
+    int h, start, end, off, row;
+    unsigned errors = 0, count = 0;
+    callbacks.cursor_size_changed = cursor_notify;
+    working_video_funcs = &callbacks;
+    video_adapter = VGA;
+    set_cur_y(0);
+    set_screen_height(399);
+    /* Only valid end scan lines. The XP off-cell block fallback is a separate question. */
+    for (h = 1; h <= 32; ++h) {
+        set_char_height(h);
+        for (start = 0; start < 32; ++start) for (end = 0; end < h; ++end)
+        for (off = 0; off <= 1; ++off) {
+            crt_controller.cursor_start.as.abyte = (IU8)(start | (off << 5));
+            crt_controller.cursor_end.as.abyte = (IU8)end;
+            do_new_cursor();
+            ++count;
+            for (row = 0; row < h; ++row) {
+                int expected = !off && row >= start && row <= end;
+                int actual = is_cursor_visible() &&
+                    ((row >= get_cursor_start() && row < get_cursor_start() + get_cursor_height()) ||
+                     (row >= get_cursor_start1() && row < get_cursor_start1() + get_cursor_height1()));
+                if (expected != actual) {
+                    ++errors;
+                    break;
+                }
+            }
+        }
+    }
+    video_adapter = adapter;
+    working_video_funcs = saved;
+    fprintf(stderr, "CURSOR cases=%u errors=%u\n", count, errors);
+    return errors != 0;
+}
+extern void vga_seq_mem_mode(io_addr, half_word);
+extern void vga_gc_mode(io_addr, half_word);
+extern void vga_crtc_outb(io_addr, half_word);
+static void quiet_fonts(void) {}
+static DISPLAY_MODE paint_mode;
+static void capture_paint(DISPLAY_MODE mode, int height) { (void)height; paint_mode = mode; }
+int cvidc_vga_select_checks(void)
+{
+    VIDEOFUNCS video = {0}, *saved = working_video_funcs;
+    IU8 adapter = video_adapter;
+    unsigned edge, errors = 0;
+    video.update_fonts = quiet_fonts;
+    video.set_paint = capture_paint;
+    working_video_funcs = &video;
+    video_adapter = VGA;
+    EGA_GRAPH.display_state.as_byte = 0;
+    EGA_GRAPH.multiply_vert_by_two = 0;
+    set_screen_height(399);
+    set_char_height(2);
+    set_pc_pix_height(1);
+    set_screen_split(1023);
+    /* SR4 and GC5 choose odd/even CPU access with planar 256-colour scanout. */
+    vga_seq_mem_mode(0x3c5, 2);
+    vga_gc_mode(0x3cf, 0x50);
+    vga_crtc_outb(0x3d4, 0x13);
+    vga_crtc_outb(0x3d5, 40);
+    for (edge = 0; edge < 2; ++edge) {
+        set_screen_start(49536 + edge);
+        choose_vga_display_mode();
+        if (EGA_CPU.chain != CHAIN2 || get_munged_index() != edge || get_memory_chained() || get_offset_per_line() != 80 ||
+            get_screen_length() != 16000 || !!get_screen_can_wrap() != edge ||
+            paint_mode != (edge ? EGA_HI_WR : EGA_HI)) ++errors;
+    }
+    /* Leave 256 colours without changing the CPU chain. */
+    vga_gc_mode(0x3cf, 0x10);
+    choose_vga_display_mode();
+    if (!get_memory_chained() || get_offset_per_line() != 160) ++errors;
+    working_video_funcs = saved;
+    video_adapter = adapter;
+    fprintf(stderr,"VGA_SCANOUT errors=%u\n",errors);
+    return errors != 0;
 }

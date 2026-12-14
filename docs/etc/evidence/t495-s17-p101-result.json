@@ -1,0 +1,130 @@
+{
+  "decisions": {
+    "X04278": "Sequential V7 needs a fourfold stride. Derive the display chain from CPU CHAIN2 and the colour shift before lookup. The previous two local conditions left table indices 40h and 41h in planar VGA. Sticky display state loses the return to 160.",
+    "X04279": "XP pitch condition restored. The shared display state excludes 256-colour scanout.",
+    "X04280": "XP wrap condition restored. The same display state selects the plane limit and the graphics update.",
+    "X12451": "Disabled and reversed scan ranges must be hidden. Reversing the condition breaks 16896 in-cell cases per CPU.",
+    "X12452": "Start and end at zero specify one line. XP fills the cell for 31 font heights.",
+    "X12453": "The end scan line is inclusive. XP drops the last line in 5456 in-cell cases.",
+    "X12454": "BIOS XOR must target the same eight-byte group as the CPU40 plane backing. XP misses 64 pixels.",
+    "X12455": "BIOS overwrite must target the same eight-byte group as the CPU40 plane backing. XP misses 64 pixels."
+  },
+  "controls": {
+    "386": {
+      "select-current": [
+        "SELECT edge=0 chain=1 colour=1 idx=40 pitch=80 len=16000 paint=24 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=41 pitch=80 len=16000 paint=25 want=7",
+        "SELECT errors=2"
+      ],
+      "select-xp": [
+        "SELECT edge=0 chain=1 colour=1 idx=40 pitch=160 len=32000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=41 pitch=160 len=32000 paint=6 want=7",
+        "SELECT errors=2"
+      ],
+      "select-candidate": [
+        "SELECT edge=0 chain=1 colour=1 idx=0 pitch=80 len=16000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=1 pitch=80 len=16000 paint=7 want=7",
+        "SELECT errors=0"
+      ],
+      "select-sticky": [
+        "SELECT edge=0 chain=1 colour=1 idx=0 pitch=80 len=16000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=1 pitch=80 len=16000 paint=7 want=7",
+        "SELECT errors=1"
+      ],
+      "cursor-current": [
+        "CURSOR cases=65536 errors=0 beyond=4495"
+      ],
+      "cursor-X12451": [
+        "CURSOR cases=65536 errors=16896 beyond=9951"
+      ],
+      "cursor-X12452": [
+        "CURSOR cases=65536 errors=31 beyond=4495"
+      ],
+      "cursor-X12453": [
+        "CURSOR cases=65536 errors=5456 beyond=4495"
+      ],
+      "cursor-all": [
+        "CURSOR cases=65536 errors=22383 beyond=9951"
+      ],
+      "pixel-current": [
+        "BIOS_PIXEL cases=128 failures=0"
+      ],
+      "pixel-X12454": [
+        "BIOS_PIXEL cases=128 failures=64"
+      ],
+      "pixel-X12455": [
+        "BIOS_PIXEL cases=128 failures=64"
+      ],
+      "pixel-all": [
+        "BIOS_PIXEL cases=128 failures=128"
+      ]
+    },
+    "486": {
+      "select-current": [
+        "SELECT edge=0 chain=1 colour=1 idx=40 pitch=80 len=16000 paint=24 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=41 pitch=80 len=16000 paint=25 want=7",
+        "SELECT errors=2"
+      ],
+      "select-xp": [
+        "SELECT edge=0 chain=1 colour=1 idx=40 pitch=160 len=32000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=41 pitch=160 len=32000 paint=6 want=7",
+        "SELECT errors=2"
+      ],
+      "select-candidate": [
+        "SELECT edge=0 chain=1 colour=1 idx=0 pitch=80 len=16000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=1 pitch=80 len=16000 paint=7 want=7",
+        "SELECT errors=0"
+      ],
+      "select-sticky": [
+        "SELECT edge=0 chain=1 colour=1 idx=0 pitch=80 len=16000 paint=6 want=6",
+        "SELECT edge=1 chain=1 colour=1 idx=1 pitch=80 len=16000 paint=7 want=7",
+        "SELECT errors=1"
+      ],
+      "cursor-current": [
+        "CURSOR cases=65536 errors=0 beyond=4495"
+      ],
+      "cursor-X12451": [
+        "CURSOR cases=65536 errors=16896 beyond=9951"
+      ],
+      "cursor-X12452": [
+        "CURSOR cases=65536 errors=31 beyond=4495"
+      ],
+      "cursor-X12453": [
+        "CURSOR cases=65536 errors=5456 beyond=4495"
+      ],
+      "cursor-all": [
+        "CURSOR cases=65536 errors=22383 beyond=9951"
+      ],
+      "pixel-current": [
+        "BIOS_PIXEL cases=128 failures=0"
+      ],
+      "pixel-X12454": [
+        "BIOS_PIXEL cases=128 failures=64"
+      ],
+      "pixel-X12455": [
+        "BIOS_PIXEL cases=128 failures=64"
+      ],
+      "pixel-all": [
+        "BIOS_PIXEL cases=128 failures=128"
+      ]
+    }
+  },
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "32D5D725-5FEE-40A0-81D5-B3E81F7106D9",
+  "effective": {
+    "points": 1849,
+    "lines": 8808,
+    "proven": 922,
+    "verify": 738,
+    "held": 189
+  }
+}

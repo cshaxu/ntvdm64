@@ -437,12 +437,14 @@ boolean	choose_vga_display_mode()
 	 * anything the EGA does.
 	 */
 
+	set_memory_chained(EGA_CPU.chain == CHAIN2 && !get_256_colour_mode());
+#line 487
 	if( get_chain4_mode() || (get_256_colour_mode() && get_seq_chain4_mode()) )
 	{
 		set_offset_per_line_recal(get_actual_offset_per_line() << 2);
 	}
 	else
-		if( get_memory_chained() && !get_256_colour_mode() )
+		if( get_memory_chained() )
 		{
 			set_offset_per_line_recal(get_actual_offset_per_line() << 1);
 		}
@@ -469,7 +471,7 @@ boolean	choose_vga_display_mode()
 						+ get_screen_length() > 4*EGA_PLANE_DISP_SIZE );
 		}
 		else
-			if ( get_memory_chained() && !get_256_colour_mode() )
+			if ( get_memory_chained() )
 			{
 				set_screen_can_wrap( (get_screen_start()<<1)
 							+ get_screen_length() > 2*EGA_PLANE_DISP_SIZE );

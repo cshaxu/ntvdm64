@@ -35,6 +35,9 @@ static unsigned effect_count,checks;
 #define get_chain4_mode() input.chain4
 #define get_256_colour_mode() input.colour256
 #define get_seq_chain4_mode() input.seq4
+#define CHAIN2 1
+static struct { int chain; } EGA_CPU;
+#define set_memory_chained(val) (input.chained=(val))
 #define get_memory_chained() input.chained
 #define get_seq_chain_mode() input.seq
 #define get_actual_offset_per_line() input.offset
@@ -61,7 +64,7 @@ static void screen_refresh_required(void) { effect('R'); }
 #include "vga_apply_exact.h"
 #define CHECK(x) do { ++checks; if(!(x)) { fprintf(stderr,"line%u: %s\n",__LINE__,#x); return 1; } } while(0)
 static void reset_input(void) {
-    memset(&input,0,sizeof(input)); input.offset=80;input.length=4000;
+    EGA_CPU.chain=0; memset(&input,0,sizeof(input)); input.offset=80;input.length=4000;
     input.height=400;input.split=400;input.pixel=2;
     effect_count=0;effects[0]=0;wrap=99;wrap_writes=0;
 }
@@ -120,12 +123,17 @@ int main(void) {
     CHECK(update_alg.scroll_up==dummy_scroll && update_alg.scroll_down==dummy_scroll);
     reset_input(); if(application(80,0,1,0,1,3))return 1;
     reset_input(); input.chain4=1; if(application(320,0,1,0,1,3))return 1;
-    reset_input(); input.chained=1; if(application(160,0,1,0,1,3))return 1;
+    reset_input(); EGA_CPU.chain=CHAIN2; if(application(160,0,1,0,1,3))return 1;
     reset_input(); input.colour256=1;input.seq4=1; if(application(320,99,0,0,1,3))return 1;
+    /* A 256-colour plane still has 64 KiB when odd/even CPU votes remain set. */
+    reset_input(); input.colour256=1;EGA_CPU.chain=CHAIN2;input.start=63000;
+    if(application(80,1,1,0,1,3))return 1;
+    reset_input(); input.colour256=1;EGA_CPU.chain=CHAIN2;input.start=65536-input.length;
+    if(application(80,0,1,0,1,3))return 1;
     reset_input(); input.seq=1; if(application(80,99,0,0,1,3))return 1;
     reset_input(); input.start=64000; if(application(80,1,1,0,1,3))return 1;
     reset_input(); input.split=200;input.pixel=1;input.index=1; if(application(80,0,1,1,0,5))return 1;
     reset_input(); input.cga=1;input.length=0x4001; if(application(80,0,1,0,1,7))return 1;
-    printf("VGA_APPLICATION_PASS checks=%u invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=4 chain2_spans=15 downstream_stubs=1\n",checks);
+    printf("VGA_APPLICATION_PASS checks=%u invalidation_entries=2 mode_cases=10 geometry_height=400 original_bodies=4 chain2_spans=15 downstream_stubs=1\n",checks);
     return 0;
 }
