@@ -572,3 +572,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P138
 
 [BIOS and mouse](../etc/evidence/t495-s17-p138.md) reviewed five prior effective points. Ledger 3360 / 34565, retained 1826 / 8630. S17 remains open. P139 reserved for the coordinated integration.
+
+## Reopened P140
+
+[CCPU controls](../etc/evidence/t495-s17-p140.md) confirm four points and leave one partial. Effective 1826 / 8630. No product changes.

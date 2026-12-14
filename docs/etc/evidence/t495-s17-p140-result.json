@@ -1,0 +1,332 @@
+{
+  "head": "6a773e7e84671b03cf74fe83e7b6f89b67f7e3b2",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "decisions": {
+    "X10552": "INT privilege transfer needs the entire TSS stack pointer. XP retains A5A5 on a 16-bit target SS. Four of 96 fail per profile.",
+    "X01053": "CALL gate width determines the frame, not the TSS pointer. XP retains A5A5 on a 16-bit gate with either target SS. Four of 96 fail per profile.",
+    "X12436": "SET_DR changes DR7 without rebuilding decoded breakpoint lists. Twelve task-switch checks fail per profile without setup_breakpoints.",
+    "X08380": "MOV CR0 changes the supervisor write permission of cached translations on SPC486. XP fails the WP transition. CR0_VALID_BITS keeps the ignored 386 bit inert.",
+    "X00956": "Partial. Pending debug state must be reset. Joint removal reaches the stale trap before the reset instruction on both profiles. The resume flag alone is still under review for second RESET and independent reset entry."
+  },
+  "counts": {
+    "proven": 1236,
+    "held": 212,
+    "verify": 378
+  },
+  "cpu386": {
+    "386-cpu-c_intr-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "386-cpu-c_intr-xp": [
+      1,
+      "FAIL INT frame TSS16 operand=16 SS=16 ESP=a5a57ff6 CPL=0 fault=0\r\nFAIL INT frame TSS32 operand=16 SS=16 ESP=a5a57ff6 CPL=0 fault=0\r\nFAIL INT frame TSS16 operand=32 SS=16 ESP=a5a57fec CPL=0 fault=0\r\nFAIL INT frame TSS32 operand=32 SS=16 ESP=a5a57fec CPL=0 fault=0\r\nCCPU_STACK_PROFILE cases=96 failures=4\r\n"
+    ],
+    "386-cpu-call-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "386-cpu-call-xp": [
+      1,
+      "FAIL CALL frame TSS16 operand=16 SS=16 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS32 operand=16 SS=16 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS16 operand=16 SS=32 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS32 operand=16 SS=32 ESP=a5a57ff4 CPL=0 fault=0\r\nCCPU_STACK_PROFILE cases=96 failures=4\r\n"
+    ],
+    "386-cpu-c_tsksw-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "386-cpu-c_tsksw-xp": [
+      1,
+      "breakpoint mismatch wide=0 call=0 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=0 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=1 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=1 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=1 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=1 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=0 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=0 data=1 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=1 data=0 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=1 data=1 global=0 trap=1\r\nCCPU_STACK_PROFILE cases=96 failures=12\r\n"
+    ],
+    "386-cpu-c_main-current": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK\nS38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK\nS38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\nT430_CCPU_STALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+    ],
+    "386-cpu-c_main-xp": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ],
+    "386-cpu-c_main-resume": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK\nS38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK\nS38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\nT430_CCPU_STALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+    ],
+    "386-cpu-c_main-pending": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ]
+  },
+  "cpu486": {
+    "486-cpu-c_intr-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "486-cpu-c_intr-xp": [
+      1,
+      "FAIL INT frame TSS16 operand=16 SS=16 ESP=a5a57ff6 CPL=0 fault=0\r\nFAIL INT frame TSS32 operand=16 SS=16 ESP=a5a57ff6 CPL=0 fault=0\r\nFAIL INT frame TSS16 operand=32 SS=16 ESP=a5a57fec CPL=0 fault=0\r\nFAIL INT frame TSS32 operand=32 SS=16 ESP=a5a57fec CPL=0 fault=0\r\nCCPU_STACK_PROFILE cases=96 failures=4\r\n"
+    ],
+    "486-cpu-call-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "486-cpu-call-xp": [
+      1,
+      "FAIL CALL frame TSS16 operand=16 SS=16 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS32 operand=16 SS=16 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS16 operand=16 SS=32 ESP=a5a57ff4 CPL=0 fault=0\r\nFAIL CALL frame TSS32 operand=16 SS=32 ESP=a5a57ff4 CPL=0 fault=0\r\nCCPU_STACK_PROFILE cases=96 failures=4\r\n"
+    ],
+    "486-cpu-c_tsksw-current": [
+      0,
+      "CCPU_STACK_PROFILE cases=96 failures=0\r\n"
+    ],
+    "486-cpu-c_tsksw-xp": [
+      1,
+      "breakpoint mismatch wide=0 call=0 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=0 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=1 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=0 call=1 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=1 data=0 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=1 data=1 global=0 trap=0\r\nbreakpoint mismatch wide=1 call=0 data=0 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=0 data=1 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=1 data=0 global=0 trap=1\r\nbreakpoint mismatch wide=1 call=1 data=1 global=0 trap=1\r\nCCPU_STACK_PROFILE cases=96 failures=12\r\n"
+    ],
+    "486-cpu-c_main-current": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK\nS38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK\nS38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\nT430_CCPU_STALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+    ],
+    "486-cpu-c_main-xp": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ],
+    "486-cpu-c_main-resume": [
+      0,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nsimulate\noriginal-CCPU HALT RESET: AX=beef producer=0 quick=0\nS38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK\nS38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK\nS38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK\nS38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\nT430_CCPU_STALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+    ],
+    "486-cpu-c_main-pending": [
+      6,
+      "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+    ],
+    "486-cpu-mov-current": [
+      0,
+      "CCPU_SPC486_PASS instructions=18 reset=1 cr0=1 bios=1 segment=1 wp_transition=1\r\nCCPU_SPC486_CONTROL_PASS cr3=1 ac_roundtrip=2 segment_registers=3\r\nCCPU_SPC486_BOUNDARY_PASS accessors=7 privileged_denials=3\r\n"
+    ],
+    "486-cpu-mov-xp": [
+      9,
+      "Supervisor write translation did not follow MOV CR0.WP\r\nSPC486 fixture returned 9\r\n"
+    ]
+  },
+  "monitor": {
+    "386-cpu-c_main-current-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-current-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-current-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-current-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-current-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-resume-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-resume-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-resume-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-resume-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-resume-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-pending-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-pending-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-pending-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-pending-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-pending-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-xp-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-xp-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "386-cpu-c_main-xp-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-xp-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "386-cpu-c_main-xp-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-current-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-current-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-current-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-current-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-current-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-resume-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-resume-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-resume-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-resume-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-resume-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-pending-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-pending-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-pending-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-pending-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-pending-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-xp-109": [
+      0,
+      "RESTORED_DEBUG case=109 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-xp-110": [
+      0,
+      "RESTORED_DEBUG case=110 fault=1 eip=1000 bx=0000\n"
+    ],
+    "486-cpu-c_main-xp-111": [
+      0,
+      "RESTORED_DEBUG case=111 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-xp-112": [
+      0,
+      "RESTORED_DEBUG case=112 fault=0 eip=0 bx=0001\n"
+    ],
+    "486-cpu-c_main-xp-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ]
+  },
+  "pending": {
+    "386-cpu-c_main-current-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-resume-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-pending-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "386-cpu-c_main-xp-117": [
+      null,
+      "timeout after 15s"
+    ],
+    "486-cpu-c_main-current-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-resume-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-pending-117": [
+      0,
+      "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\n"
+    ],
+    "486-cpu-c_main-xp-117": [
+      3221225477,
+      ""
+    ]
+  },
+  "trace386": {
+    "386-cpu-c_main-current-110": 73,
+    "386-cpu-c_main-current-117": 0,
+    "386-cpu-c_main-xp-110": 73,
+    "386-cpu-c_main-xp-117": 73,
+    "386-cpu-c_main-resume-110": 73,
+    "386-cpu-c_main-resume-117": 0,
+    "386-cpu-c_main-pending-110": 73,
+    "386-cpu-c_main-pending-117": 0
+  },
+  "trace486": {
+    "486-cpu-c_main-current-110": 73,
+    "486-cpu-c_main-current-117": 0,
+    "486-cpu-c_main-xp-110": 73,
+    "486-cpu-c_main-xp-117": 73,
+    "486-cpu-c_main-resume-110": 73,
+    "486-cpu-c_main-resume-117": 0,
+    "486-cpu-c_main-pending-110": 73,
+    "486-cpu-c_main-pending-117": 0
+  },
+  "production": [
+    "0001:00006420       _c_cpu_reset               00407420 f   original-ccpu386:c_main.obj",
+    "0001:000166e0       _MOV_CR                    004176e0 f   original-ccpu386:mov.obj",
+    "0001:00017cf0       _do_intrupt                00418cf0 f   original-ccpu386:c_intr.obj",
+    "0001:00018410       _setup_breakpoints         00419410 f   original-ccpu386:c_debug.obj",
+    "0001:00023380       _CALLF                     00424380 f   original-ccpu386:call.obj",
+    "0001:0002f360       _switch_tasks              00430360 f   original-ccpu386:c_tsksw.obj"
+  ]
+}
