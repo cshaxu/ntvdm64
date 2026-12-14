@@ -444,3 +444,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P106
 
 [Reverse DDE](../etc/evidence/t495-s17-p106.md) retired two points and added the missing failure exit. Ledger 3373 / 34734, retained 1838 / 8788. S17 continues in P107.
+
+## Reopened P107
+
+[DDE pair records](../etc/evidence/t495-s17-p107.md) verified four retained points. Ledger 3373 / 34733, retained 1838 / 8787. S17 continues in P108.

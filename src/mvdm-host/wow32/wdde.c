@@ -760,11 +760,10 @@ VOID DDERollback16(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)
 {
     while (pConversion->Count) {
         DDECONVERSIONPAIR *pPair = &pConversion->Pair[--pConversion->Count];
-        if (DDEFindPair32(To_hwnd, From_hwnd, pPair->h16) == pPair->h32) {
+        if (DDEFindPair32(To_hwnd, From_hwnd, pPair->h16) == pPair->h32 &&
+                DDEDeletehandle(pPair->h16, pPair->h32)) {
             W32UnMarkDDEHandle(pPair->h16);
-            if (DDEDeletehandle(pPair->h16, pPair->h32)) {
-                GlobalUnlockFree16(GlobalLock16(pPair->h16, NULL));
-            }
+            GlobalUnlockFree16(GlobalLock16(pPair->h16, NULL));
         }
     }
 }

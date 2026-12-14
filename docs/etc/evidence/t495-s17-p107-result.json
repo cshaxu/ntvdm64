@@ -1,0 +1,266 @@
+{
+  "decisions": {
+    "X06547": "Track only published pairs. Detach before crossing the guest callback. Both directions require conversation and handle identity. A peer can still own a guest mark. Transfer flags distinguish execute aliases and native metafiles.",
+    "X06553": "Three entries cover the nested metafile, descriptor and packet. Store handles and transfer flags, not linked-list pointers. Order native then guest and flags for 8-byte entries and 28-byte conversion records.",
+    "X06556": "Explicit prototypes cover shared DDETrackhandle, local forward rollback before its definition, and post cancellation in another translation unit. No new export.",
+    "X12460": "The caller record outlives the native copy until pack and post finish. Mark reports callback success independently of the guest AX result. Restoring the XP pair publishes rejected associations."
+  },
+  "controls": {
+    "extended-live": {
+      "summary": "DDE_ALIAS cases=178 errors=1 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "5b08e6cf986300f169f1c58a47835868adafb9ee908be8a9799ff2897da7743a",
+      "observed": [
+        "FAIL detached-before-unmark",
+        "PAIR=12 CONVERSION=40"
+      ]
+    },
+    "extended-paired": {
+      "summary": "DDE_ALIAS cases=178 errors=0 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "079977e84a5a556a4acb9d5c1d26b10f4574827cc0cb06a8d1f05fd66cb814e5",
+      "observed": [
+        "PAIR=12 CONVERSION=40"
+      ]
+    },
+    "extended-layout": {
+      "summary": "DDE_ALIAS cases=178 errors=0 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "a5ccb1d5fc8bfd5599e68e493fc1b6ebd1e0343c976c4a666d750bfd806a3aa1",
+      "observed": [
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-flags": {
+      "summary": "DDE_ALIAS cases=178 errors=4 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "a022b62fe728fc353aee317cc46a66d99060da5a070ca44181375c72723e8c79",
+      "observed": [
+        "FAIL native-only",
+        "FAIL replacement-native-kept",
+        "FAIL rollback-execute-alias-freed",
+        "FAIL post-cancel-guest-retained",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-peer": {
+      "summary": "DDE_ALIAS cases=178 errors=1 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "115246a9a3938e86108eb36600cef9e965aeda989855dcbe0fa1926227f2617a",
+      "observed": [
+        "FAIL rollback-peer-mark-retained",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-no16": {
+      "summary": "DDE_ALIAS cases=178 errors=3 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "030633384af11b2c365d9e95f0ad60dc74e37df128ccd5607d121e0435a6b44c",
+      "observed": [
+        "FAIL guest-marks",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-no32": {
+      "summary": "DDE_ALIAS cases=178 errors=2 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "076ed4c37aca4800491b36e7bbff9816b1bf262b2b465421c259ccc66ce651ad",
+      "observed": [
+        "FAIL native-only",
+        "FAIL replacement-native-kept",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-no16key": {
+      "summary": "DDE_ALIAS cases=178 errors=1 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "bf0859e64740c2ba1f0b9bbbaebe78e114db393753d08b9bff99becf07b80284",
+      "observed": [
+        "FAIL replacement-guest-kept",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "extended-no32key": {
+      "summary": "DDE_ALIAS cases=178 errors=1 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "ceb6e9446e45ecd61ebe6b5245f1c903d4536d3f870584628081422a5b538d58",
+      "observed": [
+        "FAIL replacement-native-kept",
+        "PAIR=8 CONVERSION=28"
+      ]
+    },
+    "xpmark": {
+      "summary": "DDE_ALIAS cases=179 errors=35 nodes=2 guest_proof=0 transport_proof=0",
+      "sha256": "d305d207047bb129cf9d59d8d02aaffd66f39786d533cbc800b312432f789c59",
+      "observed": [
+        "FAIL mark-reject-unpublished"
+      ]
+    },
+    "candidate": {
+      "summary": "DDE_ALIAS cases=179 errors=0 nodes=0 guest_proof=0 transport_proof=0",
+      "sha256": "c1fc196f0497e4cf3cd6b08b13f3586347322f5ea6f919180d8c4c3d9016a1a7",
+      "observed": []
+    }
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "4543D800AE7468169CF04FBD46C23E81BBD44B8953B611AC64CB1F1FF0BDE3B2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "BBA8C8EE3FB726FF77CA219E0797CE85B62F5BDE75049738945D0D806DDC1DD1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "80CDD0E49A59E57F6AD685046DCDBAB19BC33EFD8D38BC4369E4FB0665534B45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "377A0D45A085203D10C2195E5577509C1A46584B00122C02E2055625066E0E89"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "41CCCA06316CCC89F28617DDD66E9749F6343EE21093E0F784FB31ED2B6DB896"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "C2C7BB843420E94CA0740D016B527DE84080768C7E2BA8AF6B5E47FD48E39CFC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "9E46A827EE3DD38148C6AFF36E3618E7BE969E623DEE36D40BB70EB07C9429C5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "6316E6623A5B36FB55C7565A1B163D15D18B84D9611E6175D8EA4E33461D74E3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "21F804E7F4FAD9A4E62399BB1F4DB0CBE3D5C5BA6F5328302CE3A1E16B730D3B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "E0A2DE109D7C47703A88310205C8B0DE0797CA631D913383C8323AACFCD356E3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "9003E1FB92DC3D8971C5A097D9F1EB3E3345FD044B56BA21067073AAF0CD972D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "2C5651A1BA2D18CEC7D2A1496CD4923CB4811CDD65A92EBD77BD9BE8813444D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "D4D998ED57A44F2A9AF59C51866746846229BDD3CFD8E779DF63582182BF16BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "2BD8CCFDCB476B10BC3C67A11605BBE696510D9B41D6A988D3503356D8D3BF47"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "2BD8CCFDCB476B10BC3C67A11605BBE696510D9B41D6A988D3503356D8D3BF47"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "4543D800AE7468169CF04FBD46C23E81BBD44B8953B611AC64CB1F1FF0BDE3B2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "BBA8C8EE3FB726FF77CA219E0797CE85B62F5BDE75049738945D0D806DDC1DD1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "80CDD0E49A59E57F6AD685046DCDBAB19BC33EFD8D38BC4369E4FB0665534B45"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "377A0D45A085203D10C2195E5577509C1A46584B00122C02E2055625066E0E89"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "41CCCA06316CCC89F28617DDD66E9749F6343EE21093E0F784FB31ED2B6DB896"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "C2C7BB843420E94CA0740D016B527DE84080768C7E2BA8AF6B5E47FD48E39CFC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "9E46A827EE3DD38148C6AFF36E3618E7BE969E623DEE36D40BB70EB07C9429C5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "6316E6623A5B36FB55C7565A1B163D15D18B84D9611E6175D8EA4E33461D74E3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "21F804E7F4FAD9A4E62399BB1F4DB0CBE3D5C5BA6F5328302CE3A1E16B730D3B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "E0A2DE109D7C47703A88310205C8B0DE0797CA631D913383C8323AACFCD356E3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "9003E1FB92DC3D8971C5A097D9F1EB3E3345FD044B56BA21067073AAF0CD972D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "2C5651A1BA2D18CEC7D2A1496CD4923CB4811CDD65A92EBD77BD9BE8813444D3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "D4D998ED57A44F2A9AF59C51866746846229BDD3CFD8E779DF63582182BF16BB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "2BD8CCFDCB476B10BC3C67A11605BBE696510D9B41D6A988D3503356D8D3BF47"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "2BD8CCFDCB476B10BC3C67A11605BBE696510D9B41D6A988D3503356D8D3BF47"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "19AA23D6-F95A-430C-AF24-8C81991FC1C4",
+  "effective": {
+    "points": 1838,
+    "lines": 8787,
+    "proven": 962,
+    "verify": 687,
+    "held": 189
+  }
+}

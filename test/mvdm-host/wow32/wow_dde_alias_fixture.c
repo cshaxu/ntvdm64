@@ -55,6 +55,8 @@ static unsigned failures, cases, live_nodes, marks, unmarks;
 static unsigned native_frees, guest_frees, meta_frees;
 static unsigned allocation_fail, last_guest, last_native;
 static BOOL reject_mark;
+static HAND16 observe_unmark;
+static unsigned visible_at_unmark;
 static HAND16 reenter_guest, released_drop;
 static BYTE marked[65536];
 static UINT packet_low, packet_high;
@@ -99,6 +101,11 @@ static BOOL fixture_callback(unsigned type, PARM16 *parm,
     /* Both unchanged guest SetDdeHandleFlag implementations return AX0 on
      * normal completion. CallBack16's BOOL, not this payload, is success. */
     *result = 0;
+    if (!parm->WndProc.wMsg && observe_unmark == parm->WndProc.wParam) {
+        PHDDE node;
+        for (node = phDDEFirst; node; node = node->pDDENext)
+            if (node->hMem16 == observe_unmark) ++visible_at_unmark;
+    }
     if (!parm->WndProc.wMsg && reenter_guest) {
         HAND16 key = reenter_guest;
         reenter_guest = 0;
@@ -354,6 +361,44 @@ int __cdecl main(void)
         unsigned old_native = native_frees, old_guest = guest_frees;
         memset(&info, 0, sizeof(info));
         info.Msg = WM_DDE_DATA; info.Flags = DDE_PACKET;
+        {
+            unsigned start = guest_frees, native = native_frees, meta = meta_frees;
+            CHECK("three-compact-entries", sizeof(DDECONVERSIONPAIR) == 8 && sizeof(conversion) == 28);
+            conversion.Count = 0;
+            CHECK("guest-child", DDETrackhandle(&conversion, 1, 2, 50, H(150), &info));
+            CHECK("guest-second", DDETrackhandle(&conversion, 1, 2, 51, H(151), &info));
+            observe_unmark = 51;
+            DDERollback16(&conversion, 1, 2);
+            observe_unmark = 0;
+            CHECK("detached-before-unmark", !visible_at_unmark);
+            CHECK("guest-only", !conversion.Count && !live_nodes && guest_frees == start+2 && last_guest==50 && native_frees==native);
+            CHECK("guest-marks", !marked[50] && !marked[51]);
+            info.Flags = DDE_METAFILE;
+            CHECK("native-meta", DDETrackhandle(&conversion, 1, 2, 52, H(152), &info));
+            info.Flags = DDE_PACKET;
+            CHECK("native-packet", DDETrackhandle(&conversion, 1, 2, 53, H(153), &info));
+            CHECK("native-container", DDETrackhandle(&conversion, 1, 2, 54, H(154), &info));
+            DDERollback32(&conversion, 1, 2);
+            CHECK("native-only", !conversion.Count && !live_nodes && native_frees==native+2 && meta_frees==meta+1 && last_native==152 && guest_frees==start+2);
+            CHECK("native-marks", !marked[52] && !marked[53] && !marked[54]);
+            /* Both numbers can be reused by a different window pair. */
+            CHECK("retired-track", DDETrackhandle(&conversion, 1, 2, 55, H(155), &info));
+            CHECK("retired-unlink", DDEDeletehandle(55, H(155)));
+            CHECK("replacement-add", add(3, 4, 55, 155, WM_DDE_DATA, DDE_PACKET));
+            DDERollback16(&conversion, 1, 2);
+            CHECK("replacement-guest-kept", marked[55] && guest_frees == start+2 && live_nodes == 1);
+            CHECK("replacement-clean", !live_nodes || DDEDeletehandle(55, H(155)));
+            marked[55] = 0;
+            CHECK("retired-native-track", DDETrackhandle(&conversion, 1, 2, 56, H(156), &info));
+            CHECK("retired-native-unlink", DDEDeletehandle(56, H(156)));
+            CHECK("replacement-native-add", add(3, 4, 56, 156, WM_DDE_DATA, DDE_PACKET));
+            DDERollback32(&conversion, 1, 2);
+            CHECK("replacement-native-kept", marked[56] && native_frees == native+2 && live_nodes == 1);
+            CHECK("replacement-native-clean", !live_nodes || DDEDeletehandle(56, H(156)));
+            marked[56] = 0;
+            old_native = native_frees;
+            old_guest = guest_frees;
+        }
         CHECK("rollback-peer-add", add(3, 4, 30, 130, WM_DDE_DATA, DDE_PACKET));
         conversion.Count = 0;
         CHECK("missing-guest", !DDETrackhandle(&conversion, 1, 2, 0, H(131), &info));

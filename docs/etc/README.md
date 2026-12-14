@@ -3546,3 +3546,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P104](evidence/t495-s17-p104.md) covers WOW text and clipboard ownership.
 - [T495 S17 P105](evidence/t495-s17-p105.md) covers DDE packet publication.
 - [T495 S17 P106](evidence/t495-s17-p106.md) covers reverse DDE conversion.
+- [T495 S17 P107](evidence/t495-s17-p107.md) covers DDE rollback records.

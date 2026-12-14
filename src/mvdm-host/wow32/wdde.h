@@ -44,8 +44,8 @@ typedef struct _DDEINFO {
 } DDEINFO, *PDDEINFO;
 
 typedef struct _DDECONVERSIONPAIR {
-    HAND16 h16;
     HANDLE h32;
+    HAND16 h16;
     WORD Flags;
 } DDECONVERSIONPAIR;
 

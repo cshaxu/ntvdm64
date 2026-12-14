@@ -30,7 +30,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dde_alias_mark_prototype.h"
 set(bodies "")
 foreach(name IN ITEMS DDEAddhandle DDEDeletehandle DDEFindPair16 DDEFindPair32
     DDEFindNode16 DDEFindNode32 DDEFindAckNode W32MarkDDEHandle W32UnMarkDDEHandle
-    W32DDEFreeGlobalMem32 W32DdeFreeHandle16 DDETrackhandle DDERollback32)
+    W32DDEFreeGlobalMem32 W32DdeFreeHandle16 DDETrackhandle DDERollback16 DDERollback32)
   ntvdm_function_body(body "${dde_source}/wdde.c" "${name}")
   string(APPEND bodies "${body}\n\n")
 endforeach()
