@@ -12,12 +12,9 @@
 
 #define WOW_ORIGINAL_CLEANUP
 #include "wow_cleanup_bindings.h"
-#include "wow_shared_user_abi.h"
 typedef wow_task_order_process *PPROCESSINFO;
 typedef wow_task_order_entry *PTDB;
-#define WOW_USER_OBJECT_FLAGS_ONLY
 #include "non-mvdm/windows/core/ntuser/kernel/userk.h"
-#undef WOW_USER_OBJECT_FLAGS_ONLY
 typedef wow_cleanup_window *wow_cleanup_pwnd;
 #define PWND wow_cleanup_pwnd
 typedef wow_class_lookup_entry *wow_cleanup_pcls, **wow_cleanup_ppcls;
@@ -28,7 +25,6 @@ typedef wow_cleanup_handle *wow_cleanup_phe;
 typedef wow_cleanup_process_object *wow_cleanup_pprocobjhead;
 #define PPROCOBJHEAD wow_cleanup_pprocobjhead
 #define WNDPROC_PWND WNDPROC
-#undef gptiCurrent
 #define gptiCurrent (context->thread)
 #define PpiCurrent() (context->thread->ppi)
 #define pclsPrivateList classes->pclsPrivateList

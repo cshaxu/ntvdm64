@@ -1,0 +1,1198 @@
+{
+  "decisions": {
+    "X08020": "Drop the duplicate TDBF_SETUP. The fixed userk.h at 3737 supplies it before use. Provider and include bindings still require separate review.",
+    "X08024": "The receiver must park the previous execution owner. The TLS substitute kept the previous task scheduled and timed out during callback entry.",
+    "X08025": "Use the owner argument instead of receiver TLS. The independent owner test failed with the XP lookup.",
+    "X08027": "Do not schedule another suspended inline send. Removing readiness picked neither requested task nor receiver and stalled the callback test.",
+    "X08030": "The explicit target required by park_native_owner fixes the shared function signature. Ordinary yield passes its own task without another lookup.",
+    "X08035": "Directed yield passes the thread already resolved by PtiCurrent. Rebinding TLS for the remote owner would perturb the receiver identity.",
+    "X08101": "The shared SleepTask declaration matches the three-argument lifecycle provider. Callback entry can require a distinct suspended owner.",
+    "X08033": "Restore XP event increment. One local alias after the 16-bit guard serves both sites.",
+    "X08034": "Restore XP target increment. The locked thread lookup traverses only the same owner list and never replaces its shared record.",
+    "X12457": "Bind gpsi once to the process shared record, after the original early return. The owner initializes it once and holds the domain lock across lookup and list operations.",
+    "X08102": "Restore the shared inline bodies. The cleanup consumer already has the complete thread view. Its old opaque process view was the obstacle.",
+    "X08105": "Remove the closing guard after supplying the actual process state type and common retail diagnostic binding.",
+    "X08103": "Publish incoming client state before ownership changes. All registered tasks supply host_ops before initialization. Removing the handoff failed six checks.",
+    "X08104": "Release the outgoing client state before clearing ownership. DestroyTask precedes host release. Removing the handoff failed twelve checks.",
+    "X07930": "Drop the object-only selector, duplicate shared ABI include and unused undef. Keep the context and layout bindings. Other parts of this group remain open.",
+    "X08076": "The XP hook macros require absent pDeskInfo. The owner journal callback obtains native hook state. Direct restore failed C2039.",
+    "X08078": "The idle hook comes from the task host. XP tests absent fsHooks and fails C2039.",
+    "X08087": "Cleanup sees a class lookup context rather than a kernel PPROCESSINFO. Reintroducing the other declaration conflicts with the actual class ABI, C2371.",
+    "X08117": "The class lookup entry double pointer is distinct from the private USER class pointer. XP collides with the cleanup lookup header, C2371.",
+    "X08088": "The bridge drains native synchronous sends. The modeled wake bit is cleared after sync, not populated by native arrivals. XP adds an unresolved xxxReceiveMessage and would skip pending sends.",
+    "X08120": "The process shared record owns foreground activation state. XP gdwPUDFlags is absent, C2065.",
+    "X07980": "The filter and private API names remain necessary. The exception macro binds retail behavior. Removing the two name bindings collides with winmgrc and removing the shutdown undef conflicts with the SDK.",
+    "X08089": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08090": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08092": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08093": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08098": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08100": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08107": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary.",
+    "X08119": "Unparenthesized XP declaration expands the call macro before parsing. A later binding worked only by moving macros into consumers. Leave open pending a smaller boundary."
+  },
+  "entries": {
+    "X08020": {
+      "id": "X03060",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 15,
+      "current_line": 15,
+      "removed": 1,
+      "added": 9,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08024": {
+      "id": "X03064",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 250,
+      "current_line": 258,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08025": {
+      "id": "X03066",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 270,
+      "current_line": 280,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08027": {
+      "id": "X03067",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "insert",
+      "original_line": 343,
+      "current_line": 353,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08030": {
+      "id": "X03069",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 575,
+      "current_line": 587,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08035": {
+      "id": "X03072",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 729,
+      "current_line": 741,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08101": {
+      "id": "X03094",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5999,
+      "current_line": 5927,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X12457": {
+      "id": "X03071",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/taskman.c",
+      "kind": "replace",
+      "original_line": 702,
+      "current_line": 714,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08103": {
+      "id": "X03095",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "insert",
+      "original_line": 6018,
+      "current_line": 5946,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08104": {
+      "id": "X03096",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "insert",
+      "original_line": 6035,
+      "current_line": 5965,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07930": {
+      "id": "X02995",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c",
+      "kind": "replace",
+      "original_line": 13,
+      "current_line": 13,
+      "removed": 1,
+      "added": 47,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08076": {
+      "id": "X03078",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 4238,
+      "current_line": 4217,
+      "removed": 2,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08078": {
+      "id": "X03079",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 4350,
+      "current_line": 4328,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08087": {
+      "id": "X03084",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 4946,
+      "current_line": 4895,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08117": {
+      "id": "X03100",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 7088,
+      "current_line": 7015,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08088": {
+      "id": "X03085",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 4953,
+      "current_line": 4902,
+      "removed": 2,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08120": {
+      "id": "X03102",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 7429,
+      "current_line": 7356,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07980": {
+      "id": "X03029",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+      "kind": "replace",
+      "original_line": 13,
+      "current_line": 13,
+      "removed": 1,
+      "added": 8,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08089": {
+      "id": "X03086",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5036,
+      "current_line": 4985,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08090": {
+      "id": "X03087",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5038,
+      "current_line": 4987,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08092": {
+      "id": "X03088",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5127,
+      "current_line": 5076,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08093": {
+      "id": "X03089",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5129,
+      "current_line": 5078,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08098": {
+      "id": "X03092",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5759,
+      "current_line": 5687,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08100": {
+      "id": "X03093",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 5824,
+      "current_line": 5752,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08107": {
+      "id": "X03097",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 6253,
+      "current_line": 6185,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X08119": {
+      "id": "X03101",
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "kind": "replace",
+      "original_line": 7115,
+      "current_line": 7042,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "proven": [
+    "X08024",
+    "X08025",
+    "X08027",
+    "X08030",
+    "X08035",
+    "X08076",
+    "X08078",
+    "X08087",
+    "X08088",
+    "X08101",
+    "X08103",
+    "X08104",
+    "X08117",
+    "X08120",
+    "X12457"
+  ],
+  "retired": [
+    "X08033",
+    "X08034",
+    "X08102",
+    "X08105"
+  ],
+  "base": "8eb53a3f5",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "77C5B109-716F-44D2-B7D8-2E0F56F85226",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "9BD0016F50BB535EEF8863C1EF047DA6F30668C7A2512277502A72AB4497EC94"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "33C85A65906A3AA51EF0F211DA772392C3C660CF3A22E31BE7CE7EF4640D1E38"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "78E43E1724B6F0517C02482D0AF7B4EBA8215E17788891545F598AD2B08A2E9C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "6188E44E55DDFE8C8BF70143B8D8B7BCD3424CA5C82633A1F7B3C3AB88919BC4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "EC9AA45283C0094A379E05FE28E276C441121218FFB756E8C9858AC0B271503A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "4889D0E7A828E4029AAC1DC7B9F3D50CBC7E1424D7132EFA0DADCEB701737F54"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "9D6A5C06B95C44067B6B7924D213A4CBE330FD3EA26B8750F386C34B05E288D3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "6A003001723E541793A50E47BE023CE3DC06A7F400696E37E415AEA3ABD8D215"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "2DD5F77EF1CBF695CD307C23ECBB6A0B9FC5D2344FD2D68AE7C69C890334AFBC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "5C08D32555DA3EF47DF718FDAA4FB3A6D48879CF96140F66202D6B7AE8E14F8F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "5292521C62CF31EE502CF4127C11B39AD228ECBE73381498D5F61EAD282F64F0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "777652EB2C116120C47EC71D1AB24E03C383294E3C8210EFFF4628A6A9057DFE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "ADF3D4BF5C0F0488B59D114A046C99A12262B87664DEF2C71160C1AC6017EB8E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "0EB1538DFC02807FB7F925C03561F52B40E70096D8B263CD271955F4F2B6536F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "0EB1538DFC02807FB7F925C03561F52B40E70096D8B263CD271955F4F2B6536F"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1149,
+    "buildMs": 160032,
+    "executionMs": 90671,
+    "elapsedMs": 203508,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2709,
+      "nonerror_lines": 7233
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 419,
+      "nonerror_lines": 26228
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 882,
+    "verify": 780,
+    "held": 189
+  },
+  "source_inputs": {
+    "src/non-mvdm/windows/core/ntuser/kernel/taskman.c": "a6d249d72c45da1b2d3a5aa53f66c9c809cb67228b70686ec2aab85e7aff044b",
+    "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c": "57490431e27f2a6bd1cfa5cec78f1ccd92ab8df4c0d4f8f289820f5b8a063a20",
+    "src/non-mvdm/windows/core/ntuser/kernel/userk.h": "ca1c69eb107cb10fc17bdeb9f6c57713b8dbcc183ce9d8bf1d8d33ece5e851d4",
+    "src/compat/include/wow_task_order_bindings.h": "d57151eb392ae42e5d7548104e7cde855357e34224a6a2c49533d495183dd989",
+    "src/compat/include/wow_task_init_bindings.h": "81e1793b598402b5bd0fc4d3612c4734c87973927dd2cdcc73de40187200444e",
+    "tools/build/wow32/include/winuserp.h": "e3d4341adff50da6a3446a4d60f12adbcf6563491e760b960e38fd35b794344c",
+    "test/integration/wow-class/wow_task_order_fixture.c": "0726a750bb9c814f6d1531f48a06fdc58098bfd5038d254c8ec22ff3bdcef03f"
+  },
+  "controls": {
+    "preliminary": {
+      "taskman-late": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "taskman-omit": {
+        "sections": 11,
+        "identical": false,
+        "extra": [
+          "_ClientDeliverUserApc@0",
+          "_EnterCrit@0",
+          "_LeaveCrit@0",
+          "_PtiFromThreadId@4",
+          "_xxxCallHook@16",
+          "_zzzWakeInputIdle@4"
+        ],
+        "lost": []
+      },
+      "queue-late": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "queue-omit": {
+        "sections": 15,
+        "identical": false,
+        "extra": [
+          "_zzzCalcStartCursorHide@8",
+          "_zzzReattachThreads@4"
+        ],
+        "lost": []
+      },
+      "ClientDeliverUserApc-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\ClientDeliverUserApc\\userk.h(7115): error C2143: syntax error: missing '{' before '->'",
+      "ClientDeliverUserApc-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\ClientDeliverUserApc\\userk.h(7115): error C2143: syntax error: missing '{' before '->'",
+      "EnterCrit-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\EnterCrit\\userk.h(5127): error C2143: syntax error: missing '{' before '->'",
+      "EnterCrit-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\EnterCrit\\userk.h(5127): error C2143: syntax error: missing '{' before '->'",
+      "LeaveCrit-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\LeaveCrit\\userk.h(5129): error C2143: syntax error: missing '{' before '->'",
+      "LeaveCrit-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\LeaveCrit\\userk.h(5129): error C2143: syntax error: missing '{' before '->'",
+      "PtiFromThreadId-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\PtiFromThreadId\\userk.h(5036): error C2143: syntax error: missing '{' before '->'",
+      "PtiFromThreadId-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\PtiFromThreadId\\userk.h(5036): error C2143: syntax error: missing '{' before '->'",
+      "xp-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\xp\\userk.h(5036): error C2143: syntax error: missing '{' before '->'",
+      "xp-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\xp\\userk.h(5036): error C2143: syntax error: missing '{' before '->'",
+      "xxxCallHook-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\xxxCallHook\\userk.h(5824): error C2143: syntax error: missing '{' before '->'",
+      "xxxCallHook-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\xxxCallHook\\userk.h(5824): error C2143: syntax error: missing '{' before '->'",
+      "zzzCalcStartCursorHide-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\zzzCalcStartCursorHide\\userk.h(5759): error C2059: syntax error: '<parameter-list>'",
+      "zzzReattachThreads-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\zzzReattachThreads\\userk.h(5038): error C2143: syntax error: missing '{' before '->'",
+      "zzzWakeInputIdle-queue": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\zzzWakeInputIdle\\userk.h(6253): error C2059: syntax error: '<parameter-list>'",
+      "zzzWakeInputIdle-taskman": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk\\zzzWakeInputIdle\\userk.h(6253): error C2059: syntax error: '<parameter-list>'",
+      "4946-taskman": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "7088-taskman": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "both-taskman": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4238-taskman": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4350-taskman": "4350\\taskman.c(366): error C2039: 'fsHooks': is not a member of 'wow_task_order_thread'",
+      "4953-taskman": {
+        "sections": 11,
+        "identical": false,
+        "extra": [
+          "_xxxReceiveMessage@4"
+        ],
+        "lost": []
+      },
+      "7429-taskman": {
+        "sections": 11,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4946-queue": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "7088-queue": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "both-queue": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4238-queue": "4238\\queue.c(1322): error C2039: 'pDeskInfo': is not a member of 'wow_task_order_thread'",
+      "4350-queue": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4953-queue": {
+        "sections": 15,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "7429-queue": "7429\\queue.c(119): error C2065: 'gdwPUDFlags': undeclared identifier",
+      "4946-cleanup": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk2\\4946\\non-mvdm/windows/core/ntuser/kernel/userk.h(4950): error C2371: 'GetClassPtr': redefinition; different basic types",
+      "7088-cleanup": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk2\\7088\\non-mvdm/windows/core/ntuser/kernel/userk.h(7088): error C2371: '_InnerGetClassPtr': redefinition; different basic types",
+      "both-cleanup": "O:\\repos.hobby\\ntvdm64\\build\\s17p229\\userk2\\both\\non-mvdm/windows/core/ntuser/kernel/userk.h(4950): error C2371: 'GetClassPtr': redefinition; different basic types",
+      "4238-cleanup": {
+        "sections": 3,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4350-cleanup": {
+        "sections": 3,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "4953-cleanup": {
+        "sections": 3,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "7429-cleanup": {
+        "sections": 3,
+        "identical": true,
+        "extra": [],
+        "lost": []
+      },
+      "base": "b72eb3fd4",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "files": {
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\queue.c": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\taskman.c": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\cleanup.c": "ba596df810e24abe790425ef013842a6044ce127af2071fc4c07679ce63c26ba",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h": "01e4348dd1527f6c7be492f6b596e4aead5d691a5aa254b6abe600a97ce23c99",
+        "src\\compat\\include\\wow_task_order_bindings.h": "694c013b667a016f6e761072c24b39448d7dcb61b9186e38f61960e3d7392cc6",
+        "src\\compat\\include\\wow_task_init_bindings.h": "f38a5ad92c340c0ff11e54de5a0b16777421841b0dc336bf32dddf855f452754"
+      },
+      "status": "Isolated only. Audit late macro ownership and XP-equivalent include boundaries before any decision. Do not count simple relocation. No production edits or publication."
+    },
+    "scheduler": {
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "base": "b72eb3fd4",
+      "source_sha256": {
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\queue.c": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\taskman.c": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\cleanup.c": "ba596df810e24abe790425ef013842a6044ce127af2071fc4c07679ce63c26ba",
+        "src\\non-mvdm\\windows\\core\\ntuser\\kernel\\userk.h": "01e4348dd1527f6c7be492f6b596e4aead5d691a5aa254b6abe600a97ce23c99",
+        "src\\compat\\include\\wow_task_order_bindings.h": "694c013b667a016f6e761072c24b39448d7dcb61b9186e38f61960e3d7392cc6",
+        "src\\compat\\include\\wow_task_init_bindings.h": "f38a5ad92c340c0ff11e54de5a0b16777421841b0dc336bf32dddf855f452754"
+      },
+      "controls": {
+        "sched": {
+          "live": {
+            "lines": [
+              "PARK receiver=1 old=0 free=1 events=5 errors=0",
+              "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+              "WOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6"
+            ],
+            "hashes": {
+              "live-owner.c": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+              "fixture.c": "54c54c7f137111a8a4badd1105fae9e20a8b4658e1b9512bd93ae747d2104936",
+              "flag.obj": "122dbbcfc924a4a186ea845c15a0c95f4d1e5abc32b027a08199c3dcd0266f46",
+              "live-flag.exe": "9a71942c930a70d972d1506fea1817e0dd5b4b5af607ccc36cf3833751bed7da"
+            }
+          },
+          "local": {
+            "lines": [
+              "PARK receiver=1 old=0 free=1 events=5 errors=0",
+              "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+              "WOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6"
+            ],
+            "hashes": {
+              "local-owner.c": "a6d249d72c45da1b2d3a5aa53f66c9c809cb67228b70686ec2aab85e7aff044b",
+              "fixture.c": "54c54c7f137111a8a4badd1105fae9e20a8b4658e1b9512bd93ae747d2104936",
+              "flag.obj": "7ce9ccc538ea62961f1ebc9253d73544e1c10d4c44b4baeac4e44ef9e6355a8c",
+              "local-flag.exe": "f2641e9564580a7ab5d0491c09a7c41f2a05ef9a8c7612ab3315a4c7f9168a32"
+            }
+          },
+          "tls": {
+            "lines": [
+              "PARK receiver=0 old=1 free=0 events=5 errors=0",
+              "FAIL line=311"
+            ],
+            "hashes": {
+              "tls-owner.c": "56d0f1d2ad4e5a8a762ab813e3389f4d5894a399e4d3c28eabacffe07aeda0b6",
+              "fixture.c": "54c54c7f137111a8a4badd1105fae9e20a8b4658e1b9512bd93ae747d2104936",
+              "flag.obj": "e284c7b60942edf084d047356fa52c9f8a68553f5a94daac7d0e9d3137dd6ecd",
+              "tls-flag.exe": "d2d40b67838a38b4fb7840e4d32e68a87cb8763beda06daeff74c48ccfd26bb0"
+            }
+          },
+          "unready": {
+            "lines": [
+              "PARK receiver=0 old=0 free=1 events=5 errors=0",
+              "FAIL line=311"
+            ],
+            "hashes": {
+              "unready-owner.c": "7361f333550ea7b2c7dd3ba805076987e4c8976d0f5277d8db5efed475097cb6",
+              "fixture.c": "54c54c7f137111a8a4badd1105fae9e20a8b4658e1b9512bd93ae747d2104936",
+              "flag.obj": "4abd817a485b0745c0b546997e53b9b12d120f4ffce5fa8c9972ae83aba3a2ae",
+              "unready-flag.exe": "858e2cd1ea04349f9f3452cf878a12281c582e5b51994dff5eaa7a2ad83fd3c9"
+            }
+          },
+          "missing": {
+            "lines": [
+              "PARK receiver=1 old=0 free=1 events=5 errors=0",
+              "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+              "FAIL line=635",
+              "FAIL line=640",
+              "FAIL line=644",
+              "FAIL line=647",
+              "FAIL line=653",
+              "WOW_ORIGINAL_TASK_ORDER errors=5 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6"
+            ],
+            "hashes": {
+              "missing-owner.c": "6a8fc164314298cbb2fd28b13d3f3d4a5bd0c32c597709fca44fbf9e101fbc98",
+              "fixture.c": "54c54c7f137111a8a4badd1105fae9e20a8b4658e1b9512bd93ae747d2104936",
+              "flag.obj": "d3d3c7cfa964706071c4bba2b8e54066926ebcb18cce105f3c2af0b3a55dc328",
+              "missing-flag.exe": "d7df3365328b094b749226a4c48519d66d0c3431130594f0b09c6693ba5e08ac"
+            }
+          },
+          "exit_codes": [
+            0,
+            0,
+            41,
+            41,
+            1
+          ]
+        },
+        "park": {
+          "live": {
+            "lines": [
+              "before receiver=1 old=1 events=5",
+              "enter receiver=1 old=0 events=5 errors=0",
+              "leave free=1 events=5 errors=0"
+            ],
+            "hashes": {
+              "live-owner.c": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+              "fixture.c": "c198100ee9abeccafe645bca1ecd3085513207282aa283d07558b5693b87c9ad",
+              "flag.obj": "dbab6c79fe8ee13fa3c92195db1b2c9f4030fcbf26ca9683bb718a7b80f3e6c7",
+              "live-flag.exe": "e4880598a18ffc2385337d527a7ff4d600cfb351bc646687a0918799a1270daa"
+            }
+          },
+          "local": {
+            "lines": [
+              "before receiver=1 old=1 events=5",
+              "enter receiver=1 old=0 events=5 errors=0",
+              "leave free=1 events=5 errors=0"
+            ],
+            "hashes": {
+              "local-owner.c": "a6d249d72c45da1b2d3a5aa53f66c9c809cb67228b70686ec2aab85e7aff044b",
+              "fixture.c": "c198100ee9abeccafe645bca1ecd3085513207282aa283d07558b5693b87c9ad",
+              "flag.obj": "3e00b2184c6d0f349b0850c3d52bacbe015632fba3927e982079ca7643d713f4",
+              "local-flag.exe": "714023963bdfc07df60277bfb8c4827704ddbea558da447c236c49fec30012f7"
+            }
+          },
+          "tls": {
+            "lines": [
+              "before receiver=1 old=1 events=5",
+              "FAIL line=261"
+            ],
+            "hashes": {
+              "tls-owner.c": "56d0f1d2ad4e5a8a762ab813e3389f4d5894a399e4d3c28eabacffe07aeda0b6",
+              "fixture.c": "c198100ee9abeccafe645bca1ecd3085513207282aa283d07558b5693b87c9ad",
+              "flag.obj": "91ecaaa0ce69875ec5fc0273685c425ae5218807f00e4cefe11cef5be96fa00e",
+              "tls-flag.exe": "4db633d9ea5e755c6555cdaca3432607ebefb9c09dfe8470cb53cd132c1a4a47"
+            }
+          },
+          "unready": {
+            "lines": [
+              "before receiver=1 old=1 events=5",
+              "FAIL line=261"
+            ],
+            "hashes": {
+              "unready-owner.c": "7361f333550ea7b2c7dd3ba805076987e4c8976d0f5277d8db5efed475097cb6",
+              "fixture.c": "c198100ee9abeccafe645bca1ecd3085513207282aa283d07558b5693b87c9ad",
+              "flag.obj": "4fdb882922d98c18feef76368bb09b0c0afee7d0c8bc6b69dc72fb896e922d75",
+              "unready-flag.exe": "e09bd3a0d87380bcd29a08f2000a4c761850d3309cd69fda385a7c479806e2f1"
+            }
+          },
+          "exit_codes": [
+            0,
+            0,
+            98,
+            98
+          ]
+        }
+      },
+      "meaning": [
+        "sched: existing task order fixture with current tc and suspended tb in the persistent eligibility case. tls substitutes XP PtiCurrent for the owner. unready removes the persistent check. missing omits the directed target event count.",
+        "park: actual wow_task_callback_enter and leave, production provider table operations and real runtime binding, model task records and event-only native wait with 3s bound. Exit 98 means line 261 wait failed. Not a guest run.",
+        "X08024 X08025 X08030 X08035 and userk.h SleepTask declaration: explicit thread required by park_native_owner. Receiver active in TLS differs from execution owner. Restoring XP signature via rebinding would change callback identity and require extra state. X08027 excludes a higher priority task in a native wait.",
+        "X08033 X08034: replace distinct shared reads with the local gpsi binding after early return, as for DirectedScheduleTask. Process.shared assigned at owner initialization. Runtime exclusive lock protects the operation, InsertTask reorders only, find_thread only traverses owner list.",
+        "Combined with X08020 TDB duplicate deletion. No production edits during P96."
+      ],
+      "xp_text": {
+        "250": "    HANDLE hEvent)",
+        "270": "    pti  = PtiCurrent();",
+        "343": "                            !(hEvent == HEVENT_REMOVEME && ptdb->pti == pti)) {",
+        "575": "        xxxSleepTask(TRUE, NULL);",
+        "602": "",
+        "702": "",
+        "708": "    gpsi->nEvents++;",
+        "722": "            gpsi->nEvents++;",
+        "729": "    xxxSleepTask(TRUE, NULL);"
+      },
+      "code_bytes": [
+        127,
+        122
+      ]
+    },
+    "cleanup-controls": {
+      "control": {
+        "sharedcleanup": [
+          3,
+          true,
+          [],
+          [],
+          []
+        ],
+        "sharedtaskman": [
+          11,
+          true,
+          [],
+          [],
+          []
+        ],
+        "sharedqueue": [
+          15,
+          true,
+          [],
+          [],
+          []
+        ],
+        "sharedexitwin": [
+          1,
+          true,
+          [],
+          [],
+          []
+        ],
+        "strictcleanup": [
+          3,
+          true,
+          [],
+          [],
+          []
+        ],
+        "stricttaskman": [
+          11,
+          false,
+          [],
+          [],
+          []
+        ],
+        "strictqueue": [
+          15,
+          false,
+          [],
+          [],
+          []
+        ],
+        "strictexitwin": [
+          1,
+          true,
+          [],
+          [],
+          []
+        ]
+      },
+      "omit": {
+        "15": [
+          true,
+          [],
+          [],
+          []
+        ],
+        "16": "C2061: syntax error: identifier 'PPROCESSINFO'",
+        "17": "C2061: syntax error: identifier 'PTDB'",
+        "31": [
+          true,
+          [],
+          [],
+          []
+        ],
+        "32": "C2065: 'gptiCurrent': undeclared identifier",
+        "33": [
+          false,
+          [
+            "_W32GetCurrentProcess@0"
+          ],
+          [],
+          [
+            "C4013: 'W32GetCurrentProcess' undefined; assuming extern returning int"
+          ]
+        ],
+        "37": [
+          false,
+          [],
+          [],
+          [
+            "C4133: '==': incompatible types - from 'PWOW_CLIENT_THREADINFO' to 'PTHREADINFO'"
+          ]
+        ],
+        "43": "C2039: 'cbclsExtra': is not a member of 'wow_class_lookup_entry'",
+        "44": [
+          false,
+          [],
+          [],
+          []
+        ],
+        "47": "C2065: 'RIP_WARNING': undeclared identifier",
+        "both": [
+          true,
+          [],
+          [],
+          []
+        ],
+        "live": [
+          true,
+          [],
+          [],
+          []
+        ]
+      },
+      "layout": {
+        "layout\\live\\cleanup.i": [
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "layout\\live\\queue.i": [
+          [
+            "6012",
+            "6012"
+          ],
+          [
+            "6018",
+            "6018"
+          ],
+          [
+            "6035",
+            "6035"
+          ],
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "layout\\live\\taskman.i": [
+          [
+            "6012",
+            "6012"
+          ],
+          [
+            "6018",
+            "6018"
+          ],
+          [
+            "6035",
+            "6035"
+          ],
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "layout\\strict\\cleanup.i": [
+          [
+            "6012",
+            "6012"
+          ],
+          [
+            "6018",
+            "6018"
+          ],
+          [
+            "6035",
+            "6035"
+          ],
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "layout\\strict\\queue.i": [
+          [
+            "6012",
+            "6012"
+          ],
+          [
+            "6018",
+            "6018"
+          ],
+          [
+            "6035",
+            "6035"
+          ],
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "layout\\strict\\taskman.i": [
+          [
+            "6012",
+            "6012"
+          ],
+          [
+            "6018",
+            "6018"
+          ],
+          [
+            "6035",
+            "6035"
+          ],
+          [
+            "6060",
+            "6060"
+          ]
+        ],
+        "live": {
+          "xp_thread": 8,
+          "cleanup_thread": 12,
+          "xp_state_offset": 22,
+          "xp_mask": 4,
+          "cleanup_server_flag": 28,
+          "cleanup_bytes": 48
+        },
+        "strict": {
+          "xp_thread": 8,
+          "cleanup_thread": 12,
+          "xp_state_offset": 22,
+          "xp_mask": 4,
+          "cleanup_server_flag": 28,
+          "cleanup_bytes": 48
+        }
+      },
+      "live": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "strict": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "shared": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "noenter": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=784\nFAIL line=784\nFAIL line=784\nFAIL line=784\nFAIL line=784\nFAIL line=784\nWOW_ORIGINAL_TASK_ORDER errors=6 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "noexit": "FAIL line=193\nFAIL line=193\nFAIL line=193\nFAIL line=193\nFAIL line=193\nFAIL line=193\nWOW_ORIGINAL_TASK_ELIGIBILITY errors=6 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=823\nFAIL line=823\nFAIL line=823\nFAIL line=823\nFAIL line=823\nFAIL line=823\nWOW_ORIGINAL_TASK_ORDER errors=12 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "base": "b72eb3fd4",
+      "contract": [
+        "Before zzzInitTask, wow_user_task_lifecycle.c binds thread.host=&host_ops and host_context. The table has client_context. DestroyTask precedes release of the same task. Caller always owns the host. Fixture must supply a model client_context and check ownership transitions.",
+        "cleanup always defines WOW_ORIGINAL_CLEANUP. No other WOW_USER_OBJECT_FLAGS_ONLY consumers found. Sharing the real wow_task_order_state declaration and retail RIPMSG2 makes the two userk.h guards redundant. Live vs shared: 30 text sections and relocations agree. Strict also removes the two host guards, intentionally changing code generation.",
+        "cleanup.c line 15 is included by wow_user_client_view_layout.h line 41. Line 31 undefines a macro not yet provided in cleanup. Combined omission preserves code, relocation and warning set. Keep the gptiCurrent binding used via PtiCurrent.",
+        "GETPTI and TestWF rely on incompatible offsets. serverSideProc set in wow_window_words_binding.c. 22 is inside native_window, not the server-side flag. PpiCurrent needs task owner rather than external W32GetCurrentProcess.",
+        "Independent build only. No production or ledger edits."
+      ],
+      "sources": {
+        "src/non-mvdm/windows/core/ntuser/kernel/userk.h": "01e4348dd1527f6c7be492f6b596e4aead5d691a5aa254b6abe600a97ce23c99",
+        "src/non-mvdm/windows/core/ntuser/kernel/taskman.c": "bc03de844c2084c41270e7e101d32ee3ac217dcb083ce164d6d72e9dbf02d5d9",
+        "src/non-mvdm/windows/core/ntuser/kernel/cleanup.c": "ba596df810e24abe790425ef013842a6044ce127af2071fc4c07679ce63c26ba",
+        "src/non-mvdm/windows/core/ntuser/kernel/queue.c": "fcf19289eed905755da21f6a7730237811268d29e6b0f67309c3ef0b258449a4",
+        "src/compat/include/wow_task_order_bindings.h": "694c013b667a016f6e761072c24b39448d7dcb61b9186e38f61960e3d7392cc6",
+        "src/compat/wow_user_task_lifecycle.c": "7772a56b8d967b3c337a6d8696b116de70bcad5a0287723fdadd32b7a580a117",
+        "tools/build/wow32/include/winuserp.h": "cb23ca648513f06f5fd2994c0cdd01fe7cb56e7da2154c6ee70cc0bddaef80ff",
+        "tools/build/wow32/include/wow_user_client_view_layout.h": "38800bae485ccd30b22749cd8ff0594981135b3e0ec0e189754aa83823f83f8a",
+        "test/integration/wow-class/wow_task_order_fixture.c": "42cec7bbc3f6ec7f9ec87e056ab4497f1e05fc69d49ebd86bc4d844f24e4a1e4"
+      }
+    },
+    "tdb-controls": {
+      "droptaskman": [
+        11,
+        true,
+        [],
+        [],
+        []
+      ],
+      "dropqueue": [
+        15,
+        true,
+        [],
+        [],
+        []
+      ],
+      "dropexitwin": [
+        1,
+        true,
+        [],
+        [],
+        []
+      ],
+      "latetaskman": [
+        11,
+        true,
+        [],
+        [],
+        []
+      ],
+      "latequeue": [
+        15,
+        true,
+        [],
+        [],
+        []
+      ],
+      "lateexitwin": [
+        1,
+        true,
+        [],
+        [],
+        []
+      ],
+      "base": "b72eb3fd4",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "flags": {
+        "live": {
+          "first": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=790\nFAIL line=830\nWOW_ORIGINAL_TASK_ORDER errors=2 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",
+          "corrected": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n"
+        },
+        "drop": {
+          "first": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=790\nFAIL line=830\nWOW_ORIGINAL_TASK_ORDER errors=2 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",
+          "corrected": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n"
+        },
+        "late": {
+          "first": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=790\nFAIL line=830\nWOW_ORIGINAL_TASK_ORDER errors=2 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",
+          "corrected": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nWOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n"
+        },
+        "wrong": {
+          "first": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=790\nFAIL line=830\nWOW_ORIGINAL_TASK_ORDER errors=2 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",
+          "corrected": "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\nFAIL line=831\nWOW_ORIGINAL_TASK_ORDER errors=1 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n"
+        }
+      },
+      "xp_lines": {
+        "queue.c": [
+          [
+            1252,
+            "ptdb->TDB_Flags = TDBF_SETUP;"
+          ],
+          [
+            1344,
+            "ptdb->TDB_Flags = 0;"
+          ]
+        ],
+        "userk.h": [
+          [
+            3737,
+            "#define TDBF_SETUP 1"
+          ]
+        ],
+        "taskman.c": [
+          [
+            142,
+            "if (ptdbToRemove->TDB_Flags & TDBF_SETUP) {"
+          ]
+        ]
+      },
+      "inputs": {
+        "sources.json": "bb86eb8299b563b9d65cdeca63d4ec2c243eef954f891e10f1dceb97c9d46788",
+        "isolated.lib": "e6ffe113324598cf575d267aff96d734e374587aaef788f91ec098f440b8fe62",
+        "flag.cmd": "5fb2838e19cf974ee72ec69f2fbd69fd3537be4d8be16e2ee506ff9ff2e887bf",
+        "fixture.c": "bfcc7b5af61ab95d7d164b038ba4c05ac3a86801aea07d5fb700e1a628f4d285"
+      },
+      "notes": [
+        "Exclude earlier lifecycle_provider.lib from acceptance. Old two-argument profile binding. New flag tests used a local library assembled from 239 objects, freshly compiled fixture and explicit taskman, queue and exitwin inputs.",
+        "Fixture-only setup list. Matching init sets process bit then clears TDB flag in XP, as in current and both candidates. No production list initializer found. Separate explicit bit 1 at retirement yields exactly one test notification. Wrong mask 2 fails. No host shell notification.",
+        "Delete duplicate TDBF_SETUP in taskman.c and wow_task_init_bindings.h. Keeping only XP userk.h produced identical code and relocation targets. Omitting all definitions fails both consumers.",
+        "Early userk.h inclusion changes GetQueueStatus linkage in queue and pollutes exitwin. Reject. Late narrow macro scope is binary equivalent but must still pass architecture review. No savings credited.",
+        "P96 active. Build-only evidence. Reverify after handback."
+      ]
+    }
+  },
+  "wow": {
+    "task-order": [
+      "WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1",
+      "WOW_ORIGINAL_TASK_ORDER errors=0 sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6",
+      "WOW_FIXTURE_OK case=task-order"
+    ],
+    "task-lifecycle": [
+      "WOW_NATIVE_QUIT_ORDER errors=0 wide=1 sentinel=1 exit=42 bound=64",
+      "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5",
+      "WOW_FIXTURE_OK case=task-lifecycle"
+    ]
+  },
+  "sol": [
+    "SOL options: game-thread=620",
+    "SOL options: command=1003",
+    "SOL options: Game > Options visible; owner and OK/Cancel controls verified",
+    "SOL options: dialog-visible-ms=421",
+    "SOL options: dialog-close-recovery-ms=188",
+    "SOL options: worker-cpu-open-ms=610 worker-cpu-close-ms=203",
+    "SOL options: game-thread-cpu-open-ms=312 game-thread-cpu-close-ms=156",
+    "PASS SOL Options command, modal dialog, close and parent recovery"
+  ]
+}

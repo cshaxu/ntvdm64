@@ -7,6 +7,7 @@
 
 /* Original kernel declarations share the existing checked client layouts. */
 #if defined(WOW_ORIGINAL_TASK_ORDER) || defined(WOW_ORIGINAL_CLEANUP)
+#define RIPMSG2(level, text, first, second) ((void)0)
 #include "wow_user_client_view_layout.h"
 #endif
 
@@ -105,9 +106,7 @@ typedef struct wow_task_host_ops {
     /* Lookup uses the existing host thread identity; borrowed result remains
      * live in the same USER domain while the caller holds its lock. */
     struct wow_task_order_thread *(WINAPI *find_thread)(struct wow_task_order_thread *, DWORD);
-    /* Original execution-owner handoff, not a resource-lock notification.
-     * A projected production owner supplies this; native-only models with
-     * no host contract have no guest client view to transfer. */
+    /* Required at each execution-owner handoff, under the USER lock. */
     void (WINAPI *client_context)(struct wow_task_order_thread *previous,
         struct wow_task_order_thread *next);
 } wow_task_host_ops;
@@ -186,7 +185,6 @@ BOOL WINAPI xxxRegisterUserHungAppHandlers(wow_task_end_callback, HANDLE, wow_ta
 #define gptiCurrent (wow_user_runtime_current()->thread)
 typedef wow_task_order_queue *PQ;
 typedef wow_task_order_entry *PTDB;
-typedef wow_task_order_state *PWOWPROCESSINFO;
 typedef wow_task_order_state WOWPROCESSINFO;
 typedef wow_task_end_callback PFNW32ET;
 typedef wow_task_order_process *PPROCESSINFO;
@@ -213,7 +211,6 @@ typedef wow_task_order_waiter *PWOWTHREADINFO;
 #define xxxCallHook(code, wp, lp, hook) pti->host->idle_hook(pti)
 #define zzzWakeInputIdle(thread) (thread)->host->wake_input_idle(thread)
 #define xxxReceiveMessages(thread) (thread)->host->receive(thread)
-#define RIPMSG2(level, text, first, second) ((void)0)
 #define RIPMSG0(level, text) ((void)0)
 #define DY_OLDYIELD ((DWORD)-1)
 #define PtiFromThreadId(id) ptiOld->host->find_thread(ptiOld, id)

@@ -143,6 +143,8 @@ static void same_worker_messages(void)
     CHECK(CloseHandle(tb.pEventQueueServer));
 }
 
+static const wow_task_host_ops test_ops;
+static __declspec(thread) wow_task_order_thread *seen_previous,*seen_next;
 static void destruction(void)
 {
     unsigned mode;
@@ -171,7 +173,7 @@ static void destruction(void)
         }
         shared.pwtiFirst=&sentinel;
         owned->nEvents=3;owned->pwti=waiter;owned->pti=&victim;
-        victim.ppi=&process;victim.ptdb=owned;
+        victim.ppi=&process;victim.ptdb=owned;victim.host=&test_ops;
         next.ppi=&process;next.ptdb=&successor;successor.pti=&next;
         successor.nEvents=(mode==2 ? 0 : 1);
         next.pEventQueueServer=CreateEventW(NULL,FALSE,FALSE,NULL);
@@ -186,7 +188,9 @@ static void destruction(void)
             CloseHandle(retained);HeapFree(GetProcessHeap(),0,waiter);
             HeapFree(GetProcessHeap(),0,owned);shared.pwtiFirst=NULL;
         }
+        seen_previous=NULL;
         DestroyTask(&process,&victim);
+        CHECK(seen_previous==(mode==0 ? NULL : &victim));
         CHECK(victim.ptdb == NULL);
         CHECK(state.ptdbHead==(mode==3 ? NULL : &successor));
         CHECK(shared.nEvents==(mode==3 ? 0 : successor.nEvents));
@@ -266,6 +270,7 @@ static void WINAPI client_context(wow_task_order_thread *previous,
     /* This native-only original scheduler model has no guest TEB. Verify the
      * handoff boundary, not a fabricated projection or a production stub. */
     if(previous) CHECK(previous->ppi->pwpi->CSOwningThread==previous);
+    seen_previous=previous;seen_next=next;
     if(previous && next) CHECK(previous->ppi==next->ppi);
 }
 static const wow_task_host_ops test_ops={release_lock,acquire_lock,unexpected,
@@ -301,7 +306,17 @@ static void persistent_eligibility(void)
     shared.nEvents=5;ta.execution=&native;
     state.ptiScheduled=state.CSOwningThread=&tb;
     EnterCriticalSection(&test.lock);
-    CHECK(!xxxSleepTask(FALSE,(HANDLE)-1,&tb));
+    /* The native callback runs on C while parking the suspended owner B. */
+    {
+        wow_user_runtime runtime=WOW_USER_RUNTIME_INITIALIZER;
+        wow_user_runtime_thread binding={0};
+        CHECK(wow_user_runtime_bind(&binding,&runtime,&tc,NULL));
+        tb.execution=&native;
+        CHECK(!xxxSleepTask(FALSE,(HANDLE)-1,&tb));
+        CHECK(!state.CSOwningThread);
+        tb.execution=NULL;
+        CHECK(wow_user_runtime_unbind(&binding));
+    }
     CHECK(state.ptiScheduled==&tc && a.nEvents==3 && shared.nEvents==5);
     state.CSOwningThread=&tc;state.CSLockCount=0;
     CHECK(!xxxSleepTask(FALSE,(HANDLE)-1,&tc));
@@ -760,7 +775,7 @@ static void initialization(void)
         test.thread=&thread;test.journal=(mode==3 ? 1 : mode==4 ? 2 : 0);
         process.init=&ops;process.init_context=&test;
         process.usi.dwFlags=STARTF_USESHOWWINDOW|STARTF_USEPOSITION|STARTF_USESIZE;
-        thread.ppi=&process;thread.pClientInfo=&client;
+        thread.ppi=&process;thread.pClientInfo=&client;thread.host=&test_ops;seen_next=NULL;
         CHECK(wow_user_runtime_bind(&binding,&runtime,&thread,NULL));
         if(mode==1) {
             waiter=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*waiter));
@@ -776,6 +791,7 @@ static void initialization(void)
             CHECK(VirtualFree(invalid,0,MEM_RELEASE));name.Buffer=L"APP.EXE";
         }
         CHECK(zzzInitTask(version,0x200u,0xffffffffu,&name,NULL,0x80001234,7,task_id,position,20,position,40)==0);
+        CHECK(seen_next==&thread && !seen_previous);
         CHECK(thread.pstrAppName && thread.pstrAppName->Length==name.Length);
         CHECK(thread.pstrAppName->MaximumLength==name.Length+sizeof(WCHAR));
         CHECK(thread.pstrAppName->Buffer[name.Length/sizeof(WCHAR)]==0);
@@ -812,7 +828,9 @@ static void initialization(void)
         CHECK(thread.ptdb->nEvents==0 && shared.nEvents==0);
         /* Native queue/window cleanup is mocked above, so retirement here
          * proves only original TDB/name/event ownership, not USER teardown. */
+        seen_previous=NULL;
         DestroyTask(&process,&thread);thread.ptdb=NULL;
+        CHECK(seen_previous==&thread && !seen_next);
         CHECK(!process.pwpi->ptdbHead && shared.pwtiFirst==NULL);
         CHECK(HeapFree(GetProcessHeap(),0,thread.pstrAppName));
         CHECK(CloseHandle(process.pwpi->pEventWowExec));

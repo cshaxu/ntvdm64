@@ -2,17 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P97 ready.** T495 and T496 remain open.
+**Active: M0 T495 S17 P98 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P97 |
+| Identifier Mode | Ordinary T495 S17 P98 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Rebase the effective mirror inventory after P96 and continue XP reduction |
-| Non-goals | Only independently verified shared fixes. No guest changes, foreign dependencies or altered counting |
-| Reference Baseline | XP a2f6d7c93, NT P96 delivery, read-only SoftPC 79878b49 and P5 inventory |
+| Objective | Check C-VID CPU declarations against actual consumers |
+| Non-goals | No guest changes, new scheduler, global USER state or changed accounting |
+| Reference Baseline | XP a2f6d7c93, NT P97 delivery, read-only SoftPC 3ff98873 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Independent controls, cached build, assets/release per reservation, dual CPU units and applicable integration gates |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P97 commit and push, then next P. S17 stays open until owner convergence and Full |
-| Original Owner Request | Owner authorizes joint CPU, video, devices and C-VID audit and verified repairs in S17 P96, then P97 handback |
+| Exit Criteria | P98 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Original Owner Request | Owner directs ongoing XP minimization, controls and delivery after the P96 handback |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P96](../etc/evidence/t495-s17-p96.md) reviewed shared branches. Physical inventory including templates 3389 / 34776. Rebase the P95 effective count before using it. Single publication 3026EB6F. Full passed with one targeted retry. Owner reserves O:/WINNT until the override is lifted.
+[P97](../etc/evidence/t495-s17-p97.md) verified WOW scheduling and cleanup. Retained 1851 / 8815. Single publication 77C5B109. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. [P2/P3/P4](../etc/evidence/t496-s11-p234.md) delivered caller CWD, graphics blink and command search path. Dual host publication authorized for P7 and this batch only. T495 retains its packet.
 

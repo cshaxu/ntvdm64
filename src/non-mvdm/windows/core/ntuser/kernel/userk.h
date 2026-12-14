@@ -5935,8 +5935,6 @@ VOID WakeWowTask(PTHREADINFO Pti);
  *  WowScheduler assertion for multiple wow tasks running simultaneously
  */
 
-#ifndef WOW_USER_OBJECT_FLAGS_ONLY
-#line 6010
 _inline
 VOID
 EnterWowCritSect(
@@ -5945,7 +5943,7 @@ EnterWowCritSect(
 )
 {
    if (!++pwpi->CSLockCount) {
-       if (pti->host) pti->host->client_context(pwpi->CSOwningThread, pti);
+       pti->host->client_context(pwpi->CSOwningThread, pti);
 #line 6018
        pwpi->CSOwningThread = pti;
    } else {
@@ -5964,7 +5962,7 @@ ExitWowCritSect(
 )
 {
    if (pti == pwpi->CSOwningThread) {
-       if (pti->host) pti->host->client_context(pti, NULL);
+       pti->host->client_context(pti, NULL);
 #line 6035
        pwpi->CSOwningThread = NULL;
        pwpi->CSLockCount--;
@@ -5972,8 +5970,6 @@ ExitWowCritSect(
 }
 
 
-#endif
-#line 6041
 ////////////////////////////////////////////////////////////////////////////
 //
 // These are internal USER functions called from inside and outside the

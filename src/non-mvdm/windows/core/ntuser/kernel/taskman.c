@@ -15,7 +15,6 @@
 #define WOW_ORIGINAL_TASK_ORDER
 #include "wow_task_order_bindings.h"
 #include "userk.h"
-#define TDBF_SETUP 1
 /* XP ntcb.h receive-side contract, using the existing C client callback. */
 DWORD xxxClientWOWTask16SchedNotify(DWORD notify, DWORD parameter)
 {
@@ -712,13 +711,13 @@ VOID xxxDirectedYield(
          RIPMSG0(RIP_ERROR, "DirectedYield called from 32 bit thread!");
          return;
          }
-
+    wow_task_order_shared *gpsi = ptiOld->ppi->shared;
     /*
      *  If the old task is 16 bit, reinsert the task in its wow
      *  scheduler list so that it is lowest in priority.
      */
     ptiOld->ptdb->nEvents++;
-    (ptiOld->ppi->shared)->nEvents++;
+    gpsi->nEvents++;
     InsertTask(ptiOld->ppi, ptiOld->ptdb);
 
     /*
@@ -732,7 +731,7 @@ VOID xxxDirectedYield(
 
         if (ptiNew->TIF_flags & TIF_16BIT) {
             ptiNew->ptdb->nEvents++;
-            (ptiOld->ppi->shared)->nEvents++;
+            gpsi->nEvents++;
             ptiNew->ptdb->nPriority--;
             InsertTask(ptiNew->ppi, ptiNew->ptdb);
             ptiNew->ptdb->nPriority++;

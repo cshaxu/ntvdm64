@@ -75,7 +75,7 @@ typedef enum _IMEINFOEXCLASS {
 
 /* Only the selected USER kernel slices need these declaration dependencies.
  * Ordinary WOW/FAX clients retain their original private header owners. */
-#if (defined(WOW_ORIGINAL_TASK_ORDER) || defined(WOW_USER_OBJECT_FLAGS_ONLY) || defined(WOW_ORIGINAL_CLEANUP)) && !defined(WOW_USER_KERNEL_DECLARATIONS)
+#if (defined(WOW_ORIGINAL_TASK_ORDER) || defined(WOW_ORIGINAL_CLEANUP)) && !defined(WOW_USER_KERNEL_DECLARATIONS)
 #define WOW_USER_KERNEL_DECLARATIONS
 /* Original winuserp.h:1521. Declaration-only dependency of userk.h
  * cursor prototypes; no private USER implementation is imported. */
@@ -159,23 +159,10 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 /* Original user.h:769 enumeration callback. */
 typedef BOOL (APIENTRY *WNDENUMPROC_PWND)(PWND, LPARAM);
 
-/* The handle-table-only consumer has no scheduler or cleanup thread view.
- * Supply the original user.h:762 pointer there;the other consumers already
- * bind PTHREADINFO before including userk.h. */
-#if defined(WOW_USER_OBJECT_FLAGS_ONLY) || defined(WOW_ORIGINAL_CLEANUP)
-/* Original kernel pointers; cleanup uses these only in retained declarations. */
+#ifdef WOW_ORIGINAL_CLEANUP
 typedef struct tagSMS *PSMS;
-#ifndef WOW_ORIGINAL_CLEANUP
-typedef struct tagTDB *PTDB;
-typedef struct tagTHREADINFO *PTHREADINFO;
-/* Original user.h:763 process pointer;no process layout is supplied. */
-typedef struct tagPROCESSINFO *PPROCESSINFO;
-#endif
-#endif
-
-/* Original user.h:761 queue pointer for consumers without the cleanup
- * input-group binding. No native queue object is created or reinterpreted. */
-#ifndef WOW_ORIGINAL_CLEANUP
+#else
+/* Original user.h:761 queue pointer without the cleanup input-group binding. */
 typedef struct tagQ *PQ;
 #endif
 
@@ -280,14 +267,14 @@ typedef struct tagPOWERSTATEPARAMS {
 #define TAGMSG1(flags, szFmt, p1)
 #endif
 
+typedef struct wow_task_order_state *PWOWPROCESSINFO;
+
 /* XP user.h:2402; the selected XP/public SDK range includes both LL hooks. */
 #define CWINHOOKS (WH_MAX - WH_MIN + 1)
 
 #if !defined(WOW_ORIGINAL_TASK_ORDER)
 /* Original w32p.h:96, pointer-only process declaration. */
 typedef struct _W32PROCESS *PW32PROCESS;
-/* Original userk.h:2374 pointer-only process scheduler dependency. */
-typedef struct tagWOWPROCESSINFO *PWOWPROCESSINFO;
 typedef struct tagWOWTHREADINFO *PWOWTHREADINFO;
 #endif
 

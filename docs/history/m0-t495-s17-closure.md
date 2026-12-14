@@ -404,3 +404,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P96
 
 [Joint audit](../etc/evidence/t495-s17-p96.md) aligned verified CPU, BIOS, display and device behavior. Physical ledger with templates 3389 / 34776. Reclassify effective points at P97. Single assets/release publication under the continuing owner reservation. S17 remains open.
+
+## Reopened P97
+
+[WOW controls](../etc/evidence/t495-s17-p97.md) reviewed 30 IDs. Ledger 3386 / 34765, retained 1851 / 8815. Single publication by owner instruction. S17 continues in P98.
