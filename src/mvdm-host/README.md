@@ -1546,8 +1546,8 @@ This removes diagnostic work rather than substituting a CPU algorithm.
 
 MVDM-HOST-DIV-322 (T425 S8): CCPU Window presentation uses software
 FULLSCREEN without enabling X86GFX/MONITOR or hardware BIOS/regen mapping.
-The existing src/compat/mvdm_softpc_text_video.c adapter samples frontend
-policy on the original video owner and requests the original stream transition.
+The original video owner in nt_graph.c samples frontend
+policy and requests the original stream transition.
 nt_fulsc.c retains software VGA mode, font and CRTC initialization in both
 routes; nt_graph.c retains software backing. DIV-326 restores text flush
 extraction on the original owner and separates copied display transport;
@@ -3552,6 +3552,10 @@ text-video state operations formerly in B. Immutable synchronous callbacks
 return copied snapshots; original state and update ordering stay in C2.
 Owner-approved non-error increment+1point/+97lines; original prefix bytes
 and #error/#line unchanged. See P24 delivery evidence.
+T495 S17 P92 removes same-owner flush, pause and route dispatch. Copy,
+palette and local route queries remain. Preserving XP paint splits the
+flush hunk. Retained delta +1 point and -13 lines. See
+[handoff evidence](../../docs/etc/evidence/t495-s17-p92.md).
 
 MVDM-HOST-DIV-908: `wow32/walias.c` exposes class name and lazy atom
 scalar projections beside the original classifier/table. B no longer copies

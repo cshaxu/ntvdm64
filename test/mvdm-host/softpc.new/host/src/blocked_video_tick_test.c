@@ -25,7 +25,7 @@ static unsigned routes,paints,frames,configs,streams,shapes,errors,modes;
 static unsigned mouse_delays, palette_changes;
 static int palette_pending, mouse_delay, pending_at_apply;
 static DWORD send_error;
-static int mvdm_softpc_text_video_sync_route(void){++routes;return 1;}
+static int original_text_video_sync_route(void){++routes;return 1;}
 static BOOL NtvdmConsoleUpdateText(HPALETTE p)
 {(void)p;++frames;SetLastError(send_error);return !send_error;}
 static BOOL NtvdmConsoleUpdateTextConfiguration(HPALETTE p)
@@ -43,11 +43,26 @@ static void paint(void){++paints;presentation_updated=TRUE;}
 static struct {void (*calc_update)(void);} update_alg={paint};
 static void choose_mode(void){++modes;pending_at_apply=changing;}
 static void (*choose_display_mode)(void)=choose_mode;
-static void mvdm_softpc_text_video_flush(void (*publish)(void))
+static BOOL fail_async;
+static unsigned rearms, pauses, undraws;
+static BOOL ntvdm_console_video_async(BOOL active)
 {
-    if(ConsoleInitialised && !ConsoleNoUpdates && !changing){paint();publish();}
+    if(active)++rearms;else ++pauses;
+    return !fail_async;
 }
 #include "blocked_video_tick.inc"
+static void mouse_pointer_route_changed(int active)
+{
+    if (!active && pauses && !paints) ++undraws;
+}
+static void final_paint(void)
+{
+    DWORD dw;
+#define host_graphics_tick nt_graphics_tick
+#include "video_handoff.inc"
+#undef host_graphics_tick
+    } /* close the non-stream branch at ResetConsoleState */
+}
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x);return 1;}}while(0)
 int main(void)
 {
@@ -101,7 +116,7 @@ int main(void)
     for(case_index=0;case_index<TICKS_PER_FLUSH;++case_index)nt_graphics_tick();
     CHECK(!paints && frames==1);
     /* Fullscreen graphics must execute original repaint/gates, not merely
-     * notify a publisher holding the previous DIB. Text retains its helper. */
+     * notify a publisher holding the previous DIB. Only software text needs a frame send. */
     for(case_index=0;case_index<6;++case_index){
         paints=frames=0;presentation_updated=FALSE;
         sc.ScreenState=FULLSCREEN;sc.ModeType=GRAPHICS;
@@ -115,6 +130,29 @@ int main(void)
         CHECK(paints==(unsigned)(case_index==0 || case_index==4 || case_index==5));
         CHECK(frames==(unsigned)(case_index==5));
     }
+    CHECK(rearms==1);
+    fail_async=TRUE;errors=paints=frames=0;
+    nt_flush_screen();
+    CHECK(errors==1 && rearms==2 && !paints && !frames);
+    fail_async=FALSE;
+    ConsoleNoUpdates=TRUE;nt_flush_screen();
+    ConsoleNoUpdates=FALSE;changing=1;nt_flush_screen();
+    changing=0;ConsoleInitialised=FALSE;nt_flush_screen();
+    CHECK(rearms==2 && !paints && !frames);
+    ConsoleInitialised=TRUE;nt_flush_screen();
+    CHECK(rearms==3 && paints==1 && frames==1);
+    CntrlHandlerState=0;sc.ScreenState=WINDOWED;sc.ModeType=TEXT;
+    paints=frames=errors=modes=0;changing=1;mode_change_now=0;
+    final_paint();
+    CHECK(pauses==1 && undraws==1 && modes==1 && !changing);
+    CHECK(paints==1 && frames==1 && !errors);
+    sc.ModeType=GRAPHICS;paints=0;final_paint();
+    CHECK(pauses==2 && undraws==2 && paints==1 && frames==1);
+    sc.ScreenState=STREAM_IO;paints=streams=0;final_paint();
+    CHECK(pauses==3 && undraws==3 && streams==1 && !paints && frames==1);
+    sc.ScreenState=WINDOWED;sc.ModeType=TEXT;fail_async=TRUE;
+    final_paint();CHECK(errors==1);
+    puts("PASS handoff pauses before cursor removal and settles pending mode before final text");
     puts("PASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes");
     puts("PASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation");
     return 0;

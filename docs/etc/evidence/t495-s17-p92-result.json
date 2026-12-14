@@ -1,0 +1,477 @@
+{
+  "decisions": {
+    "X05260": "Replace the event provider include with the direct Console declaration. Other declarations remain under review.",
+    "X05331": "Pause directly before handoff. Without draining, neither the held send nor its successor completed by handoff. Report failure on the calling thread.",
+    "X05332": "Order verified. Cursor pixel effect still open.",
+    "X05336": "When mode change is pending, calc_update alone cannot advance the tick counter. Removing the bounded ticks missed settlement. A tick may rearm the route.",
+    "X05337": "The last tick can settle the mode without publishing the final image. Omitting the explicit final text call lost the handoff update.",
+    "X05627": "Declare the private route function before its tick caller. Review remaining header needs separately.",
+    "X05698": "Dirty and clean paths distinguished in trace. Keep open for a joint producer review.",
+    "X05699": "Rearm before XP calc_update on local text after retirement. Use the original guards. Post-paint publication now tracked separately as X12434.",
+    "X12434": "Publish local text after XP paint. Omitting this step loses the dirty frame when the ordinary tick is blocked.",
+    "X05702": "Call the private route synchronizer at the original tick owner. Route and error tests require a transition before painting.",
+    "X05806": "Remove three dispatch slots and duplicate flush and pause bodies. Remaining copy, palette and route logic still needs separate review."
+  },
+  "entries": {
+    "X05260": {
+      "id": "X02006",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 89,
+      "current_line": 89,
+      "removed": 0,
+      "added": 12,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05331": {
+      "id": "X02022",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1785,
+      "current_line": 1824,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05332": {
+      "id": "X02023",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1787,
+      "current_line": 1829,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05336": {
+      "id": "X02024",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "replace",
+      "original_line": 1801,
+      "current_line": 1845,
+      "removed": 4,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05337": {
+      "id": "X02025",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "kind": "insert",
+      "original_line": 1806,
+      "current_line": 1849,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05627": {
+      "id": "X02057",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 55,
+      "current_line": 55,
+      "removed": 0,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05698": {
+      "id": "X02078",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 975,
+      "current_line": 790,
+      "removed": 0,
+      "added": 10,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05699": {
+      "id": "X02079",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 984,
+      "current_line": 809,
+      "removed": 0,
+      "added": 7,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X12434": {
+      "id": "X02080",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 985,
+      "current_line": 817,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05702": {
+      "id": "X02081",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 1007,
+      "current_line": 842,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05806": {
+      "id": "X02115",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 2991,
+      "current_line": 2449,
+      "removed": 0,
+      "added": 77,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "56e46e22e",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "8650B47D-C479-4D93-8ADE-EF8F14BEDD4B",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "E484821E3790A8CF17921FF9933A95A4CB4D3996340CF0038411B30CE0C6F09D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "655F65E9B1A4ED4FC96B92287253E9CFE832DE222B60B03B8B8447C84398493E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "365D3CA8C562DC40FF47F2C984C8B39FC240E087124B92CE95279B75B862E33C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "4DAA78B6A45124FA07DDD35FBAF2B85FA960ECDFCDC5F3015D99327CB2A0BC58"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "6B29C56246374CDE8F6D853091441693A77806125C9B93FB376FC5A04148DD40"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "9D34A57AA94D308B208F3C48BD6A3659A1BD971CF35E60B9BE966784F4BF3FDB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "2F514A981ECEB4B8D0F732A8FDB5F58118982B85DC2CE1E48D88589FF37997FF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "CAE88D2259501F3658165299783A0E96F7CE1A6DCA51E411EED432BA54E378F6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "B934F04778ED8DE3D7C8233220C0ACE3ADC769C8E3417946CA8129426285500C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "061A9431DE5DDD1FA138C4DDD79C2BE3E0AAC65BB1A7469D1EDFBD46745909A7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "D173E4F7E7CDA0DCECC4FEF2D8A8305FA6A38A48A317BA87CCE84CCEBB60DEEE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "EE801E94ABA2A2AB3760595C0CF7C3F99979A87C70768D968F425249EB2D6329"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "30DB338F088BD58F12D5DD0EB0D871C3820E5E1F54AEDE8404347E1654199E9E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "EE2D8E4878536D25A61D13424CCCD2C7FDF9192D98F7EE6833C00E70201E805E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "EE2D8E4878536D25A61D13424CCCD2C7FDF9192D98F7EE6833C00E70201E805E"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1765,
+    "buildMs": 229880,
+    "executionMs": 101524,
+    "elapsedMs": 271060,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7227
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 848,
+    "verify": 798,
+    "held": 189
+  },
+  "softpc": "8f888f09",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 157,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 104,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "ntcon-dispatch",
+      "case": "console-video-test",
+      "architecture": "x86",
+      "component": "ntcon-exe",
+      "elapsedMs": 57,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "ntcon-dispatch",
+      "case": "console-video-test",
+      "architecture": "x64",
+      "component": "ntcon-exe",
+      "elapsedMs": 34,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "software-video-publisher",
+      "case": "software-video-publisher",
+      "architecture": "x86",
+      "component": "compat",
+      "elapsedMs": 388,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "software-video-publisher",
+      "case": "software-video-publisher",
+      "architecture": "x64",
+      "component": "compat",
+      "elapsedMs": 374,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "softpc-text-video",
+      "case": "softpc-text-video-test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 692,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 43,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 25,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "softpc-text-video",
+      "case": "softpc-text-video-test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 632,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceP91": [
+    "src/mvdm-host/softpc.new/host/src/nt_event.c",
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c"
+  ],
+  "controls": {
+    "trace_differences_xp": [
+      7,
+      55,
+      103,
+      151,
+      199,
+      247,
+      295,
+      343,
+      391,
+      439,
+      487,
+      535,
+      583,
+      631,
+      679,
+      727
+    ],
+    "trace_sha256": {
+      "old": "eec19c4433b3aa198db5a4181f13a57b7e4b1af08d4353a68ba0ed8a90ff1828",
+      "new": "eec19c4433b3aa198db5a4181f13a57b7e4b1af08d4353a68ba0ed8a90ff1828",
+      "xp": "99c66f29d333cc0f5d43d7155175d978da21bd3ab6d7fa7677394917673484b3"
+    },
+    "no_barrier": [
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2",
+      "at_handoff=0 final=2 first=1 last=2"
+    ],
+    "barrier": [
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2",
+      "at_handoff=2 final=2 first=1 last=2"
+    ],
+    "live": "PASS handoff pauses before cursor removal and settles pending mode before final text\nPASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes\nPASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation",
+    "nopause": "FAIL line 147: pauses==1 && undraws==1 && modes==1 && !changing",
+    "nomouse": "FAIL line 147: pauses==1 && undraws==1 && modes==1 && !changing",
+    "notick": "FAIL line 147: pauses==1 && undraws==1 && modes==1 && !changing",
+    "notext": "FAIL line 148: paints==1 && frames==1 && !errors",
+    "noarm": "FAIL line 133: rearms==1",
+    "noframe": "FAIL line 131: frames==(unsigned)(case_index==5)",
+    "386/owner.txt": "PASS production copy/fonts/split cursor and Console/Window/graphics routes",
+    "486/owner.txt": "PASS production copy/fonts/split cursor and Console/Window/graphics routes",
+    "blocked.txt": "PASS handoff pauses before cursor removal and settles pending mode before final text\nPASS original flush: graphics repaint, initialization/update/mode gates, windowed and text routes\nPASS blocked video tick: no transport, retained dirt/cursor/mode/stream state, resume, shell-count independence, final paint and real error propagation"
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "d3ca6f68cfa5b858d83400e8eab52f517dc91e6dc9b0bb075312111e142a7574",
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "72737b277fb52a2aabfb71a4169ef864800a0fcc1c22d122853479c674664aff",
+    "src/compat/include/mvdm_softpc_text_video.h": "f7cbaab90b5f5927229bbc4dd3f058a5be7e13a0790b45736c679557ea0fc43e",
+    "src/compat/mvdm_softpc_text_video.c": "e87d64c8435f0ec5e5e2134fc5f10d0dabc502c2a4fd56330f8ccc293abfc39a",
+    "test/compat/softpc_text_video_binding_test.c": "bdee39758e3668c6bfb3b6d30f028a60985d5a1762505c2f06d651710a460516",
+    "test/integration/console_input_contract_fixture.c": "f1ce50d94fe52c2304dcbf0a7bba03a195e86e5299f30fc8b58d1ec94726de13",
+    "test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c": "f099eead55c86f885d796654faa69285f2f2396959fdcb70fce92d49f7178a6a",
+    "test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c": "f67d741372d0b618a3c0c31dca7e4bc15a8ef38baba95954bef342ca27684b72",
+    "tools/build/fixtures/blocked-video.cmake": "42ea0277eea6ca01481aa5271efe769d24fd663a33ca3549641169541eaaaf6c"
+  },
+  "xp_blob_sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "f515eee09745f016d9e940caaad89631ffd04f957d713abaaeee38dc661f06cb",
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "04d2d0046f8b9e4a96f149e02cabf005be941e21a7918aeab6fb80f6eedcbf50"
+  }
+}

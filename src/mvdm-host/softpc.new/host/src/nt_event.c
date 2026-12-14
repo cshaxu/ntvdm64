@@ -92,7 +92,7 @@
 #include "compat/include/mvdm_keyboard_history.h"
 #include "compat/include/console_input.h"
 #include "compat/include/console_text.h"
-#include "mvdm_softpc_text_video.h"
+#include "compat/include/console_graphics.h"
 extern BOOL ntvdm_console_set_active(BOOL active);
 extern void mouse_pointer_route_changed(int);
 extern unsigned PendingKeyboardHistory(void);
@@ -1821,7 +1821,8 @@ BOOL CntrlHandler(ULONG CtrlType)
             }
 
 
-        mvdm_softpc_text_video_pause();
+        if (!ntvdm_console_video_async(FALSE))
+            DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #line 1785
         /*::::::::::::::::::::::::::::::::: Flush screen output, reset console */
 

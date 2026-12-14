@@ -57,6 +57,7 @@
 #include "compat/include/mvdm_softpc_text_video.h"
 extern int DAC_data_bits;
 extern void draw_v7ptr(void);
+static int original_text_video_sync_route(void);
 
 #line 56
 #include "nt_graph.h"
@@ -800,18 +801,22 @@ void nt_flush_screen(void)
 {
     sub_note_trace0(ALL_ADAPT_VERBOSE, "nt_flush_screen");
 
-    if (sc.ScreenState == FULLSCREEN && sc.ModeType == TEXT) {
-        mvdm_softpc_text_video_flush(publish_text_update);
-        return;
-    }
-
-#line 979
     if (ConsoleInitialised == TRUE && ConsoleNoUpdates == FALSE &&
         !get_mode_change_required())
 #ifdef X86GFX
 #error "Unsupported SoftPC mirror configuration: X86GFX"
 #endif
+        {
+            BOOL local = sc.ScreenState == FULLSCREEN && sc.ModeType == TEXT;
+            if (local && !ntvdm_console_video_async(TRUE)) {
+                DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
+                return;
+            }
+#line 984
             (void)(*update_alg.calc_update)();
+            if (local) publish_text_update();
+        }
+#line 985
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -835,7 +840,7 @@ void nt_graphics_tick(void)
 
 #ifndef NEC_98
     if (CntrlHandlerState & CNTRL_VDMBLOCKED) return;
-    if (!mvdm_softpc_text_video_sync_route())
+    if (!original_text_video_sync_route())
         DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
 #line 1007
     if (sc.ScreenState == STREAM_IO) {
@@ -2453,30 +2458,10 @@ void original_text_video_refresh_palette(void)
 
 int original_text_video_local(void)
 { return sc.ScreenState==FULLSCREEN && sc.ModeType==TEXT; }
-void original_text_video_flush(void (*publish)(void))
-#line 2923
-{
-    if(sc.ModeType==TEXT && ConsoleInitialised && !ConsoleNoUpdates && !get_mode_change_required()) {
-        /* Mode retirement can quiesce copied sends between ordinary ticks.
-         * Mouse flush must rearm locally, never fall back to IRQ transport. */
-        if(!ntvdm_console_video_async(TRUE)) {
-            DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);return;
-#line 2950
-        }
-        (void)(*update_alg.calc_update)();publish();
-#line 2951
-    }
-}
-void original_text_video_pause(void)
-{
-    if(!ntvdm_console_video_async(FALSE))
-        DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
-}
-
 /* CCPU's software VGA remains active in either presentation route. Never
  * request hardware fullscreen, map physical regen or change guest video mode
  * merely because the frontend switches its visible surface. */
-int original_text_video_sync_route(void)
+static int original_text_video_sync_route(void)
 #line 2955
 {
     BOOL requested;
@@ -2536,6 +2521,5 @@ int original_text_video_copy(mvdm_softpc_text_video *copy)
 
 const mvdm_text_video_provider mvdm_original_text_video_provider = {
     original_text_video_copy, original_text_video_refresh_palette,
-    original_text_video_sync_route, original_text_video_local,
-    original_text_video_flush, original_text_video_pause
+    original_text_video_local
 };

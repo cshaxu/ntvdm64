@@ -28,7 +28,7 @@ SCREEN_DESCRIPTION sc;
 UPDATE_ALG update_alg;
 BOOL ConsoleInitialised,ConsoleNoUpdates;
 static BOOL requested_route,async_active;
-static unsigned painted,published,refreshed,shaped,stream_disabled;
+static unsigned refreshed,shaped,stream_disabled;
 static unsigned palette_resolved;
 void set_the_vlt(void){++palette_resolved;}
 BOOL NtvdmConsoleTextRequested(BOOL *value){*value=requested_route;return TRUE;}
@@ -38,8 +38,6 @@ void nt_mark_screen_refresh(void){++refreshed;}
 void nt_cursor_size_changed(int x,int y){(void)x;(void)y;++shaped;}
 int DisplayErrorTerm(int code,DWORD error,char *file,int line)
 {(void)code;(void)error;(void)file;(void)line;return 0;}
-static void paint(void){++painted;}
-static void publish(void){++published;}
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line %d\n",__LINE__); return 1; } } while (0)
 
 /* Actual C2 operation bodies; only original state/storage and host calls above
@@ -92,25 +90,15 @@ int main(void)
     CHECK(palette_resolved==1);PCDisplay.mode_change_required=0;
     sc.ModeType=GRAPHICS;provider->refresh_palette();
     CHECK(palette_resolved==1);sc.ModeType=TEXT;
-    update_alg.calc_update=paint;requested_route=TRUE;
-    CHECK(provider->sync_route() && async_active);
+    requested_route=TRUE;
+    CHECK(original_text_video_sync_route() && async_active);
     CHECK(sc.ScreenState==FULLSCREEN && refreshed==1 && shaped==1);
     CHECK(provider->local());
-    provider->flush(publish);CHECK(painted==1 && published==1);
-    ConsoleNoUpdates=TRUE;provider->flush(publish);
-    CHECK(painted==1 && published==1);ConsoleNoUpdates=FALSE;
-    PCDisplay.mode_change_required=1;provider->flush(publish);
-    CHECK(painted==1);PCDisplay.mode_change_required=0;
-    provider->pause();CHECK(!async_active);
-    CHECK(provider->sync_route() && async_active);
-    async_active=FALSE;provider->flush(publish);
-    CHECK(async_active && painted==2 && published==2);
-    requested_route=FALSE;CHECK(provider->sync_route() && !async_active);
+    requested_route=FALSE;CHECK(original_text_video_sync_route() && !async_active);
     CHECK(sc.ScreenState==WINDOWED && !provider->local());
-    sc.ModeType=GRAPHICS;CHECK(provider->sync_route() && async_active);
-    provider->flush(publish);CHECK(painted==2);
+    sc.ModeType=GRAPHICS;CHECK(original_text_video_sync_route() && async_active);
     sc.ModeType=TEXT;sc.ScreenState=STREAM_IO;requested_route=TRUE;
-    CHECK(provider->sync_route() && stream_disabled==1 && async_active);
-    puts("PASS production copy/fonts/split cursor and local flush, mode-settle, block/resume, Console/Window/graphics routes");
+    CHECK(original_text_video_sync_route() && stream_disabled==1 && async_active);
+    puts("PASS production copy/fonts/split cursor and Console/Window/graphics routes");
     return 0;
 }

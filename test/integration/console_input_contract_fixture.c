@@ -12,12 +12,9 @@
  * Only the route query is expected; guest painting must remain unreachable. */
 static int native_console_route(void) { return 0; }
 static int unexpected_copy(mvdm_softpc_text_video *copy) { (void)copy; abort(); return 0; }
-static int unexpected_route(void) { abort(); return 0; }
 static void unexpected_paint(void) { abort(); }
-static void unexpected_flush(void (*publish)(void)) { (void)publish; abort(); }
 static const mvdm_text_video_provider text_route = {
-    unexpected_copy, unexpected_paint, unexpected_route, native_console_route,
-    unexpected_flush, unexpected_paint
+    unexpected_copy, unexpected_paint, native_console_route
 };
 
 /* No frontend is selected. The shared worker fixture owns broker seams;
