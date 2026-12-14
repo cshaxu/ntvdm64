@@ -147,6 +147,7 @@ static BOOL fixture_unpack(UINT message, LPARAM packed, PUINT low, PUINT high)
 static BOOL fixture_free_packet(UINT message, LPARAM packed)
 {
     (void)message; (void)packed; ++packet_frees;
+    SetLastError(ERROR_INVALID_HANDLE);
     return TRUE;
 }
 
@@ -366,6 +367,29 @@ int __cdecl main(void)
             }
             CHECK("post-cancel-no-ownership", packet_frees == old_packets + 1 && native_frees == old_native + 3);
             CHECK("post-cancel-empty", !phDDEFirst && !live_nodes && !conversion.Count);
+        }
+        {
+            static const WORD messages[] = { WM_DDE_POKE, WM_DDE_ADVISE, WM_DDE_DATA };
+            unsigned i, mode;
+            for (i = 0; i < 3; ++i) for (mode = 0; mode < 3; ++mode) {
+                unsigned before_free = native_frees;
+                BOOL nested = messages[i] != WM_DDE_ADVISE;
+                info.Msg = messages[i]; info.Flags = 0;
+                if (nested)
+                    CHECK("packet-child", DDETrackhandle(&conversion, 1, 2, 41, H(141), &info));
+                info.Flags = DDE_PACKET;
+                allocation_fail = mode == 1;
+                reject_mark = mode == 2;
+                CHECK("packet-result", W16TrackDDEPacket(&conversion, 1, 2, 42, H(142), &info) == (mode == 0));
+                reject_mark = FALSE;
+                if (!mode) {
+                    CHECK("packet-owned", DDEFindPair32(1, 2, 42) == H(142) && native_frees == before_free);
+                    DDERollback32(&conversion, 1, 2);
+                }
+                CHECK("packet-clean", !conversion.Count && !live_nodes && !marked[41] && !marked[42]);
+                CHECK("packet-frees", native_frees == before_free + 1 + nested &&
+                    last_native == (nested && !mode ? 141u : 142u));
+            }
         }
     }
 #endif

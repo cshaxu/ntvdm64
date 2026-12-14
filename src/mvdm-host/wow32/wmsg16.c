@@ -22,6 +22,15 @@
 #include "compat/include/wow_message_progress.h"
 #line 22
 
+static BOOL W16TrackDDEPacket(PDDECONVERSION conversion, HAND16 receiver, WORD sender,
+                              HAND16 guest, HANDLE native, PDDEINFO info)
+{
+    if (DDETrackhandle(conversion, receiver, sender, guest, native, info)) return TRUE;
+    DDERollback32(conversion, receiver, sender);
+    GlobalFree(native);
+    return FALSE;
+}
+
 static BOOL W16FinishDDEPack(LPMSGPARAMEX message, PDDECONVERSION conversion,
                              HWND16 receiver, WORD sender)
 {
@@ -827,12 +836,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
             // WARNING: 16-bit memory may have moved
             DdeInfo.Flags = DDE_PACKET;
             DdeInfo.h16 = 0;
-            if (!DDETrackhandle(pConversion, hwnd16, wParam,
-                                (HAND16)LOWORD(lParam), h32, &DdeInfo)) {
-                DDERollback32(pConversion, hwnd16, wParam);
-                GlobalFree(h32);
+            if (!W16TrackDDEPacket(pConversion, hwnd16, wParam, LOWORD(lParam), h32, &DdeInfo))
                 return FALSE;
-            }
 #line 804
             *plParamNew = PackDDElParam(wMsg, (LONG) h32, (LONG) HIWORD(lParam));
             return W16FinishDDEPack(lpmpex, pConversion, hwnd16, wParam);
@@ -890,11 +895,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
             DdeInfo.Format = 0;
             DdeInfo.Flags = DDE_PACKET;
             DdeInfo.h16 = 0;
-            if (!DDETrackhandle(pConversion, hwnd16, wParam,
-                                (HAND16)LOWORD(lParam), h32, &DdeInfo)) {
-                GlobalFree(h32);
+            if (!W16TrackDDEPacket(pConversion, hwnd16, wParam, LOWORD(lParam), h32, &DdeInfo))
                 return FALSE;
-            }
 #line 856
             *plParamNew = PackDDElParam(wMsg, (LONG) h32, (LONG) HIWORD(lParam));
             return W16FinishDDEPack(lpmpex, pConversion, hwnd16, wParam);
@@ -941,12 +943,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                 // WARNING: 16-bit memory may have moved
                 DdeInfo.Flags = DDE_PACKET;
                 DdeInfo.h16 = 0;
-                if (!DDETrackhandle(pConversion, hwnd16, wParam,
-                                    (HAND16)LOWORD(lParam), h32, &DdeInfo)) {
-                    DDERollback32(pConversion, hwnd16, wParam);
-                    GlobalFree(h32);
+                if (!W16TrackDDEPacket(pConversion, hwnd16, wParam, LOWORD(lParam), h32, &DdeInfo))
                     return FALSE;
-                }
 #line 897
             }
 

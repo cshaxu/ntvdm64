@@ -1,0 +1,334 @@
+{
+  "decisions": {
+    "X06827": "Keep the explicit source of WOW_TEXT_MAPPED and the three COPYDATA ownership bits read here during cleanup.",
+    "X06828": "Share one registration failure path before XP packing. Keep packing failure rollback separate because the packet then already belongs to the conversion.",
+    "X06844": "POKE can create child aliases in DDECopyhData32. The same conversion must reach final registration and failed posting.",
+    "X06845": "POKE failed registration must unwind previous children before freeing the unregistered parent. Shared helper.",
+    "X06848": "ADVISE has no child. The shared rollback receives a fresh empty conversion. Parent release still required.",
+    "X06851": "DATA with a nonzero handle can create nested aliases. The caller must retain them until successful transfer.",
+    "X06852": "DATA shares the packet registration path only inside the nonzero handle branch. Preserve the null payload case.",
+    "X06546": "CallBack16 can reject admission. XP ignored rejection and exposed an unmarked alias. Mark failure must unpublish the new pair.",
+    "X06549": "Report callback completion to DDEAddhandle. AX is zero even on guest success.",
+    "X06550": "Return BOOL from CallBack16, not the guest payload. Rejected callback control left two nodes when ignored.",
+    "X07272": "Independent packed parameter and child alias cleanup required. Simulated exceptional releases distinguish both finally blocks. Real exception reachability remains open."
+  },
+  "entries": {
+    "X06827": {
+      "id": "X02465",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 22,
+      "current_line": 22,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06828": {
+      "id": "X02466",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 23,
+      "current_line": 25,
+      "removed": 0,
+      "added": 21,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06844": {
+      "id": "X02472",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 799,
+      "current_line": 835,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06845": {
+      "id": "X02473",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 803,
+      "current_line": 839,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06848": {
+      "id": "X02476",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 855,
+      "current_line": 898,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06851": {
+      "id": "X02479",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 892,
+      "current_line": 942,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06852": {
+      "id": "X02480",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 896,
+      "current_line": 946,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06546": {
+      "id": "X02332",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "replace",
+      "original_line": 653,
+      "current_line": 715,
+      "removed": 1,
+      "added": 5,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06549": {
+      "id": "X02334",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "replace",
+      "original_line": 818,
+      "current_line": 939,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06550": {
+      "id": "X02335",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "replace",
+      "original_line": 825,
+      "current_line": 946,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07272": {
+      "id": "X02667",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1501,
+      "current_line": 1576,
+      "removed": 0,
+      "added": 16,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "b29accf24",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "8C8AE01F-01C0-40D9-A031-DFD99F590FCC",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "1AF430FCA09B8D4D57554E7701136ACBDE45E73A90C906CD895E973A537ABBCA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "9F4D5EDE8FDA19F97789FB127261F9ED8FF0793C71708B273ECD585DEE0DECB4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "97F7D24707A9D09C760DB0C3EB7FA9190EACAF05E19ABEC1575322DF2B2E426C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "6205F93A0182F82F3D18CDCB174CF814572F6D612E90A2E2FE7495D47026CA34"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "0D3566A4D3D181B92DE68D1B0BBD10C6AA00474737676DD0374A30C76A4A74A8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "AE2A92C3619E3F63A0021191AEF7684D020196AA27FB86672D20A3863A7B9E8B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "E088AD450CF78F5AB0C734F7697B5015A9C0D7E809788EB38AD851EDE6C6E2AE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "598EFC3D5B00C0BD95B3275FFA53CEC0FF40B9303E8578A59058EEC74142C1F1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "F102859AB1BFF1173F967ACFE130E228715F8DDA6EB60612432E61ACAF6ACCB6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "FD9B540F22163AF4C2B29A726523E26AF8F8DE4FD221155E04BB27144E009048"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "F0C2A2F29952A24FF1EE80A8CCCDCB2F325657BFD6E989D553F682B2F5D38BC6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "98AB6AD5F48103ED483245DD1547B06FC40E69613C6325A2B31663D90491FBE7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "4A6D436CEF8927F326D0723C71223F2AEA281887C3F3D32EF9E8D7E38450F190"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "FB73F4F417C73305D11D5BC630A2F802F3F2BA7648D1554257B22F80EFABDF01"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "FB73F4F417C73305D11D5BC630A2F802F3F2BA7648D1554257B22F80EFABDF01"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1151,
+    "buildMs": 178430,
+    "executionMs": 104367,
+    "elapsedMs": 227588,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7262
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 799,
+    "verify": 847,
+    "held": 189
+  },
+  "controls": {
+    "209-current": [
+      "DDE_ALIAS cases=134 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "209-minimal": [
+      "DDE_ALIAS cases=134 errors=0 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "209-no_error_restore": [
+      "FAIL post-cancel-error-preserved",
+      "DDE_ALIAS cases=134 errors=1 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "209-no_free": [
+      "FAIL packet-frees",
+      "FAIL packet-frees",
+      "FAIL packet-frees",
+      "FAIL packet-frees",
+      "DDE_ALIAS cases=134 errors=6 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "209-no_packet_free": [
+      "FAIL post-cancel-packet-once",
+      "FAIL post-cancel-no-ownership",
+      "DDE_ALIAS cases=134 errors=2 nodes=0 guest_proof=0 transport_proof=0"
+    ],
+    "209-no_rollback": [
+      "FAIL packet-clean",
+      "FAIL packet-frees",
+      "FAIL packet-clean",
+      "FAIL packet-frees",
+      "DDE_ALIAS cases=134 errors=9 nodes=2 guest_proof=0 transport_proof=0"
+    ],
+    "209-xp": [
+      "FAIL packet-frees",
+      "FAIL packet-result",
+      "FAIL packet-clean",
+      "FAIL packet-frees",
+      "DDE_ALIAS cases=134 errors=24 nodes=5 guest_proof=0 transport_proof=0"
+    ],
+    "211-base": [
+      "phase=1 caught=1 nodes=0 count=0 last=5 native=1 packets=1",
+      "phase=2 caught=1 nodes=0 count=0 last=5 native=2 packets=2"
+    ],
+    "211-flat_inner": [
+      "phase=1 caught=1 nodes=1 count=1 last=5 native=0 packets=1"
+    ],
+    "211-flat_outer": [
+      "phase=1 caught=1 nodes=0 count=0 last=6 native=1 packets=1",
+      "phase=2 caught=1 nodes=0 count=0 last=6 native=2 packets=2"
+    ],
+    "211-xp_mark": [
+      "FAIL packet-frees",
+      "FAIL packet-result",
+      "FAIL packet-clean",
+      "FAIL packet-frees",
+      "DDE_ALIAS cases=134 errors=11 nodes=2 guest_proof=0 transport_proof=0"
+    ]
+  },
+  "parent": "2237fc496",
+  "addon_recheck": "PASS addon units: 33 groups",
+  "markers": [
+    "DDE_ALIAS cases=134 errors=0 nodes=0 guest_proof=0 transport_proof=0",
+    "DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0"
+  ]
+}

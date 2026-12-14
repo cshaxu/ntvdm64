@@ -34,6 +34,8 @@ foreach(name IN ITEMS DDEAddhandle DDEDeletehandle DDEFindPair16 DDEFindPair32
   ntvdm_function_body(body "${dde_source}/wdde.c" "${name}")
   string(APPEND bodies "${body}\n\n")
 endforeach()
+ntvdm_function_body(packet "${dde_source}/wmsg16.c" W16TrackDDEPacket)
+string(APPEND bodies "${packet}\n\n")
 ntvdm_function_body(post "${dde_source}/wumsg.c" WU32PostMessage)
 string(FIND "${post}" "DWORD error = GetLastError();" begin)
 string(FIND "${post}" "\n    }\n#line " finish REVERSE)
