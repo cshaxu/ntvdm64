@@ -477,7 +477,7 @@ void reset()
                                 setAX(temp_word);
                                 user_stack += 2;
                                 sas_loadw(user_stack, &temp_word);
-#if !defined(CPU_30_STYLE) && !defined(CPU_40_STYLE)
+#ifndef CPU_30_STYLE
                                 temp_word = temp_word + HOST_BOP_IP_FUDGE;
 #endif /* CPU_30_STYLE */
                                 setIP(temp_word);
@@ -541,7 +541,7 @@ void reset()
 
                             /* fake up jump to indicated point */
                             sas_loadw(effective_addr(BIOS_VAR_SEGMENT, IO_ROM_INIT), &temp_word);
-#if !defined(CPU_30_STYLE) && !defined(CPU_40_STYLE)
+#ifndef CPU_30_STYLE
                             temp_word = temp_word + HOST_BOP_IP_FUDGE;
 #endif /* CPU_30_STYLE */
                             setIP(temp_word);

@@ -86,7 +86,7 @@ extern	quick_event_delays	host_delays;
 #define host_flush_global_mem_cache()
 #define host_process_sigio()
 #define host_rom_init()
-#define HOST_BOP_IP_FUDGE     -2
+#define HOST_BOP_IP_FUDGE     0
 
 #ifndef EGATEST
 #ifndef MONITOR

@@ -568,3 +568,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P137
 
 [OEM paths](../etc/evidence/t495-s17-p137.md) reviewed 17 effective points. Ledger 3362 / 34569, retained 1828 / 8634. S17 continues in P138.
+
+## Reopened P138
+
+[BIOS and mouse](../etc/evidence/t495-s17-p138.md) reviewed five prior effective points. Ledger 3360 / 34565, retained 1826 / 8630. S17 remains open. P139 reserved for the coordinated integration.

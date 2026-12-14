@@ -56,8 +56,10 @@ Object.assign(profiles, {
             'src/mvdm-host/softpc.new/host/src/nt_mouse.c',
             'test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c'
         ],
-        artifacts: ['mouse-callback-enter.inc', 'mouse-callback-return.inc', 'mouse-consume.inc'],
+        artifacts: ['mouse-callback-enter.inc', 'mouse-callback-return.inc', 'mouse-consume.inc',
+            'bop-adjust.inc', 'bop-block.inc', 'bop-jump.inc'],
         cases: [one('mouse-callback-reentry', [
+            'PASS: BIOS block move and far jump preserve exact continuation IP',
             'PASS: original callback bodies preserve independent nested guest frames',
             'PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved'
         ], { source: 'test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c' })]

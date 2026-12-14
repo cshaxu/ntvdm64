@@ -12,8 +12,7 @@ typedef uint16_t IU16;
 #define IFN3(a,b,c,d,e,f) (a b,c d,e f)
 #define NTVDM 1
 #define CPU_40_STYLE 1
-/* Original host/inc/host_def.h callback adjustment for the negative control. */
-#define HOST_BOP_IP_FUDGE (-2)
+#include "bop-adjust.inc"
 #define MOUSE_VERBOSE 0
 #define note_trace0(a,b) ((void)0)
 #define MOUSE_INT2_SEGMENT 0xf000
@@ -52,10 +51,24 @@ static void retf(void){
  if(off!=MOUSE_INT2_OFFSET||seg!=MOUSE_INT2_SEGMENT)die("callback return address");
  reg[SP]+=4;
 }
+static void verify_reset_targets(void) {
+ enum { BIOS_VAR_SEGMENT = 0x40, IO_ROM_INIT = 0x67, IO_ROM_SEG = 0x69 };
+ word temp_word = 0, user_stack = 0x200;
+ sas_storew(user_stack + 2, 1);
+ sas_storew(user_stack + 4, 0x1234);
+#include "bop-block.inc"
+ if (ip != 1 || reg[CS] != 0x1234) die("block move return");
+ sas_storew(IO_ROM_INIT, 0xffff);
+ sas_storew(IO_ROM_SEG, 0x5678);
+#include "bop-jump.inc"
+ if (ip != 0xffff || reg[CS] != 0x5678) die("far reset jump");
+ puts("PASS: BIOS block move and far jump preserve exact continuation IP");
+}
 void verify_mouse_consume(void);
 int main(void){
  word outer[9],inner[9]; int i; memset(mem,0,sizeof(mem));
 word frame_size;
+ verify_reset_targets();
  for(i=AX;i<=DS;i++)reg[i]=(word)(0x1100+i*0x111); reg[SI]=0x1f8f;reg[BP]=0x8f90;reg[SS]=0x3456;reg[SP]=0x1000;
  memcpy(outer,reg,sizeof outer);cursor_flag=MOUSE_CURSOR_DISPLAYED;
  mouse_motion.x=0x780;mouse_motion.y=1080;cursor_status.position.x=639;cursor_status.position.y=479;

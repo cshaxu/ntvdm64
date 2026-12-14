@@ -1,0 +1,815 @@
+{
+  "decisions": {
+    "X00688": "XP block move already has the correct stacked IP. Restore the condition with a zero host BOP adjustment. The old -2 moves IP 1 to FFFF.",
+    "X00692": "Restore the XP far jump expression with the same host adjustment. The old -2 moves the saved BIOS target FFFF to FFFD.",
+    "X03037": "Restore the original offset plus the host adjustment. CCPU transfers directly to the guest callback. Keep independent nested frame storage.",
+    "X00782": "The slave command port accepts OCW2. XP writes 20h to the mask port and leaves ISR and callbacks pending. The actual D11 fixture reports 15 failures after local reversal.",
+    "X00807": "The zeroed instance pointer table belongs to the constructing routine until publication. XP rolls back member allocations but loses the table on first member failure. The allocation fixture shows live=1.",
+    "X12462": "CCPU has already advanced IP before dispatch and invalidates the cached IP afterwards. Use zero in the existing host compensation constant for both shutdown transfers and the INT33 callback. This restores three XP expressions without a new macro or conditional."
+  },
+  "controls": {
+    "matrix": {
+      "486-bios_reset-live": [
+        672,
+        "6c1fd8f058b4ac53f10fa3a0ae446e9b60b39ef70ed72859a03800b19b376dea",
+        0,
+        []
+      ],
+      "486-bios_reset-xp": [
+        674,
+        "9a3ae3b0002ab6ba7c2a30c898d25a6b2efb408f74f8f66efd4a52183cc8e2cb",
+        473,
+        [
+          "@@ -186,224 +186,222 @@\n",
+          "-00000180: movzx       eax,ax",
+          "-00000183: push        eax",
+          "-00000184: call        _c_setIP",
+          "-00000189: lea         eax,[esi+2]",
+          "-0000018C: push        eax",
+          "-0000018D: call        _c_sas_w_at"
+        ]
+      ],
+      "486-bios_reset-central": [
+        672,
+        "6c1fd8f058b4ac53f10fa3a0ae446e9b60b39ef70ed72859a03800b19b376dea",
+        0,
+        []
+      ],
+      "486-keymouse_mouse_io-live": [
+        8323,
+        "537c0dc10954397dcb463a7b704659b76a445a7f144b234e7a81254e21fbb5cf",
+        0,
+        []
+      ],
+      "486-keymouse_mouse_io-xp": [
+        8325,
+        "8a6964348f93edf0f1a2077ce7ba9fafe8925982c0771ba60ee1756adcbf8a1a",
+        153,
+        [
+          "@@ -4636,74 +4636,76 @@\n",
+          "-000002E7: push        dword ptr [esp+20h]",
+          "-000002EB: call        _c_setIP",
+          "-000002F0: mov         eax,dword ptr [_mm_handle]",
+          "-000002F5: mov         esi,dword ptr [eax]",
+          "-000002F7: call        _c_getAX",
+          "-000002FC: push        edi"
+        ]
+      ],
+      "486-keymouse_mouse_io-central": [
+        8323,
+        "537c0dc10954397dcb463a7b704659b76a445a7f144b234e7a81254e21fbb5cf",
+        0,
+        []
+      ],
+      "486-bios_slave_bs-live": [
+        76,
+        "2a842eeea65f90249182ed951c085486cd18f660b2f605b2cdb3245f24f60162",
+        0,
+        []
+      ],
+      "486-bios_slave_bs-xp": [
+        76,
+        "2178f66465139c2d3841e3d6a535322acb5bdb1533489c75d864063533e37373",
+        5,
+        [
+          "@@ -49 +49 @@\n",
+          "-000000AA: push        0A0h",
+          "+000000AA: push        0A1h"
+        ]
+      ],
+      "486-bios_virtual-live": [
+        491,
+        "6699fd618f680ccbf4b9f3f726845b8627761135cf40b6fb76d153e3e7664a03",
+        0,
+        []
+      ],
+      "486-bios_virtual-xp": [
+        482,
+        "74d89a4d8aa2c72e7245c44d9d7c302f3d4337ff2555946ebba53c49fd075c25",
+        119,
+        [
+          "@@ -65,5 +65,7 @@\n",
+          "-00000000: push        ebp",
+          "-00000001: push        esi",
+          "-00000002: xor         esi,esi",
+          "-00000004: mov         eax,offset _vrecs+4",
+          "-00000009: nop         dword ptr [eax]",
+          "+00000000: push        ebx"
+        ]
+      ],
+      "386-bios_reset-live": [
+        672,
+        "6c1fd8f058b4ac53f10fa3a0ae446e9b60b39ef70ed72859a03800b19b376dea",
+        0,
+        []
+      ],
+      "386-bios_reset-xp": [
+        674,
+        "9a3ae3b0002ab6ba7c2a30c898d25a6b2efb408f74f8f66efd4a52183cc8e2cb",
+        473,
+        [
+          "@@ -186,224 +186,222 @@\n",
+          "-00000180: movzx       eax,ax",
+          "-00000183: push        eax",
+          "-00000184: call        _c_setIP",
+          "-00000189: lea         eax,[esi+2]",
+          "-0000018C: push        eax",
+          "-0000018D: call        _c_sas_w_at"
+        ]
+      ],
+      "386-bios_reset-central": [
+        672,
+        "6c1fd8f058b4ac53f10fa3a0ae446e9b60b39ef70ed72859a03800b19b376dea",
+        0,
+        []
+      ],
+      "386-keymouse_mouse_io-live": [
+        8323,
+        "537c0dc10954397dcb463a7b704659b76a445a7f144b234e7a81254e21fbb5cf",
+        0,
+        []
+      ],
+      "386-keymouse_mouse_io-xp": [
+        8325,
+        "8a6964348f93edf0f1a2077ce7ba9fafe8925982c0771ba60ee1756adcbf8a1a",
+        153,
+        [
+          "@@ -4636,74 +4636,76 @@\n",
+          "-000002E7: push        dword ptr [esp+20h]",
+          "-000002EB: call        _c_setIP",
+          "-000002F0: mov         eax,dword ptr [_mm_handle]",
+          "-000002F5: mov         esi,dword ptr [eax]",
+          "-000002F7: call        _c_getAX",
+          "-000002FC: push        edi"
+        ]
+      ],
+      "386-keymouse_mouse_io-central": [
+        8323,
+        "537c0dc10954397dcb463a7b704659b76a445a7f144b234e7a81254e21fbb5cf",
+        0,
+        []
+      ],
+      "386-bios_slave_bs-live": [
+        76,
+        "2a842eeea65f90249182ed951c085486cd18f660b2f605b2cdb3245f24f60162",
+        0,
+        []
+      ],
+      "386-bios_slave_bs-xp": [
+        76,
+        "2178f66465139c2d3841e3d6a535322acb5bdb1533489c75d864063533e37373",
+        5,
+        [
+          "@@ -49 +49 @@\n",
+          "-000000AA: push        0A0h",
+          "+000000AA: push        0A1h"
+        ]
+      ],
+      "386-bios_virtual-live": [
+        491,
+        "6699fd618f680ccbf4b9f3f726845b8627761135cf40b6fb76d153e3e7664a03",
+        0,
+        []
+      ],
+      "386-bios_virtual-xp": [
+        482,
+        "74d89a4d8aa2c72e7245c44d9d7c302f3d4337ff2555946ebba53c49fd075c25",
+        119,
+        [
+          "@@ -65,5 +65,7 @@\n",
+          "-00000000: push        ebp",
+          "-00000001: push        esi",
+          "-00000002: xor         esi,esi",
+          "-00000004: mov         eax,offset _vrecs+4",
+          "-00000009: nop         dword ptr [eax]",
+          "+00000000: push        ebx"
+        ]
+      ]
+    },
+    "others": {
+      "486-bios_virtual-live": [
+        0,
+        "NIDDB_NO_RETRY mode=0 ordinal=0 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=0 ordinal=1 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=0 ordinal=2 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=0 ordinal=3 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=0 ordinal=4 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=1 ordinal=0 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=1 ordinal=1 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=1 ordinal=2 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=1 ordinal=3 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY mode=1 ordinal=4 active_after_failure=1 active_after_exit=0 live=0\r\n"
+      ],
+      "486-bios_virtual-xp": [
+        3,
+        "NIDDB_NO_RETRY mode=0 ordinal=0 active_after_failure=1 active_after_exit=0 live=0\r\nNIDDB_NO_RETRY_FAIL mode=0 ordinal=1 calls=1 live=1 errors=1 carries=1\r\n"
+      ],
+      "486-bios_slave_bs-live": [
+        0,
+        "D11 irq=10 round=0 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=10 round=1 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=11 round=0 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=11 round=1 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=12 round=0 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=12 round=1 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=14 round=0 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=14 round=1 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=15 round=0 master=00 slave=00 mask=ff callbacks=1\r\nD11 irq=15 round=1 master=00 slave=00 mask=ff callbacks=1\r\nSLAVE_BIOS_EOI checks=79 failures=0\r\n"
+      ],
+      "486-bios_slave_bs-xp": [
+        1,
+        "D11 irq=10 round=0 master=00 slave=04 mask=20 callbacks=0\r\nFAIL line=74: VirtualIca[0].ica_isr==0 && VirtualIca[1].ica_isr==0\r\nFAIL line=75: VirtualIca[1].ica_imr==0xff && VirtualIca[0].ica_imr==0xfb\r\nFAIL line=76: eois[8+line]==before+1\r\nD11 irq=11 round=0 master=00 slave=08 mask=20 callbacks=0\r\nFAIL line=74: VirtualIca[0].ica_isr==0 && VirtualIca[1].ica_isr==0\r\nFAIL line=75: VirtualIca[1].ica_imr==0xff && VirtualIca[0].ica_imr==0xfb\r\nFAIL line=76: eois[8+line]==before+1\r\nD11 irq=12 round=0 master=00 slave=10 mask=20 callbacks=0\r\nFAIL line=74: VirtualIca[0].ica_isr==0 && VirtualIca[1].ica_isr==0\r\nFAIL line=75: VirtualIca[1].ica_imr==0xff && VirtualIca[0].ica_imr==0xfb\r\nFAIL line=76: eois[8+line]==before+1\r\nD11 irq=14 round=0 master=00 slave=40 mask=20 callbacks=0\r\nFAIL line=74: VirtualIca[0].ica_isr==0 && VirtualIca[1].ica_isr==0\r\nFAIL line=75: VirtualIca[1].ica_imr==0xff && VirtualIca[0].ica_imr==0xfb\r\nFAIL line=76: eois[8+line]==before+1\r\nD11 irq=15 round=0 master=00 slave=80 mask=20 callbacks=0\r\nFAIL line=74: VirtualIca[0].ica_isr==0 && VirtualIca[1].ica_isr==0\r\nFAIL line=75: VirtualIca[1].ica_imr==0xff && VirtualIca[0].ica_imr==0xfb\r\nFAIL line=76: eois[8+line]==before+1\r\nSLAVE_BIOS_EOI checks=49 failures=15\r\n"
+      ]
+    },
+    "quiet": {
+      "input": "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+      "output": "5737c9284f67eeac2a08997a73a4b4d0526dad95ae638d3a6a6f3f45364148b4",
+      "setting": "Explorer/Tips/Show",
+      "old": 1,
+      "new": 0
+    }
+  },
+  "negative": {
+    "xp": "block move return",
+    "far": "far reset jump",
+    "mouse": "callback entry offset"
+  },
+  "owners": [
+    "0001:0006a880       _reset                     0046b880 f   original-softpc-bios:reset.obj",
+    "0001:0006d6b0       _D11_int                   0046e6b0 f   original-softpc-bios:slave_bs.obj",
+    "0001:0006df60       _virtual_device_trap       0046ef60 f   original-softpc-bios:virtual.obj",
+    "0001:00074400       _mouse_EM_callback         00475400 f   original-softpc-keymouse:mouse_io.obj"
+  ],
+  "markers": {
+    "host-objects": [
+      "PASS: BIOS block move and far jump preserve exact continuation IP",
+      "PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved",
+      "PASS: original callback bodies preserve independent nested guest frames"
+    ],
+    "cpu-host-spc386": [
+      "PASS: BIOS block move and far jump preserve exact continuation IP",
+      "PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved",
+      "PASS: original callback bodies preserve independent nested guest frames"
+    ]
+  },
+  "timing": {
+    "preparationMs": 1279,
+    "buildMs": 261744,
+    "executionMs": 98481,
+    "elapsedMs": 307679
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "116BEB7ECD12D356B479B43A0B57AA554A7F3E5B1E6AC9F1BA1DBC07C22A6991"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "EDCB8015960AE168622265AC39EBECD50B9EABEFD7426A9975375C3C79C403C8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "981A81C643A3BF5FC4552CA26C3E6519E04CD4B5D4CD4ABEBD315F545F8C4783"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "845323007E63B725D22E60D7F13F0EF8E08A3A740874E1ED0855A800E1F73AFD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "18635205BF38CD03539DBCB132E45E541B446D5FABE6626BE2F4ABCF51DC2339"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5A7ABD40EB0F1AFBAD1B6326752009E484A0FFF0EE52B74BCD5AB2FD2E527823"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "36070858FA70EE070C63E462A4101FBEE218DCF01D1EDBE3D2BBAA8452E22E4C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "A5FF1AB979FD2DF13FDE8B9CC2CDE659869E585DBA120E8BA59E61A6B6694F64"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "B3F27A4DA4475BF088FD3FCC9ED97882AFD0D95780CF77E77A58246C5EA27C06"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "0207888549C556720D0B63459812F422AD1D414485378A321D34D7C0ABA24CFE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "7CCA7FAE47C49F6E2C16DCB722708E24A891055D83BAEDDBE66ADF96AE7440E2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "9DAC39EE5564FD4F9ABAE531074CD88AA3653C402702376AD578E7F256EF9716"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "9E3F283B894C27951E46C1C8E5C1252EBEC5D4E2CDF27248C2E7EBCD7903BCFC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C3D4898F2602784264A86B736A6F33E3116C8557911CB7DDF64D85E30D3B0FE1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C3D4898F2602784264A86B736A6F33E3116C8557911CB7DDF64D85E30D3B0FE1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "116BEB7ECD12D356B479B43A0B57AA554A7F3E5B1E6AC9F1BA1DBC07C22A6991"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "EDCB8015960AE168622265AC39EBECD50B9EABEFD7426A9975375C3C79C403C8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "981A81C643A3BF5FC4552CA26C3E6519E04CD4B5D4CD4ABEBD315F545F8C4783"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "845323007E63B725D22E60D7F13F0EF8E08A3A740874E1ED0855A800E1F73AFD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "18635205BF38CD03539DBCB132E45E541B446D5FABE6626BE2F4ABCF51DC2339"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "5A7ABD40EB0F1AFBAD1B6326752009E484A0FFF0EE52B74BCD5AB2FD2E527823"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "36070858FA70EE070C63E462A4101FBEE218DCF01D1EDBE3D2BBAA8452E22E4C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "A5FF1AB979FD2DF13FDE8B9CC2CDE659869E585DBA120E8BA59E61A6B6694F64"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "B3F27A4DA4475BF088FD3FCC9ED97882AFD0D95780CF77E77A58246C5EA27C06"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "0207888549C556720D0B63459812F422AD1D414485378A321D34D7C0ABA24CFE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "7CCA7FAE47C49F6E2C16DCB722708E24A891055D83BAEDDBE66ADF96AE7440E2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "9DAC39EE5564FD4F9ABAE531074CD88AA3653C402702376AD578E7F256EF9716"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "9E3F283B894C27951E46C1C8E5C1252EBEC5D4E2CDF27248C2E7EBCD7903BCFC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "C3D4898F2602784264A86B736A6F33E3116C8557911CB7DDF64D85E30D3B0FE1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "C3D4898F2602784264A86B736A6F33E3116C8557911CB7DDF64D85E30D3B0FE1"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "D44B5DB4-B450-48AA-9601-9E7F57A96D74",
+  "effective": {
+    "points": 1826,
+    "lines": 8630,
+    "proven": 1232,
+    "verify": 382,
+    "held": 212
+  },
+  "integration": {
+    "full": [
+      {
+        "Gate": "guest-media",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 10083
+      },
+      {
+        "Gate": "native-monitor",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 9430
+      },
+      {
+        "Gate": "console-input-batch",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 24969
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 514
+      },
+      {
+        "Gate": "ntvdmd-live",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 20779
+      },
+      {
+        "Gate": "rpc",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 18304
+      },
+      {
+        "Gate": "native-gui",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 19753
+      },
+      {
+        "Gate": "version-negatives",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 1798
+      },
+      {
+        "Gate": "wow-frontiers",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 66131
+      },
+      {
+        "Gate": "strict-dir",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 12159
+      },
+      {
+        "Gate": "guest-audio",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 74543
+      },
+      {
+        "Gate": "win30-enhanced",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 79404
+      },
+      {
+        "Gate": "Console-17",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 41836
+      },
+      {
+        "Gate": "dos-install-drivers",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 80058
+      },
+      {
+        "Gate": "modern-edit-return",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 35318
+      },
+      {
+        "Gate": "dos-redirector-netapi",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 31629
+      },
+      {
+        "Gate": "win31-standard",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 58040
+      },
+      {
+        "Gate": "Window-17",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 39102
+      },
+      {
+        "Gate": "cooked-return",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 39919
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 5642
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 7964
+      },
+      {
+        "Gate": "session-isolation",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 10879
+      },
+      {
+        "Gate": "win31-desktop-audio",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 114394
+      },
+      {
+        "Gate": "dos-vdd-devices",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 63302
+      },
+      {
+        "Gate": "patch-relocation",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 10424
+      },
+      {
+        "Gate": "retirement-wiring",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 48051
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 7053
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 7208
+      },
+      {
+        "Gate": "compat95-version",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 103135
+      },
+      {
+        "Gate": "mixed-batch-hooks",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 43022
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 20126
+      },
+      {
+        "Gate": "compat95-xms",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 18840
+      },
+      {
+        "Gate": "wow-native-launch",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 28964
+      },
+      {
+        "Gate": "wow-sol-options",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 37815
+      },
+      {
+        "Gate": "fatcmp95",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 178166
+      },
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 373372
+      }
+    ],
+    "lfn": [
+      {
+        "Gate": "guest-lfn",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 27000
+      }
+    ],
+    "audio": [
+      {
+        "Gate": "fatcmp95",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 173329
+      },
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 338601
+      }
+    ],
+    "clean": [
+      {
+        "Gate": "fatcmp95",
+        "Status": "passed",
+        "Passed": true,
+        "ElapsedMs": 137379
+      },
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 359823
+      }
+    ],
+    "both": [
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 330525
+      }
+    ],
+    "solo": [
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 348318
+      }
+    ],
+    "prior": [
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "Passed": false,
+        "ElapsedMs": 392171
+      }
+    ]
+  },
+  "audioControl": {
+    "version": "95",
+    "desktopAttempted": true,
+    "cases": [
+      {
+        "kind": "wav",
+        "result": "incomplete",
+        "error": "Desktop observer did not report a real exit"
+      },
+      {
+        "kind": "midi",
+        "result": "incomplete",
+        "error": "Desktop observer did not report a real exit"
+      }
+    ]
+  },
+  "firstEndpoint": [
+    "audio-output metrics peak-rms=0.448907 audible-windows=152 peak-ratio-500=0.528341 peak-ratio-1000=0.317117",
+    "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+  ],
+  "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+  "audioInputs": {
+    "version": "95",
+    "kind": "both",
+    "probe": "A5EE565B0108DEDCC24575DBCF1D61FA0E9E041F57839205150852529BDD7841",
+    "media": {
+      "wav": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "midi": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34"
+    },
+    "endpoint": "9CCC41EF82645DC9723373546A9AC28DA260BA66CC776D55868ADB3DA42DFD03",
+    "startupSource": "788DA8129389AE603FF7D4259CACAE44AEAD3118ECF98CC9B7834FA6944A7D6F",
+    "audioSource": "EC6A4D8656430A043C4CB721C989C34C3A810F84BF2AB0DF06F4FE7B98B47CCC"
+  },
+  "display": {
+    "input": "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "output": "a9743e2cf22aadd976c347da26299596aa1ede48f40f944c15cd21862dcf6f1f",
+    "setting": "Config/0001/Display/Settings/BitsPerPixel",
+    "old": 8,
+    "new": 4
+  },
+  "boot": {
+    "input": "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "output": "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6",
+    "setting": "boot/*DisplayFallback",
+    "old": 1,
+    "new": null
+  },
+  "audioResult": {
+    "version": "95",
+    "guestStarts": 1,
+    "fullscreenRoundtrip": true,
+    "cases": [
+      {
+        "result": "pass",
+        "version": "95",
+        "kind": "wav",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "A5EE565B0108DEDCC24575DBCF1D61FA0E9E041F57839205150852529BDD7841",
+        "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      },
+      {
+        "result": "pass",
+        "version": "95",
+        "kind": "midi",
+        "mciOperations": 8,
+        "midiPort": -1,
+        "reopenRounds": 2,
+        "endpoint": "500Hz then1000Hz",
+        "probeSha256": "A5EE565B0108DEDCC24575DBCF1D61FA0E9E041F57839205150852529BDD7841",
+        "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+        "normalExit": false,
+        "knownExitOne": true,
+        "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+      }
+    ]
+  },
+  "fatResult": [
+    {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "observer": "O:\\repos.hobby\\ntvdm64\\build\\s17p271\\clean\\fatcmp95-win95\\matrix\\386-dosonly0.observer.txt",
+      "normalExit": false,
+      "knownExitOne": true,
+      "exitAccepted": true,
+      "probeStarted": true,
+      "observedDosOnly": 0,
+      "flags": 6185,
+      "hwnd": 168,
+      "progmanAndMode": true,
+      "passed": true
+    }
+  ],
+  "backupUser": {
+    "input": "7460626ec27ef69a1287ee974955e51a4c33c6c7b636daecd19dbb239985a216",
+    "output": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+    "setting": "Explorer/Tips/Show",
+    "old": 1,
+    "new": 0
+  },
+  "backupSystem": "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf",
+  "frames": {
+    "full": "a2d7b4ddc4d9add53c65c372371eed65bc9accf26d368c8ffbbf2082813f4cd7",
+    "audio": "a2d7b4ddc4d9add53c65c372371eed65bc9accf26d368c8ffbbf2082813f4cd7",
+    "audio4": "a2d7b4ddc4d9add53c65c372371eed65bc9accf26d368c8ffbbf2082813f4cd7",
+    "clean": "12aa2625bccd63e097067d89febe5f380a504f12a67838518448329099174504",
+    "clean95": "de7f69c881ca7367726b29012793e5d4fdc54dfdad05f7db084cdea539843e9f",
+    "later": "4207fdeffc72d6148b07e73c7a6eb1e590bc2ee5cf3a5b06b27848677e88387d",
+    "both": "44a10e965e415eaf7af0f61265bfc90c86fc472608646d5c08a57ad05117942c"
+  },
+  "fullFrameSha256": "a2d7b4ddc4d9add53c65c372371eed65bc9accf26d368c8ffbbf2082813f4cd7"
+}

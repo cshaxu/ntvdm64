@@ -6805,7 +6805,7 @@ LOCAL void jump_to_user_subroutine IFN3(MOUSE_CALL_MASK,condition_mask,word,segm
 #ifdef CPU_30_STYLE
 #error Excluded unsupported original CPU30 mouse callback
 #else /* !CPU_30_STYLE */
-        setIP(offset);
+        setIP(offset + HOST_BOP_IP_FUDGE);
 #endif /* !CPU_30_STYLE */
 
         /*
