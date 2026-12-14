@@ -451,6 +451,39 @@ each key release before taking a frame. Count characters in the first row.
 - All four cleanup.txt results true, private stage paths absent. No
   product or original installation changes. S12 remains open.
 
+#### P1 timing control — why Win3.1 differs
+
+Local build/t496-s8/p1/clockB30, clockB31 and clockB95 are independent
+W30, W31 and w95c copies. Discard clock30/31/95 (the first diagnostic
+incorrectly reused EBX after host notification). The corrected diagnostic
+reloaded the VM handle. All six temporary stage paths were removed.
+
+After command_apply_work acknowledged each screen write, schedule a
+50 ms VM timer and a 250 ms global timer without polling. In events.txt,
+7777 logs VM time at acknowledgement, 7778 system VM time, 7780 VM
+timeout, 7781 flags and 7782 VM time at global timeout. Two separated x
+keypresses, k/r sample times and text pixels, milliseconds from readback:
+
+| guest | VM timer wall delay | global timer wall delay | VM advance by global sample | first visible sample |
+| --- | --- | --- | --- | --- |
+| W30 | 10437 / 12296 | 343 / 375 | 0 / 3 | still absent at 3832 / 2688 |
+| W31 | 78 / 94 | 359 / 359 | 260 / 259 | 356 / 354 |
+| W95 | 14188 / 6672 | 250 / 234 | 1 / 1 | 2171 / 1503 |
+
+WIN386.EXE SHA256 prefixes EFBCBDDB561F and 6006860AE100. VMM service
+0x27 enters at file offsets 0xe35c and 0x129d8 respectively. W30 sets
+the VM blocked bit at 0xe3db. W31 checks for other runnable VMs at
+0x137a4 and can wait via 0x12ac7 without setting that bit at 0x12aa7.
+Both global samples recorded W30 0x4400 and W31 0x4000. This supports
+the idle scheduling explanation without tracing each branch. W31
+V7VDD.386 (909A5E6C313D) also uses Set_VM_Time_Out at 0x2036.
+
+W95 media VDD.VXD (D1E923AB0DF2) has a 5 ms VM timer at 0xf98f and
+another variable delay at 0x110cc. No claim that this exact media file
+or either specific branch was observed in installed VMM32.VXD.
+W95 pixels preceded both 50 ms callbacks. Shared VM time starvation
+does not imply identical repaint thresholds. No production change.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
