@@ -161,8 +161,9 @@ int __cdecl main(void)
     unsigned before, i, private_index;
     const INT helpers[] = {RET_LOCALFREE,RET_GLOBALUNLOCKFREE,RET_LOCKRESOURCE,
         RET_FORCESEGMENTFAULT,RET_GETEXPWINVER,RET_WOWDDEFREEHANDLE,RET_FREEDIBSEL,
-        RET_GETCURDIR,RET_SETCURDIR};
-    const INT app[] = {RET_WOWCALLBACK16,RET_WNDPROC,RET_HOOKPROC,RET_WINEXEC,RET_FOREGROUNDIDLE};
+        RET_LOCALALLOC,RET_LOCALREALLOC,RET_LOCALSIZE};
+    const INT denied[] = {RET_WOWCALLBACK16,RET_WNDPROC,RET_HOOKPROC,RET_WINEXEC,RET_FOREGROUNDIDLE,
+        RET_LOCALLOCK,RET_LOCALUNLOCK,RET_GETCURDIR,RET_SETCURDIR};
     ZeroMemory(&parameters,sizeof(parameters));ZeroMemory(&frame_storage,sizeof(frame_storage));
 #ifdef WOW_EXTENSION_ORIGINAL_MM
     mm->fSetCurrentDirectory=1;mm->lpProcAddress=(DWORD)(ULONG_PTR)native_mm_target;
@@ -216,7 +217,7 @@ int __cdecl main(void)
     for(i=0;i<ARRAYSIZE(helpers);++i) CHECK(CallBack16(helpers[i],&parameters,expected_procedure,&output));
     CHECK(resource_entries == before + ARRAYSIZE(helpers));
     before = callbacks;
-    for(i=0;i<ARRAYSIZE(app);++i) CHECK(!CallBack16(app[i],&parameters,expected_procedure,&output));
+    for(i=0;i<ARRAYSIZE(denied);++i) CHECK(!CallBack16(denied[i],&parameters,expected_procedure,&output));
     CHECK(callbacks == before && GetLastError() == ERROR_INVALID_STATE);
     binding.resource_cleanup_live = FALSE;
     CHECK(!CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before);

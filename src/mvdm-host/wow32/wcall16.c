@@ -941,15 +941,12 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 /* DIVERGENCE(MVDM-HOST-DIV-910): original callback identity and frame owner. */
 #include "wow_callback_frame_lease.h"
-/* These exact original wow16cal entries invoke kernel memory/resource
- * services, not an application procedure. This admits no numeric range,
- * arbitrary public WOWCallback16, Hook, foreground-idle or WinExec during
- * teardown. The existing scope still requires resource_cleanup_live. */
+/* Only selected kernel services can reenter during resource cleanup. */
 BOOL WINAPI wow_original_kernel_resource_return(INT id)
 {
     switch (id) {
-    case RET_LOCALALLOC: case RET_LOCALREALLOC: case RET_LOCALLOCK:
-    case RET_LOCALUNLOCK: case RET_LOCALSIZE: case RET_LOCALFREE:
+    case RET_LOCALALLOC: case RET_LOCALREALLOC:
+    case RET_LOCALSIZE: case RET_LOCALFREE:
     case RET_GLOBALALLOCLOCK: case RET_GLOBALLOCK: case RET_GLOBALUNLOCK:
     case RET_GLOBALUNLOCKFREE: case RET_FINDRESOURCE: case RET_LOADRESOURCE:
     case RET_FREERESOURCE: case RET_LOCKRESOURCE: case RET_UNLOCKRESOURCE:
@@ -959,9 +956,6 @@ BOOL WINAPI wow_original_kernel_resource_return(INT id)
     case RET_FORCESEGMENTFAULT: case RET_GETDIBSIZE: case RET_GETDIBFLAGS:
     case RET_SETDIBSEL: case RET_FREEDIBSEL: case RET_SETCURSORICONFLAG:
     case RET_WOWDDEFREEHANDLE:
-    /* wow16cal.asm delegates only to kernel directory/drive services;
-     * no application procedure or process launch is selected by these IDs. */
-    case RET_GETCURDIR: case RET_SETCURDIR:
         return TRUE;
     default:
         return FALSE;

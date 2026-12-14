@@ -3563,3 +3563,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P121](evidence/t495-s17-p121.md) covers WOW fax, spool and GDI ownership.
 - [T495 S17 P122](evidence/t495-s17-p122.md) covers WOW control and parameter ownership.
 - [T495 S17 P123](evidence/t495-s17-p123.md) covers WOW declarations and handle aliases.
+- [T495 S17 P124](evidence/t495-s17-p124.md) covers WOW profile and callback ownership.
