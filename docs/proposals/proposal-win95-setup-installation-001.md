@@ -424,6 +424,33 @@ acceptance. Each copy has its own components.json, timing and frames.
   Some separate retirement helpers reported failure during runner cleanup.
   No production edits or publication. S12 remains open.
 
+#### P1 extension — Win95 windowed EDIT.EXE
+
+Isolated copies of O:/w95c, DOSONLY=0, Explorer with a private startup
+copy of the installed PIF. Local evidence under build/t496-s8/p1/.
+After ten x keys, send twelve individual y keys, waiting 650 ms after
+each key release before taking a frame. Count characters in the first row.
+
+- w95time1 used DOSPRMPT.PIF and installed drivers. Six of twelve frames
+  were behind. Discard w95time2 because startup logging altered timing.
+- w95time3 used the Start Menu Programs MS-DOS shortcut with timing
+  instrumentation. Nine of twelve frames were behind. For six subsequent
+  single x keys, lags.txt and latlog.txt show input to B800 readback
+  58/48/59/48/63/98 ms and to first visible sample
+  1767/812/691/1862/1108/1419 ms. Sampling includes capture overhead.
+  VM execution advanced 52 ms over 8125 ms between first and last readback.
+  Switching that same editor to full screen showed ten more keys by
+  the first console sample, 156 ms after the input loop. Text survived
+  the return to windowed mode.
+- w95time4 allowed bounded execution after acknowledgements with the same
+  shortcut. Zero of twelve frames lagged. Six single-key samples took
+  510/677/685/742/669/709 ms. Extra execution helps but leaves substantial
+  latency. Do not ship the busy loop or assume Win95 uses the W30 timeout.
+  Investigate notification of pending window updates at the MLTITASK
+  work-to-semaphore transition. No mouse conclusion from keyboard timings.
+- All four cleanup.txt results true, private stage paths absent. No
+  product or original installation changes. S12 remains open.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
