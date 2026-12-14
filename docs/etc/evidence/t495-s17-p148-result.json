@@ -1,0 +1,635 @@
+{
+  "base": "833df38a1",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1271,
+    "held": 212,
+    "verify": 343
+  },
+  "effective": [
+    1826,
+    8572
+  ],
+  "physical": [
+    3101,
+    33202
+  ],
+  "withTemplates": [
+    3359,
+    34506
+  ],
+  "controls": {
+    "reset": {
+      "486current": 0,
+      "486restore": 0,
+      "486sentinel": 0,
+      "486forced": 86,
+      "386current": 0,
+      "386restore": 0,
+      "386sentinel": 0,
+      "386forced": 86
+    },
+    "dma": {
+      "486live": [
+        0,
+        "DMA_TRANSFER checks=2032 failures=0 controllers=2 widths=2 directions=2 wrap=1",
+        []
+      ],
+      "486to": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=84 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "486from": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=266 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "1",
+            "2"
+          ],
+          [
+            "3",
+            "1",
+            "2"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ],
+      "486both": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=350 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "1",
+            "2"
+          ],
+          [
+            "3",
+            "1",
+            "2"
+          ],
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ],
+      "486byte": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=156 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ],
+      "386live": [
+        0,
+        "DMA_TRANSFER checks=2032 failures=0 controllers=2 widths=2 directions=2 wrap=1",
+        []
+      ],
+      "386to": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=84 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ]
+        ]
+      ],
+      "386from": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=266 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "1",
+            "2"
+          ],
+          [
+            "3",
+            "1",
+            "2"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ],
+      "386both": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=350 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "0",
+            "1",
+            "2"
+          ],
+          [
+            "1",
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "1",
+            "2"
+          ],
+          [
+            "3",
+            "1",
+            "2"
+          ],
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ],
+      "386byte": [
+        1,
+        "DMA_TRANSFER checks=2032 failures=156 controllers=2 widths=2 directions=2 wrap=1",
+        [
+          [
+            "5",
+            "1",
+            "1"
+          ],
+          [
+            "5",
+            "1",
+            "2"
+          ],
+          [
+            "6",
+            "1",
+            "1"
+          ],
+          [
+            "6",
+            "1",
+            "2"
+          ],
+          [
+            "7",
+            "1",
+            "1"
+          ],
+          [
+            "7",
+            "1",
+            "2"
+          ]
+        ]
+      ]
+    }
+  },
+  "units": 1075,
+  "unitTiming": {
+    "preparationMs": 1111,
+    "buildMs": 157362,
+    "executionMs": 87211,
+    "elapsedMs": 195050
+  },
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1622,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1765
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 8161,
+      "preparationMs": 498,
+      "executionMs": 7088,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 15889
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 24703,
+      "preparationMs": 2,
+      "executionMs": 27029,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 51882
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 24298,
+      "preparationMs": 122,
+      "executionMs": 15917,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 40480
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 39110,
+      "preparationMs": 53,
+      "executionMs": 16898,
+      "runs": 276,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "894B8EB61BE3EE734B1410FB4E02D4D77F5FECBAC9022C8226DC52614D9FA5AB"
+      },
+      "elapsedMs": 56210
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 8132,
+      "preparationMs": 297,
+      "executionMs": 6554,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 15133
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 38083,
+      "preparationMs": 42,
+      "executionMs": 6340,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 44596
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14875,
+      "preparationMs": 11,
+      "executionMs": 5763,
+      "runs": 77,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "F68EC8BCB47334F699B0999BE11348926C3FA2A8912CAC000EA4CAF26AC38705"
+      },
+      "elapsedMs": 20807
+    }
+  ],
+  "definitions": {
+    "spc486-host_nt_sbdsp": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-tests_sound_dma_production": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-ccpu_ccpusas4": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-system_at_dma": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc386-host_nt_sbdsp": [
+      "/DSPC386"
+    ],
+    "spc386-tests_sound_dma_production": [
+      "/DSPC386"
+    ],
+    "spc386-ccpu_ccpusas4": [
+      "/DSPC386"
+    ],
+    "spc386-system_at_dma": [
+      "/DSPC386"
+    ]
+  },
+  "packageId": "C7D8521B-3820-4722-BFEB-449C1E3F277C",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "DF2861198D5C7BDF97B7679DBDE36384DD7A5101812E3CEE1562912E8C03EEC5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "21B5FFAC597A371D87348C2F5031D4AEA53A70A5326C1D256CAD2FA31533F8FE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "D057DDDA150BE381B5D7798AF3691135BD771C6C9C4959F341C70ACF69334F19"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "23D251B1B8A63A6285A09C7A57520BB1431132989C0D48429C6FE0B28707B0D2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E1B17D36EFAD75825CBC8113D577534A75103A8C77D6CFBC56D24B294E8B8406"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5012F0983043C0D06ABDFE5D89FD2BD2BDB2C64EB03DA192D4982E629B46E75F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "61B4D6662409466BAAD98925EF5B4D85B415639687A108B7994A63784B13B917"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "8DA0EDDA4AD95070D077A809C572A2A9110275F7E1DC4045C24B2E360F81F718"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "343548D869AA60C53B721C784A97DB4480E4A4FCD2830CE234C36508F757FDC0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "020E674DB8637A261C3854DE48B858CB7D6AB65C5B5ABBB170C3484F13381073"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "33AF30E1074D9E15E76AD256B4BF892702B6A172CFBED1FCA0D707A88CAF4C30"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "EE724782698236D9E85D7CABC1C40E3D84F0BAB5F77CF77738ECB0EBD07BC0DE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "149837DF839CB3F22C4BD0104875AD49BB624F17D53FFB35E4511456073F695A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "46166C7C9CE6443A06780989617F167469863E47401C3ACD35229FB246325033"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "46166C7C9CE6443A06780989617F167469863E47401C3ACD35229FB246325033"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "DF2861198D5C7BDF97B7679DBDE36384DD7A5101812E3CEE1562912E8C03EEC5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "21B5FFAC597A371D87348C2F5031D4AEA53A70A5326C1D256CAD2FA31533F8FE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "D057DDDA150BE381B5D7798AF3691135BD771C6C9C4959F341C70ACF69334F19"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "23D251B1B8A63A6285A09C7A57520BB1431132989C0D48429C6FE0B28707B0D2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "E1B17D36EFAD75825CBC8113D577534A75103A8C77D6CFBC56D24B294E8B8406"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "5012F0983043C0D06ABDFE5D89FD2BD2BDB2C64EB03DA192D4982E629B46E75F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "61B4D6662409466BAAD98925EF5B4D85B415639687A108B7994A63784B13B917"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "8DA0EDDA4AD95070D077A809C572A2A9110275F7E1DC4045C24B2E360F81F718"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "343548D869AA60C53B721C784A97DB4480E4A4FCD2830CE234C36508F757FDC0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "020E674DB8637A261C3854DE48B858CB7D6AB65C5B5ABBB170C3484F13381073"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "33AF30E1074D9E15E76AD256B4BF892702B6A172CFBED1FCA0D707A88CAF4C30"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "EE724782698236D9E85D7CABC1C40E3D84F0BAB5F77CF77738ECB0EBD07BC0DE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "149837DF839CB3F22C4BD0104875AD49BB624F17D53FFB35E4511456073F695A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "46166C7C9CE6443A06780989617F167469863E47401C3ACD35229FB246325033"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "46166C7C9CE6443A06780989617F167469863E47401C3ACD35229FB246325033"
+    ]
+  ]
+}

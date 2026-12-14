@@ -399,6 +399,15 @@ int main(void)
         DspWrite(0x38);DspWrite(0x92);
         if(midi_bytes!=before+1 || midi_data!=0x92)return 25;
     }
+    for(i=0;i<2;i++) {
+        start(0x4000,0);
+        if (!opened || !scheduled) return 83;
+        bExitDMAThread=TRUE;
+        ResetDSP();
+        if (bExitDMAThread || opened || scheduled || eoi) return 84;
+    }
+    start(0x4000,0);
+    if (!opened || !scheduled) return 85;
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || scheduled || eoi || overflow || opens!=closes)return 12;
     mvdm_softpc_guest_memory_end(&owner);

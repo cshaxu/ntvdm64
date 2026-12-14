@@ -604,3 +604,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P147
 
 [DMA eligibility](../etc/evidence/t495-s17-p147.md) restores two XP intervals. Effective 1827 / 8573. Dual EF820AA4, 1075 units.
+
+## Reopened P148
+
+[DSP reset](../etc/evidence/t495-s17-p148.md) restores one XP call. Effective 1826 / 8572. Dual C7D8521B, 1075 units.

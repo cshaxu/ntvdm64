@@ -1236,8 +1236,8 @@ Return Value:
         // Stop any active DMA threads.  Need to wait till the thread exit.
         //
 
+        StopDspDmaThread(TRUE);
 
-#line 1022
         //
         // Set events and globals to initial state
         //
