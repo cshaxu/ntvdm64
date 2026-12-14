@@ -1687,10 +1687,9 @@ VOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex)
         break;
 
     case WM_DDE_INITIATE:
-        if (lpmpex->MsgBuffer->ownershipFlags) {
-            WI32DDEDeleteInitiator((HAND16) lpmpex->Parm16.WndProc.wParam);
-        }
-#line 1598
+        if (!lpmpex->MsgBuffer->ownershipFlags) break;
+#line 1597
+        WI32DDEDeleteInitiator((HAND16) lpmpex->Parm16.WndProc.wParam);
         break;
 
     case WM_NEXTMENU:

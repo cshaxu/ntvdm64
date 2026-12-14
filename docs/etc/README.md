@@ -3518,3 +3518,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P83](evidence/t495-s17-p83.md) covers reverse hook and queue ownership.
 - [T495 S17 P84](evidence/t495-s17-p84.md) covers hook context and message lifetime.
 - [T495 S17 P85](evidence/t495-s17-p85.md) covers DDE packet rollback.
+- [T495 S17 P86](evidence/t495-s17-p86.md) covers nested DDE initiation.

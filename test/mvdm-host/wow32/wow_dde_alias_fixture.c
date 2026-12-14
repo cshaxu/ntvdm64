@@ -22,7 +22,7 @@ typedef struct { struct { WORD hwnd, wMsg, wParam; DWORD lParam; } WndProc; } PA
 #define FREEMISCPTR(pointer) ((void)0)
 typedef struct _WM32MSGPARAMEX {
     HWND hwnd; UINT uMsg, uParam; LONG lParam; PARM16 Parm16;
-    BOOL fThunk, fFree; LONG lReturn;
+    BOOL fThunk, fFree; LONG lReturn; DWORD dwTmp[4];
 } WM32MSGPARAMEX, *LPWM32MSGPARAMEX;
 #define LOGDEBUG(level, args) ((void)0)
 #define WOW32ASSERTMSG(test, text) ((void)0)
@@ -45,6 +45,8 @@ typedef struct _MSGPARAMEX {
     PARM16 Parm16;
     LONG lParam;
     BOOL ddePostPacked;
+    LONG uParam;
+    struct { DWORD ownershipFlags; } MsgBuffer[1];
 } MSGPARAMEX, *LPMSGPARAMEX;
 #endif
 
@@ -187,6 +189,40 @@ static BOOL add(HAND16 to, HAND16 from, HAND16 guest, unsigned native,
     info.Msg = message;
     info.Flags = flags;
     return DDEAddhandle(to, from, guest, H(native), &info);
+}
+
+#undef WI32DDEInitiate
+#define FULLHWND32(value) ((LONG)(value))
+#include "dde_initiate.h"
+
+static void initiate(WM32MSGPARAMEX *out, MSGPARAMEX *in, unsigned direction, BOOL start)
+{
+    if (direction) {
+        out->fThunk = start;
+        if (start) out->uParam = 0x1234002c;
+        WM32DDEInitiate(out);
+    } else {
+        if (start) in->Parm16.WndProc.wParam = 44;
+        initiate16(in, start);
+    }
+}
+
+static void nested_initiators(void)
+{
+    unsigned outer, inner, missing;
+    for (outer = 0; outer < 2; ++outer) for (inner = 0; inner < 2; ++inner)
+        for (missing = 0; missing < 2; ++missing) {
+            WM32MSGPARAMEX a = {0}, b = {0};
+            MSGPARAMEX x = {0}, y = {0};
+            initiate(&a, &x, outer, TRUE);
+            allocation_fail = missing;
+            initiate(&b, &y, inner, TRUE);
+            CHECK("initiator-acquire", live_nodes == 2 - missing);
+            initiate(&b, &y, inner, FALSE);
+            CHECK("initiator-parent", live_nodes == 1 && WI32DDEInitiate(44));
+            initiate(&a, &x, outer, FALSE);
+            CHECK("initiator-end", !live_nodes && !WI32DDEInitiate(44));
+        }
 }
 
 int __cdecl main(void)
@@ -393,6 +429,7 @@ int __cdecl main(void)
         }
     }
 #endif
+    nested_initiators();
     printf("DDE_ALIAS cases=%u errors=%u nodes=%u guest_proof=0 transport_proof=0\n",
         cases, failures, live_nodes);
     return failures ? 1 : 0;

@@ -1,0 +1,311 @@
+{
+  "decisions": {
+    "X06528": "Both directions need an acquisition result for a nested duplicate HWND. A void API cannot distinguish a failed allocation.",
+    "X06529": "Report insertion from the local node pointer. Looking up by handle alone can find the outer initiator.",
+    "X06555": "Match both users and the definition. XP void cannot supply the per-call ownership decision.",
+    "X06773": "Remember successful admission for this message. A failed nested acquisition must leave the outer ACK active.",
+    "X06774": "Use the ownership condition at the existing else. Restore XP deletion with GETHWND16. No second cleanup of this record by any product caller.",
+    "X06841": "Capture insertion ownership in the existing scratch field. Both directions share the list.",
+    "X06872": "Skip deletion only for a failed acquisition. Restore the exact XP delete for the acquired case."
+  },
+  "entries": {
+    "X06528": {
+      "id": "X02314",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "replace",
+      "original_line": 31,
+      "current_line": 31,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06529": {
+      "id": "X02315",
+      "path": "src/mvdm-host/wow32/wdde.c",
+      "kind": "insert",
+      "original_line": 64,
+      "current_line": 64,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06555": {
+      "id": "X02337",
+      "path": "src/mvdm-host/wow32/wdde.h",
+      "kind": "replace",
+      "original_line": 94,
+      "current_line": 106,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06773": {
+      "id": "X02431",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2088,
+      "current_line": 2115,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06774": {
+      "id": "X02432",
+      "path": "src/mvdm-host/wow32/wmdisp32.c",
+      "kind": "replace",
+      "original_line": 2090,
+      "current_line": 2117,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06841": {
+      "id": "X02469",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "replace",
+      "original_line": 742,
+      "current_line": 772,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X06872": {
+      "id": "X02499",
+      "path": "src/mvdm-host/wow32/wmsg16.c",
+      "kind": "insert",
+      "original_line": 1597,
+      "current_line": 1690,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "219d231ad",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "62C4FF04-E805-4EC8-96B5-DD0E6722736D",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "12B7AA4FDF82EAEBB1B9AA2351200ADC6FEA3EB2AD7CB28D7E54F880E4FBEE84"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "FD718572E3C4605F6D7B2B9389EF540A6588736C66EC4C9BB9B14DF4437A30DC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "B6D35429C1A7302DD6105DBB661E9C3C901DC347758DD2449FD785C0FF7D0111"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "767A7FA3E73C88370807310954E139741E332B4E83C821B1BE0DE29849ABE273"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "50A2CD8F5316DB142A25EA44989BCA9D4EE155A3046C6A2B24FADBEE18367D45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "439851A21DFA4BB6C57801D452B0DF693B71D32933E1F51D49635B644592BFAF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "64CA8E552F0818C97A5F7C2B70C7D04063259460CC583001BFB6D7BFAA31CCA6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "0739D23E37D29E361F0B058DAF701A7C8815A8541B5E8CB6D3D81B97FC846F98"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C00BB7FB8C3DB106A751CE868D865A6ED590D082C79830F34AF341A8FAF83D7D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "EA88B04C891691B0231C4F4EAA5C9ADAFC235593BE52D45B98AB895B1D695AAD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "B8EB7896F3CD657768A8A1F89DD2E3D51EB743ED50680EBA6970BABE014D7108"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "34946BF7BF0F4BC72A6E2D46FABAAA7FA6223ED1550C0676B02A33D9126FE940"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "25635317CD9BC98DE57E46440BA0F4B4406C7DC323BA72992F18845248702259"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "D64D154639970E9B0B347DDD3E152A8405D3238052CAF1C3624111CF98190E70"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "D64D154639970E9B0B347DDD3E152A8405D3238052CAF1C3624111CF98190E70"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1047,
+    "buildMs": 178988,
+    "executionMs": 89149,
+    "elapsedMs": 217545,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7255
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 806,
+    "verify": 840,
+    "held": 189
+  },
+  "controls": {
+    "213-current": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-once": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-paired": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-replay": [
+      "outer=0 inner=0 missing=0 ack=0 live=0 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=0 live=0 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=0 live=0 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=0 live=0 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-replay_current": [
+      "outer=0 inner=0 missing=0 ack=0 live=0 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=0 live=0 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-xp": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=0 live=0 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=0 live=0 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=0 live=0 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=0 live=0 end=0"
+    ],
+    "213-xp_in": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=0 live=0 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=0 live=0 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=1 live=1 end=0"
+    ],
+    "213-xp_out": [
+      "outer=0 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=0 inner=1 missing=1 ack=0 live=0 end=0",
+      "outer=1 inner=0 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=0 missing=1 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=0 ack=1 live=1 end=0",
+      "outer=1 inner=1 missing=1 ack=0 live=0 end=0"
+    ]
+  },
+  "parent": "219d231ad",
+  "markers": [
+    "DDE_ALIAS cases=158 errors=0 nodes=0 guest_proof=0 transport_proof=0",
+    "DDE_EXECUTE cases=76 errors=0 modes=7 guest_proof=0"
+  ]
+}

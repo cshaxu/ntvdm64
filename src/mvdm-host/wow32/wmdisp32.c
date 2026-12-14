@@ -2114,12 +2114,8 @@ BOOL FASTCALL WM32DDEInitiate(LPWM32MSGPARAMEX lpwm32mpex)
         lpwm32mpex->Parm16.WndProc.lParam = lpwm32mpex->lParam;
         lpwm32mpex->dwTmp[3] = WI32DDEAddInitiator((HAND16)lpwm32mpex->Parm16.WndProc.wParam);
     }
-    else {
-        if (lpwm32mpex->dwTmp[3]) {
-            lpwm32mpex->dwTmp[3] = 0;
-            WI32DDEDeleteInitiator((HAND16)lpwm32mpex->Parm16.WndProc.wParam);
-        }
-#line 2092
+    else if (lpwm32mpex->dwTmp[3]) {
+        WI32DDEDeleteInitiator((HAND16)GETHWND16(lpwm32mpex->uParam));
     }
 
     return (TRUE);
