@@ -564,3 +564,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P136
 
 [NT host headers and suballocator](../etc/evidence/t495-s17-p136.md) reviewed 5 effective points. Ledger 3362 / 34570, retained 1828 / 8635. S17 continues in P137..
+
+## Reopened P137
+
+[OEM paths](../etc/evidence/t495-s17-p137.md) reviewed 17 effective points. Ledger 3362 / 34569, retained 1828 / 8634. S17 continues in P138.

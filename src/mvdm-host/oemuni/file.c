@@ -562,12 +562,11 @@ Routine Description:
 #else
     UnicodeLength >>= 1;
 #endif
-    if ( UnicodeLength && UnicodeLength < MAX_PATH ) {
+    if ( UnicodeLength >= MAX_PATH )
+        UnicodeLength = 0;
+    else if ( UnicodeLength ) {
         RtlInitUnicodeString(&UnicodeResult,Ubuff);
         UnicodeLength = RtlUnicodeStringToOemSize(&UnicodeResult)-1;
-        }
-    else {
-        UnicodeLength = 0;
         }
 #line 560
     if ( UnicodeLength && UnicodeLength < nBufferLength ) {

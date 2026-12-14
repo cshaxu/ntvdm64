@@ -1,0 +1,245 @@
+{
+  "decisions": {
+    "X08350": "Guest OEM declarations and selected wide APIs share this boundary. Without it the volume query uses the host root even on mapped drives.",
+    "X08351": "DEM open and FCB call CreateFileOem. The original NT create bypasses wide file bindings and needs checked guest name resolution before opening.",
+    "X08352": "cmdpif and demfile need the guest current directory in full names. RtlGetFullPathName_U on its own reads host process paths.",
+    "X08353": "WOW wdos asks for the DOS directory. XP reads the native process directory and would expose the backing drive.",
+    "X08354": "DEM directory and PIF changes must update the selected guest drive state. Native directory changes do not maintain that state.",
+    "X00484": "XP counts UTF16 units even for OEM output. The CP932 control returns 10 rather than 11. Reject an incomplete wide buffer first and leave zero unchanged. Retain original successful conversion.",
+    "X00485": "The file part in demfile.c is a byte pointer. Restoring just this subtraction puts it at byte 5 instead of 6 even with correct total length.",
+    "X00487": "WOW calls this API with MAX_PATH. A wide path can fit but exceed this byte budget in OEM. Capacity must include the terminator.",
+    "X00489": "Hold. The WOW import has a DWORD contract. At 65536 XP wraps capacity to 1 but the observed wdos call passes MAX_PATH. Check a paired restoration against the whole private import surface.",
+    "X00490": "Hold the wdos consumer for joint review. Short buffers require the byte count including NUL. The wide-unit alternative returns 11 instead of 12 for the same CP932 path.",
+    "X00491": "The volume label returned through DEM can expand to two bytes per character. XP advertises an additional writable byte beyond the supplied buffer.",
+    "X00492": "The filesystem conversion has its own output buffer and length. Retain its exact byte bound independently of the label. Hold the production character repertoire for further review.",
+    "X00493": "GetComputerNameW mutates its size argument and the conversion status is needed for failure reporting. Hold this mixed point while reviewing query support.",
+    "X00495": "Hold with X00497. The fixed capacity prevents the output byte count from sizing the wide work allocation. DEM passes a fixed 16 bytes. Review whether smaller query callers are required.",
+    "X00496": "Hold. The 65536 test demonstrates USHORT wrap. DEM requests only 16 bytes and no independent product need for larger inputs was found.",
+    "X00497": "Hold with X00495. A zero capacity query needs a successful wide read before sizing OEM output. DEM currently uses a fixed capacity.",
+    "X00498": "DEM pads and copies the name on success. A 15-character wide name may exceed 15 OEM bytes. XP ignores conversion failure and reports success. Report required bytes and free the work buffer on failure."
+  },
+  "controls": {
+    "control": {
+      "current": 0,
+      "xpfull": 3,
+      "part": 3,
+      "cwd": 8,
+      "volume": 18,
+      "computer": 25,
+      "candidate": 0
+    },
+    "paired": {
+      "current": [
+        0,
+        "ok=0 bytes=17 err=111 alloc=0"
+      ],
+      "xp": [
+        1,
+        "ok=1 bytes=0 err=0 alloc=0"
+      ],
+      "short": [
+        0,
+        "ok=0 bytes=17 err=111 alloc=0"
+      ],
+      "candidate": [
+        0,
+        "ok=0 bytes=17 err=111 alloc=0"
+      ]
+    },
+    "hold": {
+      "cwdcap": [
+        22,
+        "t=PASS\r\nS37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS\r\n"
+      ],
+      "namecap": [
+        29,
+        "SS\r\nS37_SIZE_MATRIX_ALL_12_PASS\r\nS37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK\r\n"
+      ],
+      "wide": [
+        30,
+        "SS\r\nS37_SIZE_MATRIX_ALL_12_PASS\r\nS37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK\r\n"
+      ],
+      "fscap": [
+        18,
+        "ary=90 outstanding=0\r\nS37_VOLUME_BOUNDARY side=1 result=1 error=0 canary=0 outstanding=0\r\n"
+      ],
+      "label": [
+        18,
+        "T_SEARCH_CAPACITY_OK\r\nS37_VOLUME_BOUNDARY side=0 result=1 error=0 canary=0 outstanding=0\r\n"
+      ],
+      "cwdsize": [
+        8,
+        "pected_part=6 terminator=0\r\nS37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK\r\n"
+      ]
+    }
+  },
+  "markers": {
+    "host-objects": [
+      "S37_DBCS_FULLPATH actual_length=11 expected_length=11 part=6 expected_part=6 terminator=0",
+      "S37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK",
+      "S37_DBCS_CURRENT_SEARCH_CAPACITY_OK",
+      "S37_VOLUME_BOUNDARY side=0 result=0 error=234 canary=90 outstanding=0",
+      "S37_VOLUME_BOUNDARY side=1 result=0 error=234 canary=90 outstanding=0",
+      "S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK",
+      "S37_SIZE_MATRIX api=current cap=0 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=1 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=10 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=11 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=12 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=65536 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=0 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=1 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=10 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=11 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=12 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX_ALL_12_PASS",
+      "S37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK",
+      "S37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK",
+      "S37_ENV_DBCS cap=0 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=1 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=2 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=3 actual=2 expected=2 failures=0",
+      "S37_ENV_DBCS cap=65536 actual=2 expected=2 failures=0",
+      "S37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK",
+      "S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK",
+      "MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS"
+    ],
+    "cpu-host-spc386": [
+      "S37_DBCS_FULLPATH actual_length=11 expected_length=11 part=6 expected_part=6 terminator=0",
+      "S37_DBCS_FULLPATH_LENGTH_COPY_FILEPART_SHORT_EXACT_BUFFER_OK",
+      "S37_DBCS_CURRENT_SEARCH_CAPACITY_OK",
+      "S37_VOLUME_BOUNDARY side=0 result=0 error=234 canary=90 outstanding=0",
+      "S37_VOLUME_BOUNDARY side=1 result=0 error=234 canary=90 outstanding=0",
+      "S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK",
+      "S37_SIZE_MATRIX api=current cap=0 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=1 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=10 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=11 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=12 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=current cap=65536 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=0 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=1 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=10 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=11 actual=12 expected=12 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=12 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX api=search cap=65536 actual=11 expected=11 error=0 contract=PASS",
+      "S37_SIZE_MATRIX_ALL_12_PASS",
+      "S37_QUERY_GROWTH_FAILURE_OVERSIZE_ALLOCATION_CLEANUP_OK",
+      "S37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK",
+      "S37_ENV_DBCS cap=0 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=1 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=2 actual=3 expected=3 failures=0",
+      "S37_ENV_DBCS cap=3 actual=2 expected=2 failures=0",
+      "S37_ENV_DBCS cap=65536 actual=2 expected=2 failures=0",
+      "S37_ENV_ANSI_ONE_OEM_TWO_BYTE_CAPACITIES_OK",
+      "S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK",
+      "MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS"
+    ]
+  },
+  "timing": {
+    "preparationMs": 1371,
+    "buildMs": 197859,
+    "executionMs": 104436,
+    "elapsedMs": 239840
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "12EC649914C4CC1D70434F0842C5E8F3CC0BAE9FCCA84A641C488C4718EFE03B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "BFB5849F5888064E82EA4FDA09EC60DD8B92434A00EF86978EC56B6979B2188C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "85D18B29E97CEFBA6308FDD3CA148C743F2D370C7947A766D50D67906B2523E5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "01B8015FE86785956EDB0A8BF728B65411F8259F76FEF190307F0910519F4DE3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "88A5D33DCACF829D159724B01EB28996FFD16497C52B06C69356D0015C85A5DF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "D16BE35E1B4E6E5DF8798AE17E5E732150E1DF945F8D13F26848F68BBFB95C2D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "72D19ADCE107BBE6AFA3A3C84A8218B640BB84CA72F041AE4680CDBDCA9D8822"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "C18205162F0ABE2097011B49320D09A5C6B2066C285E2680539161F58F014747"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "18A14F032DBB13AC577D867BED3037C374C60885DDEB237BF1AD6C785665E86E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "DC1661DE6D651DAB188A67371E2E841F5FCDE4E0F542EBF502FDEBCBB34EC921"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "83B8FF7EEEFA9C7D5B275632C3AA10BCA22EECDEBD175263D388CC4B422F9B4B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "3A73D27A9352CCE4A3B8FD34E06DBC27C8105DB9852A7AE42966A902AC12849D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "3824DAC29F8FACD2D5916083B67D5B2A587131E68D0996498ABB046B17253E34"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "605BD715EF51011EC5D28B30E5A71D1CA0657728E564AB35D4C7F054C506B6E2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "605BD715EF51011EC5D28B30E5A71D1CA0657728E564AB35D4C7F054C506B6E2"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "9B9A2230-3E94-4BDE-AD4D-EBAAC1E41B7C",
+  "effective": {
+    "points": 1828,
+    "lines": 8634,
+    "proven": 1230,
+    "verify": 386,
+    "held": 212
+  }
+}

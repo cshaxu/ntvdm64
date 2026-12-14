@@ -20,6 +20,13 @@ static ULONG NTAPI fixed_path(PCWSTR input, ULONG bytes, PWSTR output, PWSTR *pa
     if (path_mode == 4 && bytes) return size + sizeof(WCHAR);
     if (path_mode == 5 && bytes) { SetLastError(ERROR_NOT_READY); return 0; }
     if (path_mode == 6) return 32768 * sizeof(WCHAR);
+    if (path_mode == 9) {
+        if (bytes < MAX_PATH * sizeof(WCHAR)) return MAX_PATH * sizeof(WCHAR);
+        for (ULONG i = 0; i < MAX_PATH - 1; ++i) output[i] = 0x8868;
+        output[MAX_PATH - 1] = 0;
+        return (MAX_PATH - 1) * sizeof(WCHAR);
+    }
+    if (path_mode == 8) return MAX_PATH * sizeof(WCHAR);
     if (path_mode == 1) return 0;
     if (path_mode == 2) return (MAX_PATH + 1) * sizeof(WCHAR);
     if (bytes < size) return size;
@@ -189,6 +196,17 @@ int main(void)
         if (GetFullPathNameOem("x.txt", sizeof(output), output, NULL) ||
             output[0] != 0x5a) return 6;
     }
+    path_mode = 9;
+    memset(output, 0x5a, sizeof(output));
+    actual = 2 * (MAX_PATH - 1);
+    if (GetFullPathNameOem("x.txt", actual, output, NULL) != actual + 1 ||
+        output[0] != 0x5a || outstanding) return 51;
+    if (GetFullPathNameOem("x.txt", actual + 1, output, NULL) != actual ||
+        output[actual] || output[actual + 1] != 0x5a || outstanding) return 52;
+    path_mode = 8;
+    output[0] = 0x5a;
+    if (GetFullPathNameOem("x.txt", sizeof(output), output, NULL) ||
+        output[0] != 0x5a || outstanding) return 53;
     path_mode = 3;
     part = output;
     if (GetFullPathNameOem("x.txt", sizeof(output), output, &part) != 11 || part) return 7;

@@ -3576,3 +3576,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P134](evidence/t495-s17-p134.md) covers DPMI descriptor publication.
 - [T495 S17 P135](evidence/t495-s17-p135.md) covers DPMI dispatch ownership.
 - [T495 S17 P136](evidence/t495-s17-p136.md) covers NT host headers and suballocator.
+- [T495 S17 P137](evidence/t495-s17-p137.md) covers OEM path sizes and caller evidence.
