@@ -351,6 +351,37 @@ Win3.1 and the installed driver and PIF settings. Distinguish guest
 selection, mouse ownership and display latency. Use isolated copies,
 preserve original installations and record evidence before proposing fixes.
 
+#### P1 observations — isolated prompt
+
+Local runs under build/t496-s8/p1/s12a through s12e used the P234 runtime
+whose ntvdm.exe matched O:/WINNT (SHA256 prefix 5FF2214C7BF6). O:/ewin30
+was absent. O:/assets/ewin30 is installation media. Copies of O:/W30
+and O:/W31 ran their PATCH/WIN.CMD, host commands and enhanced mode.
+The copy auto-opened COMMAND.COM and switched to windowed mode before
+launching O:/WINNT/EDIT.EXE. These are test input and surface samples,
+not physical mouse or internal application timings.
+
+- s12a: ten x keys were visible in the first full-screen console sample
+  171 ms after input. Back in a window wd10.bmp was unchanged at 3947 ms;
+  wd11.bmp showed all ten at 4363 ms. File click entered Select COMMAND.
+- s12b: W31 on the same host with matching INSIGNIA and MLTITASK images
+  showed all ten by the second sample (498 ms) and opened File.
+- s12c: WindowUpdateTime=20 still showed stale text after 4.7 seconds.
+  s12d: original VGA.DRV and VGA.GR3 instead of the Video Seven pair
+  still took seconds and selected text. Both used the original *vddvga.
+- s12e: omit only mouse_pointer_acquire in the diagnostic MLTITASK
+  (noshow11). Selection and delayed display persisted. wd1 still showed
+  the launch command, so do not interpret this as steady-state typing.
+  The green upper-left artifact seen on initial s12a entry was absent,
+  but also disappeared on the unmodified full-screen round trip. No
+  definitive attribution of a moving shadow to that call.
+
+All five stage cleanup records are true. Two external retirement helpers
+reported errors while their owning runners cleaned up; both runners exited
+zero and both directories were independently confirmed absent. No release
+or installed profile was changed. Next isolate host input consumption,
+the VM text copy and the original Windows grabber repaint on one timeline.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
