@@ -14,7 +14,6 @@
 #include "precomp.h"
 #else
 #define WOW_ORIGINAL_CLASS_QUERY
-#include "nt.h"
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_class_query_bindings.h"
 #include "wow_control_resource_abi.h"

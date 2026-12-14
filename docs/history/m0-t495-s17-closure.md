@@ -612,3 +612,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P149
 
 [FM service](../etc/evidence/t495-s17-p149.md) restores both XP calls. Effective 1824 / 8568. Dual 9B3B6C45, 1075 units.
+
+## Reopened P150
+
+[Client headers](../etc/evidence/t495-s17-p150.md) remove three redundant lines. Effective 1824 / 8565. Dual 8C41538E, 1075 units.

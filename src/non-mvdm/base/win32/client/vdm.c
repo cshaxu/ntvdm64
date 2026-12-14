@@ -25,8 +25,9 @@ Revision History:
 #pragma hdrstop
 
 typedef struct _BASE_API_MSG *PBASE_API_MSG;
-typedef struct _VDMINFO *PVDMINFO;
+#include "non-mvdm/public/internal/base/inc/vdmapi.h"
 #include "vdm.h"
+#include "non-mvdm/base/win32/inc/basevdm.h"
 #define MAKE_TAG(Tag) 0
 
 static VOID BaseSetLastNTError(NTSTATUS Status)
@@ -36,7 +37,6 @@ static VOID BaseSetLastNTError(NTSTATUS Status)
 
 #if defined(OPENNT_BASE_CLIENT_CLASSIFIER)
 #include <base_classifier.h>
-#include "non-mvdm/base/win32/inc/basevdm.h"
 #line 25
 BOOL
 APIENTRY
@@ -344,10 +344,8 @@ GBTtryexit:;
 #endif
 
 #if defined(OPENNT_BASE_CLIENT_VDM_COMMANDS)
-#include "non-mvdm/base/win32/inc/basevdm.h"
 #include <ntcsrmsg.h>
 #include "non-mvdm/base/win32/inc/basemsg.h"
-#include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include <base_config.h>
 void BaseDecodeVdmRequest(void *message, ULONG number, ULONG length, ntvdm_base_request *r)

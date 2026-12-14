@@ -1,0 +1,724 @@
+{
+  "base": "c9f03b7fe",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1340,
+    "held": 212,
+    "verify": 272
+  },
+  "effective": [
+    1824,
+    8565
+  ],
+  "physical": [
+    3099,
+    33195
+  ],
+  "withTemplates": [
+    3357,
+    34499
+  ],
+  "controls": {
+    "controls": {
+      "486-host_nt_bop-live": [
+        0,
+        [],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "486-host_nt_bop-105": [
+        0,
+        [],
+        "47158d5ec4bc26cc6f32712eb5ef727f7f0434c97cb367e04fcd5e16cfc46216"
+      ],
+      "486-host_nt_bop-173": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'"
+        ]
+      ],
+      "486-host_nt_bop-203": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'"
+        ]
+      ],
+      "486-host_nt_bop-893_912": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'"
+        ]
+      ],
+      "486-host_nt_bop-173_203_893_912": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'"
+        ]
+      ],
+      "486-host_nt_bop-73": [
+        0,
+        [
+          "warning C4013: 'mvdm_softpc_wow_page_domain_enter' undefined; assuming extern returning int",
+          "warning C4013: 'mvdm_softpc_wow_page_domain_activate_wow_context' undefined; assuming extern returning int"
+        ],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "486-host_nt_bop-334": [
+        0,
+        [
+          "warning C4013: 'mvdm_vm_command_enter' undefined; assuming extern returning int"
+        ],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "486-opennt_base_vdm_vdm-live": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_vdm_vdm-2252": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_vdm_vdm-1": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_vdm_vdm-2": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_vdm_vdm-3": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_vdm_vdm-4": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "486-opennt_base_client_client-live": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "486-opennt_base_client_client-2252": [
+        2,
+        [
+          "error C2039: 'DesktopInfo': is not a member of '_RTL_USER_PROCESS_PARAMETERS'"
+        ]
+      ],
+      "486-opennt_base_client_client-1": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "486-opennt_base_client_client-2": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "486-opennt_base_client_client-3": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "486-opennt_base_client_client-4": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "486-opennt_base_client_classifier-live": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "486-opennt_base_client_classifier-2252": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "486-opennt_base_client_classifier-1": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "486-opennt_base_client_classifier-2": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "486-opennt_base_client_classifier-3": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "486-opennt_base_client_classifier-4": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-host_nt_bop-live": [
+        0,
+        [],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "386-host_nt_bop-105": [
+        0,
+        [],
+        "47158d5ec4bc26cc6f32712eb5ef727f7f0434c97cb367e04fcd5e16cfc46216"
+      ],
+      "386-host_nt_bop-173": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'"
+        ]
+      ],
+      "386-host_nt_bop-203": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'"
+        ]
+      ],
+      "386-host_nt_bop-893_912": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'"
+        ]
+      ],
+      "386-host_nt_bop-173_203_893_912": [
+        2,
+        [
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'FARPROC' to 'MYFARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'",
+          "error C2440: '=': cannot convert from 'MYFARPROC' to 'FARPROC'"
+        ]
+      ],
+      "386-host_nt_bop-73": [
+        0,
+        [
+          "warning C4013: 'mvdm_softpc_wow_page_domain_enter' undefined; assuming extern returning int",
+          "warning C4013: 'mvdm_softpc_wow_page_domain_activate_wow_context' undefined; assuming extern returning int"
+        ],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "386-host_nt_bop-334": [
+        0,
+        [
+          "warning C4013: 'mvdm_vm_command_enter' undefined; assuming extern returning int"
+        ],
+        "d93dd11b06e47bd5814e7557aa9673a02f3b81cbcbf850fbd495dce298f1059b"
+      ],
+      "386-opennt_base_vdm_vdm-live": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_vdm_vdm-2252": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_vdm_vdm-1": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_vdm_vdm-2": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_vdm_vdm-3": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_vdm_vdm-4": [
+        0,
+        [],
+        "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f"
+      ],
+      "386-opennt_base_client_client-live": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "386-opennt_base_client_client-2252": [
+        2,
+        [
+          "error C2039: 'DesktopInfo': is not a member of '_RTL_USER_PROCESS_PARAMETERS'"
+        ]
+      ],
+      "386-opennt_base_client_client-1": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "386-opennt_base_client_client-2": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "386-opennt_base_client_client-3": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "386-opennt_base_client_client-4": [
+        0,
+        [],
+        "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181"
+      ],
+      "386-opennt_base_client_classifier-live": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-opennt_base_client_classifier-2252": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-opennt_base_client_classifier-1": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-opennt_base_client_classifier-2": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-opennt_base_client_classifier-3": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ],
+      "386-opennt_base_client_classifier-4": [
+        0,
+        [],
+        "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+      ]
+    },
+    "x86": {
+      "x86worker-unit_obj_opennt_base_vdm_vdm_objlive": "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f",
+      "x86worker-unit_obj_opennt_base_vdm_vdm_obj2": "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f",
+      "x86worker-unit_obj_opennt_base_vdm_vdm_obj3": "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f",
+      "x86worker-unit_obj_opennt_base_vdm_vdm_obj4": "56979cf768e5269aed4a54220f0a221a33562a366cfd0530c43573599720d79f",
+      "x86worker-unit_obj_opennt_base_client_client_objlive": "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181",
+      "x86worker-unit_obj_opennt_base_client_client_obj2": "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181",
+      "x86worker-unit_obj_opennt_base_client_client_obj3": "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181",
+      "x86worker-unit_obj_opennt_base_client_client_obj4": "9a3a293a0416cdf65b25d471b6303a318d4eaf655d7d8e91952e1216e52a8181",
+      "x86worker-unit_obj_opennt_base_client_classifier_objlive": "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2",
+      "x86worker-unit_obj_opennt_base_client_classifier_obj2": "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2",
+      "x86worker-unit_obj_opennt_base_client_classifier_obj3": "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2",
+      "x86worker-unit_obj_opennt_base_client_classifier_obj4": "a71763e2459bc6101d959929ca593a5dc54a6cf50936c4449cfea8c808b456c2"
+    },
+    "x64": {
+      "x64hook-unit18live": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64hook-unit182": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64hook-unit183": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64hook-unit184": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64launcher-unit_obj_opennt_base_client_client_objlive": "2fbafac1b031734064ad4f9bd6effa3f6c2443265229c4865fd9855f1b8ac1df",
+      "x64launcher-unit_obj_opennt_base_client_client_obj2": "2fbafac1b031734064ad4f9bd6effa3f6c2443265229c4865fd9855f1b8ac1df",
+      "x64launcher-unit_obj_opennt_base_client_client_obj3": "2fbafac1b031734064ad4f9bd6effa3f6c2443265229c4865fd9855f1b8ac1df",
+      "x64launcher-unit_obj_opennt_base_client_client_obj4": "2fbafac1b031734064ad4f9bd6effa3f6c2443265229c4865fd9855f1b8ac1df",
+      "x64launcher-unit_obj_opennt_base_client_classifier_objlive": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64launcher-unit_obj_opennt_base_client_classifier_obj2": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64launcher-unit_obj_opennt_base_client_classifier_obj3": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6",
+      "x64launcher-unit_obj_opennt_base_client_classifier_obj4": "f8a2879cd2cbcdfc0175c82e21d23c191563c37a804d1e2fff1793c67211b3f6"
+    },
+    "x86-stubs": {
+      "x86call-boundaries-native-control_getset_clientlive": "7da056fb29ef0f10caa53aa6a6f97bd88042130f9e0f50d94fde9a1fd0b9e6a4",
+      "x86call-boundaries-native-control_getset_clienttrim": "7da056fb29ef0f10caa53aa6a6f97bd88042130f9e0f50d94fde9a1fd0b9e6a4",
+      "x86call-boundaries-native-control_native_getset_clientlive": "6bc72c567f0ab10cdbf89b8ea075685d409f6537f7ab65d3aa1d0114918751e7",
+      "x86call-boundaries-native-control_native_getset_clienttrim": "6bc72c567f0ab10cdbf89b8ea075685d409f6537f7ab65d3aa1d0114918751e7",
+      "x86wow32-obj_opennt-user_ntstubs_objlive": "7d2df51e8a76df1bdeb93b8dfb23c8576304e88ea398fe6e806f50628498ed41",
+      "x86wow32-obj_opennt-user_ntstubs_objtrim": "7d2df51e8a76df1bdeb93b8dfb23c8576304e88ea398fe6e806f50628498ed41",
+      "x86wow32-obj_opennt-user_control-text_objlive": "ef1c883c32f37c9729a0fc60d6189d2de935b8a1688907f7de01452e597bca51",
+      "x86wow32-obj_opennt-user_control-text_objtrim": "ef1c883c32f37c9729a0fc60d6189d2de935b8a1688907f7de01452e597bca51",
+      "x86wow32-obj_opennt-user_private-word-client_objlive": "2942c4017a1ba2ae6a58b48e239cb672cf4ec0f87880ba718737b82ced7461ee",
+      "x86wow32-obj_opennt-user_private-word-client_objtrim": "2942c4017a1ba2ae6a58b48e239cb672cf4ec0f87880ba718737b82ced7461ee"
+    },
+    "variants": {
+      "2": "shared basevdm",
+      "3": "chosen shared vdmapi and basevdm",
+      "4": "also omit wchar.h (rejected)",
+      "trim": "drop redundant nt.h"
+    }
+  },
+  "units": 1075,
+  "unitTiming": {
+    "preparationMs": 1743,
+    "buildMs": 206307,
+    "executionMs": 101240,
+    "elapsedMs": 254117
+  },
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 2057,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2229
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 10362,
+      "preparationMs": 530,
+      "executionMs": 9464,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 20523
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 27485,
+      "preparationMs": 2,
+      "executionMs": 29003,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 56676
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 47143,
+      "preparationMs": 173,
+      "executionMs": 17278,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 64782
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 35243,
+      "preparationMs": 35,
+      "executionMs": 21546,
+      "runs": 276,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "894B8EB61BE3EE734B1410FB4E02D4D77F5FECBAC9022C8226DC52614D9FA5AB"
+      },
+      "elapsedMs": 56965
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 49918,
+      "preparationMs": 825,
+      "executionMs": 8816,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 59772
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 22031,
+      "preparationMs": 43,
+      "executionMs": 6621,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 28852
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14125,
+      "preparationMs": 14,
+      "executionMs": 6455,
+      "runs": 77,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "F68EC8BCB47334F699B0999BE11348926C3FA2A8912CAC000EA4CAF26AC38705"
+      },
+      "elapsedMs": 20777
+    }
+  ],
+  "definitions": {
+    "spc486-host_nt_bop": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-opennt_base_vdm_vdm": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-opennt_base_client_client": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-opennt_base_client_classifier": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc386-host_nt_bop": [
+      "/DSPC386"
+    ],
+    "spc386-opennt_base_vdm_vdm": [
+      "/DSPC386"
+    ],
+    "spc386-opennt_base_client_client": [
+      "/DSPC386"
+    ],
+    "spc386-opennt_base_client_classifier": [
+      "/DSPC386"
+    ]
+  },
+  "packageId": "8C41538E-BC61-468B-BE3B-DA3B6EB06EE7",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "2EE98290C31F8EC3AABDDDBC5EAF2443F0822EC583816075838ABEAAA54DB9A2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "D3F3741D0554C16D61BBD006CF1AF2536662A9D78973069486F86325E288DB1C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "CE3A6C1DAB1EE60495378DBD9E0BF496F5207070CE49E405D58FD8973507D97D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "FFE351078A6BDE34ED197D81EE1A6433739484E24B438E32426D28FBCEEFF4E7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "1BE449CBA9E20485FE8297EB1CC9CBE86B3CFB9DBA28AC8618D6DB55231C136D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "40EA23A01CE220D43C97FD622F6E5219C37C3038E1331650070AE7073D1C849E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "51087715F3A3B65FDEDA6079580D5CB21D8F15A0D48E11070200D2216BD1F965"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "38725A66EC3A743AAAB27A95B3518687148C2790C60CDFAA1AC2C2937B6DA191"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "34DC36A41318599330CB8439C7A536D0C3568343A2F999EB9651470390B64261"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "860D9D54EDF823A3C01382C3366702F512AFF822CDD3C777998424A9BFCFDE6E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "3A72B3333A286CE8F098EA61575A3139BB2E0B7B7A105CE8A21BC8EAEBF34BEF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "64506163F0F2A8FB540BE0427B6E4F68937BDD10ED8A67BE52421097E5C1D08C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "9A969B7EACC271A576D5AEA369B1C7B7D4FC0043A0FDAD86C51002578A96CF43"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C94DB043BB1E1864EF025C6A9B85F79DB653A36E371A097B244D08036DF13A96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C94DB043BB1E1864EF025C6A9B85F79DB653A36E371A097B244D08036DF13A96"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "2EE98290C31F8EC3AABDDDBC5EAF2443F0822EC583816075838ABEAAA54DB9A2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "D3F3741D0554C16D61BBD006CF1AF2536662A9D78973069486F86325E288DB1C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "CE3A6C1DAB1EE60495378DBD9E0BF496F5207070CE49E405D58FD8973507D97D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "FFE351078A6BDE34ED197D81EE1A6433739484E24B438E32426D28FBCEEFF4E7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "1BE449CBA9E20485FE8297EB1CC9CBE86B3CFB9DBA28AC8618D6DB55231C136D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "40EA23A01CE220D43C97FD622F6E5219C37C3038E1331650070AE7073D1C849E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "51087715F3A3B65FDEDA6079580D5CB21D8F15A0D48E11070200D2216BD1F965"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "38725A66EC3A743AAAB27A95B3518687148C2790C60CDFAA1AC2C2937B6DA191"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "34DC36A41318599330CB8439C7A536D0C3568343A2F999EB9651470390B64261"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "860D9D54EDF823A3C01382C3366702F512AFF822CDD3C777998424A9BFCFDE6E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "3A72B3333A286CE8F098EA61575A3139BB2E0B7B7A105CE8A21BC8EAEBF34BEF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "64506163F0F2A8FB540BE0427B6E4F68937BDD10ED8A67BE52421097E5C1D08C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "9A969B7EACC271A576D5AEA369B1C7B7D4FC0043A0FDAD86C51002578A96CF43"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "C94DB043BB1E1864EF025C6A9B85F79DB653A36E371A097B244D08036DF13A96"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "C94DB043BB1E1864EF025C6A9B85F79DB653A36E371A097B244D08036DF13A96"
+    ]
+  ],
+  "review": {
+    "X05126": "proven",
+    "X05127": "proven",
+    "X05128": "proven",
+    "X05129": "proven",
+    "X05130": "verify",
+    "X05131": "proven",
+    "X05134": "proven",
+    "X05136": "proven",
+    "X05138": "proven",
+    "X05140": "proven",
+    "X05141": "proven",
+    "X05146": "proven",
+    "X05147": "proven",
+    "X08227": "proven",
+    "X05410": "proven",
+    "X08228": "proven",
+    "X05415": "proven",
+    "X05426": "proven",
+    "X05429": "proven",
+    "X05483": "verify",
+    "X08368": "proven",
+    "X05570": "proven",
+    "X05587": "proven",
+    "X05598": "proven",
+    "X05619": "verify",
+    "X06228": "proven",
+    "X06268": "proven",
+    "X06271": "proven",
+    "X06273": "proven",
+    "X06274": "proven",
+    "X06275": "proven",
+    "X06276": "proven",
+    "X06277": "proven",
+    "X06278": "proven",
+    "X06279": "proven",
+    "X06280": "proven",
+    "X06281": "proven",
+    "X06282": "proven",
+    "X06286": "proven",
+    "X06293": "proven",
+    "X06350": "proven",
+    "X06364": "proven",
+    "X06376": "proven",
+    "X06384": "proven",
+    "X06388": "proven",
+    "X06393": "proven",
+    "X06407": "proven",
+    "X06410": "proven",
+    "X06412": "proven",
+    "X06442": "verify",
+    "X06443": "verify",
+    "X07333": "verify",
+    "X07334": "proven",
+    "X07336": "verify",
+    "X07338": "proven",
+    "X07341": "proven",
+    "X07342": "proven",
+    "X07343": "proven",
+    "X08290": "proven",
+    "X08291": "proven",
+    "X07344": "proven",
+    "X07345": "proven",
+    "X07346": "proven",
+    "X07347": "proven",
+    "X07348": "proven",
+    "X07823": "proven",
+    "X07824": "verify",
+    "X07825": "proven",
+    "X07830": "proven",
+    "X07831": "proven",
+    "X07833": "proven",
+    "X07834": "proven",
+    "X07835": "proven",
+    "X07842": "proven",
+    "X07846": "proven",
+    "X07847": "verify",
+    "X07848": "verify"
+  }
+}
