@@ -596,3 +596,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P145
 
 [DSP physical writes](../etc/evidence/t495-s17-p145.md) save one effective line. Effective 1826 / 8613. Dual 534C5A88, 1075 unit cases.
+
+## Reopened P146
+
+[DSP and SFT](../etc/evidence/t495-s17-p146.md) save two effective lines. Effective 1826 / 8611. Dual CF76CA27, 1075 units. Win95 current DAT timeout and separate backup-hive desktop audio result recorded.

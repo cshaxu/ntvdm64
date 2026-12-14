@@ -168,21 +168,8 @@ push word [round_hwnd-data]
 push ds
 push word round_rect-data
 api 2,32
-push ds
-push word round_ready-data
-push word 0
-api 1,83
-cmp ax,-1
-je fatal
-push ax
-push ax
-push ds
-push word round_record-data
-push word round_end-round_record
-api 1,86
-cmp ax,round_end-round_record
-jne fatal
-api 1,81
+mov bx,round_ready-data
+call .round_receipt
 %endif
 %ifdef W31_SCHEDULING_CHECK
 %ifdef W31_SCHEDULING_INTERACTIVE
@@ -429,21 +416,8 @@ api 1,29
 api 2,60
 cmp ax,[round_hwnd-data]
 jne .round_focus
-push ds
-push word round_focused-data
-push word 0
-api 1,83
-cmp ax,-1
-je fatal
-push ax
-push ax
-push ds
-push word round_record-data
-push word round_end-round_record
-api 1,86
-cmp ax,round_end-round_record
-jne fatal
-api 1,81
+mov bx,round_focused-data
+call .round_receipt
 pop bx
 %endif
 call .wait_file
@@ -535,6 +509,52 @@ je .wait_file
 push ax
 api 1,81
 ret
+%ifdef W31_FULLSCREEN_ROUNDTRIP
+.round_receipt:
+mov word [round_stage-data],1
+cmp bx,round_ready-data
+je .create
+inc word [round_stage-data]
+.create:
+mov dword [round_written-data],-1
+push ds
+push bx
+push word 0
+api 1,83
+mov [round_handle-data],ax
+cmp ax,-1
+je .receipt_error
+push ax
+push ax
+push ds
+push word round_record-data
+push word round_end-round_record
+api 1,86
+mov [round_written-data],ax
+api 1,81
+mov [round_closed-data],ax
+test ax,ax
+jnz .receipt_error
+cmp word [round_written-data],round_end-round_record
+jne .receipt_error
+ret
+.receipt_error:
+; Best effort only. Never retry or accept a failed handshake.
+push ds
+push word round_error_name-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+push ax
+push ax
+push ds
+push word round_error-data
+push word round_error_end-round_error
+api 1,86
+api 1,81
+jmp fatal
+%endif
 .announce:
 push ds
 push bx
@@ -666,6 +686,13 @@ round_record: db 'WND1'
 round_hwnd: dw 0
 round_rect: times 4 dw 0
 round_end:
+round_error_name: db W31_INSTALL,'\PATCH\ROUND.ERR',0
+round_error: db 'RND1'
+round_stage: dw 0
+round_handle: dw -1
+round_written: dw -1
+round_closed: dw -1
+round_error_end:
 %endif
 %ifdef W31_SCHEDULING_CHECK
 heartbeat_name: db W31_INSTALL,'\PATCH\SCHED.HB',0

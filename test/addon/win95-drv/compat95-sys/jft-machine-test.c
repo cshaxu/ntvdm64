@@ -5,7 +5,7 @@
 #include <unicorn/unicorn.h>
 #include <unicorn/x86.h>
 static uc_engine *u;
-static uint16_t sym[12];
+static uint16_t sym[15];
 static void put(unsigned a,const void *p,size_t n){UC(uc_mem_write(u,a,p,n));}
 static void get(unsigned a,void *p,size_t n){UC(uc_mem_read(u,a,p,n));}
 static uint16_t word(unsigned a){uint16_t v;get(a,&v,2);return v;}
@@ -40,10 +40,53 @@ static void dos_table(void){
 #define RESIZE_CALLS sym[11]
 static unsigned interrupt_call(unsigned entry,unsigned ax,unsigned bx,unsigned cx,unsigned dx){uint16_t frame[3]={0xfff0,0x2000,0x603};reg(UC_X86_REG_CS,0x2000);reg(UC_X86_REG_SS,0x6000);reg(UC_X86_REG_SP,0x8000);reg(UC_X86_REG_DS,0x1234);reg(UC_X86_REG_ES,0x2345);reg(UC_X86_REG_FS,0x3456);reg(UC_X86_REG_AX,ax);reg(UC_X86_REG_BX,bx);reg(UC_X86_REG_CX,cx);reg(UC_X86_REG_EDX,dx);reg(UC_X86_REG_EFLAGS,0x202);put(0x68000,frame,6);UC(uc_emu_start(u,0x20000+entry,0x2fff0,1000000,100000));CHECK(rv(UC_X86_REG_SP)==0x8006);CHECK(rv(UC_X86_REG_DS)==0x1234);CHECK(rv(UC_X86_REG_ES)==0x2345);CHECK((rv(UC_X86_REG_EFLAGS)&0x600)==0x600);return rv(UC_X86_REG_AX);}
 
+static void sft_read(uc_engine *engine,uc_mem_type type,uint64_t address,int size,int64_t value,void *user)
+{
+    (void)engine; (void)size; (void)value;
+    CHECK(type==UC_MEM_READ);
+    *(unsigned *)user |= 1u << (address >> 12);
+}
+
+static void check_sft_pages(void)
+{
+    uint16_t lists[]={0x20,0x500}, first[]={0,0x600}, head[]={0,0x7f3,5}, tail[]={0xffff,0,123};
+    uc_hook hook;
+    unsigned pages=0;
+    put(0x20000+sym[13],lists,2);
+    put(0x20000+sym[14],lists+1,2);
+    put(0x5024,first,sizeof first);
+    put(0x6000,head,sizeof head);
+    put(0x7f30,tail,sizeof tail);
+    UC(uc_hook_add(u,&hook,UC_HOOK_MEM_READ|UC_HOOK_MEM_WRITE,(void *)(uintptr_t)sft_read,&pages,0x6000,0x8fff));
+    CHECK(call(sym[12],0x3000,0,0,0)==0);
+    CHECK(pages==0x1c0); /* tables on pages 6 and 7, last entries on page 8 */
+    put(0x7f30,first,sizeof first); /* cyclic chain */
+    CHECK(call(sym[12],0x3000,0,0,0)==4);
+    UC(uc_hook_del(u,hook));
+    tail[2]=250; /* five entries in head, last valid index FEh */
+    put(0x7f30,tail,sizeof tail);
+    CHECK(call(sym[12],0x3000,0,0,0)==0);
+    tail[2]=251;
+    put(0x7f30,tail,sizeof tail);
+    CHECK(call(sym[12],0x3000,0,0,0)==4);
+    tail[2]=0;
+    put(0x7f30,tail,sizeof tail);
+    CHECK(call(sym[12],0x3000,0,0,0)==4);
+    first[0]=0xffe0; /* header fits, one 33-byte record wraps */
+    put(0x5024,first,sizeof first);
+    tail[2]=1;
+    put(0x15fe0,tail,sizeof tail);
+    CHECK(call(sym[12],0x3000,0,0,0)==4);
+    first[0]=0xfffb; /* even the six-byte header would wrap */
+    put(0x5024,first,sizeof first);
+    CHECK(call(sym[12],0x3000,0,0,0)==4);
+}
+
 void run_jft(machine_bytes payload)
 {
 unsigned a,old,token;uint32_t g,oldg;uint16_t off;
 memcpy(sym,payload.data+payload.size-sizeof(sym),sizeof(sym));u=machine_open(UC_MODE_16,0x200000);put(0x20000,payload.data,payload.size);
+ check_sft_pages();
  psp(0x3000);CHECK(call(sym[0],0x3000,36,0,0)==0);a=ptr(0x3000);CHECK(word(0x30032)==36);CHECK(a>=0x20000u+sym[2]+16&&a<0x20000u+sym[3]);for(unsigned i=0;i<36;i++){uint8_t v;get(a+i,&v,1);CHECK(v==(i<5?i:255));}g=dword(a-12);CHECK(g==1);
  {uint8_t v=7;put(a+30,&v,1);}CHECK(call(sym[0],0x3000,20,0,0)==4);CHECK(ptr(0x3000)==a&&word(0x30032)==36);empty(a+30,1);CHECK(call(sym[0],0x3000,24,0,0)==0);CHECK(ptr(0x3000)==a&&word(0x30032)==24);CHECK(call(sym[0],0x3000,32,0,0)==0);CHECK(ptr(0x3000)==a);CHECK(call(sym[0],0x3000,20,0,0)==0);CHECK(ptr(0x3000)==0x30018);CHECK(word(0x20000u+sym[2])==4096);
  oldg=g;for(unsigned i=0;i<40;i++){psp(0x3000);CHECK(call(sym[0],0x3000,128,0,0)==0);a=ptr(0x3000);g=dword(a-12);CHECK(g>oldg);off=(uint16_t)(a-0x20000);CHECK(call(sym[1],0x3000,0,off,g)==6);empty(a,128);CHECK(call(sym[1],0x3000,0,off,oldg)==6);CHECK(call(sym[1],0x3000,0,off,g)==0);CHECK(call(sym[1],0x3000,0,off,g)==6);oldg=g;}CHECK(word(0x20000u+sym[2])==4096);

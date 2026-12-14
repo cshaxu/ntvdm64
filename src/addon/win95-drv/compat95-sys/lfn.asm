@@ -82,6 +82,8 @@ lfn_open:
  jne .capacity_ready
  call jft_ensure_open
  jc .capacity_error
+ call sft_prepare_open
+ jc .capacity_error
 .capacity_ready:
  cmp word [si+4],11
  je .cwd

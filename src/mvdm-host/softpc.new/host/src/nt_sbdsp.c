@@ -1559,12 +1559,10 @@ Return Value:
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
     DspTransferSize = SBBlockSize + 1;
-    DspTransferQueued = 0;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
-    bWriteBurstStarted = FALSE;
     address = StartingDmaAddr;
     for (i = 0; i < DspTransferSize; ++i) {
-        sas_PRS(dma_system_address(SbDmaChannel, DmaInfo.page, address), &DspTransferBuffer[i], 1);
+        DspTransferBuffer[i] = sas_PR8(dma_system_address(SbDmaChannel, DmaInfo.page, address));
         address += DmaDelta(DmaInfo.mode, 1);
     }
 

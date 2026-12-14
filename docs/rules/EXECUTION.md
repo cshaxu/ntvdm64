@@ -714,9 +714,8 @@ Do not use it to store task output.
 Every other build child is disposable: task scripts, probes, logs, captures,
 test media, staging, old configure trees and old output packages. The active
 task records its temporary root, owner, wall-clock/size/no-progress budgets
-before running. At a phase/task boundary, join its owned background jobs,
-retain only necessary results/hashes/conclusions in tracked task evidence,
-then remove unneeded output. Reusable tools belong in tracked test/integration/setup,
+before running. Remove each disposable output as soon as its last consumer
+finishes. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.
 
 Owner clarification 2026-12-13: all integration tests, including targeted
@@ -728,15 +727,22 @@ temporary probes, compiler output, logs and evidence under repository
 `build/`. Do not introduce parallel copies or execute these integration
 fixtures from long repository paths.
 
-Owner clarification: `O:/tmp` test stages and guest installation copies are
-also disposable. Every test must join its owned processes, preserve the
-necessary result, failure diagnostics and hashes in its task record, and
-remove its marked, exclusively owned temporary directories when that test
-finishes, including on failure. This supersedes instructions to retain an
-entire failed stage for later diagnosis. Verify exact resolved paths, ownership,
-links and active use before deletion; preserve and report any unsafe or active
-directory. Never remove unmarked user data, original guest installations or
-another task's active files to satisfy cleanup.
+Owner clarification 2026-12-14. Every test and diagnostic run must clean
+its own temporary files in both `build/` and `O:/tmp` on success, failure,
+timeout or cancellation. Join owned processes, record only necessary results,
+hashes and failure diagnostics, then remove the run's disposable files and
+marked directories. This includes Windows installation and media copies,
+staged runtimes, screenshots, dumps, traces and raw logs. Do not accumulate
+copies across retries or defer cleanup until task closure. A fixture shared
+by a running suite belongs to the suite until its last consumer finishes.
+
+Verify resolved paths, ownership, links and active use before deletion.
+Protect persistent caches, original installations, user data and other
+tasks' files. Check for residuals in both locations after each run and
+before each P handoff. If cleanup is blocked, record the path, size, owner
+and reason. After an interruption, recheck those paths and the interrupted
+run's temporary roots before allocating new copies. Remove confirmed stale
+output and report any unresolved residue.
 
 [Clear-BuildOutput.mjs](../../tools/build/Clear-BuildOutput.mjs) is the single
 default-preview deletion and residual-inspection tool. Run it with Node.js.

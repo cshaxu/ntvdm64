@@ -1,0 +1,245 @@
+{
+  "base": "58c663043",
+  "counts": {
+    "proven": 1248,
+    "held": 212,
+    "verify": 366
+  },
+  "effective": [
+    1826,
+    8611
+  ],
+  "physical": [
+    3102,
+    33241
+  ],
+  "withTemplates": [
+    3360,
+    34545
+  ],
+  "controls": {
+    "ctrl": {
+      "486live": 0,
+      "486direct": 0,
+      "486reuse": 0,
+      "486wrong": 72,
+      "386live": 0,
+      "386direct": 0,
+      "386reuse": 0,
+      "386wrong": 72
+    },
+    "resets": {
+      "486live": 0,
+      "486direct": 0,
+      "486probe": 0,
+      "486nocancelq": 74,
+      "486nocancelstart": 74,
+      "486nocomplete": 74,
+      "386live": 0,
+      "386direct": 0,
+      "386probe": 0,
+      "386nocancelq": 74,
+      "386nocancelstart": 74,
+      "386nocomplete": 74
+    }
+  },
+  "units": 1075,
+  "profiles": [
+    "spc486",
+    "spc386"
+  ],
+  "packageId": "CF76CA27-8AFF-4122-9DA8-E1C5686A2DB2",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "024672032209DC318B13288509B9B495BFA80756BD5F25F4651CAF44BD662B83"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "105402A99A6B785327F93C43C2C92AA988692044E36D281D71AF836D8C4BEC67"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3EA3F73B0639C8589DBAEB969E057E54A437FF145007DE78C21317EBB9C026E7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "49EAFFF8C2F1CAE65A45DFB8655B1AB99FA4E59E26F91537DB4A0685D44CD480"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "C65B90E42C2331DD61466D99276164D7E3A4A5843C3DC964A878193EDF7753EC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "70CD651E0DA7800CCC0C448DFB3A6A6C38BDB78CD2279A767DB1D564563C78FC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "5CCA6475F4B7708313874CA1960E174500F7FA7BBBF423284EF0FC4FA2D0CA66"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "54020F597361591B857E48556E731795E1DC6B52DC05D094BE051A1BA5A131A3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "37E876552B072BE77A302FFBCA1677830BE6C6728EA5C4AE7754286455FAC92B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "7AE515F06FA2301098FB5B5B7C731CD101F6E82047504BC094A65EAA60F0F667"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "285BF5C22BEA1EB2B51E246557257B831351CBB394CBD62D8993E390FAED1CC5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "3F9400968F595E48315250F3D70396225B3EF871CAD893F90DCC4BC92E6E4F1D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "E340A0ABEC4134AA201E8A30103903DC522F7EB8BD115B78639ACFEF2855E160"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "8321091911436D60DD71BCAAC570C0EE66F36B8389F30AA1FA9E942D621E7242"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "8321091911436D60DD71BCAAC570C0EE66F36B8389F30AA1FA9E942D621E7242"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "024672032209DC318B13288509B9B495BFA80756BD5F25F4651CAF44BD662B83"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "105402A99A6B785327F93C43C2C92AA988692044E36D281D71AF836D8C4BEC67"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "3EA3F73B0639C8589DBAEB969E057E54A437FF145007DE78C21317EBB9C026E7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "49EAFFF8C2F1CAE65A45DFB8655B1AB99FA4E59E26F91537DB4A0685D44CD480"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "C65B90E42C2331DD61466D99276164D7E3A4A5843C3DC964A878193EDF7753EC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "70CD651E0DA7800CCC0C448DFB3A6A6C38BDB78CD2279A767DB1D564563C78FC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "5CCA6475F4B7708313874CA1960E174500F7FA7BBBF423284EF0FC4FA2D0CA66"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "54020F597361591B857E48556E731795E1DC6B52DC05D094BE051A1BA5A131A3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "37E876552B072BE77A302FFBCA1677830BE6C6728EA5C4AE7754286455FAC92B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "7AE515F06FA2301098FB5B5B7C731CD101F6E82047504BC094A65EAA60F0F667"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "285BF5C22BEA1EB2B51E246557257B831351CBB394CBD62D8993E390FAED1CC5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "3F9400968F595E48315250F3D70396225B3EF871CAD893F90DCC4BC92E6E4F1D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "E340A0ABEC4134AA201E8A30103903DC522F7EB8BD115B78639ACFEF2855E160"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "8321091911436D60DD71BCAAC570C0EE66F36B8389F30AA1FA9E942D621E7242"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "8321091911436D60DD71BCAAC570C0EE66F36B8389F30AA1FA9E942D621E7242"
+    ]
+  ],
+  "addon": {
+    "file": "compat95.sys",
+    "sha256": "7A6A68626B51B718381C6442C00AAFF1C8EFACA57EE529FE7B26C697B5104DF9",
+    "sourceHashesChecked": 14,
+    "shortWriteControl": "524e44310100050007000000"
+  },
+  "currentDat": {
+    "status": "observer deadline before window receipt",
+    "copyRemoved": true,
+    "runtimeRemoved": true
+  },
+  "audio95": {
+    "desktop": {
+      "result": "pass",
+      "fullscreenRoundtrip": true,
+      "normalExit": false,
+      "knownExitOne": true
+    },
+    "stageUuidBytes": "400EAF63BB71B84E8D79E33117C3D4C3",
+    "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+    "receipt": "574e4431ec002c002c0018023701",
+    "inputs": {
+      "SYSTEM.DAT": "83E23B4A93E653F516C94EAC818559C85AE06F66555FF65FC23F369041E16BDF",
+      "USER.DAT": "312985A295E76CEA261DB0468AC46937D4278C8DA43757C033CB77CEE139B037",
+      "SYSTEM.INI": "285E8E3BA362BBC843462A62B29BB26BC55F50DAA76ABB1444AEB6CE384BA1A6"
+    },
+    "audio": [
+      {
+        "kind": "wav",
+        "result": "pass",
+        "mciOperations": 8,
+        "reopenRounds": 2
+      },
+      {
+        "kind": "midi",
+        "result": "pass",
+        "mciOperations": 8,
+        "reopenRounds": 2
+      }
+    ]
+  }
+}

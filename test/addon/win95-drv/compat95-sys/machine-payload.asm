@@ -54,6 +54,8 @@ resize_error:
  dw 8
 resize_calls:
  dw 0
+d_dos_segment dw 0
 symbols:
 dw jft_resize,jft_retire,jft_pool,jft_pool_end,jft_generation,jft_busy
 dw jft_control,jft_int21,jft_ensure_open,jft_multiplex,resize_error,resize_calls
+dw sft_prepare_open,dos_lists_offset,d_dos_segment

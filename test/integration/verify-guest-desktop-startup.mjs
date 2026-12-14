@@ -22,6 +22,17 @@ export async function prepareDosFullscreenRoundtrip({ cache, out, task = out, de
 }
 
 export function captureDosFullscreenRoundtrip(destination, out, required) {
+    const error = path.join(destination, 'PATCH', 'ROUND.ERR');
+    if (fs.existsSync(error)) {
+        const data = fs.readFileSync(error);
+        fs.writeFileSync(path.join(out, 'ROUND.ERR'), data);
+        const detail = data.length === 12 && data.toString('ascii', 0, 4) === 'RND1'
+            ? { file: ['WINDOW.BIN', 'RETURN.FOC'][data.readUInt16LE(4) - 1],
+                handle: data.readInt16LE(6), written: data.readInt16LE(8), closed: data.readInt16LE(10) }
+            : { incompleteBytes: data.length };
+        console.error('DOS roundtrip receipt failed', detail);
+        if (required) assert.fail(JSON.stringify(detail));
+    }
     for (const name of ['WINDOW.BIN', 'FULL.RUN', 'RETURN.REQ', 'RETURN.FOC', 'RETURN.KEY', 'EXEC.TXT']) {
         const file = path.join(destination, 'PATCH', name);
         if (required) assert(fs.existsSync(file), 'Missing guest handshake: ' + name);
@@ -35,6 +46,8 @@ export function verifyDosFullscreenRoundtrip(matrix, destination, out) {
         'Missing actual DOS window/fullscreen roundtrip');
     captureDosFullscreenRoundtrip(destination, out, true);
     const window = fs.readFileSync(path.join(out, 'WINDOW.BIN'));
+    assert.equal(window.toString('ascii', 0, 4), 'WND1');
+    assert.deepEqual(fs.readFileSync(path.join(out, 'RETURN.FOC')), window, 'Invalid return focus receipt');
     assert(window.length === 14 && window.readUInt16LE(4) !== 0 &&
         window.readInt16LE(10) > window.readInt16LE(6) && window.readInt16LE(12) > window.readInt16LE(8), 'Invalid guest window geometry');
 }

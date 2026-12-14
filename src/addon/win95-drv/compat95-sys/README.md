@@ -74,6 +74,14 @@ SFT references. Before an LFN open it reserves two free JFT slots for the
 observed open/duplicate path. Original DOS allocation is tried first; only
 error8 falls back to the resident pool. Unknown storage layouts are rejected.
 
+On an LFN open, COMPAT95 reads the current NTDOS system file table chain
+from the AH=52h list of lists after checking JFT capacity. Guest reads
+cover each page of the six-byte headers and packed 33-byte entries before
+VDDAllocateDosHandle translates them. This gives the guest pager a chance
+to resolve absent pages. It neither pins pages nor changes SFT entries.
+The one-byte JFT index bounds traversal to 255 entries. A malformed count
+or segment overflow returns DOS error 4 before allocation.
+
 Managed AH67 requests use this same allocator. A verified PSP-owned DOS MCB
 can migrate after its entries are copied; original AH49 releases that block.
 Release failure rolls back the new allocation without changing the PSP.

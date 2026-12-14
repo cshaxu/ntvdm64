@@ -21,6 +21,7 @@ init:
  mov ax,5200h
  int 21h
  mov [d_dos_segment],es
+ mov [dos_lists_offset],bx
  ; Original SETVER registers its table at DOSDATA:005D (AH52's ES).
  ; Do not replace another driver's version table.
  cmp dword [es:5dh],0

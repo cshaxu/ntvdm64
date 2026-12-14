@@ -507,6 +507,59 @@ jft_current_token:
  pop si
  ret
 
+dos_lists_offset dw 0
+
+; AH=52h ES:BX + 4 points to the live NTDOS SFT chain. Let the guest
+; page in each block before VDDAllocateDosHandle translates its addresses.
+; A JFT byte names an SFT entry, with FFh reserved for an unused slot.
+sft_prepare_open:
+ push es
+ push di
+ push bx
+ push cx
+ mov es,[cs:d_dos_segment]
+ mov di,[cs:dos_lists_offset]
+ les di,[es:di+4]
+ mov cx,255
+.table:
+ cmp di,0fffah
+ ja .invalid
+ mov ax,[es:di+4]
+ test ax,ax
+ jz .invalid
+ sub cx,ax
+ jc .invalid
+ imul bx,ax,33                 ; packed NTDOS DOSSFT entries
+ add bx,5                      ; six-byte header, inclusive last byte
+ add bx,di
+ jc .invalid
+ mov ax,di
+.page:
+ test byte [es:di],1
+ add di,4096
+ jc .tail
+ cmp di,bx
+ jb .page
+.tail:
+ test byte [es:bx],1
+ mov di,ax
+ cmp word [es:di],0ffffh
+ je .ready
+ les di,[es:di]
+ jmp .table
+.invalid:
+ mov ax,4                      ; no usable system file slot
+ stc
+ jmp .done
+.ready:
+ xor ax,ax
+.done:
+ pop cx
+ pop bx
+ pop di
+ pop es
+ ret
+
 jft_ensure_open:
  cmp byte [cs:jft_active],1
  je .enabled

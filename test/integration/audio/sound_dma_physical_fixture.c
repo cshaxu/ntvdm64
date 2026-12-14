@@ -130,6 +130,19 @@ int main(void)
         complete();
         if(interrupts!=prior+1 || scheduled)return 28;
     }
+    /* A 16-bit terminal count of FFFFh on the DSP means 65536 samples. */
+    for(i=0;i<65536;i++)sas_PW8(0x80000+i,(BYTE)(i^(i>>8)));
+    pDcp->current_address[1][0]=0xfe;pDcp->current_address[1][1]=0xff;
+    pDcp->current_count[1][0]=0xfe;pDcp->current_count[1][1]=0xff;
+    pDcp->mode[1].all=0;
+    DspWrite(0x40);DspWrite(0xa6);
+    DspWrite(0x14);DspWrite(0xff);DspWrite(0xff);
+    if(written!=65536 || !scheduled || overflow)return 71;
+    for(i=0;i<65536;i++) {
+        WORD offset=(WORD)(0xfffe+i);
+        if(output[i]!=(BYTE)(offset^(offset>>8)))return 72;
+    }
+    complete();
     for(pg=0;pg<2;pg++) {
         c_setPG(0);c_setCR3(0x1000);if(pg){c_setPE(1);c_setPG(1);}
         for(reverse=0;reverse<2;reverse++)for(k=0;k<3;k++) {
@@ -255,7 +268,7 @@ int main(void)
     pDcp->current_count[1][0]=222;pDcp->current_count[1][1]=0;
     backpressure=1;
     DspWrite(0x1c);
-    if(!eoi || scheduled || written!=7)return 55;
+    if(!eoi || scheduled || written!=7 || bWriteBurstStarted)return 55;
     eoi(eoi_irq,1);
     backpressure=0;
     host_sigio_event();

@@ -2,18 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P145 delivered.** T495 and T496 remain open.
+**Active: M0 T495 S17 P146 delivered.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P145 |
+| Identifier Mode | Ordinary T495 S17 P146 |
 | Admission And Approval | Owner directed ongoing XP minimization following coordinated P139 handback |
-| Objective | Verify single byte DSP DMA writes against physical SAS and XP address ownership |
-| Non-goals | No guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | Fixed XP a2f6d7c93, NT 8ec7744b7 and read-only SoftPC |
-| Files And ABI Surface | C-VID binding, fixture and S17 ledgers. No ABI growth |
+| Objective | Review the DSP physical read loop, maximum transfer size and XP buffer ownership, COMPAT95 SFT residency, Win16 receipts and cleanup rules |
+| Non-goals | No original guest changes, new scheduler, global USER state or changed accounting |
+| Reference Baseline | Fixed XP a2f6d7c93, NT 58c663043 and read-only SoftPC |
+| Files And ABI Surface | DSP, COMPAT95, Win16 fixture, execution rules and S17 ledgers. No ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | XP controls, production linkage and targeted tests. Cached build, publication and full units on production change |
 | Expected Markers | Behavioral controls and full census |
@@ -24,7 +24,7 @@
 | Original Owner Request | Investigate paired restoration and minimal retained differences |
 | Similar-Issue Sweep | Original owners, production consumers and shared declarations |
 
-[P139](../etc/evidence/t495-s17-p139.md) unified SoftPC subset and NTCON ACK. Retained 1826 / 8630. Dual 117D30B4, units 1071, Full 36 + Win95 retry. [P140](../etc/evidence/t495-s17-p140.md) verified four CCPU points, one open. [P141](../etc/evidence/t495-s17-p141.md) SAS consolidation. Effective 1826 / 8617. Dual 4EA0F774, 1071 units. [P144](../etc/evidence/t495-s17-p144.md) effective 1826 / 8614. Dual 3F1FE242, 1075 units. [P145](../etc/evidence/t495-s17-p145.md) effective 1826 / 8613. Dual 534C5A88, 1075 units. Three production files since Full. [P143](../etc/evidence/t495-s17-p143.md) resolved five device points. [P142](../etc/evidence/t495-s17-p142.md) confirmed both PM widths.
+[P139](../etc/evidence/t495-s17-p139.md) unified SoftPC subset and NTCON ACK. Retained 1826 / 8630. Dual 117D30B4, units 1071, Full 36 + Win95 retry. [P140](../etc/evidence/t495-s17-p140.md) verified four CCPU points, one open. [P141](../etc/evidence/t495-s17-p141.md) SAS consolidation. Effective 1826 / 8617. Dual 4EA0F774, 1071 units. [P144](../etc/evidence/t495-s17-p144.md) effective 1826 / 8614. Dual 3F1FE242, 1075 units. [P145](../etc/evidence/t495-s17-p145.md) effective 1826 / 8613. Dual 534C5A88, 1075 units. [P146](../etc/evidence/t495-s17-p146.md) effective 1826 / 8611. Dual CF76CA27, 2274 units. Four production file touches since Full. [P143](../etc/evidence/t495-s17-p143.md) resolved five device points. [P142](../etc/evidence/t495-s17-p142.md) confirmed both PM widths.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 
