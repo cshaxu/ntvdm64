@@ -89,6 +89,17 @@ int main(void)
         CHECK(a.leases[i].active == 0u && a.leases[i].bounce == NULL && ma.bytes[i] == 0u);
     CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&a, lease, 1));
     CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
+    copied[0] = 0x51;
+    CHECK(!ccpu_guest_memory_copy(&a, a.epoch - 1u, 8, copied, 1, 1));
+    CHECK(ma.bytes[8] == 0);
+    CHECK(ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 1));
+    CHECK(ma.bytes[8] == 0x51 && mb.bytes[8] == 0x42);
+    copied[0] = 0;
+    CHECK(ccpu_guest_memory_copy(&b, b.epoch, 8, copied, 1, 0));
+    CHECK(copied[0] == 0x42 && ma.bytes[8] == 0x51);
+    ma.fail_read = 1;
+    CHECK(!ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 0));
+    ma.fail_read = 0;
     ca.guest_memory = &a; cb.guest_memory = &b;
     ca.state = cb.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&ca));

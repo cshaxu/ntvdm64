@@ -35,20 +35,16 @@ static __inline int fixture_lease_memory_begin(guest_memory_lease_context *owner
     return read && write && guest_memory_lease_begin(owner) &&
         fixture_memory_bind(owner, memory, read, write);
 }
-int fixture_guest_read(void *owner, uint32_t address, uint8_t *bytes, uint32_t count)
+int ccpu_guest_memory_transfer(guest_memory_lease_context *owner,
+    uint32_t address, uint8_t *bytes, uint32_t count, int write)
 {
     unsigned i;
-    for (i = 0; i < 2; ++i)
-        if (fixture_memory_bindings[i].owner == owner)
-            return fixture_memory_bindings[i].read(fixture_memory_bindings[i].memory, address, bytes, count);
-    return 0;
-}
-int fixture_guest_write(void *owner, uint32_t address, const uint8_t *bytes, uint32_t count)
-{
-    unsigned i;
-    for (i = 0; i < 2; ++i)
-        if (fixture_memory_bindings[i].owner == owner)
-            return fixture_memory_bindings[i].write(fixture_memory_bindings[i].memory, address, bytes, count);
+    for (i = 0; i < 2; ++i) {
+        struct fixture_memory_binding *binding = &fixture_memory_bindings[i];
+        if (binding->owner == owner)
+            return write ? binding->write(binding->memory, address, bytes, count)
+                         : binding->read(binding->memory, address, bytes, count);
+    }
     return 0;
 }
 #endif

@@ -1,0 +1,368 @@
+{
+  "decisions": {
+    "X01062": "Five declarations share one block. Three headers supply required types. The mapping call otherwise has no prototype. The worker private lease exports must match guest_memory_access.h.",
+    "X01063": "Physical hunk now consists solely of the XP line 65 correction. The headers are in X01062. No separate effective point.",
+    "X01083": "Keep external resolution beyond the low A20 span. Both CPU profiles fail the first mapped byte at 110000h on XP reversal. Removed redundant comment.",
+    "X01091": "XP PM word fallback returns 78h instead of 5678h in four projected cases. Current addon selector registration not established. Review reachability separately.",
+    "X01094": "XP PM dword fallback returns 78h instead of 12345678h in four projected cases. Current addon selector registration not established. Review reachability separately.",
+    "X01101": "Share one direction-aware SAS transfer for acquire, release and explicit epoch copy. Preserve owner, page preflight, slot and commit contracts. Further copy-path minimization open."
+  },
+  "counts": {
+    "proven": 1238,
+    "held": 212,
+    "verify": 376
+  },
+  "tracked": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "4a4beeac3ff4712beceb20125494bfe0b0b1493fdd8b82da470cdfcdd14ca149",
+    "tools/build/SourceProjection.cmake": "9bd0e9ebf9233785a6fd099b537e61747f0e7b44fe9779d1836e0f31a3ec64a2",
+    "test/support/guest_memory_provider.h": "17b495fac88c9d9c732e82694dd0d5fe61ba5146fd10e581ea41abe4d5361405",
+    "test/mvdm-host/dos/dem/dem_handle_io_test.c": "2d979e559f50ee9047659d1e68ff5b8ed3172a07d096c8ff221f882d5aab053f",
+    "test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c": "c3b2135bcf4193199528a9bd47eb80116523f7d733a030ae97b86b151b3412de"
+  },
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "0B5E023C2132D1ACB611DE6D01A15E22151629B6A09DE4BC273BD2939272C582"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "8BF19B72FAE2444998BFF3EAD791FF52903EF57583BFF64BA78D3CC82E7D8A04"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "4413E598D644C1CFA83536754B091C101CC86E3B12C57059DF1BBFB7184737C1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "AA742A42A2631D82026E230A88DEF7DC49425CA07D6F063F4B24DF1FA01D36B9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "72D8C3E7908A23F21AA8FB08797A7AD56DF42EA66EBABF106C94AEFA24D9A147"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "CAD0852BDCCD1748A3824A2F510806BFC755406A3126DEFA7606FD5A5645E3D0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "55DA4D263498D5A69D68C2B9C1B89EFD863E2B29678F8139DF1916BD8B6EE9B3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "5C71341A1E5AA30EA13104A0C79BB983F0FA1B0FEB440ED4BE073D1EE278D03F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C12BFC656CB430CB914A2C1A1BB8E03016FEE6BCAB693F755D3FF13CE4067F89"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "2413525F6003E55FD603656906D01CFAA8E87B2E3A58EED51C44180559544ED7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "7792E06336B6710381E54712E4143F85CF77CF7A50AAB996A9F98D1E5FB95F51"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "CE863BB793520A75133CC048B5E6F3FDC33C42A98475D3930FC26537D4DE636A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "9F4250AE1F3D5A7EDAFE88ABD004E4756D801E37826995EE94AC0D3118F69F75"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "D34A8F84D6DFB73EBA7EBD8DB5FD8E00F2FD095F2A7A40DC51BDC09476A7EC24"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "D34A8F84D6DFB73EBA7EBD8DB5FD8E00F2FD095F2A7A40DC51BDC09476A7EC24"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "0B5E023C2132D1ACB611DE6D01A15E22151629B6A09DE4BC273BD2939272C582"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "8BF19B72FAE2444998BFF3EAD791FF52903EF57583BFF64BA78D3CC82E7D8A04"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "4413E598D644C1CFA83536754B091C101CC86E3B12C57059DF1BBFB7184737C1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "AA742A42A2631D82026E230A88DEF7DC49425CA07D6F063F4B24DF1FA01D36B9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "72D8C3E7908A23F21AA8FB08797A7AD56DF42EA66EBABF106C94AEFA24D9A147"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "CAD0852BDCCD1748A3824A2F510806BFC755406A3126DEFA7606FD5A5645E3D0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "55DA4D263498D5A69D68C2B9C1B89EFD863E2B29678F8139DF1916BD8B6EE9B3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "5C71341A1E5AA30EA13104A0C79BB983F0FA1B0FEB440ED4BE073D1EE278D03F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "C12BFC656CB430CB914A2C1A1BB8E03016FEE6BCAB693F755D3FF13CE4067F89"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "2413525F6003E55FD603656906D01CFAA8E87B2E3A58EED51C44180559544ED7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "7792E06336B6710381E54712E4143F85CF77CF7A50AAB996A9F98D1E5FB95F51"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "CE863BB793520A75133CC048B5E6F3FDC33C42A98475D3930FC26537D4DE636A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "9F4250AE1F3D5A7EDAFE88ABD004E4756D801E37826995EE94AC0D3118F69F75"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "D34A8F84D6DFB73EBA7EBD8DB5FD8E00F2FD095F2A7A40DC51BDC09476A7EC24"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "D34A8F84D6DFB73EBA7EBD8DB5FD8E00F2FD095F2A7A40DC51BDC09476A7EC24"
+    ]
+  ],
+  "units": {
+    "passed": true,
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "preparationMs": 1670,
+    "buildMs": 219747,
+    "executionMs": 103596,
+    "elapsedMs": 269951
+  },
+  "runs": 1071,
+  "ab": {
+    "current-width": [
+      0,
+      "SAS BIOS 60 cases, 0 errors\r\n"
+    ],
+    "current-lease": [
+      0,
+      "LEASE_BOUNDARY_PASS checks=78\r\n"
+    ],
+    "candidate-width": [
+      0,
+      "SAS BIOS 60 cases, 0 errors\r\n"
+    ],
+    "candidate-lease": [
+      0,
+      "LEASE_BOUNDARY_PASS checks=78\r\n"
+    ],
+    "word-width": [
+      1,
+      "mode=0 mapped=0 op=1 access=0 value=00000078\r\nmode=1 mapped=0 op=1 access=0 value=00000078\r\nmode=2 mapped=0 op=1 access=0 value=00000078\r\nmode=3 mapped=0 op=1 access=2 value=00000078\r\nSAS BIOS 60 cases, 4 errors\r\n"
+    ],
+    "dword-width": [
+      1,
+      "mode=0 mapped=0 op=2 access=0 value=00000078\r\nmode=1 mapped=0 op=2 access=0 value=00000078\r\nmode=2 mapped=0 op=2 access=0 value=00000078\r\nmode=3 mapped=0 op=2 access=2 value=00000078\r\nSAS BIOS 60 cases, 4 errors\r\n"
+    ],
+    "drop-lease": [
+      1,
+      "LEASE_BOUNDARY_FAIL line=93 checks=35\r\n"
+    ]
+  },
+  "map": {
+    "486-prior": [
+      0,
+      " allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n",
+      " 0001:00001160       _c_GetPhyAdd               00402160 f   entry.obj"
+    ],
+    "486-live": [
+      0,
+      " allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n",
+      " 0001:00001160       _c_GetPhyAdd               00402160 f   entry.obj"
+    ],
+    "486-xp": [
+      1,
+      "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\nfailed: c_GetPhyAdd(first)==external\n",
+      " 0001:00001030       _c_GetPhyAdd               00402030 f   entry.obj"
+    ],
+    "386-prior": [
+      0,
+      " allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n",
+      " 0001:00001160       _c_GetPhyAdd               00402160 f   entry.obj"
+    ],
+    "386-live": [
+      0,
+      " allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nnative zero-size result, unaligned cross-reservation range and ordinary RAM preservation PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n",
+      " 0001:00001160       _c_GetPhyAdd               00402160 f   entry.obj"
+    ],
+    "386-xp": [
+      1,
+      "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\nfailed: c_GetPhyAdd(first)==external\n",
+      " 0001:00001030       _c_GetPhyAdd               00402030 f   entry.obj"
+    ]
+  },
+  "inc": {
+    "486all": [
+      0,
+      []
+    ],
+    "486physical_mapping_host": [
+      0,
+      []
+    ],
+    "486guest_location": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\guest_location.c(2111): error C2143: syntax error: missing ')' before 'const'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\guest_location.c(2111): error C2143: syntax error: missing '{' before 'const'"
+      ]
+    ],
+    "486host_context": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\host_context.c(2044): error C2143: syntax error: missing ')' before '*'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\host_context.c(2044): error C2143: syntax error: missing '{' before '*'"
+      ]
+    ],
+    "486guest_memory_access": [
+      0,
+      []
+    ],
+    "486guest_memory_lease": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\guest_memory_lease.c(1990): error C2143: syntax error: missing ')' before '*'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-486\\guest_memory_lease.c(1990): error C2143: syntax error: missing '{' before '*'"
+      ]
+    ],
+    "386all": [
+      0,
+      []
+    ],
+    "386physical_mapping_host": [
+      0,
+      []
+    ],
+    "386guest_location": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\guest_location.c(2111): error C2143: syntax error: missing ')' before 'const'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\guest_location.c(2111): error C2143: syntax error: missing '{' before 'const'"
+      ]
+    ],
+    "386host_context": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\host_context.c(2044): error C2143: syntax error: missing ')' before '*'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\host_context.c(2044): error C2143: syntax error: missing '{' before '*'"
+      ]
+    ],
+    "386guest_memory_access": [
+      0,
+      []
+    ],
+    "386guest_memory_lease": [
+      2,
+      [
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\guest_memory_lease.c(1990): error C2143: syntax error: missing ')' before '*'",
+        "O:\\repos.hobby\\ntvdm64\\build\\s17p273\\headers-386\\guest_memory_lease.c(1990): error C2143: syntax error: missing '{' before '*'"
+      ]
+    ]
+  },
+  "pp": {
+    "486allmvdm_softpc_physical_mapping_resolve": [
+      "int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,",
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "486allmvdm_softpc_guest_memory_acquire": [
+      "int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address,",
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ],
+    "486physical_mapping_hostmvdm_softpc_physical_mapping_resolve": [
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "486physical_mapping_hostmvdm_softpc_guest_memory_acquire": [
+      "int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address,",
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ],
+    "486guest_memory_accessmvdm_softpc_physical_mapping_resolve": [
+      "int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,",
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "486guest_memory_accessmvdm_softpc_guest_memory_acquire": [
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ],
+    "386allmvdm_softpc_physical_mapping_resolve": [
+      "int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,",
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "386allmvdm_softpc_guest_memory_acquire": [
+      "int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address,",
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ],
+    "386physical_mapping_hostmvdm_softpc_physical_mapping_resolve": [
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "386physical_mapping_hostmvdm_softpc_guest_memory_acquire": [
+      "int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address,",
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ],
+    "386guest_memory_accessmvdm_softpc_physical_mapping_resolve": [
+      "int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,",
+      "if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))"
+    ],
+    "386guest_memory_accessmvdm_softpc_guest_memory_acquire": [
+      "int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,",
+      "return mvdm_softpc_guest_memory_acquire(address + linear_base, byte_count, access,"
+    ]
+  }
+}

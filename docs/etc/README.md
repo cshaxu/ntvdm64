@@ -3580,3 +3580,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P138](evidence/t495-s17-p138.md) covers BIOS and mouse continuations.
 - [T495 S17 P139](evidence/t495-s17-p139.md) covers the unified SoftPC subset and NTCON ACK handoff.
 - [T495 S17 P140](evidence/t495-s17-p140.md) covers CCPU transfers and reset.
+- [T495 S17 P141](evidence/t495-s17-p141.md) covers SAS transfer consolidation.

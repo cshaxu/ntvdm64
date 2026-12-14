@@ -58,7 +58,6 @@
 #include <timer.h>
 #include <yoda.h>
 #include "compat/include/physical_mapping_host.h"
-
 #include "compat/include/guest_memory_access.h"
 #include "compat/include/guest_location.h"
 #include "compat/include/guest_memory_lease.h"
@@ -1284,7 +1283,6 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 {
 	IU8 *retVal;
 
-	/* MVDM-HOST-DIV-036: resolve original external host remaps. */
 	if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))
 		return(retVal);
 #line 1313
@@ -1965,23 +1963,15 @@ int mvdm_softpc_guest_memory_range_valid(uint32_t address,
     return 1;
 }
 
-int mvdm_softpc_guest_memory_read(void *context, uint32_t address,
-    uint8_t *bytes, uint32_t byte_count)
+static int ccpu_guest_memory_transfer(guest_memory_lease_context *context,
+    uint32_t address, uint8_t *bytes, uint32_t byte_count, int write)
 {
     (void)context;
-    if (!mvdm_softpc_guest_memory_range_valid(address,
-        byte_count, 0)) return 0;
-    if (byte_count != 0u) c_sas_loads(address, bytes, byte_count);
-    return 1;
-}
-
-int mvdm_softpc_guest_memory_write(void *context, uint32_t address,
-    const uint8_t *bytes, uint32_t byte_count)
-{
-    (void)context;
-    if (!mvdm_softpc_guest_memory_range_valid(address,
-        byte_count, 1)) return 0;
-    if (byte_count != 0u) c_sas_stores(address, (uint8_t *)bytes, byte_count);
+    if (!mvdm_softpc_guest_memory_range_valid(address, byte_count, write)) return 0;
+    if (byte_count) {
+        if (write) c_sas_stores(address, bytes, byte_count);
+        else c_sas_loads(address, bytes, byte_count);
+    }
     return 1;
 }
 
@@ -1995,7 +1985,7 @@ int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
     *bytes_out = NULL;
     lease = guest_memory_lease_prepare(context, address, byte_count, access);
     if (!lease) return 0;
-    if (byte_count && !mvdm_softpc_guest_memory_read(context, address, lease->bounce, byte_count)) {
+    if (byte_count && !ccpu_guest_memory_transfer(context, address, lease->bounce, byte_count, 0)) {
         guest_memory_lease_discard(lease);
         return 0;
     }
@@ -2010,8 +2000,8 @@ int ccpu_guest_memory_release(guest_memory_lease_context *context,
     int result;
     if (!guest_memory_lease_validate(context, lease)) return 0;
     result = commit == 0 || (lease->access & GUEST_MEMORY_ACCESS_WRITE) == 0u ||
-        lease->byte_count == 0u || mvdm_softpc_guest_memory_write(context, lease->address,
-            lease->bounce, lease->byte_count);
+        lease->byte_count == 0u || ccpu_guest_memory_transfer(context, lease->address,
+            lease->bounce, lease->byte_count, 1);
     guest_memory_lease_discard(lease);
     return result;
 }
@@ -2020,8 +2010,7 @@ int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
 {
     int result;
     if (!guest_memory_lease_copy_enter(context, epoch)) return 0;
-    result = write ? mvdm_softpc_guest_memory_write(context,address,bytes,byte_count)
-                   : mvdm_softpc_guest_memory_read(context,address,bytes,byte_count);
+    result = ccpu_guest_memory_transfer(context, address, bytes, byte_count, write);
     guest_memory_lease_copy_leave(context);
     return result;
 }
@@ -2138,6 +2127,4 @@ int mvdm_guest_location_release(mvdm_guest_location_lease *lease,
     memset(lease, 0, sizeof(*lease));
     return result;
 }
-
-
 #endif 				/* CCPU */

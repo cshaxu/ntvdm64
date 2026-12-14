@@ -576,3 +576,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P140
 
 [CCPU controls](../etc/evidence/t495-s17-p140.md) confirm four points and leave one partial. Effective 1826 / 8630. No product changes.
+
+## Reopened P141
+
+[SAS transfer](../etc/evidence/t495-s17-p141.md) removed 13 lines. Effective 1826 / 8617. Dual 4EA0F774, units 1071.
