@@ -484,6 +484,42 @@ or either specific branch was observed in installed VMM32.VXD.
 W95 pixels preceded both 50 ms callbacks. Shared VM time starvation
 does not imply identical repaint thresholds. No production change.
 
+#### P1 Win95 follow-up — installed VDD timer identified
+
+Used a private w95c copy with the installed VMM32.VXD and MLTITASK.386
+unchanged (SHA256 prefixes 2E88D5D2FA6A and 8E6E82AEB5E6). A local
+diagnostic CCPU logged the VDD timer setup instruction, delay, display
+context and callback entry. Evidence in build/t496-s8/p1/vddtest1/
+(late.txt, lags.txt, frames.txt, tap*.bmp). The runner exited 0 and
+removed its private stage. No original installation or product edits.
+
+All 16 single x inputs in windowed O:/WINNT/EDIT.EXE followed this order:
+
+1. C025172A loads callback C0252DA0 with EAX=5 for Set_VM_Time_Out.
+2. B800 readback confirms the next x, followed by host acknowledgement.
+3. C0252DA0 executes for the same display context C4D9F20C and DOS VM
+   3302097128 as the application BOPs.
+4. C0252E67 sets up the subsequent variable 50 or 200 ms timeout.
+5. Window sampling first sees the new x.
+
+The two setup sites are -0x1676 and +0xc7 from the callback, matching
+media VDD.VXD offsets 0xf98a and 0x110c7 relative to 0x11000. Both
+use VMM service 0x3d. The 5 ms path calls the previous timer cancellation
+routine before scheduling. Two extra callback/rearm pairs occurred
+between the two input series, outside the 16 measured intervals.
+
+Milliseconds per input (first 6 and next 10, based on host ticks):
+
+- Input to B800: 61 42 106 46 38 52 / 59 40 77 70 51 42 54 27 25 63
+- B800 to callback: 0 875 1078 265 422 16 / 0 531 656 375 688 1625 1094 1063 687 610
+- Callback to first positive sample: 507 563 431 491 352 474 / 259 302 386 532 390 337 496 451 383 442
+
+For key 12 the 5 ms request was at 103852593, B800 at 103852625,
+callback at 103854250, subsequent 200 ms request at the same tick,
+and visible by 103854587. Zero deltas indicate equal tick readings.
+The long variable wait precedes the callback. Later delivery and capture
+also cost time and have not been individually attributed.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
