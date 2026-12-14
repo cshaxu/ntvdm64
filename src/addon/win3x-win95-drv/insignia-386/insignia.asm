@@ -5,6 +5,10 @@ bits 32
     int 0x20
     dd 0x00010000 + %1
 %endmacro
+%macro vpicd_call 1
+    int 0x20
+    dd 0x00030000 + %1
+%endmacro
 %macro niddb_call 1
     mov eax,%1
     clc
@@ -112,6 +116,16 @@ control:
 .initial_cursor:
     cmp byte [mouse_claimed],0
     jne .ok
+    ; Ask only after the original virtual devices have initialized.
+    ; An exclusive request cannot displace another IRQ9 provider.
+    cmp dword [mouse_irq_handle],0
+    jne .refresh
+    mov edi,mouse_irq_descriptor
+    vpicd_call 1                    ; Virtualize_IRQ
+    jc .refresh
+    mov [mouse_irq_handle],eax
+    vpicd_call 9                    ; Physically_Unmask
+.refresh:
     call .update
     jmp .ok
 .focus:
@@ -153,11 +167,38 @@ control:
     niddb_call 0x0b
     jmp .ok
 .shutdown:
+    xor eax,eax
+    xchg eax,[mouse_irq_handle]
+    test eax,eax
+    jz .reset
+    vpicd_call 0x11                 ; Force_Default_Behavior
+.reset:
     ; Reuse the original NIDDB-only reset for this bounded companion.
     ; Original System_Exit additionally calls unavailable VDD instance-page
     ; marking cleanup. This addon registers no such VDD marks. See README.
     niddb_call 0x17
     jmp .ok
+
+; VPICD supplies the IRQ handle in EAX. Route to the display owner,
+; including full-screen DOS. Before focus or after retirement use Windows.
+mouse_irq:
+    push ebx
+    mov ebx,[display_vm]
+    test ebx,ebx
+    jnz .deliver
+    vmm_call 3                      ; Get_Sys_VM_Handle
+.deliver:
+    vpicd_call 2                    ; Set_Int_Request
+    pop ebx
+    clc
+    ret
+
+mouse_eoi:
+    push eax
+    vpicd_call 4                    ; Phys_EOI
+    pop eax
+    vpicd_call 3                    ; Clear_Int_Request
+    ret
 
 ; Protected-mode delivery can still see the system VM's low memory.
 ; Execute the existing V86 callback just as the mouse provider does.
@@ -228,6 +269,10 @@ insignia_ddb:
     db 'NIDDB   '
     dd 0x80000000
     dd control,0,0,0,0,0,0,0
+mouse_irq_handle: dd 0
+mouse_irq_descriptor:
+    dw 9,0
+    dd mouse_irq,0,mouse_eoi,0,0,500
 vm_offset: dd 0
 display_vm: dd 0
 mouse_segment: dw 0

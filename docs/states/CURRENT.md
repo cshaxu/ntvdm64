@@ -26,7 +26,7 @@
 
 [P89](../etc/evidence/t495-s17-p89.md) simplified SAS lease preparation. Retained 1835 / 8830. Single publication 8077097A. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S10 closed, S11 admitted](../proposals/proposal-win95-setup-installation-001.md).** Keep XP warnings. Retire first-login investigation after owner desktop acceptance. S11 P1 found a reset before either prompt. Diagnostic EDIT.COM exposed a host path and stale window. Restart stays manual. T495 retains the single local execution slot.
+**M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. Owner allowed dual host publication for P7 only. P2 mapped path, P3 repaint and P4 startup remain separate. T495 retains its packet.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

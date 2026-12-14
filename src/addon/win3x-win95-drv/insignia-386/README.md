@@ -79,3 +79,18 @@ exit with this addon and no diagnostic TSR. The host package is instrumented;
 mouse Exit, native payload mouse and full delivery gates remain open.
 
 T481 S3 candidate: Device_Init resolves the DOS-owned DOSWOWDATA.lpCDSBuffer through the existing ring-0 BOP, then registers the returned address and original CDS size as an ALWAYS_Field. The address is not a fixed guest offset; the host revalidates session and guest-memory epochs and reads the live DOS-owned pointer. A failed lookup or _AddInstanceItem returns initialization failure. Strict dual-DOS-VM distinct-directory/yield control passes in video480; real native command lifecycle, other DOS layouts and Win95 remain unqualified. This candidate is not yet published.
+
+## Display and IRQ9 ownership
+
+Windows can query an instanced INT33 provider without registering a VMD
+callback. In that case INSIGNIA follows display focus for DOS drawing. At
+VM initialization it requests exclusive IRQ9 delivery only when no callback
+owner or previous IRQ reservation exists. Failure leaves the existing IRQ
+provider alone. The physical handler reflects one request to the display
+owner or the system VM when there is no current display handle. The virtual
+EOI acknowledges the physical IRQ and clears that VM request. Retiring the
+display VM clears the handle. Shutdown and reboot return the reserved line
+to default behavior. No user input queue or guest version check is added.
+
+See [S11 P7](../../../../docs/etc/evidence/t496-s11-p7.md) for the
+windowed DOS control and the limits of the VM tests.

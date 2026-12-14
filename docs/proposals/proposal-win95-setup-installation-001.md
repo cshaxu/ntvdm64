@@ -317,6 +317,15 @@ boundary. Independent desktop repaint and Explorer issues are outside P5.
 
 [P6 delivery](../etc/evidence/t496-s11-p6.md) covers direct Win16 long-name opens during Me hardware installation.
 
+#### P7 — Mouse position and IRQ9 ownership
+
+[P7 evidence](../etc/evidence/t496-s11-p7.md) covers the desktop pointer jump repair. Keep pending INT33 reset
+and positioning ahead of relative movement. Let the display owner receive
+IRQ9 only where the guest has no existing mouse provider. Cover the two
+VMs, display switches, retirement, shutdown and existing-provider paths.
+Use cached build, publication, all units, Full and isolated guest checks.
+Do not change original guest files. P2 to P4 remain separate.
+
 ### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at

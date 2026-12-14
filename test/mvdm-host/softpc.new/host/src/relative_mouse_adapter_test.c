@@ -165,6 +165,24 @@ int main(void)
     receive(CONSOLE_MOUSE_MOVE,0,1000,0);
     assert(APPLY() && old_y==479);
     mvdm_softpc_mouse_cancel(&bridge);
+    /* A windowed DOS IRQ must not lend its 200-line bounds to the desktop. */
+    {
+        static MM_INSTANCE_DATA dos;
+        mouse_set_position(270,394);
+        receive(CONSOLE_MOUSE_MOVE,0,0,0);
+        assert(APPLY() && cursor_status.position.y==394);
+        mouse_instance_ptr=&dos;
+        bios_mode=3;current_video_mode=3;
+        virtual_screen.bottom_right.x=640;virtual_screen.bottom_right.y=200;
+        cursor_status.position.x=128;cursor_status.position.y=72;
+        receive(CONSOLE_MOUSE_MOVE,1,0,0);
+        assert(APPLY() && cursor_status.position.x==129 && cursor_status.position.y==72);
+        mouse_instance_ptr=&mouse_instance;
+        bios_mode=0x1b;
+        assert(APPLY() && cursor_status.position.x==270 && cursor_status.position.y==394);
+        assert(!counter.x && !counter.y);
+        mvdm_softpc_mouse_cancel(&bridge);
+    }
     puts("PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked");
     return 0;
 }

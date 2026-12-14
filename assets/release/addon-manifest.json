@@ -93,15 +93,15 @@
 {
   "acceptance" : "candidate",
   "architecture" : "i386-protected-mode",
-  "evidence" : "docs/etc/evidence/t496-s11-p5.md",
+  "evidence" : "docs/etc/evidence/t496-s11-p7.md",
   "file" : "insignia.386",
   "id" : "insignia-niddb",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/insignia-386/insignia.asm",
-  "sourceSha256" : "EB625FFD50A2AE923FF3BDE3D7408BC507EBA962EC5D7055F7855D9CF5231222",
-  "verifiedScope" : "VMD delegation and fallback display ownership. Me EDIT.COM and EDIT.EXE mode changes, Windows 3.0/3.1/95/98 windowed checks. See the evidence for coverage limits."
+  "sourceSha256" : "61AD3C3FD0EE99E96B43706A4778CB3A15EF8DFC2DD1D2D50947B63E1ECD0739",
+  "verifiedScope" : "VMD delegation, fallback IRQ9 routing, Me pointer movement and EDIT mode switches. See the evidence for earlier guest checks and coverage limits."
 ,
-"sha256":"6C8042FE75C2368B192DEC8F874AF2ADF9309FE23CA6779EC336E9DB6776FB7E"}
+"sha256":"4981D5A273F83E0B5B4010DFFED7D08488E79967D10325364B188905C2DF7CE4"}
 ,
 {
   "acceptance" : "candidate",

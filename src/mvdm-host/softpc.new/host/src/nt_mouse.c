@@ -2756,7 +2756,7 @@ static BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *cursor,MOUSE_VECTOR *co
     if(!mvdm_softpc_mouse_next(state,&input))return FALSE;
     /* These original reset calculations must use the selected instance too. */
     VirtualX=virtual_screen.bottom_right.x;VirtualY=virtual_screen.bottom_right.y;
-    if(input.action==CONSOLE_MOUSE_ENTER && !bFunctionZeroReset && !bFunctionFour) {
+    if(!bFunctionZeroReset && !bFunctionFour) {
         /* The base INT33 owner may have changed position since the last IRQ.
          * Its current guest position, not the host IRQ cache, seeds the route. */
         newF4x=cursor->position.x;newF4y=cursor->position.y;bFunctionFour=TRUE;
