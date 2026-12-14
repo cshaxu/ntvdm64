@@ -584,3 +584,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P142
 
 [Protected BIOS reads](../etc/evidence/t495-s17-p142.md) confirm both widths through the legacy B1 entry. Four targeted cases passed. Effective 1826 / 8617 unchanged.
+
+## Reopened P143
+
+[Device controls](../etc/evidence/t495-s17-p143.md) resolve five of six points. Effective 1826 / 8617 unchanged. No production changes.

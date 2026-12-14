@@ -1,0 +1,168 @@
+{
+  "counts": {
+    "proven": 1245,
+    "held": 212,
+    "verify": 369
+  },
+  "decisions": {
+    "X11175": "Empty drive SENSE needs ST3 drive/head and SUCCESS. Removing the pair fails 15/445 checks per CPU.",
+    "X08279": "The 32 KiB video ROM spans C0000-C7FFF. XP C5000 fails three UMB checks per CPU.",
+    "X02193": "Standard CGA painters need the shared CHAIN2 lane transform. Direct XP addressing fails 1024 pixel checks per CPU.",
+    "X02055": "Production linkage only. Reverting the single CCPU arm loses both LIM writers in the actual worker on both CPUs. No stock LIM mapping inferred.",
+    "X02297": "XP time_t conflicts with the selected long host_time definition on both workers (C2371). Keep local prototype, no global CRT change.",
+    "X01750": "Partial. Both QEV slots have consumers and removing the setFLAGS declaration gives C4013. Private vector storage and grouping still under review."
+  },
+  "base": "51da4adf9",
+  "effective": [
+    1826,
+    8617
+  ],
+  "runs": {
+    "386-disks_gfi_mpty-live": "GFI_OBJECT_CONTRACT checks=445 failures=0 callbacks=8",
+    "386-disks_gfi_mpty-xp": "GFI_OBJECT_CONTRACT checks=445 failures=15 callbacks=8",
+    "386-host_nt_umb-live": "UMB_OBJECT_CONTRACT checks=4244 failures=0 callbacks=6 notifies=2 boundary=0",
+    "386-host_nt_umb-xp": "UMB_OBJECT_CONTRACT checks=4244 failures=3 callbacks=7 notifies=2 boundary=0",
+    "386-cga-live": "PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114",
+    "386-cga-xp": "PLANAR_OBJECT_CONTRACT checks=182801 failures=1024 callbacks=26114 cases=26114",
+    "386-dos_emm_mngr-live": [
+      "linked"
+    ],
+    "386-dos_emm_mngr-xp": [
+      "original-ccpu386.lib(ccpusas4.obj) : error LNK2001: unresolved external symbol _LIM_w_write",
+      "original-ccpu386.lib(ccpusas4.obj) : error LNK2001: unresolved external symbol _LIM_b_write"
+    ],
+    "386-prototypes": {
+      "live": [
+        0,
+        []
+      ],
+      "809": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2079"
+        ]
+      ],
+      "810": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "811": [
+        0,
+        [
+          "C4013",
+          "C4013",
+          "C4013"
+        ]
+      ],
+      "812": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "814": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "816": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "xp": [
+        2,
+        [
+          "C2371"
+        ]
+      ]
+    },
+    "486-disks_gfi_mpty-live": "GFI_OBJECT_CONTRACT checks=445 failures=0 callbacks=8",
+    "486-disks_gfi_mpty-xp": "GFI_OBJECT_CONTRACT checks=445 failures=15 callbacks=8",
+    "486-host_nt_umb-live": "UMB_OBJECT_CONTRACT checks=4244 failures=0 callbacks=6 notifies=2 boundary=0",
+    "486-host_nt_umb-xp": "UMB_OBJECT_CONTRACT checks=4244 failures=3 callbacks=7 notifies=2 boundary=0",
+    "486-cga-live": "PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114",
+    "486-cga-xp": "PLANAR_OBJECT_CONTRACT checks=182801 failures=1024 callbacks=26114 cases=26114",
+    "486-dos_emm_mngr-live": [
+      "linked"
+    ],
+    "486-dos_emm_mngr-xp": [
+      "original-ccpu386.lib(ccpusas4.obj) : error LNK2001: unresolved external symbol _LIM_w_write",
+      "original-ccpu386.lib(ccpusas4.obj) : error LNK2001: unresolved external symbol _LIM_b_write"
+    ],
+    "486-prototypes": {
+      "live": [
+        0,
+        []
+      ],
+      "809": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2079"
+        ]
+      ],
+      "810": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "811": [
+        0,
+        [
+          "C4013",
+          "C4013",
+          "C4013"
+        ]
+      ],
+      "812": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "814": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "816": [
+        2,
+        [
+          "C4013",
+          "C4013",
+          "C2065"
+        ]
+      ],
+      "xp": [
+        2,
+        [
+          "C2371"
+        ]
+      ]
+    }
+  }
+}
