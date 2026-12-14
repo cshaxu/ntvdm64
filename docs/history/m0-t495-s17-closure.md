@@ -532,3 +532,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P128
 
 [COMMAND paths and WOW boot environment](../etc/evidence/t495-s17-p128.md) reviewed 11 points. Ledger 3366 / 34593, retained 1831 / 8654. S17 continues in P129.
+
+## Reopened P129
+
+[COMMAND native launch and return](../etc/evidence/t495-s17-p129.md) reviewed 12 points. Ledger 3366 / 34592, retained 1831 / 8653. S17 continues in P130.

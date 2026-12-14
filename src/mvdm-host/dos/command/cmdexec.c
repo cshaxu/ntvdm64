@@ -24,8 +24,7 @@
         (flags), (thread_id), #start_routine)
 #include "compat/include/command_process_binding.h"
 #include "compat/include/guest_fs.h" /* DIVERGENCE(T486): classify the guest-visible image. */
-#undef GetBinaryType
-#define GetBinaryType compat_fs_GetBinaryTypeA
+#define GetBinaryTypeA compat_fs_GetBinaryTypeA
 #line 18
 
 //*****************************************************************************
@@ -603,7 +602,7 @@ VOID cmdExec (VOID)
         mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE);
         mvdm_command_native_child_replace_command(Buffer);
 #line 578
-        cmdExec32 ((PCHAR)mvdm_command_native_child_command(),pEnv);
+        cmdExec32 (pCommandTail,pEnv);
     }
 
     return;

@@ -219,8 +219,27 @@ int main(int argc, char **argv)
         CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
         CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
         CHECK(tail && !strcmp(tail,"ordinary"));
+        {
+            const char *command=mvdm_command_native_child_command();
+            char large[125];
+            memset(large,'x',sizeof(large)-1);
+            large[sizeof(large)-1]=0;
+            CHECK(mvdm_command_native_child_replace_command(large));
+            CHECK(command==mvdm_command_native_child_command() && !strcmp(command,large));
+            CHECK(!mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
+            CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
+            CHECK(tail && !strcmp(tail,"ordinary"));
+            large[123]=0;
+            CHECK(mvdm_command_native_child_replace_command(large));
+            CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
+            CHECK(mvdm_command_native_child_replace_command("cmd /c test"));
+            CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
+            CHECK(tail && !strcmp(tail,large));
+            CHECK(mvdm_command_native_child_replace_command("ordinary"));
+        }
         CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
         CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_INTERACTIVE);
+        CHECK(!tail);
     }
     input.command_offset=100;input.environment_offset=400;input.standard_offset=800;
     input.default_drive=2;input.service=MVDM_COMMAND_SERVICE_EXECUTE;
