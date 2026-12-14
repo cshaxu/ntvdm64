@@ -2,4 +2,4 @@
 segment _LDATA
     dd prepare_request, path_buffer, operation, volume_capacity
     dd exec_pm, previous_pm, last_ax, last_cf, convert_find_times, attribute_output
-    dd copy_path, client_unicode, client_write, client_binary, encode_path
+    dd copy_path, client_unicode, client_write, client_binary, encode_path, control, direct21

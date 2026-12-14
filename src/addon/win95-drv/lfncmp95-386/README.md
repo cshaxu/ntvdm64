@@ -5,6 +5,10 @@ Win95/Win98/Me profile. It is not a complete LFN filesystem or DOS-return implem
 Original guest instructions and shared installations are unchanged. The current
 LFN candidate also requires its matching worker VDD exports.
 
+Direct Win16 INT 21h AX=716Ch opens and creates use the same file provider
+as Exec_PM_Int. Install the system VM vector before Win16 starts. Chain
+32-bit clients, VxD execution and all other functions to the saved vector.
+
 Protected-mode AX=7303h takes the caller's drive path through the existing
 character conversion and operation 17. CX must allow the 44-byte version-zero
 reply at ES:DI. DOS AH=36h and the FAT16 sector view retain their limits.

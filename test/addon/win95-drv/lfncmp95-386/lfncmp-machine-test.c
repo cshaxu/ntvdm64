@@ -1,6 +1,6 @@
 #include "machine.h"
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -15,6 +15,80 @@ static void owner_services(uc_engine *cpu, uint32_t vector, void *context)
     machine_set(cpu, UC_X86_REG_EDI, OWNER_THREAD);
     machine_set(cpu, UC_X86_REG_EIP, ip + 4);
     ++*calls;
+}
+
+typedef struct {
+    uint32_t entry;
+    unsigned setup, returns, owner;
+} direct_fixture;
+
+static void direct_services(uc_engine *cpu, uint32_t vector, void *context)
+{
+    direct_fixture *f = context;
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP);
+    CHECK(vector == 0x20);
+    switch (machine_get(cpu, ip)) {
+    case 0x1000c:
+        CHECK(f->setup == 0 && machine_reg(cpu, UC_X86_REG_ESI) == f->entry);
+        machine_set(cpu, UC_X86_REG_EAX, 0x003b03a2);
+        ++f->setup;
+        break;
+    case 0x10044:
+        CHECK(f->setup == 1 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+        machine_set(cpu, UC_X86_REG_ECX, 0x3b);
+        machine_set(cpu, UC_X86_REG_EDX, 0x3a6);
+        ++f->setup;
+        break;
+    case 0x10045:
+        CHECK(f->setup == 2 && machine_reg(cpu, UC_X86_REG_EAX) == 0x21);
+        CHECK(machine_reg(cpu, UC_X86_REG_ECX) == 0x3b && machine_reg(cpu, UC_X86_REG_EDX) == 0x3a2);
+        ++f->setup;
+        break;
+    case 0x10047:
+        CHECK(!f->owner && !f->returns);
+        machine_put(cpu, CLIENT + 0x2c, 0x202);
+        ++f->returns;
+        break;
+    default:
+        CHECK(f->returns == 1);
+        owner_services(cpu, vector, &f->owner);
+        return;
+    }
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void verify_direct(uc_engine *cpu, const uint32_t *offsets)
+{
+    static const struct { uint16_t flags, ax, action, selected; } cases[] = {
+        {0x1062, 0x716c, 0x12, 1}, {0x1062, 0x716c, 1, 1},
+        {0x1162, 0x716c, 1, 0}, {0x10e2, 0x716c, 1, 0}, {0x1062, 0x3d00, 1, 0}
+    };
+    direct_fixture f = { offsets[DIRECT21], 0, 0, 0 };
+    uc_hook hook;
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)direct_services, &f, 1, 0));
+    for (unsigned i = 0; i < 3; ++i) {
+        machine_set(cpu, UC_X86_REG_EAX, i ? 3 : 2);
+        machine_call32(cpu, offsets[CONTROL]);
+    }
+    CHECK(f.setup == 3);
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        f.returns = f.owner = 0;
+        machine_set(cpu, UC_X86_REG_EBP, CLIENT);
+        machine_set(cpu, UC_X86_REG_EBX, BUFFER);
+        machine_put(cpu, BUFFER, cases[i].flags);
+        machine_put_word(cpu, CLIENT + 0x14, cases[i].action);
+        machine_put_word(cpu, CLIENT + 0x1c, cases[i].ax);
+        machine_put(cpu, CLIENT + 0x24, 0x3a2);
+        machine_put_word(cpu, CLIENT + 0x28, 0x3b);
+        machine_put(cpu, CLIENT + 0x2c, 0x246);
+        machine_call32(cpu, offsets[DIRECT21]);
+        CHECK(f.returns == cases[i].selected && f.owner == 3u * cases[i].selected);
+        CHECK(machine_get(cpu, CLIENT + 0x24) == (cases[i].selected ? 0x3a2u : 0x3a6u));
+        CHECK(machine_word(cpu, CLIENT + 0x28) == 0x3b);
+        CHECK(machine_word(cpu, CLIENT + 0x1c) == (cases[i].selected ? 5 : cases[i].ax));
+        CHECK(machine_get(cpu, CLIENT + 0x2c) == (cases[i].selected ? 0x203u : 0x246u));
+    }
+    UC(uc_hook_del(cpu, hook));
 }
 
 static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
@@ -446,6 +520,7 @@ void run_lfncmp(machine_bytes payload)
     verify_packed_find_times(cpu, offsets);
     verify_attribute_output(cpu, offsets);
     verify_unicode_short_input(cpu, offsets);
+    verify_direct(cpu, offsets);
     UC(uc_close(cpu));
     puts("PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages");
 }

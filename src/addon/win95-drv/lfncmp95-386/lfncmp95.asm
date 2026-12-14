@@ -16,8 +16,59 @@ VMM_LEAVE_MUTEX equ 12fh
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 control:
+ cmp eax,2                       ; Init_Complete: reserve callback only
+ je allocate_direct
+ cmp eax,3                       ; Sys_VM_Init: system VM, before Win16 starts
+ je setup_direct
  cmp eax,1
  je initialize
+ jmp skip_direct
+allocate_direct:
+ pushad
+ mov esi,direct21
+ xor edx,edx
+ vmm_call 0ch                    ; Allocate_PM_Call_Back
+ mov [callback21],eax
+ popad
+ clc
+ ret
+setup_direct:
+ pushad
+ cmp word [old21cs],0
+ jne .done
+ mov eax,21h
+ vmm_call 44h                    ; Get_PM_Int_Vector
+ test cx,cx
+ jz .done
+ mov [old21cs],cx
+ mov [old21ip],edx
+ mov ecx,[callback21]
+ movzx edx,cx
+ shr ecx,16
+ jz .done
+ mov eax,21h
+ vmm_call 45h                    ; Set_PM_Int_Vector
+.done:
+ popad
+ clc
+ ret
+direct21:
+ cmp word [ebp+1ch],716ch
+ jne .forward
+ test dword [ebx],180h           ; VMStat_PM_Use32 | VMStat_VxD_Exec
+ jnz .forward
+ vmm_call 47h                    ; Simulate_Iret before updating client AX/CX/CF
+ mov eax,21h
+ jmp exec_pm
+.forward:
+ push eax
+ mov ax,[old21cs]
+ mov [ebp+28h],ax
+ mov eax,[old21ip]
+ mov [ebp+24h],eax
+ pop eax
+ ret
+skip_direct:
  cmp eax,23h
  je ioctl
  clc
@@ -1662,6 +1713,9 @@ lfncmp95_ddb:
  db 'LFNCMP95'
  dd 010000000h
  dd control,0,0,0,0,0,0,0
+callback21 dd 0
+old21cs dw 0
+old21ip dd 0
 previous_pm dd 0
 path_buffer dd 0
 stats:

@@ -315,6 +315,8 @@ This limits generalization to a clean desktop.
 drawing investigation. The Me DOS block is addressed at the V86 mouse
 boundary. Independent desktop repaint and Explorer issues are outside P5.
 
+[P6 delivery](../etc/evidence/t496-s11-p6.md) covers direct Win16 long-name opens during Me hardware installation.
+
 ### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at

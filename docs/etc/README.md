@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S11 P6](evidence/t496-s11-p6.md) records Win16 file creation during hardware installation.
+
 [T496 S11 P5](evidence/t496-s11-p5.md) records DOS mouse display ownership.
 
 [T496 S9 P3](evidence/t496-s9-p3.md) records XMS routing through Windows startup.
