@@ -1,0 +1,418 @@
+{
+  "decisions": {
+    "X00110": "Both DEM service entries require the numeric location and explicit buffer lifetime contract. XP pointer macros only resolve a start address. The CCPU range provider already exists and does not require a second storage owner.",
+    "X00111": "The read transaction needs the original DS:DX and a release handle until the pipe or file operation finishes. The local location retains a checked numeric address, not a borrowed host pointer. Sharing acquisition added a point without saving lines.",
+    "X00112": "A host read needs contiguous writable storage. Adjacent linear pages can have disjoint backing and a short read must preserve the unmodified tail. The CCPU lease preloads that tail. The XP direct-pointer control fails the split case.",
+    "X00113": "XP flush and free are no-ops here. Discard the read lease on failed positioning, file or pipe input before decoding DOS errors. Removing this release fails the fixture. An empty release after rejected acquisition is valid.",
+    "X00114": "Commit through SAS on successful read and report rejected commits as invalid addresses. Disabling commit fails five cases. A failed commit clears the wrapper before the common failure path.",
+    "X00115": "Keep the local write location and lease independent of the read buffer. Named pipe operations can wait. Shared global storage would conflate requests. A shared acquisition helper added a point without reducing effective lines.",
+    "X00116": "Stage the entire source before calling the synchronous file or pipe provider. XP can read unrelated adjacent physical bytes. The pointer alone cannot validate or assemble the range. A zero-byte pipe write must still reach the redirector.",
+    "X00117": "Original seek failure returns directly after demClientError. With a staged write that leaks the acquired slot. The isolated seek-only XP restoration failed. Keep the common release path.",
+    "X00118": "SetEndOfFile failure also owns the lease even at CX zero. Restoring that early return alone leaves an active slot. A late acquire would duplicate named-pipe handling.",
+    "X00119": "On successful truncate the XP return leaves AX unchanged. Release here, without repurposing writeSuccessExit which assigns the transferred count. Omission failed the zero-length case.",
+    "X00120": "Full disk is XP success with zero bytes. Keep its release distinct from error reporting and the normal count return. Omitting it leaves a live slot.",
+    "X00121": "Write errors from the file, redirector, seek and truncate converge here. The release is necessary on each acquired path. The real provider preserved the tested error codes. A finally scope changed cleanup order and increased generated work.",
+    "X00122": "Normal file and named-pipe completion both return the transferred count. Drop the read-only source once before returning. Omission failed. The SEH candidate grows code and adds per-call overhead; the split body increases XP lines."
+  },
+  "controls": {
+    "controls": {
+      "xp": [
+        1,
+        "cases=22 failures=7 altered=7"
+      ],
+      "current": [
+        0,
+        "cases=22 failures=0 altered=8"
+      ],
+      "seh": [
+        0,
+        "cases=22 failures=0 altered=4"
+      ],
+      "split": [
+        0,
+        "cases=22 failures=0 altered=4"
+      ],
+      "shared": [
+        0,
+        "cases=22 failures=0 altered=8"
+      ]
+    },
+    "sizes": {
+      "xp": [
+        0,
+        0,
+        6523,
+        131,
+        []
+      ],
+      "current": [
+        8,
+        20,
+        6648,
+        161,
+        []
+      ],
+      "seh": [
+        3,
+        15,
+        7101,
+        194,
+        [
+          "00000005: push        offset __sehtable$_demWrite",
+          "0000000F: mov         eax,dword ptr fs:[00000000h]",
+          "0000002A: mov         dword ptr fs:[00000000h],eax",
+          "0000009B: mov         dword ptr fs:[0],ecx",
+          "00000156: mov         dword ptr fs:[0],ecx"
+        ]
+      ],
+      "split": [
+        4,
+        25,
+        7307,
+        242,
+        []
+      ]
+    },
+    "all-sizes": {
+      "xp": [
+        0,
+        0,
+        6491,
+        131,
+        []
+      ],
+      "current": [
+        12,
+        43,
+        6648,
+        161,
+        []
+      ],
+      "seh": [
+        7,
+        38,
+        7101,
+        194,
+        [
+          "00000005: push        offset __sehtable$_demWrite",
+          "0000000F: mov         eax,dword ptr fs:[00000000h]",
+          "0000002A: mov         dword ptr fs:[00000000h],eax",
+          "0000009B: mov         dword ptr fs:[0],ecx",
+          "00000156: mov         dword ptr fs:[0],ecx"
+        ]
+      ],
+      "split": [
+        8,
+        48,
+        7307,
+        242,
+        []
+      ],
+      "shared": [
+        13,
+        43,
+        7013,
+        163,
+        []
+      ]
+    },
+    "lease": {
+      "current": [
+        269.005,
+        225.131,
+        213.678,
+        198.391,
+        208.825,
+        195.959,
+        192.999,
+        205.861
+      ],
+      "seh": [
+        267.205,
+        245.58,
+        259.442,
+        212.244,
+        211.935,
+        194.077,
+        256.542,
+        208.169
+      ],
+      "split": [
+        243.177,
+        324.345,
+        224.766,
+        225.068,
+        240.055,
+        181.979,
+        191.371,
+        227.3
+      ],
+      "shared": [
+        307.539,
+        321.504,
+        238.548,
+        193.418,
+        201.624,
+        174.837,
+        219.318,
+        208.765
+      ]
+    },
+    "pairs": {
+      "current": [
+        260.167,
+        200.357,
+        167.414,
+        188.268,
+        163.771,
+        177.666,
+        170.049,
+        200.913,
+        164.302,
+        169.561,
+        169.325,
+        167.849,
+        172.453
+      ],
+      "seh": [
+        250.17,
+        236.184,
+        189.401,
+        208.333,
+        191.53,
+        216.816,
+        190.908,
+        186.663,
+        180.77,
+        193.153,
+        182.528,
+        188.687,
+        191.053
+      ]
+    },
+    "negative": {
+      "current": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0"
+      ],
+      "skip-105": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=20"
+      ],
+      "skip-189": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=2"
+      ],
+      "skip-204": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=3"
+      ],
+      "skip-214": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=12"
+      ],
+      "skip-221": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=14"
+      ],
+      "no-commit": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=5"
+      ],
+      "seek-xp": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=12"
+      ],
+      "truncate-xp": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=1"
+      ]
+    }
+  },
+  "markers": [
+    "DEM_HANDLE_IO cases=22 failures=0",
+    "PASS guest-memory x86",
+    "DEM_HANDLE_IO cases=22 failures=0",
+    "PASS guest-memory x64"
+  ],
+  "timing": {
+    "preparationMs": 1040,
+    "buildMs": 160467,
+    "executionMs": 83441,
+    "elapsedMs": 193991
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "7A86D9A9B65B3434F2287401605398BDC83D96426E2A20D2C3CF5190044533B5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "4F45C5086128B0BE16417A5521ED064D5669BC8B75C09D61F747DBEDAD710779"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "56F095647738C2196DE0667BC9501BCB22818495BC43466A777B810DEDC22DAD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "C16D461626C97D9FB167720634F3EFC17167B6D5CBA159D06737FC20A09865A4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "3C79204B090A1316A71D74F2FFACD8D25D8634859BF87AC9465654A5ADA5F1FA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "D6BCC447897020858E7B0D9FA52BDF0B0C36DA049B08F4335B55DDD3AE31D2C3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "C9FB82FFFD2D11DA94C6C50BEB9A0CED69D639586F098B5EBA601F7F00071591"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "FF4B8AA44ED14ADB6D685BE848B60E0E598F907D6D152176B89B8C363DA4E839"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C57550F745970A1077753A6F097FAAC0647B89379F1A3ED81FF54007AF97A882"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "D77818F52D7D302524B2A79FC89F401898E83AD953D9E3B0BD9F2C46D0941B77"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "C4336FE297248B7A16D52CD966DE3E218D80F16B1D020387AEF55E2646168877"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "547131E6B877A47E46F150597A665662EFA012362B41DA3F18F3C273B2C42DE7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "B132E82A43271F6C0A021EE4C4D555CC5A1FF76D3F5199842736970B7B5DC160"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "72B4DCC5D4DEF301DD7977BB30548EB27824C56473929A62B71C2DB6190BB037"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "72B4DCC5D4DEF301DD7977BB30548EB27824C56473929A62B71C2DB6190BB037"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "7A86D9A9B65B3434F2287401605398BDC83D96426E2A20D2C3CF5190044533B5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "4F45C5086128B0BE16417A5521ED064D5669BC8B75C09D61F747DBEDAD710779"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "56F095647738C2196DE0667BC9501BCB22818495BC43466A777B810DEDC22DAD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "C16D461626C97D9FB167720634F3EFC17167B6D5CBA159D06737FC20A09865A4"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "3C79204B090A1316A71D74F2FFACD8D25D8634859BF87AC9465654A5ADA5F1FA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "D6BCC447897020858E7B0D9FA52BDF0B0C36DA049B08F4335B55DDD3AE31D2C3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "C9FB82FFFD2D11DA94C6C50BEB9A0CED69D639586F098B5EBA601F7F00071591"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "FF4B8AA44ED14ADB6D685BE848B60E0E598F907D6D152176B89B8C363DA4E839"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "C57550F745970A1077753A6F097FAAC0647B89379F1A3ED81FF54007AF97A882"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "D77818F52D7D302524B2A79FC89F401898E83AD953D9E3B0BD9F2C46D0941B77"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "C4336FE297248B7A16D52CD966DE3E218D80F16B1D020387AEF55E2646168877"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "547131E6B877A47E46F150597A665662EFA012362B41DA3F18F3C273B2C42DE7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "B132E82A43271F6C0A021EE4C4D555CC5A1FF76D3F5199842736970B7B5DC160"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "72B4DCC5D4DEF301DD7977BB30548EB27824C56473929A62B71C2DB6190BB037"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "72B4DCC5D4DEF301DD7977BB30548EB27824C56473929A62B71C2DB6190BB037"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "0151D4F4-41CE-4322-8608-B9F139215CB4",
+  "effective": {
+    "points": 1830,
+    "lines": 8642,
+    "proven": 1205,
+    "verify": 423,
+    "held": 202
+  }
+}

@@ -1016,6 +1016,8 @@ Object.assign(profiles, {
                 source: 'test/ntvdm-exe/session/guest_memory_lease_test.c' }),
             one('guest_memory_coordination_test', [], { copy: true, unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' }),
+            one('dem_handle_io_test', ['DEM_HANDLE_IO cases=22 failures=0'], { copy: true, unitComponent: 'mvdm-host',
+                source: 'test/mvdm-host/dos/dem/dem_handle_io_test.c' }),
             one('guest_location_test', [], { copy: true, unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c' })
         ], after: ['src/compat/guest_memory_lease.c', 'src/compat/guest_location.c',
@@ -1116,7 +1118,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
     for (const artifact of artifacts) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
     const inputs = [runner, ...(profile.after ?? []), ...Array.from(artifacts, file => path.resolve(repo, cache, file))];
     if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
-    if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
+    if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c', cache + '/dem-handle-io.inc', 'src/mvdm-host/dos/dem/demhndl.c');
     if (profile.redirector) {
         const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
         inputs.push(...source.sources.filter(({ object }) =>

@@ -544,3 +544,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P131
 
 [DEM drive and directory ownership](../etc/evidence/t495-s17-p131.md) reviewed 12 points. Ledger 3365 / 34581, retained 1830 / 8642. S17 continues in P132.
+
+## Reopened P132
+
+[DEM file buffer lifetime](../etc/evidence/t495-s17-p132.md) reviewed 13 points. Ledger 3365 / 34581, retained 1830 / 8642. S17 continues in P133.

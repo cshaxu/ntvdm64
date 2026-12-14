@@ -198,7 +198,12 @@ fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_bound
 fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources})
 fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c
   ${memory_provider_sources})
-add_custom_target(guest-memory DEPENDS guest_memory_lease_boundary_test
+ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
+  "VOID demRead (VOID)" "/* demChgFilePtr -" "" TRUE)
+fixture(dem_handle_io_test LINKDEFAULT test/mvdm-host/dos/dem/dem_handle_io_test.c ${memory_provider_sources})
+target_include_directories(dem_handle_io_test_objects PRIVATE "${CMAKE_BINARY_DIR}")
+target_compile_options(dem_handle_io_test_objects PRIVATE /std:c11)
+add_custom_target(guest-memory DEPENDS dem_handle_io_test guest_memory_lease_boundary_test
   guest_memory_lease_test guest_memory_coordination_test guest_location_test)
 fixture(redirector_async_publication_test LINK
   test/compat/redirector_async_publication_test.c
