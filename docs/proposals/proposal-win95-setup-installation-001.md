@@ -382,6 +382,48 @@ zero and both directories were independently confirmed absent. No release
 or installed profile was changed. Next isolate host input consumption,
 the VM text copy and the original Windows grabber repaint on one timeline.
 
+#### P1 causal checks — window refresh and pointer ownership
+
+Local evidence under build/t496-s8/p1/s12f through s12p uses diagnostic
+workers linked from cached objects. This is causal evidence, not release
+acceptance. Each copy has its own components.json, timing and frames.
+
+- s12f/g trace input, screen posts, guest BOP 13/14 and acknowledgement.
+  s12h/i additionally read the virtual B800 text row at acknowledgement.
+  W30 had ten x characters at tick 101436500 but wd12 was still blank at
+  101441463. W31 had ten at 101463531 and showed them by 101463727.
+  Plain W30 COMMAND echoed ten by its second sample (s12j).
+- MLTITASK command_apply_work applies the cells and returns to
+  Wait_Semaphore. The installed W30 WIN386.EXE VDDVGA references its
+  WindowUpdateTime value at LE-relative file offset 0x241d, with a
+  separate 100 ms branch, and calls Set_VM_Time_Out at 0x2436.
+  SYSINI3.TXT specifies a default of 50 ms. It counts VM execution.
+  In s12m the first and last key publications spanned 1438 ms of wall
+  time but Get_VM_Exec_Time advanced from 10357 to 10369. In s12n
+  W31 advanced 24670 to 25705 over 1500 ms. W30 slowlog.txt and y
+  frames show batches ending at VM times 10417 and 10466 about eight
+  real seconds apart. The different rate explains the long stale frame.
+- BLOCK_POLL (s12k) and WindowUpdateTime=1 (s12o) did not reliably cure
+  this. In s12l allowing bounded VM execution after each acknowledgement
+  produced all ten by the second sample, 558 ms after guest readback.
+  Do not ship that diagnostic loop. Investigate an event-driven window
+  update while keeping the counted wait and full-screen behavior.
+- The installed W30 VMD has the INT 2F 1607h BX=12 state query at
+  LE-relative file offset 0x14d7 (AX immediate), CX=0. W31 also has a
+  CX=1 callback query (0x14d1). s12h/i recorded only CX=0 on W30.
+  W31 obtained the callback, disabled DOS drawing and forwarded clicks
+  via operation 19. W30 instead entered Select COMMAND.
+- s12p recorded 12 EGA cursor draws at (0,0) with guest BIOS mode 3.
+  mouse_io.c cursor_display takes the mixed graphics/text path when
+  cursor_EM_disabled is clear. The top-left 8 by 20 pixels had zero
+  green excess pixels before EDIT and 36 after entry and movement
+  (G > R + 50). Omitting mouse_pointer_acquire in s12e removed the
+  artifact but did not forward clicks. Distinguish suppression from
+  button delivery. No evidence to change the original guest or XP mirror.
+- All eleven runners exited zero, cleanup.txt true, stage paths absent.
+  Some separate retirement helpers reported failure during runner cleanup.
+  No production edits or publication. S12 remains open.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at
