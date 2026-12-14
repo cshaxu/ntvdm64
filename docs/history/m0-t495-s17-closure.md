@@ -416,3 +416,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P99
 
 [Text traversal](../etc/evidence/t495-s17-p99.md) reviewed 20 incoming points. Ledger 3386 / 34761, retained 1851 / 8811. Single publication by owner instruction. S17 continues in P100.
+
+## Reopened P100
+
+[EGA controls](../etc/evidence/t495-s17-p100.md) verified 18 points. Ledger 3386 / 34761, retained 1851 / 8811. Single publication by owner instruction. S17 continues in P101.
