@@ -99,7 +99,8 @@ static int native_lifetime(void)
 int main(void)
 {
     HANDLE first = (HANDLE)(ULONG_PTR)0x11111111;
-    HANDLE replacement = (HANDLE)(ULONG_PTR)0x22222222;
+    /* Same low 14 bits as first, outside the XP native index range. */
+    HANDLE replacement = (HANDLE)(ULONG_PTR)0x22225111;
     WORD alias;
     WORD i;
 

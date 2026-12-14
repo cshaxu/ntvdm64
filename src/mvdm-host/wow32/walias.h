@@ -17,8 +17,6 @@ typedef HANDLE HAND32;
 #define _WALIAS_
 #include "wspool.h"
 #include "wowuserp.h"
-#include "compat/include/wow_gdi_alias.h"
-#line 20
 
 
 //

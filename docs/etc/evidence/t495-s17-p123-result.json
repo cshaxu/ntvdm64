@@ -1,0 +1,395 @@
+{
+  "decisions": {
+    "X06453": "Independent removals break private control indices in wcntl32, clipboard notification in wuclip, package paths in wkernel and thread type in wkman. Leaving _X86_ selects the unsupported native WOW stack. Retain the common preamble.",
+    "X06454": "wuwind and wuclass need procedure bindings. wumenu needs the parser declaration. Removing redirection compiles but imports native LoadMenuIndirectA instead of the task-aware parser. Keep pending an independent test of the enclosing profile guard.",
+    "X06463": "WOW32 entry bridge publishes both standard class callbacks. The binding needs canonical names even from numeric input and uses the table atom for native verification. XP classify only returns an index. Exposing the private STDCLASS layout or repeating its table in Compat would duplicate ownership.",
+    "X06464": "Restored XP. wow32_provider_private.h and forced wow_gdi_lifetime.h already declare the alias service before use. All 82 mirrored units and generated wowit.c have matching preprocessed bodies.",
+    "X06466": "XP reads FullUnique from an unpopulated ENTRYWOW table and requests task exit above a 14-bit native index. GDI16 and GDI32 must share worker alias ownership for full native handles. The reuse test now crosses 0x3fff.",
+    "X06481": "wcntl32 uses wow_message_heap32, wow_message_release32 and WOW_TEXT_MAPPED directly. Removal causes undeclared calls and an unknown ownership tag. Global inclusion would extend the dependency to unrelated units."
+  },
+  "controls": {
+    "headers-result": {
+      "wow32.c": "5c067013fadaab4e69b39479dd65ea80bc3b76e498afbd7e1f27c21ce4a028c6",
+      "wowtbl.c": "20bb151679fd4e75f6bc04dd124577bdddb27987cf7ed1655de5e0049ba793f1",
+      "intthunk.c": "48ef52c68fc48da7752b8f6f1011c04b7795f2155b4db412da145fdca7a9a3db",
+      "win95.c": "7b4a7a6b481fdf76628bd7d1c712b1c268a963ec5354c010eebcf53d6eb7af68",
+      "mapembed.c": "6ebdc527df7e99953738f5272d436a059b718e8acacaf6892395876f5b9ba087",
+      "walias.c": "fabf1475263539dfdc90a3a9beb2b214a2e812b018fbe4b9fbc853ce01294001",
+      "wstruc.c": "3f851dc517891e4108a278e35f588a446ad50b12053fbd432e9b7dd739864540",
+      "wcall16.c": "ff124a43b7bd0ba55690c9a3e7956f240e53780855e10869352988a3dd612905",
+      "wcall32.c": "241a5474363204518b202268c25143be577d7cf0cea3b645296d19cebf6cc621",
+      "wcntl32.c": "a621dd7c3dd0c03746e2075ae34f201225f06d05e0b73cb7cdb8dd8835f3eec4",
+      "wdde.c": "c60a5a3bbdb5c000a55afad760cc1cb5eb20e09db26e71df79a70299885a58fc",
+      "wres16.c": "06d7d0f3167ab08395baf9eb655e521436ac04edb63341e56fe4543e6944d020",
+      "wres32.c": "d2b4345639feb74d28979d4a89290a27ea34e06f3a0972f949a2dcb609e9b277",
+      "wmsg16.c": "89d30f558db3d80aeab7b3aa2e3a6f5e5e4b852bcbc33a91f0bf9801f8d30ee7",
+      "wmdisp32.c": "0755ffc489e65d6098acb6c2a2fe9a8632408450fc594c450a754981eb910364",
+      "wmsgbm.c": "ff3d63a266546e5cea9dab66e61306498309888b537572ee33677dc6f9f550aa",
+      "wmsgcb.c": "07339d59ba7778d6197ad4835105538f9a0aa6daac531640ca5509b4a4e0820c",
+      "wmsgem.c": "28751370c0b9874b67abef7b34fb323cd344e7fbb6c78f594bd1c2b6ec6c8287",
+      "wmsglb.c": "dc2f746ef96f9326846391119dca5b56ace3fbef9f807551a6c482209f8eb2f2",
+      "wmsgsbm.c": "c58b26811c1230ac2b41ad4bb920df6c9bd03002b3c49a5d45273cac1530d68c",
+      "wmtbl32.c": "91a339748faa0690169c1af1213968119b2aa02c96048b82c147f71e3a027333",
+      "wgdi31.c": "2afb39e9909e404aa914fd3fc895171a020c9477d25a6f0705e53cfa90e119b5",
+      "wgman.c": "defaefdaec8f887fcf2a25d56be9b0ea00fe10614da3927894cc741cf039ce83",
+      "wgdi.c": "1f97a9f9b32e016fbe3f1158be3493c8dccb422fd6299b6b38f3a0f5f9dd09fd",
+      "wgfont.c": "c700c9de156c27773e1c87028d33c54620c33bdeab2a3cfc2bf744da1629276f",
+      "wgmeta.c": "9a1f2c716574c8cdfde5998a7b53c4e3c3f490ff5074344ffe13f6d07bdcca32",
+      "wgpal.c": "4fc4e137a8b7a111b900e9fde3a7f51d8d289e29c766ed7df27d08308be24845",
+      "wgprnset.c": "7e13e770301aa77ce74898a750668f6dbe2da71bca67df5ce1920e1d1e91c01f",
+      "wgtext.c": "3590bd70de45467bf93e375d80d3cb6eafb08622a8d8186d94e90fc7c55a206f",
+      "wkbman.c": "7abb247e8a65be5a0998e45a1aa78b72399a6c7b81293c73b7ac26d0861cb313",
+      "wkmem.c": "86e5dc56e7c797f90f2777f29257c495921e0b01722c18124c86fde9bad88fb4",
+      "wkgthunk.c": "173fcb7da123cd8af3752af3342b59d62010b2fef136321370a131f51cc91566",
+      "wkman.c": "ceca9043108218e6069d05444c54fedf8a6a7eebe0a02f4652c75b28c16c5ffe",
+      "wkfileio.c": "bded12236edf79c63c281c12e2ae7b8f880ffe07d7b6560ab90e22e05a540c21",
+      "wkernel.c": "9fdbae514a9993905743efd3da7f32e8684ac1c3d31649f0aad76f79b9b51c37",
+      "wow32fax.c": "56af762204feb76d014aca44f010c93286eb9412e8d68ae51cc81eb521ace747",
+      "wsman.c": "ffc761937368dfaa15dae1be01af21c13971bb62211e4d41c318de5c504c1bf4",
+      "wshell.c": "fb411aec98886c19108cf161febd1e10fd758b5d7a713663f1cec20c2d60b07d",
+      "wuser31.c": "c85b61256d4a8cd0db41c80cf2cd754251aebaaaf4ac84d8f8ebcbd32fefbf7a",
+      "wuman.c": "b5197f7f6392131ed483ddaee30007e2b47fc8181baa99a2003fc239988c5654",
+      "wucaret.c": "f94201779a0fada4aeb9e3f6da6d709d47f2584db27799069f7451c8dfa2b176",
+      "wuclass.c": "e533c47c56bea27dab6b924326b22e1b33a39eeb7554fa00a4d83d47c51aa95f",
+      "wuclip.c": "2c12912e4342398d95d23c67192aeeb1ed33521b65cf38ddf81a528104c02cff",
+      "wucomm.c": "6194398ac9c34763965991a09ab771611c8f7328d7772a3daff747605f1feb60",
+      "wucursor.c": "7f133c4cf6e9079c203dadc51195dfcd542bcec7b9b1e8d61ad239b29a0c67df",
+      "wudlg.c": "6fc895a4b3aaffef079080858b096f91944f4f0e43ff729b93c4f8067bd12825",
+      "wuhook.c": "f86747ba9c57eb8003163a5bc3d203ccda5f258aec32410b5e94f9e48067a2a4",
+      "wulang.c": "7428bf6fe9bc51669b348f23d77b1c63a7eb7c330aa5fc798b463db9a14ab3f2",
+      "wumenu.c": "59674fcc32fc2a32bcd642d7cb632fe6f24314cb7f99384ddb766c5e684c406b",
+      "wumsg.c": "22626c3366afdbbd42775b586b5eb2e2c0a5255a8a865458c8e378e02e0848ad",
+      "wuser.c": "410b69680b0be6762b80c301c40844b40d0a71680d7edad5669e680242c3e94f",
+      "wutext.c": "78921cda6b14a028131c1dcc5df355f914990ca416b4f2f6b9b62158246b39e9",
+      "wutmr.c": "85d3f75b602a48bac7bc2af4e67f88042f40770ee03cecaed3687be1e4e0512a",
+      "wuwind.c": "b98096fec014c1caa98cb557583b7e45879798190e354ceed450b01db7063be6",
+      "wowhooks.c": "ee37db84083fed1e355742e8450f9f2d70de003dba659517de44525427b11a01",
+      "wdos.c": "d39062e3ddbd9af37ca2b6ddfc04015bc2dfd194e744929157d3c8a8f94bf1fd",
+      "wreldc.c": "7c21c9a0a7d9dabd519b61eb65ff9478fd9caec1ebed093cf248dded3fbfe828",
+      "wcuricon.c": "b87438d06ebc278d75450fc37874fc8d7dd32d2b9e37bc666ad3301ccd961a02",
+      "wsubcls.c": "cfe98613ff86486c601a6d0b86976b64019f25cc0b4db53a67daf3e07b8e9d1a",
+      "wmmedia.c": "b134323b831866aadb5535b47e68147ffaf962064e3032ff8e3babf3ee02ec0e",
+      "wmmedia1.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wmmedia2.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wmmstruc.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wmmstru1.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wmmstru2.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wmmalias.c": "c06b79d42e3d6624471ffcc52feba3d3e7d5e4b0f2a6995c83cd720c2ee6ef5e",
+      "walloc16.c": "a6d6ce32dc4ac5ad0ea5310a0c3310c9d6faa98ed666284e126d585a0b66c6b4",
+      "waccel.c": "e00d93df2db44b5ea268cc3fb08a0f0141f05da9df0733fe11cecb77d5d7932f",
+      "wsdata.c": "2a69e8f5d98d34a8f0539559dca7116e0d379c1f0d0f1da57a7785a90cf2393a",
+      "wsext.c": "edf4dfd6f58c89b0d4dc6b2e24476ff33fbae4a190f756fefc31460e446867e9",
+      "wsraw.c": "4b5b75ab69d405a17d44adedcdccdf28d1d21239eee79103aab0d67580b64b9e",
+      "wthman.c": "defaefdaec8f887fcf2a25d56be9b0ea00fe10614da3927894cc741cf039ce83",
+      "wcommdlg.c": "57f2a976d354b1f79b49e69de183552b42e194a3874287243dbecbfc2d166bd7",
+      "wheap.c": "37be42547de0461450896138396ad6f16087110adc4819e45581792feeac7366",
+      "wspool.c": "e72efbe934bab60a3321eac189316bf2dcea2045881a32f594e7bb3861b9bf9d",
+      "wusercli.c": "775c1a8c8bfc6cd07cc632e1927a2d2a318ee9442d56af553623d537dba48baf",
+      "wdib.c": "343303402ba148559f3890478670801f1ff6641b1f28853dd8be0933c01814d8",
+      "wole2.c": "1bc855f177a39cd9357e1d89513afa3fbeeff9f565429473d7d4d1e00c9601ca",
+      "wparam.c": "89f8b0a417d6098dc56f1ed8ee909217758b1113dc1394849094865e371fd42c",
+      "wnman.c": "435300b27a677d5ed82a7a276bfe5d0774eeda646a69523f8ff3c44cf7fa24ac",
+      "wwmman.c": "f3a56540d0883f3142ce46d780f6b7e68975eaffd0e56caade5d9cf2b63ba12f",
+      "wshimdb.c": "e3c093639fc3971cd71cb872c708cc958d5004733422e23d056fb9be47c1cb23"
+    },
+    "generated-result": {
+      "wowit.c": "57e8ed492c2395a4f1bf7eb29558a427d554584035ccf57d5ada6df6c6b5ba42"
+    },
+    "aux": [
+      "wstruc.c",
+      "wow_task_termination.c",
+      "wow32.c",
+      "wow32.c",
+      "wow_user_thunk_scope.c",
+      "wow32.c",
+      "wmmedia.c",
+      "wcall16.c",
+      "wcall16.c",
+      "wkfileio.c",
+      "task-close-controlled.c",
+      "wow_module_alias_fixture.c",
+      "wow_public_callback_rejection_fixture.c",
+      "wow_callback_abort_fixture.c",
+      "wow_common_dialog_callback_fixture.c",
+      "wow_dispatch_exception_fixture.c",
+      "wow_hook_callback_fixture.c",
+      "wow_idle_hook_fixture.c",
+      "wow_original_hook_cleanup_fixture.c",
+      "wow_original_menu_thunk_fixture.c",
+      "wow_public_memory_abi_fixture.c",
+      "wow_native_extension_boundary_fixture.c",
+      "wow_native_extension_boundary_fixture.c",
+      "wow_startup_td_fixture.c",
+      "wow_typed_procedure_callers.c",
+      "wow_user_thunk_scope_fixture.c",
+      "wow_thunk_macro_boundary.c",
+      "wow_thunk_macro_boundary.c",
+      "wow_generic_thunk_test.c"
+    ],
+    "results": {
+      "wcntl32now": 0,
+      "wcntl32decl": 2,
+      "wcntl32priv": 2,
+      "wcntl32clip": 0,
+      "wcntl32paths": 0,
+      "wcntl32ntps": 0,
+      "wcntl32x86": 2,
+      "wcntl32user": 0,
+      "wcntl32menu": 0,
+      "wcntl32redirect": 0,
+      "waliasnow": 0,
+      "waliaspriv": 0,
+      "waliasclip": 0,
+      "waliaspaths": 0,
+      "waliasntps": 0,
+      "waliasx86": 2,
+      "waliasuser": 0,
+      "waliasmenu": 0,
+      "waliasredirect": 0,
+      "wumenunow": 0,
+      "wumenupriv": 2,
+      "wumenuclip": 0,
+      "wumenupaths": 0,
+      "wumenuntps": 0,
+      "wumenux86": 2,
+      "wumenuuser": 0,
+      "wumenumenu": 2,
+      "wumenuredirect": 0
+    },
+    "more": {
+      "wuclipnow": 0,
+      "wuclipclip": 2,
+      "wuclippaths": 0,
+      "wuclipntps": 0,
+      "wuclipuser": 0,
+      "wkernelnow": 0,
+      "wkernelclip": 0,
+      "wkernelpaths": 2,
+      "wkernelntps": 0,
+      "wkerneluser": 0,
+      "wow32now": 0,
+      "wow32clip": 0,
+      "wow32paths": 2,
+      "wow32ntps": 0,
+      "wow32user": 2,
+      "wkmannow": 0,
+      "wkmanclip": 0,
+      "wkmanpaths": 0,
+      "wkmanntps": 2,
+      "wkmanuser": 2,
+      "wole2now": 0,
+      "wole2clip": 0,
+      "wole2paths": 0,
+      "wole2ntps": 2,
+      "wole2user": 0,
+      "wuwindnow": 0,
+      "wuwindclip": 0,
+      "wuwindpaths": 0,
+      "wuwindntps": 0,
+      "wuwinduser": 2,
+      "wudlgnow": 0,
+      "wudlgclip": 0,
+      "wudlgpaths": 0,
+      "wudlgntps": 0,
+      "wudlguser": 0,
+      "wuclassnow": 0,
+      "wuclassclip": 0,
+      "wuclasspaths": 0,
+      "wuclassntps": 0,
+      "wuclassuser": 2
+    },
+    "guard_same_imports": [
+      "dispatch_fixture.dir",
+      "lifecycle_menu_thunk.dir",
+      "lifecycle_original-hook-cleanup.dir",
+      "lifecycle_startup_td.dir",
+      "lifecycle_thunk-scope.dir",
+      "lifecycle_typed_callers.dir",
+      "obj_tests_wow-boundary-adapter_obj.dir",
+      "obj_wow32-dll_wow_task_termination_obj.dir",
+      "original_wstruc.dir",
+      "wow_task_close_controlled.dir"
+    ],
+    "alias": "WOW_GDI_NATIVE_LIFETIME_OK objects=224 selected-result failure dc metafile\nWOW_GDI_ALIAS errors=0"
+  },
+  "timing": {
+    "preparationMs": 1159,
+    "buildMs": 184376,
+    "executionMs": 95949,
+    "elapsedMs": 227279
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "47B11EEBC5292001DA43710E0E15EBFC12BEC7135D52457D7CC307998E3B9A01"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "1A2E5114B7461B3C7B5B5E7690BA6684D92BB3964D77A1C5E36F08AF3E052D08"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3A230E1511FC117B1186CC4FF8778EA4033EFF28880D2C71D32850CE19A283C6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "91DFEFB245AB54B0243A4327EC2DBCB5245201D07A5C2BDA65EB04179F43829E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "C84CBCB70A5E28FB5F835EFB4F24F50D914D86905C33F64C7419D7AC6D09DC4F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8F16CBB9070871BE86D5C4843F018E88DA12AD6168284CC89B08CD99C8BCD3DB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "B2AF81C1284B7D06FD7B5FE2690CAEF0A1601A542E04C00B8D7999706A0F3774"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "5FBB796EE4CE4DDEDC2C0C8DDCF0709DDB3077163869ADD6684C52F7F7B69058"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "5C47C2EF9AC7DDE650F6D46BAD3F0735714BFF33CC98DD7E0C252D49D51BAD7E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "3D94BC18C4ABB550C52961F20D1B120267B35D5898393AAB3B0B97FFD670DBAD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "FEBF460E319D458BCF1F84FF45D44317AD807A0DC9DB2332EFC9995B4E80CBC5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "DD6689340D439FD7CC2192797BFA33C389D931C3837C1F525B54F096B7C6E6DC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "E04F1490154FA1A273D1FA1A6BFFDD11CCE061027C84B04754774E2FB75C9B1A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "CAC498ADB4D40ED63DF5FBEF533A0493CBD1ABF97CFDCB1BEF25050872F32B57"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "CAC498ADB4D40ED63DF5FBEF533A0493CBD1ABF97CFDCB1BEF25050872F32B57"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "47B11EEBC5292001DA43710E0E15EBFC12BEC7135D52457D7CC307998E3B9A01"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "1A2E5114B7461B3C7B5B5E7690BA6684D92BB3964D77A1C5E36F08AF3E052D08"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "3A230E1511FC117B1186CC4FF8778EA4033EFF28880D2C71D32850CE19A283C6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "91DFEFB245AB54B0243A4327EC2DBCB5245201D07A5C2BDA65EB04179F43829E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "C84CBCB70A5E28FB5F835EFB4F24F50D914D86905C33F64C7419D7AC6D09DC4F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "8F16CBB9070871BE86D5C4843F018E88DA12AD6168284CC89B08CD99C8BCD3DB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "B2AF81C1284B7D06FD7B5FE2690CAEF0A1601A542E04C00B8D7999706A0F3774"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "5FBB796EE4CE4DDEDC2C0C8DDCF0709DDB3077163869ADD6684C52F7F7B69058"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "5C47C2EF9AC7DDE650F6D46BAD3F0735714BFF33CC98DD7E0C252D49D51BAD7E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "3D94BC18C4ABB550C52961F20D1B120267B35D5898393AAB3B0B97FFD670DBAD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "FEBF460E319D458BCF1F84FF45D44317AD807A0DC9DB2332EFC9995B4E80CBC5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "DD6689340D439FD7CC2192797BFA33C389D931C3837C1F525B54F096B7C6E6DC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "E04F1490154FA1A273D1FA1A6BFFDD11CCE061027C84B04754774E2FB75C9B1A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "CAC498ADB4D40ED63DF5FBEF533A0493CBD1ABF97CFDCB1BEF25050872F32B57"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "CAC498ADB4D40ED63DF5FBEF533A0493CBD1ABF97CFDCB1BEF25050872F32B57"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "C3DA33F3-A88A-4EE2-919E-445FBB272087",
+  "effective": {
+    "points": 1832,
+    "lines": 8672,
+    "proven": 1117,
+    "verify": 513,
+    "held": 202
+  }
+}
