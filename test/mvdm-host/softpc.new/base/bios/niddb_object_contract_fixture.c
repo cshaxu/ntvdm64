@@ -20,6 +20,8 @@ extern void virtual_swap_instance(void);
 extern int NIDDB_is_active(void);
 
 static uint32_t eax_value, ebx_value;
+static uint16_t cx_value;
+static unsigned registrations;
 static uint8_t current_virtual_byte;
 static int errors;
 static void **registered_instance;
@@ -35,13 +37,17 @@ static void termination_callback(void)
 uint32_t c_getEAX(void) { return eax_value; }
 uint32_t c_getEBX(void) { return ebx_value; }
 uint16_t c_getBX(void) { return (uint16_t)ebx_value; }
-uint16_t c_getCX(void) { return 0; }
+uint16_t c_getCX(void) { return cx_value; }
 uint16_t c_getDX(void) { return 0; }
 void c_setEAX(uint32_t value) { eax_value = value; }
 void c_setEDX(uint32_t value) { (void)value; }
 void c_setCF(uint32_t value) { if (value) ++errors; }
 uint8_t c_sas_hw_at(uint32_t address) { (void)address; return current_virtual_byte; }
-int c_SasRegisterVirtualSelectors(uint16_t a, uint16_t b) { (void)a; (void)b; return 1; }
+int c_SasRegisterVirtualSelectors(uint16_t a, uint16_t b) {
+    if (a != 0x0c || b != 0x14) ++errors;
+    ++registrations;
+    return 1;
+}
 void host_error(int code, int action, const char *text, ...)
 { (void)code; (void)action; (void)text; ++errors; }
 void ClearInstanceDataMarking(void) { }
@@ -116,6 +122,13 @@ int main(void)
     void **instance = NIDDB_Allocate_Instance_Data(16, NULL, termination_callback);
     uint32_t system_id, child_id;
     uintptr_t snapshot_address, system_address, child_address;
+    control(1, 0x0c);
+    cx_value = 0x14;
+    control(1, 0);
+    if (registrations) return 2;
+    control(1, 0x0c);
+    if (registrations != 1 || errors) return 2;
+    cx_value = 0;
     if (!instance || !*instance) return 2;
     registered_instance = instance;
     snapshot_address = (uintptr_t)*instance;
