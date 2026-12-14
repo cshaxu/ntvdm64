@@ -6,6 +6,23 @@
 #include <stddef.h>
 #include <string.h>
 
+/* CCPU polls the sticky bits after arithmetic with host traps masked. */
+static void check_exceptions(double a, double b, unsigned expected)
+{
+    double product;
+    unsigned flags;
+    HostClearExceptions();
+    assert(!(HostGetOverflowException() | HostGetUnderflowException() | HostGetPrecisionException()));
+    __asm {
+        fld a
+        fmul b
+        fstp product
+        fwait
+    }
+    flags = HostGetOverflowException() | HostGetUnderflowException() | HostGetPrecisionException();
+    assert(flags == expected);
+}
+
 int main(void)
 {
     const float singles[] = { 1.0f, -1.5f, 0.0f };
@@ -41,5 +58,9 @@ int main(void)
     assert(fp80.mant_hi == 0xc0000000u && fp80.mant_lo == 0);
     memcpy(&i64, integer, sizeof(i64));
     assert(i64.low_word == 0x12345678u && i64.high_word == -2);
+    check_exceptions(DBL_MAX, 2.0, _SW_OVERFLOW | _SW_INEXACT);
+    check_exceptions(DBL_MIN, DBL_MIN, _SW_UNDERFLOW | _SW_INEXACT);
+    check_exceptions(1.0 + DBL_EPSILON, 1.0 + DBL_EPSILON, _SW_INEXACT);
+    check_exceptions(1.5, 2.0, 0);
     return 0;
 }

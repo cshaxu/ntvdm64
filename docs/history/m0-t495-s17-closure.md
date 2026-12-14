@@ -364,3 +364,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P86
 
 [DDE controls](../etc/evidence/t495-s17-p86.md) covered seven groups. Ledger 3372 / 34798, retained 1835 / 8838. Single publication by owner instruction. S17 continues in P87.
+
+## Reopened P87
+
+[x87 controls](../etc/evidence/t495-s17-p87.md) covered fourteen groups. Ledger 3372 / 34798, retained 1835 / 8838. Single publication by owner instruction. S17 continues in P88.

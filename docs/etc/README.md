@@ -3521,3 +3521,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P84](evidence/t495-s17-p84.md) covers hook context and message lifetime.
 - [T495 S17 P85](evidence/t495-s17-p85.md) covers DDE packet rollback.
 - [T495 S17 P86](evidence/t495-s17-p86.md) covers nested DDE initiation.
+- [T495 S17 P87](evidence/t495-s17-p87.md) covers x87 layout and status.

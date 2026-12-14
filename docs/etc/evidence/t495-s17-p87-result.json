@@ -1,0 +1,512 @@
+{
+  "decisions": {
+    "X05012": "FP32 mantissa and exponent precede the sign on MSVC x86. XP field order changes FLD m32 of negative 1.5. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05013": "FP32 mantissa and exponent precede the sign on MSVC x86. XP field order changes FLD m32 of negative 1.5. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05014": "FP64HI bit order determines double sign and exponent. XP corrupts the upper word and multiplication. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05015": "FP64HI bit order determines double sign and exponent. XP corrupts the upper word and multiplication. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05016": "FP80SE needs exponent bits below the sign. The fixed negative extended operand reads a different exponent under XP. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05017": "FP80SE needs exponent bits below the sign. The fixed negative extended operand reads a different exponent under XP. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05018": "FP64 mant_lo must precede hiword. XP loads the fraction as the high half during conversion. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05019": "FP64 mant_lo must precede hiword. XP loads the fraction as the high half during conversion. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05020": "FPU_I64 needs low word first for positional BCD constants. FILD and FISTP survived but FBSTP of 123 produced wrong digits. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05021": "FPU_I64 needs low word first for positional BCD constants. FILD and FISTP survived but FBSTP of 123 produced wrong digits. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05022": "FP80 mant_lo must precede mant_hi. Reversing only these words changes extended to double conversion. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05023": "FP80 mant_lo must precede mant_hi. Reversing only these words changes extended to double conversion. Pair the insertion and deletion. Each alone duplicates or omits required fields.",
+    "X05025": "PostCheckOUP polls status after arithmetic. Restoring each control-word getter independently reports a false flag on exact FMUL.",
+    "X05026": "Clearing stale flags is required on sequential FMUL. XP unmasks traps. Removing explicit masking fails under a deliberately unmasked caller. Natural exposure to this incoming mask remains unverified."
+  },
+  "entries": {
+    "X05012": {
+      "id": "X01910",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 19,
+      "current_line": 19,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05013": {
+      "id": "X01911",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 20,
+      "current_line": 23,
+      "removed": 2,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05014": {
+      "id": "X01912",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 25,
+      "current_line": 27,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05015": {
+      "id": "X01913",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 26,
+      "current_line": 31,
+      "removed": 2,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05016": {
+      "id": "X01914",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 31,
+      "current_line": 35,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05017": {
+      "id": "X01915",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 32,
+      "current_line": 38,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05018": {
+      "id": "X01916",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 38,
+      "current_line": 44,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05019": {
+      "id": "X01917",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 39,
+      "current_line": 47,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05020": {
+      "id": "X01918",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 44,
+      "current_line": 52,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05021": {
+      "id": "X01919",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 45,
+      "current_line": 55,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05022": {
+      "id": "X01920",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "insert",
+      "original_line": 55,
+      "current_line": 65,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05023": {
+      "id": "X01921",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 56,
+      "current_line": 68,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05025": {
+      "id": "X01923",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 128,
+      "current_line": 116,
+      "removed": 3,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05026": {
+      "id": "X01924",
+      "path": "src/mvdm-host/softpc.new/host/inc/cfpu_def.h",
+      "kind": "replace",
+      "original_line": 132,
+      "current_line": 120,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "548f37647",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "B67D3A20-2337-4C81-85BC-392A7A3D0095",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "47021228B007E0D4732FC16F63A38E3830601C876B369ED5F19EFCA8B16327EE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "4D08BECC91736ECEF88CA4D69FC44FEA1323DDF0B258A4D202E16D160B556255"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "1F54DEFD97BF188D4F1D8392913D23CEE1BEF8DBBDE7895B77F836549D4C7FE2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "EC4C62D12D3B3592417AF3B28B93D03EFBC7B278BEE3B6553D8CA61F3961FC7F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "83E00DFAB607E487622FC1976E80FFD9AED0F83AE439258876F41DFACEE4F575"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "2393E1B4552BF91FBC3F9C9792997172414A06A84BC9ED47B9F8ED214EE75A2C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "B67A665BC7C2FC9DC1C2E04798E13F0ECF36383AAC3C01A5EBDAE9FF406C3854"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "0938A6A7B81C19E56432C99EBD2507C610C10BB7B57F8F80596BB2E13C841FDB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "81F558754EED7D2513EAD0A0C8212541E966231693B0FC30903EDB57DFDFA961"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "2983BC6B52C2A6E6A387C0FEF550A756049AB68F89BD0CD40779511AD3CB775B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "8ED66644D4A5DAAD1510EF150F76D1F47C2402AEE8F37C93AF436A58FFFFA8EC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "490A512C9F31755944A5A6D08A886C286F77AA4836F1C245ACA0A8894B332631"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "774219B49896A9C546D2BFFD6595E193AEF0AD75AC41F9AE6A2EA0758C50A278"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "233D1C71BEC0A0ED72B56CF301FA410E37CC7DF42A2B90F9CDB237758E6AF4A4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "233D1C71BEC0A0ED72B56CF301FA410E37CC7DF42A2B90F9CDB237758E6AF4A4"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1205,
+    "buildMs": 182418,
+    "executionMs": 99987,
+    "elapsedMs": 226431,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS native-contracts 198 runs",
+      "PASS addon 33 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7255
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 819,
+    "verify": 827,
+    "held": 189
+  },
+  "controls": {
+    "clear_only": {
+      "4": [
+        "0xc0000091",
+        ""
+      ]
+    },
+    "HostClearExceptions": {
+      "1": [
+        "0xc0000091",
+        ""
+      ],
+      "2": [
+        "0xc0000093",
+        ""
+      ],
+      "3": [
+        "0xc000008f",
+        ""
+      ],
+      "4": [
+        "0xc0000091",
+        ""
+      ]
+    },
+    "HostGetOverflowException": {
+      "0": [
+        "0x0",
+        "case=0 vector=-1 status=3808 data=4008000000000000"
+      ],
+      "2": [
+        "0x0",
+        "case=2 vector=-1 status=3828 data=0000000000000000"
+      ],
+      "3": [
+        "0x0",
+        "case=3 vector=-1 status=3828 data=3ff0000000000002"
+      ]
+    },
+    "HostGetUnderflowException": {
+      "0": [
+        "0x0",
+        "case=0 vector=-1 status=3810 data=4008000000000000"
+      ],
+      "3": [
+        "0x0",
+        "case=3 vector=-1 status=3830 data=3ff0000000000002"
+      ]
+    },
+    "HostGetPrecisionException": {
+      "0": [
+        "0x0",
+        "case=0 vector=-1 status=3820 data=4008000000000000"
+      ]
+    },
+    "xp": {
+      "0": [
+        "0x0",
+        "case=0 vector=-1 status=3802 data=4008000000000000"
+      ],
+      "1": [
+        "0x0",
+        "case=1 vector=-1 status=3802 data=ffffffff7fefffff"
+      ],
+      "2": [
+        "0xc0000093",
+        ""
+      ],
+      "3": [
+        "0xc000008f",
+        ""
+      ],
+      "4": [
+        "0x0",
+        "case=4 vector=-1 status=3802 data=ffffffff7fefffff"
+      ]
+    },
+    "mask_only": {
+      "5": [
+        "0x0",
+        "case=5 vector=-1 status=3820 data=4008000000000000"
+      ]
+    },
+    "FP32": {
+      "6": [
+        "0x0",
+        "case=6 vector=-1 status=3802 data=bff8000000000000"
+      ]
+    },
+    "FP64HI": {
+      "5": [
+        "0x0",
+        "case=5 vector=-1 status=3802 data=4008000000000000"
+      ],
+      "7": [
+        "0x0",
+        "case=7 vector=-1 status=3800 data=800007ff00100000"
+      ],
+      "9": [
+        "0x0",
+        "case=9 vector=-1 status=3802 data=3ff8000000000001"
+      ]
+    },
+    "FP80SE": {
+      "7": [
+        "0x0",
+        "case=7 vector=-1 status=3800 data=fff0000000000000"
+      ]
+    },
+    "FP64": {
+      "5": [
+        "0x0",
+        "case=5 vector=-1 status=3802 data=4008000000000000"
+      ],
+      "7": [
+        "0x0",
+        "case=7 vector=-1 status=3800 data=00100000bff80000"
+      ],
+      "9": [
+        "0x0",
+        "case=9 vector=-1 status=3802 data=3ff8000000000001"
+      ]
+    },
+    "FP80": {
+      "7": [
+        "0x0",
+        "case=7 vector=-1 status=3800 data=bff0000000180000"
+      ]
+    },
+    "FPU_I64": {
+      "10": [
+        "0x0",
+        "case=10 vector=-1 status=3800 data=a000000000000000"
+      ]
+    }
+  },
+  "softpc": "833ac624",
+  "layouts": {
+    "clear_only": "layout=0 clean_flags=0 sticky=8 after=0 missing=4",
+    "current": "layout=0 clean_flags=0 sticky=8 after=0 missing=0",
+    "FP32": "field_failure=36 field_failure=37 field_failure=36 field_failure=37 layout=4 clean_flags=0 sticky=8 after=0 missing=0",
+    "FP64": "field_failure=27 field_failure=38 field_failure=39 field_failure=38 field_failure=39 layout=5 clean_flags=0 sticky=8 after=0 missing=0",
+    "FP64HI": "field_failure=38 field_failure=39 field_failure=38 field_failure=39 layout=4 clean_flags=0 sticky=8 after=0 missing=0",
+    "FP80": "field_failure=28 field_failure=43 layout=2 clean_flags=0 sticky=8 after=0 missing=0",
+    "FP80SE": "field_failure=42 layout=1 clean_flags=0 sticky=8 after=0 missing=0",
+    "FPU_I64": "field_failure=30 field_failure=45 layout=2 clean_flags=0 sticky=8 after=0 missing=0",
+    "HostClearExceptions": "0xc000008e",
+    "HostGetOverflowException": "layout=0 clean_flags=4 sticky=8 after=0 missing=0",
+    "HostGetPrecisionException": "layout=0 clean_flags=1 sticky=8 after=0 missing=0",
+    "HostGetUnderflowException": "layout=0 clean_flags=2 sticky=8 after=0 missing=0",
+    "mask_only": "layout=0 clean_flags=0 sticky=8 after=8 missing=0",
+    "xp": "0xc000008e"
+  },
+  "stock": {
+    "0": [
+      "0x0",
+      "case=0 vector=-1 status=3800 data=4008000000000000"
+    ],
+    "1": [
+      "0x0",
+      "case=1 vector=-1 status=3828 data=7ff0000000000000"
+    ],
+    "2": [
+      "0x0",
+      "case=2 vector=-1 status=3830 data=0000000000000000"
+    ],
+    "3": [
+      "0x0",
+      "case=3 vector=-1 status=3820 data=3ff0000000000002"
+    ],
+    "4": [
+      "0x0",
+      "case=4 vector=-1 status=3828 data=7ff0000000000000"
+    ],
+    "5": [
+      "0x0",
+      "case=5 vector=-1 status=3800 data=4008000000000000"
+    ],
+    "6": [
+      "0x0",
+      "case=6 vector=-1 status=3800 data=bff8000000000000"
+    ],
+    "7": [
+      "0x0",
+      "case=7 vector=-1 status=3800 data=bff8000000100000"
+    ],
+    "8": [
+      "0x0",
+      "case=8 vector=-1 status=3800 data=41f0000000300000"
+    ],
+    "9": [
+      "0x0",
+      "case=9 vector=-1 status=3800 data=3ff8000000000001"
+    ],
+    "10": [
+      "0x0",
+      "case=10 vector=-1 status=3800 data=0000000000000123"
+    ],
+    "11": [
+      "0x0",
+      "case=11 vector=-1 status=3800 data=000000000000007b"
+    ]
+  },
+  "comparison": "Both CPU profiles identical. Controls record only differences from the linked stock object."
+}
