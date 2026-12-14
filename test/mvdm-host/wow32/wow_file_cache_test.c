@@ -65,6 +65,23 @@ int main(void) {
     for(int i=0;i<11;i+=2)FreeMapFileCache(files[i]);
     FlushMapFileCaches();CHECK(closes==11&&unmaps==11);
     for(int i=0;i<11;i++){FreeMapFileCache(files[i]);CHECK(CloseHandle(files[i]));}
+    /* Exercise every live/empty arrangement after lookup has reordered nodes. */
+    for(int i=0;i<11;i++)files[i]=make_file(i);
+    for(unsigned mask=0;mask<2048;mask++){
+        InitMapFileCache();closes=unmaps=count=0;
+        for(int i=0;i<11;i++){p=AllocMapFileCache();CHECK(W32MapViewOfFile(p,files[i]));}
+        Cache *nodes[11];p=gpCacheHead;
+        for(int i=0;i<11;i++){nodes[i]=p;p=p->next;}
+        for(int i=0;i<11;i++)if(!(mask&(1u<<i)))FreeMapFileCache(nodes[i]->file);
+        gpCacheHead=nodes[0];
+        for(int i=0;i<11;i++)nodes[i]->next=i==10?NULL:nodes[i+1];
+        FlushMapFileCaches();
+        CHECK(closes==11&&unmaps==11);
+        for(p=gpCacheHead;p&&count<12;p=p->next){CHECK(!p->file&&!p->mapping&&!p->view);count++;}
+        CHECK(count==11);
+        for(int i=0;i<11;i++)FreeMapFileCache(files[i]);
+    }
+    for(int i=0;i<11;i++)CHECK(CloseHandle(files[i]));
     InitMapFileCache();fail_view=1;closes=unmaps=0;
     failed_file=make_file(0);p=AllocMapFileCache();CHECK(!W32MapViewOfFile(p,failed_file));
     CHECK(ReadFile(failed_file,fallback,3,&read,NULL)&&read==3&&fallback[0]==2&&fallback[2]==4);

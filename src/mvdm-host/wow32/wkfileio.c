@@ -749,7 +749,7 @@ BOOL W32MapViewOfFile( PHMAPPEDFILEALIAS pCache, HANDLE hFile)
 
 VOID FlushMapFileCaches()
 {
-    PHMAPPEDFILEALIAS pCache, next;
+    PHMAPPEDFILEALIAS pCache;
 
     if (fCacheInit) {
         return;
@@ -761,12 +761,10 @@ VOID FlushMapFileCaches()
     dwTotalCacheBytes = dwTotalCacheAccess = 0;
 
     while (pCache != 0) {
-        next = pCache->hpfNext;
-#line 764
         if (pCache->hfile32 != 0) {
             FREEMAPFILECACHE(pCache->hfile32);
         }
-        pCache = next;
+        pCache = pCache->hpfNext;
     }
 }
 

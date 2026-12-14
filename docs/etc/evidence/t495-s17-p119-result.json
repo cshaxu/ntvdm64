@@ -1,0 +1,341 @@
+{
+  "decisions": {
+    "X06562": "XP local declaration compiled with /Gz but referenced _demClientErrorEx@12. The product map resolves _demClientErrorEx. Shared demexp.h supplies the actual cdecl declaration for both calls.",
+    "X06602": "Restored XP pointer declaration. Promotion changes links but does not destroy the node. Revisited prefix contains only cleared entries.",
+    "X06603": "Keep the null cursor condition alone. XP stopped before a live tail. All 2048 occupancy patterns passed with the original advancement and no snapshot.",
+    "X06604": "Restored XP link advancement. A promoted entry now leads through an empty prefix to the untouched suffix. No skipped live handles or repeat closes.",
+    "X06610": "Without this condition MSVC C4013 assumes int for WK32ICallProc32MakeCall. The selected callee is the DWORD x86 callpr32.asm implementation. Global i386 enables excluded kernel branches.",
+    "X06615": "The XP branch selects unsupported RISC under the production flags. The scoped build define selects the x86 assembly owner without enabling unrelated i386 source.",
+    "X06907": "Keep one zero byte count through common cleanup. Returning capacity fails on misses. Block-local result passed but duplicated VirtualFree and required a separate early return.",
+    "X06908": "The XP count is in bytes but WideCharToMultiByte consumes WCHARs. Unit correction alone loses truncated output. Keep bounded byte conversion and normalize failed count.",
+    "X06909": "XP return on nameless match leaked the query buffer. Restoring that return alone failed exactly that case. Break joins common release.",
+    "X06910": "Snapshot ownership ends after traversal for found, nameless and unmatched records. Return the conversion count only after a single release."
+  },
+  "controls": {
+    "xp": [
+      "mode=0 cap=10 n=6 atLimit=! alloc=1 free=0",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=0",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=0",
+      "mode=3 cap=10 n=6 atLimit=! alloc=1 free=0",
+      "mode=4 cap=10 n=6 atLimit=! alloc=2 free=1",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=6 atLimit=0 alloc=1 free=0",
+      "mode=0 cap=4 n=0 atLimit=! alloc=1 free=0",
+      "mode=0 cap=3 n=0 atLimit=! alloc=1 free=0",
+      "mode=0 cap=1 n=0 atLimit=! alloc=1 free=0",
+      "failures=9"
+    ],
+    "live": [
+      "mode=0 cap=10 n=3 atLimit=! alloc=1 free=1",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=3 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=4 cap=10 n=3 atLimit=! alloc=2 free=2",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=4 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=3 n=2 atLimit=! alloc=1 free=1",
+      "mode=0 cap=1 n=0 atLimit=! alloc=1 free=1",
+      "failures=0"
+    ],
+    "local": [
+      "mode=0 cap=10 n=3 atLimit=! alloc=1 free=1",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=3 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=4 cap=10 n=3 atLimit=! alloc=2 free=2",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=4 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=3 n=2 atLimit=! alloc=1 free=1",
+      "mode=0 cap=1 n=0 atLimit=! alloc=1 free=1",
+      "failures=0"
+    ],
+    "wide": [
+      "mode=0 cap=10 n=3 atLimit=! alloc=1 free=0",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=0",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=0",
+      "mode=3 cap=10 n=3 atLimit=! alloc=1 free=0",
+      "mode=4 cap=10 n=3 atLimit=! alloc=2 free=1",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=3 atLimit=! alloc=1 free=0",
+      "mode=0 cap=4 n=3 atLimit=! alloc=1 free=0",
+      "mode=0 cap=3 n=0 atLimit=! alloc=1 free=0",
+      "mode=0 cap=1 n=3 atLimit=! alloc=1 free=0",
+      "failures=9"
+    ],
+    "nofail": [
+      "mode=0 cap=10 n=3 atLimit=! alloc=1 free=1",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=3 cap=10 n=1 atLimit=! alloc=1 free=1",
+      "mode=4 cap=10 n=3 atLimit=! alloc=2 free=2",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=4 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=3 n=2 atLimit=! alloc=1 free=1",
+      "mode=0 cap=1 n=0 atLimit=! alloc=1 free=1",
+      "failures=1"
+    ],
+    "nameless": [
+      "mode=0 cap=10 n=3 atLimit=! alloc=1 free=1",
+      "mode=1 cap=10 n=0 atLimit=! alloc=1 free=0",
+      "mode=2 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=3 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=4 cap=10 n=3 atLimit=! alloc=2 free=2",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=4 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=3 n=2 atLimit=! alloc=1 free=1",
+      "mode=0 cap=1 n=0 atLimit=! alloc=1 free=1",
+      "failures=1"
+    ],
+    "capacity": [
+      "mode=0 cap=10 n=10 atLimit=! alloc=1 free=1",
+      "mode=1 cap=10 n=10 atLimit=! alloc=1 free=1",
+      "mode=2 cap=10 n=10 atLimit=! alloc=1 free=1",
+      "mode=3 cap=10 n=10 atLimit=! alloc=1 free=1",
+      "mode=4 cap=10 n=10 atLimit=! alloc=2 free=2",
+      "mode=5 cap=10 n=0 atLimit=! alloc=1 free=1",
+      "mode=0 cap=6 n=6 atLimit=! alloc=1 free=1",
+      "mode=0 cap=4 n=4 atLimit=! alloc=1 free=1",
+      "mode=0 cap=3 n=3 atLimit=! alloc=1 free=1",
+      "mode=0 cap=1 n=1 atLimit=! alloc=1 free=1",
+      "failures=9"
+    ],
+    "oldcache": [
+      "FAIL line=54 remaining==0",
+      "FAIL line=54 closes==count&&unmaps==count",
+      "FAIL line=56 SetFilePointer(files[i],0,NULL,FILE_CURRENT)==(DWORD)(3+i)",
+      "FAIL line=66 closes==11&&unmaps==11",
+      "WOW_FILE_CACHE checks=49773 failures=2052"
+    ],
+    "livecache": [
+      "WOW_FILE_CACHE checks=49773 failures=0"
+    ],
+    "newcache": [
+      "WOW_FILE_CACHE checks=49773 failures=0"
+    ],
+    "genericdecl": "wkgthunk.c(575): warning C4013: 'WK32ICallProc32MakeCall' undefined; assuming extern returning int",
+    "wkgthunkold": " #error:  Unsupported RISC generic thunk configuration",
+    "wkgthunki386": " #error:  i386 kernel WOW profile is not supported"
+  },
+  "milliseconds": {
+    "livecache": [
+      107.674,
+      94.318,
+      95.853,
+      87.609,
+      103.89,
+      100.519,
+      103.506,
+      98.325,
+      106.084,
+      105.597
+    ],
+    "newcache": [
+      104.954,
+      91.57,
+      84.5,
+      99.202,
+      96.656,
+      93.957,
+      88.329,
+      109.61,
+      99.914,
+      110.878
+    ]
+  },
+  "owners": [
+    "0001:00019aa0       _FindMapFileCache@4        1001aaa0 f   wkfileio.c.obj",
+    "0001:00019b00       _FlushMapFileCaches@0      1001ab00 f   wkfileio.c.obj",
+    "0001:00019bb0       _FreeMapFileCache@4        1001abb0 f   wkfileio.c.obj",
+    "0001:00035f40       _GetHtaskAliasProcessName@12 10036f40 f   wole2.c.obj",
+    "0001:00037c30       _WK32ICallProc32MakeCall@12 10038c30 f   callpr32.asm.obj",
+    "0001:00087535       _demClientErrorEx          10088535 f   ntvdm:ntvdm.exe"
+  ],
+  "references": {
+    "wdos XP": "_demClientErrorEx@12",
+    "wdos current": "_demClientErrorEx"
+  },
+  "timing": {
+    "preparationMs": 1115,
+    "buildMs": 155843,
+    "executionMs": 94137,
+    "elapsedMs": 200490
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "3CCB3B571C7E8F27219BD78CC91A8E91629FC74C088444167675010D641C38AF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "22AE9D9F86F1600169D3C735CE202A8BFB0A8E4AF6FA9EDE006BDC95A67EA274"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "C08F8B0F528491463C7891D92ED7B69AF54892DD244A7E18120AE51AAC234110"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "2A601CB6435F946324F7BFDDF7FA231B7721100DF46561E87B2D8A9AF4A5DBD5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E25128FEB7E89FE9E2A29496613FAF7F07084FD7EBAFE9E4E10F16F7AA4306B6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "7328DFB5CE1C70D6439EBA46D492C7399E1BDA202B12B3CB8991530404B7E23F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "A1025975AB0B1E75B40C4D40C85ECBE35C365E08110405BFCB628237A91C1331"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "D67A921A2C0D7FC52E455B62BDBED16664FFF72EC18EBE2E811EF270917BCC0A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "6A65D42FF09C2608513E87180043C355EB5AC1ECB99F8D35354299F939F53982"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "FCC9354A53FD66E0BD44F80982B9370D10CB0AB2480AE03A1B6D8C7640D8BA45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "439C7727B654A5071A4AD723AE971D01345BE8C8CB2726EEE9C257D63441C59D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "1D3CD0189770A9933EC39CF40A5A869210D330E8F8F595C96F27198A981ADD7C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "B6FFAE6B045D6E871EF21A599EF59F98EFC5A9AEFA00C976FBFF44A44ACC30EE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "6FBFA54A755BC46541841E7C23262925B8A5EA51DBDFEC7177A891D2C0247BE2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "6FBFA54A755BC46541841E7C23262925B8A5EA51DBDFEC7177A891D2C0247BE2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "3CCB3B571C7E8F27219BD78CC91A8E91629FC74C088444167675010D641C38AF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "22AE9D9F86F1600169D3C735CE202A8BFB0A8E4AF6FA9EDE006BDC95A67EA274"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "C08F8B0F528491463C7891D92ED7B69AF54892DD244A7E18120AE51AAC234110"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "2A601CB6435F946324F7BFDDF7FA231B7721100DF46561E87B2D8A9AF4A5DBD5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "E25128FEB7E89FE9E2A29496613FAF7F07084FD7EBAFE9E4E10F16F7AA4306B6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "7328DFB5CE1C70D6439EBA46D492C7399E1BDA202B12B3CB8991530404B7E23F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "A1025975AB0B1E75B40C4D40C85ECBE35C365E08110405BFCB628237A91C1331"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "D67A921A2C0D7FC52E455B62BDBED16664FFF72EC18EBE2E811EF270917BCC0A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "6A65D42FF09C2608513E87180043C355EB5AC1ECB99F8D35354299F939F53982"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "FCC9354A53FD66E0BD44F80982B9370D10CB0AB2480AE03A1B6D8C7640D8BA45"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "439C7727B654A5071A4AD723AE971D01345BE8C8CB2726EEE9C257D63441C59D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "1D3CD0189770A9933EC39CF40A5A869210D330E8F8F595C96F27198A981ADD7C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "B6FFAE6B045D6E871EF21A599EF59F98EFC5A9AEFA00C976FBFF44A44ACC30EE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "6FBFA54A755BC46541841E7C23262925B8A5EA51DBDFEC7177A891D2C0247BE2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "6FBFA54A755BC46541841E7C23262925B8A5EA51DBDFEC7177A891D2C0247BE2"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "BD3E1999-80DF-4C3B-AF69-4F7FB11EDA73",
+  "effective": {
+    "points": 1834,
+    "lines": 8678,
+    "proven": 1089,
+    "verify": 544,
+    "held": 201
+  }
+}
