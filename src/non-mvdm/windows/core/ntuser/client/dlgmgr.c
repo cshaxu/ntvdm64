@@ -509,13 +509,13 @@ LRESULT DefDlgProcWorker(
         goto DoCleanup;
     }
 
-    if (wow_dialog_host_get(hwnd, DWL_DLGPROC, fAnsi) != 0) {
+    if ((pfn = (DLGPROC)(LONG_PTR)wow_dialog_host_get(hwnd, DWL_DLGPROC, fAnsi)) != NULL) {
         /* Bug 234292 - joejo
          * Since the called window/dialog proc may have a different calling
          * convention, we must wrap the call and, check esp and replace with
          * a good esp when the call returns. This is what UserCallWinProc* does.
         */
-        result = wow_dialog_host_call(hwnd, message, wParam, lParam, fAnsi);
+        result = wow_dialog_host_call(pfn, hwnd, message, wParam, lParam, fAnsi);
 #line 514
 
         /*
@@ -1506,7 +1506,7 @@ HANDLE h)
 {
     UserAssert(pfn16GlobalFree != NULL);
 
-    (*pfn16GlobalFree)(LOWORD(h));
+    (*pfn16GlobalFree)(LOWORD(HandleToUlong(h)));
 }
 
 /* Copyright (c) 1985-95, Microsoft Corporation.
@@ -1551,7 +1551,6 @@ PWND _GetDlgItem(
 
 BOOL WINAPI wow_original_dialog_set_pointer(PWND state, PDLG dialog)
 {
-    C_ASSERT(sizeof(void *) == 4);
     C_ASSERT(offsetof(DIALOG, resultWP) == sizeof(WND));
     C_ASSERT(offsetof(DIALOG, pdlg) == sizeof(WND) + sizeof(LONG));
     C_ASSERT(offsetof(DIALOG, unused) == sizeof(WND) + 2 * sizeof(LONG));

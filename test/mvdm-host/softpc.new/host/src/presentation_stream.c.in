@@ -21,7 +21,7 @@
 #define RegisterConsoleVDM(...) (step('R'), textBufferSize.X == 80 && textBufferSize.Y == 50)
 
 typedef unsigned char UTINY;
-static struct { DWORD ScreenState, ModeType, Focus; HANDLE FocusEvent, ActiveOutputBufferHandle; } sc;
+static struct { DWORD ScreenState, ModeType, Focus; int PC_W_Height, PC_W_Width; HANDLE FocusEvent, ActiveOutputBufferHandle; } sc;
 static COORD textBufferSize;
 static CONSOLE_SCREEN_BUFFER_INFO ConsBufferInfo;
 static int ConsoleNoUpdates, ConsoleInitialised, stdoutRedirected, ConTopLine, ConVGAHeight;
@@ -70,6 +70,16 @@ static int ntvdm_console_video_async(int active) { step('V'); return active && !
 static void nt_mark_screen_refresh(void) { step('F'); }
 static void nt_cursor_size_changed(int x, int y) { step('T'); }
 
+#define MAX_CONSOLE_WIDTH 80
+#define MAX_CONSOLE_HEIGHT 50
+#define MIN(a,b) ((a)<(b)?(a):(b))
+#define get_host_char_height() 8
+#define get_pix_char_width() 8
+static int now_width, now_height, resized_width, resized_height;
+static void select_paint_routines(void) {}
+static void nt_change_mode(void) {}
+static void resizeWindow(int w, int h) { resized_width=w; resized_height=h; }
+
 @CALLBACK@
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"failed line %d: %s\n",__LINE__,#x); return 1; } } while (0)
@@ -104,6 +114,15 @@ int main(void)
                 for (int path = DIRECT; path <= BYPASS; ++path)
                     if (exercise(path)) return 1;
     }
+    CHECK(textBufferSize.X==MAX_CONSOLE_WIDTH && textBufferSize.Y==MAX_CONSOLE_HEIGHT);
+    sc.PC_W_Height=25*8;
+    sc.PC_W_Width=40*8;
+    textResize();
+    CHECK(now_width==40 && now_height==25 && resized_width==40 && resized_height==25);
+    sc.PC_W_Height=60*8;
+    sc.PC_W_Width=132*8;
+    textResize();
+    CHECK(now_width==80 && now_height==50 && resized_width==80 && resized_height==50);
     puts("PASS stream exit enables windowed updates before route selection");
     return 0;
 }

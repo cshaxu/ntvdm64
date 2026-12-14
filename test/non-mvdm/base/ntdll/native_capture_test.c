@@ -21,7 +21,7 @@ int main(void)
     CHECK(CsrPortHeap!=NULL);
     /* Run each width once and verify the same contract after buffer reuse. */
     for(round=0;round<2;++round)for(count=1;count<=9;++count) {
-        PCSR_CAPTURE_HEADER capture=CsrAllocateCaptureBuffer(count, 256);
+        PCSR_CAPTURE_HEADER capture=CsrAllocateCaptureBuffer(count, round ? count * (count + 1) / 2 : 256);
         PVOID values[9]={0};
         CHECK(capture!=NULL);if(!capture)continue;
         CHECK(((ULONG_PTR)capture->FreeSpace%sizeof(void *))==0);

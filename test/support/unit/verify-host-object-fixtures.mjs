@@ -677,8 +677,10 @@ Object.assign(profiles, {
     },
     'planar-painter': {
         unitComponent: 'mvdm-host', worker: true, timeout: 120000, freezeAfterBuild: true, cases: [
-            one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114'], {
+            one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114',
+                'TEXT_STRIDE cases=14 failures=0'], {
                 name: 'normal', copy: true, map: [
+                    mapOwner('nt_text', 'nt_cga.obj'),
                     ...['std', 'big', 'huge'].flatMap(scale => [
                         ...['med', 'hi'].map(family => mapOwner('nt_ega_' + family + '_graph_' + scale, 'nt_ega.obj')),
                         mapOwner('nt_cga_colour_med_graph_' + scale, 'nt_cga.obj')

@@ -628,3 +628,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P153
 
 [Mapping release and USER ownership](../etc/evidence/t495-s17-p153.md) restore four XP points. Effective 1813 / 8511. Dual 17985969, 1079 units and Full 37/37.
+
+## Reopened P154
+
+[Text and dialog changes](../etc/evidence/t495-s17-p154.md) restore XP pitch and bound text dimensions. Effective 1815 / 8514. Dual 25242641, 1079 units and WOW controls.

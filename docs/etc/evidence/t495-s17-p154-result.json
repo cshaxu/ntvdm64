@@ -1,0 +1,972 @@
+{
+  "base": "5d032ddf7",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1423,
+    "held": 211,
+    "verify": 181
+  },
+  "effective": [
+    1815,
+    8514
+  ],
+  "physical": [
+    3092,
+    33135
+  ],
+  "withTemplates": [
+    3350,
+    34439
+  ],
+  "controls": {
+    "dialog": {
+      "nt": "8d7528e9a",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "status": 0,
+      "cases": {
+        "msvc-x86-spc386-release-obj_opennt-user_control-body-dlgmgr_obj": {
+          "baseline": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "candidate": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "same": true
+        },
+        "msvc-x86-spc486-release-ccache-obj_opennt-user_control-body-dlgmgr_obj": {
+          "baseline": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "candidate": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "same": true
+        },
+        "msvc-x86-release-obj_opennt-user_control-body-dlgmgr_obj": {
+          "baseline": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "candidate": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "same": true
+        },
+        "msvc-x86-release-control_original_dlgmgr": {
+          "baseline": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "candidate": "857f98b958f549c051be26b9ccb782b36bbc8e5da3e2fa1271289255dc904a16",
+          "same": true
+        },
+        "msvc-x86-release-control_dialog_memory": {
+          "baseline": "05172fa32bf4dbebf0f9c7a0217997a86d5b93e8ee05a9a3fa64f2ce3a321831",
+          "candidate": "05172fa32bf4dbebf0f9c7a0217997a86d5b93e8ee05a9a3fa64f2ce3a321831",
+          "same": true
+        },
+        "msvc-x86-release-control_dialog_finalization_layout": {
+          "baseline": "d1a23c97859832812ce67732702afed4be6aebb64dc4faf2760eb76eb8bbb53f",
+          "candidate": "d1a23c97859832812ce67732702afed4be6aebb64dc4faf2760eb76eb8bbb53f",
+          "same": true
+        }
+      },
+      "note": "Direct independent CL only. Same unit.c and unit.obj, SHA256 excluding COFF timestamp bytes 4:8."
+    },
+    "dialog/new": {
+      "base": "5d032ddf74c5c3916dabe01dfbfcd41b09d6a427",
+      "files": {
+        "src/non-mvdm/windows/core/ntuser/client/dlgmgr.c": "bcfbeabe71dc9ca50b904c1d1781681010b513377bf781cc9dbfac0a502e9aab",
+        "src/compat/wow_dialog_procedure_bindings.c": "2ea4e37fcc1167f733a35772ca02d30fbb951a119918162665c20a27c96b3e64",
+        "src/compat/include/wow_dialog_procedure_bindings.h": "6191cf9447283b13904b9714b11e410a386a999229eafdd4f7079a0d024030d5",
+        "test/integration/wow-controls/wow_dialog_keyboard_lifetime_fixture.c": "b6286f796450f5a5cab3fe2fa4f7c6f27efd02e64f58401978f80be4ae60b081",
+        "test/integration/wow-controls/wow_dialog_native_owner_probe.c": "0943e2dd86af1a04f088159a6c358387b3d2a894a545fd7a276cf0bc90b49678"
+      },
+      "compile": {
+        "msvc-x86-spc386-release-mgr": "obj_opennt-user_control-body-dlgmgr_obj",
+        "msvc-x86-spc386-release-host": "obj_compat_wow_dialog_procedure_bindings_obj",
+        "msvc-x86-spc486-release-ccache-mgr": "obj_opennt-user_control-body-dlgmgr_obj",
+        "msvc-x86-spc486-release-ccache-host": "obj_compat_wow_dialog_procedure_bindings_obj",
+        "msvc-x86-release-mgr": "obj_opennt-user_control-body-dlgmgr_obj",
+        "msvc-x86-release-host": "obj_compat_wow_dialog_procedure_bindings_obj",
+        "original_dlgmgr": "control_original_dlgmgr",
+        "dialog_procedure_adapter": "control_dialog_procedure_adapter",
+        "keyboard_lifetime_fixture": "control_keyboard_lifetime_fixture",
+        "dialog_native_owner_probe": "control_dialog_native_owner_probe",
+        "dialog_initialization_adapter": "control_dialog_initialization_adapter",
+        "reread": "control_dialog_procedure_adapter"
+      },
+      "tests": {
+        "native_owner_probe": {
+          "exit": 0,
+          "summary": "WOW_DIALOG_NATIVE_OWNER errors=0 iterations=64 callbacks=320 terminal=32",
+          "failures": 0,
+          "sha256": "00cbc6219d295e1a198d366e35ff7d530bdd17d0c9f2015694617c1bc07cb38b"
+        },
+        "keyboard_lifetime_fixture": {
+          "exit": 0,
+          "summary": "original-keyboard-lifetime failures=0",
+          "failures": 0,
+          "sha256": "a7ddd07f50c66fd43ea75340c947afbb84d34ba4c71c47eee6aad1e9b50ef834"
+        },
+        "initialization_fixture": {
+          "exit": 0,
+          "summary": "WOW_DIALOG_INITIALIZATION errors=0 cases=14 depth=0",
+          "failures": 0,
+          "sha256": "52b2948339a357b8c2f343f9a1be6d5d8afd283a2ff2892ebcbecdb68b7871af"
+        },
+        "negative": {
+          "exit": 1,
+          "summary": "WOW_DIALOG_NATIVE_OWNER errors=64 iterations=64 callbacks=320 terminal=32",
+          "failures": 64,
+          "sha256": "a4b4130f6c31064ca04cf09811e48fb6ce33414b2a9c655eeaefd88b62859a1b"
+        }
+      }
+    },
+    "video": {
+      "base": "8d7528e9aaf3dae0330f5c186ae44672fe65053b",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "sha256_lf": {
+        "current": "41f722a2f1be6157d19ed95087d7b0348ae964363ba13254537285f259e6746c",
+        "xp_text": "ec1357d139f98d0bad944fdf5dbb5f6589899c69562e47bc39ebb577cd8b00de",
+        "start_only": "aaa2be4d2973c9313d2f4d3831474a4a250ed7a8fcc6ca04e93464db3e2d4f1e",
+        "step_only": "5d87f84dffa867b241b318c2bf7eb7de4c556b1dee6ebd10cf6fddabb929dc19",
+        "candidate": "7a777f94acb885172005f821b29f94b9e9f368708776c28245c41b261f35c0cb"
+      },
+      "scope": "Direct MSVC worker objects with actual planar fixture flags, controlled text plane, pixel conversion, invalidation recorder, no guest. xp_text restores four XP hunks of nt_text only. Standard tests use nonzero row, row step, combined partial, whole screen, bottom edge. Wide/tall tests use padded arrays, not an actual undersized allocation. Last three controls cap now_width/now_height only.",
+      "results": {
+        "486": {
+          "current": {
+            "bad_bytes_40": [
+              40,
+              40,
+              45,
+              4320,
+              96
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              528,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "xp_text": {
+            "bad_bytes_40": [
+              20,
+              30,
+              38,
+              2967,
+              48
+            ],
+            "bad_bytes_80": [
+              20,
+              330,
+              338,
+              5947,
+              344
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              439,
+              319,
+              638
+            ]
+          },
+          "start_only": {
+            "bad_bytes_40": [
+              0,
+              40,
+              40,
+              4320,
+              48
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "step_only": {
+            "bad_bytes_40": [
+              40,
+              0,
+              80,
+              0,
+              96
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              528,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "candidate": {
+            "bad_bytes_40": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "386": {
+          "current": {
+            "bad_bytes_40": [
+              40,
+              40,
+              45,
+              4320,
+              96
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              528,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "xp_text": {
+            "bad_bytes_40": [
+              20,
+              30,
+              38,
+              2967,
+              48
+            ],
+            "bad_bytes_80": [
+              20,
+              330,
+              338,
+              5947,
+              344
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              439,
+              319,
+              638
+            ]
+          },
+          "start_only": {
+            "bad_bytes_40": [
+              0,
+              40,
+              40,
+              4320,
+              48
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "step_only": {
+            "bad_bytes_40": [
+              40,
+              0,
+              80,
+              0,
+              96
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              528,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          },
+          "candidate": {
+            "bad_bytes_40": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "bad_bytes_80": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "outside_logical_plane": [
+              0,
+              208,
+              3200
+            ],
+            "producer_clipped_bad_bytes": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "video/resize2": {
+      "base": "5d032ddf74c5c3916dabe01dfbfcd41b09d6a427",
+      "nt_cga_lf": "78908676ef2483ef8119a70559779e15a537bc17359de336919231bbd919cdb4",
+      "nt_graph_lf": "c9c0000253066bc0af2fe873efc8e4043c922e5a7a20166c0ee9376e76e190d5",
+      "scope": "Complete candidate TUs compiled separately. Projected actual textResize body with original MIN, nt_fulsc.h MAX constants and registration dimensions. Both tests use 80 pitch + corrected last cell predicates. current = original graph, cap = candidate graph. Controlled select/change/resizeWindow and invalidate callbacks, padded 80x50 logical plane, real candidate nt_cga.obj. No guest.",
+      "results": {
+        "486": {
+          "current": {
+            "unregistered": "zero registration 80 25",
+            "normal_mismatch": 0,
+            "oversize_mismatch": [
+              208,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            "oversize_pad": [
+              0,
+              208,
+              3200,
+              3408,
+              0,
+              8
+            ],
+            "edge_cases": [
+              [
+                132,
+                25,
+                79,
+                1,
+                3,
+                1,
+                13225,
+                8,
+                0,
+                1,
+                79,
+                1,
+                81,
+                1
+              ],
+              [
+                80,
+                60,
+                1,
+                49,
+                2,
+                3,
+                8060,
+                0,
+                16,
+                1,
+                1,
+                49,
+                2,
+                51
+              ]
+            ]
+          },
+          "cap": {
+            "unregistered": "zero registration 80 25",
+            "normal_mismatch": 0,
+            "oversize_mismatch": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "oversize_pad": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "edge_cases": [
+              [
+                132,
+                25,
+                79,
+                1,
+                3,
+                1,
+                8025,
+                0,
+                0,
+                1,
+                79,
+                1,
+                79,
+                1
+              ],
+              [
+                80,
+                60,
+                1,
+                49,
+                2,
+                3,
+                8050,
+                0,
+                0,
+                1,
+                1,
+                49,
+                2,
+                49
+              ]
+            ]
+          }
+        },
+        "386": {
+          "current": {
+            "unregistered": "zero registration 80 25",
+            "normal_mismatch": 0,
+            "oversize_mismatch": [
+              208,
+              0,
+              0,
+              0,
+              8,
+              0
+            ],
+            "oversize_pad": [
+              0,
+              208,
+              3200,
+              3408,
+              0,
+              8
+            ],
+            "edge_cases": [
+              [
+                132,
+                25,
+                79,
+                1,
+                3,
+                1,
+                13225,
+                8,
+                0,
+                1,
+                79,
+                1,
+                81,
+                1
+              ],
+              [
+                80,
+                60,
+                1,
+                49,
+                2,
+                3,
+                8060,
+                0,
+                16,
+                1,
+                1,
+                49,
+                2,
+                51
+              ]
+            ]
+          },
+          "cap": {
+            "unregistered": "zero registration 80 25",
+            "normal_mismatch": 0,
+            "oversize_mismatch": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "oversize_pad": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "edge_cases": [
+              [
+                132,
+                25,
+                79,
+                1,
+                3,
+                1,
+                8025,
+                0,
+                0,
+                1,
+                79,
+                1,
+                79,
+                1
+              ],
+              [
+                80,
+                60,
+                1,
+                49,
+                2,
+                3,
+                8050,
+                0,
+                0,
+                1,
+                1,
+                49,
+                2,
+                49
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "server": {
+      "rounds": [
+        "256",
+        "count * (count + 1) / 2"
+      ],
+      "input": "C463C7A67009002044999CC374B2848A2DF6E0E4CC0DDC512A67E69466633AB2",
+      "checks": [
+        {
+          "variant": "current",
+          "arch": "x86",
+          "expected": 0,
+          "output": [
+            "native capture bits=32 checks=451 failures=0; original allocation/table/cleanup"
+          ],
+          "cachedCaptureSHA256": "D02313D8CECE6DABE1A19746C6C1D15EDBF52B25C02A490C3D90B08866B9D5FF",
+          "exit": 0
+        },
+        {
+          "variant": "xpSize",
+          "arch": "x86",
+          "expected": 0,
+          "output": [
+            "native capture bits=32 checks=451 failures=0; original allocation/table/cleanup"
+          ],
+          "cachedCaptureSHA256": "D02313D8CECE6DABE1A19746C6C1D15EDBF52B25C02A490C3D90B08866B9D5FF",
+          "exit": 0
+        },
+        {
+          "variant": "current",
+          "arch": "x64",
+          "expected": 0,
+          "output": [
+            "native capture bits=64 checks=451 failures=0; original allocation/table/cleanup"
+          ],
+          "cachedCaptureSHA256": "6F71210792DA701404463CFF64B487C805CF9D6244C79BFB1688018A61FD70E1",
+          "exit": 0
+        },
+        {
+          "variant": "xpSize",
+          "arch": "x64",
+          "expected": 1,
+          "output": [
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "FAIL 34 (PCHAR)values[index]+length<=(PCHAR)capture+capture->Length",
+            "native capture bits=64 checks=451 failures=9; original allocation/table/cleanup"
+          ],
+          "cachedCaptureSHA256": "6F71210792DA701404463CFF64B487C805CF9D6244C79BFB1688018A61FD70E1",
+          "exit": 1
+        }
+      ],
+      "xpLine": 299,
+      "xpSize": "    Size = (Size + (3 * (CountPointers+1))) & ~3;",
+      "source": "3AB98028695E2FB322C167857D953DCFA477B534A1128DDFAF73A20471265C83",
+      "negative": "599E3BE44010BBF4CE34CD2413A8DB463F8B13E552E6617A9C1215BD7EA11FF7"
+    }
+  },
+  "checks": {
+    "dialog": [
+      "wow_dialog_native_owner_probe"
+    ],
+    "controls": [
+      "wow_dialog_getset_fixture",
+      "wow_dialog_creator_lifetime_fixture",
+      "wow_dialog_lifetime_fixture",
+      "wow_default_messages_fixture",
+      "wow_default_state_fixture",
+      "wow_dialog_call_fixture",
+      "wow_edit_call_fixture",
+      "wow_edit_memory_callbacks_fixture",
+      "wow_control_brush_fixture",
+      "wow_default_window_binding_fixture",
+      "wow_default_native_fixture",
+      "wow_dialog_context_fixture",
+      "wow_dialog_creation_entry_fixture",
+      "wow_dialog_finalization_fixture",
+      "wow_dialog_end_original_fixture",
+      "wow_dialog_keyboard_entry_fixture",
+      "wow_dialog_mnemonic_lifetime_fixture",
+      "wow_dialog_keyboard_lifetime_fixture",
+      "wow_control_string_fixture",
+      "wow_text_measure_failure_fixture",
+      "wow_mnemonic_drawing_fixture",
+      "wow_default_original_fixture",
+      "wow_button_drawing_fixture",
+      "wow_button_resources_fixture",
+      "wow_control_draw_state_fixture",
+      "wow_dialog_navigation_fixture",
+      "wow_edit_view_fixture",
+      "wow_button_lifetime_fixture",
+      "wow_button_dc_fixture",
+      "wow_dialog_native_owner_probe",
+      "wow_control_fnid_fixture",
+      "wow_native_controls_fixture",
+      "wow_dialog_initialization_fixture",
+      "wow_dialog_template_fixture",
+      "wow_task_profile_fixture",
+      "wow_task_profile_existing_fixture",
+      "wow_edit_lookaside_fixture",
+      "wow_edit_conversion_fixture",
+      "wow_def_window_bits_fixture",
+      "wow_original_dde_free_fixture"
+    ]
+  },
+  "packageId": "25242641-3006-4AD1-83D3-CB63529F10E5",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "2473244029B7F98AD146F9654B4AD04C955207CF41BD828488219CF4B4809010"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "DB6FCE33C60308B797C7E39B523C2F0119D417C3BD6295C8422D1E651DB3DC46"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "0F134669D1197DADF3E8B8A8D190AD9214BB6F9C533DC73FD968741DACA9754B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "4C7A34A62AA18B1B65BEBE807A07F0AC542CF0C4E7B7B18B58457BCB84A520DF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E402AE3FC786542445E0E44BBB8A478DFCF4BD6C092F48AA375246B7673DF908"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "6EE2902C392D37C831B7F59CD5DD549B6871BD4426BDA944AF3C4AE33AB885ED"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "524DD1C69EE203697A869C2BBD3F3C4734ECB62A09F52DB0BADAD03B88FC923A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "5475BA7D7137AF1237CCF801F6F7A1159B4DE811AC2C01A2523F8DE3F7D89FA1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "EA785184475AA29077C5F7651326381F75819F51A7E8C989974F2A044FE786BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "6D36D9AC672F5F996AA563BB8AC521E6119DAD174C31142C15B4143EBF1F9B0D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "0F74C089FC304458E647F0379CC3E606BCCC517B1A1D96504042983010F2DDDD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "9FCC55D6EDAC1A27C2622F71C37385BECE9681BF79CCFA988DC456EC9BDA4F03"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "FFAE803EC555C30A6FD462B8F6DCDE9ED8A791F59E72239FD231F09D78D3CF4B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C67F31BF0C55C4CA2AA153947447A8A8251BC4058680E9ADC572AF4F4228D799"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C67F31BF0C55C4CA2AA153947447A8A8251BC4058680E9ADC572AF4F4228D799"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "2473244029B7F98AD146F9654B4AD04C955207CF41BD828488219CF4B4809010"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "DB6FCE33C60308B797C7E39B523C2F0119D417C3BD6295C8422D1E651DB3DC46"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "0F134669D1197DADF3E8B8A8D190AD9214BB6F9C533DC73FD968741DACA9754B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "4C7A34A62AA18B1B65BEBE807A07F0AC542CF0C4E7B7B18B58457BCB84A520DF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "E402AE3FC786542445E0E44BBB8A478DFCF4BD6C092F48AA375246B7673DF908"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "6EE2902C392D37C831B7F59CD5DD549B6871BD4426BDA944AF3C4AE33AB885ED"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "524DD1C69EE203697A869C2BBD3F3C4734ECB62A09F52DB0BADAD03B88FC923A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "5475BA7D7137AF1237CCF801F6F7A1159B4DE811AC2C01A2523F8DE3F7D89FA1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "EA785184475AA29077C5F7651326381F75819F51A7E8C989974F2A044FE786BB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "6D36D9AC672F5F996AA563BB8AC521E6119DAD174C31142C15B4143EBF1F9B0D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "0F74C089FC304458E647F0379CC3E606BCCC517B1A1D96504042983010F2DDDD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "9FCC55D6EDAC1A27C2622F71C37385BECE9681BF79CCFA988DC456EC9BDA4F03"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "FFAE803EC555C30A6FD462B8F6DCDE9ED8A791F59E72239FD231F09D78D3CF4B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "C67F31BF0C55C4CA2AA153947447A8A8251BC4058680E9ADC572AF4F4228D799"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "C67F31BF0C55C4CA2AA153947447A8A8251BC4058680E9ADC572AF4F4228D799"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1858,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2021
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9363,
+      "preparationMs": 560,
+      "executionMs": 8053,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 18132
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 29084,
+      "preparationMs": 2,
+      "executionMs": 32846,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 62079
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 58629,
+      "preparationMs": 122,
+      "executionMs": 20865,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 79761
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 52643,
+      "preparationMs": 49,
+      "executionMs": 23972,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 76838
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 10271,
+      "preparationMs": 435,
+      "executionMs": 8445,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 19341
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 56259,
+      "preparationMs": 57,
+      "executionMs": 7104,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 63591
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16041,
+      "preparationMs": 12,
+      "executionMs": 6922,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 23143
+    }
+  ]
+}

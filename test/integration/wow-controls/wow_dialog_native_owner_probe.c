@@ -129,7 +129,7 @@ static LRESULT CALLBACK subject(HWND w, UINT m, WPARAM a, LPARAM b)
         proc = (WNDPROC)GetWindowLongPtrW(w, DWLP_DLGPROC);
         SetWindowLongPtrW(w, DWLP_MSGRESULT, 0);
         if (proc) {
-            LRESULT r = wow_dialog_host_call(w, m, a, b, FALSE);
+            LRESULT r = wow_dialog_host_call((DLGPROC)proc, w, m, a, b, FALSE);
             if (!IsWindow(w)) return r;
         }
         return GetWindowLongPtrW(w, DWLP_MSGRESULT);
@@ -197,6 +197,22 @@ int __cdecl main(void)
             CHECK(lstrcmpA(narrow, "omega") == 0);
         }
         CHECK(callbacks == before + 1);
+        /* A caller holds one procedure snapshot. Replacing the slot must not
+         * redirect the captured procedure, including an A/W conversion token. */
+        if (ansi) {
+            SetWindowLongPtrW(w, DWLP_DLGPROC, (LONG_PTR)dialog_w);
+            wide[0] = 0;
+            CHECK(wow_dialog_host_call((DLGPROC)saved, w, WM_GETTEXT, 16, (LPARAM)wide, FALSE) == 5);
+            CHECK(lstrcmpW(wide, L"alpha") == 0);
+            SetWindowLongPtrW(w, DWLP_DLGPROC, saved);
+        } else {
+            SetWindowLongPtrA(w, DWLP_DLGPROC, (LONG_PTR)dialog_a);
+            narrow[0] = 0;
+            CHECK(wow_dialog_host_call((DLGPROC)saved, w, WM_GETTEXT, 16, (LPARAM)narrow, TRUE) == 5);
+            CHECK(lstrcmpA(narrow, "omega") == 0);
+            SetWindowLongPtrA(w, DWLP_DLGPROC, saved);
+        }
+        CHECK(callbacks == before + 2);
         before = callbacks;
         CHECK(SendMessageW(w, WM_NOTIFYFORMAT, 0, NF_QUERY) == (ansi ? NFR_ANSI : NFR_UNICODE));
         CHECK(callbacks == before + 1);

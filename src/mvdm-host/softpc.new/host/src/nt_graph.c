@@ -2144,8 +2144,8 @@ void textResize(void)
     if(sc.PC_W_Height && sc.PC_W_Width &&
        get_host_char_height() && get_pix_char_width())
     {
-        now_height = sc.PC_W_Height/get_host_char_height();
-        now_width = sc.PC_W_Width / get_pix_char_width();
+        now_height = MIN(sc.PC_W_Height/get_host_char_height(), MAX_CONSOLE_HEIGHT);
+        now_width = MIN(sc.PC_W_Width / get_pix_char_width(), MAX_CONSOLE_WIDTH);
 
         select_paint_routines();
         nt_change_mode();

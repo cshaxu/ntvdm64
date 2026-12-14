@@ -54,10 +54,9 @@ BOOL WINAPI wow_dialog_host_initialize(HWND w)
     return failure == 0;
 }
 
-LRESULT WINAPI wow_dialog_host_call(HWND w, UINT m, WPARAM a, LPARAM b, BOOL ansi)
+LRESULT WINAPI wow_dialog_host_call(DLGPROC pfn, HWND w, UINT m, WPARAM a, LPARAM b, BOOL ansi)
 {
-    WNDPROC proc = (WNDPROC)(LONG_PTR)wow_dialog_host_get(w, DWL_DLGPROC, ansi);
-    if (!proc) return 0;
+    WNDPROC proc = (WNDPROC)pfn;
     return ansi ? wow_user_call_window_procA(proc, w, m, a, b) :
         wow_user_call_window_procW(proc, w, m, a, b);
 }

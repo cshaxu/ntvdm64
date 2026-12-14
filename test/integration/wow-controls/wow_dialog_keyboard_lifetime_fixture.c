@@ -51,8 +51,8 @@ LONG WINAPI wow_dialog_host_get(HWND w, int index, BOOL ansi)
 { CHECK(w == dialog.head.h && (index == DWL_MSGRESULT || index == DWL_DLGPROC)); (void)ansi; return 0; }
 BOOL WINAPI wow_dialog_host_initialize(HWND w)
 { (void)w; CHECK(FALSE); return FALSE; }
-LRESULT WINAPI wow_dialog_host_call(HWND w, UINT m, WPARAM a, LPARAM b, BOOL ansi)
-{ (void)w; (void)m; (void)a; (void)b; (void)ansi; CHECK(FALSE); return 0; }
+LRESULT WINAPI wow_dialog_host_call(DLGPROC pfn, HWND w, UINT m, WPARAM a, LPARAM b, BOOL ansi)
+{ (void)pfn; (void)w; (void)m; (void)a; (void)b; (void)ansi; CHECK(FALSE); return 0; }
 LRESULT WINAPI wow_dialog_host_notify(HWND w, UINT m, WPARAM a, LPARAM b, BOOL ansi)
 { (void)w; (void)m; (void)a; (void)b; (void)ansi; CHECK(FALSE); return 0; }
 static void callback(enum fault_point point)

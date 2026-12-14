@@ -22,7 +22,7 @@ SCREEN_DESCRIPTION sc;
 DISPLAY_GLOBS PCDisplay;
 struct EGA_GLOBALS EGA_GRAPH;
 int host_screen_scale=2;
-/* Other exported CGA modes refer to host-owned text state and graph services.
+/* Text storage is supplied below. Unused graph services must not be reached.
  * They are outside this fixture. Fail immediately if a tested path enters one;
  * these boundaries must never stand in for a successful original operation. */
 PBYTE textBuffer;
@@ -101,6 +101,41 @@ static void cga_case(unsigned sample,unsigned scale,unsigned parity)
     cga_med[scale](offset,x,y,len,1);
     finish_case(before,left,top,len*pixels,(int)(2+scale));
 }
+/* CHAIN2 source cells occupy eight bytes. The registered destination
+ * always has 80 four-byte cells per row, even in 40-column mode. */
+static void text_case(int columns, int x, int y, int width, int height)
+{
+    static BYTE planes[80*50*8], cells[80*50*4], want[80*50*4];
+    int row, col, first=y*columns+x;
+    int shown=width>columns-x?columns-x:width;
+    int lines=height>50-y?50-y:height;
+    unsigned before=callbacks;
+    memset(planes,0x5c,sizeof planes);
+    memset(cells,0xa5,sizeof cells);
+    memset(want,0xa5,sizeof want);
+    PCDisplay.screen_ptr=planes;
+    PCDisplay.offset_per_line=columns*2;
+    PCDisplay.chars_per_line=columns;
+    PCDisplay.pix_char_width=columns==40?16:8;
+    PCDisplay.char_height=8;
+    PCDisplay.pc_pix_height=PCDisplay.host_pix_height=1;
+    sc.OutputHandle=(HANDLE)1;
+    now_width=columns;
+    now_height=50;
+    textBuffer=cells;
+    for(row=0;row<lines;row++)for(col=0;col<shown;col++){
+        BYTE *cell=planes+(first+row*columns+col)*8;
+        cell[0]=(BYTE)(0x30+row);
+        cell[1]=(BYTE)(0x10+col);
+        memcpy(want+((y+row)*80+x+col)*4,cell,4);
+    }
+    nt_text(first*4,x*PCDisplay.pix_char_width,y*8,width*2,height);
+    CHECK(callbacks==before+1);
+    CHECK(observed.Left==x && observed.Top==y &&
+        observed.Right==x+shown-1 && observed.Bottom==y+lines-1);
+    CHECK(!memcmp(want,cells,sizeof cells));
+}
+
 int main(void)
 {
     BITMAPINFO info;unsigned sample,mask,scale,parity,before;int medium;
@@ -120,5 +155,15 @@ int main(void)
     CHECK(callbacks==before);
     CHECK(CloseHandle(sc.ConsoleBufInfo.hMutex));
     printf("PLANAR_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u cases=%u\n",checks,failures,callbacks,cases);
+    for(int columns=40;columns<=80;columns+=40){
+        text_case(columns,3,1,5,1);
+        text_case(columns,0,0,5,2);
+        text_case(columns,3,1,5,2);
+        text_case(columns,0,0,columns,25);
+        text_case(columns,columns-6,48,6,2);
+        text_case(columns,columns-1,3,3,1);
+        text_case(columns,5,49,2,3);
+    }
+    printf("TEXT_STRIDE cases=14 failures=%u\n",failures);
     return failures?1:0;
 }
