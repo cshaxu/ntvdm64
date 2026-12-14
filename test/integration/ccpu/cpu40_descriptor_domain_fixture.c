@@ -62,6 +62,17 @@ int main(void)
     set_dosx_idt(0x00456000u, 0x7feu);
     if (DpmiCpu40GetDosxIdtDescriptor(&base)) return 11;
 
+    /* A large limit cannot make an absent descriptor usable. */
+    set_dosx_idt(0xfedcba98u, 0xfffffu);
+    gdt[0x88u >> 3].HighWord.Bits.Granularity = 1u;
+    gdt[0x88u >> 3].HighWord.Bits.Pres = 0u;
+    base = 0xfeedfaceu;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base) || base != 0xfeedfaceu) return 23;
+    gdt[0x88u >> 3].HighWord.Bits.Pres = 1u;
+    if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ffu || base != 0xfedcba98u) return 24;
+    set_dosx_idt(0u, 0x7ffu);
+    if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ffu || base != 0u) return 25;
+
     /* Compare the selected accessor against full architectural limit decoding. */
     {
         ULONG raw;

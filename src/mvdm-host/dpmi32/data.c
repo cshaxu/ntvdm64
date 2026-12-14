@@ -169,12 +169,10 @@ DpmiCpu40GetDosxIdtDescriptor(
 
     Descriptor = (PLDT_ENTRY)(IntelBase + Cpu40GdtShadowAddress) +
         (DosxIdtSelector >> 3);
-    if (!Descriptor->HighWord.Bits.Pres)
-        return 0;
-
-    if (!Descriptor->HighWord.Bits.Granularity &&
-        !Descriptor->HighWord.Bits.LimitHi &&
-        Descriptor->LimitLow < IdtLimit)
+    if (!Descriptor->HighWord.Bits.Pres ||
+        (!Descriptor->HighWord.Bits.Granularity &&
+         !Descriptor->HighWord.Bits.LimitHi &&
+         Descriptor->LimitLow < IdtLimit))
         return 0;
 
     *Base = (ULONG)Descriptor->BaseLow |

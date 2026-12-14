@@ -1,0 +1,495 @@
+{
+  "decisions": {
+    "X00147": "The published IDT is read during 53:0A. Exhaustion leaves no shadow and the IVT can look valid. INT 31h changes presence and size. Six negative controls fail on each core. Combine rejection paths without changing output on failure.",
+    "X00154": "InitDosxRM precedes descriptor publication and the first protected entry. Omitting the bind leaves both GDT and LDTR zero in monitor case 186. A later InitLDT already needs the published alias.",
+    "X00155": "DOSX.EXE at 9256h stores BX, DX and ES as FastBop. XP direct call cannot link. Omitting the wrapper leaves all three inputs intact. Reuse the slot 3 provider.",
+    "X00156": "Restoring the XP x86 block preprocesses to a write to absolute 714h in both CCPU builds. This unit does not use the monitor state redirect. The software CPU reads CurrentAppFlags instead.",
+    "X00168": "Held. The full XP block compiles but NtVdmControl always returns STATUS_NOT_IMPLEMENTED. There is no kernel interrupt publication. Revisit the boundary together with the other kernel-only guards.",
+    "X00171": "Held. Stack state uses the selected globals. XP also writes TEB DpmiInfo.Flags, which has no identified CCPU consumer. The effective interval includes alignment with X00173. Check joint recovery.",
+    "X00173": "Held. Removing IDT, mode, shadow or either table-base check fails case 188. Cases 186 and 188 did not distinguish dropping the editable Ldt pointer test or WOW alternate GDT ownership. Verify independently."
+  },
+  "controls": {
+    "init": {
+      "initlive486": [
+        0,
+        "GDT=110000 LDTR=4 ES:DX:BX=0:0:0\nDOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "initnoBind486": [
+        1,
+        "GDT=0 LDTR=0 ES:DX:BX=0:0:0\n"
+      ],
+      "initnoFast486": [
+        1,
+        "GDT=110000 LDTR=4 ES:DX:BX=123:cafe:face\n"
+      ],
+      "initxpFast486": [
+        -2,
+        "LNK2001 _GetFastBopEntryAddress"
+      ],
+      "initnoSecond486": [
+        0,
+        "GDT=110000 LDTR=4 ES:DX:BX=0:0:0\nDOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "initlive386": [
+        0,
+        "GDT=110000 LDTR=4 ES:DX:BX=0:0:0\nDOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "initnoBind386": [
+        1,
+        "GDT=0 LDTR=0 ES:DX:BX=0:0:0\n"
+      ],
+      "initnoFast386": [
+        1,
+        "GDT=110000 LDTR=4 ES:DX:BX=123:cafe:face\n"
+      ],
+      "initxpFast386": [
+        -2,
+        "LNK2001 _GetFastBopEntryAddress"
+      ],
+      "initnoSecond386": [
+        0,
+        "GDT=110000 LDTR=4 ES:DX:BX=0:0:0\nDOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ]
+    },
+    "domain": {
+      "domainlive486": 0,
+      "domainmerged486": 0,
+      "domainbadpres486": 23,
+      "domainbadbase486": 24,
+      "domainlive386": 0,
+      "domainmerged386": 0,
+      "domainbadpres386": 23,
+      "domainbadbase386": 24
+    },
+    "idtmore": {
+      "morelive486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "moreunbound486186": [
+        1,
+        ""
+      ],
+      "morenopres486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenogran486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenoshort486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "moreeditable486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenohi486186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "moremerged486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "morelive386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "moreunbound386186": [
+        1,
+        ""
+      ],
+      "morenopres386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenogran386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenoshort386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "moreeditable386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "morenohi386186": [
+        1,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\n"
+      ],
+      "moremerged386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ]
+    },
+    "kernel": {
+      "gatelive306-486": [
+        0,
+        []
+      ],
+      "gatexp306-486": [
+        0,
+        []
+      ],
+      "gatelive153-486": [
+        0,
+        []
+      ],
+      "gatexp153-486": [
+        0,
+        []
+      ],
+      "gatelive507-486": [
+        0,
+        []
+      ],
+      "gatexp507-486": [
+        0,
+        []
+      ],
+      "gatelive306-386": [
+        0,
+        []
+      ],
+      "gatexp306-386": [
+        0,
+        []
+      ],
+      "gatelive153-386": [
+        0,
+        []
+      ],
+      "gatexp153-386": [
+        0,
+        []
+      ],
+      "gatelive507-386": [
+        0,
+        []
+      ],
+      "gatexp507-386": [
+        0,
+        []
+      ]
+    },
+    "ctx": {
+      "ownbase486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "ownbase486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownidt486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownidt486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownmode486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownmode486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "owngdt486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "owngdt486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownldt486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownldt486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownshadow486188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownshadow486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownwow486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "ownwow486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "owntable486188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "owntable486186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownbase386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "ownbase386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownidt386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownidt386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownmode386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownmode386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "owngdt386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "owngdt386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownldt386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownldt386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownshadow386188": [
+        1,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\n"
+      ],
+      "ownshadow386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "ownwow386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "ownwow386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ],
+      "owntable386188": [
+        0,
+        "DPMI_INT31_RETURN app=0 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=0 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=0 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=0 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nDPMI_INT31_RETURN app=1 handler=1 stack=1 pass=1 cs=1f ip=145 sp=800 flags=ed7\nPASS INT31 unhandled fault transfer widths\nPASS DOSX fault ownership\nPASS INT31 debug handles and exhaustion\n"
+      ],
+      "owntable386186": [
+        0,
+        "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n"
+      ]
+    }
+  },
+  "dosx": {
+    "sha256": "c336b2011c8a4dcf46c6bc6b5a15adda536f48e92958d5ee078208d78b5645c8",
+    "init": "c4c453008be7891ee8748916ea748c06ec74"
+  },
+  "timing": {
+    "preparationMs": 1081,
+    "buildMs": 161237,
+    "executionMs": 88455,
+    "elapsedMs": 202813
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "54104B8EDDEE367765913C69730301FD294CC26DE8165264D68E727ED9A18F3A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "8A9D01A89C94A588653F8088EEB8A16941B8525AF437C2BE32A6588BEEC3CF8A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "80F96C6C0A8A6235616321E6E1F195211483EE86F4C7C33FD1FD7655BCA0CE5F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "099ABD1BDE5C5131F0639504FC77C78686F1BDDD866C7598F656BE46FA564CEC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "B79070A6BFC171A2037661D3F32B147B7CE00DE0BEB3EE0C1746180DAF43784F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "591FCCC78715ED2EB397530C588E3F861E6F8C44D01373FBEB2CF2BFB744906A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "17532A5BE4579C48DF32BDAE991D76DA42CBA36C4F3AA0181CE24DB8F0679EDD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "7F64C8E83DB09C26416BCD3A58F4458DA8EF1E9E5FF77648C6674E425BC02759"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "798436EE9AA8FFA2A1D3C3A0E4D0D603B8EB3ABE126407977B57ABD41AB58487"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "CCFE2FCBC6077D234D144C7292F2CDC7CBC129ED19353245BB563EA4A5AB5E41"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "F6426B796EAE4309081D762C38978CF475E4A816D59D5E83BC046FA74B57B782"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "7B4790CFBD2782AD1A28E8FBB385C6BA4C00AF1312B981CD16F63DBA7D539A32"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "3E38187C06F07E01D23761326BD71BBC7D85988A72198831856118A7BFA2D5E8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "B085C21C0AA593161ED2CA964BF2FD8C2D3844B17979E9AB77179296BF16366C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "B085C21C0AA593161ED2CA964BF2FD8C2D3844B17979E9AB77179296BF16366C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "54104B8EDDEE367765913C69730301FD294CC26DE8165264D68E727ED9A18F3A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "8A9D01A89C94A588653F8088EEB8A16941B8525AF437C2BE32A6588BEEC3CF8A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "80F96C6C0A8A6235616321E6E1F195211483EE86F4C7C33FD1FD7655BCA0CE5F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "099ABD1BDE5C5131F0639504FC77C78686F1BDDD866C7598F656BE46FA564CEC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "B79070A6BFC171A2037661D3F32B147B7CE00DE0BEB3EE0C1746180DAF43784F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "591FCCC78715ED2EB397530C588E3F861E6F8C44D01373FBEB2CF2BFB744906A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "17532A5BE4579C48DF32BDAE991D76DA42CBA36C4F3AA0181CE24DB8F0679EDD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "7F64C8E83DB09C26416BCD3A58F4458DA8EF1E9E5FF77648C6674E425BC02759"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "798436EE9AA8FFA2A1D3C3A0E4D0D603B8EB3ABE126407977B57ABD41AB58487"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "CCFE2FCBC6077D234D144C7292F2CDC7CBC129ED19353245BB563EA4A5AB5E41"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "F6426B796EAE4309081D762C38978CF475E4A816D59D5E83BC046FA74B57B782"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "7B4790CFBD2782AD1A28E8FBB385C6BA4C00AF1312B981CD16F63DBA7D539A32"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "3E38187C06F07E01D23761326BD71BBC7D85988A72198831856118A7BFA2D5E8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "B085C21C0AA593161ED2CA964BF2FD8C2D3844B17979E9AB77179296BF16366C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "B085C21C0AA593161ED2CA964BF2FD8C2D3844B17979E9AB77179296BF16366C"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "26FECE8E-B4F4-4D2D-99BF-9613C0B33D53",
+  "effective": {
+    "points": 1829,
+    "lines": 8639,
+    "proven": 1216,
+    "verify": 408,
+    "held": 205
+  }
+}

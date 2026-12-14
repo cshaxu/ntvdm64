@@ -552,3 +552,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P133
 
 [DEM directory restart and LFN callbacks](../etc/evidence/t495-s17-p133.md) reviewed 8 points. Ledger 3364 / 34579, retained 1829 / 8641. S17 continues in P134.
+
+## Reopened P134
+
+[DPMI descriptor publication](../etc/evidence/t495-s17-p134.md) reviewed 7 points. Ledger 3364 / 34577, retained 1829 / 8639. S17 continues in P135.
