@@ -3543,3 +3543,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P101](evidence/t495-s17-p101.md) covers VGA mode selection, BIOS pixels and cursor ranges.
 - [T495 S17 P102](evidence/t495-s17-p102.md) covers V7 and virtual VGA state.
 - [T495 S17 P103](evidence/t495-s17-p103.md) covers GC8 dispatch and CCPU event polling.
+- [T495 S17 P104](evidence/t495-s17-p104.md) covers WOW text and clipboard ownership.

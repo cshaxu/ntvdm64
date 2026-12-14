@@ -373,21 +373,21 @@ static void map_cases(void){
  reset_case();memset(&value,0,sizeof(value));value.Parm16.WndProc.wMsg=WM_SETTEXT;
  value.Parm16.WndProc.lParam=TEXT_FAR;map_fail=1;
  expect(ThunkWMMsg16(&value) && value.lParam==(LONG)text && !map_live,"MAP_FAILURE_TEXT");
- reverse=make_message((void *)value.lParam,WM_SETTEXT,0);
+ reverse=make_message((void *)value.lParam,WM_SETTEXT,0);reverse.lpfnM32=WM32SetText;
  expect(WM32SetText(&reverse) &&
   !strcmp(guest_pointer(reverse.Parm16.WndProc.lParam),text),"MAP_FALLBACK_RECEIVE");
  reverse.fThunk=FALSE;expect(WM32SetText(&reverse) && !owned(),"MAP_FALLBACK_OWNED_RELEASE");
- expect(WM32SetText(&reverse) && !owned() && !bad_foreign,"MAP_FALLBACK_RELEASE_ONCE");
+ wow_message_unwind32(&reverse);expect(!owned() && !bad_foreign,"MAP_FALLBACK_RELEASE_ONCE");
  UnThunkWMMsg16(&value);expect(flat_release==1 && !map_live,"MAP_FALLBACK_RELEASE");
  reset_case();memset(&value,0,sizeof(value));value.Parm16.WndProc.wMsg=WM_SETTEXT;
  expect(ThunkWMMsg16(&value) && !value.lParam && !gParamMap.pHead && !map_allocations,"MAP_NULL_ENTRY");
  UnThunkWMMsg16(&value);
  reset_case();memset(&value,0,sizeof(value));value.Parm16.WndProc.wMsg=WM_SETTEXT;value.Parm16.WndProc.lParam=TEXT_FAR;
  expect(ThunkWMMsg16(&value) && map_live==1,"MAP_NORMAL_CONSTRUCT");
- reverse=make_message((void *)value.lParam,WM_SETTEXT,0);
+ reverse=make_message((void *)value.lParam,WM_SETTEXT,0);reverse.lpfnM32=WM32SetText;
  expect(WM32SetText(&reverse) && reverse.Parm16.WndProc.lParam==TEXT_FAR,"MAP_BORROW_IDENTITY");
  reverse.fThunk=FALSE;expect(WM32SetText(&reverse) && map_live==1 && !owned(),"MAP_BORROW_RETURN");
- expect(WM32SetText(&reverse) && map_live==1 && !owned(),"MAP_BORROW_RELEASE_ONCE");
+ wow_message_unwind32(&reverse);expect(map_live==1 && !owned(),"MAP_BORROW_RELEASE_ONCE");
  UnThunkWMMsg16(&value);expect(!map_live && !gParamMap.pHead,"MAP_NORMAL_RELEASE");
  reset_case();pointer=(DWORD)AddParamMap((DWORD)text,TEXT_FAR);relocated=1;
  expect(ParamMapUpdateNode(pointer,PARAM_32,NULL)==moved_text && GetParam16(pointer)==TEXT_FAR,"MAP_ORIGINAL_MOVEMENT");
@@ -513,16 +513,37 @@ static void create_transactions(void){
  __except(fault_filter(GetExceptionCode())){trapped=TRUE;}
  expect(trapped && !owned() && !bad_foreign,"TRANSACTION_RELEASE_ESCAPE");
 }
+static void text_owner_cases(void){
+ unsigned mode; WM32MSGPARAMEX v;BOOL trapped;
+ for(mode=0;mode<6;mode++){
+  reset_case();v=make_message(mode==0 ? NULL : text,WM_SETTEXT,0);
+  v.lpfnM32=WM32SetText;trapped=FALSE;
+  if(mode==1)fail_at=1;
+  if(mode==2)fault_at=1;
+  if(mode==3)release_fault_at=1;
+  __try{
+   __try{
+    BOOL ok=WM32SetText(&v);
+    expect(ok==(mode!=1),"TEXT_BUILD");
+    if(ok && mode!=4){v.fThunk=FALSE;WM32SetText(&v);}
+   }__finally{wow_message_unwind32(&v);}
+  }__except(fault_filter(GetExceptionCode())){trapped=TRUE;}
+  expect(trapped==(mode==2 || mode==3) && !owned() && !bad_foreign,"TEXT_OWNERSHIP");
+ }
+}
+
 static void global_transactions(void){
  unsigned family,mode;BYTE payload[sizeof(PAINTSTRUCT)]={0};WM32MSGPARAMEX value;BOOL trapped,help;
  *(WORD *)payload=16;
  for(family=0;family<3;++family)for(mode=0;mode<3;++mode){
   help=family==2;
   reset_case();value=make_message(payload,help ? WM_WINHELP : (family==1 ? WM_PAINTCLIPBOARD : WM_SIZECLIPBOARD),0);
+  slots[0].kind=2; /* A successful allocation must not return handle 1. */
   value.lpfnM32=help ? WM32WinHelp : WM32SizeClipBoard;trapped=FALSE;
   if(mode==0)fault_at=1;
   __try{__try{
    expect(value.lpfnM32(&value),"TRANSACTION_GLOBAL_CONSTRUCT");
+   if(!help)value.Parm16.WndProc.lParam=1;
    if(mode==2){value.fThunk=FALSE;value.lpfnM32(&value);}
   }__finally{wow_message_unwind32(&value);}}
   __except(fault_filter(GetExceptionCode())){trapped=TRUE;}
@@ -613,7 +634,7 @@ static void hook_completion_probe(void) {
 static void transaction_group(void){
  unsigned before=failures;
  hook_completion_probe();
- heap_transactions();create_transactions();global_transactions();cbt_transactions();
+ heap_transactions();create_transactions();text_owner_cases();global_transactions();cbt_transactions();
  /* All fourteen delegated heap families share the same original call scratch. */
  expect(failures==before,"TRANSACTION_CONTROL_ABORT");
  stack_transactions();

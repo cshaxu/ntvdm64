@@ -843,7 +843,7 @@ BOOL FASTCALL WM32SetText(LPWM32MSGPARAMEX lpwm32mpex)
             LONG lParam = (LONG)GetParam16(lpwm32mpex->lParam);
             if (lParam) {
                 lpwm32mpex->Parm16.WndProc.lParam = lParam;
-                lpwm32mpex->dwParam = WOW_TEXT_ACTIVE;
+                lpwm32mpex->dwParam = WOW_TEXT_MAPPED;
 #line 842
                 return (TRUE);
             }
@@ -869,10 +869,9 @@ BOOL FASTCALL WM32SetText(LPWM32MSGPARAMEX lpwm32mpex)
     }
     else {
 // BUGBUG 09-Apr-91 -- Should I copy back?
-        if (!lpwm32mpex->dwParam) return TRUE;
-        lpwm32mpex->dwParam = 0;
-#line 864
-        if (DeleteParamMap(lpwm32mpex->Parm16.WndProc.lParam, PARAM_16, NULL)) {
+        if (lpwm32mpex->dwParam == WOW_TEXT_MAPPED) {
+            DeleteParamMap(lpwm32mpex->Parm16.WndProc.lParam, PARAM_16, NULL);
+#line 865
             return TRUE;
         }
 
@@ -2013,7 +2012,6 @@ BOOL FASTCALL WM32SizeClipBoard(LPWM32MSGPARAMEX lpwm32mpex)
         vp = GlobalAllocLock16(GMEM_MOVEABLE, (lpwm32mpex->uMsg == WM_SIZECLIPBOARD) ?
                                sizeof(RECT) : sizeof(PAINTSTRUCT),  &hMem16);
         lpwm32mpex->dwParam = vp; /* DIV-349: before either lock/copy can escape. */
-        lpwm32mpex->dwTmp[2] = hMem16;
 #line 1995
         if (vp) {
             if (lp = (LPRECT) GlobalLock((HANDLE) lpwm32mpex->lParam)) {
@@ -2033,7 +2031,7 @@ BOOL FASTCALL WM32SizeClipBoard(LPWM32MSGPARAMEX lpwm32mpex)
             }
 
             GlobalUnlock16(hMem16);
-            lpwm32mpex->dwTmp[0] = 1; /* DIV-349: normal release must lock by stable handle. */
+            lpwm32mpex->dwTmp[0] = hMem16; /* DIV-349: normal release must lock by stable handle. */
 #line 2011
         }
         else {
@@ -3623,7 +3621,7 @@ static void release_mdi(DWORD *class_key, DWORD *title_key, DWORD *record_key)
 
 void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
 {
-    DWORD value, handle, unlocked;
+    DWORD value, handle;
     if (message->lpfnM32 == WM32Create) {
         __try { release_mdi(&message->dwParam, &message->dwTmp[2], &message->dwTmp[3]); }
         __finally {
@@ -3634,11 +3632,10 @@ void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
         release_mdi(&message->dwParam, &message->dwTmp[0], &message->dwTmp[2]);
     } else if (message->lpfnM32 == WM32SizeClipBoard || message->lpfnM32 == WM32WinHelp) {
         value = message->dwParam;
-        handle = message->dwTmp[2];
-        unlocked = message->dwTmp[0];
-        message->dwParam = message->dwTmp[0] = message->dwTmp[2] = 0;
+        handle = message->dwTmp[0];
+        message->dwParam = message->dwTmp[0] = 0;
         if (value && wow_user_worker_active()) {
-            if (message->lpfnM32 == WM32SizeClipBoard && unlocked)
+            if (message->lpfnM32 == WM32SizeClipBoard && handle)
                 value = WOWGlobalLockSize16((HMEM16)handle, NULL);
             WOWGlobalUnlockFree16(value);
         }
@@ -3682,7 +3679,7 @@ void WINAPI wow_message_unwind32(LPWM32MSGPARAMEX message)
     }
     /* ADAPTER-WOW-098: only these original input-only unthunkers are pure. */
     if ((message->lpfnM32 == WM32SetText || message->lpfnM32 == WM32CBDir) &&
-            message->dwParam) {
+            message->fThunk && message->dwParam) {
         message->fThunk = UNTHUNKMSG;
         (void)message->lpfnM32(message);
     }

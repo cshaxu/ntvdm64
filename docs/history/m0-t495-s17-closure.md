@@ -432,3 +432,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P103
 
 [GC8 and polling](../etc/evidence/t495-s17-p103.md) restored X08363 and reduced empty atomic operations in X00844. Ledger 3383 / 34757, retained 1848 / 8806. Single publication by owner instruction. S17 continues in P104.
+
+## Reopened P104
+
+[WOW input controls](../etc/evidence/t495-s17-p104.md) retired X06497 and verified 15 retained points. Ledger 3382 / 34751, retained 1847 / 8802. Single publication by owner instruction. S17 continues in P105.

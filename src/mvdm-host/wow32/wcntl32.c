@@ -442,7 +442,7 @@ BOOL FASTCALL  WM32CBDir (LPWM32MSGPARAMEX lpwm32mpex)
                 LONG lParam = (LONG)GetParam16(lpwm32mpex->lParam);
                 if (lParam) {
                     lpwm32mpex->Parm16.WndProc.lParam = lParam;
-                    lpwm32mpex->dwParam = WOW_TEXT_ACTIVE | WOW_TEXT_MAPPED;
+                    lpwm32mpex->dwParam = WOW_TEXT_MAPPED;
 #line 443
                     return (TRUE);
                 }
@@ -457,16 +457,11 @@ BOOL FASTCALL  WM32CBDir (LPWM32MSGPARAMEX lpwm32mpex)
             putstr16((VPSZ)lpwm32mpex->Parm16.WndProc.lParam, (LPSZ)lpwm32mpex->lParam, cb);
         }
     } else {
-        DWORD owned = lpwm32mpex->dwParam;
-        lpwm32mpex->dwParam = 0;
-        if (owned & WOW_TEXT_MAPPED) {
+        if (lpwm32mpex->dwParam == WOW_TEXT_MAPPED) {
             DeleteParamMap(lpwm32mpex->Parm16.WndProc.lParam, PARAM_16, NULL);
-#line 456
             return TRUE;
 #line 458
         }
-        if (!(owned & WOW_TEXT_ACTIVE)) return TRUE;
-#line 459
         if (lpwm32mpex->Parm16.WndProc.lParam)
             free16((VPVOID) lpwm32mpex->Parm16.WndProc.lParam);
     }

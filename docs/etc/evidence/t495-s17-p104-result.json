@@ -1,0 +1,176 @@
+{
+  "decisions": {
+    "X06494": "Borrowed input is never a heap allocation. Task retirement removes the global mapping irrespective of outstanding references. Preserve the acquisition kind across CallBack16.",
+    "X06745": "Borrowed input is never a heap allocation. Task retirement removes the global mapping irrespective of outstanding references. Preserve the acquisition kind across CallBack16.",
+    "X06495": "Publish successful fallback before putstr16. A fault must release that allocation but lookup failure must leave the original caller pointer untouched.",
+    "X06746": "Publish successful fallback before putstr16. A fault must release that allocation but lookup failure must leave the original caller pointer untouched.",
+    "X06496": "Delete a borrowed map reference without falling through to free16 after task purge. The dispatcher changes phase before unthunk on normal and exceptional return.",
+    "X06747": "Delete a borrowed map reference without falling through to free16 after task purge. The dispatcher changes phase before unthunk on normal and exceptional return.",
+    "X06497": "Restore XP pointer test. The dispatcher phase prevents cleanup replay and failed constructors never publish a key.",
+    "X06749": "Reject failed allocation before pointer translation and output initialization. XP projection fails GETTEXT_CONSTRUCTOR.",
+    "X06766": "Capture the locked guest allocation before the native lock or conversion can fault. A separate pre-unlock handle copy is unnecessary.",
+    "X06767": "Native GlobalLock requires its matching GlobalUnlock on conversion failure independently of guest retirement.",
+    "X06768": "Native GlobalLock requires its matching GlobalUnlock on conversion failure independently of guest retirement.",
+    "X06769": "After GlobalUnlock16 publish the stable handle itself. Relock only after unlock and consume the captured key once on either exit.",
+    "X06770": "After GlobalUnlock16 publish the stable handle itself. Relock only after unlock and consume the captured key once on either exit.",
+    "X06805": "GlobalAllocLock16 does not initialize its handle output on failure. XP would forward an indeterminate value. A nonzero stack seed exposes this path.",
+    "X06806": "Capture the locked allocation before the WinHelp copy. Normal release retires it before finalization to avoid a second free.",
+    "X06807": "Capture the locked allocation before the WinHelp copy. Normal release retires it before finalization to avoid a second free.",
+    "X06808": "Partial review only. The text phase gate prevents finalizer replay. The clipboard handle replaces the unlocked flag and extra slot. Other families remain under review."
+  },
+  "controls": {
+    "finalmap-final": {
+      "summary": "PARAMETER_MAP failures=0 scenarios=59 reverse=148 buffer=84 forward=72",
+      "failures": []
+    },
+    "finalmap-lost": {
+      "summary": "PARAMETER_MAP failures=12 scenarios=59 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL no foreign/double guest free",
+        "FAIL inner borrow released once",
+        "FAIL normal plus finalizer exactly once",
+        "FAIL no foreign/double guest free"
+      ]
+    },
+    "finalmap-noflag": {
+      "summary": "PARAMETER_MAP failures=2 scenarios=59 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL no foreign/double guest free",
+        "FAIL no foreign/double guest free"
+      ]
+    },
+    "finalmap-xpcb": {
+      "summary": "PARAMETER_MAP failures=2 scenarios=59 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL FORWARD_CB_ABORT",
+        "FAIL CB_DIR fallback abort release"
+      ]
+    },
+    "finalmap-xptext": {
+      "summary": "PARAMETER_MAP failures=3 scenarios=59 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL FORWARD_TEXT_ABORT",
+        "FAIL HEAP_COPY_ABORT",
+        "FAIL STACK_COPY_ABORT"
+      ]
+    },
+    "finaltx-final": {
+      "summary": "MESSAGE_CONSTRUCTION failures=0 scenarios=206 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": []
+    },
+    "finaltx-late": {
+      "summary": "MESSAGE_CONSTRUCTION failures=9 scenarios=206 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_UNLOCKED_HANDLE_RELEASE",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT"
+      ]
+    },
+    "finaltx-replay": {
+      "summary": "MESSAGE_CONSTRUCTION failures=5 scenarios=206 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL MAP_FALLBACK_RELEASE_ONCE",
+        "FAIL MAP_BORROW_RELEASE_ONCE",
+        "FAIL TEXT_OWNERSHIP",
+        "FAIL TEXT_OWNERSHIP"
+      ]
+    },
+    "finaltx-xpclip": {
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=206 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_CONTROL_ABORT"
+      ]
+    },
+    "finaltx-xptext": {
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=206 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TEXT_OWNERSHIP",
+        "FAIL TEXT_OWNERSHIP",
+        "FAIL TRANSACTION_CONTROL_ABORT"
+      ]
+    },
+    "map-live": {
+      "summary": "PARAMETER_MAP failures=1 scenarios=57 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL no foreign/double guest free"
+      ]
+    },
+    "map-phase": {
+      "summary": "PARAMETER_MAP failures=1 scenarios=57 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL no foreign/double guest free"
+      ]
+    },
+    "map-xpcombo": {
+      "summary": "PARAMETER_MAP failures=2 scenarios=57 reverse=148 buffer=84 forward=72",
+      "failures": [
+        "FAIL no foreign/double guest free",
+        "FAIL no foreign/double guest free"
+      ]
+    },
+    "pair-clip_no_native": {
+      "summary": "MESSAGE_CONSTRUCTION failures=3 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_CONTROL_ABORT"
+      ]
+    },
+    "pair-poison": {
+      "summary": "MESSAGE_CONSTRUCTION failures=1 scenarios=207 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL WINHELP_FAILURE_HANDLE"
+      ]
+    },
+    "pair-wronghandle": {
+      "summary": "MESSAGE_CONSTRUCTION failures=5 scenarios=207 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT"
+      ]
+    },
+    "X06749": {
+      "summary": "MESSAGE_CONSTRUCTION failures=1 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL GETTEXT_CONSTRUCTOR"
+      ]
+    },
+    "X06806": {
+      "summary": "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_CONTROL_ABORT"
+      ]
+    },
+    "X06807": {
+      "summary": "MESSAGE_CONSTRUCTION failures=2 scenarios=200 abi=72 scratch_offset=56 scratch_slots=4 parm=16",
+      "failures": [
+        "FAIL TRANSACTION_GLOBAL_LOCKED_ABORT",
+        "FAIL TRANSACTION_CONTROL_ABORT"
+      ]
+    }
+  },
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "22C18FEC-D9E3-40FB-B83F-72A1A36966E9",
+  "effective": {
+    "points": 1847,
+    "lines": 8802,
+    "proven": 942,
+    "verify": 716,
+    "held": 189
+  }
+}

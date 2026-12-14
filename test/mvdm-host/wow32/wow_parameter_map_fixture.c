@@ -137,6 +137,17 @@ static void forward_cases(void){
  for(combo=0;combo<2;++combo){
   reset();task.dwWOWCompatFlags=WOWCF_NOCBDIRTHUNK;AddParamMap((DWORD)text[0],KEY_A);v=forward(combo ? CB_DIR : WM_SETTEXT);++scenarios;expect(v.lpfnM32(&v),"borrow constructor");
   wow_message_unwind32(&v);expect(references(KEY_A)==1 && !heap_owned(),combo ? "FORWARD_CB_ABORT" : "FORWARD_TEXT_ABORT");
+  reset();task.dwWOWCompatFlags=WOWCF_NOCBDIRTHUNK;AddParamMap((DWORD)text[0],KEY_A);
+  task.htask16=0x5678;v=forward(combo ? CB_DIR : WM_SETTEXT);++scenarios;
+  expect(v.lpfnM32(&v) && references(KEY_A)==2,"borrow before owner exits");
+  FreeParamMap(0x1234);wow_message_unwind32(&v);wow_message_unwind32(&v);
+  expect(!node_count() && !guest_frees,"no free of retired borrower");
+  reset();task.dwWOWCompatFlags=WOWCF_NOCBDIRTHUNK;AddParamMap((DWORD)text[1],KEY_A);
+  v=forward(combo ? CB_DIR : WM_SETTEXT);v.Parm16.WndProc.lParam=v.lParam;
+  mode_fault=2;trapped=FALSE;++scenarios;
+  __try{__try{v.lpfnM32(&v);}__finally{wow_message_unwind32(&v);}}
+  __except(caught(GetExceptionCode())){trapped=TRUE;}
+  expect(trapped && references(KEY_A)==1 && !guest_frees,"lookup fault keeps caller pointer");
   reset();fail_guest=TRUE;v=forward(combo ? CB_DIR : WM_SETTEXT);++scenarios;expect(!v.lpfnM32(&v),"guest fallback allocation rejects failure");wow_message_unwind32(&v);expect(!heap_owned() && !node_count(),"failed fallback owns nothing");
  }
  for(stack=0;stack<2;++stack){
