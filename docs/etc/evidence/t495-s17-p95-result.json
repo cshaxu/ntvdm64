@@ -1,0 +1,434 @@
+{
+  "decisions": {
+    "X05627": "Omitting DAC_data_bits fails both CPU builds. vgaports.h compiles but saves no line. Missing draw_v7ptr yields C4013. Other declarations remain open.",
+    "X05760": "Packed palette entries need raw eight-bit components. XP scaling fails the packed production-body test. Changing DAC writes would alter port readback.",
+    "X05761": "Indexed entries require the same width choice. The indexed case independently fails with XP scaling.",
+    "X12435": "Attribute mode selects graphics blink. The independent text mask remained 70h while intensity was zero in the captured guest. XP folds distinct colours.",
+    "X05762": "The text reader needs the last 16 entries even when the graphics palette handle has been released. Removing publication lost the capture.",
+    "X05806": "Keep private provider callbacks. Drop obsolete comments and line resets after XP EOF. Font bank, local copy and palette refresh omissions fail independently. Remaining body is open."
+  },
+  "entries": {
+    "X05627": {
+      "id": "X02056",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 55,
+      "current_line": 55,
+      "removed": 0,
+      "added": 6,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05760": {
+      "id": "X02101",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "replace",
+      "original_line": 2096,
+      "current_line": 1719,
+      "removed": 3,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05761": {
+      "id": "X02103",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "replace",
+      "original_line": 2156,
+      "current_line": 1779,
+      "removed": 3,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X12435": {
+      "id": "X02102",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "replace",
+      "original_line": 2146,
+      "current_line": 1769,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05762": {
+      "id": "X02104",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 2164,
+      "current_line": 1787,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X05806": {
+      "id": "X02113",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "kind": "insert",
+      "original_line": 2991,
+      "current_line": 2446,
+      "removed": 0,
+      "added": 66,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "00a234ed1",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "9D49ED6D-396E-4488-B94C-332F77E96BA9",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "B7FA654FDB3C48F5B61D9DD102A6B0853B8D2F0DE8D4996AB1590BABE13D8E49"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "F4AD9324940A2F649E6BFC1C88C9B2F8A39FDBFF6D81A06A016D01AB62D7A453"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "B7AAF7DBC8E37DD2C6F42F110B09F6FDA115BB09821612620D05844D36F48126"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "71F0DFB543167EB4F19B49C29FB29E448245420BF65BD48DB4D6E2105F1430B7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "ADC044CFD200EFDF65EF0BA77FA5AE9AB6EC12F7431883ED43B3FE9DC9A71D03"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "887F53CE9FB8C433B619119B7E7DFFD9004EE45F1DD8F2E8A1BC86686C935706"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "9C2F5000277BD35492E3E45DE024786769D986EE2804ADC7162E8D66E6318A2D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "1C883CCC06270AA791FF69FE2218A89B153E7A6B7C097F7D4234D14CBEEABAA3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "0C14FBDD91B35DE632686D0A4F7265B6A33FB8561F53E31A822775EE1D89E054"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "5C2C1953246865A901A73F2AB540343F6D34E09A2858A030215EE5C8D0B48A0C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "CDA8853A29626E0F33CE86438F30B20CE494571A9E8B6DCB4E0329E218BF7EBF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "6F09CB57AC21196465B670CBE2733CF9065CB28E566650F241358F4CEFF6919F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "F825177C0DDB55F30D07384DEC4070B9F0F0F8364FAA6E6F1B4A33E988D759EB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "5F08105FEC5162E02BEB605DB76202689B0762F4E1507A132EB597D30EA73F0F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "5F08105FEC5162E02BEB605DB76202689B0762F4E1507A132EB597D30EA73F0F"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1072,
+    "buildMs": 204186,
+    "executionMs": 90957,
+    "elapsedMs": 248664,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2690,
+      "nonerror_lines": 7214
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 857,
+    "verify": 788,
+    "held": 189
+  },
+  "softpc": "79878b49",
+  "targeted": [
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 145,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 99,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "video7-packed-painter",
+      "case": "video7-packed-painter",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 222,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "host-objects",
+      "cpuProfile": "spc486",
+      "suite": "softpc-text-video",
+      "case": "softpc-text-video-test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 648,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 50,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "blocked-video-tick",
+      "case": "blocked-video-tick",
+      "architecture": "x64",
+      "component": "mvdm-host",
+      "elapsedMs": 34,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "video7-packed-painter",
+      "case": "video7-packed-painter",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 224,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    },
+    {
+      "lane": "cpu-host-spc386",
+      "cpuProfile": "spc386",
+      "suite": "softpc-text-video",
+      "case": "softpc-text-video-test",
+      "architecture": "x86",
+      "component": "mvdm-host",
+      "elapsedMs": 682,
+      "exit": 0,
+      "expectedExit": 0,
+      "passed": true
+    }
+  ],
+  "censusDeltaSinceP94": [
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c"
+  ],
+  "controls": {
+    "matrix": {
+      "nt": "checked=524288 ok=524288 mismatched_blink_domain=0 other6=0 other8=0 packed=0 indexed=0 text_cache_cases=0",
+      "xp": "checked=524288 ok=237568 mismatched_blink_domain=57344 other6=0 other8=229376 packed=131072 indexed=155648 text_cache_cases=1024",
+      "soft": "checked=524288 ok=475136 mismatched_blink_domain=49152 other6=0 other8=0 packed=0 indexed=49152 text_cache_cases=1024",
+      "scale": "checked=524288 ok=524288 mismatched_blink_domain=0 other6=0 other8=0 packed=0 indexed=0 text_cache_cases=0",
+      "oldblink": "checked=524288 ok=475136 mismatched_blink_domain=49152 other6=0 other8=0 packed=0 indexed=49152 text_cache_cases=0",
+      "only6": "checked=524288 ok=262144 mismatched_blink_domain=32768 other6=0 other8=229376 packed=131072 indexed=131072 text_cache_cases=0"
+    },
+    "mutants": {
+      "386": {
+        "original_callbacks": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "packed": [
+          1,
+          "FAIL line 121"
+        ],
+        "indexed": [
+          1,
+          "FAIL line 117"
+        ],
+        "blink": [
+          1,
+          "FAIL line 113"
+        ],
+        "cache": [
+          1,
+          "FAIL line 108"
+        ],
+        "scale": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "no_refresh": [
+          1,
+          "FAIL line 103"
+        ],
+        "no_local": [
+          1,
+          "FAIL line 128"
+        ],
+        "no_font2": [
+          1,
+          "FAIL line 87"
+        ],
+        "live": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "noDAC": [
+          "nt_graph.c(2096): error C2065: 'DAC_data_bits': undeclared identifier",
+          "nt_graph.c(2097): error C2065: 'DAC_data_bits': undeclared identifier"
+        ],
+        "ports": [],
+        "nodraw": [
+          "nt_graph.c(1130): warning C4013: 'draw_v7ptr' undefined; assuming extern returning int"
+        ]
+      },
+      "486": {
+        "original_callbacks": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "packed": [
+          1,
+          "FAIL line 121"
+        ],
+        "indexed": [
+          1,
+          "FAIL line 117"
+        ],
+        "blink": [
+          1,
+          "FAIL line 113"
+        ],
+        "cache": [
+          1,
+          "FAIL line 108"
+        ],
+        "scale": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "no_refresh": [
+          1,
+          "FAIL line 103"
+        ],
+        "no_local": [
+          1,
+          "FAIL line 128"
+        ],
+        "no_font2": [
+          1,
+          "FAIL line 87"
+        ],
+        "live": [
+          0,
+          "PASS production copy/fonts/split cursor and Console/Window/graphics routes"
+        ],
+        "noDAC": [
+          "nt_graph.c(2096): error C2065: 'DAC_data_bits': undeclared identifier",
+          "nt_graph.c(2097): error C2065: 'DAC_data_bits': undeclared identifier"
+        ],
+        "ports": [],
+        "nodraw": [
+          "nt_graph.c(1130): warning C4013: 'draw_v7ptr' undefined; assuming extern returning int"
+        ]
+      }
+    }
+  },
+  "source_inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "a3ba000e4618b72d1748f8a59a565a39217049b466b20b90205061f040821202",
+    "tools/build/worker/generated.cmake": "02f5ce0271d3cf4d88890b855f89e75c6b30236d88c63c3265ef0491ce5f4c72",
+    "test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c": "c0a22dcf13fbb35206595441ce7e227d50ecf0f61483e806248f390e68d4a98b"
+  },
+  "xp_blob_sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "04d2d0046f8b9e4a96f149e02cabf005be941e21a7918aeab6fb80f6eedcbf50"
+  }
+}

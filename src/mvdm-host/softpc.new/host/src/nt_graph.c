@@ -2444,22 +2444,15 @@ void host_stream_io_update(half_word * buffer, word count)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
 
-void original_text_video_refresh_palette(void)
-#line 2899
+static void original_text_video_refresh_palette(void)
 {
-    /* set_the_vlt owns DAC/attribute mapping and publishes resolved colours
-     * through the existing adapter. No new palette algorithm or guest write. */
     if(sc.ModeType==TEXT && !get_mode_change_required())set_the_vlt();
-#line 2920
 }
 
-int original_text_video_local(void)
+static int original_text_video_local(void)
 { return sc.ScreenState==FULLSCREEN && sc.ModeType==TEXT; }
-/* CCPU's software VGA remains active in either presentation route. Never
- * request hardware fullscreen, map physical regen or change guest video mode
- * merely because the frontend switches its visible surface. */
+
 static int original_text_video_sync_route(void)
-#line 2955
 {
     BOOL requested;
     DWORD desired;
@@ -2478,12 +2471,8 @@ static int original_text_video_sync_route(void)
     return 1;
 }
 
-/* Original ega_vide.c::load_ega_fonts stores each glyph in a 32-byte slot,
- * using this original eight-bank ordering. C-video interleaves four planes;
- * plane two contains fonts (egaports.h::FONT_BASE_ADDR). Unlike the retired
- * fixed-ROM snapshot, this preserves downloaded fonts and both active banks.
- * This is a copied presentation boundary, not a second font selector/loader. */
-int original_text_video_copy(mvdm_softpc_text_video *copy)
+/* Plane two uses the bank order and glyph stride of load_ega_fonts. */
+static int original_text_video_copy(mvdm_softpc_text_video *copy)
 {
     static const unsigned offsets[8] = {
         0, 0x4000, 0x8000, 0xc000, 0x2000, 0x6000, 0xa000, 0xe000

@@ -6,6 +6,8 @@
 #include <gmi.h>
 #include <gfx_upd.h>
 #include <gvi.h>
+#include <config.h>
+#include <debug.h>
 #include <egagraph.h>
 #include <egacpu.h>
 #include <egaports.h>
@@ -30,7 +32,20 @@ BOOL ConsoleInitialised,ConsoleNoUpdates;
 static BOOL requested_route,async_active;
 static unsigned refreshed,shaped,stream_disabled;
 static unsigned palette_resolved;
-void set_the_vlt(void){++palette_resolved;}
+static PALETTEENTRY palette[VGA_DAC_SIZE],text_palette[16];
+static PC_palette colours[VGA_DAC_SIZE];
+PC_palette *DAC=colours;
+half_word video_adapter=VGA, bg_col_mask;
+int DAC_data_bits;
+static int host_plane_mask=15, update_vlt;
+static unsigned text_updates;
+#define IDLE_video() ((void)0)
+#undef SetConsoleActiveScreenBuffer
+#define SetConsoleActiveScreenBuffer(handle) FALSE
+#define SetConsolePalette(handle,palette,flags) FALSE
+#define SetPaletteEntries(p,start,count,entries) (memcpy(palette,entries,sizeof(palette)),++palette_resolved)
+static void NtvdmConsoleTextColours(const PALETTEENTRY *entries)
+{ memcpy(text_palette,entries,sizeof(text_palette));++text_updates; }
 BOOL NtvdmConsoleTextRequested(BOOL *value){*value=requested_route;return TRUE;}
 BOOL ntvdm_console_video_async(BOOL value){async_active=value;return TRUE;}
 void disable_stream_io(void){++stream_disabled;sc.ScreenState=WINDOWED;}
@@ -90,6 +105,23 @@ int main(void)
     CHECK(palette_resolved==1);PCDisplay.mode_change_required=0;
     sc.ModeType=GRAPHICS;provider->refresh_palette();
     CHECK(palette_resolved==1);sc.ModeType=TEXT;
+    CHECK(text_updates==1);
+    EGA_GRAPH.DAC_mask=255;
+    EGA_GRAPH.palette_ind[8]=8;
+    DAC[0].red=63;DAC[8].green=32;DAC_data_bits=6;
+    sc.ModeType=GRAPHICS;bg_col_mask=0x70;set_intensity(0);
+    set_the_vlt();CHECK(palette[0].peRed==252 && !palette[0].peGreen);
+    bg_col_mask=0xf0;set_intensity(1);
+    set_the_vlt();CHECK(!palette[0].peRed && palette[0].peGreen==128);
+    DAC_data_bits=8;DAC[8].green=199;DAC[0].blue=181;
+    set_the_vlt();CHECK(palette[0].peGreen==199 && text_updates==1);
+    sc.ModeType=TEXT;provider->refresh_palette();
+    CHECK(text_updates==2 && text_palette[0].peBlue==181 && !text_palette[0].peGreen);
+    sc.ModeType=GRAPHICS;EGA_GRAPH.colour_256=1;
+    set_the_vlt();CHECK(palette[0].peBlue==181 && palette[8].peGreen==199);
+    DAC_data_bits=6;DAC[8].green=32;DAC[0].blue=0;
+    set_the_vlt();CHECK(palette[0].peRed==252 && palette[8].peGreen==128);
+    sc.ModeType=TEXT;EGA_GRAPH.colour_256=0;
     requested_route=TRUE;
     CHECK(original_text_video_sync_route() && async_active);
     CHECK(sc.ScreenState==FULLSCREEN && refreshed==1 && shaped==1);
