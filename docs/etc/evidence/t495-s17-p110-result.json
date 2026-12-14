@@ -1,0 +1,344 @@
+{
+  "decisions": {
+    "X07194": "The public handle mapping and the OLE conversion table need typed declarations. The private OLE layout header also imports separate WOW and SDK types. Keep the two local dependencies narrow.",
+    "X07216": "The XP empty slot attempts external OLETHK32.DLL loading. The product links ConvertObjDescriptor and binds its provider on attach. Use the existing calling convention and conversion table.",
+    "X07195": "The common resolver distinguishes a permitted null input from a failed nonzero lookup. An unqualified null result could open the clipboard for a different owner. Remove the redundant historical comment.",
+    "X07196": "Keep both resolved handles until ChangeClipboardChain consumes them. An invalid next viewer must not be interpreted as end of chain.",
+    "X07197": "Resolve both signed XP carriers before calling USER. Short circuit failed lookups. Preserve the native BOOL16 value, including successful values other than one.",
+    "X07199": "Owner may belong to another process. Refresh and validate the precise observed native generation before narrowing. A low word alone also accepts stale identity.",
+    "X07201": "Viewer identity requires the same observed generation check. The returned short handle can be passed to ChangeClipboardChain.",
+    "X07203": "Retain the native OpenClipboard target across validation. Null is legal, so the converted HWND alone cannot report failure.",
+    "X07204": "Use the XP carrier for native lookup. Only a successful open may observe sequence and retire stale guest cache entries. Per-process owner and reentry tests reject unconditional cache invalidation.",
+    "X07206": "A failed non-null OLE conversion is not a delayed-render request. Skip publication and preserve the old guest cache on rejection.",
+    "X07207": "The shared memory formats require a valid native copy for nonzero input. A failed write must not replace the cached guest object.",
+    "X07208": "DROPFILES conversion can fail independently of publication. Preserve delayed rendering only for zero input and retain the old guest handle on failure.",
+    "X07209": "A failed metafile descriptor allocation must not request delayed rendering. A genuinely null input still calls USER.",
+    "X07210": "A rejected non-null metafile must not displace the old cached descriptor and nested metafile. Store zero on deliberate delayed rendering.",
+    "X07211": "Only accepted non-null data returns the guest handle. On rejection delete the copied metafile before freeing its descriptor. Keep bitmap and palette handles borrowed.",
+    "X07212": "The native viewer input has a different lifetime and identity from the previous viewer returned by USER. Keep the resolved input until the call.",
+    "X07213": "Reject unresolved nonzero viewer inputs and validate the returned previous viewer before reducing it to WORD. XP narrowing alone loses generation identity."
+  },
+  "controls": {
+    "live": {
+      "summary": "clipboard-open assertions=71 failures=0 clears=6",
+      "sha256": "f0f134601c1de9adeb30f56eb1fcad4229eb4272ea9e1b1bdc20efbed1fab7b1",
+      "errors": []
+    },
+    "candidate": {
+      "summary": "clipboard-open assertions=71 failures=0 clears=6",
+      "sha256": "f0f134601c1de9adeb30f56eb1fcad4229eb4272ea9e1b1bdc20efbed1fab7b1",
+      "errors": []
+    },
+    "xp": {
+      "summary": "clipboard-open assertions=41 failures=20 clears=0",
+      "sha256": "5503667dc159d0ebd94e53398139fa8c2283444ba0bc6b25e68bf5cdcf4c4a7b",
+      "errors": [
+        "failed line 91: clears == 1",
+        "failed line 92: clears == 1",
+        "failed line 95: clears == 1",
+        "failed line 98: clears == 2",
+        "failed line 101: clears == 2",
+        "failed line 103: clears == 3",
+        "failed line 106: clears == 4",
+        "failed line 109: clears == 6",
+        "failed line 110: clears == 6",
+        "failed line 113: !WU32OpenClipboard(&arg) && !locked && !calls",
+        "failed line 114: !WU32SetClipboardViewer(&arg) && !calls",
+        "failed line 115: !WU32ChangeClipboardChain(&arg) && !calls",
+        "failed line 118: !WU32ChangeClipboardChain(&arg) && !calls",
+        "failed line 120: WU32ChangeClipboardChain(&arg) == 7 && opened == (HWND)0x12348123 && !next",
+        "failed line 122: WU32ChangeClipboardChain(&arg) == 7 && next == (HWND)0x12348123",
+        "failed line 124: WU32OpenClipboard(&arg) && opened == viewer",
+        "failed line 128: WU32SetClipboardViewer(&arg) == 0x8123 && opened == viewer",
+        "failed line 130: !WU32GetClipboardOwner(NULL)",
+        "failed line 131: !WU32GetClipboardViewer(NULL)",
+        "failed line 132: !WU32SetClipboardViewer(&arg)"
+      ]
+    },
+    "noepoch": {
+      "summary": "clipboard-open assertions=41 failures=9 clears=0",
+      "sha256": "e801f25bc875a126423e3a1f17690a9e38d090aa6b885f8d0247975d90646855",
+      "errors": [
+        "failed line 91: clears == 1",
+        "failed line 92: clears == 1",
+        "failed line 95: clears == 1",
+        "failed line 98: clears == 2",
+        "failed line 101: clears == 2",
+        "failed line 103: clears == 3",
+        "failed line 106: clears == 4",
+        "failed line 109: clears == 6",
+        "failed line 110: clears == 6"
+      ]
+    },
+    "null": {
+      "summary": "clipboard-open assertions=72 failures=4 clears=6",
+      "sha256": "78c5ca1c6e9b0381e03da2be451bb3aa3ded8a36dc170af22ae942c3fec0589e",
+      "errors": [
+        "failed line 113: !WU32OpenClipboard(&arg) && !locked && !calls",
+        "failed line 114: !WU32SetClipboardViewer(&arg) && !calls",
+        "failed line 115: !WU32ChangeClipboardChain(&arg) && !calls",
+        "failed line 118: !WU32ChangeClipboardChain(&arg) && !calls"
+      ]
+    },
+    "before": {
+      "summary": "cases=30 strict=1 failures=0",
+      "sha256": "645751a97e2ea4dd852e203037ce227284d4c4f206877d4082f0b4c8cf7a1eb9",
+      "errors": []
+    },
+    "after": {
+      "summary": "cases=30 strict=1 failures=0",
+      "sha256": "645751a97e2ea4dd852e203037ce227284d4c4f206877d4082f0b4c8cf7a1eb9",
+      "errors": []
+    },
+    "original": {
+      "summary": "cases=30 strict=1 failures=12",
+      "sha256": "26bf2e9f86c0b18a3c54d6b7a548e92ddc2f38757a52a74f37afee03904de03d",
+      "errors": [
+        "ownership assertion failed for format=1 accepted=0 empty=0",
+        "ownership assertion failed for format=15 accepted=0 empty=0",
+        "ownership assertion failed for format=3 accepted=0 empty=0",
+        "ownership assertion failed for format=131 accepted=0 empty=0",
+        "ownership assertion failed for format=49153 accepted=0 empty=0",
+        "ownership assertion failed for format=49154 accepted=0 empty=0",
+        "conversion failure became delayed rendering: format=1",
+        "conversion failure became delayed rendering: format=15",
+        "conversion failure became delayed rendering: format=3",
+        "conversion failure became delayed rendering: format=131",
+        "conversion failure became delayed rendering: format=49153",
+        "conversion failure became delayed rendering: format=49154"
+      ]
+    },
+    "noguard": {
+      "summary": "cases=30 strict=1 failures=6",
+      "sha256": "d47eb37e1f6df8701c806b9d6087d085cafa0dc30265733ddb8a87f24c9f3c59",
+      "errors": [
+        "conversion failure became delayed rendering: format=1",
+        "conversion failure became delayed rendering: format=15",
+        "conversion failure became delayed rendering: format=3",
+        "conversion failure became delayed rendering: format=131",
+        "conversion failure became delayed rendering: format=49153",
+        "conversion failure became delayed rendering: format=49154"
+      ]
+    },
+    "nocache": {
+      "summary": "cases=30 strict=1 failures=12",
+      "sha256": "ff7b4d99fc7104b416ee782d43728cb1da0031cdde7b8914f2672468163e4b41",
+      "errors": [
+        "ownership assertion failed for format=1 accepted=0 empty=0",
+        "ownership assertion failed for format=15 accepted=0 empty=0",
+        "ownership assertion failed for format=3 accepted=0 empty=0",
+        "ownership assertion failed for format=131 accepted=0 empty=0",
+        "ownership assertion failed for format=49153 accepted=0 empty=0",
+        "ownership assertion failed for format=49154 accepted=0 empty=0",
+        "conversion failure became delayed rendering: format=1",
+        "conversion failure became delayed rendering: format=15",
+        "conversion failure became delayed rendering: format=3",
+        "conversion failure became delayed rendering: format=131",
+        "conversion failure became delayed rendering: format=49153",
+        "conversion failure became delayed rendering: format=49154"
+      ]
+    },
+    "norelease": {
+      "summary": "cases=30 strict=1 failures=6",
+      "sha256": "cd101f46d7709cc5e49003b6c1b6ea1c4213c620a9e4010ca84183fa26bc7da1",
+      "errors": [
+        "ownership assertion failed for format=1 accepted=0 empty=0",
+        "ownership assertion failed for format=15 accepted=0 empty=0",
+        "ownership assertion failed for format=3 accepted=0 empty=0",
+        "ownership assertion failed for format=131 accepted=0 empty=0",
+        "ownership assertion failed for format=49153 accepted=0 empty=0",
+        "ownership assertion failed for format=49154 accepted=0 empty=0"
+      ]
+    },
+    "ole": {
+      "summary": "directions=2 calls=2 loader=0 lead_mismatch=0",
+      "sha256": "2be3056a1d0dfeb4e0fae31de1760ba3d2e933c71e4579359f37623cfb4cd3d4",
+      "errors": []
+    },
+    "oleXP": {
+      "summary": "directions=0 calls=0 loader=2 lead_mismatch=0",
+      "sha256": "f63ac609ce696470ef5acef359a15ef72aba88f6f80d9f0f7b73dc2d94e331b0",
+      "errors": []
+    }
+  },
+  "timing": {
+    "preparationMs": 836,
+    "buildMs": 134246,
+    "executionMs": 85557,
+    "elapsedMs": 169971
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "0E132DD302A5B1914A9C5BCE3FA9D808AAAB7F430FEAB7F98C6D647D21556126"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "025E2E199DBCCA2B975F093FC4C07B50715862B23C85C6B319C50CEDE353FBEF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "FCC92CF1D1C3B70C431B16C8EFEA49A15E97E2F9E3A383E394E2B1DAC4BAF8DC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "6D94E42DA63D32080C72ACE946C581DE9343B3BB68C4E8E594328C62A142AC17"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "06C31F483BB83E2F9925C77698D250B2283E14B854950130CAFBA12874F8392B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "9C5E452297543E167F8370574B502950F0C8D90198D987D35E38048F868AD2C5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "F1F1FC1459A9385271E03C3D4B78204CA31CC479FA0A82BEE864C0B061ED5077"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "EECEE56D7BF662FC7E63E73D2DE20B810D9D0F8D050624ACB732B74C7EBB1E63"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "3037695E1FAD02C1DBF18F877C03CB3EC278B78ACC53451C72DBBDC16DCFDD0B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "233687F6093207C4B6FEEAF920648D4DA3E0575747B4F4C28DE61C7917C1FCC8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "9A5BF18477F8CEB11E455A5199283A7AA5173F3B5C3E8522F5218F873A1B2AF7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "87CA1A110C8567695E870DBF3C8876FE252F4115B517F0B41A969DCBD8DAF089"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "53731228B9E6A6FF738897CC5597DECA7B0B4E96A79BE9781A66FBEE4F1E7081"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "BF268E950CB245DF3AF6507DDAE4207BB1C4786E167D0A494525C6A1B3D0AA31"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "BF268E950CB245DF3AF6507DDAE4207BB1C4786E167D0A494525C6A1B3D0AA31"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "0E132DD302A5B1914A9C5BCE3FA9D808AAAB7F430FEAB7F98C6D647D21556126"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "025E2E199DBCCA2B975F093FC4C07B50715862B23C85C6B319C50CEDE353FBEF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "FCC92CF1D1C3B70C431B16C8EFEA49A15E97E2F9E3A383E394E2B1DAC4BAF8DC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "6D94E42DA63D32080C72ACE946C581DE9343B3BB68C4E8E594328C62A142AC17"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "06C31F483BB83E2F9925C77698D250B2283E14B854950130CAFBA12874F8392B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "9C5E452297543E167F8370574B502950F0C8D90198D987D35E38048F868AD2C5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "F1F1FC1459A9385271E03C3D4B78204CA31CC479FA0A82BEE864C0B061ED5077"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "EECEE56D7BF662FC7E63E73D2DE20B810D9D0F8D050624ACB732B74C7EBB1E63"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "3037695E1FAD02C1DBF18F877C03CB3EC278B78ACC53451C72DBBDC16DCFDD0B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "233687F6093207C4B6FEEAF920648D4DA3E0575747B4F4C28DE61C7917C1FCC8"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "9A5BF18477F8CEB11E455A5199283A7AA5173F3B5C3E8522F5218F873A1B2AF7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "87CA1A110C8567695E870DBF3C8876FE252F4115B517F0B41A969DCBD8DAF089"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "53731228B9E6A6FF738897CC5597DECA7B0B4E96A79BE9781A66FBEE4F1E7081"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "BF268E950CB245DF3AF6507DDAE4207BB1C4786E167D0A494525C6A1B3D0AA31"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "BF268E950CB245DF3AF6507DDAE4207BB1C4786E167D0A494525C6A1B3D0AA31"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "3AE28CA1-83EA-4B91-BC07-1571016BEC09",
+  "effective": {
+    "points": 1838,
+    "lines": 8743,
+    "proven": 1004,
+    "verify": 645,
+    "held": 189
+  }
+}

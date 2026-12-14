@@ -680,7 +680,7 @@ Object.assign(profiles, {
     },
     'clipboard-epoch': {
         arches: ['x86', 'x64'], unitComponent: 'mvdm-host',
-        cases: [one('clipboard-epoch', ['assertions=56 failures=0 clears=6'])],
+        cases: [one('clipboard-epoch', ['assertions=71 failures=0 clears=6'])],
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },

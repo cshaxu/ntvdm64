@@ -55,12 +55,12 @@ int main(int argc,char **argv){
  for(empty=0;empty<2;++empty)for(mode=0;mode<2;++mode)for(i=0;i<sizeof(formats)/sizeof(formats[0]);++i){
   SETCLIPBOARDDATA16 arg={formats[i],empty?0:0x55};ULONG result;
   unsigned expected_meta=!empty&&(formats[i]==CF_METAFILEPICT||formats[i]==CF_DSPMETAFILEPICT);
-  allocations=freed=metas=meta_freed=cached=cached_handle=0;copy_handle=NULL;native_accept=(BOOL)mode;
+  allocations=freed=metas=meta_freed=cached=cached_handle=native_calls=0;copy_handle=NULL;native_accept=(BOOL)mode;
   result=WU32SetClipboardData(&arg);++cases;
   printf("format=%u accepted=%u empty=%u result=%lu cached=%u guest=%u copies=%u freed=%u metafiles=%u meta_freed=%u\n",formats[i],mode,empty,result,cached,cached_handle,allocations,freed,metas,meta_freed);
   if(strict){
    unsigned expected_cache=empty||mode;
-   if(result!=(!empty&&mode?0x55:0)||cached!=expected_cache||
+   if(native_calls!=1||result!=(!empty&&mode?0x55:0)||cached!=expected_cache||
       cached_handle!=(expected_cache&&!empty?0x55:0)||allocations!=!empty||
       freed!=(!empty&&!mode)||metas!=expected_meta||
       meta_freed!=(expected_meta&&!mode)){

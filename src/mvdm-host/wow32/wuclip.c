@@ -33,7 +33,6 @@ UINT CFOLELinkSrcDescriptor;
 MODNAME(wuclip.c);
 
 
-/* MVDM-HOST-DIV-454: public USER requires the published native HWND. */
 static BOOL WU32NativeClipboardWindow(HWND hwnd16, HWND *native)
 {
     *native = wow_user_window_public_handle(hwnd16);
@@ -74,11 +73,9 @@ ULONG FASTCALL WU32ChangeClipboardChain(PVDMFRAME pFrame)
 
     GETARGPTR(pFrame, sizeof(CHANGECLIPBOARDCHAIN16), parg16);
 
-    if (!WU32NativeClipboardWindow((HWND)parg16->f1, &hwnd) ||
-            !WU32NativeClipboardWindow((HWND)parg16->f2, &hwndNext))
-        ul = FALSE;
-    else
-        ul = GETBOOL16(ChangeClipboardChain(hwnd, hwndNext));
+    ul = WU32NativeClipboardWindow(HWND32(parg16->f1), &hwnd) &&
+         WU32NativeClipboardWindow(HWND32(parg16->f2), &hwndNext)
+         ? GETBOOL16(ChangeClipboardChain(hwnd, hwndNext)) : FALSE;
 #line 68
 
     FREEARGPTR(parg16);
@@ -649,10 +646,8 @@ ULONG FASTCALL WU32OpenClipboard(PVDMFRAME pFrame)
 
     GETARGPTR(pFrame, sizeof(OPENCLIPBOARD16), parg16);
 
-    if (!WU32NativeClipboardWindow((HWND)parg16->f1, &hwnd))
-        ul = FALSE;
-    else
-        ul = GETBOOL16(OpenClipboard(hwnd));
+    ul = WU32NativeClipboardWindow(HWND32(parg16->f1), &hwnd)
+         ? GETBOOL16(OpenClipboard(hwnd)) : FALSE;
     if (ul) wow_clipboard_opened(W32EmptyClipboard);
 #line 638
 
@@ -951,14 +946,9 @@ ULONG FASTCALL WU32SetClipboardData(PVDMFRAME pFrame)
     }
 
     if (!ul) {
-        if (hMF32) {
-            DeleteMetaFile(hMF32);
-        }
-        if (hMem32) {
-            GlobalFree(hMem32);
-        }
-    }
-    if (parg16->f2 && ul) {
+        if (hMF32) DeleteMetaFile(hMF32);
+        if (hMem32) GlobalFree(hMem32);
+    } else if (parg16->f2) {
 #line 928
         ul = parg16->f2;
     }
@@ -1001,10 +991,8 @@ ULONG FASTCALL WU32SetClipboardViewer(PVDMFRAME pFrame)
 
     GETARGPTR(pFrame, sizeof(SETCLIPBOARDVIEWER16), parg16);
 
-    if (!WU32NativeClipboardWindow((HWND)parg16->f1, &hwnd))
-        ul = 0;
-    else
-        ul = GETHWND16(wow_user_window_public_guest_handle(SetClipboardViewer(hwnd)));
+    ul = WU32NativeClipboardWindow(HWND32(parg16->f1), &hwnd)
+         ? GETHWND16(wow_user_window_public_guest_handle(SetClipboardViewer(hwnd))) : 0;
 #line 968
 
     FREEARGPTR(parg16);
