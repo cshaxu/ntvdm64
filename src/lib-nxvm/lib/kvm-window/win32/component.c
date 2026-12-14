@@ -27,7 +27,6 @@ static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 #define WIN32_WINDOW_DEFAULT_HEIGHT 560
 #define WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS 250u
 #define WIN32_WINDOW_CURSOR_TIMER 1u
-#define WIN32_WINDOW_CONTROL_TIMEOUT_MS 10000u
 
 typedef struct kvm_win32_window_context {
     kvm_window *component;
@@ -486,13 +485,6 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
         win32_window_queue_mouse(window, context, dx, dy);
 }
 
-static void win32_window_mouse_buttons(kvm_win32_window_context *context)
-{
-    win32_window_emit_mouse(context, 0, 0,
-        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
-}
-
 static void win32_window_release_mouse(kvm_win32_window_context *context)
 {
     if (context == LIB_NULL) return;
@@ -619,7 +611,7 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
                 LIB_MEMORY_ORDER_RELEASE);
             return LIB_FALSE;
         }
-        if (control.kind > KVM_WINDOW_CONTROL_RELEASE_MOUSE ||
+        if (control.kind > KVM_WINDOW_CONTROL_REQUEST_ACK ||
             (control.kind == KVM_WINDOW_CONTROL_SET_TITLE &&
                 lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL) ||
             (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN && control.payload[0] > 1u)) {
@@ -634,17 +626,15 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
         }
         else if (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN) {
             if (context->frozen == control.payload[0]) continue;
-            if (context->frozen && !control.payload[0]) {
-                (void)lib_win32_set_foreground_window(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-                (void)lib_win32_set_focus(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-            }
             if (control.payload[0]) {
                 win32_window_release_mouse(context);
                 if (!win32_window_accepting_input(context)) return LIB_FALSE;
                 if (!win32_window_reset_input(context)) return LIB_FALSE;
             } else {
+                (void)lib_win32_set_foreground_window(window);
+                if (!win32_window_accepting_input(context)) return LIB_FALSE;
+                (void)lib_win32_set_focus(window);
+                if (!win32_window_accepting_input(context)) return LIB_FALSE;
                 context->cursor_blink_visible = LIB_TRUE;
                 context->cursor_blink_due = lib_win32_get_tick_count() +
                     WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
@@ -660,6 +650,11 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
             if (!win32_window_invalidate(window, context, LIB_NULL)) return LIB_FALSE;
         } else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
             win32_window_release_mouse(context);
+        else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
+            const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
+            win32_window_consume_frame(window, context);
+            (void)win32_window_emit_normalized(context, &ack);
+        }
     }
     return win32_window_accepting_input(context);
 }
@@ -676,6 +671,23 @@ static lib_status win32_window_notify(void *opaque)
             WIN32_WINDOW_MAILBOX_READY, 0, 0)) return LIB_STATUS_OK;
     lib_win32_interlocked_exchange(&context->notification_pending, 0);
     return LIB_STATUS_IO_ERROR;
+}
+
+static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context *context,
+    lib_bool *button, lib_bool pressed)
+{
+    if (!win32_window_accepting_content_input(context)) return;
+    /* The first click captures the host mouse. Only release a guest-visible press. */
+    if (!kvm_win32_mouse_captured(&context->mouse)) {
+        if (pressed) win32_window_capture_mouse(window, context);
+        return;
+    }
+    if (!pressed && !*button) return;
+    win32_window_flush_mouse(context);
+    *button = pressed;
+    win32_window_emit_mouse(context, 0, 0,
+        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
+        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
 }
 
 static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
@@ -716,8 +728,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         if (!win32_window_accepting_input(context))
             lib_win32_send_message_a(window, LIB_WIN32_WM_CANCELMODE, 0, 0);
         context->consuming = LIB_FALSE;
-        return wparam && win32_window_accepting_input(context) &&
-            context->frozen == (lparam != 0);
+        return 0;
     case WIN32_WINDOW_MOUSE_READY:
         win32_window_flush_mouse(context);
         return 0;
@@ -855,44 +866,12 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         }
         break;
     case LIB_WIN32_WM_LBUTTONDOWN:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        /* The first client click is the host-only capture gesture. Content
-         * button state starts only with a later click while already captured. */
-        if (!kvm_win32_mouse_captured(&context->mouse)) {
-            win32_window_capture_mouse(window, context);
-            return 0;
-        }
-        win32_window_flush_mouse(context);
-        context->left_button = LIB_TRUE;
-        win32_window_mouse_buttons(context);
-        return 0;
     case LIB_WIN32_WM_LBUTTONUP:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        /* A button which was never made content-visible is the matching
-         * release of the host-only capture gesture. */
-        if (!kvm_win32_mouse_captured(&context->mouse) || !context->left_button)
-            return 0;
-        win32_window_flush_mouse(context);
-        context->left_button = LIB_FALSE;
-        win32_window_mouse_buttons(context);
+        win32_window_button(window, context, &context->left_button, message == LIB_WIN32_WM_LBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_RBUTTONDOWN:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        if (!kvm_win32_mouse_captured(&context->mouse)) {
-            win32_window_capture_mouse(window, context);
-            return 0;
-        }
-        win32_window_flush_mouse(context);
-        context->right_button = LIB_TRUE;
-        win32_window_mouse_buttons(context);
-        return 0;
     case LIB_WIN32_WM_RBUTTONUP:
-        if (!win32_window_accepting_content_input(context)) return 0;
-        if (!kvm_win32_mouse_captured(&context->mouse) || !context->right_button)
-            return 0;
-        win32_window_flush_mouse(context);
-        context->right_button = LIB_FALSE;
-        win32_window_mouse_buttons(context);
+        win32_window_button(window, context, &context->right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_KILLFOCUS:
         win32_window_release_mouse(context);
@@ -1077,24 +1056,6 @@ lib_status kvm_window_worker_start(kvm_window *component)
         return startup_status;
     }
     return LIB_STATUS_OK;
-}
-
-lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
-{
-    kvm_window_win32_state *state;
-    lib_status status;
-    lib_win32_dword_ptr acknowledged = 0;
-
-    if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    state = (kvm_window_win32_state *)window->worker_state;
-    if (state == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = frozen ? kvm_window_freeze(window) : kvm_window_unfreeze(window);
-    if (status != LIB_STATUS_OK) return status;
-    return lib_win32_send_message_timeout_w(state->context.window,
-        WIN32_WINDOW_MAILBOX_READY, 1, frozen != LIB_FALSE,
-        LIB_WIN32_SMTO_ABORT_IF_HUNG, WIN32_WINDOW_CONTROL_TIMEOUT_MS,
-        &acknowledged) && acknowledged ?
-        LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
 lib_status kvm_window_worker_join(kvm_window *component)

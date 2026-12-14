@@ -2,29 +2,29 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P138 delivered.** T495 and T496 remain open.
+**Active: M0 T495 S17 P139 delivered.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P138 |
-| Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | BIOS and mouse review complete. P139 reserved for coordinated SoftPC and NTCON integration |
+| Identifier Mode | Ordinary T495 S17 P139 |
+| Admission And Approval | Owner approved coordinated P139 between P138 and P140 |
+| Objective | Unify the shared SoftPC subset in lib-nxvm and migrate NTCON to asynchronous Window ACK |
 | Non-goals | No guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | XP a2f6d7c93, NT P138 delivery, read-only SoftPC dae0d50a and P5 inventory |
-| Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
+| Reference Baseline | XP a2f6d7c93, NT P138 delivery, read-only SoftPC 68afe399227d6748114185318b360f0b5b576706 |
+| Files And ABI Surface | lib-nxvm, NTCON, matching tests and registration |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
-| Verification | Independent controls, cached build, dual publication, dual CPU units and applicable integration gates |
-| Expected Markers | Verified behavior, per-file controls and physical and effective XP deltas |
+| Verification | Byte checks, cached build, dual publication, dual CPU units, Full and live modal and handoff checks |
+| Expected Markers | Shared sources exact, one ACK path, no XP changes |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P138 delivered, P139 reserved for handoff. S17 stays open until owner convergence and Full |
-| Original Owner Request | Owner directs ongoing XP minimization, controls and delivery after the P96 handback |
-| Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
+| Exit Criteria | P139 delivery followed by P140 handback. S17 stays open until owner convergence and Full |
+| Original Owner Request | Owner requests shared subset and product-owned waits with no public synchronization extension |
+| Similar-Issue Sweep | ACK, failure, retirement, handoff and PCM dependencies |
 
-[P138](../etc/evidence/t495-s17-p138.md) unified BOP adjustment. Retained 1826 / 8630. Dual D44B5DB4. Last Full P138.
+[P139](../etc/evidence/t495-s17-p139.md) unified SoftPC subset and NTCON ACK. Retained 1826 / 8630. Dual 117D30B4, units 1071, Full 36 + Win95 retry. Resume mirror review at P140.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

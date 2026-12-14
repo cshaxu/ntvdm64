@@ -529,10 +529,12 @@ The main active packet is unchanged. See
 
 The owner explicitly requests importing the working adjacent SoftPC sound fix
 and validating it in this NTVDM project. The input is the local pinned SoftPC
-revision 6d142b6a99132cb12d1f64e188ad334adcd54c6c. The raw PCM/synchronization
-closure is owned by src/lib-softpc and bound by its import.json; builds verify
-those hashes and do not depend on the adjacent repository. The existing
-lib-nxvm import is unchanged. DSP/mixer derivation and the NTVDM PCM adapter
+revision 6d142b6a99132cb12d1f64e188ad334adcd54c6c. That original PCM/synchronization
+import was superseded in T495 S17 P139 by the owner-approved SoftPC subset
+at 68afe399227d6748114185318b360f0b5b576706. Types, Base, KVM Base, KVM
+Window and the selected PCM stream share src/lib-nxvm/lib. The pinned
+src/ntcon-exe/nxvm-import.json owns the source and test hashes. No adjacent
+checkout is required. DSP/mixer derivation and the NTVDM PCM adapter
 are registered in evidence/win95-softpc-sound-derivation.json.
 
 This scope permits the existing DSP owner to replace its old host-thread

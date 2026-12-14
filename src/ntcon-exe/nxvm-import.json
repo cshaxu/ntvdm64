@@ -1,12 +1,43 @@
 {
-  "source": "softpc (shared nxvm four-component library)",
-  "revision": "26d118e53986a58c550f3cf69bf7905f2bde10b1",
+  "source": "SoftPC shared library subset",
+  "revision": "68afe399227d6748114185318b360f0b5b576706",
   "license": "MIT; Copyright (c) 2026 Neko; see ../lib-nxvm/LICENSE.nxvm",
   "licenseSha256": "BF37952D329B48CEE37B42D90B96D30DC049940902E42D69338A19CF72003543",
   "destination": "src",
-  "localAdaptation": "T484 S7 adds acknowledged freeze to the Win32 KVM window provider and its interface for DOS error dialogs. All other sources remain byte-identical to SoftPC src/lib. Upstream hashes are retained.",
-  "profile": "MSVC Win32/x64 /MT /std:c11 production; x86/x64 library verification; frontend-only",
+  "profile": "MSVC C11; compile selects Window units, pcm selects PCM units with shared Base sync",
   "files": [
+    {
+      "path": "lib-nxvm/lib/audio/pcm/stream.c",
+      "sha256": "B0D5784A690A828A704B81E4C9BD6E5E33D802187ECBD9D477A49B39ED8903C9",
+      "upstreamSha256": "B0D5784A690A828A704B81E4C9BD6E5E33D802187ECBD9D477A49B39ED8903C9",
+      "compile": false,
+      "pcm": true
+    },
+    {
+      "path": "lib-nxvm/lib/audio/pcm/stream.h",
+      "sha256": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA",
+      "upstreamSha256": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/audio/pcm/stream_interface.h",
+      "sha256": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0",
+      "upstreamSha256": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/audio/pcm/win32/stream.c",
+      "sha256": "A0825A7DC0DCCA08CFB8AA347B9286A803A0C589127D85257B30644F6E1BB229",
+      "upstreamSha256": "A0825A7DC0DCCA08CFB8AA347B9286A803A0C589127D85257B30644F6E1BB229",
+      "compile": false,
+      "pcm": true
+    },
+    {
+      "path": "lib-nxvm/lib/base/README.md",
+      "sha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
+      "upstreamSha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
+      "compile": false
+    },
     {
       "path": "lib-nxvm/lib/base/clock.c",
       "sha256": "D676B2D515BD348E1F97EF9E68C42E37104D8BD6CCBAAFD3C41279ED129C4342",
@@ -27,8 +58,8 @@
     },
     {
       "path": "lib-nxvm/lib/base/input.c",
-      "sha256": "84106834CC2C09BAED5C076956559F469D45A33AA5B0B0CC2245F0E2F25585BF",
-      "upstreamSha256": "84106834CC2C09BAED5C076956559F469D45A33AA5B0B0CC2245F0E2F25585BF",
+      "sha256": "144D7335EC2584DE4F7ADC5C82CA3C4DE90B2C35E6B3740CC315D2DE13387DC2",
+      "upstreamSha256": "144D7335EC2584DE4F7ADC5C82CA3C4DE90B2C35E6B3740CC315D2DE13387DC2",
       "compile": true
     },
     {
@@ -57,8 +88,8 @@
     },
     {
       "path": "lib-nxvm/lib/base/linux/input.c",
-      "sha256": "3EAE5424DC4DC582E01BD8FDD480FC29F9A754C1DF1AC5835CB2C3912D7C35ED",
-      "upstreamSha256": "3EAE5424DC4DC582E01BD8FDD480FC29F9A754C1DF1AC5835CB2C3912D7C35ED",
+      "sha256": "41E44B7556DE7B1842935E14767995F19512DD9F2602C02ECB0D81E40A661F69",
+      "upstreamSha256": "41E44B7556DE7B1842935E14767995F19512DD9F2602C02ECB0D81E40A661F69",
       "compile": false
     },
     {
@@ -98,16 +129,11 @@
       "compile": false
     },
     {
-      "path": "lib-nxvm/lib/base/README.md",
-      "sha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
-      "upstreamSha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
-      "compile": false
-    },
-    {
       "path": "lib-nxvm/lib/base/sync.c",
-      "sha256": "1F4B176855A47F46F4850FAAE2FB4BB75367C210A7A1BCCCEE7571D9FF7170C6",
-      "upstreamSha256": "1F4B176855A47F46F4850FAAE2FB4BB75367C210A7A1BCCCEE7571D9FF7170C6",
-      "compile": true
+      "sha256": "6496E78A9B736E63A4559B9BEC3209538EB858D94EA9B9C37D3A16B26038AB0D",
+      "upstreamSha256": "6496E78A9B736E63A4559B9BEC3209538EB858D94EA9B9C37D3A16B26038AB0D",
+      "compile": true,
+      "pcm": true
     },
     {
       "path": "lib-nxvm/lib/base/sync.h",
@@ -141,8 +167,8 @@
     },
     {
       "path": "lib-nxvm/lib/base/win32/input.c",
-      "sha256": "EDA85B96E13736DF68A7D418100632BA35C107E26029A54FE4047D55E30F79C3",
-      "upstreamSha256": "EDA85B96E13736DF68A7D418100632BA35C107E26029A54FE4047D55E30F79C3",
+      "sha256": "CDA60961D738DC9B6D6DBE4DF52FD91C4072D0F0B8C3F2E6063C6955D282CD1A",
+      "upstreamSha256": "CDA60961D738DC9B6D6DBE4DF52FD91C4072D0F0B8C3F2E6063C6955D282CD1A",
       "compile": true
     },
     {
@@ -155,12 +181,217 @@
       "path": "lib-nxvm/lib/base/win32/sync.c",
       "sha256": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18",
       "upstreamSha256": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18",
+      "compile": true,
+      "pcm": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/README.md",
+      "sha256": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3",
+      "upstreamSha256": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/component.c",
+      "sha256": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B",
+      "upstreamSha256": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B",
       "compile": true
     },
     {
+      "path": "lib-nxvm/lib/kvm-base/component_interface.h",
+      "sha256": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473",
+      "upstreamSha256": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/event_interface.h",
+      "sha256": "52987312E9C1FBA0BB89D66A82008E009B4B409AF796A6FAE81C61812401F98A",
+      "upstreamSha256": "52987312E9C1FBA0BB89D66A82008E009B4B409AF796A6FAE81C61812401F98A",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/frame_exchange.c",
+      "sha256": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE",
+      "upstreamSha256": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/frame_exchange_interface.h",
+      "sha256": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04",
+      "upstreamSha256": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/frame_interface.h",
+      "sha256": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349",
+      "upstreamSha256": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/hotkey.c",
+      "sha256": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28",
+      "upstreamSha256": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/hotkey_interface.h",
+      "sha256": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F",
+      "upstreamSha256": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/input.c",
+      "sha256": "6FE2715AD4E6C920228E642B7B8AA09A7FA145224065D93F2583F70884FE0B72",
+      "upstreamSha256": "6FE2715AD4E6C920228E642B7B8AA09A7FA145224065D93F2583F70884FE0B72",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/input_interface.h",
+      "sha256": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0",
+      "upstreamSha256": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/mailbox.c",
+      "sha256": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611",
+      "upstreamSha256": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/mailbox_interface.h",
+      "sha256": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E",
+      "upstreamSha256": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-base/worker_interface.h",
+      "sha256": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B",
+      "upstreamSha256": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/README.md",
+      "sha256": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B",
+      "upstreamSha256": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/frame_interface.h",
+      "sha256": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0",
+      "upstreamSha256": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/geometry.c",
+      "sha256": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00",
+      "upstreamSha256": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/geometry.h",
+      "sha256": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0",
+      "upstreamSha256": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/linux/component.c",
+      "sha256": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92",
+      "upstreamSha256": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/motion.c",
+      "sha256": "019D7AAB179554465C794863A5B309F00E553A5982CFEB12371D294D3EBE46F7",
+      "upstreamSha256": "019D7AAB179554465C794863A5B309F00E553A5982CFEB12371D294D3EBE46F7",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/motion.h",
+      "sha256": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82",
+      "upstreamSha256": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/render.c",
+      "sha256": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217",
+      "upstreamSha256": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/render.h",
+      "sha256": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3",
+      "upstreamSha256": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/component.c",
+      "sha256": "68DA4603C85F25986A96998B8367945B1E209378A3A23CEB22E440EC1CE6518D",
+      "upstreamSha256": "68DA4603C85F25986A96998B8367945B1E209378A3A23CEB22E440EC1CE6518D",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/geometry.c",
+      "sha256": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B",
+      "upstreamSha256": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/geometry.h",
+      "sha256": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3",
+      "upstreamSha256": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/input.c",
+      "sha256": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674",
+      "upstreamSha256": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/input.h",
+      "sha256": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65",
+      "upstreamSha256": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/mouse.c",
+      "sha256": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF",
+      "upstreamSha256": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/win32/mouse.h",
+      "sha256": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9",
+      "upstreamSha256": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/window.c",
+      "sha256": "E306D9BBF8F82DA914E9DF25B2642307CF54C6B96946B64E0DA274D9167BCE39",
+      "upstreamSha256": "E306D9BBF8F82DA914E9DF25B2642307CF54C6B96946B64E0DA274D9167BCE39",
+      "compile": true
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/window.h",
+      "sha256": "61EC615884AFB33D0BE9B0C5F4146944688EE43BBCD179CA2CCF9009424F0892",
+      "upstreamSha256": "61EC615884AFB33D0BE9B0C5F4146944688EE43BBCD179CA2CCF9009424F0892",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/kvm-window/window_interface.h",
+      "sha256": "CD3AF5D4E6EA3E7E2D26BCB0503609C3763774E7F558F887F8E450A83C7858D0",
+      "upstreamSha256": "CD3AF5D4E6EA3E7E2D26BCB0503609C3763774E7F558F887F8E450A83C7858D0",
+      "compile": false
+    },
+    {
+      "path": "lib-nxvm/lib/types/README.md",
+      "sha256": "62CD58B534A486115E644296B6294A4076FBB0DB163355665B0E153283CAA24B",
+      "upstreamSha256": "62CD58B534A486115E644296B6294A4076FBB0DB163355665B0E153283CAA24B",
+      "compile": false
+    },
+    {
       "path": "lib-nxvm/lib/types/atomic.h",
-      "sha256": "616285A73F5DDE8B8792EA345AC996A7F877D8549B3B618C527D4AEFF4975A2F",
-      "upstreamSha256": "616285A73F5DDE8B8792EA345AC996A7F877D8549B3B618C527D4AEFF4975A2F",
+      "sha256": "4F346CFC19D95C46ECBF97B1F692C2104C2045A333AF6E6F6AD7B69B128A1D63",
+      "upstreamSha256": "4F346CFC19D95C46ECBF97B1F692C2104C2045A333AF6E6F6AD7B69B128A1D63",
       "compile": false
     },
     {
@@ -212,9 +443,9 @@
       "compile": false
     },
     {
-      "path": "lib-nxvm/lib/types/README.md",
-      "sha256": "B48A46280BA13243788736913C4230EC62197B2AA4FD35CF771F3A0C82DF34E2",
-      "upstreamSha256": "B48A46280BA13243788736913C4230EC62197B2AA4FD35CF771F3A0C82DF34E2",
+      "path": "lib-nxvm/lib/types/scalar.h",
+      "sha256": "DBAFE8448AAA31E8C546DE5A678FCB57A7BA72084F208A1FE9ACC07F517706C9",
+      "upstreamSha256": "DBAFE8448AAA31E8C546DE5A678FCB57A7BA72084F208A1FE9ACC07F517706C9",
       "compile": false
     },
     {
@@ -225,8 +456,8 @@
     },
     {
       "path": "lib-nxvm/lib/types/types_interface.h",
-      "sha256": "B4F0F0F9438823CD978ED5AE173CCE8F52759E8EF1EA9F4A41E668CAE8318616",
-      "upstreamSha256": "B4F0F0F9438823CD978ED5AE173CCE8F52759E8EF1EA9F4A41E668CAE8318616",
+      "sha256": "D1450CF15F247A9A71446BF6A0750FC9EDEAD2EF2E3D29DB409F74C328958310",
+      "upstreamSha256": "D1450CF15F247A9A71446BF6A0750FC9EDEAD2EF2E3D29DB409F74C328958310",
       "compile": false
     },
     {
@@ -300,204 +531,6 @@
       "sha256": "043655F14A37FF2643E8953CA190A1144F92A3D2EB7D541ED97A7B5F1CB63EBE",
       "upstreamSha256": "043655F14A37FF2643E8953CA190A1144F92A3D2EB7D541ED97A7B5F1CB63EBE",
       "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/component.c",
-      "sha256": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B",
-      "upstreamSha256": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/component_interface.h",
-      "sha256": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473",
-      "upstreamSha256": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/event_interface.h",
-      "sha256": "EAEFA7F83572CD8E6836EE6F71B9D7853B207966F8F72858871E4C84BF98683F",
-      "upstreamSha256": "EAEFA7F83572CD8E6836EE6F71B9D7853B207966F8F72858871E4C84BF98683F",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/frame_exchange.c",
-      "sha256": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE",
-      "upstreamSha256": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/frame_exchange_interface.h",
-      "sha256": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04",
-      "upstreamSha256": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/frame_interface.h",
-      "sha256": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349",
-      "upstreamSha256": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/hotkey.c",
-      "sha256": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28",
-      "upstreamSha256": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/hotkey_interface.h",
-      "sha256": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F",
-      "upstreamSha256": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/input.c",
-      "sha256": "EF2139F462E06FC40942733C4C6BA4654A35793EEF6419EA862311F176181710",
-      "upstreamSha256": "EF2139F462E06FC40942733C4C6BA4654A35793EEF6419EA862311F176181710",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/input_interface.h",
-      "sha256": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0",
-      "upstreamSha256": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/mailbox.c",
-      "sha256": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611",
-      "upstreamSha256": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/mailbox_interface.h",
-      "sha256": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E",
-      "upstreamSha256": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/README.md",
-      "sha256": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3",
-      "upstreamSha256": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-base/worker_interface.h",
-      "sha256": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B",
-      "upstreamSha256": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/frame_interface.h",
-      "sha256": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0",
-      "upstreamSha256": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/geometry.c",
-      "sha256": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00",
-      "upstreamSha256": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/geometry.h",
-      "sha256": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0",
-      "upstreamSha256": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/linux/component.c",
-      "sha256": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92",
-      "upstreamSha256": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/motion.c",
-      "sha256": "273D61B00FFBB59FC06F65FF37E0C9321646BE18364D3558FF2822348B51E480",
-      "upstreamSha256": "273D61B00FFBB59FC06F65FF37E0C9321646BE18364D3558FF2822348B51E480",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/motion.h",
-      "sha256": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82",
-      "upstreamSha256": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/README.md",
-      "sha256": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B",
-      "upstreamSha256": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/render.c",
-      "sha256": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217",
-      "upstreamSha256": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/render.h",
-      "sha256": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3",
-      "upstreamSha256": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/component.c",
-      "sha256": "4B8CD946A9C3D8A1B38A23B7339DD17D980DD64F5F77176BA6B2FACF1293196E",
-      "upstreamSha256": "58E0F648A20FA72EDA1AA6F6767F4278A46E72077238542F4B21452AC695B707",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/geometry.c",
-      "sha256": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B",
-      "upstreamSha256": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/geometry.h",
-      "sha256": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3",
-      "upstreamSha256": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/input.c",
-      "sha256": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674",
-      "upstreamSha256": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/input.h",
-      "sha256": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65",
-      "upstreamSha256": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/mouse.c",
-      "sha256": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF",
-      "upstreamSha256": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/win32/mouse.h",
-      "sha256": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9",
-      "upstreamSha256": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/window.c",
-      "sha256": "E5D7E3F7BB8706718B93FB1878B94B9D138761956E5AA7240E22592CF6F06804",
-      "upstreamSha256": "E5D7E3F7BB8706718B93FB1878B94B9D138761956E5AA7240E22592CF6F06804",
-      "compile": true
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/window.h",
-      "sha256": "0A0C6FAA150BA9FFD0125161CC8AA9D7D7AFDA9EF38D67791FA2896FAA6A473B",
-      "upstreamSha256": "0A0C6FAA150BA9FFD0125161CC8AA9D7D7AFDA9EF38D67791FA2896FAA6A473B",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/kvm-window/window_interface.h",
-      "sha256": "395A80C5CAFB2DEE8AD361F56227CD41EDCE2E78266FE8D4BED90082DAAE6986",
-      "upstreamSha256": "5261A8C675326CB5126D71AF7A191A21F5B23DD84C7DD67ED8B93A8CFBF80DE6",
-      "compile": false
     }
   ],
   "removedFiles": [
@@ -510,6 +543,148 @@
       "path": "lib-nxvm/kvm-base/win32/input.c",
       "upstreamSha256": "F4BF5554F516BC19AFAAE295B5780E99AD805B83CEBCF6954C05D8A05C122AC0",
       "reason": "T448 S8: upstream keyboard decoding moved to Base; no compatibility copy retained."
+    }
+  ],
+  "tests": [
+    {
+      "path": "test/lib-nxvm/lib/base/base_text_smoke.c",
+      "sha256": "8BDFF7559864957A91F4549F30848CAE7D95DE551380B61BE86E3FBC6A94F345"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/clock_smoke.c",
+      "sha256": "D7E52ECEC156D9BC12CDC49D6A2632D15C66787263DF1A6AFBD2B08F0970DAB4"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/linux/clock_failure_smoke.c",
+      "sha256": "BBDED5824AD60AF0D06FDE04E129074300E62820BDCD8AE17FE03047D595564A"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/linux/keyboard_decode_smoke.c",
+      "sha256": "B251E9E79927202F694C90F1F3716F9942ADC35BDC20C700CC8BC104B97F5333"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/linux/sync_fakes.h",
+      "sha256": "98F8419DA993609D5A7516F8ACAE7318D4A55D538502FF9E85241589FEEF185E"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/linux/sync_smoke.c",
+      "sha256": "6B53CF9C1F8F1F17B8A72E78D7066C13175E0DB2F13E8E9B40E75ED9683710D1"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/process_directory_smoke.c",
+      "sha256": "5F419F5F0AD9D7584FC799AEEF03F26FB77B9FDC575F5577E1855A58159B0C6A"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/win32/clock_failure_smoke.c",
+      "sha256": "11C5BA3749C2BE913D984BDAFE9D2A3218673A5A4859B2B4F4A25C2DBAD1BAEB"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/win32/keyboard_decode_smoke.c",
+      "sha256": "C7A0427F7002264FC3EEDFB7D5D8256EC963337644101C3E8A0FD4D7027EFA21"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/win32/keyboard_layout_smoke.c",
+      "sha256": "6945AB1E340DD32204A277AEA07920D9124B27FF39637FB9112BD56A843FE04F"
+    },
+    {
+      "path": "test/lib-nxvm/lib/base/win32/sync_smoke.c",
+      "sha256": "030EA00BC62C8B4C8D335496F1A565DE095C86B5C084F7D29C05D1CACD5F826F"
+    },
+    {
+      "path": "test/lib-nxvm/lib/fixtures/lifetime.h",
+      "sha256": "1D4E6A34BE325C7ABC6B8617EE8EDFEE0DC11A2E84108804466B92348C3C5569"
+    },
+    {
+      "path": "test/lib-nxvm/lib/fixtures/window_frame.h",
+      "sha256": "FF5B58CDA999240FCFB4A4B540D6244FD66457F68F6A6394B26FB18E1EA1A269"
+    },
+    {
+      "path": "test/integration/lib-nxvm/integration/kvm_window_modal_smoke.c",
+      "sha256": "1BFFB96FF6344E7760F61BC4CCD74104DCD6A3BEF74375922F5216DC62A33029"
+    },
+    {
+      "path": "test/integration/lib-nxvm/integration/kvm_window_retirement_smoke.c",
+      "sha256": "ED296326B43C8245AA9EE11F0C034EB4D77D9B9B91BBF758D92588BEDEB6D18E"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/frame_exchange_smoke.c",
+      "sha256": "91D069BF9D514B23975109AA630DF37475DA0C9EFD379D08EAC477CBE8890C8E"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/hotkey_policy_smoke.c",
+      "sha256": "A87B4675F1B83DB913BF8AB7CA272935E1BF3587F33078F93EED51DBFED4217B"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/input_delivery_smoke.c",
+      "sha256": "5C5D0ECDA5B54BBA443D2DF3E992A5AB1D72FC2357361BB0F489CA87D7CB1511"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/keyboard_layout.c",
+      "sha256": "B3FA6A750042ACEA3B85C7B49FF1449180C2A30E8B987BE325B3AA10A500A0D3"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/kvm_component_contract_smoke.c",
+      "sha256": "87FFA7C669487AA31FC8710D7299E8EF894299E76C5207FD9E0CC57CF23CAA67"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/kvm_frame_lock_smoke.c",
+      "sha256": "89F90E119C175B3EEF3A8F88AE0578D6902E729EA404572A0719B471CC99DA8E"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/kvm_keyboard_lifetime_smoke.c",
+      "sha256": "116B6EDBE1B2E87BFA5B7EBC67E4D67CB5A4573F1976A96AEE0E376EEFF338B1"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/kvm_mailbox_selection_smoke.c",
+      "sha256": "47188F034620099BF292759FD96B87DBFBC5BBBB11369A5E8024F533505C1240"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-base/text_cursor_smoke.c",
+      "sha256": "FD165C4C20D6DCABB13672B8EF3641B055D2DB33E9C47888E8949E8048D99CC8"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/geometry_smoke.c",
+      "sha256": "446E97F4B2C28C5597AB81668487884BE9954CF83A6321ED287CEFE6CD7697C3"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c",
+      "sha256": "F2582E703499E43954231AE2F6699BE79B1D480EA712982460A718FC3B1E79E6"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/kvm_frame_damage_mouse_smoke.c",
+      "sha256": "D21494AA4EAD121BE69114DDC7C41AEFB8481336A764AC0C1FED6F10AB154EAA"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/kvm_leaf_control_capacity_smoke.c",
+      "sha256": "630F5386F359A511E4D78E302914E2728E9FB46CF1C659B15089DF9662A70436"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/linux/component_smoke.c",
+      "sha256": "092738C9F496D7DE69F51393532EDF1E6B9362BC1F888DF18694218F8DCB23B6"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/win32/kvm_input_admission_smoke.c",
+      "sha256": "DEACDEF21AA3A57D490D9F057BCC28C8A63FBF9869BBF777755902BF77E746DC"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c",
+      "sha256": "448F6F28CA34463789FBF5D691BA50C33A06F32911B9EA6C94D99367748E66AD"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/win32/modifier_state_smoke.c",
+      "sha256": "B205E156446DB1C08194E92EA83B54116CC95F0749F47F8353DC88E8145DDCAF"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c",
+      "sha256": "50349A6B9EF7B6F9C8DFB525266144F01BEB08B76EE2944EEB19E0BF3277328A"
+    },
+    {
+      "path": "test/lib-nxvm/lib/kvm-window/window_failure_output_smoke.c",
+      "sha256": "9A932897A5532A44B96105E46E02840AB11EA3E27910A946438D0BDD17A92D9F"
+    },
+    {
+      "path": "test/lib-nxvm/lib/types/types_contract_smoke.c",
+      "sha256": "F8C11F8DF87762EA31512D4CDB80DF836E3D0747306FA2873C1206415C16C5B4"
     }
   ]
 }

@@ -1,0 +1,1899 @@
+{
+  "base": "817eab8ef008d49f0fd4abc2abd3cb3ef16097fd",
+  "revision": "68afe399227d6748114185318b360f0b5b576706",
+  "counts": {
+    "src/lib/audio": {
+      "same": 2,
+      "changed": 2,
+      "added": 0
+    },
+    "src/lib/base": {
+      "same": 21,
+      "changed": 4,
+      "added": 0
+    },
+    "src/lib/kvm-base": {
+      "same": 12,
+      "changed": 2,
+      "added": 0
+    },
+    "src/lib/kvm-window": {
+      "same": 14,
+      "changed": 5,
+      "added": 0
+    },
+    "src/lib/types": {
+      "same": 21,
+      "changed": 3,
+      "added": 1
+    },
+    "test/lib/base": {
+      "same": 10,
+      "changed": 1,
+      "added": 0
+    },
+    "test/lib/fixtures": {
+      "same": 2,
+      "changed": 0,
+      "added": 0
+    },
+    "test/lib/integration": {
+      "same": 0,
+      "changed": 2,
+      "added": 0
+    },
+    "test/lib/kvm-base": {
+      "same": 7,
+      "changed": 1,
+      "added": 1
+    },
+    "test/lib/kvm-window": {
+      "same": 5,
+      "changed": 5,
+      "added": 0
+    },
+    "test/lib/types": {
+      "same": 0,
+      "changed": 1,
+      "added": 0
+    }
+  },
+  "metrics": {
+    "src/lib-nxvm/lib/kvm-window/win32/component.c": {
+      "b": {
+        "loc": 1118,
+        "cc": 370,
+        "fnCount": 39
+      },
+      "a": {
+        "loc": 1079,
+        "cc": 355,
+        "fnCount": 38
+      },
+      "diff": {
+        "win32_window_mouse_buttons": [
+          {
+            "lines": 6,
+            "cc": 3
+          },
+          null
+        ],
+        "win32_window_consume_mailboxes": [
+          {
+            "lines": 58,
+            "cc": 26
+          },
+          {
+            "lines": 61,
+            "cc": 25
+          }
+        ],
+        "win32_window_proc": [
+          {
+            "lines": 236,
+            "cc": 88
+          },
+          {
+            "lines": 205,
+            "cc": 76
+          }
+        ],
+        "kvm_window_set_frozen": [
+          {
+            "lines": 17,
+            "cc": 7
+          },
+          null
+        ],
+        "win32_window_button": [
+          null,
+          {
+            "lines": 16,
+            "cc": 8
+          }
+        ]
+      }
+    },
+    "src/lib-nxvm/lib/kvm-window/window.c": {
+      "b": {
+        "loc": 99,
+        "cc": 26,
+        "fnCount": 9
+      },
+      "a": {
+        "loc": 105,
+        "cc": 27,
+        "fnCount": 10
+      },
+      "diff": {
+        "kvm_window_request_ack": [
+          null,
+          {
+            "lines": 5,
+            "cc": 1
+          }
+        ]
+      }
+    },
+    "src/ntcon-exe/window_controller.c": {
+      "b": {
+        "loc": 308,
+        "cc": 125,
+        "fnCount": 23
+      },
+      "a": {
+        "loc": 338,
+        "cc": 141,
+        "fnCount": 24
+      },
+      "diff": {
+        "fail": [
+          {
+            "lines": 5,
+            "cc": 2
+          },
+          {
+            "lines": 6,
+            "cc": 2
+          }
+        ],
+        "window_input": [
+          {
+            "lines": 24,
+            "cc": 11
+          },
+          {
+            "lines": 30,
+            "cc": 14
+          }
+        ],
+        "close_window": [
+          {
+            "lines": 10,
+            "cc": 3
+          },
+          {
+            "lines": 13,
+            "cc": 3
+          }
+        ],
+        "frontend_window_create": [
+          {
+            "lines": 24,
+            "cc": 10
+          },
+          {
+            "lines": 26,
+            "cc": 12
+          }
+        ],
+        "frontend_window_suspend_input": [
+          {
+            "lines": 24,
+            "cc": 9
+          },
+          {
+            "lines": 23,
+            "cc": 9
+          }
+        ],
+        "frontend_window_modal": [
+          {
+            "lines": 14,
+            "cc": 11
+          },
+          {
+            "lines": 15,
+            "cc": 12
+          }
+        ],
+        "frontend_window_destroy": [
+          {
+            "lines": 10,
+            "cc": 4
+          },
+          {
+            "lines": 11,
+            "cc": 6
+          }
+        ],
+        "wait_window_ack": [
+          null,
+          {
+            "lines": 14,
+            "cc": 8
+          }
+        ]
+      }
+    },
+    "src/ntcon-exe/window_input_queue.c": {
+      "b": {
+        "loc": 134,
+        "cc": 49,
+        "fnCount": 7
+      },
+      "a": {
+        "loc": 143,
+        "cc": 55,
+        "fnCount": 7
+      },
+      "diff": {
+        "admit": [
+          {
+            "lines": 37,
+            "cc": 23
+          },
+          {
+            "lines": 43,
+            "cc": 27
+          }
+        ],
+        "frontend_window_input_queue_suspend": [
+          {
+            "lines": 15,
+            "cc": 4
+          },
+          {
+            "lines": 16,
+            "cc": 6
+          }
+        ]
+      }
+    }
+  },
+  "inventory": [
+    {
+      "f": "src/lib/audio/pcm/stream.c",
+      "t": "src/lib-nxvm/lib/audio/pcm/stream.c",
+      "oid": "740a23e48c871d61c9b918bf25d383fefa7335af",
+      "before": "11E8B1A6CA80C94879ECF3C7E2732C4E8E0824D659AC9EB7596902F27A3EBF5B",
+      "sha256": "B0D5784A690A828A704B81E4C9BD6E5E33D802187ECBD9D477A49B39ED8903C9"
+    },
+    {
+      "f": "src/lib/audio/pcm/stream.h",
+      "t": "src/lib-nxvm/lib/audio/pcm/stream.h",
+      "oid": "85ead0b18377dbda1c21550f58f0e25e0ccd692d",
+      "before": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA",
+      "sha256": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA"
+    },
+    {
+      "f": "src/lib/audio/pcm/stream_interface.h",
+      "t": "src/lib-nxvm/lib/audio/pcm/stream_interface.h",
+      "oid": "4197a62cddb5ded3556d2d89d0c2beab8bb4a499",
+      "before": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0",
+      "sha256": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0"
+    },
+    {
+      "f": "src/lib/audio/pcm/win32/stream.c",
+      "t": "src/lib-nxvm/lib/audio/pcm/win32/stream.c",
+      "oid": "48da2da7668709a8050b5bad0bece576c6db174e",
+      "before": "263B2D3F0EB28F41871D0B9D120C111C408AB0B8D70DCFD4AB891E5ADCD73281",
+      "sha256": "A0825A7DC0DCCA08CFB8AA347B9286A803A0C589127D85257B30644F6E1BB229"
+    },
+    {
+      "f": "src/lib/base/README.md",
+      "t": "src/lib-nxvm/lib/base/README.md",
+      "oid": "bcf78e484a9a3fcfd506c02a37e411043cd2d1ea",
+      "before": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
+      "sha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75"
+    },
+    {
+      "f": "src/lib/base/clock.c",
+      "t": "src/lib-nxvm/lib/base/clock.c",
+      "oid": "2619c32e98748f1228b904e22d7c2fb584f1626b",
+      "before": "D676B2D515BD348E1F97EF9E68C42E37104D8BD6CCBAAFD3C41279ED129C4342",
+      "sha256": "D676B2D515BD348E1F97EF9E68C42E37104D8BD6CCBAAFD3C41279ED129C4342"
+    },
+    {
+      "f": "src/lib/base/clock.h",
+      "t": "src/lib-nxvm/lib/base/clock.h",
+      "oid": "433acabf5222527c0e0397cdafccbe31437a07c3",
+      "before": "25132E88A45ADEBFAD5274F00F60D4CAD27B0E46B8F97AFBB4A9D5E0F8E4F39F",
+      "sha256": "25132E88A45ADEBFAD5274F00F60D4CAD27B0E46B8F97AFBB4A9D5E0F8E4F39F"
+    },
+    {
+      "f": "src/lib/base/clock_interface.h",
+      "t": "src/lib-nxvm/lib/base/clock_interface.h",
+      "oid": "6c78d8a7fef88c22c1f6f75a4db5d30741a86081",
+      "before": "745F49BB6C99DDFE996A5760D3B3868D2DE4F1DA318C0EEE1C49673ADB2D9192",
+      "sha256": "745F49BB6C99DDFE996A5760D3B3868D2DE4F1DA318C0EEE1C49673ADB2D9192"
+    },
+    {
+      "f": "src/lib/base/input.c",
+      "t": "src/lib-nxvm/lib/base/input.c",
+      "oid": "fc1627ce7bc718175b9b3ddb87973a57bf476e66",
+      "before": "84106834CC2C09BAED5C076956559F469D45A33AA5B0B0CC2245F0E2F25585BF",
+      "sha256": "144D7335EC2584DE4F7ADC5C82CA3C4DE90B2C35E6B3740CC315D2DE13387DC2"
+    },
+    {
+      "f": "src/lib/base/input.h",
+      "t": "src/lib-nxvm/lib/base/input.h",
+      "oid": "35b9e51f39146c6066abe31fb423bdf712ff8e7e",
+      "before": "B9C6216148C60B677BBA5B84DC257636AF4E081CBBCB246709A15BBD177C2CBD",
+      "sha256": "B9C6216148C60B677BBA5B84DC257636AF4E081CBBCB246709A15BBD177C2CBD"
+    },
+    {
+      "f": "src/lib/base/input_adapter_interface.h",
+      "t": "src/lib-nxvm/lib/base/input_adapter_interface.h",
+      "oid": "ef12d83623ea9539d774d797cd99844b20534746",
+      "before": "F0B092CE078E27B5D0913505796C1E59F50ADE9E316176ACC52EA6A8B790802F",
+      "sha256": "F0B092CE078E27B5D0913505796C1E59F50ADE9E316176ACC52EA6A8B790802F"
+    },
+    {
+      "f": "src/lib/base/input_interface.h",
+      "t": "src/lib-nxvm/lib/base/input_interface.h",
+      "oid": "50ef9eb3f9d377cb310ca4e89e3ce4196d454b5f",
+      "before": "EB018C8A63F96F1BB58AA86912E68E201A7AE3488B671F0531AC9B53F1542E41",
+      "sha256": "EB018C8A63F96F1BB58AA86912E68E201A7AE3488B671F0531AC9B53F1542E41"
+    },
+    {
+      "f": "src/lib/base/linux/clock.c",
+      "t": "src/lib-nxvm/lib/base/linux/clock.c",
+      "oid": "8e58eeab46899292e7a6b94c7d1abc24dc6ac2ae",
+      "before": "9C897DEC458CD64A6459157D561DC0E64D1BEFE34A64E50E4C85EA1B93CD3E8E",
+      "sha256": "9C897DEC458CD64A6459157D561DC0E64D1BEFE34A64E50E4C85EA1B93CD3E8E"
+    },
+    {
+      "f": "src/lib/base/linux/input.c",
+      "t": "src/lib-nxvm/lib/base/linux/input.c",
+      "oid": "8e8a31e9b47a32cf4b8ef28902d15cddf20d1ef4",
+      "before": "3EAE5424DC4DC582E01BD8FDD480FC29F9A754C1DF1AC5835CB2C3912D7C35ED",
+      "sha256": "41E44B7556DE7B1842935E14767995F19512DD9F2602C02ECB0D81E40A661F69"
+    },
+    {
+      "f": "src/lib/base/linux/input.h",
+      "t": "src/lib-nxvm/lib/base/linux/input.h",
+      "oid": "d98a0190ffcc1ffcc0b1e04c160d096705d46843",
+      "before": "67FDD1755F8D6F6798A4EF80FEA73C43402EA4E3299A0F631BA443217405228F",
+      "sha256": "67FDD1755F8D6F6798A4EF80FEA73C43402EA4E3299A0F631BA443217405228F"
+    },
+    {
+      "f": "src/lib/base/linux/process.c",
+      "t": "src/lib-nxvm/lib/base/linux/process.c",
+      "oid": "b41ce5f38434ba4d537978b1239a967d81d0c1c6",
+      "before": "0B6FA79A8B7703EF3814C9180E26F79729118AC61B5E826E609D5CAE258705AE",
+      "sha256": "0B6FA79A8B7703EF3814C9180E26F79729118AC61B5E826E609D5CAE258705AE"
+    },
+    {
+      "f": "src/lib/base/linux/sync.c",
+      "t": "src/lib-nxvm/lib/base/linux/sync.c",
+      "oid": "90630f203265ec2175b8ecb077430e6961d088e8",
+      "before": "159E5CA92ED046E020F8401BD16070F4950208E548EF2E89C20D3EF852244A69",
+      "sha256": "159E5CA92ED046E020F8401BD16070F4950208E548EF2E89C20D3EF852244A69"
+    },
+    {
+      "f": "src/lib/base/process.c",
+      "t": "src/lib-nxvm/lib/base/process.c",
+      "oid": "d3f9133bddb87c11371d002bd4d2f8676234ff6d",
+      "before": "19E3F79391A2C0D4B159DCBE68DB9C170868442F75DFA8BFD704B596E9CE6C29",
+      "sha256": "19E3F79391A2C0D4B159DCBE68DB9C170868442F75DFA8BFD704B596E9CE6C29"
+    },
+    {
+      "f": "src/lib/base/process.h",
+      "t": "src/lib-nxvm/lib/base/process.h",
+      "oid": "09d20152a6b0e417275e53a3aaf9116fb607d87a",
+      "before": "399188EAAD526388D70CDD4B4B7A1F8C234D8E6230C45DAECECFF02240818DD1",
+      "sha256": "399188EAAD526388D70CDD4B4B7A1F8C234D8E6230C45DAECECFF02240818DD1"
+    },
+    {
+      "f": "src/lib/base/process_interface.h",
+      "t": "src/lib-nxvm/lib/base/process_interface.h",
+      "oid": "6e376c0e4954f8013b2ede057e2ba5dc07d8453f",
+      "before": "0627C41BFE9622689703D5B330B04B07115B723B0F71B5C0776D9987857DF2EE",
+      "sha256": "0627C41BFE9622689703D5B330B04B07115B723B0F71B5C0776D9987857DF2EE"
+    },
+    {
+      "f": "src/lib/base/sync.c",
+      "t": "src/lib-nxvm/lib/base/sync.c",
+      "oid": "e60bce70bb0809f942e57bd713736369b6afda8e",
+      "before": "1F4B176855A47F46F4850FAAE2FB4BB75367C210A7A1BCCCEE7571D9FF7170C6",
+      "sha256": "6496E78A9B736E63A4559B9BEC3209538EB858D94EA9B9C37D3A16B26038AB0D"
+    },
+    {
+      "f": "src/lib/base/sync.h",
+      "t": "src/lib-nxvm/lib/base/sync.h",
+      "oid": "4b571777d1d4c03fa46a82efcb71d1ab87bdc3ec",
+      "before": "6BD490041EED0A423D9A0835BFE4B89847DE0CF14ECFE73735A7CD715E54B4C8",
+      "sha256": "6BD490041EED0A423D9A0835BFE4B89847DE0CF14ECFE73735A7CD715E54B4C8"
+    },
+    {
+      "f": "src/lib/base/sync_interface.h",
+      "t": "src/lib-nxvm/lib/base/sync_interface.h",
+      "oid": "d0ca02bc95e4494d926800ddcfd6ee81e7f1a0cb",
+      "before": "C867B4E6AE002570773D08F1FEC9A9C30CC46C5F5863BD7E7F06501F01653D37",
+      "sha256": "C867B4E6AE002570773D08F1FEC9A9C30CC46C5F5863BD7E7F06501F01653D37"
+    },
+    {
+      "f": "src/lib/base/text.c",
+      "t": "src/lib-nxvm/lib/base/text.c",
+      "oid": "4b9f12b825a0d87fb974feb4445f7ed6526156c6",
+      "before": "A16ACD788196566D200067612006B834345905A129B22116A72C9F1655780B77",
+      "sha256": "A16ACD788196566D200067612006B834345905A129B22116A72C9F1655780B77"
+    },
+    {
+      "f": "src/lib/base/text_interface.h",
+      "t": "src/lib-nxvm/lib/base/text_interface.h",
+      "oid": "53d65fd5acb6f3e051e973fe5187806a7ab166cc",
+      "before": "14EABE0722606C91B2D2A0C9900ADE4156224AA4989AAFA9EABB55657DA05CAD",
+      "sha256": "14EABE0722606C91B2D2A0C9900ADE4156224AA4989AAFA9EABB55657DA05CAD"
+    },
+    {
+      "f": "src/lib/base/win32/clock.c",
+      "t": "src/lib-nxvm/lib/base/win32/clock.c",
+      "oid": "5ac3bcf1775f06d3b1265a75a4b226462260f27f",
+      "before": "D402B0E74D41922102A08C4EF4B8CE9439DFB18681956A76DB8726A10BC4613B",
+      "sha256": "D402B0E74D41922102A08C4EF4B8CE9439DFB18681956A76DB8726A10BC4613B"
+    },
+    {
+      "f": "src/lib/base/win32/input.c",
+      "t": "src/lib-nxvm/lib/base/win32/input.c",
+      "oid": "999dbaa919575ea0e5c113ceea5904c4d7dfe9df",
+      "before": "EDA85B96E13736DF68A7D418100632BA35C107E26029A54FE4047D55E30F79C3",
+      "sha256": "CDA60961D738DC9B6D6DBE4DF52FD91C4072D0F0B8C3F2E6063C6955D282CD1A"
+    },
+    {
+      "f": "src/lib/base/win32/process.c",
+      "t": "src/lib-nxvm/lib/base/win32/process.c",
+      "oid": "6749e009f49dede385b5a9c0e980067e30396100",
+      "before": "BFBA83A7019DB9F2331C61102BEFCA4E3D9A3604D02860D99F4F6E05B1ADF890",
+      "sha256": "BFBA83A7019DB9F2331C61102BEFCA4E3D9A3604D02860D99F4F6E05B1ADF890"
+    },
+    {
+      "f": "src/lib/base/win32/sync.c",
+      "t": "src/lib-nxvm/lib/base/win32/sync.c",
+      "oid": "653edfd51454bdc8624cafb2e10ce33f3b818e3b",
+      "before": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18",
+      "sha256": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18"
+    },
+    {
+      "f": "src/lib/kvm-base/README.md",
+      "t": "src/lib-nxvm/lib/kvm-base/README.md",
+      "oid": "3f91fdf3ae054c09d1e2107cd8d934d952b9a000",
+      "before": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3",
+      "sha256": "2BB350316A5A14AACB900F94FCCB97FA98A20E41D9AC105898627E51240AFDF3"
+    },
+    {
+      "f": "src/lib/kvm-base/component.c",
+      "t": "src/lib-nxvm/lib/kvm-base/component.c",
+      "oid": "757f14a821707da539607bce9a2abc57f8f350af",
+      "before": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B",
+      "sha256": "1CC7F7BCF2C54097EFCFB4E55651B02E7599339FB4AD488E049349391AB4812B"
+    },
+    {
+      "f": "src/lib/kvm-base/component_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/component_interface.h",
+      "oid": "ce5a5a5d979fd78b3724dd6357d6585fd1bd3364",
+      "before": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473",
+      "sha256": "89AB9619582F5FFA365DADECEB2E89ECE94A4E064FA783AB5313A5D9845AF473"
+    },
+    {
+      "f": "src/lib/kvm-base/event_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/event_interface.h",
+      "oid": "d2c3f45bfe1f4f37ee0ad152f762283d382f6010",
+      "before": "EAEFA7F83572CD8E6836EE6F71B9D7853B207966F8F72858871E4C84BF98683F",
+      "sha256": "52987312E9C1FBA0BB89D66A82008E009B4B409AF796A6FAE81C61812401F98A"
+    },
+    {
+      "f": "src/lib/kvm-base/frame_exchange.c",
+      "t": "src/lib-nxvm/lib/kvm-base/frame_exchange.c",
+      "oid": "03959593cdf541a991ab4f8b4ade26d19655e117",
+      "before": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE",
+      "sha256": "369BF435D33789C2C1111EB8677B1F430C42D1543091C5C26168634D0EA8D6BE"
+    },
+    {
+      "f": "src/lib/kvm-base/frame_exchange_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/frame_exchange_interface.h",
+      "oid": "4a0fc0efdccf46f1479276c27592c11dbba886c9",
+      "before": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04",
+      "sha256": "A6BF67AF86A8572C7EDF24AF1256847FED6B87CE0DF422EBDE7783564DA8AC04"
+    },
+    {
+      "f": "src/lib/kvm-base/frame_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/frame_interface.h",
+      "oid": "2c13263ccd473c8ca16d831ea88cbb37fb50b116",
+      "before": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349",
+      "sha256": "E5B194122D8E85683CFB8F5AF502C8AAB34156D6D12D103960D2595DF632F349"
+    },
+    {
+      "f": "src/lib/kvm-base/hotkey.c",
+      "t": "src/lib-nxvm/lib/kvm-base/hotkey.c",
+      "oid": "794340ffefeebd8531519dc3fe837bac67e29da4",
+      "before": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28",
+      "sha256": "0B92D5CAAA394EB73674A539E856E70F9B2ED48F79506B645FBD22306092AE28"
+    },
+    {
+      "f": "src/lib/kvm-base/hotkey_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/hotkey_interface.h",
+      "oid": "34e990b3ab88b650bc80db465a90e8579564a3f7",
+      "before": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F",
+      "sha256": "5EC0B9D94A3F3B115E710C2B3AB2A2F2D44997248D4D19D559813ECDB87CF71F"
+    },
+    {
+      "f": "src/lib/kvm-base/input.c",
+      "t": "src/lib-nxvm/lib/kvm-base/input.c",
+      "oid": "1204b825012105f3df1035768f0d02fb4ea6d1bf",
+      "before": "EF2139F462E06FC40942733C4C6BA4654A35793EEF6419EA862311F176181710",
+      "sha256": "6FE2715AD4E6C920228E642B7B8AA09A7FA145224065D93F2583F70884FE0B72"
+    },
+    {
+      "f": "src/lib/kvm-base/input_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/input_interface.h",
+      "oid": "99feb81e06a331437fd0e501141995e3b6017b0a",
+      "before": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0",
+      "sha256": "427B94B8092FA4A2C4CE085E769C7416227401BC4F2E2E053C48DFF3126BDCF0"
+    },
+    {
+      "f": "src/lib/kvm-base/mailbox.c",
+      "t": "src/lib-nxvm/lib/kvm-base/mailbox.c",
+      "oid": "d3ff6fa1cee77d3a1b4965298599f242df886097",
+      "before": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611",
+      "sha256": "CE247AF572E2F1700DFA2CEF9EC2D111E5808224D6C89B4AA2526E25B964B611"
+    },
+    {
+      "f": "src/lib/kvm-base/mailbox_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/mailbox_interface.h",
+      "oid": "e4e440dc5a7ad256afb6d1353b376adda05395c0",
+      "before": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E",
+      "sha256": "081C4E9EAC81F98534B8F0563BE87AE5989362CFDD468237F23DB6B83C4B062E"
+    },
+    {
+      "f": "src/lib/kvm-base/worker_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-base/worker_interface.h",
+      "oid": "7c75aee1a9bc453fc2b820cb298675344d43e38a",
+      "before": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B",
+      "sha256": "E33095C2D18957BCBCE9518FC1B7AE2A333D5FC5E500FA39D9AF6B188787288B"
+    },
+    {
+      "f": "src/lib/kvm-window/README.md",
+      "t": "src/lib-nxvm/lib/kvm-window/README.md",
+      "oid": "c248271f9722961e10210abb45af4a567215ffac",
+      "before": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B",
+      "sha256": "A3506097D6F9A63BECCBFE695E3137CF146EAC6EDEE69AA066C2790C2133CD1B"
+    },
+    {
+      "f": "src/lib/kvm-window/frame_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-window/frame_interface.h",
+      "oid": "39979590ce2b143c60b6d45d373ebeedfc5af7b6",
+      "before": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0",
+      "sha256": "52516F8AD8D4B301C0855C3C1A94184C685C9EA4295B597AA8E951567CB4D4E0"
+    },
+    {
+      "f": "src/lib/kvm-window/geometry.c",
+      "t": "src/lib-nxvm/lib/kvm-window/geometry.c",
+      "oid": "295a2bf2728e56d7b66d074dbb0ebea25fcf79d2",
+      "before": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00",
+      "sha256": "A6055C9DBFD5ED1B91BCF3A826944C16F265D2A504FD954AC5FFB5CCD04B0E00"
+    },
+    {
+      "f": "src/lib/kvm-window/geometry.h",
+      "t": "src/lib-nxvm/lib/kvm-window/geometry.h",
+      "oid": "dcbaeeb9796f4b2dfcef6fc53f86a0885368698b",
+      "before": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0",
+      "sha256": "99B2CA148E6DD5BEDD3CF292B993D3AF4368808245F4B2B0EB0F8828BFEAFDD0"
+    },
+    {
+      "f": "src/lib/kvm-window/linux/component.c",
+      "t": "src/lib-nxvm/lib/kvm-window/linux/component.c",
+      "oid": "ca9f4e64970ee5c13fd3d0631cc7c9f907b54be5",
+      "before": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92",
+      "sha256": "8AD69ACF57C37462FEAD12F96173DC9E67A787E8130802EE9946DE840AE87F92"
+    },
+    {
+      "f": "src/lib/kvm-window/motion.c",
+      "t": "src/lib-nxvm/lib/kvm-window/motion.c",
+      "oid": "84aab2647dd12c65c7b6385c2647e9337567ab08",
+      "before": "273D61B00FFBB59FC06F65FF37E0C9321646BE18364D3558FF2822348B51E480",
+      "sha256": "019D7AAB179554465C794863A5B309F00E553A5982CFEB12371D294D3EBE46F7"
+    },
+    {
+      "f": "src/lib/kvm-window/motion.h",
+      "t": "src/lib-nxvm/lib/kvm-window/motion.h",
+      "oid": "15623398222e637aa4c34287eb7363f253902685",
+      "before": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82",
+      "sha256": "975B3102C90892F7D7044163FA648FBBED1CE7FEDCE9FEC2BCB68F0591606B82"
+    },
+    {
+      "f": "src/lib/kvm-window/render.c",
+      "t": "src/lib-nxvm/lib/kvm-window/render.c",
+      "oid": "a3a29f8c569449f526a15684ec21f5c127f501b6",
+      "before": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217",
+      "sha256": "52F013855A711B1B494BD753D75D8FB49A7725F200D19D60BF681135B2E84217"
+    },
+    {
+      "f": "src/lib/kvm-window/render.h",
+      "t": "src/lib-nxvm/lib/kvm-window/render.h",
+      "oid": "7a816ee3c58c07c731da23df5b65c8ec270feb12",
+      "before": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3",
+      "sha256": "294268C44FC1293FD56FCE32E5DD655643620ACD80056081937289F9C21135C3"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/component.c",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/component.c",
+      "oid": "8d005584406d0340c8fc89bd9627ee4d64efd47c",
+      "before": "4B8CD946A9C3D8A1B38A23B7339DD17D980DD64F5F77176BA6B2FACF1293196E",
+      "sha256": "68DA4603C85F25986A96998B8367945B1E209378A3A23CEB22E440EC1CE6518D"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/geometry.c",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/geometry.c",
+      "oid": "6c88fa818781bb3980944453e05aed328b677b46",
+      "before": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B",
+      "sha256": "2CF84D9F903FA7E8B079E62BC91255BB0B2089A3F128941CA3DE42F6D487208B"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/geometry.h",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/geometry.h",
+      "oid": "12ab908f681971ee12009d3db5e7268e2ab82143",
+      "before": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3",
+      "sha256": "F096524BB57B0AB6DE551E86C6115F5C07F2A0AA586FE9B2919EB87D7F49F0B3"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/input.c",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/input.c",
+      "oid": "c5eb7ae158435a7d38a0544c4cedd756b71151ca",
+      "before": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674",
+      "sha256": "5F50B5EE924DBC418CEA6C9AC2EDE248D7D835353893FA460AD5645C95E45674"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/input.h",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/input.h",
+      "oid": "97ff35e114467e434954e29322ac3d6d03231f7a",
+      "before": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65",
+      "sha256": "44A2DAEDB409C21740D558CD319618702E53420286FBB16DB2F116ECAD950E65"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/mouse.c",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/mouse.c",
+      "oid": "f0474fa7019a2a5a379043c29ec4fb6058522dc1",
+      "before": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF",
+      "sha256": "476C0A45FF89CF6C66347E7AE08D4CBF3621677DE5DE132BBAA607AF5E5FB0FF"
+    },
+    {
+      "f": "src/lib/kvm-window/win32/mouse.h",
+      "t": "src/lib-nxvm/lib/kvm-window/win32/mouse.h",
+      "oid": "ea1b4bb9ce8c919b6154c0084f64715fb950cc75",
+      "before": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9",
+      "sha256": "1C4BBDE9FE60F9DE2DBF43B12F6EB509C18A3C9F38EF526D1E1DEB477B68B4B9"
+    },
+    {
+      "f": "src/lib/kvm-window/window.c",
+      "t": "src/lib-nxvm/lib/kvm-window/window.c",
+      "oid": "ac159578e1c857e2e7dbdf9a8694e5f60522067b",
+      "before": "E5D7E3F7BB8706718B93FB1878B94B9D138761956E5AA7240E22592CF6F06804",
+      "sha256": "E306D9BBF8F82DA914E9DF25B2642307CF54C6B96946B64E0DA274D9167BCE39"
+    },
+    {
+      "f": "src/lib/kvm-window/window.h",
+      "t": "src/lib-nxvm/lib/kvm-window/window.h",
+      "oid": "e83d3df72b7324e5e19e861133c73de9263547c8",
+      "before": "0A0C6FAA150BA9FFD0125161CC8AA9D7D7AFDA9EF38D67791FA2896FAA6A473B",
+      "sha256": "61EC615884AFB33D0BE9B0C5F4146944688EE43BBCD179CA2CCF9009424F0892"
+    },
+    {
+      "f": "src/lib/kvm-window/window_interface.h",
+      "t": "src/lib-nxvm/lib/kvm-window/window_interface.h",
+      "oid": "ff0a959c532adbffba736b4659278fc7bd1c22f1",
+      "before": "395A80C5CAFB2DEE8AD361F56227CD41EDCE2E78266FE8D4BED90082DAAE6986",
+      "sha256": "CD3AF5D4E6EA3E7E2D26BCB0503609C3763774E7F558F887F8E450A83C7858D0"
+    },
+    {
+      "f": "src/lib/types/README.md",
+      "t": "src/lib-nxvm/lib/types/README.md",
+      "oid": "3fb2f4d4332b8dc983ee7491115531f119f441ad",
+      "before": "B48A46280BA13243788736913C4230EC62197B2AA4FD35CF771F3A0C82DF34E2",
+      "sha256": "62CD58B534A486115E644296B6294A4076FBB0DB163355665B0E153283CAA24B"
+    },
+    {
+      "f": "src/lib/types/atomic.h",
+      "t": "src/lib-nxvm/lib/types/atomic.h",
+      "oid": "42c704a0dfc045aa4e1937ced45a089492f29d91",
+      "before": "616285A73F5DDE8B8792EA345AC996A7F877D8549B3B618C527D4AEFF4975A2F",
+      "sha256": "4F346CFC19D95C46ECBF97B1F692C2104C2045A333AF6E6F6AD7B69B128A1D63"
+    },
+    {
+      "f": "src/lib/types/file.h",
+      "t": "src/lib-nxvm/lib/types/file.h",
+      "oid": "e7271c2b7f80859ea6d9d596129f42e173e99d42",
+      "before": "1278983E5D67D20C13D406705087783980A0E72B5010CA62D0CD772821B8196D",
+      "sha256": "1278983E5D67D20C13D406705087783980A0E72B5010CA62D0CD772821B8196D"
+    },
+    {
+      "f": "src/lib/types/linux/clock.h",
+      "t": "src/lib-nxvm/lib/types/linux/clock.h",
+      "oid": "9945aaa0448d627e3ed161009a83cb8c2c5af3e5",
+      "before": "4F0BF62CA6703D62CF98676D7212B9FAED44CBFC0759E97F8F496C253C2EACA6",
+      "sha256": "4F0BF62CA6703D62CF98676D7212B9FAED44CBFC0759E97F8F496C253C2EACA6"
+    },
+    {
+      "f": "src/lib/types/linux/file.h",
+      "t": "src/lib-nxvm/lib/types/linux/file.h",
+      "oid": "c40a4ce94b5d4d93b9cdcf84808e208429a64942",
+      "before": "5F1476615B583C86AF5FA3665F3AEAE0918E2E357122193FBBFBF9A9DA879D24",
+      "sha256": "5F1476615B583C86AF5FA3665F3AEAE0918E2E357122193FBBFBF9A9DA879D24"
+    },
+    {
+      "f": "src/lib/types/linux/memory.h",
+      "t": "src/lib-nxvm/lib/types/linux/memory.h",
+      "oid": "effe587e25a4b3fa39c7da84ed9bfb949899f206",
+      "before": "077A8A472734ABFB4CD0FF371A63C82373E200EB7510213D58BE3BD52487496A",
+      "sha256": "077A8A472734ABFB4CD0FF371A63C82373E200EB7510213D58BE3BD52487496A"
+    },
+    {
+      "f": "src/lib/types/linux/process.h",
+      "t": "src/lib-nxvm/lib/types/linux/process.h",
+      "oid": "16d5337345f61c18b91e24d59d658a8ad5b0bc45",
+      "before": "8C2BB44940BF9B3A65E0C9FD76B463DFD68459201A8DD7FE7E78664FCD80FCEC",
+      "sha256": "8C2BB44940BF9B3A65E0C9FD76B463DFD68459201A8DD7FE7E78664FCD80FCEC"
+    },
+    {
+      "f": "src/lib/types/linux/sync.h",
+      "t": "src/lib-nxvm/lib/types/linux/sync.h",
+      "oid": "32ec93710b7d44144c74e189f1ac9d0daef4cbd8",
+      "before": "60835F8D1FEC6D9FD98370415AF2C9CB426F2B45DB1AACE995322140258EA630",
+      "sha256": "60835F8D1FEC6D9FD98370415AF2C9CB426F2B45DB1AACE995322140258EA630"
+    },
+    {
+      "f": "src/lib/types/linux/test.h",
+      "t": "src/lib-nxvm/lib/types/linux/test.h",
+      "oid": "3c7f4104dca52e38de8a39fd38c2775435b16715",
+      "before": "F589CD55BEFD5FAFE0D95571ADC69E480962BE93FCA4424950B4274AA4C863BD",
+      "sha256": "F589CD55BEFD5FAFE0D95571ADC69E480962BE93FCA4424950B4274AA4C863BD"
+    },
+    {
+      "f": "src/lib/types/math.h",
+      "t": "src/lib-nxvm/lib/types/math.h",
+      "oid": "8f9b9003b989158be3a2f4e3ac72c6a13c6f447a",
+      "before": "3A4FC7B527C3D8CE018838CB8FD259F383D817DBED3D67094DFD48D12EC2A688",
+      "sha256": "3A4FC7B527C3D8CE018838CB8FD259F383D817DBED3D67094DFD48D12EC2A688"
+    },
+    {
+      "f": "src/lib/types/scalar.h",
+      "t": "src/lib-nxvm/lib/types/scalar.h",
+      "oid": "09f6cb54f79500f60f537df422ec27d43d58c505",
+      "before": null,
+      "sha256": "DBAFE8448AAA31E8C546DE5A678FCB57A7BA72084F208A1FE9ACC07F517706C9"
+    },
+    {
+      "f": "src/lib/types/test.h",
+      "t": "src/lib-nxvm/lib/types/test.h",
+      "oid": "0ba46a7b1c4322424a0e6325c3fad94b4e00e36f",
+      "before": "E36B48AC96F1D1BE6437DEE0172732CEDBF2A62B1416F0843A60BE9327469DC7",
+      "sha256": "E36B48AC96F1D1BE6437DEE0172732CEDBF2A62B1416F0843A60BE9327469DC7"
+    },
+    {
+      "f": "src/lib/types/types_interface.h",
+      "t": "src/lib-nxvm/lib/types/types_interface.h",
+      "oid": "94a0fee56c60dd422c6a2e70d983c3dd269b302a",
+      "before": "B4F0F0F9438823CD978ED5AE173CCE8F52759E8EF1EA9F4A41E668CAE8318616",
+      "sha256": "D1450CF15F247A9A71446BF6A0750FC9EDEAD2EF2E3D29DB409F74C328958310"
+    },
+    {
+      "f": "src/lib/types/win32/audio.h",
+      "t": "src/lib-nxvm/lib/types/win32/audio.h",
+      "oid": "91357c235f73346fe980a87606809438309506fa",
+      "before": "24CFA2585BEB4218239489937A5F58060968FA7843F794ADD8FBCE793DDEE2E7",
+      "sha256": "24CFA2585BEB4218239489937A5F58060968FA7843F794ADD8FBCE793DDEE2E7"
+    },
+    {
+      "f": "src/lib/types/win32/clock.h",
+      "t": "src/lib-nxvm/lib/types/win32/clock.h",
+      "oid": "64dd2545eedb91380db43d9cc56d3b0d368ee234",
+      "before": "232A1D723A33D1C3D62CDA6C3044539E0C00BF0C430F5C1A6E222C84CE65555B",
+      "sha256": "232A1D723A33D1C3D62CDA6C3044539E0C00BF0C430F5C1A6E222C84CE65555B"
+    },
+    {
+      "f": "src/lib/types/win32/console.h",
+      "t": "src/lib-nxvm/lib/types/win32/console.h",
+      "oid": "b82a3c91411df7798ef9f6b5af2c690ed5db69a7",
+      "before": "264DE2BC5C28BD4ED1C4D0DA52FBD1F59ABC3D5476D855B0F5A95E6A8AB2C9B6",
+      "sha256": "264DE2BC5C28BD4ED1C4D0DA52FBD1F59ABC3D5476D855B0F5A95E6A8AB2C9B6"
+    },
+    {
+      "f": "src/lib/types/win32/file.h",
+      "t": "src/lib-nxvm/lib/types/win32/file.h",
+      "oid": "3009799fb8285e0a4ad507e7cf53ebf1a2e1c120",
+      "before": "83E9CE7D7BB88F43727F93F2FBB96996922C4C5881C7D75B74C1C00DD76A15ED",
+      "sha256": "83E9CE7D7BB88F43727F93F2FBB96996922C4C5881C7D75B74C1C00DD76A15ED"
+    },
+    {
+      "f": "src/lib/types/win32/input.h",
+      "t": "src/lib-nxvm/lib/types/win32/input.h",
+      "oid": "6716c8a207f732f82beca59c0291049ac78f5cc9",
+      "before": "32F572C570C497C34BD69FA6430C475E2F94372BEC2B60C8AC3486190321BEA2",
+      "sha256": "32F572C570C497C34BD69FA6430C475E2F94372BEC2B60C8AC3486190321BEA2"
+    },
+    {
+      "f": "src/lib/types/win32/memory.h",
+      "t": "src/lib-nxvm/lib/types/win32/memory.h",
+      "oid": "afbed57cf7f68c7df258b1335444186af9a0376e",
+      "before": "B89109AF9C4F21DEEC8607012B91598AC573F0A73A3D3439EAA5B7E8EE0E329C",
+      "sha256": "B89109AF9C4F21DEEC8607012B91598AC573F0A73A3D3439EAA5B7E8EE0E329C"
+    },
+    {
+      "f": "src/lib/types/win32/process.h",
+      "t": "src/lib-nxvm/lib/types/win32/process.h",
+      "oid": "63ef6215d813f4a1f108ac3ff8a6f74950719be0",
+      "before": "A18B2B0228B53417E746E6E68E9084B6813F41297449E1CA34C0BB351A62C1E5",
+      "sha256": "A18B2B0228B53417E746E6E68E9084B6813F41297449E1CA34C0BB351A62C1E5"
+    },
+    {
+      "f": "src/lib/types/win32/scalar.h",
+      "t": "src/lib-nxvm/lib/types/win32/scalar.h",
+      "oid": "f922bf1ca622693763ba1a8b99be2339876358b2",
+      "before": "28E8FCB83D1B853EFA591B02E07DB747637789B20032EA86266EB744CE109E87",
+      "sha256": "28E8FCB83D1B853EFA591B02E07DB747637789B20032EA86266EB744CE109E87"
+    },
+    {
+      "f": "src/lib/types/win32/sync.h",
+      "t": "src/lib-nxvm/lib/types/win32/sync.h",
+      "oid": "8fff8cc72236e8a738894e5b15b651fd69388328",
+      "before": "B700C04DF5576D805BAF08A023202B24F3ACC850B776AE7E4C04E0E698498A1A",
+      "sha256": "B700C04DF5576D805BAF08A023202B24F3ACC850B776AE7E4C04E0E698498A1A"
+    },
+    {
+      "f": "src/lib/types/win32/test.h",
+      "t": "src/lib-nxvm/lib/types/win32/test.h",
+      "oid": "e95de3eddcb258ada045e2e7f2717ab83348c66d",
+      "before": "E056806754316412C71C9AF2AC8FB6AD344F196B9AAEC8369946563DB162A609",
+      "sha256": "E056806754316412C71C9AF2AC8FB6AD344F196B9AAEC8369946563DB162A609"
+    },
+    {
+      "f": "src/lib/types/win32/text.h",
+      "t": "src/lib-nxvm/lib/types/win32/text.h",
+      "oid": "ba0d3039b024b0597913f605ba04747b2fe3d05f",
+      "before": "81C49970596780598C239F0EEE36D39A1A6B6CC57DDD578E25A45F3C53E6A745",
+      "sha256": "81C49970596780598C239F0EEE36D39A1A6B6CC57DDD578E25A45F3C53E6A745"
+    },
+    {
+      "f": "src/lib/types/win32/window.h",
+      "t": "src/lib-nxvm/lib/types/win32/window.h",
+      "oid": "d31d93699198a83982156c273019d46390553b01",
+      "before": "043655F14A37FF2643E8953CA190A1144F92A3D2EB7D541ED97A7B5F1CB63EBE",
+      "sha256": "043655F14A37FF2643E8953CA190A1144F92A3D2EB7D541ED97A7B5F1CB63EBE"
+    },
+    {
+      "f": "test/lib/base/base_text_smoke.c",
+      "t": "test/lib-nxvm/lib/base/base_text_smoke.c",
+      "oid": "c9b994c84b92de3a3d786d70a48b3e7da593c2c3",
+      "before": "8BDFF7559864957A91F4549F30848CAE7D95DE551380B61BE86E3FBC6A94F345",
+      "sha256": "8BDFF7559864957A91F4549F30848CAE7D95DE551380B61BE86E3FBC6A94F345"
+    },
+    {
+      "f": "test/lib/base/clock_smoke.c",
+      "t": "test/lib-nxvm/lib/base/clock_smoke.c",
+      "oid": "226bb862dd19c36dc5764eec0a0c943fbb68d47b",
+      "before": "D7E52ECEC156D9BC12CDC49D6A2632D15C66787263DF1A6AFBD2B08F0970DAB4",
+      "sha256": "D7E52ECEC156D9BC12CDC49D6A2632D15C66787263DF1A6AFBD2B08F0970DAB4"
+    },
+    {
+      "f": "test/lib/base/linux/clock_failure_smoke.c",
+      "t": "test/lib-nxvm/lib/base/linux/clock_failure_smoke.c",
+      "oid": "16b861f27b7ddc34328ad22356058a84880fccc1",
+      "before": "BBDED5824AD60AF0D06FDE04E129074300E62820BDCD8AE17FE03047D595564A",
+      "sha256": "BBDED5824AD60AF0D06FDE04E129074300E62820BDCD8AE17FE03047D595564A"
+    },
+    {
+      "f": "test/lib/base/linux/keyboard_decode_smoke.c",
+      "t": "test/lib-nxvm/lib/base/linux/keyboard_decode_smoke.c",
+      "oid": "fcb0cdadd00922b8f08077414ea908ad942f5c7d",
+      "before": "B251E9E79927202F694C90F1F3716F9942ADC35BDC20C700CC8BC104B97F5333",
+      "sha256": "B251E9E79927202F694C90F1F3716F9942ADC35BDC20C700CC8BC104B97F5333"
+    },
+    {
+      "f": "test/lib/base/linux/sync_fakes.h",
+      "t": "test/lib-nxvm/lib/base/linux/sync_fakes.h",
+      "oid": "fb5dbb499542d9e0516038d4d882f4cb48ee0a72",
+      "before": "98F8419DA993609D5A7516F8ACAE7318D4A55D538502FF9E85241589FEEF185E",
+      "sha256": "98F8419DA993609D5A7516F8ACAE7318D4A55D538502FF9E85241589FEEF185E"
+    },
+    {
+      "f": "test/lib/base/linux/sync_smoke.c",
+      "t": "test/lib-nxvm/lib/base/linux/sync_smoke.c",
+      "oid": "4b88754ddb439fdd7148ef095a914e27b726c83b",
+      "before": "6B53CF9C1F8F1F17B8A72E78D7066C13175E0DB2F13E8E9B40E75ED9683710D1",
+      "sha256": "6B53CF9C1F8F1F17B8A72E78D7066C13175E0DB2F13E8E9B40E75ED9683710D1"
+    },
+    {
+      "f": "test/lib/base/process_directory_smoke.c",
+      "t": "test/lib-nxvm/lib/base/process_directory_smoke.c",
+      "oid": "e20fea40ed17a3673f781e1877879440f055e97a",
+      "before": "5F419F5F0AD9D7584FC799AEEF03F26FB77B9FDC575F5577E1855A58159B0C6A",
+      "sha256": "5F419F5F0AD9D7584FC799AEEF03F26FB77B9FDC575F5577E1855A58159B0C6A"
+    },
+    {
+      "f": "test/lib/base/win32/clock_failure_smoke.c",
+      "t": "test/lib-nxvm/lib/base/win32/clock_failure_smoke.c",
+      "oid": "3510949095be413d6c8cc2c978abc7ed20dc8238",
+      "before": "11C5BA3749C2BE913D984BDAFE9D2A3218673A5A4859B2B4F4A25C2DBAD1BAEB",
+      "sha256": "11C5BA3749C2BE913D984BDAFE9D2A3218673A5A4859B2B4F4A25C2DBAD1BAEB"
+    },
+    {
+      "f": "test/lib/base/win32/keyboard_decode_smoke.c",
+      "t": "test/lib-nxvm/lib/base/win32/keyboard_decode_smoke.c",
+      "oid": "c3590448c8f589240735ac849336971a89e6051c",
+      "before": "0F7B9F3EAFB95F27A6EC030157EDE398924507F837E11D1AB0859C81509063E8",
+      "sha256": "C7A0427F7002264FC3EEDFB7D5D8256EC963337644101C3E8A0FD4D7027EFA21"
+    },
+    {
+      "f": "test/lib/base/win32/keyboard_layout_smoke.c",
+      "t": "test/lib-nxvm/lib/base/win32/keyboard_layout_smoke.c",
+      "oid": "82c165aa8728ebf7fbb19db6889c964c9efdbcfd",
+      "before": "6945AB1E340DD32204A277AEA07920D9124B27FF39637FB9112BD56A843FE04F",
+      "sha256": "6945AB1E340DD32204A277AEA07920D9124B27FF39637FB9112BD56A843FE04F"
+    },
+    {
+      "f": "test/lib/base/win32/sync_smoke.c",
+      "t": "test/lib-nxvm/lib/base/win32/sync_smoke.c",
+      "oid": "2580e47e326aed8eb5913fbc5d079863fcd2ca60",
+      "before": "030EA00BC62C8B4C8D335496F1A565DE095C86B5C084F7D29C05D1CACD5F826F",
+      "sha256": "030EA00BC62C8B4C8D335496F1A565DE095C86B5C084F7D29C05D1CACD5F826F"
+    },
+    {
+      "f": "test/lib/fixtures/lifetime.h",
+      "t": "test/lib-nxvm/lib/fixtures/lifetime.h",
+      "oid": "60fb33e8691000f2ed7ffdb5c65652c7a8cb2525",
+      "before": "1D4E6A34BE325C7ABC6B8617EE8EDFEE0DC11A2E84108804466B92348C3C5569",
+      "sha256": "1D4E6A34BE325C7ABC6B8617EE8EDFEE0DC11A2E84108804466B92348C3C5569"
+    },
+    {
+      "f": "test/lib/fixtures/window_frame.h",
+      "t": "test/lib-nxvm/lib/fixtures/window_frame.h",
+      "oid": "605be5b8d17660da70fb06b99e027a85fffab256",
+      "before": "FF5B58CDA999240FCFB4A4B540D6244FD66457F68F6A6394B26FB18E1EA1A269",
+      "sha256": "FF5B58CDA999240FCFB4A4B540D6244FD66457F68F6A6394B26FB18E1EA1A269"
+    },
+    {
+      "f": "test/lib/integration/kvm_window_modal_smoke.c",
+      "t": "test/integration/lib-nxvm/integration/kvm_window_modal_smoke.c",
+      "oid": "222b48b9ae29ead0da702e584b255a9d6d85c230",
+      "before": "A79ED28A30C627DF0624FA7EB1F3263515DB94A3A8EE69F6F2E746FBC6C03FD7",
+      "sha256": "1BFFB96FF6344E7760F61BC4CCD74104DCD6A3BEF74375922F5216DC62A33029"
+    },
+    {
+      "f": "test/lib/integration/kvm_window_retirement_smoke.c",
+      "t": "test/integration/lib-nxvm/integration/kvm_window_retirement_smoke.c",
+      "oid": "7b8ea8900ac722c0a8102338cb38777253c3a3d9",
+      "before": "F9FAA18A4FDC59AD3883A0FA27AD46602A53D9AD09B6208D1D2FA8D43C69D6FB",
+      "sha256": "ED296326B43C8245AA9EE11F0C034EB4D77D9B9B91BBF758D92588BEDEB6D18E"
+    },
+    {
+      "f": "test/lib/kvm-base/frame_exchange_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/frame_exchange_smoke.c",
+      "oid": "e831536c3a425a260371c0e5eca87a9d92311d62",
+      "before": "91D069BF9D514B23975109AA630DF37475DA0C9EFD379D08EAC477CBE8890C8E",
+      "sha256": "91D069BF9D514B23975109AA630DF37475DA0C9EFD379D08EAC477CBE8890C8E"
+    },
+    {
+      "f": "test/lib/kvm-base/hotkey_policy_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/hotkey_policy_smoke.c",
+      "oid": "54733293d698b9c6f043d1e289438841dcada685",
+      "before": "A87B4675F1B83DB913BF8AB7CA272935E1BF3587F33078F93EED51DBFED4217B",
+      "sha256": "A87B4675F1B83DB913BF8AB7CA272935E1BF3587F33078F93EED51DBFED4217B"
+    },
+    {
+      "f": "test/lib/kvm-base/input_delivery_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/input_delivery_smoke.c",
+      "oid": "a2359d86e9b74fe5ed682e2f7777054d1cacb1b9",
+      "before": "5C5D0ECDA5B54BBA443D2DF3E992A5AB1D72FC2357361BB0F489CA87D7CB1511",
+      "sha256": "5C5D0ECDA5B54BBA443D2DF3E992A5AB1D72FC2357361BB0F489CA87D7CB1511"
+    },
+    {
+      "f": "test/lib/kvm-base/keyboard_layout.c",
+      "t": "test/lib-nxvm/lib/kvm-base/keyboard_layout.c",
+      "oid": "f48c135391a5e8bdacd080541a59d37d468dd8df",
+      "before": null,
+      "sha256": "B3FA6A750042ACEA3B85C7B49FF1449180C2A30E8B987BE325B3AA10A500A0D3"
+    },
+    {
+      "f": "test/lib/kvm-base/kvm_component_contract_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/kvm_component_contract_smoke.c",
+      "oid": "8771f17ece86c29717ea648668acc56b5e62c741",
+      "before": "87FFA7C669487AA31FC8710D7299E8EF894299E76C5207FD9E0CC57CF23CAA67",
+      "sha256": "87FFA7C669487AA31FC8710D7299E8EF894299E76C5207FD9E0CC57CF23CAA67"
+    },
+    {
+      "f": "test/lib/kvm-base/kvm_frame_lock_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/kvm_frame_lock_smoke.c",
+      "oid": "6bcb7a13a4985c699dc7ba224709fe3ae6de90c5",
+      "before": "89F90E119C175B3EEF3A8F88AE0578D6902E729EA404572A0719B471CC99DA8E",
+      "sha256": "89F90E119C175B3EEF3A8F88AE0578D6902E729EA404572A0719B471CC99DA8E"
+    },
+    {
+      "f": "test/lib/kvm-base/kvm_keyboard_lifetime_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/kvm_keyboard_lifetime_smoke.c",
+      "oid": "ec435214501ee81c6986a8ff23808bc0a507d16f",
+      "before": "BDDA88CF8E978997560DCAC4B56227CB5DECD7C6FAEA9822EAC9082A8278D387",
+      "sha256": "116B6EDBE1B2E87BFA5B7EBC67E4D67CB5A4573F1976A96AEE0E376EEFF338B1"
+    },
+    {
+      "f": "test/lib/kvm-base/kvm_mailbox_selection_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/kvm_mailbox_selection_smoke.c",
+      "oid": "9746d9f15bc935c3cf01516284c88208f2e2d2d2",
+      "before": "47188F034620099BF292759FD96B87DBFBC5BBBB11369A5E8024F533505C1240",
+      "sha256": "47188F034620099BF292759FD96B87DBFBC5BBBB11369A5E8024F533505C1240"
+    },
+    {
+      "f": "test/lib/kvm-base/text_cursor_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-base/text_cursor_smoke.c",
+      "oid": "fc7cb0b4cc22f455ec80ecd680d7f0720c23495b",
+      "before": "FD165C4C20D6DCABB13672B8EF3641B055D2DB33E9C47888E8949E8048D99CC8",
+      "sha256": "FD165C4C20D6DCABB13672B8EF3641B055D2DB33E9C47888E8949E8048D99CC8"
+    },
+    {
+      "f": "test/lib/kvm-window/geometry_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/geometry_smoke.c",
+      "oid": "b96e0707100873beef78b2685c5c7f45c897d734",
+      "before": "446E97F4B2C28C5597AB81668487884BE9954CF83A6321ED287CEFE6CD7697C3",
+      "sha256": "446E97F4B2C28C5597AB81668487884BE9954CF83A6321ED287CEFE6CD7697C3"
+    },
+    {
+      "f": "test/lib/kvm-window/kvm_frame_copy_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c",
+      "oid": "d55e003877d0e604ee4544f581ebd4baaa912ec4",
+      "before": "F2582E703499E43954231AE2F6699BE79B1D480EA712982460A718FC3B1E79E6",
+      "sha256": "F2582E703499E43954231AE2F6699BE79B1D480EA712982460A718FC3B1E79E6"
+    },
+    {
+      "f": "test/lib/kvm-window/kvm_frame_damage_mouse_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/kvm_frame_damage_mouse_smoke.c",
+      "oid": "04d0c3e2a24e1285d45ec2dada0964355c10164c",
+      "before": "BB2AAB48C4C6FBEB32B7BD6EF50B13536D39315E99D18573E55BC81F5D2D175C",
+      "sha256": "D21494AA4EAD121BE69114DDC7C41AEFB8481336A764AC0C1FED6F10AB154EAA"
+    },
+    {
+      "f": "test/lib/kvm-window/kvm_leaf_control_capacity_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/kvm_leaf_control_capacity_smoke.c",
+      "oid": "2b266d9317cea4cd5abcc80707852e0b444f200f",
+      "before": "EB40983F31E95415035B76A48EF32BAC45D4121B9EDEE2FD5ADC1EE7743F6B27",
+      "sha256": "630F5386F359A511E4D78E302914E2728E9FB46CF1C659B15089DF9662A70436"
+    },
+    {
+      "f": "test/lib/kvm-window/linux/component_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/linux/component_smoke.c",
+      "oid": "b31c5b9d7d5d4db19af9281f51f56f1b91d3c919",
+      "before": "092738C9F496D7DE69F51393532EDF1E6B9362BC1F888DF18694218F8DCB23B6",
+      "sha256": "092738C9F496D7DE69F51393532EDF1E6B9362BC1F888DF18694218F8DCB23B6"
+    },
+    {
+      "f": "test/lib/kvm-window/win32/kvm_input_admission_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/win32/kvm_input_admission_smoke.c",
+      "oid": "be2f211b858c4ce7b596690a0cad66fbd39a0504",
+      "before": "F0047703DC0DF12A1159707F982C5D5C273B93275F5B463692F5874D59DD5214",
+      "sha256": "DEACDEF21AA3A57D490D9F057BCC28C8A63FBF9869BBF777755902BF77E746DC"
+    },
+    {
+      "f": "test/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c",
+      "oid": "fc02a827b9ac201fe5e5f775cf7f9dca1e0e1de0",
+      "before": "D4156F67AB9ECD98CD1E182D4D45D2299CD7BE2C16D3F44FFC831D4876848EFE",
+      "sha256": "448F6F28CA34463789FBF5D691BA50C33A06F32911B9EA6C94D99367748E66AD"
+    },
+    {
+      "f": "test/lib/kvm-window/win32/modifier_state_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/win32/modifier_state_smoke.c",
+      "oid": "17b69b34181c5d482528c67c1ee84493333292a6",
+      "before": "B205E156446DB1C08194E92EA83B54116CC95F0749F47F8353DC88E8145DDCAF",
+      "sha256": "B205E156446DB1C08194E92EA83B54116CC95F0749F47F8353DC88E8145DDCAF"
+    },
+    {
+      "f": "test/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c",
+      "oid": "54a02f35f68473583e126750129199115471d0d9",
+      "before": "6004C2959AF98063256FAC63732C8A9C07FBEDD0D70DB8493C59160639C8A054",
+      "sha256": "50349A6B9EF7B6F9C8DFB525266144F01BEB08B76EE2944EEB19E0BF3277328A"
+    },
+    {
+      "f": "test/lib/kvm-window/window_failure_output_smoke.c",
+      "t": "test/lib-nxvm/lib/kvm-window/window_failure_output_smoke.c",
+      "oid": "46ed5e7af786f04177f50c582780b038792a5cf0",
+      "before": "9A932897A5532A44B96105E46E02840AB11EA3E27910A946438D0BDD17A92D9F",
+      "sha256": "9A932897A5532A44B96105E46E02840AB11EA3E27910A946438D0BDD17A92D9F"
+    },
+    {
+      "f": "test/lib/types/types_contract_smoke.c",
+      "t": "test/lib-nxvm/lib/types/types_contract_smoke.c",
+      "oid": "2284e5532d5550bd1a89012d6f81948a9675dbca",
+      "before": "C443CD5800B126DA8F5DC26FFF54AE142035A55EBE1519199AF3CC48FFB43F9A",
+      "sha256": "F8C11F8DF87762EA31512D4CDB80DF836E3D0747306FA2873C1206415C16C5B4"
+    }
+  ],
+  "delivery": {
+    "package": "117D30B4-9B64-4DB5-AF6F-2DEDE1E62A3F",
+    "published": [
+      {
+        "path": "assets/release/VJOY.DLL",
+        "sha256": "EE987EC8EBCB307FC34FF91185BC549369008742ABDEF6FE7B4E4391A6B5C616"
+      },
+      {
+        "path": "assets/release/run16.exe",
+        "sha256": "72DEDBC1E8BEB299E217A9FCDD142AF9946441C038CF4D2F18F2CD519F8976F5"
+      },
+      {
+        "path": "assets/release/nthook64.dll",
+        "sha256": "D42821F6EDB81D1B6AD8951BE0C658BBD92756AFAFED58853FA91F1181527FB2"
+      },
+      {
+        "path": "assets/release/ntvwm.exe",
+        "sha256": "F2A4242AC6283DCB587CA6C5418C208D978D07DB9D0C97979614B526D94780BE"
+      },
+      {
+        "path": "assets/release/VCDEX.DLL",
+        "sha256": "FEB67065D9950956D873FD17F19906FD8955CC5ECD3360E3678F6D11F83F54AD"
+      },
+      {
+        "path": "assets/release/ntcon.exe",
+        "sha256": "AC39767D19899502045E58660F717D0A87703C6EB0344D3174EADAC2587EA24F"
+      },
+      {
+        "path": "assets/release/release-manifest.json",
+        "sha256": "F0807C368A2626CBE105B0E4998D617C5CCE850EF7B8BBF159424BBA75BCF7DA"
+      },
+      {
+        "path": "assets/release/product-system32-manifest.json",
+        "sha256": "F0807C368A2626CBE105B0E4998D617C5CCE850EF7B8BBF159424BBA75BCF7DA"
+      },
+      {
+        "path": "assets/release/ntmon.exe",
+        "sha256": "4C0CD89D910C9B69338D1C3CBA0CF6CA46A451B014A88183BEFEAE35F9505CBA"
+      },
+      {
+        "path": "assets/release/nthook32.dll",
+        "sha256": "6911DAEEDB6032997584CF432FE8134865F504AE54AF1F6500DD96E602545201"
+      },
+      {
+        "path": "assets/release/ntsrv.exe",
+        "sha256": "36C5C958ED91466EB7B97373F464CD53FFABCC876C79E90F4DEB10AFDA961089"
+      },
+      {
+        "path": "assets/release/VDMREDIR.DLL",
+        "sha256": "FFE4B916EADE5402471478849FF7F996D33BA3B918693CDD9EC44950C6580FA8"
+      },
+      {
+        "path": "assets/release/WOW32.DLL",
+        "sha256": "EDEBD8D5D14EE8D00F1F6045867B03316D2ACFD0D9AE5C2FB1F8C6F9BF559F1F"
+      },
+      {
+        "path": "assets/release/ntvdm.exe",
+        "sha256": "D79A4E045C07E1B160700689CD85614D74921E96724A897773A788697F56F10D"
+      },
+      {
+        "path": "assets/release/NTVDMD.DLL",
+        "sha256": "8F0DD95576D41449E7380FF906AB9BE3E4C2B314CC414561185413A7626F1B44"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/VJOY.DLL",
+        "sha256": "EE987EC8EBCB307FC34FF91185BC549369008742ABDEF6FE7B4E4391A6B5C616"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/run16.exe",
+        "sha256": "72DEDBC1E8BEB299E217A9FCDD142AF9946441C038CF4D2F18F2CD519F8976F5"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/nthook64.dll",
+        "sha256": "D42821F6EDB81D1B6AD8951BE0C658BBD92756AFAFED58853FA91F1181527FB2"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/ntvwm.exe",
+        "sha256": "F2A4242AC6283DCB587CA6C5418C208D978D07DB9D0C97979614B526D94780BE"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/VCDEX.DLL",
+        "sha256": "FEB67065D9950956D873FD17F19906FD8955CC5ECD3360E3678F6D11F83F54AD"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/ntcon.exe",
+        "sha256": "AC39767D19899502045E58660F717D0A87703C6EB0344D3174EADAC2587EA24F"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/release-manifest.json",
+        "sha256": "F0807C368A2626CBE105B0E4998D617C5CCE850EF7B8BBF159424BBA75BCF7DA"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/product-system32-manifest.json",
+        "sha256": "F0807C368A2626CBE105B0E4998D617C5CCE850EF7B8BBF159424BBA75BCF7DA"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/ntmon.exe",
+        "sha256": "4C0CD89D910C9B69338D1C3CBA0CF6CA46A451B014A88183BEFEAE35F9505CBA"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/nthook32.dll",
+        "sha256": "6911DAEEDB6032997584CF432FE8134865F504AE54AF1F6500DD96E602545201"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/ntsrv.exe",
+        "sha256": "36C5C958ED91466EB7B97373F464CD53FFABCC876C79E90F4DEB10AFDA961089"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL",
+        "sha256": "FFE4B916EADE5402471478849FF7F996D33BA3B918693CDD9EC44950C6580FA8"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/WOW32.DLL",
+        "sha256": "EDEBD8D5D14EE8D00F1F6045867B03316D2ACFD0D9AE5C2FB1F8C6F9BF559F1F"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/ntvdm.exe",
+        "sha256": "D79A4E045C07E1B160700689CD85614D74921E96724A897773A788697F56F10D"
+      },
+      {
+        "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL",
+        "sha256": "8F0DD95576D41449E7380FF906AB9BE3E4C2B314CC414561185413A7626F1B44"
+      }
+    ],
+    "cachedExit": 0,
+    "units": {
+      "passed": true,
+      "runs": 1071,
+      "preparationMs": 1161,
+      "buildMs": 184877,
+      "executionMs": 97273,
+      "elapsedMs": 234929
+    },
+    "controller": "private Window controller test exit=0",
+    "desktop": [
+      {
+        "arch": "x86",
+        "exit": 0,
+        "summary": "100% tests passed, 0 tests failed out of 32"
+      },
+      {
+        "arch": "x64",
+        "exit": 0,
+        "summary": "100% tests passed, 0 tests failed out of 32"
+      }
+    ],
+    "dialogs": [
+      {
+        "profile": "captured",
+        "observed": "captured=1 clip-changed=1\r\npanel-visible=1 window-capture=0 selection=ignore\r\nresult=pass phase=outcome win32=0"
+      },
+      {
+        "profile": "uncaptured",
+        "observed": "panel-visible=1 window-capture=0 selection=ignore\r\nresult=pass phase=outcome win32=0"
+      },
+      {
+        "profile": "terminate",
+        "observed": "captured=1 clip-changed=1\r\npanel-visible=1 window-capture=0 selection=terminate\r\nresult=pass phase=outcome win32=0"
+      },
+      {
+        "profile": "console",
+        "observed": "panel-visible=1 window-capture=0 selection=ignore\r\nresult=pass phase=outcome win32=0"
+      }
+    ],
+    "edit": [
+      {
+        "stage": "continuity",
+        "window": "0000000000640cea",
+        "result": "samples=1788 removed=0 lost=0 black=0"
+      },
+      {
+        "stage": "back",
+        "window": "0000000000640cea",
+        "result": "samples=718 removed=0 lost=0 black=0"
+      }
+    ],
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "Status": "passed",
+        "ElapsedMs": 11872
+      },
+      {
+        "Gate": "native-monitor",
+        "Status": "passed",
+        "ElapsedMs": 11268
+      },
+      {
+        "Gate": "console-input-batch",
+        "Status": "passed",
+        "ElapsedMs": 30956
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "Status": "passed",
+        "ElapsedMs": 626
+      },
+      {
+        "Gate": "ntvdmd-live",
+        "Status": "passed",
+        "ElapsedMs": 25625
+      },
+      {
+        "Gate": "rpc",
+        "Status": "passed",
+        "ElapsedMs": 20177
+      },
+      {
+        "Gate": "wow-frontiers",
+        "Status": "passed",
+        "ElapsedMs": 67565
+      },
+      {
+        "Gate": "native-gui",
+        "Status": "passed",
+        "ElapsedMs": 22483
+      },
+      {
+        "Gate": "version-negatives",
+        "Status": "passed",
+        "ElapsedMs": 2179
+      },
+      {
+        "Gate": "strict-dir",
+        "Status": "passed",
+        "ElapsedMs": 12252
+      },
+      {
+        "Gate": "win30-enhanced",
+        "Status": "passed",
+        "ElapsedMs": 93703
+      },
+      {
+        "Gate": "guest-audio",
+        "Status": "passed",
+        "ElapsedMs": 106578
+      },
+      {
+        "Gate": "Console-17",
+        "Status": "passed",
+        "ElapsedMs": 48632
+      },
+      {
+        "Gate": "modern-edit-return",
+        "Status": "passed",
+        "ElapsedMs": 38926
+      },
+      {
+        "Gate": "dos-install-drivers",
+        "Status": "passed",
+        "ElapsedMs": 93703
+      },
+      {
+        "Gate": "Window-17",
+        "Status": "passed",
+        "ElapsedMs": 50362
+      },
+      {
+        "Gate": "cooked-return",
+        "Status": "passed",
+        "ElapsedMs": 40552
+      },
+      {
+        "Gate": "dos-redirector-netapi",
+        "Status": "passed",
+        "ElapsedMs": 42086
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "Status": "passed",
+        "ElapsedMs": 4374
+      },
+      {
+        "Gate": "win31-standard",
+        "Status": "passed",
+        "ElapsedMs": 77500
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "Status": "passed",
+        "ElapsedMs": 8026
+      },
+      {
+        "Gate": "session-isolation",
+        "Status": "passed",
+        "ElapsedMs": 10360
+      },
+      {
+        "Gate": "dos-vdd-devices",
+        "Status": "passed",
+        "ElapsedMs": 50097
+      },
+      {
+        "Gate": "retirement-wiring",
+        "Status": "passed",
+        "ElapsedMs": 33197
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "Status": "passed",
+        "ElapsedMs": 8490
+      },
+      {
+        "Gate": "patch-relocation",
+        "Status": "passed",
+        "ElapsedMs": 13107
+      },
+      {
+        "Gate": "win31-desktop-audio",
+        "Status": "passed",
+        "ElapsedMs": 125278
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "Status": "passed",
+        "ElapsedMs": 7808
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "Status": "passed",
+        "ElapsedMs": 20226
+      },
+      {
+        "Gate": "compat95-version",
+        "Status": "passed",
+        "ElapsedMs": 90304
+      },
+      {
+        "Gate": "mixed-batch-hooks",
+        "Status": "passed",
+        "ElapsedMs": 43678
+      },
+      {
+        "Gate": "compat95-xms",
+        "Status": "passed",
+        "ElapsedMs": 21121
+      },
+      {
+        "Gate": "wow-native-launch",
+        "Status": "passed",
+        "ElapsedMs": 28901
+      },
+      {
+        "Gate": "wow-sol-options",
+        "Status": "passed",
+        "ElapsedMs": 40048
+      },
+      {
+        "Gate": "fatcmp95",
+        "Status": "passed",
+        "ElapsedMs": 126533
+      },
+      {
+        "Gate": "guest-lfn",
+        "Status": "passed",
+        "ElapsedMs": 25568
+      },
+      {
+        "Gate": "win95-desktop-audio",
+        "Status": "failed",
+        "ElapsedMs": 336857
+      }
+    ],
+    "retry": {
+      "gate": "win95-desktop-audio",
+      "install": "W95C DA0 copy, Tips off, DisplayFallback removed",
+      "desktop": {
+        "result": "pass",
+        "fullscreenRoundtrip": true,
+        "normalExit": false,
+        "knownExitOne": true
+      },
+      "cases": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "A5EE565B0108DEDCC24575DBCF1D61FA0E9E041F57839205150852529BDD7841",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        },
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "A5EE565B0108DEDCC24575DBCF1D61FA0E9E041F57839205150852529BDD7841",
+          "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        }
+      ],
+      "officialRound95kSha256": "8DDC293417DD1C4DDA28897635EC67AC62A4309EBE9834FC35E10691C2CFABB3",
+      "diagnosticsOnly": [
+        "focus",
+        "verified",
+        "baseline138",
+        "oldconsole",
+        "oldworker",
+        "quiet95",
+        "signal95",
+        "signal2"
+      ],
+      "attempts": [
+        {
+          "name": "full/win95-desktop-audio",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\n4A9",
+            "packageId": "2525200F762E09438CD08B8ADB2ED04C",
+            "ntvdmSha256": "DC19273698A1B668EC775101AA4C46AE3910C5F60F70A8ED7852BDC3FEE1B5E0",
+            "pifSha256": "8925ABD5142B591BF8272B6907C82028BB26C78D20F8EF14986BCCF87D95810E",
+            "configSha256": "2D895A7AFD34031233CD5F9E75C647DDDDB8C0965AD176A97270853E47A4E8A0",
+            "autoexecSha256": "AB6042558CC17340CC2A32F1DF3E6BEBC06EFB769D0200324DF0E69AD3240A2B",
+            "systemIniSha256": "AD60B48E850398BD096C950648AEA4DC65DFC01C8758E7BCA3CE85264FD6B253",
+            "winIniSha256": "B7102F61831B4105BCA7D0AC39153264F3B494E3F78859395E58435FF50F8C46",
+            "windowsProbeSha256": "CBD220719182684A8993ADF1739B8EDD2C380E05AEF74E0970F31EC97D5019FA",
+            "dosProbeSha256": "CBF97297F8B57EB3FAD02AF539ECB0E88EDD0777D70039E7F463B5E88DE5DE78"
+          }
+        },
+        {
+          "name": "audio",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\n63E",
+            "packageId": "5B24512DC1F5994CBF51F64195292614",
+            "ntvdmSha256": "EB141E40A31FE1ED06FD86C75E29AD1A2897498EAC746D729121E146A87C88AB",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "again",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nA9F",
+            "packageId": "7644DC19F9F6464A8782DD3024639DA9",
+            "ntvdmSha256": "A66AA33021180D1C0A74F0F92B2594631656CBD992AB0C98C12C5A67257FB09A",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "control34",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nD70",
+            "packageId": "AD9AF3BA5C04574C8EBD4C302086CB01",
+            "ntvdmSha256": "40C6F81A6C30CAC0F2EB1A2D802F28E213BE24948C00665B92AA5A186958579C",
+            "pifSha256": "32686A5356FD59FEA63FC93C27931D536D4FD46C0A9A16137BBA5164073086CA",
+            "configSha256": "5FE958BDCF2A993EA35BD9C66002EBBB2CB4930A3A478AAE441F92E516B9B1A2",
+            "autoexecSha256": "0B304619B98A8B7F7DD5A1230C4FD72AE9EA2EF88BFDD39594602DE572931197",
+            "systemIniSha256": "BBCB57288CE9542357F06ED06164BA0608788974DBC1E2F291549124DDAAA101",
+            "winIniSha256": "973A8A7B0C8DC291B1DC75D6CBE82F983210DD601EAE38E319A6B170E089EECE",
+            "windowsProbeSha256": "37A59868C013B91C06B9CF01A53631E3AC7A59835D6D661047F4D5CACFC3F055",
+            "dosProbeSha256": "8390E3AFBC5AC8A16DC5F2DAA54C552026F57967A406A6E6D400237318681A7F"
+          }
+        },
+        {
+          "name": "focus",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "pass"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nCEA",
+            "packageId": "5BDF9A0827E94D4DA369A0EAEF8B87E1",
+            "ntvdmSha256": "18100D9878DF9A9E72A6E6BAB2EE54F4B760172FCB3DE38F311C4BFA396FCFF3",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "verified",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nE6C",
+            "packageId": "AB60EA4A691E65418666A8F817193B90",
+            "ntvdmSha256": "26EDFE7EDDB9C5FC04DBDDFC91E3D701B81436D6B305AE3FFDC7400850C90AE2",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "baseline138",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "pass"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\s17p271\\runtime",
+            "stage": "O:\\tmp\\n824",
+            "packageId": "AB19E8FD11CA2746A03854739DDAF137",
+            "ntvdmSha256": "3773107D4C65CE08CC6BEA9A3DF588A16BD28BEDFD40ADC66197C910D2CA5474",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "recheck139",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nEA8",
+            "packageId": "BF01286F91CDBC4A9E9E3A6D634EA314",
+            "ntvdmSha256": "6C5A795085395A88B6388508B41E612EEF66D8D7F368317711BDE5C46AA92E29",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "oldconsole",
+          "window": 0,
+          "focus": null,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\control-console",
+            "stage": "O:\\tmp\\n063",
+            "packageId": "236C683E570DA242B073A0F8CAB506D1",
+            "ntvdmSha256": "C44B3FB299EE17899922CFC68E0280296D2823F3B860C95882A7C73CFEC7F517",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "oldworker",
+          "window": 14,
+          "focus": 0,
+          "key": null,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\control-worker",
+            "stage": "O:\\tmp\\nA28",
+            "packageId": "456D3F785715F842A761B6BA8A944D7C",
+            "ntvdmSha256": "CD5C7E95E93D0EC1C3259FCB45D16D90AB3AF14C93BF1103439DD8BDA4850517",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "final95",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "fail"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\n7C2",
+            "packageId": "07146B4BE970B84A9A7B89AA2831F5E7",
+            "ntvdmSha256": "666DFFBEE5C3D922B2396E8A83261A1FDF1A628B0E09CA91DC710828378628E9",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "quiet95",
+          "window": 0,
+          "focus": null,
+          "key": 5,
+          "audio": [
+            "not-run",
+            "not-run"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\n16A",
+            "packageId": "5C9CDA4A43DE4044A4FA6D1E28F2195E",
+            "ntvdmSha256": "68F8A67C7D7EBAA3B3EF920017D70089589ED4906D0D7A246272AC8F9E309D39",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "signal95",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "pass"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\n644",
+            "packageId": "9815A998794C784296906966FD3C94DA",
+            "ntvdmSha256": "5DA184563149E72400E148B7D65A102BDE2159380B78B160BA98981826B50E74",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D1F4543E1AE438771ADF4CD71F9255B0F29701810A22D75AA0F2802493B4454",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "release95",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "pass"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nF58",
+            "packageId": "891599C0034D2047B090D37C51AA5841",
+            "ntvdmSha256": "11916BFE7277CFEE34ED74206D8FE595FD8A265CB23FC579C1EE412ACD6B8FAB",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D6617892EFE41CE4E8AFC5E7DE5A8FF4F4E890FBC16EBE97D38857C0D0301E3",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        },
+        {
+          "name": "signal2",
+          "window": 14,
+          "focus": 14,
+          "key": 5,
+          "audio": [
+            "pass",
+            "pass"
+          ],
+          "inputs": {
+            "case": "386-dosonly0",
+            "package": "O:\\repos.hobby\\ntvdm64\\build\\t495-s17-p139-nxvm\\runtime",
+            "stage": "O:\\tmp\\nA61",
+            "packageId": "CE7BCFC38B593F4D957487D325613F2A",
+            "ntvdmSha256": "CB33A1DDBCC9C233D99EE6AF2CA3410DA2DA28A652B23DA21EC075201AFC2839",
+            "pifSha256": "E99D89038F517F8FE696A48BBE4A7E9ED7DC1377088BD1C43391635C7F71FE81",
+            "configSha256": "539FFC32491C4D9031D0CC8F53D0FC1338B86104FCF0A23E3789062F54B7AC29",
+            "autoexecSha256": "E8538BF8D796916AD9109D858A5291095A93A164EDB1A011D3E58D91C9AB579D",
+            "systemIniSha256": "BE028131057F3BF15C9D9CC4F241A53B26A6EB8F9B7F2A4FDB9C7EABF7300BF3",
+            "winIniSha256": "243B2E96D06FD402C7534A51D11DB8A792E10212BC3E81BF88F377C15FBF0998",
+            "windowsProbeSha256": "8D1F4543E1AE438771ADF4CD71F9255B0F29701810A22D75AA0F2802493B4454",
+            "dosProbeSha256": "5A49318B9726D045967315BEE000A864C4E77058951AED0DF694CA80B715FEBC"
+          }
+        }
+      ],
+      "final": "release95",
+      "aggregate": 37
+    }
+  }
+}

@@ -3578,3 +3578,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P136](evidence/t495-s17-p136.md) covers NT host headers and suballocator.
 - [T495 S17 P137](evidence/t495-s17-p137.md) covers OEM path sizes and caller evidence.
 - [T495 S17 P138](evidence/t495-s17-p138.md) covers BIOS and mouse continuations.
+- [T495 S17 P139](evidence/t495-s17-p139.md) covers the unified SoftPC subset and NTCON ACK handoff.

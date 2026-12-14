@@ -12,7 +12,8 @@ struct frontend_window_controller {
     frontend_window_input_queue input;
     kvm_window *window;
     kvm_frame_exchange *frames;
-    HANDLE wake;
+    HANDLE wake,ack;
+    volatile LONG retired;
     volatile LONG failure,requested_console,requested_mouse_release;
     LONG epoch;
     DWORD modal_holds;
@@ -51,6 +52,7 @@ static DWORD encode_title(const char *title,char output[KVM_WINDOW_TITLE_CAPACIT
 static void fail(frontend_window_controller *owner,DWORD error)
 {
     InterlockedCompareExchange(&owner->failure,(LONG)(error ? error : ERROR_GEN_FAILURE),0);
+    SetEvent(owner->ack);
     SetEvent(owner->wake);
 }
 static void window_failure(void *context,lib_u64 source,lib_status status)
@@ -62,6 +64,12 @@ static lib_bool window_input(void *context,const kvm_input_event *event)
 {
     frontend_window_controller *owner=context;
     BOOL queued;
+    if(event->type==KVM_EVENT_WINDOW_ACK)
+        return SetEvent(owner->ack) ? LIB_TRUE : LIB_FALSE;
+    if(event->type==KVM_EVENT_SOURCE_RETIRED) {
+        InterlockedExchange(&owner->retired,1);
+        SetEvent(owner->ack);
+    }
     if(event->type==KVM_EVENT_HOTKEY &&
         !strcmp((const char *)event->data.hotkey.identifier,"release-mouse")) {
         InterlockedExchange(&owner->requested_mouse_release,owner->epoch);
@@ -82,6 +90,23 @@ static lib_bool window_input(void *context,const kvm_input_event *event)
     }
     if(queued && !SetEvent(owner->wake)) { fail(owner,GetLastError());return LIB_FALSE; }
     return LIB_TRUE;
+}
+/* Only the frontend I/O owner submits and waits. The auto-reset event
+ * also catches inline completion. A failed wait poisons this controller:
+ * a late, unnumbered ACK must never satisfy another request. */
+static DWORD wait_window_ack(frontend_window_controller *owner,lib_status prior)
+{
+    DWORD error=(DWORD)InterlockedCompareExchange(&owner->failure,0,0);
+    if(error)return error;
+    if(prior==LIB_STATUS_OK)prior=kvm_window_request_ack(owner->window);
+    error=status_error(prior);
+    if(!error) {
+        DWORD result=WaitForSingleObject(owner->ack,10000);
+        if(result!=WAIT_OBJECT_0)error=result==WAIT_TIMEOUT ? ERROR_TIMEOUT : GetLastError();
+        else if(InterlockedCompareExchange(&owner->retired,0,0))error=ERROR_OPERATION_ABORTED;
+    }
+    if(error)fail(owner,error);
+    return (DWORD)InterlockedCompareExchange(&owner->failure,0,0);
 }
 static DWORD drain_input(frontend_window_controller *owner)
 {
@@ -107,6 +132,9 @@ static DWORD close_window(frontend_window_controller *owner)
     DWORD error=status_error(kvm_window_destroy(owner->window)),next;
     /* Every normal return has joined and consumed the library object. */
     owner->window=NULL;
+    /* Destroy joined the only producer, including its retirement signal. */
+    InterlockedExchange(&owner->retired,0);
+    ResetEvent(owner->ack);
     next=drain_input(owner); /* Join includes final source-retirement event. */
     if(!error)error=next;
     next=route(owner,FALSE);
@@ -164,9 +192,11 @@ DWORD frontend_window_create(frontend_window_controller **result,
     owner->callbacks=*callbacks;
     frontend_window_input_queue_create(&owner->input);
     owner->wake=CreateEventW(NULL,TRUE,FALSE,NULL);
-    error=owner->wake ? status_error(kvm_frame_exchange_create(&owner->frames,
+    if(owner->wake)owner->ack=CreateEventW(NULL,FALSE,FALSE,NULL);
+    error=owner->ack ? status_error(kvm_frame_exchange_create(&owner->frames,
         sizeof(kvm_window_frame_storage),kvm_window_frame_retire)) : GetLastError();
     if(error) {
+        if(owner->ack)CloseHandle(owner->ack);
         if(owner->wake)CloseHandle(owner->wake);
         HeapFree(GetProcessHeap(),0,owner);return error;
     }
@@ -212,10 +242,8 @@ DWORD frontend_window_suspend_input(frontend_window_controller *owner,BOOL suspe
             return ERROR_IO_DEVICE;
     } else {
         if(owner->window) {
-            /* Acknowledge the unchanged native freeze state. The Window
-             * consumes its published replacement frame in this dispatch. */
-            error=status_error(kvm_window_set_frozen(owner->window,owner->modal_holds!=0));
-            if(error) { fail(owner,error);return error; }
+            error=wait_window_ack(owner,LIB_STATUS_OK);
+            if(error)return error;
         }
         frontend_window_input_queue_suspend(&owner->input,FALSE);
     }
@@ -230,8 +258,9 @@ DWORD frontend_window_modal(frontend_window_controller *window,BOOL acquire,DWOR
     if(!acquire && count>window->modal_holds)return ERROR_INVALID_PARAMETER;
     holds=acquire ? window->modal_holds+count : window->modal_holds-count;
     if(window->window && (holds!=0)!=(window->modal_holds!=0)) {
-        DWORD error=status_error(kvm_window_set_frozen(window->window,holds!=0));
-        if(error) { fail(window,error);return error; }
+        DWORD error=wait_window_ack(window,holds ? kvm_window_freeze(window->window) :
+            kvm_window_unfreeze(window->window));
+        if(error)return error;
     }
     window->modal_holds=holds;
     return ERROR_SUCCESS;
@@ -289,6 +318,7 @@ DWORD frontend_window_destroy(frontend_window_controller *owner)
     DWORD error;
     if(!owner)return ERROR_SUCCESS;
     error=close_window(owner);
+    if(!CloseHandle(owner->ack) && !error)error=GetLastError();
     if(!CloseHandle(owner->wake) && !error)error=GetLastError();
     kvm_frame_exchange_destroy(owner->frames);
     HeapFree(GetProcessHeap(),0,owner);

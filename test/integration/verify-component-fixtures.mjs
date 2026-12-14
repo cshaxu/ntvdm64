@@ -71,7 +71,7 @@ for (const selected of suite === 'all' ? suites : [suite]) {
         const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'src/ntcon-exe/nxvm-import.json'), 'utf8'));
         assert.equal(hashFile(path.join(repo, 'src/lib-nxvm/LICENSE.nxvm')), manifest.licenseSha256.toUpperCase());
         for (const row of manifest.files) {
-            assert(/^lib-nxvm\/lib\/(types|base|kvm-base|kvm-window)\/[A-Za-z0-9_./-]+$/.test(row.path) && !row.path.includes('..'));
+            assert(/^lib-nxvm\/lib\/(types|base|kvm-base|kvm-window|audio\/pcm)\/[A-Za-z0-9_./-]+$/.test(row.path) && !row.path.includes('..'));
             assert.equal(hashFile(path.join(repo, 'src', row.path)), row.sha256.toUpperCase(), row.path);
         }
         await build('frontend-library');

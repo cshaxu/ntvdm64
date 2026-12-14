@@ -37,13 +37,13 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     const root = canonical(repo);
     const src = canonical(path.join(repo, 'src'));
     const unitRoots = new Map();
-    const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32', 'lib-softpc'] : [owner])
+    const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32'] : [owner])
         .map(name => canonical(path.join(repo, 'src', name)));
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
     const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
 
     for (const command of read('commands', products)) {
-        const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32|softpc)|compat)\/[^" ]+\.c"?$/i);
+        const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32)|compat)\/[^" ]+\.c"?$/i);
         if (!source) continue;
         const output = command.match(/(?:^|\s)[/-]Fo(?:"([^"]+)"|(\S+))/i);
         assert(output, graph + ': compiler output missing: ' + command);

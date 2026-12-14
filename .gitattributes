@@ -38,6 +38,7 @@ src/non-mvdm/** -text -whitespace
 # Pinned nxvm presentation inputs retain their upstream byte identity.
 src/frontend-exe/lib/** -text
 src/lib-nxvm/lib/base/** -text
+src/lib-nxvm/lib/audio/** -text
 src/lib-nxvm/lib/types/** -text
 src/lib-nxvm/lib/kvm-base/** -text
 src/lib-nxvm/lib/kvm-window/** -text

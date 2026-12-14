@@ -197,6 +197,7 @@ int main(int argc,char **argv)
     CHECK(!frontend_window_create(&b,&cb,"Frontend controller B"));
     CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);
     CHECK(!present_fixture(a,frame,FALSE) && !frontend_window_visible(a));
+    CHECK(!frontend_window_modal(a,TRUE,1));
     CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
     {
         unsigned attempt;
@@ -234,7 +235,29 @@ int main(int argc,char **argv)
         chord_control=chord_alt=0;
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
+        CHECK(captured_window(wa)!=wa); /* inherited hold */
+        CHECK(!frontend_window_modal(a,FALSE,1));
+        CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
+            MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)==wa);
+        CHECK(!frontend_window_suspend_input(a,TRUE));
+        CHECK(!present_fixture(a,frame,FALSE));
+        CHECK(!frontend_window_suspend_input(a,FALSE));
+        CHECK(captured_window(wa)==wa);
+        CHECK(!frontend_window_modal(a,TRUE,1));
+        CHECK(captured_window(wa)!=wa);
+        CHECK(!frontend_window_modal(a,TRUE,1));
+        CHECK(!frontend_window_modal(a,FALSE,1));
+        CHECK(!frontend_window_suspend_input(a,TRUE));
+        CHECK(!frontend_window_suspend_input(a,FALSE));
+        CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
+            MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
+        CHECK(captured_window(wa)!=wa);
+        CHECK(!frontend_window_modal(a,FALSE,1));
+        CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
+            MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
+        CHECK(captured_window(wa)==wa);
+        puts("PASS inherited and nested holds, frame ACK preserves capture and freeze");
         chord_control=chord_alt=1;
         keyboard_hook=SetWindowsHookExW(WH_CALLWNDPROC,set_chord_state,NULL,
             GetWindowThreadProcessId(wa,NULL));

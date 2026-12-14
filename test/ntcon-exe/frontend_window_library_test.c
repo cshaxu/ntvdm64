@@ -130,8 +130,90 @@ static int native_style_colors(kvm_window_frame_storage *frame)
     return 0;
 }
 
+/* Drive the real controller with deterministic callback ordering. */
+#include "window_controller.h"
+static lib_status submit(kvm_window *window);
+static DWORD wait_ack(HANDLE event,DWORD timeout);
+#define kvm_window_request_ack submit
+#define WaitForSingleObject wait_ack
+#include "../../src/ntcon-exe/window_controller.c"
+#undef WaitForSingleObject
+#undef kvm_window_request_ack
+
+enum { EARLY, REJECT, FAIL_WINDOW, RETIRE, NO_REPLY };
+static unsigned scenario,requests;
+static lib_status submit(kvm_window *window)
+{
+    frontend_window_controller *owner=(void *)window;
+    kvm_input_event event={0};
+    ++requests;
+    if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
+    if(scenario==FAIL_WINDOW)window_failure(owner,1,LIB_STATUS_UNSUPPORTED);
+    if(scenario==EARLY || scenario==RETIRE) {
+        event.type=scenario==EARLY ? KVM_EVENT_WINDOW_ACK : KVM_EVENT_SOURCE_RETIRED;
+        event.source_identity=1;
+        if(!window_input(owner,&event))return LIB_STATUS_INVALID_ARGUMENT;
+    }
+    return LIB_STATUS_OK;
+}
+static DWORD wait_ack(HANDLE event,DWORD timeout)
+{
+    if(timeout!=10000)abort();
+    return WaitForSingleObject(event,0);
+}
+static int check_ack(void)
+{
+    const DWORD expected[]={0,ERROR_NOT_ENOUGH_MEMORY,ERROR_NOT_SUPPORTED,
+        ERROR_OPERATION_ABORTED,ERROR_TIMEOUT};
+    frontend_window_controller c={0};
+    kvm_input_event event={0};
+    BOOL queued;
+    MSG msg;
+    for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
+        ZeroMemory(&c,sizeof(c));
+        c.window=(void *)&c;
+        c.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
+        c.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
+        CHECK(c.wake && c.ack);
+        frontend_window_input_queue_create(&c.input);
+        CHECK(!frontend_window_suspend_input(&c,TRUE));
+        requests=0;
+        CHECK(frontend_window_suspend_input(&c,FALSE)==expected[scenario]);
+        CHECK(requests==1 && !!c.input.suspended==!!expected[scenario]);
+        if(scenario==EARLY) {
+            CHECK(!c.input.count && WaitForSingleObject(c.ack,0)==WAIT_TIMEOUT);
+            CHECK(!wait_window_ack(&c,LIB_STATUS_OK) && requests==2);
+            /* A motion message posted before resumption is still pending. */
+            PeekMessageW(&msg,NULL,0,0,PM_NOREMOVE);
+            CHECK(PostThreadMessageW(GetCurrentThreadId(),WM_APP,0,0));
+            frontend_window_input_queue_suspend(&c.input,TRUE);
+            frontend_window_input_queue_suspend(&c.input,FALSE);
+            CHECK(PeekMessageW(&msg,NULL,WM_APP,WM_APP,PM_REMOVE));
+            event.type=KVM_EVENT_MOUSE;
+            event.data.mouse.delta_x=4;
+            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && !queued);
+            event.data.mouse.delta_x=0;
+            event.data.mouse.buttons=1;
+            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && queued);
+            c.input.resumed=GetTickCount64()-1000;
+            event.data.mouse.delta_x=1;
+            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && queued);
+        } else {
+            event.type=KVM_EVENT_WINDOW_ACK;
+            CHECK(window_input(&c,&event));
+            CHECK(wait_window_ack(&c,LIB_STATUS_OK)==expected[scenario] && requests==1);
+            CHECK(WaitForSingleObject(c.wake,0)==WAIT_OBJECT_0);
+        }
+        CloseHandle(c.ack);
+        CloseHandle(c.wake);
+    }
+    puts("PASS NTCON ACK, suspended motion, failure and late reply");
+    return 0;
+}
+
 int main(void)
 {
+    CHECK(!check_ack());
     kvm_window_frame_storage *frame = calloc(1, sizeof(*frame));
     lib_u32 *pixels = calloc(1280u * 3072u, sizeof(*pixels));
     lib_u32 width, height;

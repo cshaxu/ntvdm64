@@ -40,6 +40,14 @@ static BOOL admit(frontend_window_input_queue *queue,frontend_window_input *copi
             queue->suppressed_buttons=queue->mouse_buttons;
             return FALSE;
         }
+        /* A sent control ACK may overtake a posted motion batch. Use the UI
+         * message time, not callback time. Discard ambiguous same-tick motion
+         * but never discard a button transition. Compare ages across wrap. */
+        if(queue->resumed && (event->data.mouse.delta_x || event->data.mouse.delta_y)) {
+            ULONGLONG now=GetTickCount64();
+            if((DWORD)now-(DWORD)GetMessageTime()>=now-queue->resumed)return FALSE;
+            queue->resumed=0;
+        }
         queue->suppressed_buttons&=queue->mouse_buttons;
         event->data.mouse.buttons&=~queue->suppressed_buttons;
         if(queue->keys[0x1d]==KEY_SUPPRESSED)copied->control_state&=~LEFT_CTRL_PRESSED;
@@ -73,6 +81,7 @@ lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *queue,B
             if(queue->keys[key]==KEY_DOWN)queue->keys[key]=KEY_SUPPRESSED;
         queue->suppressed_buttons=queue->mouse_buttons;
     }
+    if(!suspend && queue->suspended)queue->resumed=GetTickCount64();
     queue->suspended=suspend;
     source=queue->source_identity;
     ReleaseSRWLockExclusive(&queue->lock);

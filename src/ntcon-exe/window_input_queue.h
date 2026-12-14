@@ -21,6 +21,7 @@ typedef struct frontend_window_input_queue {
     frontend_window_input events[FRONTEND_WINDOW_INPUT_CAPACITY];
     unsigned head, count;
     BOOL suspended;
+    ULONGLONG resumed;
     lib_u64 source_identity;
     lib_u32 mouse_buttons, suppressed_buttons;
     BYTE keys[512];  /* PC scan plus extended side, including held old keys. */
