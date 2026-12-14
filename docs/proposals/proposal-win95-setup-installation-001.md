@@ -311,6 +311,10 @@ This limits generalization to a clean desktop.
   After the transition the desktop outside the DOS window also showed
   redraw differences. Keep both issues open. No driver was published.
 
+[P5 delivery](../etc/evidence/t496-s11-p5.md) supersedes the initial
+drawing investigation. The Me DOS block is addressed at the V86 mouse
+boundary. Independent desktop repaint and Explorer issues are outside P5.
+
 ### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at

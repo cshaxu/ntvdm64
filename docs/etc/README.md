@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T496 S11 P5](evidence/t496-s11-p5.md) records DOS mouse display ownership.
+
 [T496 S9 P3](evidence/t496-s9-p3.md) records XMS routing through Windows startup.
 
 [T496 S9 P2](evidence/t496-s9-p2.md) records Video Seven detection and VGA fallback.

@@ -93,15 +93,15 @@
 {
   "acceptance" : "candidate",
   "architecture" : "i386-protected-mode",
-  "evidence" : "artifacts/t481-s5/qualification001.json",
+  "evidence" : "docs/etc/evidence/t496-s11-p5.md",
   "file" : "insignia.386",
   "id" : "insignia-niddb",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/insignia-386/insignia.asm",
-  "sourceSha256" : "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F",
-  "verifiedScope" : "Win3.1 std/386 DOSONLY 0/1 startup and exit, two-bank font readback, real EDIT.EXE/EDIT.COM with diagnostic host, Full 16/16 on isolated package. Win95 production host native command and diagnostic interactive editor tests passed; normal shutdown unverified."
+  "sourceSha256" : "EB625FFD50A2AE923FF3BDE3D7408BC507EBA962EC5D7055F7855D9CF5231222",
+  "verifiedScope" : "VMD delegation and fallback display ownership. Me EDIT.COM and EDIT.EXE mode changes, Windows 3.0/3.1/95/98 windowed checks. See the evidence for coverage limits."
 ,
-"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
+"sha256":"6C8042FE75C2368B192DEC8F874AF2ADF9309FE23CA6779EC336E9DB6776FB7E"}
 ,
 {
   "acceptance" : "candidate",
