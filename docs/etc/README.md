@@ -3569,3 +3569,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P127](evidence/t495-s17-p127.md) covers NTVDMD calling conventions and register ownership.
 - [T495 S17 P128](evidence/t495-s17-p128.md) covers COMMAND paths and WOW boot environment.
 - [T495 S17 P129](evidence/t495-s17-p129.md) covers COMMAND native launch and return.
+- [T495 S17 P130](evidence/t495-s17-p130.md) covers COMMAND directory and keyboard handling.

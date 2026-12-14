@@ -536,3 +536,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P129
 
 [COMMAND native launch and return](../etc/evidence/t495-s17-p129.md) reviewed 12 points. Ledger 3366 / 34592, retained 1831 / 8653. S17 continues in P130.
+
+## Reopened P130
+
+[COMMAND directory and keyboard handling](../etc/evidence/t495-s17-p130.md) reviewed 7 points. Ledger 3366 / 34585, retained 1831 / 8646. S17 continues in P131.

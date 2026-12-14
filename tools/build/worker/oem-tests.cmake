@@ -37,6 +37,8 @@ oem_projection(dem-media-type.inc src/mvdm-host/dos/dem/dosdef.h
   "#pragma pack(1)\n\ntypedef struct _VOLINFO" "typedef VOLINFO *PVOLINFO;" TRUE)
 oem_projection(cmd-temp-body.inc src/mvdm-host/dos/command/cmdredir.c
   "BOOL cmdCreateTempFile (phTempFile,ppszTempFile)" "\n}" TRUE)
+oem_projection(cmd-directory-body.inc src/mvdm-host/dos/command/cmdmisc.c
+  "VOID cmdGetCurrentDir (VOID)" "\n}" TRUE)
 oem_projection(cmd-tail-body.inc src/mvdm-host/dos/command/cmdmisc.c
   "    pSrc = strrchr(VDMInfo.AppName" "    if (DosEnvCreated)" FALSE)
 

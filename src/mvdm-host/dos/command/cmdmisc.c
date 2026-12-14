@@ -603,29 +603,21 @@ UINT  DriveType;
 
         // if its not in env then and drive exist then we have'nt
         // yet touched it.
-        if (!mvdm_guest_location_copy_to_guest(&CurDirLocation,
-            (PBYTE)RootName, sizeof(RootName))) {
-            setCF(1);
-            setAX(0);
-            return;
-        }
+        if (!mvdm_guest_location_copy_to_guest(&CurDirLocation, (PBYTE)RootName, sizeof(RootName)))
+            goto failed;
 #line 601
         SetEnvironmentVariableOem (EnvVar,RootName);
         setCF(0);
         return;
     }
-    if (EnvVarLen > MAXIMUM_VDM_CURRENT_DIR+3) {
+    if (EnvVarLen > MAXIMUM_VDM_CURRENT_DIR+3 ||
+        !mvdm_guest_location_copy_to_guest(&CurDirLocation, (PBYTE)lpszCurDir, EnvVarLen + 1)) {
+failed:
+#line 606
         setCF(1);
         setAX(0);
     }
     else {
-        if (!mvdm_guest_location_copy_to_guest(&CurDirLocation,
-            (PBYTE)lpszCurDir, EnvVarLen + 1)) {
-            setCF(1);
-            setAX(0);
-            return;
-        }
-#line 610
         setCF(0);
     }
     return;

@@ -19,8 +19,7 @@
 #include <winnls.h>
 #include "compat/include/wow_registry.h"
 #include "compat/include/system_root.h"
-#undef GetSystemDirectory
-#define GetSystemDirectory NtvdmGetSystemDirectoryA
+#define GetSystemDirectoryA NtvdmGetSystemDirectoryA
 #line 20
 
 CHAR szPrev[5] = "US";
