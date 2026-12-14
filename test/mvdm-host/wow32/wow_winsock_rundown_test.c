@@ -95,6 +95,14 @@ static void finish(void){int i;for(i=0;i<3;i++){free(owned[i].p->Buffer32);free(
 int main(void){int errors[]={0,WSAEALREADY,WSAEINVAL,WSAEINPROGRESS,WSAENETDOWN,WSANOTINITIALISED};int e,r,i;HANDLE native;PWINSOCK_ASYNC_CONTEXT_BLOCK context;
  InitializeCriticalSection(&WWS32CriticalSection);wsockapis[0].lpfn=(ULONG(*)())cancel;wsockapis[1].lpfn=last_error;
  setup(0,0,0);
+ WWS32CancelAsyncRequestsForTask(12);
+ check(cancel_calls==1&&owned[2].ctxfreed==1,"tail request selected after unrelated entries");
+ WWS32CancelAsyncRequestsForTask(11);
+ check(cancel_calls==3&&WWS32AsyncContextBlockListHead.Flink==&WWS32AsyncContextBlockListHead,"last request unlinked");
+ WWS32CancelAsyncRequestsForTask(11);
+ check(cancel_calls==3,"empty list does not reuse last context");
+ finish();
+ setup(0,0,0);
  native=WWS32FindAsyncTaskHandle32(101,11);
  check(native==(HANDLE)7,"alias resolves to native request for its task");
  check(WWS32FindAsyncTaskHandle32(101,12)==(HANDLE)9,"same alias retains other task identity");

@@ -1992,24 +1992,21 @@ WWS32CancelAsyncRequestsForTask(
     RtlLeaveCriticalSection( &WWS32CriticalSection );
 
     for (;;) {
-        context = NULL;
         RtlEnterCriticalSection( &WWS32CriticalSection );
         for ( listEntry = WWS32AsyncContextBlockListHead.Flink;
               listEntry != &WWS32AsyncContextBlockListHead;
               listEntry = listEntry->Flink ) {
-            PWINSOCK_ASYNC_CONTEXT_BLOCK candidate;
-            candidate = CONTAINING_RECORD(listEntry, WINSOCK_ASYNC_CONTEXT_BLOCK,
-                                          ContextBlockListEntry);
-            if ( candidate->ThreadSerialNumber == ThreadSerialNumber &&
-                 !(candidate->RundownState & WWS32_ASYNC_CANCEL_STARTED) ) {
-                context = candidate;
+            context = CONTAINING_RECORD(listEntry, WINSOCK_ASYNC_CONTEXT_BLOCK,
+                                        ContextBlockListEntry);
+            if ( context->ThreadSerialNumber == ThreadSerialNumber &&
+                 !(context->RundownState & WWS32_ASYNC_CANCEL_STARTED) ) {
                 context->RundownState |= WWS32_ASYNC_CANCEL_STARTED |
                                          WWS32_ASYNC_CANCEL_ACTIVE;
                 break;
             }
         }
         RtlLeaveCriticalSection( &WWS32CriticalSection );
-        if ( context == NULL ) break;
+        if ( listEntry == &WWS32AsyncContextBlockListHead ) break;
 
         result = (*wsockapis[WOW_WSACANCELASYNCREQUEST].lpfn)(context->AsyncTaskHandle32);
         error = result == 0 ? 0 : (*wsockapis[WOW_WSAGETLASTERROR].lpfn)();

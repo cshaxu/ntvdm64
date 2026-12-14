@@ -1,0 +1,243 @@
+{
+  "decisions": {
+    "X07142": "host/address: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07143": "host/address: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07144": "host/name: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07145": "host/name: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07147": "protocol/number: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07148": "protocol/number: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07149": "protocol/name: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07150": "protocol/name: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07152": "service/port: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07153": "service/port: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07154": "service/name: second allocation failure must test buffer32. XP tests the already allocated context and reaches provider setup with no buffer. Existing exit frees the first allocation.",
+    "X07155": "service/name: record the issuing task serial and clear rundown bits before publication. malloc_w returns uninitialized memory. Lookup needs the serial, completion and retirement read the bits.",
+    "X07146": "Host completion must consume absent or retired requests without writing guest buffers. XP ASSERT alone falls through in release.",
+    "X07151": "Protocol completion must consume absent or retired requests without writing guest buffers. XP ASSERT alone falls through in release.",
+    "X07156": "Service completion must consume absent or retired requests without writing guest buffers. XP ASSERT alone falls through in release.",
+    "X07157": "Typed locals carry the provider handle across cancellation and the removed context across both releases. They do not introduce shared state.",
+    "X07158": "The XP stub rejects live requests. Resolve the task-local alias first, cancel by native handle, remove only on success and tolerate prior completion.",
+    "X07159": "Completion during provider cancellation records completion for the active owner. A later retired completion reclaims unresolved storage without guest delivery.",
+    "X07160": "Serial plus alias disambiguate tasks. Retire all siblings before the first provider call. Pin the selected request before unlocking, and do not retry unresolved cancellation. The list sentinel replaces a separate candidate and null reset."
+  },
+  "controls": {
+    "live": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=353 failures=0",
+      "sha256": "4a840d57c2fe4fe2e79ef479bac717f64dd657a60db19d1266d56f5fff597168"
+    },
+    "candidate": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=353 failures=0",
+      "sha256": "4a840d57c2fe4fe2e79ef479bac717f64dd657a60db19d1266d56f5fff597168"
+    },
+    "active": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=371 failures=36",
+      "sha256": "db3c0da5e1aa38768a7f130e807f338ea175531d3dc95a1602445fd86472ea6e"
+    },
+    "early": {
+      "summary": "WOW_WINSOCK_RUNDOWN checks=353 failures=13",
+      "sha256": "8ecf74d39f9c3e6e094eed157f68e7980c1b2d18184e4c84b8dcee120c73bc66"
+    }
+  },
+  "allocation_and_dispatch": {
+    "columns": [
+      "initialized",
+      "first_failure",
+      "second_failure",
+      "absent"
+    ],
+    "xp": [
+      null,
+      6,
+      0,
+      0
+    ],
+    "current": [
+      6,
+      6,
+      6,
+      3
+    ],
+    "omit_serial": [
+      0,
+      6,
+      6,
+      3
+    ],
+    "omit_state": [
+      0,
+      6,
+      6,
+      3
+    ]
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "AE53DAE895DC8B65BDAB7D42A1B3C20D72253216A9B2CFA82B718E1BA95B6778"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "EE2E7B16E881AD504441CB69001CBF0D07A07B4C238104F1EE2D5DBEAD12D72D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3B2C631424F9D5BD6013DDD4F0313C7B40036DDC3AAD0B5599DAA4B5DBA543B7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E05B46DE275B0B36BC034EA1688C7590858F8E453F5B781C803AC217F0F3E482"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E9DB4F6BDD23A5A8BDEA15B6CB2B2C56719CD557B885C32AAC29591C49F6AAAB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "34EB1C63E434D3500A84BEF128964CAAF29FE09847EB722FAEA004A04BDDCD33"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "D7B97FD632C1A94E6F781AE1E933642E81E72D6BED3199B1C6877A2556F8600E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "C69044CB8CA41A4F3048CBE0A3ACAE564442DC89BB3A9E90BF34E26AC883B91F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "72A910E075892ABDA309D76D5D9E1D75D62E8D5BB8B7718F5F04A1CBC5934239"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "FD9A45DB0C7060F0FED4E110C0CACF39750AC6B64CF17E18B0CABF567600A89C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "90FB6E8C91762B11FFF0545EFFE455A1613E9C1215D0F790CF947982060BB474"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "7ED04A7753298EBE6A24EB5691A674BD19C880A63D1E57D38ECC0AB86DFB49A7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "4D5941C566B46B694536647C32EF33844545DF7C9ED96332FED3EC1205C1541A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "01566FA23FAF229DCDB6A04C2BF59A9E98A306E9FD7FB7B8A3D9DCE32500F4B2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "01566FA23FAF229DCDB6A04C2BF59A9E98A306E9FD7FB7B8A3D9DCE32500F4B2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "AE53DAE895DC8B65BDAB7D42A1B3C20D72253216A9B2CFA82B718E1BA95B6778"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "EE2E7B16E881AD504441CB69001CBF0D07A07B4C238104F1EE2D5DBEAD12D72D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "3B2C631424F9D5BD6013DDD4F0313C7B40036DDC3AAD0B5599DAA4B5DBA543B7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "E05B46DE275B0B36BC034EA1688C7590858F8E453F5B781C803AC217F0F3E482"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "E9DB4F6BDD23A5A8BDEA15B6CB2B2C56719CD557B885C32AAC29591C49F6AAAB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "34EB1C63E434D3500A84BEF128964CAAF29FE09847EB722FAEA004A04BDDCD33"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "D7B97FD632C1A94E6F781AE1E933642E81E72D6BED3199B1C6877A2556F8600E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "C69044CB8CA41A4F3048CBE0A3ACAE564442DC89BB3A9E90BF34E26AC883B91F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "72A910E075892ABDA309D76D5D9E1D75D62E8D5BB8B7718F5F04A1CBC5934239"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "FD9A45DB0C7060F0FED4E110C0CACF39750AC6B64CF17E18B0CABF567600A89C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "90FB6E8C91762B11FFF0545EFFE455A1613E9C1215D0F790CF947982060BB474"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "7ED04A7753298EBE6A24EB5691A674BD19C880A63D1E57D38ECC0AB86DFB49A7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "4D5941C566B46B694536647C32EF33844545DF7C9ED96332FED3EC1205C1541A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "01566FA23FAF229DCDB6A04C2BF59A9E98A306E9FD7FB7B8A3D9DCE32500F4B2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "01566FA23FAF229DCDB6A04C2BF59A9E98A306E9FD7FB7B8A3D9DCE32500F4B2"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "CABE01C6-E562-47D2-AE25-6F708C540497",
+  "effective": {
+    "points": 1838,
+    "lines": 8784,
+    "proven": 981,
+    "verify": 668,
+    "held": 189
+  }
+}
