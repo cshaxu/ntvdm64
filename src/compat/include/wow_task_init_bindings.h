@@ -42,7 +42,6 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #endif
 #define RIPMSG1(level, text, arg) ((void)0)
 #undef gpsi
-#define gpwtiFirst (ppi->shared->pwtiFirst)
 #define gppiStarting (ppi->shared->ppiStarting)
 #define gfAllowForegroundActivate (ppi->shared->allowForegroundActivate)
 /* XP usergdi.h moved the quota pool entry out of userk.h. Keep the

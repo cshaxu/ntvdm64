@@ -30,7 +30,7 @@ static const wow_task_cleanup_provider cleanup_provider = {
     wow_original_task_cleanup_uninitialized, wow_original_task_retire_async, WowOriginalFreeTask };
 #include "compat/include/wow_class_client_bindings.h"
 static const wow_class_client_provider class_client_provider = {
-    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS), FNID_DIALOG, wow_original_class_initialize_identity, wow_original_class_capture_menu };
+    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS), FNID_DIALOG, wow_original_class_initialize_identity };
 #include "compat/include/wow_button_lifetime.h"
 #include "compat/include/wow_task_profile_bindings.h"
 #include "compat/include/wow_native_text_descriptor.h"

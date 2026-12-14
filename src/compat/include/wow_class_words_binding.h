@@ -39,7 +39,9 @@ typedef struct tagCLSMENUNAME CLSMENUNAME, *PCLSMENUNAME;
  * associations; acquire/release independently counts storage borrowers.
  * Register receives an already validated native WNDCLASSEXA, not a tagged
  * guest procedure. Original client policy/version/capture runs before this
- * boundary. All context entries must originate from register/import_native;
+ * boundary. Native registration records whether a menu carrier exists.
+ * xxxRegisterClassEx then stores both client names before unlocking.
+ * All context entries must originate from register/import_native;
  * do not mix raw lookup views with owned bindings. No raw words survive release. */
 ATOM WINAPI wow_class_words_register(wow_class_lookup_context *,
     const WNDCLASSEXA *, const UNICODE_STRING *, const DWORD words[2],

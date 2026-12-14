@@ -162,7 +162,7 @@ VOID DestroyTask(
          * Remove the WOW per thread info
          */
         if (ptdbToRemove->pwti) {
-            PWOWTHREADINFO *ppwti = &(ppi->shared->pwtiFirst);
+            PWOWTHREADINFO *ppwti = &gpwtiFirst;
             while (*ppwti != ptdbToRemove->pwti && (*ppwti)->pwtiNext != NULL) {
                 ppwti = &((*ppwti)->pwtiNext);
             }

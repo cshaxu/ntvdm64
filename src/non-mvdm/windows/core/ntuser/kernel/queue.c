@@ -337,7 +337,7 @@ VOID SetAppStarting(
      */
 #line 1087
 }
-#define PROCESSINFO wow_task_order_process
+
 /***************************************************************************\
 * ClearAppStarting
 *
@@ -350,10 +350,10 @@ VOID SetAppStarting(
 VOID ClearAppStarting(
     PPROCESSINFO ppi)
 {
-    REMOVE_FROM_LIST(PROCESSINFO, gppiStarting, ppi, ppiNext);
+    REMOVE_FROM_LIST(wow_task_order_process, gppiStarting, ppi, ppiNext);
     ppi->W32PF_Flags &= ~W32PF_APPSTARTING;
 }
-#undef PROCESSINFO
+
 /***************************************************************************\
 * zzzInitTask -- called by WOW startup for each app
 *
@@ -708,6 +708,23 @@ ULONG ParseReserved(
 
     return dw;
 }
+/*
+ * Structure USER_PROCESS_PARAMETERS is used to capture all the fields that
+ * we touch in RTL_USER_PROCESS_PARAMETERS (ppeb->ProcessParameters) since the
+ * PEB can be trashed from the client side.
+ */
+typedef struct tagUSER_PROCESS_PARAMETERS {
+    HANDLE StandardInput;
+    HANDLE StandardOutput;
+    ULONG StartingX;
+    ULONG StartingY;
+    ULONG CountX;
+    ULONG CountY;
+    ULONG WindowFlags;
+    ULONG ShowWindowFlags;
+    UNICODE_STRING DesktopInfo;     // ProcessParameters
+    UNICODE_STRING ShellInfo;       // ProcessParameters
+} USER_PROCESS_PARAMETERS, *PUSER_PROCESS_PARAMETERS;
 
 
 #line 4391

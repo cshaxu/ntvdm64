@@ -280,10 +280,9 @@ GLOBAL	VOID FreeIntelMemory IFN0()
 #ifdef DEBUG_MEM
 #error Unsupported excluded original configuration
 #endif
-    mvdm_softpc_physical_mapping_release();
-#line 286
 
-    /* Intel arena is released by its mapping owner above. */
+    /* Free Intel memory */
+    mvdm_softpc_physical_mapping_release();
 
     /* Free allocation control structure */
     VirtualFree (headerTable, 0, MEM_RELEASE);

@@ -442,12 +442,8 @@ ATOM WINAPI wow_class_words_register_target(wow_class_lookup_context *context,
         binding->callback = target->callback;
         binding->procedure_is_guest = target->wow_encoded;
     } else binding->entry.lpfnWndProc = native_class->lpfnWndProc;
-    /* Original CLS retains the two client names, not pcmn->pusMenuName.
-     * Failure frees metadata only: original RegisterClassExWOW owns cleanup. */
-    if (menu) {
-        wow_class_client_provider_current()->capture_menu(menu, &binding->entry);
-        binding->has_client_menu = TRUE;
-    }
+    /* xxxRegisterClassEx fills both client names after native registration. */
+    binding->has_client_menu = menu != NULL;
     atom = RegisterClassExA(native_class);
     error = GetLastError();
     if (atom) publish((native_class->style & CS_GLOBALCLASS) ?

@@ -63,6 +63,33 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     wow_window_words_release(borrow);
     return 0x2468;
 }
+
+static wow_class_callproc *WINAPI reject_callproc(wow_class_register_context *context, HANDLE handle)
+{
+    (void)context;
+    (void)handle;
+    CHECK(FALSE);
+    return NULL;
+}
+
+typedef struct fixture_registration {
+    wow_class_lookup_context *classes;
+    UNICODE_STRING *name;
+    CLSMENUNAME *menu;
+} fixture_registration;
+
+static wow_class_lookup_entry *WINAPI register_capture(wow_class_register_context *context,
+    WNDCLASSEXA *request, WORD fnid, DWORD flags)
+{
+    fixture_registration *registration = context->binding;
+    DWORD initial[2] = {0};
+    (void)fnid;
+    (void)flags;
+    if (!wow_class_words_register(registration->classes, request, registration->name,
+            initial, registration->menu)) return NULL;
+    return registration->classes->pclsPrivateList;
+}
+
 static void verify_class_capture_ownership(void)
 {
     wow_class_lookup_context classes = {0};
@@ -86,7 +113,13 @@ static void verify_class_capture_ownership(void)
     classes.client_module = other_module;
     CHECK(!wow_class_words_register(&classes, &request, &capture, NULL, NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER && !classes.pclsPrivateList);
-    atom = wow_class_words_register(&classes, &request, &capture, words, &menu);
+    {
+        wow_task_order_thread thread = {0};
+        fixture_registration registration = {&classes, &capture, &menu};
+        wow_class_register_context server = {&thread, register_capture, reject_callproc, &registration};
+        thread.TIF_flags = WOW_TASK_TIF_16BIT;
+        atom = xxxRegisterClassEx(&request, &menu, 0, CSF_ANSIPROC, words, &server);
+    }
     CHECK(atom != 0);
     if (!atom) return;
 

@@ -624,3 +624,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P152
 
 [USER headers and cleanup](../etc/evidence/t495-s17-p152.md) restore four XP points. Effective 1818 / 8549. Dual 93CD0B7F, 1079 units and 11 lifecycle checks.
+
+## Reopened P153
+
+[Mapping release and USER ownership](../etc/evidence/t495-s17-p153.md) restore four XP points. Effective 1813 / 8511. Dual 17985969, 1079 units and Full 37/37.

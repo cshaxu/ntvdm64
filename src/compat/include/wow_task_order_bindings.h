@@ -192,6 +192,7 @@ typedef wow_task_order_process *PW32PROCESS;
 typedef wow_task_order_thread *PTHREADINFO;
 typedef wow_task_order_message *PSMS;
 typedef wow_task_order_waiter *PWOWTHREADINFO;
+#define gpwtiFirst (ppi->shared->pwtiFirst)
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #define TIF_SHAREDWOW 0x00001000
 #define W32PF_WAKEWOWEXEC 0x00010000

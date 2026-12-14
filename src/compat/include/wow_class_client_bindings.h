@@ -20,7 +20,6 @@ typedef struct wow_class_client_context {
 /* Original-layout storage uses the existing registration allocation and
  * borrow lifetime. No private CLS layout or menu descriptor enters B. */
 VOID WINAPI wow_original_class_initialize_identity(struct tagCLS *, ATOM);
-VOID WINAPI wow_original_class_capture_menu(const struct tagCLSMENUNAME *, wow_class_lookup_entry *);
 BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR, HANDLE,
     PCLSMENUNAME, wow_class_remove_context *);
 typedef struct wow_class_client_provider {
@@ -35,7 +34,6 @@ typedef struct wow_class_client_provider {
     SIZE_T identity_bytes;
     WORD dialog_fnid;
     VOID (WINAPI *initialize_identity)(struct tagCLS *, ATOM);
-    VOID (WINAPI *capture_menu)(const struct tagCLSMENUNAME *, wow_class_lookup_entry *);
 } wow_class_client_provider;
 BOOL WINAPI wow_class_client_bind(const wow_class_client_provider *);
 const wow_class_client_provider *WINAPI wow_class_client_provider_current(void);

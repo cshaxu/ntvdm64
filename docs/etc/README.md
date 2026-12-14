@@ -3592,3 +3592,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P150](evidence/t495-s17-p150.md) consolidates client headers across eleven build configurations.
 - [T495 S17 P151](evidence/t495-s17-p151.md) verifies stream exit and WOW task cancellation.
 - [T495 S17 P152](evidence/t495-s17-p152.md) verifies USER header ordering, exit ownership and keyboard batches.
+- [T495 S17 P153](evidence/t495-s17-p153.md) verifies memory release, task order and class registration.

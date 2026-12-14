@@ -15,9 +15,6 @@
 #line 16
 #pragma hdrstop
 #ifdef WOW_ORIGINAL_CLASS_REGISTRATION
-#include <winternl.h>
-#include "wow_user_client_view_layout.h"
-#line 18
 /*
  * These arrays are used by Get/SetClassWord/Long.
  *
@@ -104,12 +101,6 @@ VOID WINAPI wow_original_class_initialize_identity(struct tagCLS *identity, ATOM
     identity->atomClassName = atom;
     identity->atomNVClassName = atom;
 }
-VOID WINAPI wow_original_class_capture_menu(const CLSMENUNAME *menu,
-    wow_class_lookup_entry *entry)
-{
-    entry->lpszClientAnsiMenuName = menu->pszClientAnsiMenuName;
-    entry->lpszClientUnicodeMenuName = menu->pwszClientUnicodeMenuName;
-}
 BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR name, HANDLE module,
     PCLSMENUNAME menu, wow_class_remove_context *context)
 {
@@ -191,8 +182,6 @@ ATOM xxxRegisterClassEx(
 
 
 #elif defined(WOW_ORIGINAL_CLASS_REMOVAL)
-#include <winternl.h>
-#include "wow_user_client_view_layout.h"
 #include "wow_class_remove_bindings.h"
 #line 550
 /***************************************************************************\
