@@ -3566,3 +3566,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P124](evidence/t495-s17-p124.md) covers WOW profile and callback ownership.
 - [T495 S17 P125](evidence/t495-s17-p125.md) covers WOW environment allocation and conversion.
 - [T495 S17 P126](evidence/t495-s17-p126.md) covers WOW message and dialog ownership.
+- [T495 S17 P127](evidence/t495-s17-p127.md) covers NTVDMD calling conventions and register ownership.

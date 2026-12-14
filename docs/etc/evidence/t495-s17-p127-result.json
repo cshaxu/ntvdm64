@@ -1,0 +1,185 @@
+{
+  "decisions": {
+    "X00001": "DbgDllInitialize must pop 12 bytes for DLL entry. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00002": "xxxDbgNotifyRemoteThreadAddress must pop 8 bytes for wkman.c W32RemoteThread. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00003": "xxxDbgNotifyDebugged must pop 4 bytes for wow32.c. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00023": "xxxDbgFault must pop 4 bytes for dpmiint.c. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00024": "xxxDbgNotifyNewTask must pop 8 bytes for wkman.c task creation. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00026": "xxxDbgSegmentNotice must pop 28 bytes for demmisc.c. XP /Gd pops zero in the object. /Gz breaks CCPU or cross-object imports. Keep WINAPI.",
+    "X00004": "GP frame supplies low halves of EDI ESI EBX EDX ECX EAX. Null px86 cannot supply upper bits. The getter and snapshot controls agree but both replace every XP read.",
+    "X00005": "GP frame supplies low halves of EBP EIP ESP EFLAGS. Null px86 cannot supply upper bits. The getter and snapshot controls agree but both replace every XP read.",
+    "X00017": "divide frame supplies low halves of EAX EIP ESP EFLAGS. Null px86 cannot supply upper bits. The getter and snapshot controls agree but both replace every XP read.",
+    "X00006": "GP event returns FS and GS through c_setFS and c_setGS with load_data_seg. XP context stores do not update the CPU.",
+    "X00018": "Divide event returns FS and GS through c_setFS and c_setGS with load_data_seg. XP context stores do not update the CPU.",
+    "X00007": "GP return for EDI writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00008": "GP return for ESI writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00009": "GP return for EBX writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00010": "GP return for EDX writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00011": "GP return for ECX writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00012": "GP return for EAX writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00013": "GP return for EBP writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00014": "GP return for EIP writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00015": "GP return for EFLAGS writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00016": "GP return for ESP writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00019": "Divide return for EAX writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00020": "Divide return for EIP writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00021": "Divide return for EFLAGS writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU.",
+    "X00022": "Divide return for ESP writes the event low word to the frame but preserves the CPU low word while replacing its high half. XP writes only to px86, missing the live CPU."
+  },
+  "controls": {
+    "ret": {
+      "DbgDllInitialize": [
+        "0Ch",
+        "0"
+      ],
+      "xxxDbgNotifyRemoteThreadAddress": [
+        "8",
+        "0"
+      ],
+      "xxxDbgNotifyDebugged": [
+        "4",
+        "0"
+      ],
+      "xxxDbgNotifyNewTask": [
+        "8",
+        "0"
+      ],
+      "xxxDbgSegmentNotice": [
+        "1Ch",
+        "0"
+      ],
+      "xxxDbgFault": [
+        "4",
+        "0"
+      ]
+    },
+    "registers": {
+      "current": [
+        0,
+        "read=0 write=0"
+      ],
+      "original": [
+        1,
+        "read=14 write=16"
+      ],
+      "snapshot": [
+        0,
+        "read=0 write=0"
+      ],
+      "readxp": [
+        1,
+        "read=14 write=0"
+      ],
+      "writexp": [
+        1,
+        "read=0 write=16"
+      ]
+    }
+  },
+  "links": {
+    "current": [
+      "link",
+      0,
+      0,
+      []
+    ],
+    "original": [
+      "link",
+      1120,
+      2,
+      [
+        "LNK2001: unresolved external symbol _DbgDllInitialize@12",
+        "LNK1120: 1 unresolved externals"
+      ]
+    ],
+    "allgz": [
+      "link",
+      1120,
+      39,
+      [
+        "LNK2019: unresolved external symbol _getEAX@0 referenced in function _DbgGetContext@0",
+        "LNK2001: unresolved external symbol _getEAX@0"
+      ]
+    ],
+    "modulegd": [
+      "link",
+      0,
+      0,
+      []
+    ],
+    "modulegz": [
+      "link",
+      1120,
+      7,
+      [
+        "LNK2019: unresolved external symbol _DbgDllStart referenced in function _xxxDbgDispatch@0",
+        "LNK2019: unresolved external symbol _DbgTaskStop referenced in function _xxxDbgDispatch@0"
+      ]
+    ],
+    "segmentgd": [
+      "link",
+      0,
+      0,
+      []
+    ],
+    "segmentgz": [
+      "link",
+      1120,
+      7,
+      [
+        "LNK2019: unresolved external symbol _SegmentLoad referenced in function _xxxDbgDispatch@0",
+        "LNK2019: unresolved external symbol _SegmentMove referenced in function _xxxDbgDispatch@0"
+      ]
+    ],
+    "dbgdllgd": [
+      "link",
+      1120,
+      2,
+      [
+        "LNK2001: unresolved external symbol _DbgDllInitialize@12",
+        "LNK1120: 1 unresolved externals"
+      ]
+    ],
+    "dbgdllgz": [
+      "link",
+      1120,
+      42,
+      [
+        "LNK2019: unresolved external symbol _getEAX@0 referenced in function _DbgGetContext@0",
+        "LNK2019: unresolved external symbol _getEBX@0 referenced in function _DbgGetContext@0"
+      ]
+    ],
+    "excptngd": [
+      "link",
+      0,
+      0,
+      []
+    ],
+    "excptngz": [
+      "link",
+      1120,
+      5,
+      [
+        "LNK2019: unresolved external symbol _DbgGPFault2 referenced in function _xxxDbgDispatch@0",
+        "LNK2019: unresolved external symbol _DbgDivOverflow2 referenced in function _xxxDbgDispatch@0"
+      ]
+    ]
+  },
+  "effective": {
+    "points": 1831,
+    "lines": 8658,
+    "proven": 1151,
+    "verify": 478,
+    "held": 202
+  },
+  "inventory": "5b8030fbb515046a2432bcd82b4b608af7e06d4dc8c4921279716a45ed7d35d0",
+  "linkTotals": {
+    "allgz": "25 unresolved externals",
+    "dbgdllgd": "1 unresolved externals",
+    "dbgdllgz": "35 unresolved externals",
+    "excptngz": "4 unresolved externals",
+    "modulegz": "6 unresolved externals",
+    "original": "1 unresolved externals",
+    "segmentgz": "6 unresolved externals"
+  }
+}

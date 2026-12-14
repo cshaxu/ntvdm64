@@ -524,3 +524,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P126
 
 [WOW message and dialog ownership](../etc/evidence/t495-s17-p126.md) reviewed 7 points. Ledger 3366 / 34597, retained 1831 / 8658. S17 continues in P127.
+
+## Reopened P127
+
+[NTVDMD calling conventions and register ownership](../etc/evidence/t495-s17-p127.md) reviewed 25 points. Ledger 3366 / 34597, retained 1831 / 8658. S17 continues in P128.
