@@ -3513,3 +3513,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P80](evidence/t495-s17-p80.md) covers COPYDATA alias lifetime.
 - [T495 S17 P81](evidence/t495-s17-p81.md) covers hook completion.
 - [T495 S17 P82](evidence/t495-s17-p82.md) covers forward filter ownership.
+- [T495 S17 P83](evidence/t495-s17-p83.md) covers reverse hook and queue ownership.

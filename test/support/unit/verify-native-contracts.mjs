@@ -551,9 +551,10 @@ const profiles = {
     'wow-copydata-lifetime': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [{ image: 'wow-copydata-lifetime', name: 'body', copyAs: 'unit.exe', markers: [
-            /COPYDATA_LIFETIME errors=0 scenarios=66 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0/i,
+            /COPYDATA_LIFETIME errors=0 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0/i,
             /FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0/i,
-            /QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0/i
+            /REVERSE_SELECTOR cases=16 families=2 modes=4 errors=0 guest_proof=0/i,
+            /QUEUE_SELECTOR cases=24 owners=3 modes=4 errors=0 full_queue_proof=0 guest_proof=0/i
         ] }],
         generatedInputs: ['copydata_exact_body.h', 'queue_selector_intervals.h'],
         evidence: true, inOutput: true, timeout: 30000

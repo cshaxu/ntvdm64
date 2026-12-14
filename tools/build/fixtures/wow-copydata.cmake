@@ -39,6 +39,8 @@ endforeach()
 string(APPEND bodies "BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex) { WORD wParam=lpmpex->Parm16.WndProc.wParam; LONG lParam=lpmpex->Parm16.WndProc.lParam; PLONG plParamNew=&lpmpex->lParam; switch(lpmpex->Parm16.WndProc.wMsg) {\n${thunk}\n} return TRUE; }\n#pragma warning(push)\n#pragma warning(disable:4189)\nVOID FASTCALL UnThunkWMMsg16(LPMSGPARAMEX lpmpex) { switch(lpmpex->Parm16.WndProc.wMsg) {\n${unthunk}\n} }\n#pragma warning(pop)\n")
 foreach(pair IN ITEMS "wmsg16|ThunkMsg16" "wstruc|getmsg16" "wumsg|WU32PostAppMessage"
     "wowhooks|wow_hook_capture_context" "wowhooks|wow_hook_restore_context"
+    "wow32|wow_original_thunk_capture" "wow32|wow_original_thunk_restore"
+    "wowhooks|ThunkCallWndProcHook16" "wowhooks|ThunkMsgFilterHook16"
     "wowhooks|ThunkCallWndProcHook" "wowhooks|ThunkMsgFilterHook")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 file)
@@ -56,15 +58,15 @@ string(REGEX REPLACE "#include[^\r\n]*\r?\n" "" lifetime "${lifetime}")
 string(APPEND bodies "${lifetime}")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/copydata_exact_body.h" CONTENT "${bodies}" @ONLY)
 ntvdm_source_projection(copydata-get.inc "${original}/wumsg.c"
-  "    { /* DIVERGENCE(MVDM-HOST-DIV-350): GetMessage consumed its own queue item. */"
+  "    BOOL savedThunkDDE = fThunkDDEmsg;\n    fThunkDDEmsg = TRUE;"
   "    // NOTE: Call to putmsg16" "" FALSE)
 ntvdm_source_projection(copydata-peek.inc "${original}/wumsg.c"
-  "        /* DIVERGENCE(MVDM-HOST-DIV-350): only this conversion owns the selector. */"
+  "        BOOL savedThunkDDE = fThunkDDEmsg;\n#line 1157"
   "        if (((t1.message == WM_DDE_DATA)" "" FALSE)
 file(READ "${CMAKE_BINARY_DIR}/copydata-get.inc" get)
 file(READ "${CMAKE_BINARY_DIR}/copydata-peek.inc" peek)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/queue_selector_intervals.h"
-  CONTENT "static ULONG fixture_get_queue(void){DWORD vpMsg=0;MSG t1={0};ULONG ulReturn=0;\n${get}\nreturn ulReturn;}\nstatic ULONG fixture_peek_queue(UINT f5){DWORD vpf1=0;MSG t1={0};ULONG ulReturn=0;PPOSTAPPMESSAGE16 parg16=NULL;PVDMFRAME pFrame=NULL;\n${peek}\nreturn ulReturn;}\n" @ONLY)
+  CONTENT "static ULONG queue_get_inner(void){DWORD vpMsg=0;MSG t1={0};ULONG ulReturn=0;\n${get}\nreturn ulReturn;}\nstatic ULONG queue_peek_inner(UINT f5){DWORD vpf1=0;MSG t1={0};ULONG ulReturn=0;PPOSTAPPMESSAGE16 parg16=NULL;PVDMFRAME pFrame=NULL;\n${peek}\nreturn ulReturn;}\n" @ONLY)
 fixture(wow-copydata-lifetime CL test/mvdm-host/wow32/wow_copydata_lifetime_fixture.c)
 set_property(TARGET wow-copydata-lifetime_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX /wd4127 /wd4706 /wd4055 /wd4054 /wd4213)
 target_include_directories(wow-copydata-lifetime_objects PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/wow32-dll/include")

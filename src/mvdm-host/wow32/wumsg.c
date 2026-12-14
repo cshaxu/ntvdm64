@@ -895,14 +895,11 @@ get_next_dde_message:
 
 #endif
 
-    { /* DIVERGENCE(MVDM-HOST-DIV-350): GetMessage consumed its own queue item. */
-        BOOL savedThunkDDE = fThunkDDEmsg;
-        __try {
-            fThunkDDEmsg = TRUE;
+    BOOL savedThunkDDE = fThunkDDEmsg;
+    fThunkDDEmsg = TRUE;
 #line 850
-            ulReturn = putmsg16(vpMsg, &t1);
-        } __finally { fThunkDDEmsg = savedThunkDDE; }
-    }
+    ulReturn = putmsg16(vpMsg, &t1);
+    fThunkDDEmsg = savedThunkDDE;
 #line 851
 
     // NOTE: Call to putmsg16 could've caused 16-bit memory movement
@@ -1210,9 +1207,7 @@ get_next_dde_message:
         // thunking 32 bit message to 16 bit message.
         //
 
-        /* DIVERGENCE(MVDM-HOST-DIV-350): only this conversion owns the selector. */
         BOOL savedThunkDDE = fThunkDDEmsg;
-        __try {
 #line 1157
         fThunkDDEmsg = (BOOL) (f5 & PM_REMOVE);
         ulReturn = putmsg16(vpf1, &t1);
@@ -1223,7 +1218,7 @@ get_next_dde_message:
         FREEARGPTR(parg16);
         FREEVDMPTR(pFrame);
 
-        } __finally { fThunkDDEmsg = savedThunkDDE; } /* DIV-350 */
+        fThunkDDEmsg = savedThunkDDE;
 
         if (((t1.message == WM_DDE_DATA) || (t1.message == WM_DDE_POKE)) && (!ulReturn)) {
             register PMSG16 pmsg16;

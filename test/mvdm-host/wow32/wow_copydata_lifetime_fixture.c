@@ -32,7 +32,7 @@ typedef struct { DWORD dwData,cbData,lpData; } COPYDATASTRUCT16,*PCOPYDATASTRUCT
 typedef struct _CPDATA { struct _CPDATA *Next; HAND16 To_hwnd,From_hwnd; DWORD Mem16,Mem32,Flags; } CPDATA,*PCPDATA;
 typedef struct { WORD hwnd,message,wParam; LONG lParam; } CWPSTRUCT16,*PCWPSTRUCT16;
 typedef struct { WORD hwnd,message,wParam; LONG lParam; DWORD time; struct { SHORT x,y; } pt; } MSG16,*PMSG16;
-typedef struct { DWORD Proc16; } HOOKSTATEDATA,*LPHOOKSTATEDATA;
+typedef struct { DWORD Proc16; HHOOK hHook; } HOOKSTATEDATA,*LPHOOKSTATEDATA;
 typedef DWORD *PVPVOID;
 static BOOL fThunkDDEmsg=TRUE;
 static unsigned hook_mode,hook_depth;
@@ -194,6 +194,15 @@ typedef struct { DWORD dwTimerProc32; } *PTMR;
 static struct { INT nCode; LONG wParam,lParam; } vHookParams;
 static INT viCurrentHookStateDataIndex;
 static BOOL fWhoCalled;
+#include "compat/include/wow_thunk_provider.h"
+static int next_mode,next_calls;
+static LONG next_hook(HHOOK handle,INT code,LONG wp,LONG lp) {
+    (void)handle;(void)code;(void)wp;(void)lp;
+    ++next_calls;
+    if(next_mode==1) RaiseException(0xe0420962,0,0,NULL);
+    return 17;
+}
+#define CallNextHookEx next_hook
 #include "copydata_exact_body.h"
 
 /* WU32StdHookProc owns selector restoration around forward dispatch.
@@ -204,8 +213,7 @@ static LONG filter_dispatch(INT code,LONG wp,LPMSG msg,LPHOOKSTATEDATA hook) {
     __try {return ThunkMsgFilterHook(code,wp,msg,hook);}
     __finally {wow_hook_restore_context(&saved);}
 }
-static ULONG fixture_get_queue(void);
-static ULONG fixture_peek_queue(UINT);
+static ULONG queue_dispatch(unsigned owner);
 static unsigned queue_mode,queue_depth,queue_calls;
 static BOOL queue_expected;
 static ULONG putmsg16(DWORD guest,LPMSG message){
@@ -214,15 +222,27 @@ static ULONG putmsg16(DWORD guest,LPMSG message){
     CHECK(entering==queue_expected);
     if(!queue_depth&&queue_mode==2){
         ++queue_depth;queue_expected=TRUE;
-        CHECK(fixture_get_queue()==1234&&fThunkDDEmsg==entering);
+        CHECK(queue_dispatch(0)==1234&&fThunkDDEmsg==entering);
         queue_expected=FALSE;
-        CHECK(fixture_peek_queue(PM_NOREMOVE)==1234&&fThunkDDEmsg==entering);
+        CHECK(queue_dispatch(2)==1234&&fThunkDDEmsg==entering);
         queue_expected=entering;--queue_depth;
     }
     if(queue_mode==1)RaiseException(0xe0420952,0,0,NULL);
-    return 1234;
+    return queue_mode==3?0:1234;
 }
 #include "queue_selector_intervals.h"
+/* Use the original mode owner from W32Dispatch for each nested USER thunk.
+ * A normal conversion failure can reenter USER before the thunk returns. */
+static ULONG queue_dispatch(unsigned owner){
+    wow_thunk_mode saved;
+    ULONG result=0;
+    wow_original_thunk_capture(&saved);
+    __try {
+        result=owner==0?queue_get_inner():queue_peek_inner(owner==1?PM_REMOVE:PM_NOREMOVE);
+        if(queue_mode==3)CHECK(fThunkDDEmsg==saved.thunk_dde);
+    } __finally {wow_original_thunk_restore(&saved);}
+    return result;
+}
 static VOID FASTCALL count_normal_unthunk(LPMSGPARAMEX p){++normal_unthunks;UnThunkWMMsg16(p);}
 static BOOL CallBack16(INT code,PARM16 *args,DWORD procedure,PVPVOID result) {
     ++callbacks;
@@ -419,17 +439,37 @@ int main(void) {
     }
     {unsigned entering,owner,mode,cases=0,prior_errors=errors;BOOL caught;ULONG result;
      for(entering=0;entering<2;++entering)for(owner=0;owner<3;++owner)
-     for(mode=0;mode<3;++mode){
+     for(mode=0;mode<4;++mode){
         reset(0);queue_mode=mode;queue_calls=0;queue_expected=owner!=2;
         fThunkDDEmsg=(BOOL)entering;caught=FALSE;result=0;
-        __try{result=owner==0?fixture_get_queue():fixture_peek_queue(owner==1?PM_REMOVE:PM_NOREMOVE);}
+        __try{result=queue_dispatch(owner);}
         __except(GetExceptionCode()==0xe0420952?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
-        CHECK(caught==(mode==1)&&result==(mode==1?0u:1234u));
+        CHECK(caught==(mode==1)&&result==((mode==1||mode==3)?0u:1234u));
         CHECK(fThunkDDEmsg==(BOOL)entering&&!queue_depth&&queue_calls==(mode==2?3u:1u));
         ++cases;
      }
-     printf("QUEUE_SELECTOR cases=%u owners=3 modes=3 errors=%u full_queue_proof=0 guest_proof=0\n",
+     printf("QUEUE_SELECTOR cases=%u owners=3 modes=4 errors=%u full_queue_proof=0 guest_proof=0\n",
          cases,errors-prior_errors);
+    }
+    {HOOKSTATEDATA hook={1};unsigned family,entry,cases=0,prior_errors=errors;BOOL caught;LONG result;
+     for(family=0;family<2;++family)for(entry=0;entry<2;++entry)for(next_mode=0;next_mode<4;++next_mode){
+        MSG16 input={1,WM_COPYDATA,2,0x01000000};
+        wow_thunk_mode saved;
+        reset(next_mode==2?3:0);copy_fault=next_mode==3;memcpy(guest_stack,&input,sizeof(input));
+        fThunkDDEmsg=entry;next_calls=0;caught=FALSE;result=0;
+        wow_original_thunk_capture(&saved);
+        __try {
+            __try {
+                result=family?ThunkMsgFilterHook16(0,0,0x04000000,&hook):
+                    ThunkCallWndProcHook16(0,0,0x04000000,&hook);
+            } __finally {wow_original_thunk_restore(&saved);}
+        } __except(GetExceptionCode()==0xe0420962||GetExceptionCode()==0xe0420950?
+            EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+        CHECK(result==(next_mode==0?17:0)&&caught==(next_mode==1||next_mode==3)&&next_calls==(next_mode<2));
+        CHECK(!live&&!pCPDataFirst&&fThunkDDEmsg==(BOOL)entry);
+        ++cases;
+     }
+     printf("REVERSE_SELECTOR cases=%u families=2 modes=4 errors=%u guest_proof=0\n",cases,errors-prior_errors);
     }
     CHECK(!pCPDataFirst);VirtualFree(native,0,MEM_RELEASE);
     printf("COPYDATA_LIFETIME errors=%u scenarios=%u directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0\n",errors,scenarios);

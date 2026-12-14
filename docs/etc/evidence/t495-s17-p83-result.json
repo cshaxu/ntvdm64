@@ -1,0 +1,280 @@
+{
+  "decisions": {
+    "X07108": "Retain a clean message record for unwind after partial conversion. Both reverse USER routes already have a DDE owner. Remove the selector copy.",
+    "X07112": "Keep allocation finalization after downstream faults. The real outer USER thunk restores the selector on exceptions.",
+    "X07260": "GetMessage consumes its item even if nested inside a nonremoving peek. Use TRUE for conversion. Restore XP putmsg16 verbatim.",
+    "X12433": "Restore inherited mode before potential DDE failure retry. Live reentry still to be verified.",
+    "X07263": "Save inherited peek selector for retry. The outer owner handles exception propagation. Live reentry still to be verified.",
+    "X07264": "Restore inherited mode before possible retry instead of forcing TRUE. Live reentry still to be verified."
+  },
+  "entries": {
+    "X07108": {
+      "id": "X02567",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "replace",
+      "original_line": 1791,
+      "current_line": 1867,
+      "removed": 1,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07112": {
+      "id": "X02569",
+      "path": "src/mvdm-host/wow32/wowhooks.c",
+      "kind": "insert",
+      "original_line": 1848,
+      "current_line": 1928,
+      "removed": 0,
+      "added": 4,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07260": {
+      "id": "X02657",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 850,
+      "current_line": 898,
+      "removed": 0,
+      "added": 3,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X12433": {
+      "id": "X02658",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 851,
+      "current_line": 902,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07263": {
+      "id": "X02659",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "insert",
+      "original_line": 1157,
+      "current_line": 1210,
+      "removed": 0,
+      "added": 2,
+      "status": "unreviewed",
+      "decision": null
+    },
+    "X07264": {
+      "id": "X02660",
+      "path": "src/mvdm-host/wow32/wumsg.c",
+      "kind": "replace",
+      "original_line": 1166,
+      "current_line": 1221,
+      "removed": 1,
+      "added": 1,
+      "status": "unreviewed",
+      "decision": null
+    }
+  },
+  "base": "57cdefe82",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "package": "6D4B133F-DDAB-453D-A082-8AC30A4751C0",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "DA7B21CC8A10623EF0554AB31E502BF74DDD82A7A5D1B35CDE5BC418E052164C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "C23E496BE01E51313180BA3DDEF2E13477375BF57D2FFCF5172CA11B2956C953"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "34B92D74A7BC5D88A1AC8BC728970C45C4EA3A0930CC136E5A6B8969BAE9345E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "6B40356F64B13F30C1E7536D4B0CD2A99B413ED24E5D412C1E02B70D06437AC1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "2C5341C7B0521CBA43D61F96DEE533C61B09BA1B0234FBD235CA83FB06F46964"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "313206F55326973E23FE79E9910B25B47BE7F14D29584299A35A55A6A44A2C9C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "8E5E8345CA906E01BDE57E3AD773D9D84C59B78881F678FCB47FE0FF4048D7DF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "A91B91C78B0BC8A31A262E7BF09C7260F062DCCC02F1FEDCDB1E8137375CB977"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "CB8961EE87D01DA1C5DF82F69D2F6C00BB4C2E91E27BC1E4C3A996D64CEA0FB0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "D8EF6509E3F6F603E0A1BCE7DE23F199BB88458236DD9A2BB464614FA9183EF0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "611FF32BDF9439DA7B12A65CE481250F1E9B21D3557634978CBA441DD1C41C9D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "2661FB85EBFD9A63E6DC193656AAE8C1831649D208CAC687A9B3464A6E40C7C6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "59DC5ED6AAA9DF737F53C011D9E1A511626FAA4869FCC8F94FBBB1DAF9C84771"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C23DC8F12054FE4671DB7F51E272BC07C651096A2EC9456A98EA2BFEB7E6B1A4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C23DC8F12054FE4671DB7F51E272BC07C651096A2EC9456A98EA2BFEB7E6B1A4"
+    ]
+  ],
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "preparationMs": 1177,
+    "buildMs": 207460,
+    "executionMs": 99676,
+    "elapsedMs": 240963,
+    "lanes": [
+      "PASS test-support 44 runs",
+      "PASS ctest 170 runs",
+      "PASS addon 33 runs",
+      "PASS native-contracts 198 runs",
+      "PASS host-objects 272 runs",
+      "PASS cpu-ctest-spc386 170 runs",
+      "PASS cpu-native-spc386 106 runs",
+      "PASS cpu-host-spc386 75 runs",
+      "PASS audited unit checkpoint: 1068 runs; 200 cases outside this selection are recorded in checkpoint.json"
+    ]
+  },
+  "physical": {
+    "src/mvdm-host": {
+      "files": 1039,
+      "byte_identical": 622,
+      "nonerror_identical": 774,
+      "nonerror_points": 2692,
+      "nonerror_lines": 7270
+    },
+    "src/non-mvdm": {
+      "files": 345,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 422,
+      "nonerror_lines": 26239
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "templates": [
+    258,
+    1304
+  ],
+  "scope": {
+    "proven": 779,
+    "verify": 867,
+    "held": 189
+  },
+  "controls": {
+    "203-base": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "COPYDATA_LIFETIME errors=0 scenarios=82 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "203-no_cleanup": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "leak family=0 mode=1 live=3"
+    ],
+    "203-no_outer": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "FAIL line=477 !borrowed&&fThunkDDEmsg==(BOOL)entry",
+      "FAIL line=477 !borrowed&&fThunkDDEmsg==(BOOL)entry",
+      "FAIL line=477 !borrowed&&fThunkDDEmsg==(BOOL)entry"
+    ],
+    "203-remove": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=18 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "COPYDATA_LIFETIME errors=0 scenarios=82 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "204-base": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=24 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "COPYDATA_LIFETIME errors=0 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "204-drop_both": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "FAIL line=250 fThunkDDEmsg==before",
+      "FAIL line=250 fThunkDDEmsg==before",
+      "FAIL line=250 fThunkDDEmsg==before",
+      "QUEUE_SELECTOR cases=24 owners=3 modes=3 errors=3 full_queue_proof=0 guest_proof=0"
+    ],
+    "204-minimal": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "QUEUE_SELECTOR cases=24 owners=3 modes=3 errors=0 full_queue_proof=0 guest_proof=0",
+      "COPYDATA_LIFETIME errors=0 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ],
+    "204-no_outer": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "FAIL line=472 fThunkDDEmsg==(BOOL)entering&&!queue_depth&&queue_calls==(mode==2?3u:1u)",
+      "FAIL line=472 fThunkDDEmsg==(BOOL)entering&&!queue_depth&&queue_calls==(mode==2?3u:1u)",
+      "FAIL line=472 fThunkDDEmsg==(BOOL)entering&&!queue_depth&&queue_calls==(mode==2?3u:1u)",
+      "QUEUE_SELECTOR cases=24 owners=3 modes=3 errors=3 full_queue_proof=0 guest_proof=0"
+    ],
+    "204-xp_get": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "FAIL line=214 entering==queue_expected",
+      "FAIL line=214 entering==queue_expected",
+      "FAIL line=214 entering==queue_expected",
+      "FAIL line=214 entering==queue_expected"
+    ],
+    "204-xp_peek": [
+      "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+      "FAIL line=250 fThunkDDEmsg==before",
+      "FAIL line=250 fThunkDDEmsg==before",
+      "QUEUE_SELECTOR cases=24 owners=3 modes=3 errors=2 full_queue_proof=0 guest_proof=0",
+      "COPYDATA_LIFETIME errors=2 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+    ]
+  },
+  "markers": [
+    "FILTER_SELECTOR cases=14 entry_values=2 modes=7 owner=projected errors=0 guest_proof=0",
+    "QUEUE_SELECTOR cases=24 owners=3 modes=4 errors=0 full_queue_proof=0 guest_proof=0",
+    "REVERSE_SELECTOR cases=16 families=2 modes=4 errors=0 guest_proof=0",
+    "COPYDATA_LIFETIME errors=0 scenarios=88 directions=2 stages=3 nested=1 immutable_release=1 exception=2 thread_status=1 hook_roles=2 filter_nested_different=1 embedded_headers=2 filter_output_rollback=1 guest_proof=0"
+  ]
+}

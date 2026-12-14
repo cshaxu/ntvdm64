@@ -1865,7 +1865,6 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
     PMSG16 pMsg16;
     MSG  Msg;
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
-    BOOL savedThunkDDE = fThunkDDEmsg; /* DIVERGENCE(MVDM-HOST-DIV-350): caller scope. */
     __try {
 #line 1792
 
@@ -1927,8 +1926,7 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
 
     return (LONG)(BOOL)LOWORD(mpex.lReturn);
     } __finally {
-        __try { wow_message_unwind16(&mpex); }
-        __finally { fThunkDDEmsg = savedThunkDDE; } /* DIV-350 */
+        wow_message_unwind16(&mpex); /* DIV-350 */
     }
 #line 1848
 }
