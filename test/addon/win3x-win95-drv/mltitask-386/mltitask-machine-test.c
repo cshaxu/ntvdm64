@@ -1,22 +1,31 @@
 #include "machine.h"
 
 enum { API, VM_OFFSET, EXECUTABLE, GENERATION_LOW, GENERATION_HIGH, SEMAPHORE, WAITING,
-       IRQ_ERROR, IRQ_DESCRIPTOR, IRQ_SERIAL_LOW, IRQ_SERIAL_HIGH, IRQ_COUNT, SYMBOLS };
+       IRQ_ERROR, IRQ_DESCRIPTOR, IRQ_SERIAL_LOW, IRQ_SERIAL_HIGH, IRQ_COUNT, SCREEN_APPLIED, ACK, SYMBOLS };
 enum { VM = 0x40000, STATE = 0x80, CLIENT = 0x41000, SEMAPHORE_HANDLE = 0x1234 };
 enum { CLIENT_ESI = 4, CLIENT_EBX = 16, CLIENT_EDX = 20, CLIENT_ECX = 24, CLIENT_EAX = 28, CLIENT_FLAGS = 44 };
 
 typedef struct {
     uint32_t waiting, executable;
-    unsigned signals, waits;
+    unsigned signals, waits, updates;
     int retire;
 } Services;
 
-static void semaphore_service(uc_engine *cpu, uint32_t vector, void *context)
+static void driver_service(uc_engine *cpu, uint32_t vector, void *context)
 {
     Services *services = context;
     uint32_t return_ip = machine_reg(cpu, UC_X86_REG_EIP);
     const uint32_t service = machine_get(cpu, return_ip);
     CHECK(vector == 0x20);
+    if (service == 0x00170002) {
+        CHECK(machine_reg(cpu, UC_X86_REG_EBX) == VM);
+        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0 && machine_reg(cpu, UC_X86_REG_ECX) == 0x041a);
+        CHECK(machine_reg(cpu, UC_X86_REG_ESI) == 0 && machine_reg(cpu, UC_X86_REG_EDX) == 0);
+        ++services->updates;
+        machine_set(cpu, UC_X86_REG_EAX, 1);
+        machine_set(cpu, UC_X86_REG_EIP, return_ip + 4);
+        return;
+    }
     CHECK(machine_reg(cpu, UC_X86_REG_EAX) == SEMAPHORE_HANDLE);
     if (service == 0x00010027) {
         CHECK(machine_get(cpu, services->waiting) == 1);
@@ -52,7 +61,18 @@ void run_mltitask(machine_bytes payload)
     services.waiting = VM + STATE + offsets[WAITING];
     services.executable = VM + STATE + offsets[EXECUTABLE];
     UC(uc_mem_write(cpu, 0, payload.data, payload.size));
-    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)semaphore_service, &services, 1, 0));
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)driver_service, &services, 1, 0));
+    /* Start after mouse restoration and stop at the real acknowledgement. */
+    const uint32_t frame = 0xe0000;
+    machine_put(cpu, frame + 28 + 16, VM);
+    for (unsigned error = 0; error <= 1; ++error) {
+        machine_set(cpu, UC_X86_REG_ESP, frame);
+        machine_set(cpu, UC_X86_REG_EBX, 0);
+        machine_set(cpu, UC_X86_REG_EAX, error);
+        UC(uc_emu_start(cpu, offsets[SCREEN_APPLIED], offsets[ACK], 2000000, 100));
+        CHECK(machine_reg(cpu, UC_X86_REG_EIP) == offsets[ACK] && services.updates == 1);
+        CHECK(machine_reg(cpu, UC_X86_REG_ESP) == frame && machine_reg(cpu, UC_X86_REG_EAX) == error);
+    }
     machine_set(cpu, UC_X86_REG_EBX, VM);
     machine_set(cpu, UC_X86_REG_EBP, CLIENT);
     api_call(cpu, offsets[API], 0, 0x202);

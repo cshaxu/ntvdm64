@@ -556,6 +556,32 @@ to full screen and back, retained typed text and exited to the prompt.
 The old Me setup snapshot failed before EDIT, so Me remains unverified.
 All nfy private stages were removed. S12 remains open.
 
+#### P1 delivery — windowed text refresh
+
+The owner approved the direct candidate. The published mltitask.386
+matches the E73C6D39 candidate above byte for byte. The instruction
+test checks target VM, update message, null callback and data, one
+post on success, none on failure, stack and original result at ACK.
+
+Large delivery with afaed7a22 host inputs. Cached host and addon builds
+passed. The transaction verified 28 addon images. Only mltitask.386 and
+its manifest entry changed in assets/release. O:/WINNT was reserved.
+No guest or XP mirror changes. Records under build/t496-s12-p1:
+
+- units/checkpoint.json records 1068 passes across SPC486 and SPC386.
+  Preparation 21124 ms, cached build 126931 ms, execution 122003 ms,
+  elapsed 222681 ms with overlap.
+- full/completed-gates.json records 35 passes and one FATCMP95 Win95
+  observer timeout at 90 seconds. The guest-lfn gate did not start.
+  retry/completed-gates.json records both passes without changing
+  code or timeout. Together they cover 37 gates. Both runtime manifests
+  hash to 7B26E745EC1A936A90A35D2FDC22BF806D6B2B1EDC08E02CAF8986881EC1FF76.
+- Private Win95 input used W95C with Explorer Tips disabled and the new
+  driver. The desktop gate passed fullscreen round trip and audio with
+  accepted exit 1. The cause of the separate timeout remains unknown.
+
+S12 remains open for the separate pointer issue.
+
 ### S13 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at

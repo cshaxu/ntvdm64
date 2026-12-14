@@ -973,6 +973,20 @@ command_apply_work:
     push eax
     call mouse_pointer_resume
     pop eax
+.screen_applied:
+    test eax, eax
+    jnz .acknowledge
+    ; The DOS VM clock may stop during Wait_Semaphore. Post the VDD
+    ; window update through SHELL without waiting for a VM timer.
+    pushad
+    mov ebx, [esp+32+28+16]         ; original VM
+    xor eax, eax
+    mov ecx, 0x041a
+    xor esi, esi                    ; no completion callback
+    xor edx, edx
+    int 0x20
+    dd 0x00170002                   ; SHELL_PostMessage
+    popad
     jmp .acknowledge
 .no_memory:
     mov eax, 8
