@@ -718,11 +718,14 @@ retain only necessary results/hashes/conclusions in tracked task evidence,
 then remove unneeded output. Reusable tools belong in tracked test/integration/setup,
 not a permanent build directory. Cache trees cannot hide evidence/test media.
 
-Owner2026-12-11: all Full runtime packages and guest/media working fixtures
-must use owned short paths under `O:/tmp`; do not execute them from long
-repository build paths. Test source, logs and retained evidence remain in
-the task build directory. The shared staging and guest-copy helpers own
-the short-path allocation and cleanup; do not introduce parallel copies.
+Owner clarification 2026-12-13: all integration tests, including targeted
+runs and Full, require short paths for runtime packages and working copies
+of guest installations and media. These are an explicit exception to the
+repository-build-only rule above. Use the shared staging and guest-copy
+helpers to allocate and clean owned directories under `O:/tmp`. Keep
+temporary probes, compiler output, logs and evidence under repository
+`build/`. Do not introduce parallel copies or execute these integration
+fixtures from long repository paths.
 
 Owner clarification: `O:/tmp` test stages and guest installation copies are
 also disposable. Every test must join its owned processes, preserve the

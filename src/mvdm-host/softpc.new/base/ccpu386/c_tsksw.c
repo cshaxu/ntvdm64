@@ -500,12 +500,14 @@ IFN5(
 
    /* kill local breakpoints */
    SET_DR(DR_DCR, GET_DR(DR_DCR) & ~LOCAL_BRK_ENABLE);
+   setup_breakpoints();
+#line 501
 
    /* set up trap on T-bit */
    if ( T_byte & BIT0_MASK )
       {
       SET_DR(DR_DSR, GET_DR(DR_DSR) | DSR_BT_MASK);
-      debug_exception_pending = TRUE; /* MVDM-HOST-DIV-282 */
+      debug_exception_pending = TRUE;
 #line 506
       }
 

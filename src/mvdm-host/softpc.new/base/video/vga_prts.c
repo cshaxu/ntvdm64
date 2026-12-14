@@ -570,7 +570,10 @@ GLOBAL VOID	do_new_cursor IFN0()
 
 	note_entrance0("do_new_cursor()");
 
-	if (crt_controller.cursor_start.as_bfld.cursor_start >= (unsigned)get_char_height() ) {
+	if (crt_controller.cursor_start.as_bfld.cursor_off ||
+		crt_controller.cursor_end.as_bfld.cursor_end < crt_controller.cursor_start.as_bfld.cursor_start ||
+		crt_controller.cursor_start.as_bfld.cursor_start >= (unsigned)get_char_height() ) {
+#line 578
 		note_entrance0("No cursor");
 		set_cursor_visible(FALSE);
 		host_cursor_size_changed(crt_controller.cursor_start.as_bfld.cursor_start | 0x20,
@@ -581,7 +584,7 @@ GLOBAL VOID	do_new_cursor IFN0()
 		set_cursor_start1(0);
 		set_cursor_height1(0);
 		set_cursor_start(crt_controller.cursor_start.as_bfld.cursor_start);
-		set_cursor_height(get_char_height() - get_cursor_start());
+		set_cursor_height(1);
 		set_cursor_visible(TRUE);
 		host_cursor_size_changed(crt_controller.cursor_start.as_bfld.cursor_start,
 					crt_controller.cursor_end.as_bfld.cursor_end);
@@ -623,7 +626,7 @@ GLOBAL VOID	do_new_cursor IFN0()
 				crt_controller.cursor_start.as_bfld.cursor_start);
 		note_entrance0("normal cursor");
 		set_cursor_start(crt_controller.cursor_start.as_bfld.cursor_start);
-		set_cursor_height(crt_controller.cursor_end.as_bfld.cursor_end - crt_controller.cursor_start.as_bfld.cursor_start);
+		set_cursor_height(crt_controller.cursor_end.as_bfld.cursor_end - crt_controller.cursor_start.as_bfld.cursor_start + 1);
 		set_cursor_start1(0);
 		set_cursor_height1(0);
 		set_cursor_visible(TRUE);
@@ -632,8 +635,6 @@ GLOBAL VOID	do_new_cursor IFN0()
 	}
 
 	if(( get_cur_y() < 0 ) ||
-			crt_controller.cursor_start.as_bfld.cursor_off ||
-#line 639
 			((( get_cur_y() + 1 ) * get_char_height()) > get_screen_height() ))
 	{
 		set_cursor_visible( FALSE );

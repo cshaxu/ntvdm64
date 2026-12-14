@@ -11,6 +11,7 @@
 #include <c_addr.h>
 #include <c_reg.h>
 #include <c_bsic.h>
+#include <c_debug.h>
 #include <c_seg.h>
 #include "ntvdm-exe/session/session.h"
 
@@ -257,6 +258,49 @@ static void return_case(int operand, int big, int interrupt, int bad)
         interrupt ? "IRET outer" : "RETF outer adjustment", operand, big);
 }
 
+extern void JMPF(IU32 *operand);
+
+static void task_case(int wide, int call, int data, int global, int trap)
+{
+    IU32 target[2] = {0, 48};
+    IU32 addr = data ? 0x45000 : 0x21300;
+    IU32 dr7 = (data ? 0x10000 : 0) | (global ? 2 : 1);
+    IU32 status = 8 | (trap ? 0x8000 : 0);
+    int i;
+    /* Outgoing 386 TSS at 1800h, incoming 286 or 386 TSS at 1900h. */
+    ++cases;
+    prepare(wide, 0, 1);
+    SET_TR_SELECTOR(40);
+    descriptor(40, 0x1800, 0x67, 0x8b, 0);
+    descriptor(48, 0x1900, 0x67, wide ? 0x89 : 0x81, 0);
+    for (i = 0; i < 0x68; i += 4) phy_w32(0x1900 + i, 0);
+    c_sas_storew(0x1900 + (wide ? 0x20 : 0x0e), 0x1300);
+    c_sas_storew(0x1900 + (wide ? 0x24 : 0x10), 2);
+    c_sas_storew(0x1900 + (wide ? 0x38 : 0x1a), 0x8000);
+    c_sas_storew(0x1900 + (wide ? 0x4c : 0x24), 8);
+    c_sas_storew(0x1900 + (wide ? 0x50 : 0x26), 32);
+    c_sas_store(0x1964, (IU8)trap);
+    SET_DR(0, addr); SET_DR(6, 8); SET_DR(7, dr7);
+    setup_breakpoints();
+    debug_exception_pending = FALSE;
+    expect_fault = 0;
+    if (setjmp(fault_boundary)) { ++failures; return; }
+    if (call) CALLF(target); else JMPF(target);
+    if (GET_TR_SELECTOR() != 48 || GET_EIP() != 0x1300 ||
+        GET_DR(7) != (dr7 & ~1u) || GET_DR(6) != status ||
+        !!debug_exception_pending != trap) ++failures;
+    debug_exception_pending = FALSE;
+    if (data) check_for_data_exception(addr, D_W, D_BYTE);
+    else check_for_inst_exception(addr);
+    if (!!debug_exception_pending != global || GET_DR(6) != (status | global)) {
+        fprintf(stderr, "breakpoint mismatch wide=%d call=%d data=%d global=%d trap=%d\n",
+            wide, call, data, global, trap);
+        ++failures;
+    }
+    SET_DR(7, 0); setup_breakpoints();
+    debug_exception_pending = FALSE;
+}
+
 int main(void)
 {
     session owner;
@@ -274,6 +318,12 @@ int main(void)
                 return_case(operand, big, 0, bad);
                 return_case(operand, big, 1, bad);
             }
+    for (int wide = 0; wide <= 1; ++wide)
+        for (int trap = 0; trap <= wide; ++trap)
+            for (int call = 0; call <= 1; ++call)
+                for (int data = 0; data <= 1; ++data)
+                    for (int global = 0; global <= 1; ++global)
+                        task_case(wide, call, data, global, trap);
     sas_term();
     (void)session_thread_unbind(&owner);
     (void)session_dispose(&owner);

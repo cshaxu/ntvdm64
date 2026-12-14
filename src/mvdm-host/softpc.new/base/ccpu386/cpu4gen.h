@@ -521,7 +521,7 @@ IMPORT	void	c_setEIP	IPT1(IU32, val);
 
 #line 777
 #ifdef	CCPU
-IMPORT	IUH	c_setCS	IPT1(IU16, val);
+IMPORT	ISM32	c_setCS	IPT1(IU16, val);
 #define	setCS(val)	c_setCS(val)
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -529,7 +529,7 @@ IMPORT	IUH	c_setCS	IPT1(IU16, val);
 
 #line 790
 #ifdef	CCPU
-IMPORT	IUH	c_setSS	IPT1(IU16, val);
+IMPORT	ISM32	c_setSS	IPT1(IU16, val);
 #define	setSS(val)	c_setSS(val)
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -537,7 +537,7 @@ IMPORT	IUH	c_setSS	IPT1(IU16, val);
 
 #line 803
 #ifdef	CCPU
-IMPORT	IUH	c_setDS	IPT1(IU16, val);
+IMPORT	ISM32	c_setDS	IPT1(IU16, val);
 #define	setDS(val)	c_setDS(val)
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -545,7 +545,7 @@ IMPORT	IUH	c_setDS	IPT1(IU16, val);
 
 #line 816
 #ifdef	CCPU
-IMPORT	IUH	c_setES	IPT1(IU16, val);
+IMPORT	ISM32	c_setES	IPT1(IU16, val);
 #define	setES(val)	c_setES(val)
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1097,7 +1097,7 @@ IMPORT	IU32	c_getCR3	IPT0();
 
 #line 1713
 #ifdef	CCPU
-IMPORT	IBOOL	c_getCF	IPT0();
+IMPORT	ISM32	c_getCF	IPT0();
 #define	getCF()	c_getCF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1105,7 +1105,7 @@ IMPORT	IBOOL	c_getCF	IPT0();
 
 #line 1726
 #ifdef	CCPU
-IMPORT	IBOOL	c_getPF	IPT0();
+IMPORT	ISM32	c_getPF	IPT0();
 #define	getPF()	c_getPF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1113,7 +1113,7 @@ IMPORT	IBOOL	c_getPF	IPT0();
 
 #line 1739
 #ifdef	CCPU
-IMPORT	IBOOL	c_getAF	IPT0();
+IMPORT	ISM32	c_getAF	IPT0();
 #define	getAF()	c_getAF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1121,7 +1121,7 @@ IMPORT	IBOOL	c_getAF	IPT0();
 
 #line 1752
 #ifdef	CCPU
-IMPORT	IBOOL	c_getZF	IPT0();
+IMPORT	ISM32	c_getZF	IPT0();
 #define	getZF()	c_getZF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1129,7 +1129,7 @@ IMPORT	IBOOL	c_getZF	IPT0();
 
 #line 1765
 #ifdef	CCPU
-IMPORT	IBOOL	c_getSF	IPT0();
+IMPORT	ISM32	c_getSF	IPT0();
 #define	getSF()	c_getSF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1137,7 +1137,7 @@ IMPORT	IBOOL	c_getSF	IPT0();
 
 #line 1778
 #ifdef	CCPU
-IMPORT	IBOOL	c_getTF	IPT0();
+IMPORT	ISM32	c_getTF	IPT0();
 #define	getTF()	c_getTF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1145,7 +1145,7 @@ IMPORT	IBOOL	c_getTF	IPT0();
 
 #line 1791
 #ifdef	CCPU
-IMPORT	IBOOL	c_getIF	IPT0();
+IMPORT	ISM32	c_getIF	IPT0();
 #define	getIF()	c_getIF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1153,7 +1153,7 @@ IMPORT	IBOOL	c_getIF	IPT0();
 
 #line 1804
 #ifdef	CCPU
-IMPORT	IBOOL	c_getDF	IPT0();
+IMPORT	ISM32	c_getDF	IPT0();
 #define	getDF()	c_getDF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"
@@ -1161,7 +1161,7 @@ IMPORT	IBOOL	c_getDF	IPT0();
 
 #line 1817
 #ifdef	CCPU
-IMPORT	IBOOL	c_getOF	IPT0();
+IMPORT	ISM32	c_getOF	IPT0();
 #define	getOF()	c_getOF()
 #else	/* CCPU */
 #error "Unsupported SoftPC mirror configuration: non-CCPU"

@@ -478,6 +478,8 @@ void low_set_mode IFN1(int, mode)
         {
                 /* turn on extension registers */
                 do_outb(EGA_SEQ_INDEX, 6, 0xea);
+                do_outb(EGA_SEQ_INDEX, 0xc1, extensions_controller.dac_control.as.abyte & 0xfe);
+#line 524
 
                 if (mode < 0x46)
                 {

@@ -2456,7 +2456,7 @@ GLOBAL void vd_write_dot IFN0()
 			if( video_adapter != CGA )
 			{
 				lsb = dotpos & 1;
-				dotpos = (dotpos >> 1) << 2;
+				dotpos = (dotpos & ~1u) << 2;
 				dotpos |= lsb;
 
 				data = EGA_planes[dotpos];
@@ -2476,7 +2476,7 @@ GLOBAL void vd_write_dot IFN0()
 			if( video_adapter != CGA )
 			{
 				lsb = dotpos & 1;
-				dotpos = (dotpos >> 1) << 2;
+				dotpos = (dotpos & ~1u) << 2;
 				dotpos |= lsb;
 
 				data = EGA_planes[dotpos];

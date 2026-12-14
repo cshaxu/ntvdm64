@@ -143,20 +143,6 @@ int table;      /* Which table to use */
     byte *dac;
     rgb_struct rgb;
 
-    {
-        half_word saved_index = sequencer.address.as.abyte;
-        half_word saved_enable = sequencer.extensions_control.as_bfld.extension_enable;
-
-        outb(EGA_SEQ_INDEX, 6);
-        outb(EGA_SEQ_DATA, 0xea);
-        outb(EGA_SEQ_INDEX, 0xc1);
-        outb(EGA_SEQ_DATA, extensions_controller.dac_control.as.abyte & 0xfe);
-        outb(EGA_SEQ_INDEX, 6);
-        outb(EGA_SEQ_DATA, saved_enable ? 0xea : 0xae);
-        outb(EGA_SEQ_INDEX, saved_index);
-    }
-
-#line 150
 #ifdef  macintosh
 #error "Unsupported SoftPC mirror configuration: macintosh"
 #else   /* macintosh */

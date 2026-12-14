@@ -3533,3 +3533,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P93](evidence/t495-s17-p93.md) covers adapter selection and cursor publication.
 - [T495 S17 P94](evidence/t495-s17-p94.md) covers final text handoff ordering.
 - [T495 S17 P95](evidence/t495-s17-p95.md) covers palette and provider controls.
+- [T495 S17 P96](evidence/t495-s17-p96.md) compares shared XP branches and independent CPU, device and video controls. [Coordinates](evidence/t495-s17-p96-joint.tsv) and [results](evidence/t495-s17-p96-result.json).

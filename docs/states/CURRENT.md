@@ -2,29 +2,29 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P96 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P97 ready.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P96 |
+| Identifier Mode | Ordinary T495 S17 P97 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Joint XP and SoftPC review by the P96 session, then hand back for P97 |
-| Non-goals | No functional changes, guest changes or altered counting |
-| Reference Baseline | Fixed XP a2f6d7c93 and P5 inventory |
+| Objective | Rebase the effective mirror inventory after P96 and continue XP reduction |
+| Non-goals | Only independently verified shared fixes. No guest changes, foreign dependencies or altered counting |
+| Reference Baseline | XP a2f6d7c93, NT P96 delivery, read-only SoftPC 79878b49 and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
-| Verification | Isolated MSVC controls, cached build, assets/release only per owner, all units |
-| Expected Markers | Restore unneeded exclusions without type or calling convention changes |
+| Verification | Independent controls, cached build, assets/release per reservation, dual CPU units and applicable integration gates |
+| Expected Markers | Verified behavior, per-file controls and physical and effective XP deltas |
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P96 commit and push, then next P. S17 stays open until owner convergence and Full |
-| Original Owner Request | Iteratively minimize all 1924 P5 review points and prove residual necessity |
+| Exit Criteria | P97 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Original Owner Request | Owner authorizes joint CPU, video, devices and C-VID audit and verified repairs in S17 P96, then P97 handback |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P95](../etc/evidence/t495-s17-p95.md) reviewed the palette and narrowed provider linkage. Retained 1834 / 8806. Single publication 9D49ED6D. Owner reserves O:/WINNT until the override is lifted.
+[P96](../etc/evidence/t495-s17-p96.md) reviewed shared branches. Physical inventory including templates 3389 / 34776. Rebase the P95 effective count before using it. Single publication 3026EB6F. Full passed with one targeted retry. Owner reserves O:/WINNT until the override is lifted.
 
 **M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. [P2/P3/P4](../etc/evidence/t496-s11-p234.md) delivered caller CWD, graphics blink and command search path. Dual host publication authorized for P7 and this batch only. T495 retains its packet.
 

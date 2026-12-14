@@ -922,26 +922,16 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
 LOCAL   void    bwd_dest_copy_to_M      IFN4(host_addr, s, sys_addr, d,
         sys_addr, l, unsigned long, size)
 {
-        while (l >= size)
-        {
+        for (; l >= size; l -= size, d -= size, s += size)
                 sas_PWS(d, s, size);
-                d -= size;
-                s += size;
-                l -= size;
-        }
 }
 
 #line 990
 LOCAL   void    bwd_dest_copy_from_M    IFN4(sys_addr, s, host_addr, d,
         sys_addr, l, unsigned long, size)
 {
-        while (l >= size)
-        {
+        for (; l >= size; l -= size, s -= size, d += size)
                 sas_PRS(s, d, size);
-                s -= size;
-                d += size;
-                l -= size;
-        }
 }
 
 #line 997

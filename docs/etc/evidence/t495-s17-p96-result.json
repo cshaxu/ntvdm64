@@ -1,0 +1,644 @@
+{
+  "nt": "b72eb3fd4",
+  "softpc": "79878b49",
+  "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "census": {
+    "before": {
+      "physical": {
+        "src/mvdm-host": {
+          "files": 1039,
+          "byte_identical": 622,
+          "nonerror_identical": 774,
+          "nonerror_points": 2690,
+          "nonerror_lines": 7214
+        },
+        "src/non-mvdm": {
+          "files": 345,
+          "byte_identical": 236,
+          "nonerror_identical": 281,
+          "nonerror_points": 422,
+          "nonerror_lines": 26239
+        },
+        "src/mvdm-guest": {
+          "files": 1746,
+          "byte_identical": 1746,
+          "nonerror_identical": 1746,
+          "nonerror_points": 0,
+          "nonerror_lines": 0
+        }
+      },
+      "joint": {
+        "files": 85,
+        "groups": 858,
+        "categories": {
+          "same": 413,
+          "nt": 87,
+          "soft": 321,
+          "different": 37
+        },
+        "softpc": {
+          "sites": 773,
+          "added": 2305,
+          "removed": 2270
+        },
+        "ntvdm": {
+          "sites": 540,
+          "added": 1280,
+          "removed": 1419
+        }
+      },
+      "added": 7221,
+      "removed": 26232
+    },
+    "after": {
+      "physical": {
+        "src/mvdm-host": {
+          "files": 1039,
+          "byte_identical": 622,
+          "nonerror_identical": 774,
+          "nonerror_points": 2709,
+          "nonerror_lines": 7233
+        },
+        "src/non-mvdm": {
+          "files": 345,
+          "byte_identical": 236,
+          "nonerror_identical": 281,
+          "nonerror_points": 422,
+          "nonerror_lines": 26239
+        },
+        "src/mvdm-guest": {
+          "files": 1746,
+          "byte_identical": 1746,
+          "nonerror_identical": 1746,
+          "nonerror_points": 0,
+          "nonerror_lines": 0
+        }
+      },
+      "joint": {
+        "files": 84,
+        "groups": 856,
+        "categories": {
+          "same": 439,
+          "nt": 85,
+          "soft": 299,
+          "different": 33
+        },
+        "softpc": {
+          "sites": 773,
+          "added": 2305,
+          "removed": 2270
+        },
+        "ntvdm": {
+          "sites": 560,
+          "added": 1281,
+          "removed": 1438
+        }
+      },
+      "added": 7221,
+      "removed": 26251
+    }
+  },
+  "files": {
+    "src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c": {
+      "xp": "9247748adf41ed72ac3d377485d269e52381a822",
+      "old": "b35540e1a8d3ef7bd67b26e2c0b53e530498f1254fcfe35d2b7a052776dbd14d",
+      "new": "559559cd8a867ebf9567bddce428b3adeb06a367e7f457499bee83f39642eb26",
+      "blocks": [
+        5,
+        6
+      ],
+      "lines": [
+        7,
+        9
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h": {
+      "xp": "9bf724ac3e5e45c976e4ecce35acbec6609905ee",
+      "old": "c7f29a0126499fb05a1a32620c43f3580f1ce56a1cad5b02fe126b1de8e77145",
+      "new": "1ee62f3a9e11356ebaa8412792407b34ce20216d117d12cc1ddc1e795dac648d",
+      "blocks": [
+        215,
+        228
+      ],
+      "lines": [
+        215,
+        241
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/ccpu386/mov.c": {
+      "xp": "b7929b455dda9fc899cff11acb78c2be0482b7bc",
+      "old": "a102e4630896db7b0cd748e3db58f7e5be32a02c4157ddef41d6a9babaa78fc9",
+      "new": "f11461a63d4bfb708fddf3b91e50399cea000669148798cff82e7ec3c417997f",
+      "blocks": [
+        1,
+        1
+      ],
+      "lines": [
+        5,
+        3
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/disks/gfi_mpty.c": {
+      "xp": "6767698205cce6da3a586b2283283c417bf7093a",
+      "old": "42719f414170a4703feed100ba43ca03a7fdd8672bafc3074b9bc1e414c799f9",
+      "new": "95abc2772d186619bf43e00c5a3833217435420c5fba1d176ab727ec3b449f70",
+      "blocks": [
+        11,
+        11
+      ],
+      "lines": [
+        11,
+        13
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/system/at_dma.c": {
+      "xp": "2216dff4024d333f9c35f801d39254a6db668eae",
+      "old": "d1414037e58c00425b5334ce9d302301d0eda4668531c90666e5b3827e388698",
+      "new": "b4f7cbb81c5c99eb0853415d171cd0fbe3d33c8cdfa92bf25b4f52155676ae4e",
+      "blocks": [
+        25,
+        25
+      ],
+      "lines": [
+        58,
+        48
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/video/ega_vide.c": {
+      "xp": "1f4d88806cb88cbcd1c0bc58a14bd5e0558d9260",
+      "old": "658bc0390dcb8083dec5952ed4598878c60535182afce89c042b274a32af643e",
+      "new": "43e1071a58a8a0cf72177f29964f3b660bf6c943527701423e6457a1fccafe36",
+      "blocks": [
+        28,
+        29
+      ],
+      "lines": [
+        40,
+        42
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/video/vga_prts.c": {
+      "xp": "c75cc93797c12f197b273c8813d3dacb1171d9da",
+      "old": "89830e4d4f8cabe8284eb7144a677266473ba351a3f39abcbd0015c2239f4f15",
+      "new": "a913030c89a9f5fc60ea081ac9a3debbc892e00dda7af279c5c3b1dd93360d9c",
+      "blocks": [
+        24,
+        26
+      ],
+      "lines": [
+        29,
+        36
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/video/vga_vide.c": {
+      "xp": "22d60c7b0a432be45940623723fc5da9c2cf1409",
+      "old": "6b102c83d4449fced83f9bbf3777651545c2c31047a63f6b16ccbc067bd33cf9",
+      "new": "ece5dedc344c00acdea3e4dd23aeec4270502ff72b29d98a5de092dda25dd6d3",
+      "blocks": [
+        14,
+        13
+      ],
+      "lines": [
+        27,
+        13
+      ]
+    },
+    "src/mvdm-host/softpc.new/base/video/video.c": {
+      "xp": "fe51b40385ee122c42bef3edf8ef9c97bd6eb478",
+      "old": "e390b11d0663c94c927bf554dfb156c90526c3d97918376fe81bcfd6d89081bf",
+      "new": "95d3192c9bf964d216d53c203858620c2b4d99ef3151ba55cecc918b698256d2",
+      "blocks": [
+        46,
+        48
+      ],
+      "lines": [
+        61,
+        65
+      ]
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_vga.c": {
+      "xp": "285042ac9cdbd9b1849abd5d0e6e4647264c8534",
+      "old": "45dd0a1bca72252fb4fbfb5c35c56523f14f188b843358ea1a2324fff2825ea9",
+      "new": "760f22574ed0b89d3ba070194357c5c0e1ad61495f75ffc499688f51c7a71739",
+      "blocks": [
+        3,
+        4
+      ],
+      "lines": [
+        4,
+        6
+      ]
+    }
+  },
+  "cycles": {
+    "cycles386-0": [
+      [
+        -0.474,
+        8
+      ],
+      [
+        4.014,
+        9
+      ],
+      [
+        3.087,
+        10
+      ],
+      [
+        -10.811,
+        7
+      ],
+      [
+        3.336,
+        8
+      ],
+      [
+        18.111,
+        11
+      ],
+      [
+        16.698,
+        12
+      ],
+      [
+        27.899,
+        15
+      ]
+    ],
+    "cycles386-1": [
+      [
+        2.59,
+        9
+      ],
+      [
+        4.037,
+        9
+      ],
+      [
+        12.766,
+        10
+      ],
+      [
+        7.476,
+        10
+      ],
+      [
+        3.914,
+        12
+      ],
+      [
+        11.0,
+        13
+      ],
+      [
+        6.173,
+        9
+      ],
+      [
+        13.451,
+        12
+      ]
+    ],
+    "cycles486-0": [
+      [
+        -16.575,
+        5
+      ],
+      [
+        2.183,
+        8
+      ],
+      [
+        -10.399,
+        7
+      ],
+      [
+        18.96,
+        13
+      ],
+      [
+        -0.792,
+        8
+      ],
+      [
+        17.801,
+        13
+      ],
+      [
+        21.107,
+        14
+      ],
+      [
+        7.547,
+        11
+      ]
+    ],
+    "cycles486-1": [
+      [
+        6.688,
+        10
+      ],
+      [
+        19.81,
+        11
+      ],
+      [
+        8.551,
+        10
+      ],
+      [
+        22.275,
+        9
+      ],
+      [
+        7.236,
+        9
+      ],
+      [
+        22.739,
+        11
+      ],
+      [
+        5.723,
+        9
+      ],
+      [
+        13.325,
+        10
+      ]
+    ]
+  },
+  "mixer_agree": 96,
+  "package": {
+    "NTVDMD.DLL": "D9F12AB57EC502F096F0DAD73EC1B69A2F8350DA0458C9CEE16312EFC1A1EA11",
+    "VJOY.DLL": "815CF36A876104CB9B863717E79C4CC8DC63E2D15D4581FFB58BF3A31634890B",
+    "VCDEX.DLL": "4B0EF375E6EDB7CDBF43004DB90836946A65B1B11A997D6F8CF7B0BC13BD4CA9",
+    "run16.exe": "E20C502CEFE8D8ED8BCE293DCCE8E004C385865A2B2EC991D4A7BDBE3F372D73",
+    "ntsrv.exe": "54C31DF6CEF8DDDEFA2A71E863AE339375F2F8CFF417755E81588B26C42F6BA8",
+    "ntcon.exe": "4D1B4AA6C497F9F3DEAAA0CA14A2AAA33F5BC2C5F9EB359BA448228AF23357A3",
+    "ntvdm.exe": "4E64EFF140D5CC296E735C28095224606E941ECD37374716EB8AC17E518D24DC",
+    "ntvwm.exe": "32D884A1C71E498EDB28DAC82EC2FB656EC10ADE128EA0F504CE93F382766311",
+    "ntmon.exe": "F311ABA34C273ED1418EE0A593582B4F4E81A9F17332322B768B1AE70D66188E",
+    "WOW32.DLL": "41791B9A963F6A20839CC64561445A7B9FDADDE3630CD7D14C8B73A7C7CB155F",
+    "VDMREDIR.DLL": "C7DBFB1ED30C3B88316110FCA0E6BE354724B85AB2BF7E97EB78BF0CD693794F",
+    "nthook32.dll": "0B2C59A2D4474C2C274FE98930870CE7F20BA27371979282027303363A0A96FB",
+    "nthook64.dll": "5513A76D9CAAFCD1651626F6C5D348C2B4B088E487D66C280A64D5D776E56D39",
+    "product-system32-manifest.json": "5E6768115BF99EAED6A2A5816E86727A58CF572BAB646EA6734FCC5CF9861CE3",
+    "release-manifest.json": "5E6768115BF99EAED6A2A5816E86727A58CF572BAB646EA6734FCC5CF9861CE3"
+  },
+  "units": {
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "buildMs": 204927,
+    "executionMs": 92318,
+    "elapsedMs": 247651,
+    "preparationMs": 992
+  },
+  "bios_probe": "7a19af03dd0d3eb7e3130023baf603a3354b756ce94625408573762ec5640136",
+  "full": {
+    "release": "3026EB6F-16F2-43E5-B86D-485C7C417743",
+    "unchangedInputs": {
+      "entry": "9f252ce8d0ef82fc8bd91df44f50c33063edfae9384c0866c94e052c9e0ea4bc",
+      "driver": "b321bb1462466a6083959fffc18961c9dddfc6024b989d4ef1775b9052eb98d1",
+      "win31": "171a4687018bfdf19b4cfd5221a27995710e16062461495e12a8af0e29a904b4",
+      "install95": "O:/drivec95/WINDOWS",
+      "xpGuestMedia": true,
+      "fullDeadlines": true
+    },
+    "attempts": [
+      [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 9505,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-monitor",
+          "ElapsedMs": 8923,
+          "Status": "passed"
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 24826,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 469,
+          "Status": "passed"
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "ElapsedMs": 18603,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 19734,
+          "Status": "passed"
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 18910,
+          "Status": "passed"
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 1818,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 66434,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 71302,
+          "Status": "passed"
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12128,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 88519,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "ElapsedMs": 83249,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 45728,
+          "Status": "passed"
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 36999,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 62148,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "ElapsedMs": 33886,
+          "Status": "passed"
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 41146,
+          "Status": "passed"
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 40303,
+          "Status": "passed"
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 4460,
+          "Status": "passed"
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 8174,
+          "Status": "passed"
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9962,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "ElapsedMs": 37810,
+          "Status": "passed"
+        },
+        {
+          "Gate": "patch-relocation",
+          "ElapsedMs": 10616,
+          "Status": "passed"
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 30016,
+          "Status": "passed"
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7456,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 84407,
+          "Status": "passed"
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 7417,
+          "Status": "passed"
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "ElapsedMs": 42431,
+          "Status": "passed"
+        },
+        {
+          "Gate": "compat95-xms",
+          "ElapsedMs": 21662,
+          "Status": "passed"
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 21365,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 29055,
+          "Status": "passed"
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 31203,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 282219,
+          "Status": "failed"
+        },
+        {
+          "Gate": "fatcmp95",
+          "ElapsedMs": 149175,
+          "Status": "passed"
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 31007,
+          "Status": "passed"
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "ElapsedMs": 170648,
+          "Status": "passed"
+        }
+      ],
+      [
+        {
+          "Gate": "win31-desktop-audio",
+          "ElapsedMs": 100752,
+          "Status": "passed"
+        }
+      ]
+    ],
+    "failure": "Win31 observer timeout after fullscreen roundtrip, 210000 ms. Cause unknown.",
+    "retry": {
+      "version": "31",
+      "guestStarts": 1,
+      "fullscreenRoundtrip": true,
+      "cases": [
+        {
+          "result": "pass",
+          "version": "31",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "5E16DA45A8FA1BFCA727781E46A224418306CF750D56D7A719584523696F5EE6",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        },
+        {
+          "result": "pass",
+          "version": "31",
+          "kind": "midi",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "5E16DA45A8FA1BFCA727781E46A224418306CF750D56D7A719584523696F5EE6",
+          "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+          "normalExit": true,
+          "knownExitOne": false,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        }
+      ]
+    }
+  }
+}

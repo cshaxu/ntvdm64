@@ -56,10 +56,18 @@ int main(void)
             put_type_cmd(command,op); put_type_drive(command,drive);
             rc=gfi_fdc_command(command,result+1);
             /* SPECIFY fans out and returns SUCCESS; empty RECALIBRATE
-             * returns a real abnormal-seek result, other commands fail. */
-            CHECK(rc==((op==3 || op==7)?SUCCESS:FAILURE));
+             * returns an abnormal seek, and SENSE returns one ST3 byte. */
+            CHECK(rc==((op==3 || op==4 || op==7)?SUCCESS:FAILURE));
             CHECK(result[0]==0xa5 && result[MAX_RESULT_LEN+1]==0xa5);
             if(op==7){CHECK(result[1]==(0x70|drive) && result[2]==0 && result[3]==0);}
+            else if(op==4){
+                CHECK(result[1]==drive && result[2]==0 && result[3]==0);
+                put_c7_head(command,1);
+                CHECK(gfi_fdc_command(command,result+1)==SUCCESS && result[1]==(drive|4));
+                put_c7_head(command,0);
+                CHECK(gfi_fdc_command(command,result+1)==SUCCESS && result[1]==drive);
+                CHECK(result[0]==0xa5 && result[MAX_RESULT_LEN+1]==0xa5);
+            }
             else {CHECK(result[1]==0 && result[2]==0 && result[3]==0);}
         }
     }

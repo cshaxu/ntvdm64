@@ -105,7 +105,7 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
      * byte (i.e. 8 bits-per-pixel); each PC pixel is translated to a square
      * block of 4 host pixels.
      */
-    bpl = get_bytes_per_line();
+    bpl = get_offset_per_line();
     shorts_per_scanline = SHORTS_PER_SCANLINE(sc.ConsoleBufInfo.lpBitMapInfo);
     local_height = height;
     ref_data_ptr = &EGA_plane0123[offset];
