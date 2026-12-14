@@ -23,8 +23,10 @@ const requirements = {
         'ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];',
         'mvdm_softpc_wow_page_domain_publish_system_color'
     ],
-    'src/mvdm-host/wow32/wuman.c': ['mvdm_softpc_wow_page_domain_guest_shared_info()'],
-    'src/compat/wow_user_registration_bridge.c': ['mvdm_softpc_wow_page_domain_client_desktop_ready()'],
+    'src/mvdm-host/wow32/wuman.c': ['*lpT = (BYTE *)gpsi;', 'mvdm_softpc_wow_page_domain_guest_csr_flag()'],
+    'src/mvdm-host/wow32/wow32.c': ['gpsi = UserRegisterWowHandlers(&pfnIn, &pfnOut);'],
+    'src/compat/wow_user_registration_bridge.c': ['shared = (DWORD)mvdm_softpc_wow_page_domain_guest_shared_info();',
+        'mvdm_softpc_wow_page_domain_client_desktop_ready()', 'return shared;'],
     'src/non-mvdm/windows/core/ntuser/client/clglobal.c': ['output->pfnGetFullUserHandle = registered_full_handle;'],
     'src/compat/wow_user_object_bindings.c': ['wow_user_window_full_handle']
 };

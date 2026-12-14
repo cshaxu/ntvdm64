@@ -2253,7 +2253,12 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
     callbacks.pfn16GlobalFree = W32GlobalFree16;
     callbacks.pfnEmptyCB = W32EmptyClipboard;
     callbacks.pfnWowEditNextWord = W32EditNextWord;
-    BORROW_CHECK(UserRegisterWowHandlers(&callbacks, &outputs) != 0);
+    {
+        ULONG_PTR registered = UserRegisterWowHandlers(&callbacks, &outputs);
+        BORROW_CHECK(registered && registered == mvdm_softpc_wow_page_domain_guest_shared_info());
+        BORROW_CHECK(c_sas_dw_at((ULONG)registered) == registered + 4096u);
+        fprintf(stderr, "WOW_REGISTERED_SHARED guest=%08lx\n", (ULONG)registered);
+    }
     native_owner.process.classes = classes;
     native_owner.process.objects = &objects;
     native_owner.process.pwpi = &task_state;
@@ -6125,7 +6130,8 @@ static int run_fixture(void)
     stage = "unselected-reentry";
     mvdm_softpc_wow_page_domain_leave_protected();
     if (!mvdm_softpc_wow_page_domain_reenter_protected() ||
-        c_getGDT_BASE() != dosx_gdt) goto done;
+        c_getGDT_BASE() != dosx_gdt ||
+        shared != mvdm_softpc_wow_page_domain_guest_shared_info()) goto done;
     stage = "desktop-root-publication";
     {
         ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();

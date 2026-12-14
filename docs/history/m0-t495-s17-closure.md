@@ -496,3 +496,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P119
 
 [WOW cache traversal and alias handling](../etc/evidence/t495-s17-p119.md) reviewed 10 points. Ledger 3369 / 34618, retained 1834 / 8678. S17 continues in P120.
+
+## Reopened P120
+
+[USER16 shared addresses](../etc/evidence/t495-s17-p120.md) reviewed 7 points. Ledger 3368 / 34616, retained 1833 / 8676. S17 continues in P121.

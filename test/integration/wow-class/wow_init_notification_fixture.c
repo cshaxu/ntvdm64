@@ -45,8 +45,9 @@ static BOOL raise_notification, retire_notification;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, \
     "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 
+static unsigned long guest_shared;
 unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_shared_info(void)
-{ return 0x1000; }
+{ return guest_shared; }
 int __cdecl mvdm_softpc_wow_page_domain_client_desktop_ready(void)
 { return 1; }
 static BOOL initialize_task(void)
@@ -136,7 +137,11 @@ int __cdecl main(void)
     CHECK(session_thread_bind_owned(&owner, SESSION_THREAD_BINDING_ORIGINAL_WORKER));
     CHECK(wow_user_runtime_bind(&binding, &runtime, NULL, NULL));
     input.pfnGetProcModule16 = abi_module;
-    CHECK(UserRegisterWowHandlers(&input, &output) == 0x1000);
+    CHECK(!UserRegisterWowHandlers(&input, &output));
+    CHECK(output.pfnWowGetDefWindowProcBits == NULL);
+    guest_shared = 0x210000;
+    CHECK(UserRegisterWowHandlers(&input, &output) == guest_shared);
+    CHECK(output.pfnWowGetDefWindowProcBits != NULL);
     CHECK(output.dwBldInfo == 0x05010000UL);
     CHECK(output.aiWowClass[FNID_SCROLLBAR-FNID_START] == WOWCLASS_SCROLLBAR);
     CHECK(output.aiWowClass[FNID_ICONTITLE-FNID_START] == WOWCLASS_ICONTITLE);

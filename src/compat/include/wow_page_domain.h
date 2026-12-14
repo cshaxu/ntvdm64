@@ -13,8 +13,8 @@ typedef struct mvdm_softpc_wow_window_words_view {
 
 int __cdecl mvdm_softpc_wow_page_domain_active(void);
 
-/* Guest-linear SHAREDINFO projection for the immutable USER16 client. This
- * is intentionally distinct from WOW32's native gpsi pointer. */
+/* W32Init stores this guest-linear SHAREDINFO address in WOW32 gpsi via
+ * UserRegisterWowHandlers. The native client uses wow_user_gpsi. */
 unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_shared_info(void);
 
 /* Original task initialization publishes the expected Windows version in the

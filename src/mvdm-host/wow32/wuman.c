@@ -129,7 +129,7 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
                 if (pfinit16->lpgpsi) {
                     BYTE **lpT;
                     GETVDMPTR(pfinit16->lpgpsi, sizeof(DWORD), lpT);
-                    *lpT = (BYTE *)mvdm_softpc_wow_page_domain_guest_shared_info();
+                    *lpT = (BYTE *)gpsi;
                     FLUSHVDMCODEPTR((ULONG)pfinit16->lpgpsi, sizeof(DWORD), lpT);
                     FREEVDMPTR(lpT);
                 }
