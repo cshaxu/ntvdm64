@@ -560,3 +560,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P135
 
 [DPMI dispatch ownership](../etc/evidence/t495-s17-p135.md) reviewed 4 points. Ledger 3364 / 34574, retained 1829 / 8637. S17 continues in P136.
+
+## Reopened P136
+
+[NT host headers and suballocator](../etc/evidence/t495-s17-p136.md) reviewed 5 effective points. Ledger 3362 / 34570, retained 1828 / 8635. S17 continues in P137..

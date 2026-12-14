@@ -47,8 +47,8 @@ int main(void)
     CHECK(SAQueryFree(pool, &available, &largest) && available == 8192 && largest == 8192);
     CHECK(SAAllocate(pool, 8192, &a) && a == 65536);
     CHECK(notifications == 0 && memory[65536] == 0x5a && memory[69632] == 0x5a);
-    CHECK(commits == MEMORY_SIZE / COMMIT_GRANULARITY + 8192u / COMMIT_GRANULARITY &&
-        decommits == 8192u / COMMIT_GRANULARITY);
+    CHECK(commits == MEMORY_SIZE / 4096u + 8192u / 4096u &&
+        decommits == 8192u / 4096u);
     CHECK(SAFree(pool, MEMORY_SIZE, 0));
     CHECK(SAQueryFree(pool, &available, &largest) && available == MEMORY_SIZE);
     free(pool);

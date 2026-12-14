@@ -27,7 +27,7 @@ fixture_commit(
     ULONG size
     )
 {
-    if (size != COMMIT_GRANULARITY || address < 0x120000u) return (NTSTATUS)1;
+    if (size != 4096u || address < 0x120000u) return (NTSTATUS)1;
     commit_calls += 1u;
     if (commit_calls == fail_commit_call) return (NTSTATUS)1;
     return 0;
@@ -39,7 +39,7 @@ fixture_decommit(
     ULONG size
     )
 {
-    if (size != COMMIT_GRANULARITY || address < 0x120000u) return (NTSTATUS)1;
+    if (size != 4096u || address < 0x120000u) return (NTSTATUS)1;
     decommit_calls += 1u;
     if (decommit_calls == fail_decommit_call) return (NTSTATUS)1;
     return 0;
@@ -199,6 +199,16 @@ static int failure_audit(void)
     return 0;
 }
 
+#define XMS_POOL ((1028u - 64u) * 1024u)
+static ULONG committed_end;
+static NTSTATUS commit_tail(ULONG address, ULONG size)
+{
+    if (address != TEST_BASE + committed_end || size > XMS_POOL - committed_end)
+        return (NTSTATUS)1;
+    committed_end += size;
+    return 0;
+}
+
 int
 main(int argc, char **argv)
 {
@@ -214,6 +224,12 @@ main(int argc, char **argv)
     if (argc == 2 && strcmp(argv[1], "--failure-audit") == 0)
         return failure_audit();
     if (argc != 1) return 64;
+
+    allocation = SAInitialize(TEST_BASE, XMS_POOL, commit_tail, fixture_decommit, fixture_move);
+    CHECK(allocation && SAAllocate(allocation, XMS_POOL, &first));
+    CHECK(first == TEST_BASE && committed_end == XMS_POOL);
+    free(allocation);
+    puts("SUBALLOC_XMS_TAIL_COMMIT_OK");
 
     allocation = SAInitialize(0x120000u, 0x20000u, fixture_commit,
         fixture_decommit, fixture_move);

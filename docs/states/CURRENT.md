@@ -2,17 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P136 in progress.** T495 and T496 remain open.
+**Active: M0 T495 S17 P137 in progress.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P136 |
+| Identifier Mode | Ordinary T495 S17 P137 |
 | Admission And Approval | Owner authorized ongoing XP reduction rounds, from P5 on ab8c620da |
-| Objective | Review DEM, WOW, suballocator and redirector headers |
+| Objective | Review OEM file and directory conversion boundaries |
 | Non-goals | No guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | XP a2f6d7c93, NT P135 delivery, read-only SoftPC dae0d50a and P5 inventory |
+| Reference Baseline | XP a2f6d7c93, NT P136 delivery, read-only SoftPC dae0d50a and P5 inventory |
 | Files And ABI Surface | Host and non-MVDM headers and compilation units, no ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | Independent controls, cached build, dual publication, dual CPU units and applicable integration gates |
@@ -20,11 +20,11 @@
 | Asset Needs | Thirteen host images and two manifests |
 | Reporting Requirements | Point review, full scan and statistics after each P |
 | Stop Conditions | Defer disputes and keep investigating other sites |
-| Exit Criteria | P136 commit and push, then next P. S17 stays open until owner convergence and Full |
+| Exit Criteria | P137 commit and push, then next P. S17 stays open until owner convergence and Full |
 | Original Owner Request | Owner directs ongoing XP minimization, controls and delivery after the P96 handback |
 | Similar-Issue Sweep | Producer and consumer lifetimes in the supported worker |
 
-[P135](../etc/evidence/t495-s17-p135.md) verified WOW dispatch. Retained 1829 / 8637. Assets only AB13B125. Last Full P129.
+[P136](../etc/evidence/t495-s17-p136.md) restored XP suballoc.h. Retained 1828 / 8635. Assets only A8656FAE. Last Full P129.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

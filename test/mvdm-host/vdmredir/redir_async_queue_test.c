@@ -12,12 +12,13 @@ static unsigned checks,failures,alloc_fail,live,interrupts,callbacks,sequence;
 static void check(int ok,const char *label){++checks;if(!ok){++failures;printf("FAIL %s\n",label);}}
 static HLOCAL allocate(UINT flags,SIZE_T bytes){HLOCAL p;if(alloc_fail)return NULL;p=LocalAlloc(flags,bytes);if(p)++live;return p;}
 static HLOCAL release(HLOCAL p){if(p)--live;return LocalFree(p);}
-static void interrupt(int ica,int line,int count){(void)ica;(void)line;check(count==1,"one ICA interrupt");++interrupts;}
+static void interrupt(int ica,int line,int count){check(ica==1&&line==3&&count==1,"REDIR.EXE INT 73h");++interrupts;}
 #define IF_DEBUG(x) if(0)
 #define CRITDUMP(x) ((void)0)
 #define DBGPRINT(...) ((void)0)
-#define NETWORK_ICA 1
-#define NETWORK_LINE 2
+#define ICA_MASTER 0
+#define ICA_SLAVE 1
+#include "redir_interrupt.h"
 #define LocalAlloc allocate
 #define LocalFree release
 #define call_ica_hw_interrupt interrupt

@@ -5,6 +5,9 @@ ntvdm_source_projection(dlc_worker_exact.h
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrdlc5c.c"
   "BOOLEAN\nInitializeDlcWorkerThread(\n    VOID\n    )\n\n/*++"
   "VOID\nVrDlcWorkerThread(\n    IN LPVOID Parameters\n    )\n\n/*++" "" FALSE)
+ntvdm_source_projection(redir_interrupt.h
+  "${NTVDM_REPO}/src/mvdm-host/inc/vdmredir.h"
+  "#if defined(NEC_98)" "// helper macros" "" FALSE)
 ntvdm_source_projection(redir_queue_exact.h
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrinit.c"
   "VOID\nVrRaiseInterrupt(" "VOID\nVrCheckPmNetbiosAnr(\n    VOID\n    )\n\n/*++" "" FALSE)

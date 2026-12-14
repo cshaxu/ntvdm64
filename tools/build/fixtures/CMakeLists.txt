@@ -114,6 +114,7 @@ if(NTVDM_ARCH STREQUAL "x86")
 endif()
 add_custom_target(observation-tools DEPENDS ${observer_targets})
 if(NTVDM_ARCH STREQUAL "x86")
+  set_property(SOURCE "${NTVDM_REPO}/src/mvdm-host/suballoc/suballoc.c" APPEND PROPERTY COMPILE_DEFINITIONS i386)
   fixture(suballoc_lifecycle_fixture LINK src/mvdm-host/suballoc/suballoc.c
     test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c)
   set_property(TARGET suballoc_lifecycle_fixture_objects PROPERTY COMPILE_OPTIONS

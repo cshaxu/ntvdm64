@@ -238,6 +238,8 @@ foreach(name IN LISTS names)
   list(APPEND dpmi_objects "${object}")
 endforeach()
 
+# XP uses i386 for 4 KiB commits here. XMS must keep the CCPU reservation path.
+set_property(SOURCE "${NTVDM_REPO}/src/mvdm-host/suballoc/suballoc.c" APPEND PROPERTY COMPILE_DEFINITIONS i386)
 worker_original_sources(names "${NTVDM_REPO}/src/mvdm-host/suballoc/sources")
 list(REMOVE_DUPLICATES names)
 set(suballoc_objects)

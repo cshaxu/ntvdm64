@@ -23,7 +23,7 @@ static ULONG sas_commits;
 static ULONG sas_decommits;
 BOOL sas_manage_xms(PVOID address, ULONG size, int action)
 {
-    if ((ULONG_PTR)address != XMS_BASE_ADDRESS || size != COMMIT_GRANULARITY)
+    if ((ULONG_PTR)address != XMS_BASE_ADDRESS || size != 4096u)
         return FALSE;
     if (action == 1) ++sas_commits;
     else if (action == 2) ++sas_decommits;

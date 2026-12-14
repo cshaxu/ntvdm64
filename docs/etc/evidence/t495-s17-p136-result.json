@@ -1,0 +1,662 @@
+{
+  "decisions": {
+    "X00299": "Both unconditional size operands in demmisc.c require names outside FE_SB. Dropping the pair fails both profiles. Enabling FE_SB changes the localized file paths. Moving the condition splits one insertion into two edits and shifts original boundaries.",
+    "X00302": "The production WOW objects export stdcall callbacks with 8, 8 and 0 argument bytes. XP types generate duplicate cleanup after the two parameterized callbacks. Hold the popup declaration for joint review with demdasd.c.",
+    "X00335": "Restore XP suballoc.h with the original i386 selection scoped to suballoc.c. Both profiles match 691 worker instruction lines and commit the 964 KiB pool exactly. Default XP without the source setting fails the tail control.",
+    "X00336": "Restore the original trailing boundary with the complete header. No compensating line directive is needed.",
+    "X00338": "Three selected vrinit.c calls deliver slave line 3. Packaged REDIR.EXE registers INT 73h. Reverting to XP line 2 or changing controller fails all three observed queue interrupts.",
+    "X00341": "The original response fields cannot represent the guest locations, owner epoch and staging lifetime across overlapped I/O. Keep the one opaque state link pending paired review of the queue and release sites."
+  },
+  "controls": {
+    "matrix": {
+      "guest": [
+        "8ecf05026ec3b12b93a0809040e45a43902b16f4a392305be21b2a8417850126",
+        [
+          3127
+        ],
+        [
+          3143,
+          3193
+        ]
+      ],
+      "486-dem_demmisclive": [
+        0,
+        [],
+        "3efe7c1be3e6cc28354310229ea0dee9866316a13f56ee008b115026fdedeba2",
+        [
+          "1 + sizeof(\"\\\\ntio.sys\") + sizeof(\"\\\\ntio411.sys\") + 1 )) != ((void *)0))) {"
+        ]
+      ],
+      "486-dem_demmiscdrop": [
+        2,
+        [
+          "C2065: 'NTIO_409': undeclared identifier",
+          "C2065: 'NTIO_411': undeclared identifier"
+        ]
+      ],
+      "486-dem_demmiscfe": [
+        0,
+        [],
+        "b5c9c990f672850c785117027e237afa5ab9cdcf1c6ed653fd3c951aa48d4471",
+        [
+          "1 + sizeof(\"\\\\ntio.sys\") + sizeof(\"\\\\ntio411.sys\") + 1 )) != ((void *)0))) {"
+        ]
+      ],
+      "486-suballoc_suballoclive": [
+        0,
+        [],
+        "d8329e88ca67ba1b3bb28acc4ed383c65108ceae2401165ddcaa0cdab23d15bd",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "486-suballoc_suballocxp": [
+        0,
+        [],
+        "d5a43524e1db57a6d00d16b6c6d1e3ee35ed89e45d58980e878e599f6e425437",
+        [
+          "FirstBlock = (StartChunk * 1024) / 65536;"
+        ]
+      ],
+      "486-suballoc_suballocarch": [
+        0,
+        [],
+        "408f93668de2693ea799f08b260240528471788bb8a274b453fe8fc98d8cd2a4",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "486-suballoc_suballoctrim": [
+        0,
+        [],
+        "d8329e88ca67ba1b3bb28acc4ed383c65108ceae2401165ddcaa0cdab23d15bd",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "486-redir_vrinitlive": [
+        0,
+        [],
+        "f92be407b944ccffaa78b1076f6cb8b1ff8696f28b8db2f860d6fefdca5495ac",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);",
+          "call_ica_hw_interrupt(1, 3, 1);",
+          "call_ica_hw_interrupt(1, 3, 1);",
+          "call_ica_hw_interrupt(1, 3, 1);"
+        ]
+      ],
+      "486-redir_vrinitxp": [
+        0,
+        [],
+        "27ba3cc7cfc84e1156790e8ae54aadab17d2277f41273cacf3ef8c165ba1aca7",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);",
+          "call_ica_hw_interrupt(1, 2, 1);",
+          "call_ica_hw_interrupt(1, 2, 1);",
+          "call_ica_hw_interrupt(1, 2, 1);"
+        ]
+      ],
+      "486-redir_vrnmpipelive": [
+        0,
+        [],
+        "f54b52d876013e693eaebcdf5539fed2cd9ada7883629b10e326f80dd22f2e15",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);"
+        ]
+      ],
+      "486-redir_vrnmpipexp": [
+        2,
+        [
+          "C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+          "C2198: 'int mvdm_redirector_async_prepare(void **,DWORD *,DWORD *,UINT *,DWORD *,IU16,IU16,int,int,LPBYTE *,IU16 *)': to",
+          "C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'"
+        ]
+      ],
+      "486-dem_demlfnlive": [
+        0,
+        [],
+        "efaf2128407f15418a776b976f4d811e66c690b18271a4d08f9a8b401c5e48ff",
+        []
+      ],
+      "486-dem_demlfnxp": [
+        0,
+        [],
+        "60531ddc9861bce319e988b3cdb18b67de9c4b027310cd25712b771549356a12",
+        []
+      ],
+      "486-dem_demlfnpopup": [
+        0,
+        [],
+        "d9260803155d39ea5e9fdf9a24cc0cdb612ab9360028bc39c7eeffe146bf696e",
+        []
+      ],
+      "386-dem_demmisclive": [
+        0,
+        [],
+        "3efe7c1be3e6cc28354310229ea0dee9866316a13f56ee008b115026fdedeba2",
+        [
+          "1 + sizeof(\"\\\\ntio.sys\") + sizeof(\"\\\\ntio411.sys\") + 1 )) != ((void *)0))) {"
+        ]
+      ],
+      "386-dem_demmiscdrop": [
+        2,
+        [
+          "C2065: 'NTIO_409': undeclared identifier",
+          "C2065: 'NTIO_411': undeclared identifier"
+        ]
+      ],
+      "386-dem_demmiscfe": [
+        0,
+        [],
+        "b5c9c990f672850c785117027e237afa5ab9cdcf1c6ed653fd3c951aa48d4471",
+        [
+          "1 + sizeof(\"\\\\ntio.sys\") + sizeof(\"\\\\ntio411.sys\") + 1 )) != ((void *)0))) {"
+        ]
+      ],
+      "386-suballoc_suballoclive": [
+        0,
+        [],
+        "d8329e88ca67ba1b3bb28acc4ed383c65108ceae2401165ddcaa0cdab23d15bd",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "386-suballoc_suballocxp": [
+        0,
+        [],
+        "d5a43524e1db57a6d00d16b6c6d1e3ee35ed89e45d58980e878e599f6e425437",
+        [
+          "FirstBlock = (StartChunk * 1024) / 65536;"
+        ]
+      ],
+      "386-suballoc_suballocarch": [
+        0,
+        [],
+        "408f93668de2693ea799f08b260240528471788bb8a274b453fe8fc98d8cd2a4",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "386-suballoc_suballoctrim": [
+        0,
+        [],
+        "d8329e88ca67ba1b3bb28acc4ed383c65108ceae2401165ddcaa0cdab23d15bd",
+        [
+          "FirstBlock = (StartChunk * 1024) / 4096;"
+        ]
+      ],
+      "386-redir_vrinitlive": [
+        0,
+        [],
+        "f92be407b944ccffaa78b1076f6cb8b1ff8696f28b8db2f860d6fefdca5495ac",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);",
+          "call_ica_hw_interrupt(1, 3, 1);",
+          "call_ica_hw_interrupt(1, 3, 1);",
+          "call_ica_hw_interrupt(1, 3, 1);"
+        ]
+      ],
+      "386-redir_vrinitxp": [
+        0,
+        [],
+        "27ba3cc7cfc84e1156790e8ae54aadab17d2277f41273cacf3ef8c165ba1aca7",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);",
+          "call_ica_hw_interrupt(1, 2, 1);",
+          "call_ica_hw_interrupt(1, 2, 1);",
+          "call_ica_hw_interrupt(1, 2, 1);"
+        ]
+      ],
+      "386-redir_vrnmpipelive": [
+        0,
+        [],
+        "f54b52d876013e693eaebcdf5539fed2cd9ada7883629b10e326f80dd22f2e15",
+        [
+          "extern void __stdcall call_ica_hw_interrupt(int, int, int);"
+        ]
+      ],
+      "386-redir_vrnmpipexp": [
+        2,
+        [
+          "C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+          "C2198: 'int mvdm_redirector_async_prepare(void **,DWORD *,DWORD *,UINT *,DWORD *,IU16,IU16,int,int,LPBYTE *,IU16 *)': to",
+          "C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'"
+        ]
+      ],
+      "386-dem_demlfnlive": [
+        0,
+        [],
+        "efaf2128407f15418a776b976f4d811e66c690b18271a4d08f9a8b401c5e48ff",
+        []
+      ],
+      "386-dem_demlfnxp": [
+        0,
+        [],
+        "60531ddc9861bce319e988b3cdb18b67de9c4b027310cd25712b771549356a12",
+        []
+      ],
+      "386-dem_demlfnpopup": [
+        0,
+        [],
+        "d9260803155d39ea5e9fdf9a24cc0cdb612ab9360028bc39c7eeffe146bf696e",
+        []
+      ]
+    },
+    "tail": {
+      "386-suballoc_suballoclive": [
+        0,
+        "a64ff031e839ca21e13de725f7264348e3494970ea4d7cdd6c975e00a6ec48bf",
+        691,
+        [
+          "SUBALLOC_XMS_TAIL_COMMIT_OK",
+          "SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK",
+          "SUBALLOC_PRECEDING_OVERLAP_DATA_OK",
+          "SUBALLOC_ELSEWHERE_DATA_OK",
+          "SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK",
+          "SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK"
+        ]
+      ],
+      "386-suballoc_suballocarch": [
+        0,
+        "a64ff031e839ca21e13de725f7264348e3494970ea4d7cdd6c975e00a6ec48bf",
+        691,
+        [
+          "SUBALLOC_XMS_TAIL_COMMIT_OK",
+          "SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK",
+          "SUBALLOC_PRECEDING_OVERLAP_DATA_OK",
+          "SUBALLOC_ELSEWHERE_DATA_OK",
+          "SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK",
+          "SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK"
+        ]
+      ],
+      "386-suballoc_suballocxp": [
+        1,
+        "34764e5cb2b512636acab251146653dfc0c620ae362a2770822c3a8f8946b308",
+        691,
+        [
+          "FAIL line 229: allocation && SAAllocate(allocation, XMS_POOL, &first)"
+        ]
+      ],
+      "486-suballoc_suballoclive": [
+        0,
+        "a64ff031e839ca21e13de725f7264348e3494970ea4d7cdd6c975e00a6ec48bf",
+        691,
+        [
+          "SUBALLOC_XMS_TAIL_COMMIT_OK",
+          "SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK",
+          "SUBALLOC_PRECEDING_OVERLAP_DATA_OK",
+          "SUBALLOC_ELSEWHERE_DATA_OK",
+          "SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK",
+          "SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK"
+        ]
+      ],
+      "486-suballoc_suballocarch": [
+        0,
+        "a64ff031e839ca21e13de725f7264348e3494970ea4d7cdd6c975e00a6ec48bf",
+        691,
+        [
+          "SUBALLOC_XMS_TAIL_COMMIT_OK",
+          "SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK",
+          "SUBALLOC_PRECEDING_OVERLAP_DATA_OK",
+          "SUBALLOC_ELSEWHERE_DATA_OK",
+          "SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK",
+          "SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK"
+        ]
+      ],
+      "486-suballoc_suballocxp": [
+        1,
+        "34764e5cb2b512636acab251146653dfc0c620ae362a2770822c3a8f8946b308",
+        691,
+        [
+          "FAIL line 229: allocation && SAAllocate(allocation, XMS_POOL, &first)"
+        ]
+      ]
+    },
+    "irq": {
+      "live": [
+        0,
+        [
+          "REDIR_ASYNC_RESULT checks=11 failures=0"
+        ]
+      ],
+      "xp": [
+        1,
+        [
+          "FAIL REDIR.EXE INT 73h",
+          "FAIL REDIR.EXE INT 73h",
+          "FAIL REDIR.EXE INT 73h",
+          "REDIR_ASYNC_RESULT checks=11 failures=3"
+        ]
+      ],
+      "wrongica": [
+        1,
+        [
+          "FAIL REDIR.EXE INT 73h",
+          "FAIL REDIR.EXE INT 73h",
+          "FAIL REDIR.EXE INT 73h",
+          "REDIR_ASYNC_RESULT checks=11 failures=3"
+        ]
+      ]
+    },
+    "dis": {
+      "386-dem_demlfnlive": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          0000005F",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: test        eax,eax",
+          "  00000048: je          0000005F",
+          "  0000004A: add         bl,41h"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000174",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: pop         esi",
+          "  00000175: xor         eax,eax",
+          "  00000177: pop         ebx"
+        ]
+      ],
+      "386-dem_demlfnxp": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          00000062",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: add         esp,8",
+          "  00000049: test        eax,eax",
+          "  0000004B: je          00000062"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000177",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: add         esp,8",
+          "  00000177: pop         esi",
+          "  00000178: xor         eax,eax"
+        ]
+      ],
+      "386-dem_demlfnpopup": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          0000005F",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: test        eax,eax",
+          "  00000048: je          0000005F",
+          "  0000004A: add         bl,41h"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000174",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: pop         esi",
+          "  00000175: xor         eax,eax",
+          "  00000177: pop         ebx"
+        ]
+      ],
+      "386-delta": [
+        "--- \n",
+        "+++ \n",
+        "+ULONGLONG   Fill0;",
+        "+ULONGLONG   SystemCall[4];"
+      ],
+      "486-dem_demlfnlive": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          0000005F",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: test        eax,eax",
+          "  00000048: je          0000005F",
+          "  0000004A: add         bl,41h"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000174",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: pop         esi",
+          "  00000175: xor         eax,eax",
+          "  00000177: pop         ebx"
+        ]
+      ],
+      "486-dem_demlfnxp": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          00000062",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: add         esp,8",
+          "  00000049: test        eax,eax",
+          "  0000004B: je          00000062"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000177",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: add         esp,8",
+          "  00000177: pop         esi",
+          "  00000178: xor         eax,eax"
+        ]
+      ],
+      "486-dem_demlfnpopup": [
+        [
+          "  00000035: mov         eax,dword ptr [_DosWowGetTDBDir]",
+          "  0000003A: test        eax,eax",
+          "  0000003C: je          0000005F",
+          "  0000003E: lea         ecx,[esp+13h]",
+          "  00000042: push        ecx",
+          "  00000043: push        ebx",
+          "  00000044: call        eax",
+          "  00000046: test        eax,eax",
+          "  00000048: je          0000005F",
+          "  0000004A: add         bl,41h"
+        ],
+        [
+          "  00000163: mov         eax,dword ptr [_DosWowUpdateTDBDir]",
+          "  00000168: test        eax,eax",
+          "  0000016A: je          00000174",
+          "  0000016C: lea         ecx,[esp+8]",
+          "  00000170: push        ecx",
+          "  00000171: push        ebx",
+          "  00000172: call        eax",
+          "  00000174: pop         esi",
+          "  00000175: xor         eax,eax",
+          "  00000177: pop         ebx"
+        ]
+      ],
+      "486-delta": [
+        "--- \n",
+        "+++ \n",
+        "+ULONGLONG   Fill0;",
+        "+ULONGLONG   SystemCall[4];"
+      ],
+      "worker": [
+        691,
+        "a64ff031e839ca21e13de725f7264348e3494970ea4d7cdd6c975e00a6ec48bf"
+      ],
+      "wdos": [
+        "_DosWowUpdateTDBDir@8",
+        "_DosWowGetTDBDir@8",
+        "_DosWowDoDirectHDPopup@0"
+      ]
+    }
+  },
+  "header": {
+    "order": 121,
+    "path": "src/mvdm-host/inc/suballoc.h",
+    "original_path": "Source/XPSP1/NT/base/mvdm/inc/suballoc.h",
+    "original_blob": "92db161af6d38171e5383df58ac3a8c6b869929a",
+    "original_sha256": "99ccf32e781cb2b958654443f865118ca706c0512d07634ea06ab0e6869cda99",
+    "current_sha256": "99ccf32e781cb2b958654443f865118ca706c0512d07634ea06ab0e6869cda99",
+    "byte_identical": true,
+    "prior_hash_matches": false,
+    "raw_points": 0,
+    "raw_lines": 0,
+    "nonerror_points": 0,
+    "nonerror_lines": 0,
+    "exclusions": 0,
+    "unresolved_exclusions": 0
+  },
+  "compile": {
+    "fixtures-x86": [
+      "build CMakeFiles\\suballoc_lifecycle_fixture_objects.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\suballoc\\suballoc.c.obj",
+      "build CMakeFiles\\xms_mapped_memory_test_objects.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\suballoc\\suballoc.c.obj",
+      "build CMakeFiles\\xms_startup_test_objects.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\suballoc\\suballoc.c.obj"
+    ],
+    "msvc-x86-release/worker": [
+      "build CMakeFiles\\unit_obj_suballoc_suballoc_obj.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\suballoc\\suballoc.c.obj"
+    ],
+    "msvc-x86-spc386-release/worker": [
+      "build CMakeFiles\\unit_obj_suballoc_suballoc_obj.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\suballoc\\suballoc.c.obj"
+    ]
+  },
+  "markers": [
+    "SUBALLOC_XMS_TAIL_COMMIT_OK",
+    "XMS_STARTUP_CALLBACKS_PASS reserved=1 fallback=1",
+    "XMS_MAPPED_CONTENTS_RETAINED",
+    "XMS_MAPPED_OVERLAP_AND_NOTIFY_PASS",
+    "REDIR_ASYNC_RESULT checks=11 failures=0"
+  ],
+  "timing": {
+    "preparationMs": 946,
+    "buildMs": 186649,
+    "executionMs": 96611,
+    "elapsedMs": 229524
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "9B8677DEB828CCD2F375930CD6B4E806F461415DF2A85B23F18DF89A8B90192F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "8EEA2A214BD0A2CEAA590195D63F59641F072989763A77F7B38EBF966001F7CC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "68FC3E85A4037164F24D026A3EE16FBEAD7FA9A7F788DC2B28B3FA58ACEB9D57"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "17EA3278A3A7094DDB91EF21BBC634D610C0BD9ECFBAD2BCD98AB9952E41DD34"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "E0FE7CF14B8A029DC13882511D655163D4009FEB8A8C5C95C0DA7653A6946A1D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "0B6BC11F9A45A625C3422B208560DDEC67A91CAD91AD9A9BDE9E14FFB3DEEDFB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "E50B18C8BECAAAEF11462D314C894C0F154C201CB3B56269ACDB058C819147F6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "F49D95458D466D8A002214DB813E7EAAEDA868E6F19A72DB850FF8E7D5175E38"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "F09FAE79E0C432ECE2DDE5C9B3C67FDB69C073513FC2D2453C1F33C662AE58B8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "863816ED9D011BE48EBEA0AE36F127105557461093E9AD116AD8DA2CE0C710A9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "2B0B396E051D8BE33202E9848A3486312FB76DBD27DA6F9B10EF3CA5A83E15D1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "03A7A9A7A8FA8723B8FD4A3408D044444E59B2D68D8E19D9467BB1E04EF50C6A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "7E7182A25FB43881085E70ECF6B4FABB16DEBB2E850ABF9015996F4BE8F0C2DA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "2CB108F4D1F4F8E4AB68609382507F6E92973E3F6EC246A427CE9309EEB6A4ED"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "2CB108F4D1F4F8E4AB68609382507F6E92973E3F6EC246A427CE9309EEB6A4ED"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "A8656FAE-9399-46CB-BAD8-2497E5C38402",
+  "effective": {
+    "points": 1828,
+    "lines": 8635,
+    "proven": 1220,
+    "verify": 403,
+    "held": 205
+  }
+}

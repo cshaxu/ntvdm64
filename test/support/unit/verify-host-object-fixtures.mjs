@@ -374,7 +374,7 @@ Object.assign(profiles, {
     'suballoc-lifecycle': {
         unitComponent: 'mvdm-host',
         cases: [one('suballoc_lifecycle_fixture', [
-            'SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK', 'SUBALLOC_PRECEDING_OVERLAP_DATA_OK',
+            'SUBALLOC_XMS_TAIL_COMMIT_OK', 'SUBALLOC_ROUND_TAIL_GROW_SHRINK_OK', 'SUBALLOC_PRECEDING_OVERLAP_DATA_OK',
             'SUBALLOC_ELSEWHERE_DATA_OK', 'SUBALLOC_FRAGMENT_EXHAUST_FAILGROW_COALESCE_OK',
             'SUBALLOC_FIRST_COMMIT_FAILURE_REUSE_OK'
         ], { source: 'test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c' })],
