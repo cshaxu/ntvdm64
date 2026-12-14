@@ -20,6 +20,10 @@ set "PATCH=%WORK%\PATCH"
 if exist "%WORK%" exit /b 3
 call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\CAB.EXE" "%PAYLOAD%\MOUSE.DRV" "%PAYLOAD%\INI.EXE" "%PAYLOAD%\COMMAND.COM" "%PAYLOAD%\winlogo.exe" || goto fail
 mkdir "%PATCH%" || goto fail
+rem Prefer the native provider whenever the installation media already ships it.
+findstr /i /b /r /c:"member	[^	]*	vmd\.vxd	" "%WORK%\scan.tsv" >nul
+if errorlevel 2 goto fail
+if errorlevel 1 copy /b "%~dp0VMD.VXD" "%PATCH%\VMD.VXD" >nul || goto fail
 if exist "%WORK%\LOGO.SYS" copy /b "%WORK%\LOGO.SYS" "%PATCH%\LOGO.SYS" >nul || goto fail
 for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
 for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail

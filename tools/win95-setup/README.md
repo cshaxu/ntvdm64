@@ -1,13 +1,15 @@
-# Windows 95 and Windows 98 Setup
+# Windows 95, 98 and Me Setup
 
 ## User workflow
 
-1. Copy the supplied flat Windows 95 or Windows 98 installation media into an isolated
+1. Copy the supplied flat Windows 95, 98 or Me installation media into an isolated
    directory. Like win101/203/30/31-setup, this package uses host paths directly;
    host file operations and the explicitly supplied guest Windows path remain separate. FATCMP95 still
    uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD` and enter the media-copy directory.
-   Payloads always come from assets/release.
+   Built payloads come from assets/release. When no CAB supplies VMD.VXD,
+   APPLY copies the original driver beside this script into the media PATCH.
+   UNAPPLY removes the staged copy with the other media files.
    Media preparation uses CMD and the released CAB and INI tools; neither
    Node.js nor CMake is required.
 3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
@@ -94,8 +96,11 @@ The user supplies the guest path; no registry reader or WINPATH tool is used.
 For example, host O:\drivec98\WINDOWS may be guest C:\WINDOWS.
 An empty, relative or space-containing guest path is rejected before deployment;
 the host path is never substituted.
-Before the first boot, SETUP.CMD changes the active [386Enh] mouse value
-from *vmouse, msmouse.vxd to *vmd only with [boot] mouse.drv=mouse.drv.
+After first-stage file copying, SETUP.CMD checks [boot] mouse.drv=mouse.drv.
+For the standard [386Enh] mouse pair *vmouse, msmouse.vxd it selects *vmd
+when the media supplies VMD. With the staged driver it selects VMD.VXD,
+including on repeat preparation of *vmd or VMD.VXD. It copies the driver
+to SYSTEM only if absent. Existing drivers are preserved.
 Missing, commented, ambiguous and custom bindings are left alone. The CAB replacement
 therefore stays at SYSTEM\MOUSE.DRV with mouse.drv=mouse.drv; no second mouse
 copy or redirection is installed in PATCH.

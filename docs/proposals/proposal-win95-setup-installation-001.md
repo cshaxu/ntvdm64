@@ -326,6 +326,12 @@ VMs, display switches, retirement, shutdown and existing-provider paths.
 Use cached build, publication, all units, Full and isolated guest checks.
 Do not change original guest files. [P2 to P4](../etc/evidence/t496-s11-p234.md) shipped together with Medium verification.
 
+#### P8 — Restore the original INSIGNIA interface and supply VMD
+
+[P8](../etc/evidence/t496-s11-p8.md) supersedes the P5/P7 addon fallback.
+Retain the independent host coordinate fix and test. Supply missing VMD
+through Setup and verify windowed and full-screen mouse input on five guests.
+
 ### S12 — Fresh installation, cold boot and release acceptance
 
 - Use the same final release for three independent installations starting at

@@ -188,6 +188,9 @@ assert.equal(members.filter(row => row.replaced).length, Object.values(expected.
 assert.equal([...originals.keys()].filter(name => /\.cab$/i.test(name)).length, expected.count);
 
 await command('apply', 'APPLY.CMD', [media, payload]);
+const stagedVmd = path.join(media, 'PATCH/VMD.VXD');
+assert.equal(fs.existsSync(stagedVmd), Media === 'me');
+if (fs.existsSync(stagedVmd)) assert.equal(hashFile(stagedVmd), hashFile(path.join(scripts, 'VMD.VXD')));
 assert.equal(hashFile(path.join(media, 'PATCH/LOGO.SYS')), hashFile(path.join(work, 'LOGO.SYS')), 'Artwork deployment differs');
 let crcTable;
 if (Media === 'me') {

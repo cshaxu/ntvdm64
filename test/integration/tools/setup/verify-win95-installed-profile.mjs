@@ -36,8 +36,9 @@ const results = await withShortSetupStage(async stage => {
         assert.equal(outcome.exit, expected, 'Wrong setup or launch result: ' + name);
         cases.push({ name, exit: outcome.exit });
     }
-    async function install(name, directory = payload, expected = 0) {
+    async function install(name, directory = payload, expected = 0, supplyVmd = false) {
         const fixture = await createSetupMedia(stage, out, directory, scripts);
+        if (supplyVmd) fs.copyFileSync(path.join(scripts, 'VMD.VXD'), path.join(path.dirname(fixture.setup), 'VMD.VXD'));
         const stdin = path.join(out, name + '.input.txt');
         fs.writeFileSync(stdin, target + '\r\n' + target + '\r\n');
         const result = await runSetupCommand(fixture.setup, [], {out, name, cwd: stage, env: fixture.env, stdin});
@@ -85,6 +86,22 @@ const results = await withShortSetupStage(async stage => {
             assert.equal(hashFile(mouse), originalMouse);
         }
         fs.writeFileSync(ini, '[boot]\r\nmouse.drv=mouse.drv\r\n[386Enh]\r\ndevice=USERKEEP.386\r\n');
+        const vmd = path.join(system, 'VMD.VXD');
+        assert(!fs.existsSync(vmd));
+        const original = fs.readFileSync(ini);
+        for (const binding of [pair, '*vmd', 'VMD.VXD', 'custom.vxd']) {
+            const custom = binding === 'custom.vxd';
+            fs.writeFileSync(ini, original + 'mouse=' + binding + '\r\n');
+            await install('external-' + cases.length, payload, 0, true);
+            assert(fs.readFileSync(ini, 'latin1').includes('mouse=' + (custom ? binding : 'VMD.VXD')));
+            if (custom) { assert(!fs.existsSync(vmd)); continue; }
+            assert.equal(hashFile(vmd), hashFile(path.join(scripts, 'VMD.VXD')));
+            fs.writeFileSync(vmd, 'existing');
+            await install('keep-' + cases.length, payload, 0, true);
+            assert.equal(fs.readFileSync(vmd, 'ascii'), 'existing');
+            fs.unlinkSync(vmd);
+        }
+        fs.writeFileSync(ini, original);
         await install('install');
         await install('reinstall');
         verifyPayload(lfn);

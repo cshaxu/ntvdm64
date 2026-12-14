@@ -105,8 +105,13 @@ findstr /i /l /x /c:"mouse.drv" "%WORK%\mouse.txt" >nul || goto mouse_done
 if errorlevel 2 goto mouse_done
 if errorlevel 1 exit /b 1
 >>"%WORK%\mouse.txt" echo(|| exit /b 1
+set "VMD=*vmd"
+if exist "%RELEASE%\VMD.VXD" set "VMD=VMD.VXD"
+if /i "%VMD%"=="VMD.VXD" findstr /i /l /x /c:"*vmd" /c:"VMD.VXD" "%WORK%\mouse.txt" >nul && goto bind_vmd
 findstr /i /r /x /c:"\*vmouse[ 	]*,[ 	]*msmouse\.vxd" "%WORK%\mouse.txt" >nul || goto mouse_done
-"%PATCH%\INI.EXE" "%WORK%\SYSTEM.INI" "%WORK%\mouse.ini" set 386Enh mouse *vmd || exit /b 1
+:bind_vmd
+if /i "%VMD%"=="VMD.VXD" if not exist "%TARGET%\SYSTEM\VMD.VXD" copy /b "%RELEASE%\VMD.VXD" "%TARGET%\SYSTEM\VMD.VXD" >nul || exit /b 1
+"%PATCH%\INI.EXE" "%WORK%\SYSTEM.INI" "%WORK%\mouse.ini" set 386Enh mouse %VMD% || exit /b 1
 move /y "%WORK%\mouse.ini" "%WORK%\SYSTEM.INI" >nul || exit /b 1
 :mouse_done
 del /q "%WORK%\mouse.txt"

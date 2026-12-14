@@ -2,6 +2,8 @@
 
 [T496 S11 P2 through P4](evidence/t496-s11-p234.md) covers DOS command reentry, palette selection and startup PATH.
 
+[T496 S11 P8](evidence/t496-s11-p8.md) restores INSIGNIA and deploys the missing VMD provider.
+
 [T496 S11 P7](evidence/t496-s11-p7.md) records VM mouse coordinates and IRQ9 ownership.
 [T496 S11 P6](evidence/t496-s11-p6.md) records Win16 file creation during hardware installation.
 

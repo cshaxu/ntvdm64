@@ -93,15 +93,13 @@
 {
   "acceptance" : "candidate",
   "architecture" : "i386-protected-mode",
-  "evidence" : "docs/etc/evidence/t496-s11-p7.md",
   "file" : "insignia.386",
   "id" : "insignia-niddb",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/insignia-386/insignia.asm",
-  "sourceSha256" : "61AD3C3FD0EE99E96B43706A4778CB3A15EF8DFC2DD1D2D50947B63E1ECD0739",
-  "verifiedScope" : "VMD delegation, fallback IRQ9 routing, Me pointer movement and EDIT mode switches. See the evidence for earlier guest checks and coverage limits."
+  "sourceSha256" : "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F"
 ,
-"sha256":"4981D5A273F83E0B5B4010DFFED7D08488E79967D10325364B188905C2DF7CE4"}
+"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
 ,
 {
   "acceptance" : "candidate",
