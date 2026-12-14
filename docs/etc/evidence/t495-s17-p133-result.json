@@ -1,0 +1,411 @@
+{
+  "decisions": {
+    "X08349": "The worker has 12 wide guest filesystem imports and two NT name conversions. Removing either header leaves the other group intact but sends the omitted calls directly to native path handling.",
+    "X08220": "LFNInit receives WINAPI callbacks from the /Gz WOW worker. Restoring the three XP default declarations produced C2440 on all three assignments. Even the zero-argument popup alone fails type checking. Keep the shared DOSWOW types.",
+    "X00127": "The selected x86 conversion points to NTAPI RtlAnsiStringToUnicodeString and RtlOemStringToUnicodeString. XP caller cleanup would add 12 bytes again at 15 indirect calls. Keep NTAPI only on this typedef.",
+    "X00130": "Keep the bounded restart record and guest name conversion declarations. Without the latter FileFindOpen imports native RtlDosPathNameToNtPathName_U. Other guest file bindings do not intercept this conversion.",
+    "X00131": "Each live search can have a distinct buffered successor. DosData stores the anchor and the directory buffer is freed on reclamation. Keep one name and index per entry without retaining the buffer or handle.",
+    "X00138": "The separate pre-buffer block was removed. End-status normalization now shares the live buffer condition with X00139. XP diagnostic 1248 remains natural.",
+    "X00139": "FileFindLast can reach end with remaining data. Actual SearchFile followed by DemHeartBeat and two continuations loses the third file if terminal status survives reclamation. Save the successor before freeing the owned buffer and keep unrelated failures intact.",
+    "X00140": "If the anchor was deleted, XP reset can exhaust the stream. Retry only at normal end using the recorded successor. The no-retry control loses a surviving successor. Missing, renamed or mismatched hints must not guess a position."
+  },
+  "controls": {
+    "dir": {
+      "base": [
+        0,
+        [
+          "natural=80000006 buffered=1",
+          "assertions=120 failures=0"
+        ]
+      ],
+      "nostatus": [
+        1,
+        [
+          "FAIL reclamation preserves errors and reopens normal end",
+          "natural=80000006 buffered=1",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "assertions=120 failures=5"
+        ]
+      ],
+      "nohint": [
+        1,
+        [
+          "natural=80000006 buffered=1",
+          "FAIL reset finds anchor or surviving hint",
+          "FAIL continuation returns different file",
+          "FAIL deleted anchor returns saved hint unconsumed",
+          "assertions=120 failures=3"
+        ]
+      ],
+      "merged": [
+        0,
+        [
+          "natural=80000006 buffered=1",
+          "assertions=120 failures=0"
+        ]
+      ]
+    },
+    "live": {
+      "base": [
+        0,
+        [
+          "assertions=126 failures=0"
+        ]
+      ],
+      "nostatus": [
+        1,
+        [
+          "FAIL search continues after reclamation",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "FAIL reclamation preserves errors and reopens normal end",
+          "assertions=125 failures=6"
+        ]
+      ],
+      "nohint": [
+        1,
+        [
+          "FAIL reset finds anchor or surviving hint",
+          "FAIL continuation returns different file",
+          "FAIL deleted anchor returns saved hint unconsumed",
+          "assertions=126 failures=3"
+        ]
+      ],
+      "merged": [
+        0,
+        [
+          "assertions=126 failures=0"
+        ]
+      ]
+    },
+    "abi": {
+      "selected": [
+        [
+          "_compat_fs_CreateDirectoryW@8",
+          "_compat_fs_CreateFileW@28",
+          "_compat_fs_DefineDosDeviceW@12",
+          "_compat_fs_DeleteFileW@4",
+          "_compat_fs_FindFirstFileW@8",
+          "_compat_fs_GetDriveTypeW@4",
+          "_compat_fs_GetFileAttributesW@4",
+          "_compat_fs_GetShortPathNameW@12",
+          "_compat_fs_MoveFileW@8",
+          "_compat_fs_QueryDosDeviceW@12",
+          "_compat_fs_RemoveDirectoryW@4",
+          "_compat_fs_RtlGetFullPathName_U@16",
+          "_compat_fs_SetFileAttributesW@8",
+          "_compat_guest_dos_to_nt_path@16"
+        ],
+        [
+          "C4100: 'fVerifyTranslation': unreferenced formal parameter",
+          "C4101: 'ConversionStatus': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4189: 'pCurDirCache': local variable is initialized but not referenced",
+          "C4101: 'Drive': unreferenced local variable",
+          "C4101: 'fResult': unreferenced local variable",
+          "C4100: 'uAliasHint': unreferenced formal parameter"
+        ]
+      ],
+      "xp_cb": [
+        [],
+        [
+          "C2440: '=': cannot convert from 'PDOSWOWUPDATETDBDIR' to 'void (__cdecl *)(UCHAR,LPSTR)'",
+          "C2440: '=': cannot convert from 'PDOSWOWGETTDBDIR' to 'BOOL (__cdecl *)(UCHAR,LPSTR)'",
+          "C2440: '=': cannot convert from 'PDOSWOWDODIRECTHDPOPUP' to 'BOOL (__cdecl *)(void)'"
+        ]
+      ],
+      "xp_popup": [
+        [],
+        [
+          "C2440: '=': cannot convert from 'PDOSWOWDODIRECTHDPOPUP' to 'BOOL (__cdecl *)(void)'"
+        ]
+      ],
+      "xp_conv": [
+        [
+          "_compat_fs_CreateDirectoryW@8",
+          "_compat_fs_CreateFileW@28",
+          "_compat_fs_DefineDosDeviceW@12",
+          "_compat_fs_DeleteFileW@4",
+          "_compat_fs_FindFirstFileW@8",
+          "_compat_fs_GetDriveTypeW@4",
+          "_compat_fs_GetFileAttributesW@4",
+          "_compat_fs_GetShortPathNameW@12",
+          "_compat_fs_MoveFileW@8",
+          "_compat_fs_QueryDosDeviceW@12",
+          "_compat_fs_RemoveDirectoryW@4",
+          "_compat_fs_RtlGetFullPathName_U@16",
+          "_compat_fs_SetFileAttributesW@8",
+          "_compat_guest_dos_to_nt_path@16"
+        ],
+        [
+          "C4100: 'fVerifyTranslation': unreferenced formal parameter",
+          "C4101: 'ConversionStatus': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4189: 'pCurDirCache': local variable is initialized but not referenced",
+          "C4101: 'Drive': unreferenced local variable",
+          "C4101: 'fResult': unreferenced local variable",
+          "C4100: 'uAliasHint': unreferenced formal parameter"
+        ]
+      ],
+      "nofiles": [
+        [
+          "_compat_fs_RtlGetFullPathName_U@16",
+          "_compat_guest_dos_to_nt_path@16"
+        ],
+        [
+          "C4100: 'fVerifyTranslation': unreferenced formal parameter",
+          "C4101: 'ConversionStatus': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4189: 'pCurDirCache': local variable is initialized but not referenced",
+          "C4101: 'Drive': unreferenced local variable",
+          "C4101: 'fResult': unreferenced local variable",
+          "C4100: 'uAliasHint': unreferenced formal parameter"
+        ]
+      ],
+      "nopath": [
+        [
+          "_RtlDosPathNameToNtPathName_U@16",
+          "_RtlGetFullPathName_U@16",
+          "_compat_fs_CreateDirectoryW@8",
+          "_compat_fs_CreateFileW@28",
+          "_compat_fs_DefineDosDeviceW@12",
+          "_compat_fs_DeleteFileW@4",
+          "_compat_fs_FindFirstFileW@8",
+          "_compat_fs_GetDriveTypeW@4",
+          "_compat_fs_GetFileAttributesW@4",
+          "_compat_fs_GetShortPathNameW@12",
+          "_compat_fs_MoveFileW@8",
+          "_compat_fs_QueryDosDeviceW@12",
+          "_compat_fs_RemoveDirectoryW@4",
+          "_compat_fs_SetFileAttributesW@8"
+        ],
+        [
+          "C4100: 'fVerifyTranslation': unreferenced formal parameter",
+          "C4101: 'ConversionStatus': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4189: 'pCurDirCache': local variable is initialized but not referenced",
+          "C4101: 'Drive': unreferenced local variable",
+          "C4101: 'fResult': unreferenced local variable",
+          "C4100: 'uAliasHint': unreferenced formal parameter"
+        ]
+      ],
+      "dir": [
+        [
+          "_compat_guest_dos_to_nt_path@16"
+        ],
+        [
+          "C4101: 'BufferSize': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4100: 'pwcFile': unreferenced formal parameter",
+          "C4101: 'Len': unreferenced local variable"
+        ]
+      ],
+      "dirxp": [
+        [
+          "_RtlDosPathNameToNtPathName_U@16"
+        ],
+        [
+          "C4101: 'BufferSize': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4101: 'Status': unreferenced local variable",
+          "C4100: 'pwcFile': unreferenced formal parameter",
+          "C4101: 'Len': unreferenced local variable"
+        ]
+      ]
+    }
+  },
+  "selected": {
+    "calls": 15,
+    "immediate_cleanup": 0
+  },
+  "xp_conv": {
+    "calls": 15,
+    "immediate_cleanup": 14
+  },
+  "timing": {
+    "preparationMs": 1063,
+    "buildMs": 186562,
+    "executionMs": 97323,
+    "elapsedMs": 222001
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "61FD4D780E22EFDB8EBFE6261DE96489903BA8555FC085E16EDA8086E8A0705E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "53227892FCF1319B2E2BA5377F602A81BE356F9C4A2C56943192D6A1E0DACACE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "A197808175B7F3E40CCAEF9C2D3C42FEC59848FF3F63FC079DC59D5B86196FAE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "2E4624A262EF1A09256B840D37BE641AD95D93AF2FCF7DF4C1FAC50342F4B27F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "9E31F46B73AAAC4891658016376D9E6E25F42F9ED346E2562FB6C2713C1C49F7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "90EA6CB750E27FC5B80EFA1CFDE4C7F69A02552AA99B1EC67493ECEA260B1953"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "DC5241D600FA680B9A6D96ABB5E0C0FEB1861B1F41408AF24EA0D25DE70D0581"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "774BC2FFB3BB08FB623C20CD31F0B2CBC874DE463DB6BE93E6B06D27ABAB1ADE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "AFCE2C3EFA6C158DD62ADC5950504CCCDB467ABD832605082B7B8B323712A8E6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "5E6BA4C1DBC1CA40CB358E24C72F75142DAB6CB0BE231BD076767F33CC70F0F2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "163FA44FA8A21E8F6B73DC031DEDB14E456F5511DD861378407F2E545DFA412B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "0B08B9FE367D57453DD8C98A8356223B282B63C3A17FBF6B1457B902B63530AB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "B4B4B422C0DBD2F7325D8D1F158D54C8320BA9D66472995C2406D9CEFDD0AC1C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "A8E816A1E1E49445EDA7B8A786023F0E0DF3DFC067B316D2773019914BCC5EDC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "A8E816A1E1E49445EDA7B8A786023F0E0DF3DFC067B316D2773019914BCC5EDC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "61FD4D780E22EFDB8EBFE6261DE96489903BA8555FC085E16EDA8086E8A0705E"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "53227892FCF1319B2E2BA5377F602A81BE356F9C4A2C56943192D6A1E0DACACE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "A197808175B7F3E40CCAEF9C2D3C42FEC59848FF3F63FC079DC59D5B86196FAE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "2E4624A262EF1A09256B840D37BE641AD95D93AF2FCF7DF4C1FAC50342F4B27F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "9E31F46B73AAAC4891658016376D9E6E25F42F9ED346E2562FB6C2713C1C49F7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "90EA6CB750E27FC5B80EFA1CFDE4C7F69A02552AA99B1EC67493ECEA260B1953"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "DC5241D600FA680B9A6D96ABB5E0C0FEB1861B1F41408AF24EA0D25DE70D0581"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "774BC2FFB3BB08FB623C20CD31F0B2CBC874DE463DB6BE93E6B06D27ABAB1ADE"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "AFCE2C3EFA6C158DD62ADC5950504CCCDB467ABD832605082B7B8B323712A8E6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "5E6BA4C1DBC1CA40CB358E24C72F75142DAB6CB0BE231BD076767F33CC70F0F2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "163FA44FA8A21E8F6B73DC031DEDB14E456F5511DD861378407F2E545DFA412B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "0B08B9FE367D57453DD8C98A8356223B282B63C3A17FBF6B1457B902B63530AB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "B4B4B422C0DBD2F7325D8D1F158D54C8320BA9D66472995C2406D9CEFDD0AC1C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "A8E816A1E1E49445EDA7B8A786023F0E0DF3DFC067B316D2773019914BCC5EDC"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "A8E816A1E1E49445EDA7B8A786023F0E0DF3DFC067B316D2773019914BCC5EDC"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 199,
+    "host-objects": 274,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "4D97F726-9556-461E-BDD6-8C101EEA4105",
+  "effective": {
+    "points": 1829,
+    "lines": 8641,
+    "proven": 1212,
+    "verify": 415,
+    "held": 202
+  }
+}

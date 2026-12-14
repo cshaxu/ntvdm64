@@ -174,6 +174,38 @@ cleanup:
     }
 }
 
+static void reclaimed_search(void)
+{
+    USHORT psp=0x1234;
+    PUSHORT saved=pusCurrentPDB;
+    WCHAR pattern[MAX_PATH], file[MAX_PATH];
+    FFINDDOSDATA first, second, third;
+    PFFINDLIST entry;
+    unsigned i;
+    const WCHAR *names[]={L"AAA.TST",L"BBB.TST",L"CCC.TST"};
+    pusCurrentPDB=&psp;
+    for (i=0;i<3;++i) check("create search file",create_file(names[i]));
+    path(pattern,L"????????.TST");
+    entry=SearchFile(pattern,0,NULL,&first);
+    check("end status with actual read-ahead",entry && entry->FindBufferNext &&
+        entry->LastQueryStatus==STATUS_NO_MORE_FILES);
+    if (entry) {
+        for (i=0;i<8640 && entry->FindBufferBase;++i) DemHeartBeat();
+        check("heartbeat reclaims search storage",!entry->FindBufferBase && !entry->DirectoryHandle);
+        entry=SearchFile(NULL,0,entry,&second);
+        check("search continues after reclamation",entry && second.cFileName[0]);
+        if (entry) {
+            entry=SearchFile(NULL,0,entry,&third);
+            check("third file returned exactly once",!entry && third.cFileName[0] &&
+                strcmp(first.cFileName,second.cFileName) && strcmp(first.cFileName,third.cFileName) &&
+                strcmp(second.cFileName,third.cFileName));
+        }
+    }
+    demCloseAllPSPRecords();
+    pusCurrentPDB=saved;
+    for (i=0;i<3;++i) { path(file,names[i]); DeleteFileW(file); }
+}
+
 int main(int argc, char **argv)
 {
     FFINDLIST entry;
@@ -186,6 +218,7 @@ int main(int argc, char **argv)
     check_dispatch_routes();
     check("unbound real monitor fast path unavailable",
         NtVdmControl(VdmQueryDir, &entry) == STATUS_NOT_IMPLEMENTED);
+    reclaimed_search();
     scenario(0); scenario(1); scenario(2); scenario(3); scenario(4); scenario(5);
     memset(&entry, 0, sizeof(entry));
     path(pattern, L"????????.TST");

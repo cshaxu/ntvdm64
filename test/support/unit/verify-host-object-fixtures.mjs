@@ -535,7 +535,7 @@ Object.assign(profiles, {
             'test/mvdm-host/dos/dem/command_directory_test.c']
     },
     'dem-directory-reset': {
-        worker: true, cases: [one('dem-directory-reset-test', ['assertions=119 failures=0'], {
+        worker: true, cases: [one('dem-directory-reset-test', ['assertions=126 failures=0'], {
             kind: 'host-integration',
             copy: true, args: out => [path.join(out, 'files')], map: [
                 ...['FileFindOpen', 'FileFindReset', 'FileFindNext', 'FillFCBSrchBuf']

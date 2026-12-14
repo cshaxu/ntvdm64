@@ -1250,13 +1250,11 @@ FileFindClose(
 
     pFFindEntry->DirectoryHandle = 0;
 
-    if (pFFindEntry->FindBufferNext &&
-        (pFFindEntry->LastQueryStatus == STATUS_NO_MORE_FILES ||
-         pFFindEntry->LastQueryStatus == STATUS_NO_SUCH_FILE)) {
-        pFFindEntry->LastQueryStatus = STATUS_SUCCESS;
-    }
-#line 1248
     if (pFFindEntry->FindBufferBase) {
+        if (pFFindEntry->FindBufferNext &&
+            (pFFindEntry->LastQueryStatus == STATUS_NO_MORE_FILES ||
+             pFFindEntry->LastQueryStatus == STATUS_NO_SUCH_FILE))
+            pFFindEntry->LastQueryStatus = STATUS_SUCCESS;
         DemCaptureRestartHint(&pFFindEntry->RestartHint, pFFindEntry->FindBufferNext);
 #line 1249
         RtlFreeHeap(RtlProcessHeap(), 0, pFFindEntry->FindBufferBase);

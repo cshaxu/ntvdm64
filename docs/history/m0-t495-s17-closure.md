@@ -548,3 +548,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P132
 
 [DEM file buffer lifetime](../etc/evidence/t495-s17-p132.md) reviewed 13 points. Ledger 3365 / 34581, retained 1830 / 8642. S17 continues in P133.
+
+## Reopened P133
+
+[DEM directory restart and LFN callbacks](../etc/evidence/t495-s17-p133.md) reviewed 8 points. Ledger 3364 / 34579, retained 1829 / 8641. S17 continues in P134.

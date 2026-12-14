@@ -3572,3 +3572,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P130](evidence/t495-s17-p130.md) covers COMMAND directory and keyboard handling.
 - [T495 S17 P131](evidence/t495-s17-p131.md) covers DEM drive and directory ownership.
 - [T495 S17 P132](evidence/t495-s17-p132.md) covers DEM file buffer lifetime.
+- [T495 S17 P133](evidence/t495-s17-p133.md) covers DEM directory restart and LFN callbacks.
