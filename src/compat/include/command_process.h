@@ -13,7 +13,7 @@ typedef struct compat_command_child_request {
     BOOL inherit;
     DWORD flags;
     LPVOID environment;
-    LPCSTR directory;
+    LPCSTR directory, guest_directory;
     LPSTARTUPINFOA startup;
     LPPROCESS_INFORMATION process;
     unsigned int service;

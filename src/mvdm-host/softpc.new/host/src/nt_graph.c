@@ -1766,7 +1766,7 @@ void set_the_vlt(void)
                  * graphics mode, pixels 0-7 select palette entries 8-15
                  * i.e. bit 3, 0->1.
                  */
-                if ((sc.ModeType == GRAPHICS) && (bg_col_mask == 0x70))
+                if ((sc.ModeType == GRAPHICS) && get_intensity())
                     ind |= 8;
 
                 ind = get_palette_val(ind);

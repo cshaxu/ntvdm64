@@ -13,7 +13,7 @@ DWORD ntvdm_command_prepare_text(const char *command, const char *environment,
 /* CPU-thread snapshot using the selected filesystem context. NULL input uses
  * its current directory; without mappings NULL leaves the zeroed output empty.
  * Caller initializes output to zero and releases it with RtlFreeAnsiString. */
-DWORD ntvdm_command_prepare_directory(const char *,PANSI_STRING);
+DWORD ntvdm_command_prepare_directory(const char *,PANSI_STRING,PANSI_STRING);
 
 /* Direct-image branch only; OEM command/environment are captured and bounded.
  * CPU selection, original argument tail preserved. Empty output means no map.

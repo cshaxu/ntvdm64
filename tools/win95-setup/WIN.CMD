@@ -66,7 +66,7 @@ if not defined PROMPT >>"%WORK%\AUTOEXEC.NT" echo SET PROMPT=$P$G
 >>"%WORK%\AUTOEXEC.NT" echo SET winbootdir=%DOSROOT%
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%DOSPATCH%TEMP
 >>"%WORK%\AUTOEXEC.NT" echo SET TMP=%DOSPATCH%TEMP
->>"%WORK%\AUTOEXEC.NT" echo SET PATH=%DOSROOT%;%DOSROOT%\SYSTEM;%%SystemRoot%%\system32
+>>"%WORK%\AUTOEXEC.NT" echo SET PATH=%DOSROOT%;%DOSROOT%\SYSTEM;%DOSROOT%\COMMAND;%%SystemRoot%%\system32
 rem Keep startup under DOS even when the user permits native host commands.
 >>"%WORK%\AUTOEXEC.NT" echo %%SystemRoot%%\system32\NLSFUNC.EXE %%SystemRoot%%\system32\COUNTRY.SYS
 rem XP COMMAND restores the host codepage after AUTOEXEC. Run the DOS batch later.

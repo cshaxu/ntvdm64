@@ -26,7 +26,7 @@
 
 [P93](../etc/evidence/t495-s17-p93.md) restored the XP alternate display tick. Retained 1834 / 8812. Single publication 7C9D31A9. Owner reserves O:/WINNT until the override is lifted.
 
-**M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. Owner allowed dual host publication for P7 only. P2 mapped path, P3 repaint and P4 startup remain separate. T495 retains its packet.
+**M0 T496 [S11](../proposals/proposal-win95-setup-installation-001.md) open.** [P7](../etc/evidence/t496-s11-p7.md) separates per-VM pointer movement and display IRQ9 ownership. [P2/P3/P4](../etc/evidence/t496-s11-p234.md) delivered caller CWD, graphics blink and command search path. Dual host publication authorized for P7 and this batch only. T495 retains its packet.
 
 **M0 T495 S17 P5 closed.** T495 and T496 remain open.
 [Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer

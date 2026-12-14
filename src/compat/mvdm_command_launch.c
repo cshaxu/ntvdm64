@@ -87,7 +87,7 @@ static DWORD mapped_name_to_ansi(PCUNICODE_STRING input, PANSI_STRING output)
     return error;
 }
 
-DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output)
+DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output, ANSI_STRING *caller)
 {
     compat_guest_drives *context = NULL;
     OEM_STRING oem;
@@ -106,8 +106,8 @@ DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output)
     status = RtlOemStringToUnicodeString(&unicode, &oem, TRUE);
     if (!NT_SUCCESS(status))
         return compat_command_current_services()->status_to_dos_error(status);
-    /* Synchronous CPU admission selects the VM once. Only the resolved copy
-     * crosses into the owned request; executor threads never resolve a VM. */
+    /* Synchronous CPU admission selects the VM once. Capture both names
+     * together. Several DOS directories can denote the same host path. */
     error = compat_guest_drives_resolve(context, unicode.Buffer, &guest, &host);
     if (error) goto done;
     attributes = GetFileAttributesW(host);
@@ -118,6 +118,14 @@ DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output)
     resolved.Buffer = host; resolved.Length = (USHORT)length;
     resolved.MaximumLength = (USHORT)(length + sizeof(WCHAR));
     error = mapped_name_to_ansi(&resolved, output);
+    if (!error && caller && _wcsicmp(guest, host)) {
+        RtlInitUnicodeString(&resolved, guest);
+        error = mapped_name_to_ansi(&resolved, caller);
+        if (error) {
+            RtlFreeAnsiString(output);
+            ZeroMemory(output, sizeof(*output));
+        }
+    }
 done:
     compat_guest_drives_free(guest); compat_guest_drives_free(host);
     RtlFreeUnicodeString(&unicode);
@@ -196,7 +204,7 @@ DWORD ntvdm_command_launch_prepare_guest(const mvdm_command_capture_view *view,
     error = ntvdm_command_prepare_text(view->command, view->environment,
         &command, &environment);
     if (error) goto done;
-    error = ntvdm_command_prepare_directory(view->directory, &directory);
+    error = ntvdm_command_prepare_directory(view->directory, &directory, NULL);
     if (error) goto done;
     if(view->service==MVDM_COMMAND_SERVICE_NONE){
         ANSI_STRING image={0};

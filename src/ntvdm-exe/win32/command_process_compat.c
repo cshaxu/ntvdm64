@@ -69,10 +69,10 @@ static BOOL create_frontend_child(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
     BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
     LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process,const HANDLE *context,
-    DWORD captured_console_mask,session *owner,const HANDLE streams[3],const DWORD stream_kinds[3])
+    DWORD captured_console_mask,session *owner,const HANDLE streams[3],const DWORD stream_kinds[3],LPCSTR guest_directory)
 {
-    static const char *names[3]={"NTVDM_FRONTEND_CAPABILITY=","NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_ENTRY};
-    static const WCHAR *wide_names[3]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_WENTRY};
+    static const char *names[4]={"NTVDM_FRONTEND_CAPABILITY=","NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_ENTRY,CONSOLE_COMMAND_CWD "="};
+    static const WCHAR *wide_names[4]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_WENTRY,CONSOLE_COMMAND_CWD_W L"="};
     HANDLE capabilities[2]={NULL,NULL};
     HANDLE endpoint_streams[3]={NULL,NULL,NULL};
     STARTUPINFOA child_startup=*startup;
@@ -131,15 +131,20 @@ static BOOL create_frontend_child(LPCSTR application,LPSTR command,
     for (cursor=environment;(length=wide ? wcslen((const WCHAR *)cursor) : strlen((const char *)cursor))!=0;
          cursor+=(length+1)*unit) bytes+=(length+1)*unit;
     for (slot=0;slot<3;++slot) bytes+=(strlen(value[slot])+1)*unit;
+    /* Only the ANSI COMMAND bridge sends this private entry to Run16. */
+    if (guest_directory) {
+        if (wide || !directory) { error=ERROR_INVALID_PARAMETER;result=FALSE;goto done; }
+        bytes+=strlen(names[3])+strlen(guest_directory)+strlen(directory)+2;
+    }
     copy=HeapAlloc(GetProcessHeap(),0,bytes);
     if (!copy) { error=ERROR_NOT_ENOUGH_MEMORY;result=FALSE;goto done; }
     destination=copy;
     for (cursor=environment;(length=wide ? wcslen((const WCHAR *)cursor) : strlen((const char *)cursor))!=0;
          cursor+=(length+1)*unit) {
-        for (slot=0;slot<3;++slot)
+        for (slot=0;slot<ARRAYSIZE(names);++slot)
             if (wide ? !_wcsnicmp((const WCHAR *)cursor,wide_names[slot],strlen(names[slot])) :
                        !_strnicmp((const char *)cursor,names[slot],strlen(names[slot]))) break;
-        if (slot<3) continue;
+        if (slot<ARRAYSIZE(names)) continue;
         entry_bytes=(length+1)*unit;
         memcpy(destination,cursor,entry_bytes);destination+=entry_bytes;
     }
@@ -147,6 +152,12 @@ static BOOL create_frontend_child(LPCSTR application,LPSTR command,
         entry_bytes=(strlen(value[slot])+1)*unit;
         memcpy(destination,wide ? (const void *)wide_value[slot] : (const void *)value[slot],entry_bytes);
         destination+=entry_bytes;
+    }
+    if (guest_directory) {
+        int count=snprintf((char *)destination,bytes-(destination-(BYTE *)copy),
+            "%s%s|%s",names[3],guest_directory,directory);
+        if (count<0) { error=ERROR_BAD_ENVIRONMENT;result=FALSE;goto done; }
+        destination+=count+1;
     }
     ZeroMemory(destination,unit);
     /* This is the authenticated inner launcher, not a Console frontend.
@@ -178,7 +189,7 @@ static BOOL opennt_command_launch_vdm_child(
     LPSTARTUPINFOA startup_info,
     LPPROCESS_INFORMATION process_information,unsigned int service,
     const char *service_tail,const HANDLE *context,DWORD console_mask,
-    session *owner,const HANDLE streams[3],const DWORD stream_kinds[3])
+    session *owner,const HANDLE streams[3],const DWORD stream_kinds[3],LPCSTR guest_directory)
 {
     char launcher[MAX_PATH];
     char child_command[MAX_PATH * 2u + MAXIMUM_VDM_COMMAND_LENGTH + 16u];
@@ -206,7 +217,7 @@ static BOOL opennt_command_launch_vdm_child(
     }
     return create_frontend_child(NULL, child_command, process_attributes,
         thread_attributes, inherit_handles, creation_flags, environment,
-        current_directory, startup_info, process_information,context,console_mask,owner,streams,stream_kinds);
+        current_directory, startup_info, process_information,context,console_mask,owner,streams,stream_kinds,guest_directory);
 }
 
 void ntvdm_command_start_original(void *context, compat_command_child_request *request)
@@ -219,12 +230,13 @@ void ntvdm_command_start_original(void *context, compat_command_child_request *r
             request->process_attributes,request->thread_attributes,request->inherit,
             request->flags,request->environment,request->directory,request->startup,
             request->process,request->service,request->service_tail,NULL,0,
-            request->host ? owner : NULL,request->streams,request->stream_kinds);
+            request->host ? owner : NULL,request->streams,request->stream_kinds,
+            request->guest_directory);
     } else {
         request->created = create_frontend_child(request->application,request->command,
             request->process_attributes,request->thread_attributes,request->inherit,
             request->flags,request->environment,request->directory,request->startup,
-            request->process,NULL,0,request->host ? owner : NULL,request->streams,request->stream_kinds);
+            request->process,NULL,0,request->host ? owner : NULL,request->streams,request->stream_kinds,NULL);
     }
     if (!request->created && !request->error) request->error = GetLastError();
 }
@@ -246,5 +258,5 @@ DWORD ntvdm_command_launch_start(ntvdm_command_launch *request,HANDLE frontend,
     startup.hStdError=request->streams[2];
     return opennt_command_launch_vdm_child(request->command,NULL,NULL,TRUE,flags,
         request->environment,request->directory,&startup,out,request->service,
-        request->command,context,request->console_mask,NULL,NULL,NULL) ? ERROR_SUCCESS : GetLastError();
+        request->command,context,request->console_mask,NULL,NULL,NULL,NULL) ? ERROR_SUCCESS : GetLastError();
 }

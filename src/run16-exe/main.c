@@ -219,7 +219,7 @@ static DWORD wait_wow_startup(HANDLE parent)
     return result ? result : ERROR_DLL_INIT_FAILED;
 }
 
-static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_frontend_scope *frontend_scope,BOOL initial_console_only,BOOL wait_target)
+static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_frontend_scope *frontend_scope,BOOL initial_console_only,BOOL wait_target,PCWSTR caller_directory)
 {
     BASE_API_MSG message = {0};
     ANSI_STRING environment = {0};
@@ -301,7 +301,7 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
      * that original PIF prerequisite at the public CreateProcess-shaped
      * boundary; the source-owned CheckDOS record still allocates its session
      * id and the later worker creation consumes that result. */
-    if (!BaseCheckVDM(binary, application, command, NULL, &environment, &message,
+    if (!BaseCheckVDM(binary, application, command, caller_directory, &environment, &message,
                       &task, check_creation_flags, &startup))
     {
         result = GetLastError();
@@ -420,6 +420,22 @@ done:
     return error ? error : result;
 }
 
+/* Consume the one-hop COMMAND context before launching anything else.
+ * Never infer a DOS drive from a physical path shared by several aliases. */
+static PCWSTR take_command_directory(WCHAR *pair, DWORD capacity)
+{
+    WCHAR current[MAX_PATH], *host;
+    DWORD n=GetEnvironmentVariableW(CONSOLE_COMMAND_CWD_W,pair,capacity);
+    if (!n) return NULL;
+    SetEnvironmentVariableW(CONSOLE_COMMAND_CWD_W,NULL);
+    if (n>=capacity || !(host=wcschr(pair,L'|'))) return NULL;
+    *host++=0;
+    if (!((pair[0]>=L'A' && pair[0]<=L'Z') || (pair[0]>=L'a' && pair[0]<=L'z')) ||
+        pair[1]!=L':' || pair[2]!=L'\\') return NULL;
+    n=GetCurrentDirectoryW(ARRAYSIZE(current),current);
+    return n && n<ARRAYSIZE(current) && !_wcsicmp(current,host) ? pair : NULL;
+}
+
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int show)
 {
     win32_application target = {0};
@@ -434,6 +450,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     BOOL initial_console_only;
     BOOL capture_heap=FALSE;
     DWORD console_member;
+    WCHAR directory_pair[2*MAX_PATH+2];
+    PCWSTR caller_directory=take_command_directory(directory_pair,ARRAYSIZE(directory_pair));
     (void)instance;
     (void)previous;
     (void)show;
@@ -526,7 +544,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
             if (!result && binary==BINARY_TYPE_WIN16 &&
                 (run16_frontend_scope_creation_flags(frontend_scope) & CREATE_SEPARATE_WOW_VDM))
                 binary=BINARY_TYPE_SEPWOW;
-            if (!result) result = launch_vdm(binary, application, launch_command,frontend_scope,initial_console_only,options.wait);
+            if (!result) result = launch_vdm(binary, application, launch_command,frontend_scope,initial_console_only,options.wait,
+                run16_frontend_scope_has_execution(frontend_scope) && (binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS ? caller_directory : NULL);
         }
         goto done;
     }

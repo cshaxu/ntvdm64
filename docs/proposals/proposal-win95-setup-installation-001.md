@@ -324,7 +324,7 @@ and positioning ahead of relative movement. Let the display owner receive
 IRQ9 only where the guest has no existing mouse provider. Cover the two
 VMs, display switches, retirement, shutdown and existing-provider paths.
 Use cached build, publication, all units, Full and isolated guest checks.
-Do not change original guest files. P2 to P4 remain separate.
+Do not change original guest files. [P2 to P4](../etc/evidence/t496-s11-p234.md) shipped together with Medium verification.
 
 ### S12 — Fresh installation, cold boot and release acceptance
 

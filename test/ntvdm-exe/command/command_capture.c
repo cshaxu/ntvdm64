@@ -519,9 +519,12 @@ int main(int argc, char **argv)
         compat_guest_fs_bind(NULL);
         compat_guest_drives_close(context);
         CHECK(!strcmp(saved, mvdm_command_native_child_directory()));
+        CHECK(mvdm_command_native_child_guest_directory() &&
+              !strcmp("C:\\WORK",mvdm_command_native_child_guest_directory()));
         CHECK(!strcmp(saved_command,mvdm_command_native_child_host_command()));
         mvdm_command_native_child_finish();
         CHECK(!mvdm_command_native_child_directory());
+        CHECK(!mvdm_command_native_child_guest_directory());
         CHECK(!mvdm_command_native_child_host_command());
     }
     CHECK(!mvdm_command_native_child_command());

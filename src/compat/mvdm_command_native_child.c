@@ -50,7 +50,7 @@ typedef struct mvdm_command_native_child_state {
     char command_service_tail[MVDM_COMMAND_GUEST_TAIL_BYTES];
     char environment[MVDM_COMMAND_NATIVE_CHILD_ENVIRONMENT_BYTES];
     char directory[MAX_PATH];
-    ANSI_STRING host_directory;
+    ANSI_STRING host_directory, guest_directory;
     ANSI_STRING host_command;
 } mvdm_command_native_child_state;
 
@@ -78,6 +78,7 @@ static void state_teardown(void *context)
         state->owner->mvdm_command_native_child = NULL;
     RtlFreeAnsiString(&state->host_command);
     RtlFreeAnsiString(&state->host_directory);
+    RtlFreeAnsiString(&state->guest_directory);
     SecureZeroMemory(state, sizeof(*state));
     HeapFree(GetProcessHeap(), 0u, state);
 }
@@ -316,7 +317,7 @@ int mvdm_command_native_child_capture_guest(uint16_t command_segment,
             &command, &environment, &standard, 0)) return 0;
 
     {
-        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory);
+        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory,&state->guest_directory);
         if(error){mvdm_command_native_child_finish();SetLastError(error);return 0;}
     }
     return 1;
@@ -337,7 +338,7 @@ int mvdm_command_native_child_capture_host_command(const char *command,
             standard_offset) &&
         capture_locations(state, command, NULL, &environment, &standard, 0))) return 0;
     {
-        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory);
+        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory,&state->guest_directory);
         if(error){mvdm_command_native_child_finish();SetLastError(error);return 0;}
     }
     return 1;
@@ -360,6 +361,12 @@ char *mvdm_command_native_child_host_command(void)
 {
     mvdm_command_native_child_state *state;
     return state_current(&state) && state->active==1u ? state->host_command.Buffer : NULL;
+}
+
+const char *mvdm_command_native_child_guest_directory(void)
+{
+    mvdm_command_native_child_state *state;
+    return state_current(&state) && state->active==1u ? state->guest_directory.Buffer : NULL;
 }
 
 const char *mvdm_command_native_child_directory(void)
@@ -440,7 +447,9 @@ void mvdm_command_native_child_finish(void)
     if (!state_current(&state)) return;
     RtlFreeAnsiString(&state->host_command);
     RtlFreeAnsiString(&state->host_directory);
+    RtlFreeAnsiString(&state->guest_directory);
     ZeroMemory(&state->host_directory,sizeof(state->host_directory));
+    ZeroMemory(&state->guest_directory,sizeof(state->guest_directory));
     ZeroMemory(&state->host_command,sizeof(state->host_command));
     SecureZeroMemory(state->command, sizeof(state->command));
     SecureZeroMemory(state->command_service_tail, sizeof(state->command_service_tail));

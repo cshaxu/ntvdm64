@@ -35,6 +35,7 @@ BOOL opennt_command_create_process_a(
     request.flags = creation_flags;
     request.environment = environment;
     request.directory = mvdm_command_native_child_directory();
+    request.guest_directory = mvdm_command_native_child_guest_directory();
     if (!request.directory) request.directory = current_directory;
     request.startup = opennt_command_child_startup(startup_info, &local_startup);
     request.process = process_information;

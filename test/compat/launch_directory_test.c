@@ -83,7 +83,7 @@ int main(int argc,char **argv)
     if(argc==4 && (!strcmp(argv[3],"lossy-directory") || !strcmp(argv[3],"lossy-image"))){
         ANSI_STRING output={0};
         error=!strcmp(argv[3],"lossy-directory") ?
-            ntvdm_command_prepare_directory("C:\\WORK",&output) :
+            ntvdm_command_prepare_directory("C:\\WORK",&output,NULL) :
             ntvdm_command_prepare_image("C:\\APP.EXE",NULL,&output);
         printf("lossy-name error=%lu output=%p\n",error,(void*)output.Buffer);
         compat_guest_fs_bind(NULL);compat_guest_drives_close(map);

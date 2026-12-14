@@ -13,6 +13,8 @@
  * Versioned name; three low bits designate worker-local interactive endpoints.
  * File/pipe handles remain actual inherited resources. Consume before launch. */
 #define CONSOLE_COMMAND_STREAMS_ENV "NTVDM_COMMAND_STREAMS_V1"
+#define CONSOLE_COMMAND_CWD "NTVDM_COMMAND_CWD_V1"
+#define CONSOLE_COMMAND_CWD_W L"NTVDM_COMMAND_CWD_V1"
 #define CONSOLE_COMMAND_STREAMS_ENTRY "NTVDM_COMMAND_STREAMS_V1="
 #define CONSOLE_COMMAND_STREAMS_WENTRY L"NTVDM_COMMAND_STREAMS_V1="
 /* Every record carries exactly `bytes` payload bytes after its fixed wire
