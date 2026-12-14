@@ -1,0 +1,130 @@
+{
+  "decisions": {
+    "X03660": "Physical height 480 produces eight wrong row counts in ten virtual register cases. Skipping index restore changes all five mono selectors.",
+    "X12450": "Extension C1 bit zero must be cleared before loading six-bit palettes. Omitting the write leaves four of eight DAC states wrong.",
+    "X04199": "V7 horizontal scaling follows sequential 256-colour scanout. XP tying it to CPU Chain4 misplaces four of sixteen samples.",
+    "X04210": "XP rejects E6 and E7 as invalid. Bit 7 must survive until the BIOS no-clear decision.",
+    "X04214": "The original extended mode returns without updating VirtualX and VirtualY. Removing the notification preserves stale extents for both graphics modes.",
+    "X08363": "Direct EGA restoration fails the pixel mask fixture. Production uses VGA. Exit and reinitialization routing need separate proof. Keep under review."
+  },
+  "controls": {
+    "386": {
+      "scan-current": [
+        "SCAN samples=10 rows=0 index=0"
+      ],
+      "scan-xp": [
+        "SCAN samples=10 rows=8 index=0"
+      ],
+      "scan-index": [
+        "SCAN samples=10 rows=0 index=5"
+      ],
+      "scan-mask": [
+        "FAIL line 117: actual==~expanded"
+      ],
+      "ext-current": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0"
+      ],
+      "ext-pointer": [
+        "V7POINTER samples=16 errors=4",
+        "V7DAC samples=8 errors=0"
+      ],
+      "ext-dac": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=4"
+      ],
+      "v7-live": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=1a preserve=80 x=640 y=400",
+        "EXT mode=e7 bda=1b preserve=80 x=640 y=480"
+      ],
+      "v7-bl": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=3 preserve=0 x=1 y=1",
+        "EXT mode=e7 bda=3 preserve=0 x=1 y=1"
+      ],
+      "v7-mouse": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=1a preserve=80 x=1 y=1",
+        "EXT mode=e7 bda=1b preserve=80 x=1 y=1"
+      ],
+      "v7-both": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=3 preserve=0 x=1 y=1",
+        "EXT mode=e7 bda=3 preserve=0 x=1 y=1"
+      ]
+    },
+    "486": {
+      "scan-current": [
+        "SCAN samples=10 rows=0 index=0"
+      ],
+      "scan-xp": [
+        "SCAN samples=10 rows=8 index=0"
+      ],
+      "scan-index": [
+        "SCAN samples=10 rows=0 index=5"
+      ],
+      "scan-mask": [
+        "FAIL line 117: actual==~expanded"
+      ],
+      "ext-current": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0"
+      ],
+      "ext-pointer": [
+        "V7POINTER samples=16 errors=4",
+        "V7DAC samples=8 errors=0"
+      ],
+      "ext-dac": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=4"
+      ],
+      "v7-live": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=1a preserve=80 x=640 y=400",
+        "EXT mode=e7 bda=1b preserve=80 x=640 y=480"
+      ],
+      "v7-bl": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=3 preserve=0 x=1 y=1",
+        "EXT mode=e7 bda=3 preserve=0 x=1 y=1"
+      ],
+      "v7-mouse": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=1a preserve=80 x=1 y=1",
+        "EXT mode=e7 bda=1b preserve=80 x=1 y=1"
+      ],
+      "v7-both": [
+        "V7POINTER samples=16 errors=0",
+        "V7DAC samples=8 errors=0",
+        "EXT mode=e6 bda=3 preserve=0 x=1 y=1",
+        "EXT mode=e7 bda=3 preserve=0 x=1 y=1"
+      ]
+    }
+  },
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "5E2140AB-8B6A-4849-98D8-7EBF1E02BBF7",
+  "effective": {
+    "points": 1849,
+    "lines": 8808,
+    "proven": 927,
+    "verify": 733,
+    "held": 189
+  }
+}

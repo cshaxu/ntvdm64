@@ -238,3 +238,42 @@ int cvidc_vga_select_checks(void)
     fprintf(stderr,"VGA_SCANOUT errors=%u\n",errors);
     return errors != 0;
 }
+
+extern void vga_extn_outb(io_addr, half_word);
+extern void draw_v7ptr(void);
+static unsigned pointer_x, pointer_y;
+static void capture_pointer(sys_addr pattern, word x, word y)
+{
+    (void)pattern;
+    pointer_x = x;
+    pointer_y = y;
+}
+
+int cvidc_v7_pointer_checks(void)
+{
+    unsigned seq, chain, colour, x, failures = 0;
+    void (*saved)() = paint_v7ptr;
+    paint_v7ptr = capture_pointer;
+    extensions_controller.cursor_attrs.as_bfld.pointer_enable = 1;
+    extensions_controller.ptr_vert_posn_lo = 6;
+    for (seq = 0; seq < 2; ++seq)
+    for (chain = 0; chain < 2; ++chain)
+    for (colour = 0; colour < 2; ++colour) {
+        sequencer.address.as.abyte = 0xfc;
+        vga_extn_outb(0x3c5, (IU8)(seq ? 0x20 : 0));
+        vga_seq_mem_mode(0x3c5, (IU8)(chain ? 14 : 6));
+        vga_gc_mode(0x3cf, (IU8)(colour ? 0x40 : 0));
+        if (!!get_chain4_mode() != chain || !!get_seq_chain4_mode() != seq ||
+            !!get_256_colour_mode() != colour) ++failures;
+        for (x = 16; x < 18; ++x) {
+            pointer_x = pointer_y = 0;
+            extensions_controller.ptr_horiz_posn_lo = (IU8)x;
+            draw_v7ptr();
+            if (pointer_x != (seq && colour ? x/2 : x) || pointer_y != 6) ++failures;
+        }
+    }
+    extensions_controller.cursor_attrs.as_bfld.pointer_enable = 0;
+    paint_v7ptr = saved;
+    fprintf(stderr, "V7_POINTER cases=16 failures=%u\n", failures);
+    return failures != 0;
+}

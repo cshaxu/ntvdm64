@@ -3541,3 +3541,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P99](evidence/t495-s17-p99.md) covers CHAIN2 text stride and split/wrap controls.
 - [T495 S17 P100](evidence/t495-s17-p100.md) covers EGA mask and CHAIN2 BIOS controls.
 - [T495 S17 P101](evidence/t495-s17-p101.md) covers VGA mode selection, BIOS pixels and cursor ranges.
+- [T495 S17 P102](evidence/t495-s17-p102.md) covers V7 and virtual VGA state.

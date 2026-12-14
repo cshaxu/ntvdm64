@@ -424,3 +424,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P101
 
 [VGA display selection](../etc/evidence/t495-s17-p101.md) restored two predicates. Ledger 3384 / 34759, retained 1849 / 8808. Single publication by owner instruction. S17 continues in P102.
+
+## Reopened P102
+
+[V7 controls](../etc/evidence/t495-s17-p102.md) verified five points with EGA dispatch open. Ledger 3384 / 34759, retained 1849 / 8808. Single publication by owner instruction. S17 continues in P103.

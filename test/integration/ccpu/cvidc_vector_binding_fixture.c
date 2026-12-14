@@ -217,6 +217,7 @@ static LONG report_rule_exception(EXCEPTION_POINTERS *exception)
 /* SoftPC 8c27a3b6 independent plane oracle, bound to local real providers. */
 extern int cvidc_bios_pixel_checks(IU8 *planes);
 extern int cvidc_cursor_checks(void);
+extern int cvidc_v7_pointer_checks(void);
 extern int cvidc_vga_select_checks(void);
 extern int cvidc_bios_store_checks(IU8 *planes);
 extern int cvidc_legacy_plane_enable(IU8 *planes);
@@ -1209,6 +1210,7 @@ int main(void)
         CHECK(cvidc_bios_pixel_checks(planes)==0);
         CHECK(cvidc_cursor_checks()==0);
         CHECK(cvidc_vga_select_checks()==0);
+        CHECK(cvidc_v7_pointer_checks()==0);
     }
     CHECK(check_original_accessors()==0);
     memset(Gdp,0,65536); setup_vga_globals();

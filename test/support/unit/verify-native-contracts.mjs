@@ -490,6 +490,7 @@ const profiles = {
         inOutput: true, evidence: true, timeout: 60000,
         frozenInputs: ['src/mvdm-host/softpc.new/base/video/egwrtm12.c',
             'src/mvdm-host/softpc.new/base/video/egawrtm0.c', 'src/mvdm-host/softpc.new/base/video/ega_writ.c',
+            'src/mvdm-host/softpc.new/base/video/ega_prts.c', 'src/mvdm-host/softpc.new/base/video/v7_ports.c',
             'src/mvdm-host/softpc.new/base/video/vga_prts.c', 'src/mvdm-host/softpc.new/base/video/vga_mode.c',
             'src/mvdm-host/softpc.new/base/video/ega_mode.c', 'src/mvdm-host/softpc.new/base/video/video.c', 'src/mvdm-host/softpc.new/base/video/ega_read.c', 'tools/mvdm-templates/render.cmake',
             ...fs.readdirSync(path.join(repo, 'src/mvdm-templates/new/cvidc'))
@@ -498,7 +499,7 @@ const profiles = {
             /MOVES cases=512 failed=0/, /CHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000/,
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/,
             /BIOS_CHAIN2 cases=68 failures=0/, /BIOS_PIXEL cases=128 failures=0/,
-            /CURSOR cases=33792 errors=0/, /VGA_SCANOUT errors=0/ ] }]
+            /CURSOR cases=33792 errors=0/, /VGA_SCANOUT errors=0/, /V7_POINTER cases=16 failures=0/ ] }]
     },
     ...Object.fromEntries(['page', 'span'].map(kind => {
         const image = 'ccpu-x87-' + kind + '-test';
