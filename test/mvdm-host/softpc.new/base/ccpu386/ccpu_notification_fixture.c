@@ -10,7 +10,20 @@ typedef int IBOOL;
 #define VOID void
 #define IFN0() (void)
 #define IFN1(type, name) (type name)
+
+/* Count atomic takes per thread without serializing competing consumers. */
+static __declspec(thread) unsigned atomic_takes;
+static LONG counted_and(volatile LONG *word, LONG mask)
+{
+    ++atomic_takes;
+    return InterlockedAnd(word, mask);
+}
+
+#pragma push_macro("InterlockedAnd")
+#undef InterlockedAnd
+#define InterlockedAnd counted_and
 #include "notification_body.inc"
+#pragma pop_macro("InterlockedAnd")
 
 typedef struct lane {
     IUM32 mask;
@@ -42,6 +55,12 @@ int main(void)
     unsigned i, round;
     int result = 1;
     DWORD exit_code;
+    if (c_cpu_take_event(CPU_HW_INT_MASK) || atomic_takes != 0) goto done;
+    c_cpu_raise_event(CPU_SIGIO_EXCEPTION_MASK);
+    if (c_cpu_take_event(CPU_HW_INT_MASK) || atomic_takes != 0) goto done;
+    if (!c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK) || atomic_takes != 1) goto done;
+    if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK) || atomic_takes != 1) goto done;
+
     c_cpu_raise_event(all);
     /* The XP helper has no concurrent caller. Timer delivery uses take_event. */
     clear_any_thingies();

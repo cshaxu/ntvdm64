@@ -3542,3 +3542,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P100](evidence/t495-s17-p100.md) covers EGA mask and CHAIN2 BIOS controls.
 - [T495 S17 P101](evidence/t495-s17-p101.md) covers VGA mode selection, BIOS pixels and cursor ranges.
 - [T495 S17 P102](evidence/t495-s17-p102.md) covers V7 and virtual VGA state.
+- [T495 S17 P103](evidence/t495-s17-p103.md) covers GC8 dispatch and CCPU event polling.

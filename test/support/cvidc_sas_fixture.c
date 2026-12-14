@@ -277,3 +277,50 @@ int cvidc_v7_pointer_checks(void)
     fprintf(stderr, "V7_POINTER cases=16 failures=%u\n", failures);
     return failures != 0;
 }
+
+#include "ios.h"
+extern void vga_gc_mask(io_addr, half_word), vga_gc_mask_ff(io_addr, half_word);
+extern void ega_gc_mask_ff(io_addr, half_word);
+extern void (*ega_gc_regs[])(io_addr, half_word);
+static void ignore_font(int index) { (void)index; }
+
+int cvidc_gc8_ports(void)
+{
+    VIDEOFUNCS video = {0}, *saved = working_video_funcs;
+    unsigned round, m, failures = 0;
+    video.free_font = ignore_font;
+    working_video_funcs = &video;
+    video_adapter = VGA;
+    io_init();
+    for (round = 0; round < 2; ++round) {
+        vga_init();
+        if (ega_gc_regs[8] != vga_gc_mask_ff) ++failures;
+        for (m = 0; m < 256; ++m) {
+            if (round) outw(EGA_GC_INDEX, (IU16)((m << 8) | 8));
+            else {
+                outb(EGA_GC_INDEX, 8);
+                outb(EGA_GC_DATA, (IU8)m);
+            }
+            if (getVideobit_prot_mask() != m * 0x01010101u ||
+                ega_gc_regs[8] != (m == 255 ? vga_gc_mask_ff : vga_gc_mask)) ++failures;
+        }
+        /* INT 10h/1Ch restores the nine GC registers in index order. */
+        for (m = 0; m < 9; ++m) {
+            outb(EGA_GC_INDEX, (IU8)m);
+            outb(EGA_GC_DATA, (IU8)(m == 8 ? 0x55 : 0));
+        }
+        if (getVideobit_prot_mask() != 0x55555555u || ega_gc_regs[8] != vga_gc_mask) ++failures;
+        outw(EGA_GC_INDEX, 0xff08);
+        if (getVideobit_prot_mask() != 0xffffffffu || ega_gc_regs[8] != vga_gc_mask_ff) ++failures;
+        vga_term();
+        /* The EGA table is visible again only with the ports disconnected. */
+        if (ega_gc_regs[8] != ega_gc_mask_ff) ++failures;
+        outb(EGA_GC_INDEX, 8);
+        outb(EGA_GC_DATA, 0x45);
+        outw(EGA_GC_INDEX, 0x2708);
+        if (getVideobit_prot_mask() != 0xffffffffu) ++failures;
+    }
+    working_video_funcs = saved;
+    fprintf(stderr, "VGA_GC8 ports=512 cycles=2 failures=%u\n", failures);
+    return failures != 0;
+}

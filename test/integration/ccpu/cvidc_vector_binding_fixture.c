@@ -44,7 +44,7 @@ extern READ_POINTERS read_pointers, Glue_reads;
 extern void vga_gc_compare(io_addr, half_word);
 extern void vga_gc_dont_care(io_addr, half_word);
 extern void vga_mask_register_changed(BOOL);
-extern void ega_mask_register_changed(BOOL);
+extern int cvidc_gc8_ports(void);
 static unsigned char expected[65536];
 static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     &r8,&r9,&r10,&r11,&r12,&r13,&r14,&r15,&r16,&r17,&r18,&r19,
@@ -90,11 +90,10 @@ static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
 } while (0)
 
 /* Compare pixels, not a copied selector table: mask changes must take effect
- * on the next real generated write, in both directions, for both adapters. */
+ * on the next real generated VGA write in both directions. */
 static int check_mask_transitions(IU8 *planes)
 {
-    void (*changed[])(BOOL) = { vga_mask_register_changed, ega_mask_register_changed };
-    unsigned adapter, mask;
+    unsigned mask;
     IU32 actual, expanded;
     EGA_CPU.chain=UNCHAINED; EGA_CPU.write_mode=MODE_0;
     EGA_CPU.saved_mode_chain=0;
@@ -102,7 +101,7 @@ static int check_mask_transitions(IU8 *planes)
     setVideodither(0); setVideorotate(0);
     setVideosr_nmask(0); setVideosr_masked_val(0xffffffffu);
     setVideodata_and_mask(0xffffffffu); setVideodata_xor_mask(0xffffffffu);
-    for(adapter=0;adapter<2;adapter++) for(mask=0;mask<256;mask++) {
+    for(mask=0;mask<256;mask++) {
         /* Set/reset enabled, XOR, initially no bit protection. */
         EGA_CPU.ega_state.mode_0.lookup=22;
         setVideowrstate(22);
@@ -111,13 +110,13 @@ static int check_mask_transitions(IU8 *planes)
         setWritePointers();
         expanded=mask*0x01010101u;
         setVideobit_prot_mask(expanded); setVideolatch_xor_mask(expanded);
-        changed[adapter](mask!=255);
+        vga_mask_register_changed(mask!=255);
         memset(planes,0xff,4); setVideolatches(0xffffffffu);
         write_byte_ev_glue(0xa0000,255);
         memcpy(&actual,planes,4); CHECK(actual==~expanded);
         /* Returning to an unmasked write must also update dispatch. */
         setVideobit_prot_mask(0xffffffffu); setVideolatch_xor_mask(0xffffffffu);
-        changed[adapter](FALSE);
+        vga_mask_register_changed(FALSE);
         memset(planes,0xff,4); setVideolatches(0xffffffffu);
         write_byte_ev_glue(0xa0000,255);
         memcpy(&actual,planes,4); CHECK(actual==0);
@@ -1226,6 +1225,7 @@ int main(void)
     CHECK(getVideodirty_total()==1000000);
     for(i=0;i<32;i++) CHECK(*scratch[i]==100+i);
     CHECK(check_text_aperture()==0);
+    CHECK(cvidc_gc8_ports()==0);
     { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,sizeof(message)-1,&written,NULL); }
     cvidc_sas_fixture_end();

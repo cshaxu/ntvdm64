@@ -65,6 +65,18 @@ mov dx,marker
 mov ah,9
 int 21h
 %ifdef W31_FULLSCREEN_ROUNDTRIP
+%ifdef W95_INSTANCE_WITNESS
+; The observer sends R only after the Win16 task closes RETURN.FOC.
+; Yield the DOS VM while waiting so the writer can finish.
+.check_r:
+mov ah,1
+int 16h
+jnz .read_r
+mov ax,1680h
+int 2fh
+jmp .check_r
+.read_r:
+%endif
 xor ah,ah
 int 16h
 cmp al,'r'

@@ -428,3 +428,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P102
 
 [V7 controls](../etc/evidence/t495-s17-p102.md) verified five points with EGA dispatch open. Ledger 3384 / 34759, retained 1849 / 8808. Single publication by owner instruction. S17 continues in P103.
+
+## Reopened P103
+
+[GC8 and polling](../etc/evidence/t495-s17-p103.md) restored X08363 and reduced empty atomic operations in X00844. Ledger 3383 / 34757, retained 1848 / 8806. Single publication by owner instruction. S17 continues in P104.

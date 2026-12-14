@@ -263,8 +263,8 @@ LOCAL VOID c_cpu_raise_event IFN1(IUM32, mask)
 
 LOCAL IBOOL c_cpu_take_event IFN1(IUM32, mask)
 {
-   return ((IUM32)InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
-      (LONG)~mask) & mask) != 0;
+   return (cpu_interrupt_map & mask) && ((IUM32)InterlockedAnd(
+      (volatile LONG *)&cpu_interrupt_map, (LONG)~mask) & mask) != 0;
 #line 252
 }
 
