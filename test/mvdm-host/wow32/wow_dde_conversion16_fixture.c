@@ -10,9 +10,11 @@ typedef struct {WORD Msg,Format,Flags;HAND16 h16;} DDEINFO,*PDDEINFO;
 typedef struct {short mm,xExt,yExt;HAND16 hMF;} METAFILEPICT16,*LPMETAFILEPICT16;
 typedef struct {WORD status,cfFormat;HAND16 Value;} DDEDATA16;
 typedef struct {HAND16 h[3];unsigned count;} DDECONVERSION,*PDDECONVERSION;
+#define DDE_PACKET 8
 #define DDE_METAFILE 4
 static BYTE guest[32][64],live[32];
 static unsigned next_handle,allocs,fail_alloc,marks,fail_mark,invalid;
+static unsigned parents;
 static BOOL draw;
 static BYTE packet[64];
 static METAFILEPICT meta;
@@ -22,7 +24,13 @@ static void *view(VPVOID v){if(v>=32||!live[v])++invalid;return guest[v%32];}
 static VPVOID lock16(HAND16 h,void *size){(void)size;if(!h||!live[h])++invalid;return h;}
 static void release16(VPVOID v){if(!v||!live[v])++invalid;else live[v]=0;}
 static HAND16 copy16(int size,LPBYTE data){HAND16 h=0;(void)data;alloc16(0,size,&h);return h;}
-static BOOL add(HAND16 to,HAND16 from,HAND16 h,HANDLE n,PDDEINFO info){(void)to;(void)from;(void)n;(void)info;return h&&++marks!=fail_mark;}
+static BOOL add(HAND16 to,HAND16 from,HAND16 h,HANDLE n,PDDEINFO info){
+ if(info->Flags==DDE_PACKET){
+  ++parents;
+  if(to!=1||from!=2||n!=packet||info->h16||!live[h])++invalid;
+ }
+ return h&&++marks!=fail_mark;
+}
 static BOOL track(PDDECONVERSION c,HAND16 t,HAND16 f,HAND16 h,HANDLE n,PDDEINFO i){if(!add(t,f,h,n,i))return FALSE;c->h[c->count++]=h;return TRUE;}
 static void rollback(PDDECONVERSION c,HAND16 t,HAND16 f){(void)t;(void)f;while(c->count)release16(c->h[--c->count]);}
 static void fixmeta(LPMETAFILEPICT a,LPMETAFILEPICT16 b){b->mm=(short)a->mm;b->xExt=(short)a->xExt;b->yExt=(short)a->yExt;b->hMF=0;}
@@ -49,18 +57,32 @@ static void fixmeta(LPMETAFILEPICT a,LPMETAFILEPICT16 b){b->mm=(short)a->mm;b->x
 #define DDETrackhandle track
 #define DDERollback16 rollback
 #include "conversion16-body.h"
+
 int main(void){
- unsigned which,errors=0;
- for(which=0;which<4;++which){
-  DDEINFO info={WM_DDE_DATA,0,0,0};DDECONVERSION c={0};HAND16 result;
+ static const struct {WORD message,format;BOOL draw;unsigned handles;} cases[]={
+  {WM_DDE_DATA,CF_METAFILEPICT,FALSE,3},{WM_DDE_POKE,CF_METAFILEPICT,FALSE,3},
+  {WM_DDE_DATA,CF_TEXT,FALSE,1},{WM_DDE_POKE,CF_TEXT,FALSE,1},
+  {WM_DDE_DATA,CF_DIB,FALSE,2},{WM_DDE_POKE,CF_DIB,FALSE,2},
+  {WM_DDE_DATA,CF_METAFILEPICT,TRUE,3},{WM_DDE_POKE,CF_METAFILEPICT,TRUE,2}
+ };
+ unsigned mode,which,errors=0;
+ for(mode=0;mode<ARRAYSIZE(cases);mode++)for(which=0;which<7;which++){
+  DDEINFO info={cases[mode].message,0,0,0};HAND16 result;
   memset(guest,0,sizeof guest);memset(live,0,sizeof live);memset(packet,0,sizeof packet);
-  next_handle=allocs=marks=invalid=0;fail_mark=which==1?1:which==2?2:0;fail_alloc=which==3?2:0;draw=FALSE;
-  ((DDEDATA *)packet)->cfFormat=CF_METAFILEPICT;
+  next_handle=allocs=marks=invalid=parents=0;fail_mark=which<4?which:0;fail_alloc=which>=4?which-3:0;draw=cases[mode].draw;
+  ((DDEDATA *)packet)->cfFormat=cases[mode].format;
   *(HANDLE *)((DDEDATA *)packet)->Value=&meta;
   meta.mm=1;meta.xExt=2;meta.yExt=3;meta.hMF=(HMETAFILE)1;
-  result=DDECopyhData16(1,2,packet,&info,&c);
-  printf("case=%u result=%u live=%u invalid_after_release=%u marks=%u\n",which,result,live_count(),invalid,marks);
-  if(invalid||(!which&&!result)||(which&&(result||live_count())))++errors;
+  result=DDECopyhData16(1,2,packet,&info);
+  printf("case=%u which=%u h=%u live=%u invalid=%u marks=%u parents=%u\n",mode,which,result,live_count(),invalid,marks,parents);
+  {
+   unsigned count=cases[mode].handles;
+   unsigned ok=(!fail_mark||fail_mark>count)&&(!fail_alloc||fail_alloc>count);
+   /* Only the nested metafile can fail after a child was published. */
+   unsigned expected_marks=fail_alloc&&fail_alloc<=count ? (fail_alloc==3 ? 1 : 0) : fail_mark&&fail_mark<=count ? fail_mark : count;
+   unsigned expected_parent=expected_marks==count;
+   if(invalid||!!result!=ok||live_count()!=ok*count||marks!=expected_marks||parents!=expected_parent){++errors;printf("FAIL mode=%u case=%u\n",mode,which);}
+  }
  }
  printf("conversion16_errors=%u guest_proof=0\n",errors);return errors?1:0;
 }

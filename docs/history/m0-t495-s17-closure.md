@@ -436,3 +436,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P104
 
 [WOW input controls](../etc/evidence/t495-s17-p104.md) retired X06497 and verified 15 retained points. Ledger 3382 / 34751, retained 1847 / 8802. Single publication by owner instruction. S17 continues in P105.
+
+## Reopened P105
+
+[DDE packet controls](../etc/evidence/t495-s17-p105.md) retired nine points and split a header block. Ledger 3374 / 34733, retained 1839 / 8787. Dual publication resumed. S17 continues in P106.

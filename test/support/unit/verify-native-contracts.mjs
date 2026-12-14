@@ -552,7 +552,7 @@ const profiles = {
             conversion16: /conversion16_errors=0 guest_proof=0/,
             conversion32: /conversion32_errors=0 guest_proof=0/
         }).map(([name, marker]) => ({ name, image: 'wow-dde-' + name, marker, reject: /^FAIL /m,
-            ...(name.startsWith('conversion') ? { lineCount: 4 } : {}) })),
+            ...(name.startsWith('conversion') ? { lineCount: name === 'conversion16' ? 56 : 4 } : {}) })),
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-copydata-lifetime': {

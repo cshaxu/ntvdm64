@@ -2454,14 +2454,11 @@ BOOL FASTCALL WM32DDEData(LPWM32MSGPARAMEX lpwm32mpex)
                                        (HANDLE) lLo)) {
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
         } else {
-            DDECONVERSION Conversion;
-            Conversion.Count = 0;
-#line 2422
             DdeInfo.Msg = LOW(lpwm32mpex->uMsg);
             h16 = DDECopyhData16((HAND16)GETHWND16(lpwm32mpex->hwnd),
                                  (HAND16)lpwm32mpex->Parm16.WndProc.wParam,
                                  (HANDLE) lLo,
-                                 &DdeInfo, &Conversion);
+                                 &DdeInfo);
 
             //
             // If we could not allocate 16 bit memory, then return NULL to the
@@ -2469,8 +2466,6 @@ BOOL FASTCALL WM32DDEData(LPWM32MSGPARAMEX lpwm32mpex)
             //
 
             if (!h16) {
-Error:
-#line 2434
                 if (fThunkDDEmsg) {
                     FreeDDElParam(lpwm32mpex->uMsg, lpwm32mpex->lParam);
                 }
@@ -2481,18 +2476,6 @@ Error:
             }
 
 
-            DdeInfo.Flags = DDE_PACKET;
-            DdeInfo.h16 = 0;
-            if (!DDEAddhandle((HAND16)GETHWND16(lpwm32mpex->hwnd),
-                         (HAND16)lpwm32mpex->Parm16.WndProc.wParam,
-                         h16,
-                         (HANDLE) lLo,
-                         &DdeInfo)) {
-                DDERollback16(&Conversion, (HAND16)GETHWND16(lpwm32mpex->hwnd),
-                              (HAND16)lpwm32mpex->Parm16.WndProc.wParam);
-                GlobalUnlockFree16(GlobalLock16(h16, NULL));
-                goto Error;
-            }
 #line 2451
 
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
@@ -2559,14 +2542,11 @@ BOOL FASTCALL WM32DDEPoke(LPWM32MSGPARAMEX lpwm32mpex)
                                 (HANDLE) lLo)) {
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;
         } else {
-            DDECONVERSION Conversion;
-            Conversion.Count = 0;
-#line 2516
             DdeInfo.Msg = LOW(lpwm32mpex->uMsg);
             h16 = DDECopyhData16((HAND16)GETHWND16(lpwm32mpex->hwnd),
                                  (HAND16)lpwm32mpex->Parm16.WndProc.wParam,
                                  (HANDLE) lLo,
-                                 &DdeInfo, &Conversion);
+                                 &DdeInfo);
 
 
             //
@@ -2575,8 +2555,6 @@ BOOL FASTCALL WM32DDEPoke(LPWM32MSGPARAMEX lpwm32mpex)
             //
 
             if (!h16) {
-Error:
-#line 2529
                 if (fThunkDDEmsg) {
                     FreeDDElParam(lpwm32mpex->uMsg, lpwm32mpex->lParam);
                 }
@@ -2585,18 +2563,6 @@ Error:
                 return (0);
             }
 
-            DdeInfo.Flags = DDE_PACKET;
-            DdeInfo.h16 = 0;
-            if (!DDEAddhandle((HAND16)GETHWND16(lpwm32mpex->hwnd),
-                         (HAND16)lpwm32mpex->Parm16.WndProc.wParam,
-                         h16,
-                         (HANDLE) lLo,
-                         &DdeInfo)) {
-                DDERollback16(&Conversion, (HAND16)GETHWND16(lpwm32mpex->hwnd),
-                              (HAND16)lpwm32mpex->Parm16.WndProc.wParam);
-                GlobalUnlockFree16(GlobalLock16(h16, NULL));
-                goto Error;
-            }
 #line 2544
 
             LOW(lpwm32mpex->Parm16.WndProc.lParam) = h16;

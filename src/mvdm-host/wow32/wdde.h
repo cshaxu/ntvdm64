@@ -113,7 +113,8 @@ BOOL    DDEAddhandle(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 hMem16, HANDLE hMe
 BOOL    DDETrackhandle(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd, HAND16 hMem16, HANDLE hMem32, PDDEINFO pDdeInfo);
 VOID    DDERollback16(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd);
 VOID    DDERollback32(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd);
-HAND16  DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDdeInfo, PDDECONVERSION pConversion);
+#line 101
+HAND16  DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDdeInfo);
 HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pDdeInfo, PDDECONVERSION pConversion);
 BOOL    W32MarkDDEHandle (HAND16 hMem16);
 #line 104

@@ -1,0 +1,260 @@
+{
+  "decisions": {
+    "X06530": "Restore XP copy API. The 16-bit conversion record is private to one copy and its final packet registration.",
+    "X06778": "Restore XP copy API. The 16-bit conversion record is private to one copy and its final packet registration.",
+    "X06779": "Restore XP copy API. The 16-bit conversion record is private to one copy and its final packet registration.",
+    "X06784": "Restore XP copy API. The 16-bit conversion record is private to one copy and its final packet registration.",
+    "X06785": "Restore XP copy API. The 16-bit conversion record is private to one copy and its final packet registration.",
+    "X06531": "A local conversion record and failure flag distinguish successful field conversion from a packet containing an unpublished nested handle.",
+    "X06532": "DIB copy or child registration failure must release any acquired child and reject the outer packet.",
+    "X06533": "MSDraw POKE embeds a metafile descriptor. Its separate metafile handle must be tracked before the outer packet.",
+    "X06534": "Ordinary metafile descriptors and their nested metafiles register separately. The second failure retires the first registration.",
+    "X06535": "Ordinary metafile descriptors and their nested metafiles register separately. The second failure retires the first registration.",
+    "X06536": "Failed nested descriptor allocation must reject the outer packet. XP returned a partially converted packet.",
+    "X06537": "One final packet registration after GlobalUnlock. Reverse child publication and free the packet on either conversion or registration failure.",
+    "X06556": "Partial review. Restore XP line 101 and keep child tracking and rollback declarations. Reverse conversion remains open.",
+    "X12460": "Split from X06556 by the restored XP prototype. The 32-bit copy and mark status declarations remain under review.",
+    "X06780": "Restore XP copy failure branches. Packet failure now returns zero from the same conversion, removing the second error entry.",
+    "X06782": "Restore XP copy failure branches. Packet failure now returns zero from the same conversion, removing the second error entry.",
+    "X06786": "Restore XP copy failure branches. Packet failure now returns zero from the same conversion, removing the second error entry.",
+    "X06788": "Restore XP copy failure branches. Packet failure now returns zero from the same conversion, removing the second error entry.",
+    "X06781": "Remove XP duplicate outer publication. A second add would register an already published packet and disturb rollback.",
+    "X06787": "Remove XP duplicate outer publication. A second add would register an already published packet and disturb rollback."
+  },
+  "controls": {
+    "xp": {
+      "total": 56,
+      "failures": 26,
+      "sha256": "d4dd2618cc478f8f0dcf522f32238bec2d65b523d0626924754c0807884484c3",
+      "failed_cases": [
+        "FAIL mode=0 case=1",
+        "FAIL mode=0 case=2",
+        "FAIL mode=0 case=3",
+        "FAIL mode=0 case=5",
+        "FAIL mode=0 case=6",
+        "FAIL mode=1 case=1",
+        "FAIL mode=1 case=2",
+        "FAIL mode=1 case=3",
+        "FAIL mode=1 case=5",
+        "FAIL mode=1 case=6",
+        "FAIL mode=2 case=1",
+        "FAIL mode=3 case=1",
+        "FAIL mode=4 case=1",
+        "FAIL mode=4 case=2",
+        "FAIL mode=4 case=5",
+        "FAIL mode=5 case=1",
+        "FAIL mode=5 case=2",
+        "FAIL mode=5 case=5",
+        "FAIL mode=6 case=1",
+        "FAIL mode=6 case=2",
+        "FAIL mode=6 case=3",
+        "FAIL mode=6 case=5",
+        "FAIL mode=6 case=6",
+        "FAIL mode=7 case=1",
+        "FAIL mode=7 case=2",
+        "FAIL mode=7 case=5"
+      ]
+    },
+    "live": {
+      "total": 56,
+      "failures": 0,
+      "sha256": "b9a3d8d95677b53dbc8121f3075d587cce0285e7e3cb363f04ec2ac9208611b3",
+      "failed_cases": []
+    },
+    "local": {
+      "total": 56,
+      "failures": 0,
+      "sha256": "b9a3d8d95677b53dbc8121f3075d587cce0285e7e3cb363f04ec2ac9208611b3",
+      "failed_cases": []
+    },
+    "lost": {
+      "total": 56,
+      "failures": 12,
+      "sha256": "d67507a2e70bfcdf0db10bbaf4a5026643bf2e3e348f7b50b0203ba1b00a1d28",
+      "failed_cases": [
+        "FAIL mode=0 case=2",
+        "FAIL mode=0 case=3",
+        "FAIL mode=0 case=6",
+        "FAIL mode=1 case=2",
+        "FAIL mode=1 case=3",
+        "FAIL mode=1 case=6",
+        "FAIL mode=4 case=2",
+        "FAIL mode=5 case=2",
+        "FAIL mode=6 case=2",
+        "FAIL mode=6 case=3",
+        "FAIL mode=6 case=6",
+        "FAIL mode=7 case=2"
+      ]
+    }
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "39398D2FD6A96DF0E856BBABCC2297551D26CC6B6E62E76C3EE15240460D9AAD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "FBD8393E2650DC7CBC55E3F70C90E13CEA50FF79FF0A3DCA8EF0250401353352"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "C7A9356A8AC4B667407867DE39CA7A19E21B2E7B8B8D8BD5E554770E204456E7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E4AB191404BDE6BBEFBE1C4DF960EF793BF4FF59EFFE17A1205FCD356D3C69F6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "21E8AB41EF542CBE2C197ADBFE7AB3A2FACE32D73DD6C7EB74841AB2B226630F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "C50BA9E5F05615346F6E8347A8A8CBA85473F6A18343A7B828694A1DBAA72D0C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "C36002EC90F365A4E4B990D5D6F0E73C7BEFC7C20C7808DB1B63DCB4C1445AA3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "C7A4AA0DF857C4E2F607A260D7EA166D614E5039B3773D0E7E29E83D5E506007"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8EFA5A0D4A06AE7E8EDA13A9A548E347087C5FFF777A45E1A7D5BF2107CB4827"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "56B168A1DA5347BE849AABF336C879FCDC7B4892F6E23483E3B2BD09AF7212E2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "2CD6F4A2EB5E4933E832C025B37BD414B706D399531B33C7EE19004DDC13DC74"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "08454778CFDD6382298B2D57356AEBEF4653F8BEB7E246CC05F92EF5883253ED"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "ADC4CC3A368FA5331E2D75EB671AB04BA458DE2A6CC855BA90B24245D5D8D841"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "E168673126CBB4A12AA7A28E1E7E092E1BD15CED6FCAD559F6A84248587EF222"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "E168673126CBB4A12AA7A28E1E7E092E1BD15CED6FCAD559F6A84248587EF222"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "39398D2FD6A96DF0E856BBABCC2297551D26CC6B6E62E76C3EE15240460D9AAD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "FBD8393E2650DC7CBC55E3F70C90E13CEA50FF79FF0A3DCA8EF0250401353352"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "C7A9356A8AC4B667407867DE39CA7A19E21B2E7B8B8D8BD5E554770E204456E7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "E4AB191404BDE6BBEFBE1C4DF960EF793BF4FF59EFFE17A1205FCD356D3C69F6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "21E8AB41EF542CBE2C197ADBFE7AB3A2FACE32D73DD6C7EB74841AB2B226630F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "C50BA9E5F05615346F6E8347A8A8CBA85473F6A18343A7B828694A1DBAA72D0C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "C36002EC90F365A4E4B990D5D6F0E73C7BEFC7C20C7808DB1B63DCB4C1445AA3"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "C7A4AA0DF857C4E2F607A260D7EA166D614E5039B3773D0E7E29E83D5E506007"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "8EFA5A0D4A06AE7E8EDA13A9A548E347087C5FFF777A45E1A7D5BF2107CB4827"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "56B168A1DA5347BE849AABF336C879FCDC7B4892F6E23483E3B2BD09AF7212E2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "2CD6F4A2EB5E4933E832C025B37BD414B706D399531B33C7EE19004DDC13DC74"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "08454778CFDD6382298B2D57356AEBEF4653F8BEB7E246CC05F92EF5883253ED"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "ADC4CC3A368FA5331E2D75EB671AB04BA458DE2A6CC855BA90B24245D5D8D841"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "E168673126CBB4A12AA7A28E1E7E092E1BD15CED6FCAD559F6A84248587EF222"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "E168673126CBB4A12AA7A28E1E7E092E1BD15CED6FCAD559F6A84248587EF222"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "E32A9831-3CA5-4575-BEFF-FD30B325E573",
+  "effective": {
+    "points": 1839,
+    "lines": 8787,
+    "proven": 951,
+    "verify": 699,
+    "held": 189
+  }
+}
