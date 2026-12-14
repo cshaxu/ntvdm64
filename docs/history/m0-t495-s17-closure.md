@@ -476,3 +476,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P114
 
 [WOW message ownership](../etc/evidence/t495-s17-p114.md) reviewed 13 points. Ledger 3373 / 34644, retained 1838 / 8702. S17 continues in P115.
+
+## Reopened P115
+
+[WOW idle dispatch and task exit](../etc/evidence/t495-s17-p115.md) reviewed 17 points. Ledger 3372 / 34642, retained 1837 / 8700. S17 continues in P116.

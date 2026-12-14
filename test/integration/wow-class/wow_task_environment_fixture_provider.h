@@ -18,7 +18,7 @@ VOID WINAPI wow_original_task_retire_async(void);
 VOID WINAPI WowOriginalFreeTask(PVOID);
 BOOL WINAPI wow_original_idle_registered(DWORD);
 BOOL WINAPI wow_original_separate_launch(void);
-LRESULT CALLBACK WowOriginalForegroundIdleHook(int, WPARAM, LPARAM);
+LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 BOOL __cdecl ntvdm_dpmi_initialize(void);
 static BOOL wow_fixture_bind_task_environment(void)
 {
@@ -30,7 +30,7 @@ static BOOL wow_fixture_bind_task_environment(void)
         WowOriginalFreeTask };
     static const wow_task_state_callbacks state = {
         wow_original_idle_registered, wow_original_separate_launch,
-        WowOriginalForegroundIdleHook };
+        WK32ForegroundIdleHook };
     return ntvdm_dpmi_initialize() &&
         wow_control_entry_bind(&fixture_control_entry_provider) &&
         wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider) &&

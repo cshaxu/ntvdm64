@@ -66,7 +66,7 @@ static LRESULT dispatch_idle(int code, WPARAM wp, LPARAM lp)
     return result;
 }
 
-LRESULT CALLBACK WK32ForegroundIdleHook(int code, WPARAM wp, LPARAM lp)
+LRESULT CALLBACK wow_user_foreground_idle_hook(int code, WPARAM wp, LPARAM lp)
 {
     LRESULT result;
     DWORD error;

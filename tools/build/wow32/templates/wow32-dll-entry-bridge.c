@@ -40,7 +40,7 @@ static const wow_class_client_provider class_client_provider = {
 static const wow_standard_class_provider class_provider = {
     GetStdClassNumber, wow_original_class_name, wow_original_class_atom, wow_original_class_capture, { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX } };
 static const wow_task_state_callbacks task_callbacks = {
-    wow_original_idle_registered, wow_original_separate_launch, WowOriginalForegroundIdleHook };
+    wow_original_idle_registered, wow_original_separate_launch, WK32ForegroundIdleHook };
 static const wow_hook_callbacks hook_callbacks = {
     wow_hook_capture_context, wow_hook_restore_context, wow_hook_query_type, WowOriginalStdHookProc };
 static const wow_common_dialog_callbacks dialog_callbacks = {

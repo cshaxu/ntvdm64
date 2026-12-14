@@ -45,7 +45,7 @@ ATOM WINAPI wow_original_class_atom(UINT);
 BOOL WINAPI wow_original_class_capture(LPCSTR, struct _UNICODE_STRING *);
 BOOL WINAPI wow_original_idle_registered(DWORD);
 BOOL WINAPI wow_original_separate_launch(void);
-LRESULT CALLBACK WowOriginalForegroundIdleHook(int, WPARAM, LPARAM);
+LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 void WINAPI wow_hook_capture_context(wow_hook_context *);
 void WINAPI wow_hook_restore_context(const wow_hook_context *);
 BOOL WINAPI wow_hook_query_type(INT, INT *);

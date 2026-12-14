@@ -34,9 +34,9 @@ static const wow_task_cleanup_provider task_cleanup_provider = {
 #include "wow_idle_hook_binding.h"
 extern BOOL WINAPI wow_original_idle_registered(DWORD);
 extern BOOL WINAPI wow_original_separate_launch(void);
-extern LRESULT CALLBACK WowOriginalForegroundIdleHook(int, WPARAM, LPARAM);
+extern LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 static const wow_task_state_callbacks task_callbacks = {
-    wow_original_idle_registered, wow_original_separate_launch, WowOriginalForegroundIdleHook };
+    wow_original_idle_registered, wow_original_separate_launch, WK32ForegroundIdleHook };
 #include "compat/include/wow32_provider_private.h"
 
 #include <stdio.h>

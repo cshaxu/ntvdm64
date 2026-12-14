@@ -1,0 +1,422 @@
+{
+  "decisions": {
+    "X06617": "precomp.h clears _X86_. The remote task context uses VDMCONTEXT for vcRemote and vcSave. Removing the local definition fails at vdmdbg.h:96. Removing the header instead fails on vcRemote. Preserve the selected layout without changing the WOW build profile.",
+    "X06618": "XP ntseapi.h is absent from the include closure (C1083). Letting _X86_ leak past vdmdbg.h compiles but drops the SYS32X86 KnownDLL lookup from the object. Hold the combined point until that lookup requirement is independently settled.",
+    "X06619": "Whole-WOW termination needs one permission before ExitVDM releases worker resources and ExitProcess consumes the selected status. ExitVDM also handles individual tasks and has no status argument. The local headers provide the idle observer and selected registry access.",
+    "X06625": "WK32GetNextVDMCommand skips an already running shared WOWEXEC without launching a task. The private selector in client vdm.c selects notify_started so exit_command reports startup before completion. Ordinary startup failure must not do this.",
+    "X06626": "The boot branch treats W32Thread return as fatal. The only generated return follows host_ExitThread and the linked provider unconditionally calls ExitThread. Queue XP fallback restoration in P116 after the frozen P115 Full.",
+    "X06627": "Restore XP WK32ForegroundIdleHook verbatim. The native observer belongs to Compat and has a separate registration site. Rename the observer and bind the unchanged guest callback directly. No new indirection.",
+    "X06628": "WK32WowSetIdleHook records intent using the current thread observer. The XP global registration cannot select the active worker task and bypasses callback admission and borrowing.",
+    "X06671": "W32FreeTask is called directly by two original paths. Both need prepare_exit before the original TD teardown. Taking the XP name for the body would bypass preparation or require replacing both callers. Keep the single definition split.",
+    "X06672": "Lifecycle initialization owns idle_observer and unhooks it on rollback or retirement. The TD holds that same borrowed handle. XP unhook would remove a second owner's live observer or unhook twice.",
+    "X06683": "Cancelling before interrupt dispatch must reopen the management close ticket. XP zero is also the successful forced-switch result and the completion wait cannot distinguish them.",
+    "X06684": "Cancelling after timeout clears the shared hung flag but still leaves the ticket open for retry. The completion wait only recognizes ERROR_CANCELLED as a refusal on a successful exit-code query.",
+    "X06685": "Accepting destruction after the second timeout ends the entire worker. Obtain authorization before ALL_TASKS and preserve XP status zero unless authorization overrides it.",
+    "X06686": "A missing task would require ticket cancellation but selector comparison uses ptd earlier. Neither the mock handler nor the return-value test proves this branch reachable. Hold for joint review of null and current-task dispatch.",
+    "X06689": "ExitKernel carries wExitCode across whole-worker authorization. XP ExitVDM is too early and ExitProcess alone cannot wait for the worker close grant.",
+    "X06690": "FatalExit carries f1 and must use the same worker close protocol even when invoked from a different WOW task. Keep original exit value on normal authorization.",
+    "X06693": "Worker-shared idle intent needs the live TD list and real thread handle. The provider also handles separate launch and startup cleanup. Hold the full block pending independent proof for early list access and cleanup predicates.",
+    "X06999": "WOWStartupFailed returns from a modal message then exits with failure. At this point the worker can be managed. Route through the same authorization before XP all-task completion."
+  },
+  "controls": {
+    "before.raw": [
+      "WOW_IDLE_HOOK_GUARD errors=0 calls=5 nested=1 exception=1 denied=2 foreign=2 retired=1 worker_shared=1",
+      "WOW_IDLE_NATIVE_CHAIN errors=0 next=2 registered_and_unregistered=1 direct_not_forwarded=1 trigger=private-queue foreground_notification=not-exercised"
+    ],
+    "after.raw": [
+      "WOW_IDLE_HOOK_GUARD errors=0 calls=5 nested=1 exception=1 denied=2 foreign=2 retired=1 worker_shared=1",
+      "WOW_IDLE_NATIVE_CHAIN errors=0 next=2 registered_and_unregistered=1 direct_not_forwarded=1 trigger=private-queue foreground_notification=not-exercised"
+    ],
+    "rollback.log": [
+      "WOW_IDLE_OBSERVER_LIFECYCLE errors=0 install_failures=3 live=0",
+      "WOW_INIT_ROLLBACK errors=0 failed_allocations=2 name_releases=2"
+    ],
+    "task-lifecycle.log": [
+      "WOW_USER_TASK_LIFECYCLE errors=0 native_direct=5"
+    ],
+    "task-close-result.log": [
+      "WOW_TASK_CLOSE_RESULT cancel=original-ticket reused-htask=1 serialized=1 success-reopen=0",
+      "WOW_TASK_CLOSE_FAILURES allocation wait thread query fast-arm=52 cycles=50 handles=54/54 balanced=1",
+      "WOW_TASK_CLOSE_RESULT cancel=original-ticket reused-htask=1 serialized=1 success-reopen=0"
+    ],
+    "page-domain.log": [
+      "WOW_PAGE_DOMAIN_LIFECYCLE_OK"
+    ],
+    "process-retirement.log": [
+      "WOW_PROCESS_RETIREMENT errors=0 startup-rollback/cleanup-atomic/task/object/class/refusal/retry/event/native checked"
+    ]
+  },
+  "map": [
+    "0001:00016bc0       _WK32ForegroundIdleHook@12 10017bc0 f   wkman.c.obj",
+    "0001:0007f470       _wow_user_foreground_idle_hook@12 10080470 f   wow_idle_hook_binding.c.obj",
+    "0001:0008741b       _host_ExitThread@4         1008841b f   ntvdm:ntvdm.exe",
+    "0003:00001128       __imp__host_ExitThread@4   100a3128     ntvdm:ntvdm.exe"
+  ],
+  "header_controls": {
+    "control/header": "O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\\vdmdbg.h(96): fatal error C1189: #error:  Unsupported excluded original configuration",
+    "headercheck/omit": "wkman.c(1757): error C2061: syntax error: identifier 'vcRemote'",
+    "headercheck/ntseapi": "wkman.c(30): fatal error C1083: Cannot open include file: 'ntseapi.h': No such file or directory"
+  },
+  "productionFiles": [
+    "src/compat/include/wow_idle_hook_binding.h",
+    "src/compat/include/wow_message_progress.h",
+    "src/compat/wow_idle_hook_binding.c",
+    "src/compat/wow_user_task_lifecycle.c",
+    "src/mvdm-host/wow32/wcommdlg.c",
+    "src/mvdm-host/wow32/wkman.c",
+    "src/mvdm-host/wow32/wmdisp32.c",
+    "src/mvdm-host/wow32/wmsg16.c",
+    "src/mvdm-host/wow32/wmsgcb.c",
+    "src/wow32-dll/include/wow_original_entry_points.h"
+  ],
+  "thread": [
+    "CCPU host WINAPI natural return and WOW owner OK",
+    "CCPU thread lifecycle normal-and-abnormal OK"
+  ],
+  "threadOwner": "0001:00004210       _host_ExitThread@4         00405210 f   original-softpc-host-fixture-roots:nt_thred.obj",
+  "quiet": {
+    "input": "7460626ec27ef69a1287ee974955e51a4c33c6c7b636daecd19dbb239985a216",
+    "output": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+    "setting": "Explorer/Tips/Show",
+    "old": 1,
+    "new": 0
+  },
+  "full": {
+    "full": {
+      "guest-media": [
+        true,
+        10179
+      ],
+      "native-monitor": [
+        true,
+        10472
+      ],
+      "console-input-batch": [
+        true,
+        24413
+      ],
+      "ntvdm-export-ordinals": [
+        true,
+        460
+      ],
+      "ntvdmd-live": [
+        true,
+        20655
+      ],
+      "rpc": [
+        true,
+        19499
+      ],
+      "native-gui": [
+        true,
+        19370
+      ],
+      "version-negatives": [
+        true,
+        1735
+      ],
+      "wow-frontiers": [
+        true,
+        65983
+      ],
+      "strict-dir": [
+        true,
+        12321
+      ],
+      "win30-enhanced": [
+        true,
+        78498
+      ],
+      "dos-install-drivers": [
+        true,
+        64308
+      ],
+      "modern-edit-return": [
+        true,
+        36745
+      ],
+      "Console-17": [
+        true,
+        49300
+      ],
+      "guest-audio": [
+        true,
+        113525
+      ],
+      "dos-redirector-netapi": [
+        true,
+        35238
+      ],
+      "win31-standard": [
+        true,
+        64862
+      ],
+      "cooked-return": [
+        true,
+        41886
+      ],
+      "Window-17": [
+        true,
+        46387
+      ],
+      "rapid-relaunch": [
+        true,
+        5005
+      ],
+      "interactive-relaunch": [
+        true,
+        8367
+      ],
+      "dos-vdd-devices": [
+        true,
+        41378
+      ],
+      "session-isolation": [
+        true,
+        9771
+      ],
+      "patch-relocation": [
+        true,
+        10798
+      ],
+      "retirement-wiring": [
+        true,
+        30244
+      ],
+      "keyb-tsr-exit": [
+        true,
+        7357
+      ],
+      "mixed-batch-hooks": [
+        true,
+        42583
+      ],
+      "nested-window-handoff": [
+        true,
+        8489
+      ],
+      "win31-desktop-audio": [
+        true,
+        109290
+      ],
+      "compat95-version": [
+        true,
+        88492
+      ],
+      "dos4gw-nesticle": [
+        true,
+        20585
+      ],
+      "compat95-xms": [
+        false,
+        10653
+      ],
+      "wow-native-launch": [
+        true,
+        29876
+      ],
+      "wow-sol-options": [
+        true,
+        29781
+      ],
+      "win95-desktop-audio": [
+        true,
+        166697
+      ]
+    },
+    "repeat": {
+      "compat95-xms": [
+        true,
+        18321
+      ],
+      "fatcmp95": [
+        true,
+        121601
+      ],
+      "guest-lfn": [
+        true,
+        28042
+      ]
+    }
+  },
+  "timing": {
+    "preparationMs": 1037,
+    "buildMs": 184655,
+    "executionMs": 82725,
+    "elapsedMs": 218280
+  },
+  "profiles": {
+    "spc486": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+    "spc386": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2"
+  },
+  "published": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "B6BA1DD20F7F148877C5D46DA143E9639E7B1ACC4303D502A798EC610B424220"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "779E06A2E962C81DF5C547C4AB254F3024A29B9F54856EDAB35BCD500704D850"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "DA410DF3C642271F951FB4B1E9A9A5D042FDDF0DD474685DEB6B72B0DEF4B9FD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "39C06F0D4F83F282891DEFE46C9CCA241C2D910EA213F93C558A355EB2E7D8F7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "A870449417E1DFAA440BCC282040C071FCB725FD704FE46770E3B7D43C23B3E0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "3B9FC95D43B01C3BAEB2428948B095FB41C263A3251FBA0D920AFAC9ED88C737"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "C0478A9A3BE64DB60370935F5ECAA365EBC0586A74E615A9C444E248778ACE84"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "68477C6896860D705A97F8CEAE4855400E647476F51464E14B862D1FDE54D13C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "109F41F6FCE41D0ED70F400649121B394E6A12E2EFC9889DD669F9E39C232202"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "5EB9D078F4AD0B712D6BC136E72A4E6F2EA8DC99EC6072D3C350AFF821843634"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "A749FE49BD5808D8A039DE07980D618604A9ACF371EAE65D894CDB952C3BEFBF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "01B5BE48EE4E68ED1CCF4DD3FB507C2ED74F3FB286F56E0230FE1A73F847BBA6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "5E9C2005187071CBFEABBC9EF28B821C751BCE4E3E05419053F8B1C73DCBAB93"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "463C832279D05F765A744BBBC0B68702DF7401C6A24432D8AAACFA7C7DB37311"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "463C832279D05F765A744BBBC0B68702DF7401C6A24432D8AAACFA7C7DB37311"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "B6BA1DD20F7F148877C5D46DA143E9639E7B1ACC4303D502A798EC610B424220"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "779E06A2E962C81DF5C547C4AB254F3024A29B9F54856EDAB35BCD500704D850"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "DA410DF3C642271F951FB4B1E9A9A5D042FDDF0DD474685DEB6B72B0DEF4B9FD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "39C06F0D4F83F282891DEFE46C9CCA241C2D910EA213F93C558A355EB2E7D8F7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "A870449417E1DFAA440BCC282040C071FCB725FD704FE46770E3B7D43C23B3E0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "3B9FC95D43B01C3BAEB2428948B095FB41C263A3251FBA0D920AFAC9ED88C737"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "C0478A9A3BE64DB60370935F5ECAA365EBC0586A74E615A9C444E248778ACE84"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "68477C6896860D705A97F8CEAE4855400E647476F51464E14B862D1FDE54D13C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "109F41F6FCE41D0ED70F400649121B394E6A12E2EFC9889DD669F9E39C232202"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "5EB9D078F4AD0B712D6BC136E72A4E6F2EA8DC99EC6072D3C350AFF821843634"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "A749FE49BD5808D8A039DE07980D618604A9ACF371EAE65D894CDB952C3BEFBF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "01B5BE48EE4E68ED1CCF4DD3FB507C2ED74F3FB286F56E0230FE1A73F847BBA6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "5E9C2005187071CBFEABBC9EF28B821C751BCE4E3E05419053F8B1C73DCBAB93"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "463C832279D05F765A744BBBC0B68702DF7401C6A24432D8AAACFA7C7DB37311"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "463C832279D05F765A744BBBC0B68702DF7401C6A24432D8AAACFA7C7DB37311"
+    ]
+  ],
+  "units": {
+    "test-support": 44,
+    "ctest": 170,
+    "addon": 33,
+    "native-contracts": 198,
+    "host-objects": 272,
+    "cpu-ctest-spc386": 170,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 75
+  },
+  "publication": "5D0AD022-2E7E-4FC5-9EE5-7C78CAEB2F98",
+  "effective": {
+    "points": 1837,
+    "lines": 8700,
+    "proven": 1059,
+    "verify": 577,
+    "held": 201
+  }
+}

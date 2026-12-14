@@ -33,12 +33,12 @@ extern BOOL WINAPI wow_bitmap_bind_provider(HBITMAP (WINAPI *)(HINSTANCE, LPCSTR
 #ifndef WOW_INITIAL_PUBLICATION_FIXTURE
 extern BOOL WINAPI wow_original_idle_registered(DWORD);
 extern BOOL WINAPI wow_original_separate_launch(void);
-extern LRESULT CALLBACK WowOriginalForegroundIdleHook(int, WPARAM, LPARAM);
+extern LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 /* The executable fixture bypasses WOW32 DLL attach. Register its real task
  * callbacks before a modal wait can enter xxxSleepTask's idle branch. */
 static const wow_task_state_callbacks fixture_task_state_callbacks = {
     wow_original_idle_registered, wow_original_separate_launch,
-    WowOriginalForegroundIdleHook };
+    WK32ForegroundIdleHook };
 extern BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD);
 extern VOID WINAPI wow_original_task_retire_async(void);
 extern VOID WINAPI WowOriginalFreeTask(PVOID);

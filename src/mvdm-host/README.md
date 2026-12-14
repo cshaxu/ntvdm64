@@ -1444,11 +1444,9 @@ Added state is one BOOL, one establishment assignment and one guarded use
 of the existing SETVDMSTACK macro. Guest unchanged. Runtime acceptance and
 publication remain subject to the S2 gates, not implied by this registration.
 
-MVDM-HOST-DIV-336 (T447 S2): rename only wkman.c's
-WK32ForegroundIdleHook definition to WowOriginalForegroundIdleHook. Its
-original body, registration, TD list and hIdleHook cleanup remain unchanged.
-The owned wow_idle_hook_binding.c supplies the original entry name, enforcing
-existing WOW task/borrow scopes and local registration before guest access.
+MVDM-HOST-DIV-336 (T447 S2, retired by T495 S17 P115). The XP callback
+retains its original name. The native observer wow_user_foreground_idle_hook
+owns task and borrow scopes and chains to other observers.
 Original taskman's IsHooked/xxxCallHook bindings now query that same original
 TD registration and invoke this original callback instead of constant absence.
 No second registry, scheduler, hook-server import or guest change. This

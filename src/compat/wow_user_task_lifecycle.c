@@ -554,7 +554,7 @@ BOOL WINAPI wow_user_task_lifecycle_init(wow_user_task_lifecycle *owner,
     /* Install on every task, not just the INT2F registrar: another task may
      * be the last one to wait. The original TD list still owns intent. */
     task->idle_observer = SetWindowsHookExA(WH_FOREGROUNDIDLE,
-        WK32ForegroundIdleHook, NULL, task->thread.native_thread_id);
+        wow_user_foreground_idle_hook, NULL, task->thread.native_thread_id);
     if (!task->idle_observer) goto done;
     /* Original InitTask initializes CLIENTINFO before acquiring execution.
      * Its handoff publishes this task's guest view; do not overwrite another

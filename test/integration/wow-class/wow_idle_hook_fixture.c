@@ -77,7 +77,7 @@ VOID WINAPI wow_user_borrow_leave_required(wow_user_borrow_scope *scope)
     CHECK(task_depth && task_depth == borrow_depth);
     --borrow_depth;
 }
-LRESULT CALLBACK WowOriginalForegroundIdleHook(int code, WPARAM wp, LPARAM lp)
+LRESULT CALLBACK WK32ForegroundIdleHook(int code, WPARAM wp, LPARAM lp)
 {
     ++calls;
     CHECK(code == HC_ACTION && wp == native_wp && lp == native_lp);
@@ -106,7 +106,7 @@ static LRESULT CALLBACK queue_trigger(int code, WPARAM wp, LPARAM lp)
     if (code == HC_ACTION && lp && ((MSG *)lp)->message == WM_APP + 1) {
         LRESULT result;
         native_wp = wp; native_lp = lp;
-        result = WK32ForegroundIdleHook(code, wp, lp);
+        result = wow_user_foreground_idle_hook(code, wp, lp);
         native_wp = 0; native_lp = 0;
         CHECK(result == 47);
         return result;
@@ -136,7 +136,7 @@ static DWORD WINAPI native_chain(void *argument)
     if (!desktop) goto done;
     if (!SetThreadDesktop(desktop)) { CHECK(FALSE); goto done; }
     PeekMessage(&message, NULL, 0, 0, PM_NOREMOVE);
-    idle = SetWindowsHookExA(WH_FOREGROUNDIDLE, WK32ForegroundIdleHook,
+    idle = SetWindowsHookExA(WH_FOREGROUNDIDLE, wow_user_foreground_idle_hook,
         NULL, GetCurrentThreadId());
     next = SetWindowsHookExA(WH_GETMESSAGE, next_idle, NULL, GetCurrentThreadId());
     first = SetWindowsHookExA(WH_GETMESSAGE, queue_trigger, NULL, GetCurrentThreadId());
@@ -169,9 +169,10 @@ int __cdecl main(int argc, char **argv)
     BOOL logic_only = argc == 2 && !strcmp(argv[1], "--logic-only");
     static const wow_task_state_callbacks provider = {
         wow_original_idle_registered, wow_original_separate_launch,
-        WowOriginalForegroundIdleHook
+        WK32ForegroundIdleHook
     };
     wow_task_state_callbacks other = provider;
+    CHECK(provider.idle != wow_user_foreground_idle_hook);
     CHECK(!wow_task_state_bind(NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_task_state_bind(&provider));
@@ -206,7 +207,7 @@ int __cdecl main(int argc, char **argv)
     second.hThread = (HANDLE)(ULONG_PTR)1;
     CHECK(wow_user_idle_hook_registered(thread.native_thread_id));
     CHECK(wow_user_idle_hook_registered(0));
-    (void)WK32ForegroundIdleHook(HC_ACTION, 0, 0);
+    (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(GetLastError() == 0xe0447015);
     nested = TRUE;
     wow_user_idle_hook_dispatch();
@@ -226,10 +227,10 @@ int __cdecl main(int argc, char **argv)
     wow_user_idle_hook_dispatch();
     deny_borrow = FALSE;
     foreign_context = TRUE;
-    (void)WK32ForegroundIdleHook(HC_ACTION, 0, 0);
+    (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     foreign_context = FALSE;
     thread.ptdb = NULL;
-    (void)WK32ForegroundIdleHook(HC_ACTION, 0, 0);
+    (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(calls == 4 && !task_depth && !borrow_depth);
     second.hIdleHook = NULL;
     CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
@@ -239,12 +240,12 @@ int __cdecl main(int argc, char **argv)
     first.hIdleHook = (HHOOK)(ULONG_PTR)2;
     CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
     CHECK(wow_user_idle_hook_registered(0));
-    (void)WK32ForegroundIdleHook(HC_ACTION, 0, 0);
+    (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     /* Original registration is worker-shared: a foreign live TD's intent
      * causes this selected task to receive INT 2F:1689. */
     CHECK(calls == 5 && !task_depth && !borrow_depth);
     first.hIdleHook = NULL;
-    (void)WK32ForegroundIdleHook(HC_ACTION, 0, 0);
+    (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(calls == 5 && !task_depth && !borrow_depth);
     fprintf(stderr, "WOW_IDLE_HOOK_GUARD errors=%u calls=%u nested=1 exception=1 denied=2 foreign=2 retired=1 worker_shared=1\n",
         errors, calls);

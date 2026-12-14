@@ -1177,7 +1177,7 @@ ULONG FASTCALL WK32OldYield(PVDMFRAME pFrame)
 
 --*/
 
-LRESULT CALLBACK WowOriginalForegroundIdleHook(int code, WPARAM wParam, LPARAM lParam)
+LRESULT CALLBACK WK32ForegroundIdleHook(int code, WPARAM wParam, LPARAM lParam)
 {
     PARM16  Parm16;
 
