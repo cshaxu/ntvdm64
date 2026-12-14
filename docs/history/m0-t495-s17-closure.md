@@ -600,3 +600,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P146
 
 [DSP and SFT](../etc/evidence/t495-s17-p146.md) save two effective lines. Effective 1826 / 8611. Dual CF76CA27, 1075 units. Win95 current DAT timeout and separate backup-hive desktop audio result recorded.
+
+## Reopened P147
+
+[DMA eligibility](../etc/evidence/t495-s17-p147.md) restores two XP intervals. Effective 1827 / 8573. Dual EF820AA4, 1075 units.

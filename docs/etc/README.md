@@ -3586,3 +3586,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P144](evidence/t495-s17-p144.md) narrows C-VID vector ownership.
 - [T495 S17 P145](evidence/t495-s17-p145.md) verifies physical DSP byte writes.
 - [T495 S17 P146](evidence/t495-s17-p146.md) covers DSP physical reads, COMPAT95 and Win16 receipts.
+- [T495 S17 P147](evidence/t495-s17-p147.md) restores XP DMA eligibility handling.

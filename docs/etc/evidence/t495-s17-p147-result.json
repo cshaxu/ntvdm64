@@ -1,0 +1,460 @@
+{
+  "base": "05a898819",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1263,
+    "held": 212,
+    "verify": 352
+  },
+  "effective": [
+    1827,
+    8573
+  ],
+  "physical": [
+    3103,
+    33204
+  ],
+  "withTemplates": [
+    3361,
+    34508
+  ],
+  "controls": {
+    "cmd": {
+      "486live": 0,
+      "486omit992": 24,
+      "486omit1155": 73,
+      "486omit1183": 55,
+      "486omit1190": 74,
+      "486omit1226": 34,
+      "486negative": 43,
+      "486overlap": 0,
+      "486auto": 0,
+      "486irq": 0,
+      "486reset": 0,
+      "486offset": 59,
+      "486addr": 70,
+      "386live": 0,
+      "386omit992": 24,
+      "386omit1155": 73,
+      "386omit1183": 55,
+      "386omit1190": 74,
+      "386omit1226": 34,
+      "386negative": 43,
+      "386overlap": 0,
+      "386auto": 0,
+      "386irq": 0,
+      "386reset": 0,
+      "386offset": 59,
+      "386addr": 70
+    },
+    "eoi": {
+      "486live": 0,
+      "486negative": 43,
+      "486overlap": 56,
+      "486auto": 0,
+      "486irq": 78,
+      "486reset": 0,
+      "386live": 0,
+      "386negative": 43,
+      "386overlap": 56,
+      "386auto": 0,
+      "386irq": 78,
+      "386reset": 0
+    },
+    "pair": {
+      "486live": 0,
+      "486early": 79,
+      "486pair": 0,
+      "486peer": 0,
+      "386live": 0,
+      "386early": 79,
+      "386pair": 0,
+      "386peer": 0
+    },
+    "pause": {
+      "486livepause": 0,
+      "486earlypause": 82,
+      "486pairpause": 0,
+      "486peerpause": 0,
+      "386livepause": 0,
+      "386earlypause": 82,
+      "386pairpause": 0,
+      "386peerpause": 0
+    },
+    "offsets": {
+      "486ok": 0,
+      "486small": 59,
+      "486large": 59,
+      "486raw": 58,
+      "386ok": 0,
+      "386small": 59,
+      "386large": 59,
+      "386raw": 58
+    },
+    "headers": {
+      "486h0": [
+        0,
+        []
+      ],
+      "486h14": [
+        2,
+        [
+          "(143): error C2061: syntax error: identifier 'DspHostOrigin'",
+          "(143): error C2059: syntax error: ';'",
+          "(143): error C2059: syntax error: ','",
+          "(144): error C2061: syntax error: identifier 'DspTransferStatus'",
+          "(144): error C2059: syntax error: ';'",
+          "(529): error C2061: syntax error: identifier 'DspCloseOutput'",
+          "(529): error C2059: syntax error: ';'",
+          "(529): error C2059: syntax error: '<parameter-list>'"
+        ]
+      ],
+      "486h28": [
+        0,
+        [
+          "(789): warning C4013: 'sas_PW8' undefined; assuming extern returning int",
+          "(1358): warning C4013: 'sas_PR8' undefined; assuming extern returning int"
+        ]
+      ],
+      "486h29": [
+        2,
+        [
+          "(141): error C2061: syntax error: identifier 'DspCompletionEvent'",
+          "(141): error C2059: syntax error: ';'",
+          "(557): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(634): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(634): warning C4013: 'add_q_event_t' undefined; assuming extern returning int",
+          "(635): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(636): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(666): error C2065: 'DspCompletionEvent': undeclared identifier"
+        ]
+      ],
+      "486h30": [
+        2,
+        [
+          "(596): warning C4013: 'cpu_interrupt' undefined; assuming extern returning int",
+          "(596): error C2065: 'CPU_SIGIO_EVENT': undeclared identifier"
+        ]
+      ],
+      "386h0": [
+        0,
+        []
+      ],
+      "386h14": [
+        2,
+        [
+          "(143): error C2061: syntax error: identifier 'DspHostOrigin'",
+          "(143): error C2059: syntax error: ';'",
+          "(143): error C2059: syntax error: ','",
+          "(144): error C2061: syntax error: identifier 'DspTransferStatus'",
+          "(144): error C2059: syntax error: ';'",
+          "(529): error C2061: syntax error: identifier 'DspCloseOutput'",
+          "(529): error C2059: syntax error: ';'",
+          "(529): error C2059: syntax error: '<parameter-list>'"
+        ]
+      ],
+      "386h28": [
+        0,
+        [
+          "(789): warning C4013: 'sas_PW8' undefined; assuming extern returning int",
+          "(1358): warning C4013: 'sas_PR8' undefined; assuming extern returning int"
+        ]
+      ],
+      "386h29": [
+        2,
+        [
+          "(141): error C2061: syntax error: identifier 'DspCompletionEvent'",
+          "(141): error C2059: syntax error: ';'",
+          "(557): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(634): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(634): warning C4013: 'add_q_event_t' undefined; assuming extern returning int",
+          "(635): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(636): error C2065: 'DspCompletionEvent': undeclared identifier",
+          "(666): error C2065: 'DspCompletionEvent': undeclared identifier"
+        ]
+      ],
+      "386h30": [
+        2,
+        [
+          "(596): warning C4013: 'cpu_interrupt' undefined; assuming extern returning int",
+          "(596): error C2065: 'CPU_SIGIO_EVENT': undeclared identifier"
+        ]
+      ]
+    }
+  },
+  "units": 1075,
+  "unitTiming": {
+    "preparationMs": 1317,
+    "buildMs": 160579,
+    "executionMs": 97473,
+    "elapsedMs": 207788
+  },
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 5,
+      "executionMs": 1726,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1878
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 7652,
+      "preparationMs": 635,
+      "executionMs": 8296,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 16725
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 24451,
+      "preparationMs": 2,
+      "executionMs": 28233,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 52831
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 23459,
+      "preparationMs": 133,
+      "executionMs": 17896,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 41630
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 39020,
+      "preparationMs": 53,
+      "executionMs": 21321,
+      "runs": 276,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "894B8EB61BE3EE734B1410FB4E02D4D77F5FECBAC9022C8226DC52614D9FA5AB"
+      },
+      "elapsedMs": 60541
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 7717,
+      "preparationMs": 347,
+      "executionMs": 7325,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 15537
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 43058,
+      "preparationMs": 44,
+      "executionMs": 6204,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 49448
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 15222,
+      "preparationMs": 12,
+      "executionMs": 6472,
+      "runs": 77,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "F68EC8BCB47334F699B0999BE11348926C3FA2A8912CAC000EA4CAF26AC38705"
+      },
+      "elapsedMs": 21856
+    }
+  ],
+  "definitions": {
+    "spc486-host_nt_sbdsp": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-tests_sound_dma_production": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc486-ccpu_ccpusas4": [
+      "/DSPC386",
+      "/DSPC486"
+    ],
+    "spc386-host_nt_sbdsp": [
+      "/DSPC386"
+    ],
+    "spc386-tests_sound_dma_production": [
+      "/DSPC386"
+    ],
+    "spc386-ccpu_ccpusas4": [
+      "/DSPC386"
+    ]
+  },
+  "packageId": "EF820AA4-6459-405E-8C40-CB6287A8352A",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "03DE0CAC59658D7213D95D130244E412866C4E1E9398C9E818B3BF03BBF30A74"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "E8909D8F66BBEB07C27B1D81EEC4F166BC1AC12422E140861D7238E5B427C9F4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "41CD73D34CAE2710722A0658354EED218300415F2014531DE8163EE1AADCC486"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "C62BF4DB5DCC093E5C49F870D65A53A484AA0BF218BFE80F53B16EA8EEAAEC9F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "477F51DAAF238E9774E40C0B0E5861D8EB58ACF3E7168A25E65693FD545353DD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "A84BF1F9DB30F41808A3AEBD2477713FE18ABB128DFA4AF67F5C38258737882F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "CD7C68CCD3E8FD43BF5DCFB7C94C428092EE662C7F4D994F96C84A9157A89E80"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "D792DF0C2C9A9F75534C20F9BD840CF1D3B8C87AEA10B38609B56451CE7FBFB0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C981A54BBB490E16F8F6E15BC01E1DA7335F468A5CB6FF05684D204E8E81A6BA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "9F9C100E393E403724FF13180EE603F659B51539F2DB5735E70092C3B1829C71"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "EED9CEFABDAEE2871BC41C68B88FC48572505E43A260692040B6E235423FFB54"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "4731354995C00EA21E94B446FF09A66EF5A7D8ECE1E897CC8E7A2EAF03AF3C96"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "9DAC80C37EE6A7F84AC6A188F7DEE2167D88245A69D336CB138DBEE476249F87"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "EFC2156673888B875D1823053DD6EC9447D16398169809C011916C4BCD28771C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "EFC2156673888B875D1823053DD6EC9447D16398169809C011916C4BCD28771C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "03DE0CAC59658D7213D95D130244E412866C4E1E9398C9E818B3BF03BBF30A74"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "E8909D8F66BBEB07C27B1D81EEC4F166BC1AC12422E140861D7238E5B427C9F4"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "41CD73D34CAE2710722A0658354EED218300415F2014531DE8163EE1AADCC486"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "C62BF4DB5DCC093E5C49F870D65A53A484AA0BF218BFE80F53B16EA8EEAAEC9F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "477F51DAAF238E9774E40C0B0E5861D8EB58ACF3E7168A25E65693FD545353DD"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "A84BF1F9DB30F41808A3AEBD2477713FE18ABB128DFA4AF67F5C38258737882F"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "CD7C68CCD3E8FD43BF5DCFB7C94C428092EE662C7F4D994F96C84A9157A89E80"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "D792DF0C2C9A9F75534C20F9BD840CF1D3B8C87AEA10B38609B56451CE7FBFB0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "C981A54BBB490E16F8F6E15BC01E1DA7335F468A5CB6FF05684D204E8E81A6BA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "9F9C100E393E403724FF13180EE603F659B51539F2DB5735E70092C3B1829C71"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "EED9CEFABDAEE2871BC41C68B88FC48572505E43A260692040B6E235423FFB54"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "4731354995C00EA21E94B446FF09A66EF5A7D8ECE1E897CC8E7A2EAF03AF3C96"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "9DAC80C37EE6A7F84AC6A188F7DEE2167D88245A69D336CB138DBEE476249F87"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "EFC2156673888B875D1823053DD6EC9447D16398169809C011916C4BCD28771C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "EFC2156673888B875D1823053DD6EC9447D16398169809C011916C4BCD28771C"
+    ]
+  ]
+}

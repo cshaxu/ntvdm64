@@ -21,7 +21,7 @@ extern void ResetDSP(void), CleanUpWave(void), TableMunger(BYTE), DspWrite(BYTE)
 extern DMA_ADAPT *pDmaAdp;
 extern DMA_CNTRL *pDcp;
 extern WORD Chan;
-extern USHORT SbDmaChannel;
+extern USHORT SbDmaChannel, SbInterrupt;
 extern CRITICAL_SECTION DspLock;
 extern BOOL SbAnswerDMAPosition, bWriteBurstStarted;
 extern void StopDspTransfer(IBOOL);
@@ -266,13 +266,18 @@ int main(void)
     DspWrite(0x40);DspWrite(0xa6);
     DspWrite(0x48);DspWrite(36);DspWrite(0);
     pDcp->current_count[1][0]=222;pDcp->current_count[1][1]=0;
+    pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
+    pDcp->mode[1].all=0;
+    sas_PW8(0x84007,0x91);
     backpressure=1;
     DspWrite(0x1c);
     if(!eoi || scheduled || written!=7 || bWriteBurstStarted)return 55;
+    /* EOI cannot resample a partially accepted block. */
+    sas_PW8(0x84007,0x4e);
     eoi(eoi_irq,1);
     backpressure=0;
     host_sigio_event();
-    if(!scheduled || written!=37)return 56;
+    if(!scheduled || written!=37 || output[7]!=0x91)return 56;
     DspWrite(0x1c);
     if(!eoi || !scheduled)return 41;
     DspWrite(0x1c);
@@ -283,6 +288,11 @@ int main(void)
         if(!scheduled || written!=before)return 54;
     }
     complete();
+    /* A callback registered before a BLASTER IRQ change belongs to the old line. */
+    SbInterrupt=(USHORT)(eoi_irq+1);
+    eoi(eoi_irq,1);
+    SbInterrupt=(USHORT)eoi_irq;
+    if(scheduled)return 78;
     eoi(eoi_irq,-1);
     if(scheduled)return 43;
     eoi(eoi_irq,1);
@@ -338,6 +348,34 @@ int main(void)
         TableMunger(0); TableMunger(0);
         if(sas_PR8(0x80000)!=0x20 || sas_PR8(reverse?0x8ffff:0x80001)!=0xc5 ||
            pDcp->current_address[1][0]!=(BYTE)(direction*2))return 64;
+    }
+    /* Invalid or masked DMA must not arm the position path. */
+    for(i=0;i<3;i++) {
+        WORD count=i==0?0:i==1?0xffff:511;
+        StopDspTransfer(TRUE);
+        pDcp->current_count[1][0]=(BYTE)count;
+        pDcp->current_count[1][1]=(BYTE)(count>>8);
+        pDcp->mask=i==2?2:0;
+        DspWrite(0x40);DspWrite(0xa6);
+        DspWrite(0x14);DspWrite(0xff);DspWrite(1);
+        if(scheduled || SbAnswerDMAPosition || bWriteBurstStarted)return 79+i;
+    }
+    pDcp->mask=0;
+    /* Command mode, not MIDI data: distinguish single and auto high speed. */
+    for(i=0;i<2;i++) {
+        unsigned prior=interrupts;
+        StopDspTransfer(TRUE);
+        pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
+        pDcp->current_count[1][0]=73;pDcp->current_count[1][1]=0;
+        pDcp->mode[1].all=0;
+        DspWrite(0x40);DspWrite(0xa6);
+        DspWrite(0x48);DspWrite(36);DspWrite(0);
+        DspWrite(i?0x90:0x91);
+        if(!scheduled || written!=37 || !!eoi!=i)return 73+i;
+        complete();
+        if(scheduled || interrupts!=prior+1 || overflow)return 75+i;
+        ResetDSP();
+        if(eoi || scheduled)return 77;
     }
     /* UART commands ignore further bytes until reset. Poll consumes one. */
     for(i=0x33;i<=0x39;i++) {

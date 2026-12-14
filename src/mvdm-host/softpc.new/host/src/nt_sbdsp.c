@@ -1552,12 +1552,42 @@ Return Value:
 {
     IU32 i;
     IU16 address;
-    if (Mode == Auto && bDspReset) return;
+#line 1350
+    UCHAR mask;
+
+    //
+    // If Auto-init mode check for reset to exit HS auto-init mode or real reset
+    // Since in Auto-init mode, we most likely are in reader context.
+    //
+
+    if (DspMode == Auto) {
+        if (bDspReset) {
+            return;
+        }
+    }
+
+    LockDsp();
     QueryDMA(&DmaInfo);
-    if (DmaInfo.count == 0xffff || DmaInfo.count == 0 ||
-        (DmaInfo.mask & (1u << SbDmaChannel))) return;
     StartingDmaAddr = DmaInfo.addr;
     StartingDmaCount = DmaInfo.count;
+#line 1370
+    UnlockDsp();
+
+    //
+    // Remember the dma state to update dma controller addr and count later
+    //
+
+    mask = 1 << SbDmaChannel;
+    if (DmaInfo.count == 0xFFFF || DmaInfo.count == 0 || (DmaInfo.mask & mask)) {
+
+        //
+        // Nothing to do.
+        //
+        return;
+    }
+
+    dprintf2(("Wt: xfer DMA data to DspBuffer"));
+
     DspTransferSize = SBBlockSize + 1;
     SbAnswerDMAPosition = SBBlockSize > 0xff;
     address = StartingDmaAddr;
@@ -1575,7 +1605,6 @@ Return Value:
             else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
         } else if (DspVirtualInc > DspTransferSize / 4) {
             DspVirtualInc = DspTransferSize / 4;
-#line 1360
         }
     }
     DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
@@ -2258,7 +2287,7 @@ Return Value:
     ULONG offset;       // the amount of sound really played
     ULONG virtOffset;   // the amount of sound virtually/expectedly played
 
-    if (bDspActive && SbAnswerDMAPosition && bWriteBurstStarted) {
+    if (SbAnswerDMAPosition && bWriteBurstStarted) {
 #line 2153
         LockDsp();
         dprintf3(("SbGetDMAPosition"));
