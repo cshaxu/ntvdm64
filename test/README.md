@@ -96,10 +96,11 @@ use the following prepared installations on the Windows test host.
 | --- | --- | --- | --- |
 | Windows 3.0 | `O:/W30` | `--win30-install-root` | Enhanced-mode desktop and DOS fullscreen round trip |
 | Windows 3.1 | `O:/W31` | `--win31-install-root` | Standard and enhanced desktops, enhanced-mode audio and DOS fullscreen round trip, Program Manager group relocation |
-| Windows 95 | `O:/drivec/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATCMP95, registry-hive relocation |
+| Windows 95 | `O:/W95C/WINDOWS` | `--win95-install-root` | Desktop and audio, DOS fullscreen round trip, FATCMP95, registry-hive relocation |
+| Windows 98 | `O:/W98C/WINDOWS` | No Full gate | Installed-system NLS test (`--source`) |
 
 Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
-`SYSTEM.DAT` also required for Windows 95. For a focused desktop, audio or
+`SYSTEM.DAT` also required for Windows 95 and 98. For a focused desktop, audio or
 private-drive runner, pass the same installation as `--install-source`.
 All Full runtime packages and guest/media working fixtures use owned short
 paths under `O:/tmp`. Join owned processes and remove these copies on success

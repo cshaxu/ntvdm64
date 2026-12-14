@@ -40,7 +40,7 @@ async function prepareCommand(task, log, name, args) {
 
 const guestTemp = 'O:\\tmp\\';
 
-export const defaultGuestInstallRoots = Object.freeze({ '30': 'O:/W30', '31': 'O:/W31', '95': 'O:/drivec/WINDOWS' });
+export const defaultGuestInstallRoots = Object.freeze({ '30': 'O:/W30', '31': 'O:/W31', '95': 'O:/W95C/WINDOWS', '98': 'O:/W98C/WINDOWS' });
 
 export function freshGuestProbePath(version, source) {
     return freshShortGuestPath(version === '95' ? discoverRoot(version, fs.realpathSync(source)).length - guestTemp.length : 3);

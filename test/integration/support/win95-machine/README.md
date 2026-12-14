@@ -22,7 +22,7 @@ Run from the repository root with NASM, Node and the regular MSVC/CMake/Ninja to
 Use a fresh evidence path below `build` for each invocation.
 
 ```cmd
-node test/integration/addon/verify-machine.mjs --case rmm --sdk-archive build/unicorn.whl --rmm O:/drivec/WINDOWS/SYSTEM/IOSUBSYS/RMM.PDR --output-root build/rmm-test
+node test/integration/addon/verify-machine.mjs --case rmm --sdk-archive build/unicorn.whl --rmm O:/W95C/WINDOWS/SYSTEM/IOSUBSYS/RMM.PDR --output-root build/rmm-test
 node test/integration/addon/verify-machine.mjs --case ios --sdk-archive build/unicorn.whl --output-root build/ios-test
 node test/integration/addon/verify-machine.mjs --case compat --sdk-archive build/unicorn.whl --driver build/.ninja/addon/compat95/compat95.sys --listing build/.ninja/addon/compat95/compat95.lst --output-root build/compat-test
 ```

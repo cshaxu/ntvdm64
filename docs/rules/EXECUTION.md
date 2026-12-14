@@ -152,7 +152,8 @@ completion from source hashes alone.
 
 Use the [integration test source table](../../test/README.md#installed-windows-sources)
 for the installed Windows inputs. The default roots are `O:/W30` for Windows
-3.0, `O:/W31` for Windows 3.1 and `O:/drivec/WINDOWS` for Windows 95. Treat
+3.0, `O:/W31` for Windows 3.1, `O:/W95C/WINDOWS` for Windows 95 and
+`O:/W98C/WINDOWS` for Windows 98. Treat
 these installations as read-only. The runners prepare and clean up their own
 working copies under `O:/tmp` and use an independent staged product package.
 

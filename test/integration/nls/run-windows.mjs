@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fixtureOptions,freshEvidence,repo,runOwned,writeJson,hashFile,cmdLine} from '../../support/fixture-process.mjs';
 import {withPhysicalRuntimeStage,saveRuntimeManifest} from '../observation/runtime-package.mjs';
-const {Version,Source,PackageRoot,OutputRoot,Launcher}=fixtureOptions(['Version','Source','PackageRoot','OutputRoot'],['Launcher']);
+import {defaultGuestInstallRoots} from '../prepare-guest-probe-copy.mjs';
+const {Version,Source=defaultGuestInstallRoots[Version],PackageRoot,OutputRoot,Launcher}=fixtureOptions(['Version','PackageRoot','OutputRoot'],['Source','Launcher']);
 assert(['95','98'].includes(Version));
 const out=freshEvidence('OutputRoot',['--output-root',OutputRoot]);
 const root=fs.mkdtempSync('O:/tmp/nls'),drive=root+'/drivec',win=drive+'/WINDOWS',patch=win+'/PATCH';
@@ -12,7 +13,6 @@ const input=['SYSTEM.DAT','USER.DAT','SYSTEM.CB','SYSTEM.INI','WIN.INI','SYSTEM/
 const native=(file,args)=>{const r=spawnSync(file,args,{encoding:'utf8',windowsHide:true,windowsVerbatimArguments:file===process.env.ComSpec,timeout:120000});assert.equal(r.status,0,r.stderr||r.stdout);return r.stdout;};
 const copier=path.join(repo,'build/.ninja/build-tools/guest-tree-copy.exe');
 fs.mkdirSync(drive);native(copier,[Source,win]);fs.mkdirSync(patch,{recursive:true});fs.mkdirSync(root+'/empty');fs.mkdirSync(root+'/driveroot/tmp',{recursive:true});
-if(Version==='98')native(copier,['O:/tmp/w98s187',root+'/driveroot/tmp/w98s187']);
 const files='LOCALE.EXE NLSSET.COM INI.EXE PIF.EXE compat95.sys KRNLEXEC.SYS LFNCMP95.DLL lfncmp95.386 FATCMP95.SYS FATCMP95.DLL tmrcmp98.386 TMRCMP98.DLL INSIGNIA.386 MLTITASK.386 ioscmp95.386 pdbcmp95.386 rmmcmp95.386'.split(' ');
 for(const f of files)fs.copyFileSync(path.join(repo,'assets/release',f),patch+'/'+f);
 fs.copyFileSync(Launcher || path.join(repo,'tools/win95-setup/WIN.CMD'),patch+'/WIN.CMD');fs.copyFileSync(path.join(repo,'tools/common/drvcfg.cmd'),patch+'/DRVCFG.CMD');
