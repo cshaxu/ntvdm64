@@ -55,12 +55,63 @@ static uint32_t invoke(uc_engine *cpu, rmm_fixture *fixture, uint32_t entry, uin
     machine_set(cpu, UC_X86_REG_EBP, FRAME);
     machine_set(cpu, UC_X86_REG_ESP, STACK);
     machine_set(cpu, UC_X86_REG_ECX, 0x12345678);
-    machine_set(cpu, UC_X86_REG_EDX, 0x87654321);
+    const uint32_t dx = machine_get(cpu, VM + 8) ? FRAME + 128 : 0x87654321;
+    machine_set(cpu, UC_X86_REG_EDX, dx);
     UC(uc_emu_start(cpu, fixture->symbols[entry], 0x1fffff, 1000000, 10000));
     CHECK(fixture->landing);
     CHECK(machine_reg(cpu, UC_X86_REG_ECX) == 0x12345678);
-    CHECK(machine_reg(cpu, UC_X86_REG_EDX) == 0x87654321);
+    CHECK(machine_reg(cpu, UC_X86_REG_EDX) == dx);
     return fixture->landing;
+}
+
+enum { DOS_LIST = 0x1026, IFS = 0x3000, CDS = 0x4000, VIEW_BASE = 0x50000,
+       DOS7_LIST = VIEW_BASE + 0x9b0 };
+
+static void prepare_directory(uc_engine *cpu)
+{
+    machine_put_word(cpu, 0x703, 0x100);
+    machine_put(cpu, DOS_LIST + 0x16, 0x04000000);
+    machine_put_word(cpu, DOS_LIST + 0x21, 26);
+    machine_put(cpu, DOS_LIST + 0x22, 0x03000000);
+    machine_put(cpu, IFS, 0xffffffff);
+    UC(uc_mem_write(cpu, IFS + 10, "IFS$HLP$", 8));
+    machine_put(cpu, IFS + 0x30, 0x01000026);
+    machine_put_word(cpu, CDS, 0x3a41);
+    machine_put_word(cpu, CDS + 71, 0x3a42);
+    machine_put_word(cpu, CDS + 22 * 71 + 1, 0x5c3a);
+    machine_put(cpu, CDS + 26 * 71, 0xa5c0ffee);
+}
+
+static void check_directory(uc_engine *cpu, rmm_fixture *f)
+{
+    CHECK(machine_get(cpu, IFS + 0x30) == 0x500009b0);
+    CHECK(machine_get(cpu, DOS7_LIST + 0x16) == 0x500000c0);
+    CHECK(machine_get(cpu, DOS_LIST + 0x16) == 0x04000000);
+    CHECK(machine_get(cpu, VIEW_BASE + 0xc0 + 17 * 88 + 67) == 0);
+    machine_put(cpu, CALLER, 0x385eb70f);
+    machine_put(cpu, CALLER + 7, 0x104eb70f);
+    machine_put(cpu, CALLER + 34, 0x1643b70f);
+    machine_put(cpu, CALLER + 38, 0x1853b70f);
+    machine_put(cpu, CALLER + 52, 0x47ba);
+    CHECK(invoke(cpu, f, ENTRY, CALLER, 0x21, 0x5200, VM) == CHAIN);
+    machine_put(cpu, CALLER + 52, 0x58ba);
+    CHECK(invoke(cpu, f, ENTRY, CALLER, 0x21, 0x5200, VM) == CALLER);
+    CHECK(machine_get(cpu, FRAME + 16) == 0x9b0);
+    CHECK(machine_get(cpu, FRAME + 56) == 0x5000);
+    machine_put(cpu, CALLER, 0x387ab70f);
+    machine_put(cpu, CALLER + 7, 0x1072b70f);
+    machine_put(cpu, CALLER + 37, 0x0f164e8b);
+    machine_put(cpu, CALLER + 40, 0x14c8a40f);
+    machine_put(cpu, VM + 8, FRAME + 128);
+    machine_put(cpu, FRAME + 128 + 28, 0x5200);
+    CHECK(invoke(cpu, f, ENTRY, CALLER, 0x21, 0, VM) == CALLER);
+    CHECK(machine_get(cpu, FRAME + 128 + 16) == 0x9b0);
+    CHECK(machine_get(cpu, FRAME + 16) == 0);
+    machine_put(cpu, VM + 8, 0);
+    CHECK(machine_get(cpu, CDS + 26 * 71) == 0xa5c0ffee);
+    CHECK(invoke(cpu, f, CONTROL, STOP, 3, 0, VM) == STOP);
+    CHECK(machine_get(cpu, IFS + 0x30) == 0x01000026);
+    CHECK(invoke(cpu, f, ENTRY, CALLER, 0x21, 0x5200, VM) == CHAIN);
 }
 
 static void run_rmm_signature(machine_bytes payload, const uint8_t *signature, size_t signature_length)
@@ -99,6 +150,13 @@ static void run_rmm_signature(machine_bytes payload, const uint8_t *signature, s
     CHECK(machine_get(cpu, 0x5000c) == 1 && machine_get(cpu, fixture.symbols[PENDING]) == 0);
     CHECK(invoke(cpu, &fixture, ENTRY, CALLER + 37, 0x21, 0x5200, VM) == CHAIN);
     machine_equal(cpu, CALLER, signature, signature_length);
+    prepare_directory(cpu);
+    CHECK(invoke(cpu, &fixture, CONTROL, STOP, 0, 0, VM) == STOP);
+    check_directory(cpu, &fixture);
+    CHECK(invoke(cpu, &fixture, CONTROL, STOP, 0, 0, VM) == STOP);
+    machine_put(cpu, IFS + 0x30, 0x12345678);
+    CHECK(invoke(cpu, &fixture, CONTROL, STOP, 3, 0, VM) == STOP);
+    CHECK(machine_get(cpu, IFS + 0x30) == 0x12345678);
     UC(uc_close(cpu));
     puts("PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation");
 }
