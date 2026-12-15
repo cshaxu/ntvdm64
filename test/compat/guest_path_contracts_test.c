@@ -328,11 +328,11 @@ done:
     compat_guest_fs_bind(NULL);compat_guest_drives_close(context);return result;
 }
 
-typedef struct selection_case {compat_guest_drives *context;DWORD error;} selection_case;
+typedef struct selection_case {compat_guest_drives *context;DWORD error;unsigned calls;} selection_case;
 static unsigned selection_native_opens;
 static DWORD select_case(void *argument,compat_guest_drives **output)
 {
-    selection_case *test=argument;*output=test->context;return test->error;
+    selection_case *test=argument;++test->calls;*output=test->context;return test->error;
 }
 static HANDLE WINAPI selection_open(LPCWSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
@@ -342,7 +342,7 @@ static HANDLE WINAPI selection_open(LPCWSTR name,DWORD access,DWORD share,
 }
 static BOOL selection_contract(compat_guest_drives *owner)
 {
-    selection_case test={owner,ERROR_NOT_READY};
+    selection_case test={owner,ERROR_NOT_READY,0};
     const DWORD failures[]={ERROR_NOT_READY,ERROR_NOT_ENOUGH_MEMORY,ERROR_ACCESS_DENIED};
     WCHAR wide[256];CHAR narrow[256];WIN32_FIND_DATAW data;unsigned i;
     BOOL result=FALSE;
@@ -351,7 +351,9 @@ static BOOL selection_contract(compat_guest_drives *owner)
     compat_guest_fs_open_provider(selection_open);selection_native_opens=0;
     for(i=0;i<sizeof(failures)/sizeof(failures[0]);++i){
         test.error=failures[i];
-#define REJECT(call,sentinel) CHECK((call)==(sentinel) && GetLastError()==test.error)
+#define REJECT(call,sentinel) do { test.calls=0; \
+    CHECK((call)==(sentinel) && GetLastError()==test.error); \
+    CHECK(test.calls==1); } while(0)
         CHECK(compat_guest_fs_active());
         REJECT(compat_fs_CreateFileW(L"C:\\Windows\\win.ini",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL),INVALID_HANDLE_VALUE);
         REJECT(compat_guest_file_create_oem("C:\\Windows\\win.ini",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL),INVALID_HANDLE_VALUE);
@@ -373,7 +375,14 @@ static BOOL selection_contract(compat_guest_drives *owner)
         REJECT(compat_fs_GetVolumeInformationW(NULL,NULL,0,NULL,NULL,NULL,NULL,0),FALSE);
         REJECT(compat_fs_GetTempFileNameW(L"C:\\",L"tmp",1,wide),0);
         REJECT(compat_fs_GetTempFileNameA("C:\\","tmp",1,narrow),0);
-        REJECT(compat_fs_GetFullPathNameA("C:\\",256,narrow,NULL),0);
+        {
+            LPSTR part=(LPSTR)1;
+            REJECT(compat_fs_GetFullPathNameA("C:\\",256,narrow,&part),0);
+            CHECK(!part);
+            part=(LPSTR)1;
+            REJECT(compat_fs_GetFullPathNameOem("C:\\",256,narrow,&part),0);
+            CHECK(!part);
+        }
         REJECT(compat_fs_GetShortPathNameA("C:\\",narrow,256),0);
         REJECT(compat_fs_GetCurrentDirectoryA(256,narrow),0);
         REJECT(compat_fs_RtlGetFullPathName_U(L"C:\\",sizeof(wide),wide,NULL),0);
@@ -393,6 +402,12 @@ static BOOL selection_contract(compat_guest_drives *owner)
     CHECK(selection_native_opens==0);
     test.context=owner;
     CHECK(compat_fs_GetFullPathNameW(L"C:\\",256,wide,NULL)==3 && !wcscmp(wide,L"C:\\"));
+    test.calls=0;
+    CHECK(compat_fs_GetFullPathNameA("C:\\sub",256,narrow,NULL)==6);
+    CHECK(!strcmp(narrow,"C:\\sub") && test.calls==1);
+    CHECK(compat_fs_GetShortPathNameA("C:\\sub",narrow,256)==6 && test.calls==2);
+    CHECK(compat_fs_GetCurrentDirectoryA(256,narrow) && test.calls==3);
+    CHECK(compat_fs_GetTempFileNameA("C:\\sub","tmp",0x1234,narrow)==0x1234 && test.calls==4);
     CHECK(!compat_guest_fs_raw_disk_allowed(2) && GetLastError()==ERROR_NOT_SUPPORTED);
     CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);
     test.error=ERROR_ACCESS_DENIED;

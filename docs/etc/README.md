@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P9](evidence/t497-s2-p9.md) covers narrow query selection and default search. [Results](evidence/t497-s2-p9-result.json).
+
 [T497 S2 P8](evidence/t497-s2-p8.md) covers guest file operations and path test consolidation. [Results](evidence/t497-s2-p8-result.json).
 
 [T497 S2 P7](evidence/t497-s2-p7.md) covers guest path buffers and lease lifetime. [Results](evidence/t497-s2-p7-result.json).

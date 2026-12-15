@@ -47,8 +47,12 @@ int wmain(int argc,wchar_t **argv)
         mapped_attributes==INVALID_FILE_ATTRIBUTES || !mapped_search || wcscmp(found,guest))goto done;
     if(compat_guest_drives_set_directory(context,L"C:\\"))goto done;
     if(!SearchPathW(NULL,name,NULL,2048,found,NULL) || wcscmp(found,guest))goto done;
-    if(!SetEnvironmentVariableW(L"PATH",L"C:\\"))goto done;
     if(compat_guest_drives_set_directory(context,L"C:\\other"))goto done;
+    if(!SetEnvironmentVariableW(L"PATH",L""))goto done;
+    if(SearchPathW(NULL,name,NULL,2048,found,NULL))goto done;
+    if(!SetEnvironmentVariableW(L"PATH",NULL))goto done;
+    if(SearchPathW(NULL,name,NULL,2048,found,NULL))goto done;
+    if(!SetEnvironmentVariableW(L"PATH",L"C:\\"))goto done;
     if(!SearchPathW(NULL,name,NULL,2048,found,NULL) || wcscmp(found,guest))goto done;
     compat_guest_fs_bind(NULL);
     if(!SearchPathW(L"C:\\",argv[2],NULL,2048,found,NULL) || _wcsicmp(found,argv[2]))goto done;

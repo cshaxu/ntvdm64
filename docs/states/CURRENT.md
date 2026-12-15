@@ -13,7 +13,7 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S2, Ordinary Mode. P8 delivered. Next review narrow paths and guest environment. |
+| Identifier Mode | M0 T497 S2, Ordinary Mode. P9 delivered. Next review immutable CPU, DPMI, command and text bindings. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit Compat bindings and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
@@ -81,9 +81,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current assets/release package is
-495BC1D9-441E-4C7D-B8E1-47AFD69A8B73 ([T497 S2 P8](../etc/evidence/t497-s2-p8.md),
-1079 units, direct drive fixture and three targeted gates, 5/10 since Full).
-[P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Last Full
+4E20C5F6-C61F-49AE-BCDF-214BF214EC79 ([T497 S2 P9](../etc/evidence/t497-s2-p9.md),
+1079 units, three targeted gates, 6/10 since Full).
+[P8](../etc/evidence/t497-s2-p8.md) assets 495BC1D9. [P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Last Full
 [P6](../etc/evidence/t497-s2-p6.md) 7F226662, cumulative 37/37.
 Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
