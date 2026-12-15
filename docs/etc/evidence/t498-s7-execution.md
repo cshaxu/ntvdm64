@@ -12,8 +12,8 @@ The addon unit run passed 34 groups in 83010 ms. The expanded LFN machine
 fixture passed again including the unlock race and error paths. Published
 LFNCMP95.386 SHA-256 CA6A9213F0FA85AC3D65EBBB67C857D420971EFDDF1B2613B4E8CE813AD18D81.
 Use verify-win9x-api.mjs with the S2 runtime and released DLL on fresh
-copies. Win95 with S2 display responses and Me passed 21 requests with
-18 successes. Win98 timed out without a receipt on a black surface.
+copies. Win95 with S2 display responses passed 16 requests with
+13 successes. Me passed 21 with 18 successes. Win98 timed out without a receipt on a black surface.
 Retry with the same witness hash passed 21/18. No cause established.
 
 A separate temporary Win16 probe on Win98 used one SAMPLE.INF in
