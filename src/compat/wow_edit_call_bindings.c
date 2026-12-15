@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_edit_call_bindings.h"
 #include "wow_control_state_provider.h"
@@ -13,16 +14,7 @@ static const wow_control_state_providers *state_provider;
 
 BOOL WINAPI wow_control_state_bind(const wow_control_state_providers *provider)
 {
-    const wow_control_state_providers *previous;
-    if (!provider || !provider->set || !provider->clear || !provider->change_private) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&state_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&state_provider, provider);
 }
 void WINAPI wow_control_set_window_state(struct tagWND *window, UINT flags)
 {

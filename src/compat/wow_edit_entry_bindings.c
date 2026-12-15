@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_edit_entry_bindings.h"
 #include "wow_window_access_provider.h"
@@ -114,22 +115,7 @@ MONITORINFO *WINAPI wow_control_monitor(HWND window, DWORD flags)
 static const wow_control_entry_provider *control_provider;
 BOOL WINAPI wow_control_entry_bind(const wow_control_entry_provider *provider)
 {
-    const wow_control_entry_provider *previous;
-    if (!provider || !provider->edit_a || !provider->edit_w ||
-        !provider->combo_a || !provider->combo_w || !provider->list_a ||
-        !provider->list_w || !provider->combo_list_a || !provider->combo_list_w ||
-        !provider->button_a || !provider->button_w || !provider->caret ||
-        !provider->caret_ready || !provider->combo_info || !provider->finalize ||
-        provider->edit_class_index >= 23 ||
-        provider->combo_list_class_index >= 23) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&control_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&control_provider, provider);
 }
 const wow_control_entry_provider *WINAPI wow_control_original_provider(void)
 {

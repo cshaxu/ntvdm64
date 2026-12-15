@@ -1,4 +1,5 @@
 #include "wow_class_client_bindings.h"
+#include "immutable_binding.h"
 #include "wow_window_words_binding.h"
 #include "wow_window_creation_binding.h"
 #include "compat/include/wow_page_domain.h"
@@ -31,22 +32,7 @@ static const wow_class_client_provider *class_client_provider;
 
 BOOL WINAPI wow_class_client_bind(const wow_class_client_provider *provider)
 {
-    const wow_class_client_provider *previous;
-    if (!provider || !provider->register_class || !provider->unregister_class ||
-            !provider->get_class_info || !provider->register_class_ex || !provider->get_class_ptr ||
-            !provider->inner_get_class_ptr || !provider->unregister_class_internal ||
-            !provider->identity_bytes ||
-            !provider->initialize_identity) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&class_client_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&class_client_provider, provider);
 }
 
 const wow_class_client_provider *WINAPI wow_class_client_provider_current(void)

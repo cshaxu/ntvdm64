@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_edit_conversion_bindings.h"
 #include "wow_edit_entry_bindings.h"
@@ -8,16 +9,7 @@
 static const wow_edit_conversion_provider *conversion_provider;
 BOOL WINAPI wow_edit_conversion_bind(const wow_edit_conversion_provider *provider)
 {
-    const wow_edit_conversion_provider *previous;
-    if (!provider || !provider->ansi || !provider->unicode) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&conversion_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&conversion_provider, provider);
 }
 C_ASSERT(sizeof(void *) == sizeof(DWORD));
 

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_dialog_creation_binding.h"
 #include "wow_edit_lookaside_provider.h"
@@ -16,16 +17,7 @@ static const wow_dialog_creation_provider *dialog_creation_provider;
 
 BOOL WINAPI wow_dialog_creation_bind(const wow_dialog_creation_provider *provider)
 {
-    const wow_dialog_creation_provider *previous;
-    if (!provider || !provider->create || !provider->modal) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&dialog_creation_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&dialog_creation_provider, provider);
 }
 
 typedef struct wow_dialog_call_scope {

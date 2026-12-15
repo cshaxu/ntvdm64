@@ -1,17 +1,12 @@
 #include "wow_button_resources.h"
+#include "immutable_binding.h"
 /* C owns immutable original geometry and style interpretation. The same
  * image-lifetime provider is bound before any control can create resources. */
 static const wow_button_resource_provider *provider;
 
 BOOL WINAPI wow_button_resources_bind(const wow_button_resource_provider *value)
 {
-    const wow_button_resource_provider *previous;
-    if (!value || !value->images || !value->render || value->width <= 0 || value->height <= 0) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider, (PVOID)value, NULL);
-    if (previous && previous != value) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 
 BOOL WINAPI wow_button_resources_initialize(wow_button_resources *resources)

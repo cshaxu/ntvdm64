@@ -1,4 +1,5 @@
 #include "wow_task_order_bindings.h"
+#include "immutable_binding.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_object_bindings.h"
 #include "wow_window_words_binding.h"
@@ -9,19 +10,7 @@ static const wow_common_dialog_callbacks *callbacks;
 
 BOOL WINAPI wow_common_dialog_bind(const wow_common_dialog_callbacks *provider)
 {
-    const wow_common_dialog_callbacks *previous;
-    if (!provider || !provider->dialog || !provider->print_setup ||
-            !provider->find_replace) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&callbacks,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&callbacks, provider);
 }
 
 static UINT invoke_dialog(wow_common_dialog_proc original, HWND window,

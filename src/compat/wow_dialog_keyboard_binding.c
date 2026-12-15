@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_dialog_keyboard_provider.h"
 #include "wow_dialog_creation_binding.h"
@@ -9,16 +10,7 @@
 static const wow_dialog_keyboard_provider *keyboard_provider;
 BOOL WINAPI wow_dialog_keyboard_bind(const wow_dialog_keyboard_provider *provider)
 {
-    const wow_dialog_keyboard_provider *previous;
-    if (!provider || !provider->ansi || !provider->unicode) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&keyboard_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&keyboard_provider, provider);
 }
 
 /* OPENNT-HOST-119: original manager owns all keyboard behavior. This is

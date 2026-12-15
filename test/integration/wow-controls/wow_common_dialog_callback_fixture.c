@@ -149,7 +149,6 @@ static const wow_common_dialog_callbacks providers = {
 
 int __cdecl main(void)
 {
-    static const wow_common_dialog_callbacks invalid = {0};
     static const wow_common_dialog_callbacks replacement = {
         WowOriginalDialogProc, WowOriginalPrintSetupDialogProc,
         WowOriginalFindReplaceDialogProc
@@ -169,7 +168,7 @@ int __cdecl main(void)
         CHECK(TlsFree(WWS32TlsSlot)); WWS32TlsSlot = TLS_OUT_OF_INDEXES;
     }
     CHECK(!wow_common_dialog_bind(NULL));
-    CHECK(!wow_common_dialog_bind(&invalid));
+    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_common_dialog_bind(&providers));
     CHECK(wow_common_dialog_bind(&providers));
     CHECK(!wow_common_dialog_bind(&replacement));

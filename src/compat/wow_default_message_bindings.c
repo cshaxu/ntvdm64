@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_default_message_bindings.h"
 
@@ -11,16 +12,7 @@ static const wow_default_message_provider *message_provider;
 
 BOOL WINAPI wow_default_messages_bind(const wow_default_message_provider *provider)
 {
-    const wow_default_message_provider *previous;
-    if (!provider || !provider->initialize || !provider->merge || !provider->reset) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&message_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&message_provider, provider);
 }
 
 WORD WINAPI wow_default_messages_merge(PBYTE bits, WORD count)

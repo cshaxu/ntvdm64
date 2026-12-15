@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_finalization_provider.h"
@@ -17,18 +18,7 @@
 static const wow_dialog_finalization_provider *dialog_provider;
 BOOL WINAPI wow_dialog_finalization_bind(const wow_dialog_finalization_provider *provider)
 {
-    const wow_dialog_finalization_provider *previous;
-    if (!provider || !provider->worker || !provider->end || !provider->map ||
-            !provider->list || !provider->combo_list || !provider->select ||
-            !provider->combo_select || !provider->owns || !provider->finalize || !provider->set_pointer) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&dialog_provider,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&dialog_provider, provider);
 }
 const wow_dialog_finalization_provider *WINAPI wow_dialog_finalization_current(void)
 {

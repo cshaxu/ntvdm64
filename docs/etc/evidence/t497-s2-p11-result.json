@@ -1,0 +1,1521 @@
+{
+ "package": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+ "win30First": [
+  "file:///O:/repos.hobby/ntvdm64/test/support/fixture-process.mjs:100",
+  "        const timer = setTimeout(() => stop(new Error('Owned process deadline: ' + file)), timeout);",
+  "                                            ^",
+  "",
+  "Error: Owned process deadline: C:\\WINDOWS\\system32\\cmd.exe",
+  "    at Timeout.<anonymous> (file:///O:/repos.hobby/ntvdm64/test/support/fixture-process.mjs:100:45)",
+  "    at listOnTimeout (node:internal/timers:685:17)",
+  "    at process.processTimers (node:internal/timers:618:7)",
+  "",
+  "Node.js v24.22.3"
+ ],
+ "win30Retry": [
+  {
+   "case": "386-dosonly0",
+   "dosonly": false,
+   "enhanced": true,
+   "observer": "O:\\repos.hobby\\ntvdm64\\build\\t497-s2-p11\\gates2\\win30-enhanced\\runtime\\386-dosonly0.observer.txt",
+   "normalExit": true,
+   "knownExitOne": false,
+   "exitAccepted": true,
+   "probeStarted": true,
+   "observedDosOnly": 0,
+   "flags": 41,
+   "hwnd": 4420,
+   "progmanAndMode": true,
+   "passed": true
+  }
+ ],
+ "owners": {
+  "wow_button_resources_bind": {
+   "file": "src\\compat\\wow_button_resources.c",
+   "checks": 4,
+   "slot": "provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "96",
+     "if (reason == 1 && !wow_button_resources_bind(wow_original_button_resources())) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_init_notification_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-class/wow_user_task_lifecycle_fixture.c",
+    "test/integration/wow-controls/wow_button_lifetime_fixture.c",
+    "test/integration/wow-controls/wow_button_resources_fixture.c",
+    "test/integration/wow-controls/wow_control_draw_state_fixture.c"
+   ]
+  },
+  "wow_class_client_bind": {
+   "file": "src\\compat\\wow_class_client_bindings.c",
+   "checks": 9,
+   "slot": "class_client_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "95",
+     "if (reason == 1 && !wow_class_client_bind(&class_client_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_class_client_fixture.c",
+    "test/integration/wow-class/wow_class_query_fixture.c",
+    "test/integration/wow-class/wow_init_notification_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-class/wow_task_environment_fixture_provider.h",
+    "test/integration/wow-class/wow_user_task_lifecycle_fixture.c",
+    "test/integration/wow-class/wow_window_class_lifetime_fixture.c",
+    "test/integration/wow-class/wow_window_procedure_fixture.c"
+   ]
+  },
+  "wow_common_dialog_bind": {
+   "file": "src\\compat\\wow_common_dialog_callback.c",
+   "checks": 3,
+   "slot": "callbacks",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "88",
+     "if (reason == 1 && !wow_common_dialog_bind(&dialog_callbacks)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-controls/wow_common_dialog_callback_fixture.c"
+   ]
+  },
+  "wow_default_messages_bind": {
+   "file": "src\\compat\\wow_default_message_bindings.c",
+   "checks": 3,
+   "slot": "message_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "82",
+     "if (reason == 1 && !wow_default_messages_bind(&default_message_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-controls/wow_default_state_fixture.c",
+    "test/non-mvdm/windows/core/ntuser/kernel/wow_default_messages_fixture.c",
+    "test/wow32-dll/source/wow_def_window_bits_fixture.c"
+   ]
+  },
+  "wow_dialog_creation_bind": {
+   "file": "src\\compat\\wow_dialog_creation_binding.c",
+   "checks": 2,
+   "slot": "dialog_creation_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "81",
+     "if (reason == 1 && !wow_dialog_creation_bind(&dialog_creation_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/compat/wow_dialog_creation_entry_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c"
+   ]
+  },
+  "wow_dialog_finalization_bind": {
+   "file": "src\\compat\\wow_dialog_finalization_binding.c",
+   "checks": 10,
+   "slot": "dialog_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "80",
+     "if (reason == 1 && !wow_dialog_finalization_bind(&dialog_finalization_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-controls/wow_dialog_finalization_fixture.c"
+   ]
+  },
+  "wow_dialog_keyboard_bind": {
+   "file": "src\\compat\\wow_dialog_keyboard_binding.c",
+   "checks": 2,
+   "slot": "keyboard_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "79",
+     "if (reason == 1 && !wow_dialog_keyboard_bind(&dialog_keyboard_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/compat/wow_dialog_keyboard_entry_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c"
+   ]
+  },
+  "wow_control_state_bind": {
+   "file": "src\\compat\\wow_edit_call_bindings.c",
+   "checks": 3,
+   "slot": "state_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "83",
+     "if (reason == 1 && !wow_control_state_bind(&control_state_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-controls/wow_edit_call_fixture.c"
+   ]
+  },
+  "wow_edit_conversion_bind": {
+   "file": "src\\compat\\wow_edit_conversion_bindings.c",
+   "checks": 2,
+   "slot": "conversion_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "78",
+     "if (reason == 1 && !wow_edit_conversion_bind(&edit_conversion_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/compat/wow_edit_conversion_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c"
+   ]
+  },
+  "wow_control_entry_bind": {
+   "file": "src\\compat\\wow_edit_entry_bindings.c",
+   "checks": 16,
+   "slot": "control_provider",
+   "owner": [
+    [
+     "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+     "77",
+     "if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;"
+    ]
+   ],
+   "tests": [
+    "test/integration/wow-class/wow_class_client_fixture.c",
+    "test/integration/wow-class/wow_class_query_fixture.c",
+    "test/integration/wow-class/wow_init_notification_fixture.c",
+    "test/integration/wow-class/wow_page_domain_fixture.c",
+    "test/integration/wow-class/wow_task_environment_fixture_provider.h",
+    "test/integration/wow-class/wow_user_task_lifecycle_fixture.c",
+    "test/integration/wow-class/wow_window_class_lifetime_fixture.c",
+    "test/integration/wow-class/wow_window_procedure_fixture.c"
+   ]
+  }
+ },
+ "dialog": [
+  "WOW_UNINITIALIZED_CLEANUP errors=0 exact_td=1 foreign_rejected=1 committed_rejected=1 retired_rejected=1",
+  "WOW_COMMDLG_RESOURCE_ASSOCIATION errors=0 bound_before_callback=1 consumed_before_release=1 failures_fatal=2",
+  "WOW_COMMDLG_RESOURCE_FAILURE errors=0 fatal_edges=3 skipped_free=0",
+  "WOW_COMMDLG_EXIT_GUARD errors=0 entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1"
+ ],
+ "inputs": {
+  "src/compat/wow_button_resources.c": "08f6e485ad2cdb0ab7fdf9378344e6c014ae69eb4a22868a7af4c1574a549d8d",
+  "src/compat/wow_class_client_bindings.c": "5f544f6671a6f30ec2c85910e95997e9e8352f7b7adf70421b6b9c6e2891c07c",
+  "src/compat/wow_common_dialog_callback.c": "f0e647da6812f8599098f55b0019d88b686690b0b9e881602be81b0949b9d318",
+  "src/compat/wow_default_message_bindings.c": "7db6f1cb4e84b06e0721ee9b9e1dfc845079660913eae21ecdf29433e2bf6ed9",
+  "src/compat/wow_dialog_creation_binding.c": "3e24b347d7414fa4cf29b84578a4b5512deeff35de84e5a89f7d2961b844f39b",
+  "src/compat/wow_dialog_finalization_binding.c": "87c436c047e8cac9566ea8b98de649a4fb3f295d3dd566f89f1a4afe7cf83571",
+  "src/compat/wow_dialog_keyboard_binding.c": "b83b55e2a9e401ea3efb03505adca3fb01031f3964ea6de1f0181330e00dcdf3",
+  "src/compat/wow_edit_call_bindings.c": "36663a1f857ff51a81b48d3004229917193aab64dfbf0fd829c471d3241274e9",
+  "src/compat/wow_edit_conversion_bindings.c": "959a87502a89343875113ae034ad7f1f87787d06d2c478659dc3e6b282825f88",
+  "src/compat/wow_edit_entry_bindings.c": "1357d3df327a673582410b7fed55548e956cbd64447d7bb615f01a4ad1ac1f8d",
+  "test/integration/wow-controls/wow_common_dialog_callback_fixture.c": "92c7e3c24648edd27a89a4b4b47a4cf30ac23b42844f4c54ca39bc3ac4b61865"
+ },
+ "unit": {
+  "cpuProfiles": [
+   "spc486",
+   "spc386"
+  ],
+  "passed": true,
+  "suites": [
+   {
+    "name": "test-support",
+    "status": "passed",
+    "buildMs": 0,
+    "preparationMs": 7,
+    "executionMs": 2947,
+    "runs": 43,
+    "cpuProfile": "spc486",
+    "elapsedMs": 3142
+   },
+   {
+    "name": "ctest",
+    "status": "passed",
+    "buildMs": 14731,
+    "preparationMs": 14258,
+    "executionMs": 12782,
+    "runs": 170,
+    "cpuProfile": "spc486",
+    "elapsedMs": 41963
+   },
+   {
+    "name": "addon",
+    "status": "passed",
+    "buildMs": 49024,
+    "preparationMs": 2,
+    "executionMs": 50379,
+    "runs": 33,
+    "cpuProfile": "spc486",
+    "elapsedMs": 99580
+   },
+   {
+    "name": "native-contracts",
+    "status": "passed",
+    "buildMs": 51873,
+    "preparationMs": 252,
+    "executionMs": 34454,
+    "runs": 200,
+    "cpuProfile": "spc486",
+    "elapsedMs": 86768
+   },
+   {
+    "name": "host-objects",
+    "status": "passed",
+    "buildMs": 81122,
+    "preparationMs": 100,
+    "executionMs": 57713,
+    "runs": 278,
+    "cpuProfile": "spc486",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+     "ninjaSha256": "16B845BAEAA0656689447B96216F62964AAE8CD2F27CD25DA4F1F17A99B1558F"
+    },
+    "elapsedMs": 139197
+   },
+   {
+    "name": "cpu-ctest-spc386",
+    "status": "passed",
+    "buildMs": 14311,
+    "preparationMs": 9485,
+    "executionMs": 13915,
+    "runs": 170,
+    "cpuProfile": "spc386",
+    "elapsedMs": 37945
+   },
+   {
+    "name": "cpu-native-spc386",
+    "status": "passed",
+    "buildMs": 31824,
+    "preparationMs": 70,
+    "executionMs": 11892,
+    "runs": 106,
+    "cpuProfile": "spc386",
+    "elapsedMs": 43972
+   },
+   {
+    "name": "cpu-host-spc386",
+    "status": "passed",
+    "buildMs": 22135,
+    "preparationMs": 13,
+    "executionMs": 13398,
+    "runs": 79,
+    "cpuProfile": "spc386",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+     "ninjaSha256": "D1FFF1C2ED28EAACA91BD59982E63B1D84B21567F7BEA8C6BC50BDF526AA0B35"
+    },
+    "elapsedMs": 35734
+   }
+  ],
+  "preparationMs": 24330,
+  "buildMs": 265020,
+  "executionMs": 197480,
+  "elapsedMs": 388971
+ },
+ "attempts": [
+  {
+   "Suite": "Full",
+   "ElapsedMs": 601267,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [],
+   "UnitsOmitted": true,
+   "PreparationMs": 43570,
+   "Gates": [
+    {
+     "Gate": "guest-media",
+     "StartMs": 55322,
+     "ElapsedMs": 15807,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-monitor",
+     "StartMs": 63471,
+     "ElapsedMs": 13667,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "console-input-batch",
+     "StartMs": 63431,
+     "ElapsedMs": 34406,
+     "CleanupMs": 327,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdm-export-ordinals",
+     "StartMs": 98164,
+     "ElapsedMs": 665,
+     "CleanupMs": 148,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdmd-live",
+     "StartMs": 77139,
+     "ElapsedMs": 36541,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rpc",
+     "StartMs": 98979,
+     "ElapsedMs": 25972,
+     "CleanupMs": 160,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-frontiers",
+     "StartMs": 63391,
+     "ElapsedMs": 68347,
+     "CleanupMs": 251,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-gui",
+     "StartMs": 125111,
+     "ElapsedMs": 24739,
+     "CleanupMs": 172,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "version-negatives",
+     "StartMs": 150024,
+     "ElapsedMs": 2581,
+     "CleanupMs": 207,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "strict-dir",
+     "StartMs": 152813,
+     "ElapsedMs": 12589,
+     "CleanupMs": 166,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-audio",
+     "StartMs": 71181,
+     "ElapsedMs": 105609,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 71134,
+     "ElapsedMs": 112215,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s2-p11\\gates\\commands\\006-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Console-17",
+     "StartMs": 131990,
+     "ElapsedMs": 61580,
+     "CleanupMs": 158,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "modern-edit-return",
+     "StartMs": 165569,
+     "ElapsedMs": 44378,
+     "CleanupMs": 218,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-install-drivers",
+     "StartMs": 113681,
+     "ElapsedMs": 107357,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "cooked-return",
+     "StartMs": 210165,
+     "ElapsedMs": 42126,
+     "CleanupMs": 246,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Window-17",
+     "StartMs": 193729,
+     "ElapsedMs": 62048,
+     "CleanupMs": 155,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rapid-relaunch",
+     "StartMs": 252538,
+     "ElapsedMs": 5907,
+     "CleanupMs": 158,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "interactive-relaunch",
+     "StartMs": 258604,
+     "ElapsedMs": 8970,
+     "CleanupMs": 138,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-redirector-netapi",
+     "StartMs": 221038,
+     "ElapsedMs": 49589,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "session-isolation",
+     "StartMs": 267713,
+     "ElapsedMs": 11189,
+     "CleanupMs": 178,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-standard",
+     "StartMs": 183353,
+     "ElapsedMs": 108743,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 279080,
+     "ElapsedMs": 38081,
+     "CleanupMs": 135,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-vdd-devices",
+     "StartMs": 270628,
+     "ElapsedMs": 55398,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "keyb-tsr-exit",
+     "StartMs": 317298,
+     "ElapsedMs": 9198,
+     "CleanupMs": 146,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "nested-window-handoff",
+     "StartMs": 326643,
+     "ElapsedMs": 10035,
+     "CleanupMs": 154,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "patch-relocation",
+     "StartMs": 326028,
+     "ElapsedMs": 19847,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 176791,
+     "ElapsedMs": 174561,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos4gw-nesticle",
+     "StartMs": 336832,
+     "ElapsedMs": 22414,
+     "CleanupMs": 197,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "mixed-batch-hooks",
+     "StartMs": 345875,
+     "ElapsedMs": 56202,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-native-launch",
+     "StartMs": 402079,
+     "ElapsedMs": 34948,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-sol-options",
+     "StartMs": 437027,
+     "ElapsedMs": 36890,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 351353,
+     "ElapsedMs": 249699,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 570497,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "compat95-version",
+    "compat95-xms",
+    "fatcmp95",
+    "guest-lfn",
+    "win30-enhanced"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 36204,
+   "Gates": [
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 46622,
+     "ElapsedMs": 106079,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-version",
+     "StartMs": 152702,
+     "ElapsedMs": 105024,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-xms",
+     "StartMs": 257727,
+     "ElapsedMs": 33117,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "fatcmp95",
+     "StartMs": 290845,
+     "ElapsedMs": 227296,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-lfn",
+     "StartMs": 518142,
+     "ElapsedMs": 51243,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  }
+ ],
+ "input95": {
+  "source": "O:/W95C/WINDOWS",
+  "count": 1086,
+  "overridesBeforeAfter": {
+   "SYSTEM.DAT": [
+    "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf"
+   ],
+   "SYSTEM.INI": [
+    "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+   ],
+   "USER.DAT": [
+    "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+    "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037"
+   ]
+  }
+ },
+ "publication": [
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "NTVDMD.DLL",
+   "D9C885CBCBAFC4DA0811AE56F62475E8C72B01089BE4EEA4AF833AFBE44702F4"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VJOY.DLL",
+   "C8E4695E6DCA3A3255D8ECC912095EB2BF3B57D15775EAF7F14372CD8503AA1F"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VCDEX.DLL",
+   "BDF0AB4DEA5FDD98F448B00D3AAAECAB2DC0F7CF81A103EDB63D310D821D6CFB"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "run16.exe",
+   "91A575AC67DFB6440C1B0355E2396C41B8DCCECFA6E556713C340F5C041F23E9"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntsrv.exe",
+   "F25AFF7D0C8F7565CBA0D223639FA71BD6C019BE75A8DF094CF8C347BA65774C"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntcon.exe",
+   "53D82954B061AF86AA09491F1DE36333927D965F454CAC9A5DEF6587AA0E6B09"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvdm.exe",
+   "6BC56B299123DF1DF6095C3ACE2D27FF32E31F6D70053429AF33862F2F72ED39"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvwm.exe",
+   "968861AE1E6A3DC8EBC0B2B2D3B17627FA4785BF30405122D8EA31EB362041BC"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntmon.exe",
+   "E6A5F96044F00B4F8BE7257063A05D6EB0F62B0902E08A973BCE0FA6A80F88F2"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "WOW32.DLL",
+   "B59ADAA964090EB99141FCF08E3987D0A65D1DE0B27C8F41CE2A11E7BC35017F"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VDMREDIR.DLL",
+   "4272D6B7EF4A17D18164F20F8C0B8C602C7A714AFFE896DEAFB9A9632C15813B"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook32.dll",
+   "9A3620F6985D443AE95C782050E7020A29507AA92F41F2F5A04AB71EB18E4EE7"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook64.dll",
+   "11864CE847230DD4955E3F17B9A7C4FA84350D316714C1990618F878E9341AB1"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "product-system32-manifest.json",
+   "191B1D84A93DAA91D42639DB9DD6A70AFC1BCA426743CECE9A7A6013C7D85D97"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "release-manifest.json",
+   "191B1D84A93DAA91D42639DB9DD6A70AFC1BCA426743CECE9A7A6013C7D85D97"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "NTVDMD.DLL",
+   "D9C885CBCBAFC4DA0811AE56F62475E8C72B01089BE4EEA4AF833AFBE44702F4"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VJOY.DLL",
+   "C8E4695E6DCA3A3255D8ECC912095EB2BF3B57D15775EAF7F14372CD8503AA1F"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VCDEX.DLL",
+   "BDF0AB4DEA5FDD98F448B00D3AAAECAB2DC0F7CF81A103EDB63D310D821D6CFB"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "run16.exe",
+   "91A575AC67DFB6440C1B0355E2396C41B8DCCECFA6E556713C340F5C041F23E9"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntsrv.exe",
+   "F25AFF7D0C8F7565CBA0D223639FA71BD6C019BE75A8DF094CF8C347BA65774C"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntcon.exe",
+   "53D82954B061AF86AA09491F1DE36333927D965F454CAC9A5DEF6587AA0E6B09"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvdm.exe",
+   "6BC56B299123DF1DF6095C3ACE2D27FF32E31F6D70053429AF33862F2F72ED39"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvwm.exe",
+   "968861AE1E6A3DC8EBC0B2B2D3B17627FA4785BF30405122D8EA31EB362041BC"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntmon.exe",
+   "E6A5F96044F00B4F8BE7257063A05D6EB0F62B0902E08A973BCE0FA6A80F88F2"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "WOW32.DLL",
+   "B59ADAA964090EB99141FCF08E3987D0A65D1DE0B27C8F41CE2A11E7BC35017F"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VDMREDIR.DLL",
+   "4272D6B7EF4A17D18164F20F8C0B8C602C7A714AFFE896DEAFB9A9632C15813B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook32.dll",
+   "9A3620F6985D443AE95C782050E7020A29507AA92F41F2F5A04AB71EB18E4EE7"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook64.dll",
+   "11864CE847230DD4955E3F17B9A7C4FA84350D316714C1990618F878E9341AB1"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "product-system32-manifest.json",
+   "191B1D84A93DAA91D42639DB9DD6A70AFC1BCA426743CECE9A7A6013C7D85D97"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "release-manifest.json",
+   "191B1D84A93DAA91D42639DB9DD6A70AFC1BCA426743CECE9A7A6013C7D85D97"
+  ]
+ ],
+ "size": {
+  "before": {
+   "NTVDMD.DLL": 16896,
+   "VJOY.DLL": 6144,
+   "VCDEX.DLL": 10752,
+   "run16.exe": 378368,
+   "ntsrv.exe": 482816,
+   "ntcon.exe": 424960,
+   "ntvdm.exe": 2376192,
+   "ntvwm.exe": 391680,
+   "ntmon.exe": 169984,
+   "WOW32.DLL": 977408,
+   "VDMREDIR.DLL": 276480,
+   "nthook32.dll": 289792,
+   "nthook64.dll": 337408
+  },
+  "after": {
+   "NTVDMD.DLL": 16896,
+   "VJOY.DLL": 6144,
+   "VCDEX.DLL": 10752,
+   "run16.exe": 378368,
+   "ntsrv.exe": 482816,
+   "ntcon.exe": 424960,
+   "ntvdm.exe": 2376192,
+   "ntvwm.exe": 391680,
+   "ntmon.exe": 169984,
+   "WOW32.DLL": 976896,
+   "VDMREDIR.DLL": 276480,
+   "nthook32.dll": 289792,
+   "nthook64.dll": 337408
+  }
+ },
+ "complexity": {
+  "src/compat/wow_button_resources.c": {
+   "prepare_resources": [
+    20,
+    20
+   ],
+   "wow_button_resources_bind": [
+    8,
+    1
+   ],
+   "wow_button_resources_blit": [
+    15,
+    15
+   ],
+   "wow_button_resources_initialize": [
+    6,
+    6
+   ],
+   "wow_button_resources_ready": [
+    1,
+    1
+   ],
+   "wow_button_resources_release": [
+    5,
+    5
+   ]
+  },
+  "src/compat/wow_class_client_bindings.c": {
+   "publish_completed_class": [
+    3,
+    3
+   ],
+   "publish_native": [
+    6,
+    6
+   ],
+   "register_class": [
+    4,
+    4
+   ],
+   "resolve_callproc": [
+    5,
+    5
+   ],
+   "trace_publication": [
+    6,
+    6
+   ],
+   "valid": [
+    7,
+    7
+   ],
+   "wow_class_client_atom_name": [
+    9,
+    9
+   ],
+   "wow_class_client_bind": [
+    13,
+    1
+   ],
+   "wow_class_client_current": [
+    1,
+    1
+   ],
+   "wow_class_client_procedure_module": [
+    9,
+    9
+   ],
+   "wow_class_client_provider_current": [
+    2,
+    2
+   ],
+   "wow_class_client_publish": [
+    12,
+    12
+   ],
+   "wow_class_client_query": [
+    1,
+    1
+   ],
+   "wow_class_client_query_native": [
+    20,
+    20
+   ],
+   "wow_class_client_register": [
+    1,
+    1
+   ],
+   "wow_class_client_register_guest": [
+    3,
+    3
+   ],
+   "wow_class_client_remove": [
+    1,
+    1
+   ],
+   "wow_class_client_unregister": [
+    2,
+    2
+   ]
+  },
+  "src/compat/wow_common_dialog_callback.c": {
+   "WCD32DialogProc": [
+    1,
+    1
+   ],
+   "WCD32FindReplaceDialogProc": [
+    1,
+    1
+   ],
+   "WCD32PrintSetupDialogProc": [
+    1,
+    1
+   ],
+   "invoke_dialog": [
+    15,
+    15
+   ],
+   "wow_common_dialog_bind": [
+    7,
+    1
+   ]
+  },
+  "src/compat/wow_default_message_bindings.c": {
+   "initialize_messages": [
+    5,
+    5
+   ],
+   "wow_default_messages_bind": [
+    7,
+    1
+   ],
+   "wow_default_messages_merge": [
+    2,
+    2
+   ],
+   "wow_default_messages_ready": [
+    2,
+    2
+   ]
+  },
+  "src/compat/wow_dialog_creation_binding.c": {
+   "wow_dialog_call_scope_enter": [
+    10,
+    10
+   ],
+   "wow_dialog_call_scope_leave": [
+    1,
+    1
+   ],
+   "wow_dialog_creation_bind": [
+    6,
+    1
+   ],
+   "wow_user_dialog_box_indirect_param": [
+    4,
+    4
+   ],
+   "wow_user_server_create_dialog": [
+    10,
+    10
+   ]
+  },
+  "src/compat/wow_dialog_finalization_binding.c": {
+   "dialog_api": [
+    10,
+    10
+   ],
+   "dialog_entry": [
+    34,
+    34
+   ],
+   "original_api": [
+    6,
+    6
+   ],
+   "wow_dialog_default_message": [
+    5,
+    5
+   ],
+   "wow_dialog_finalization_bind": [
+    14,
+    1
+   ],
+   "wow_dialog_finalization_current": [
+    2,
+    2
+   ],
+   "wow_dialog_finalize_bound": [
+    1,
+    1
+   ],
+   "wow_dialog_window_procA": [
+    1,
+    1
+   ],
+   "wow_dialog_window_procW": [
+    1,
+    1
+   ],
+   "wow_user_dlg_dir_listA": [
+    1,
+    1
+   ],
+   "wow_user_dlg_dir_list_comboA": [
+    1,
+    1
+   ],
+   "wow_user_dlg_dir_selectA": [
+    1,
+    1
+   ],
+   "wow_user_dlg_dir_select_comboA": [
+    1,
+    1
+   ],
+   "wow_user_end_dialog": [
+    3,
+    3
+   ],
+   "wow_user_map_dialog_rect": [
+    1,
+    1
+   ]
+  },
+  "src/compat/wow_dialog_keyboard_binding.c": {
+   "dialog_message": [
+    7,
+    7
+   ],
+   "wow_dialog_keyboard_bind": [
+    6,
+    1
+   ],
+   "wow_dialog_messageA": [
+    1,
+    1
+   ],
+   "wow_dialog_messageW": [
+    1,
+    1
+   ]
+  },
+  "src/compat/wow_edit_call_bindings.c": {
+   "change_window_state": [
+    8,
+    8
+   ],
+   "wow_control_clear_window_state": [
+    2,
+    2
+   ],
+   "wow_control_extent_bind": [
+    4,
+    4
+   ],
+   "wow_control_fnid_bind": [
+    4,
+    4
+   ],
+   "wow_control_set_fnid": [
+    2,
+    2
+   ],
+   "wow_control_set_window_state": [
+    2,
+    2
+   ],
+   "wow_control_state_bind": [
+    7,
+    1
+   ],
+   "wow_edit_FillWindow": [
+    6,
+    6
+   ],
+   "wow_edit_NtUserDefSetText": [
+    5,
+    5
+   ],
+   "wow_edit_NtUserGetControlColor": [
+    4,
+    4
+   ],
+   "wow_edit_alter_window_style": [
+    3,
+    3
+   ],
+   "wow_edit_clear_window_state": [
+    1,
+    1
+   ],
+   "wow_edit_client_info": [
+    6,
+    6
+   ],
+   "wow_edit_control_extent": [
+    3,
+    3
+   ],
+   "wow_edit_set_window_state": [
+    1,
+    1
+   ],
+   "wow_list_reset_double_click": [
+    2,
+    2
+   ]
+  },
+  "src/compat/wow_edit_conversion_bindings.c": {
+   "wow_edit_CsSendMessage": [
+    9,
+    9
+   ],
+   "wow_edit_conversion_bind": [
+    6,
+    1
+   ]
+  },
+  "src/compat/wow_edit_entry_bindings.c": {
+   "button_bodyA": [
+    1,
+    1
+   ],
+   "button_bodyW": [
+    1,
+    1
+   ],
+   "capture_context": [
+    23,
+    23
+   ],
+   "edit_entry": [
+    40,
+    40
+   ],
+   "list_caret_entry": [
+    3,
+    3
+   ],
+   "list_caret_timer": [
+    1,
+    1
+   ],
+   "wow_control_capture_drawing_context": [
+    1,
+    1
+   ],
+   "wow_control_client_procedure": [
+    11,
+    11
+   ],
+   "wow_control_entry_bind": [
+    20,
+    1
+   ],
+   "wow_control_finalize_bound": [
+    1,
+    1
+   ],
+   "wow_control_monitor": [
+    4,
+    4
+   ],
+   "wow_control_original_provider": [
+    2,
+    2
+   ],
+   "wow_control_set_timer": [
+    5,
+    5
+   ],
+   "wow_edit_capture_context": [
+    1,
+    1
+   ],
+   "wow_edit_window_procA": [
+    1,
+    1
+   ],
+   "wow_edit_window_procW": [
+    1,
+    1
+   ]
+  },
+  "test/integration/wow-controls/wow_common_dialog_callback_fixture.c": {
+   "WWS32CancelAsyncRequestsForTask": [
+    1,
+    1
+   ],
+   "WowOriginalDialogProc": [
+    1,
+    1
+   ],
+   "WowOriginalFindReplaceDialogProc": [
+    2,
+    2
+   ],
+   "WowOriginalFreeTask": [
+    2,
+    2
+   ],
+   "WowOriginalPrintSetupDialogProc": [
+    1,
+    1
+   ],
+   "enter": [
+    2,
+    2
+   ],
+   "main": [
+    29,
+    29
+   ],
+   "opennt_support_current_teb": [
+    1,
+    1
+   ],
+   "original": [
+    7,
+    7
+   ],
+   "wow_task_callback_enter": [
+    1,
+    1
+   ],
+   "wow_task_callback_leave": [
+    1,
+    1
+   ],
+   "wow_task_resource_cleanup_enter": [
+    1,
+    1
+   ],
+   "wow_user_borrow_enter": [
+    2,
+    2
+   ],
+   "wow_user_borrow_leave_required": [
+    2,
+    2
+   ],
+   "wow_user_runtime_current": [
+    2,
+    2
+   ],
+   "wow_user_task_prepare_exit": [
+    1,
+    1
+   ],
+   "wow_user_window_refresh_message": [
+    4,
+    4
+   ],
+   "wow_window_words_bind_resource_destroy": [
+    5,
+    5
+   ],
+   "wow_window_words_consume_resource_destroy": [
+    8,
+    8
+   ]
+  }
+ }
+}
