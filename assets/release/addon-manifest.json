@@ -167,7 +167,7 @@
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"
+      "sha256" : "baf084ef66d8ce7c8cba40ce93c32869bb05b8641f504f2338aa4464f6342744"
     }
   ],
   "tools" :
@@ -227,7 +227,77 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "70534958DA15948D426D0CD12A8BBC5F1BC9FB71D3CBD9CD06A1BEC6B292BF6E",
+  "sourceSha256" : "E22D01EB212D23F227A2896DDD1BD1FA1132A0D37724B803FF4CB52CC111FF46",
+  "sources" :
+  [
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
+      "sha256" : "e22d01eb212d23f227a2896ddd1bd1fa1132a0d37724b803ff4cb52cc111ff46"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/startup.inc",
+      "sha256" : "dfeb86f5095a43dd6dfa5c0fcb1d381d6be3f6a3ca39d86c47f74628b02cdcd9"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/routing.inc",
+      "sha256" : "1e914f49178cb2eebc531dac2aca1ef9cafb8367dcaf75f4803ab1f345a5b121"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/dispatch.inc",
+      "sha256" : "f6c79167fa9443c99d6f49feb15f5b28bfed6f63d1a0e5ecabde4d4f1d1baa6b"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/classic.inc",
+      "sha256" : "01326f6bb1d24b5783499c857e01bff5838bfb64247fa9be296d4c4f661ab610"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/dos-io.inc",
+      "sha256" : "fae4529cc8002020fab787da9577583dbacdee4c699bff37b7f4f351f83a6ca6"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/request.inc",
+      "sha256" : "c52eddda4c715852343ccbf4850662b588a23d8b7cce870926f74e29b6397a72"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/client.inc",
+      "sha256" : "0e4ebc1737200dccb4837827dac7714dbb5d0e60d43dfe6d357f620fc5d7e83c"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/ioctl.inc",
+      "sha256" : "709e1e3d6040ee307706fe4b691d6bbffc98f47c4c2ea518febcd45c3a0605b4"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/jft.inc",
+      "sha256" : "c7ed7f23c2015bc6afa6981536c00cee60c91bc75edf1981e87f817cd4c6f9cf"
+    },
+    {
+      "path" : "src/addon/win95-drv/lfncmp95-386/data.inc",
+      "sha256" : "5ff847611c4147d9e6cb80b1471f934832c844a260fc6293640dd90c38c0c2b0"
+    },
+    {
+      "path" : "tools/build/addon/LfnSources.cmake",
+      "sha256" : "5c4bb10f98e40e0b2c079893f7765e8b7c4bb9c751daab9435b2e33db681164c"
+    }
+  ],
+  "tools" :
+  [
+    {
+      "path" : "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+      "sha256" : "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+    },
+    {
+      "path" : "build/.tools/openwatcom/binnt64/wlink.exe",
+      "sha256" : "2f6be799c84e0534c656b3c535d6ef210c44e5a8e34c026fd3540a5afa7effbc"
+    },
+    {
+      "path" : "build/.tools/openwatcom/binnt64/wlinkd.dll",
+      "sha256" : "7d74d90cd3f900a4a9b6908e6f86c1120a2094045954cc78a22dccb44417c74f"
+    },
+    {
+      "path" : "build/.tools/openwatcom/binnt64/wlink.lnk",
+      "sha256" : "fe28a836d6cc404bd49cff467903189031d54d34bca8d56fdb3ad6f4bea0b91b"
+    }
+  ],
   "validation" : "Win95 protected-mode LFN namespace and Unicode ABI verified with matching worker; see t495-s5-lfn-api-audit.md"
 ,
 "sha256":"F3357D4A8BE8354CBD4DBDA3D323301C77530397E3639ECA778C5BFE46607023"}
