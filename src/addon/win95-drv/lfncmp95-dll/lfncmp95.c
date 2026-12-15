@@ -737,7 +737,10 @@ static DWORD search_request(LFN_REQUEST *r)
     if (r->operation == 8) {
         if (!valid_path(r->path,r->chars))
             return ERROR_INVALID_PARAMETER;
-        error=r->attributes==0x0808?volume_search((LPCWSTR)r->path,&found,&r->handle):
+        /* WinMe asks for a label with CX=0008h. Ordinary DEM filtering
+         * would allow archive files when the required mask (CH) is zero. */
+        error=(r->attributes==0x0008 || r->attributes==0x0808)?
+            volume_search((LPCWSTR)r->path,&found,&r->handle):
             open_search((LPCWSTR)r->path,r->attributes,&found,&r->handle);
         if(error)return error;
     } else if (r->operation == 9) {

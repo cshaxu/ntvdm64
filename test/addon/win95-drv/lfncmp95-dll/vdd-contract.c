@@ -792,8 +792,10 @@ static void volume_search_contract(void (WINAPI *dispatch)(void))
     CHECK(GetVolumeInformationByHandleW(directory,label,MAX_PATH,NULL,NULL,NULL,NULL,0));
     CHECK(CloseHandle(directory));
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    for(i=0;i<32;++i) {
-        wire=names(8,i&1?L"C:\\*.*":L"C:\\*",NULL);wire.attributes=0x0808;wire.action=(WORD)(i&1);
+    for(i=0;i<64;++i) {
+        wire=names(8,i&1?L"C:\\*.*":L"C:\\*",NULL);
+        wire.attributes=(i&2)?0x0008:0x0808;
+        wire.action=(WORD)(i&1);
         dispatch();
         if(!label[0]) {CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);continue;}
         CHECK(!observed_cf && wire.handle==0x4001 && wire.result.find_metadata[0]==8);
@@ -924,9 +926,9 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     if(dispatch==LfnDispatch) {
         static const WCHAR *labels[]={L"",L"ABC",L"中文",L"ABC.DEF"};
         unsigned i;
-        for(i=0;i<sizeof(labels)/sizeof(labels[0]);++i) {
-            test_label=labels[i];
-            wire=names(8,L"C:\\*.*",NULL);wire.attributes=0x0808;dispatch();
+        for(i=0;i<2*(sizeof(labels)/sizeof(labels[0]));++i) {
+            test_label=labels[i/2];
+            wire=names(8,L"C:\\*.*",NULL);wire.attributes=(i&1)?0x0008:0x0808;dispatch();
             if(!test_label[0])CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND && !search_owned);
             else {
                 CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.path,test_label));

@@ -102,7 +102,7 @@ Unicode path services, never host cwd or a second INI parser.
 
 Searches reuse the original DEM search table and its current-PDB ownership.
 Searches accept FILETIME (SI=0), DOS-packed dates (SI=1) and original DEM
-attribute filters. Volume-label-only queries and invalid formats remain chained. Failed initial result delivery closes
+attribute filters. Invalid formats remain chained. Failed initial result delivery closes
 the allocated search. Task cleanup is checked separately from explicit close.
 The bounded protocol does not claim complete DOS7 LFN coverage, concurrent
 reentry, all DOS VMs, fresh Setup acceptance or shutdown-to-DOS support.
@@ -143,7 +143,7 @@ algorithm, handle registry or mapping implementation is introduced.
 
 ## Remaining namespace API boundaries
 
-Volume-label-only searches (CX=0808) query the mapped directory handle and use
+Volume-label-only searches (WinMe CX=0008 and DEM CX=0808) query the mapped directory handle and use
 native RtlIsNameInExpression matching. Their original DEM entry has no native
 cursor; FindNext reports EOF and close/PSP cleanup releases the ordinary entry.
 No label state or second search table is allocated. Labels follow the existing
