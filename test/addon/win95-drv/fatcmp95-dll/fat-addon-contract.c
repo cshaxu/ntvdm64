@@ -42,7 +42,7 @@ static BYTE *__cdecl test_map(ULONG address, ULONG size, BYTE mode)
         return (BYTE *)&request;
     if (address == 0x2000000 && size == 512)
         return mapped_buffer;
-    if (address == 0x1000010 && size == 10)
+    if ((address == 0x1000010 || address == 0x100fff7) && size == 10)
         return packet;
     return NULL;
 }
@@ -236,6 +236,32 @@ int wmain(int argc, WCHAR **argv)
     dword(packet + 6, 0x2000000);
     FatDispatch();
     CHECK(request.status != 0 && mapped_buffer[0] == 0x7c);
+
+    /* Test the inclusive last sector, overrun and failed second mapping. */
+    dword(packet, TOTAL - 1);
+    FatDispatch();
+    CHECK(!request.status && !request.ax && mapped_buffer[0] == 0);
+    request.ax = 2;
+    word(packet + 4, 2);
+    memset(mapped_buffer, 0x7c, 512);
+    FatDispatch();
+    CHECK(request.status && request.ax == 2 && mapped_buffer[0] == 0x7c);
+    dword(packet, 0);
+    FatDispatch();
+    CHECK(request.status && request.ax == 2 && !memcmp(mapped_buffer, v->vbr, 512));
+    word(packet + 4, 1);
+    dword(packet + 6, 0x200fe01);
+    FatDispatch();
+    CHECK(request.status && request.ax == 2);
+    dword(packet + 6, 0x2000000);
+    request.bx = 0xfff7;
+    FatDispatch();
+    CHECK(request.status && request.ax == 2);
+    request.bx = 0x10;
+    fail_enumeration = TRUE;
+    FatDispatch();
+    CHECK(request.status && request.ax == 2);
+    fail_enumeration = FALSE;
 
     memset(block, 0xa6, 512);
     CHECK(write_sector(v, lba, block));
