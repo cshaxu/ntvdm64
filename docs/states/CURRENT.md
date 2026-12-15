@@ -4,30 +4,30 @@
 
 **Active: M0 T497 S1** — Code architecture and performance optimization
 
-The owner assigned Windows 9x driver consolidation to a separate session.
-This task starts with the project-owned host path. Keep the driver proposal
-and its implementation independent of this work.
+S1 covers src/common and its unit and integration test code. Follow the
+[three-group schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order)
+in order. Windows 9x driver consolidation belongs to the separate worktree.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S1, Ordinary Mode. P1 admission and baseline plan. |
+| Identifier Mode | M0 T497 S1, Ordinary Mode. P2 component order and test ownership. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
-| Objective | Trace one console input and output round trip from frontend to worker and back. Identify avoidable branches, forwarding, state copies and repeated work. Rank candidates by measured cost and maintenance impact. |
-| Non-goals | No Windows 9x driver or Setup changes. No guest, mirror, imported library or public ABI changes in the baseline. No production edit or publication at admission. |
-| Reference Baseline | Main 74b0655812, host 43055BE0. Preserve the T495 effective mirror baseline of 1582 groups / 7274 lines. |
-| Files And ABI Surface | Start at src/ntcon-exe, src/frontend-base and src/worker-base. Follow consumers in ntvwm-exe, ntsrv-exe, ntvdm-exe and Compat where relevant. Record call boundaries, ownership and actual build selection. |
+| Objective | Audit and optimize common mechanisms and tests. Start with the base_srv payload, codec and RPC request paths. Check application search, native process, console, memory, hook, redirector, thread and WOW contracts before S1 closure. |
+| Non-goals | No addon, Setup, original guest or mirror changes. Keep endpoint lifecycle policy out of common. No runtime changes in this planning delivery. |
+| Reference Baseline | P1 f031dc7d47, host 43055BE0 and the T495 effective XP count of 1582 groups / 7274 lines. |
+| Files And ABI Surface | src/common, test/common, consumer units and test/integration including RPC, application search and native-command handoff. Preserve wire layouts, ABI, error and ownership contracts. |
 | Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
-| Verification | At admission run documentation governance and git diff --check. For baseline use actual call sites, existing tests and isolated repeatable workloads. Separate startup, steady input, screen update and teardown. |
-| Expected Markers | Per-function decision counts with stated method, call counts and data sizes. Record wall time, CPU, memory and image size independently. Identify fixture or scheduling noise. |
-| Asset Needs | No runtime required for admission. For measurements use identified private package copies and existing fixtures. Preserve installed profiles and other sessions. |
+| Verification | Check the schedule against tracked src and test paths and the layer table. For S1 use actual consumer links, positive and negative units, integration fixtures and measured comparisons. |
+| Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
+| Asset Needs | No assets for scheduling. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Record baseline, candidate, tradeoffs, direct-call opportunities, required isolation, affected tests and unresolved questions. No speed claim from complexity or a microbenchmark alone. |
 | Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | P1 records this brief. S1 remains open for the trace, reproducible baseline and prioritized proposals. Require controlled comparisons and relevant regressions before retaining an optimization. |
-| Original Owner Request | Take ownership of code architecture and performance optimization under T497. Leave Windows 9x driver consolidation to the other session. |
-| Similar-Issue Sweep | Compare native and guest console paths, existing channel contracts, failure and shutdown behavior. Keep independent owners separate. Remove forwarding only when it adds no semantics. |
+| Exit Criteria | P2 fixes the ordered schedule. S1 stays active until common, its units and integration tests have been optimized or justified with evidence and applicable gates passed. |
+| Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize whole layers bottom-up and finally the integrated system. |
+| Similar-Issue Sweep | Trace shared consumers on both endpoints. Recheck duplicate serialization, conversions, waits and cleanup across test fixtures. |
 
 ## Previous closures
 
