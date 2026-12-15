@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S6** — LFN wire contract and source boundaries.
+**Active: M0 T498 S7** — LFN request execution and completion.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S6, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S7, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner authorized autonomous T498 execution. Preserve released names and bytes. |
-| Objective | Split LFN assembly by lifetime and verify C layout against executable assembly. |
+| Admission And Approval | Owner authorized autonomous T498 execution. Keep the release interface. |
+| Objective | Reduce dispatch complexity, unify result mapping and release, and keep search rollback local. |
 | Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S5 delivery. |
+| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S6 delivery. |
 | Files And ABI Surface | LFN VxD, request.h, machine fixtures, build and release metadata. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Compare production, LFN and JFT payload bytes. Rebuild and run addon instruction and contract tests. |
-| Expected Markers | Exact image and payload hashes and complete wire checks. |
+| Verification | Build and run instruction tests and isolated guest API probes. Check publication and CFG. |
+| Expected Markers | Correct status, recursion, output mapping and handle cleanup. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
 | Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
-| Stop Conditions | Unexpected emitted bytes or omitted inputs. |
+| Stop Conditions | Unbalanced stack, lock or handle ownership. |
 | Exit Criteria | Publish qualified addon changes and identify remaining guest gates. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
 | Similar-Issue Sweep | Include dependencies, test gates, request offsets and classic and LFN opcodes. |
+
+[LFN execution](../etc/evidence/t498-s7-execution.md) records results and limits.
+
+## S6 Closure Record
+
+Mechanical split delivered at a06caffca3.
 
 [LFN layout](../etc/evidence/t498-s6-lfn.md) records the identical binaries and wire checks.
 
