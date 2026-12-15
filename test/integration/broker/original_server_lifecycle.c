@@ -18,9 +18,7 @@ extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include "common/base_srv/base_payload.h"
 #include "common/base_srv/base_values.h"
 #include "common/base_srv/base_command.h"
-#include "compat/include/base_stream.h"
-#include "compat/include/base_wait.h"
-#include "compat/include/vdm_receipt.h"
+#include "compat/include/base_resource_scope.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -31,12 +29,6 @@ typedef struct stream_target_test {
     broker_vdm_receipts receipts;
     DWORD copies,closes;
 } stream_target_test;
-static NTSTATUS accept_stream_target(void *context,HANDLE resource,uint32_t *receipt)
-{
-    stream_target_test *test=context;
-    ++test->copies;
-    return broker_vdm_receipt_accept(&test->receipts,BROKER_VDM_STDOUT,resource,receipt) ? STATUS_INVALID_HANDLE : 0;
-}
 static NTSTATUS revoke_stream_target(void *context,uint32_t receipt)
 {
     stream_target_test *test=context;
@@ -76,15 +68,26 @@ static NTSTATUS deliver_stream_then_fail(void *context,HANDLE sourceProcess,HAND
     *target=(HANDLE)receipt;
     return STATUS_SUCCESS;
 }
-/* Adapter callback target uses the existing partial failure fixture above,
- * after the formal source-side receipt translator has resolved the resource. */
-static NTSTATUS accept_stream_then_fail(void *context,HANDLE resource,uint32_t *receipt)
+/* Exercise the production scope for receipt translation. The fixture
+ * supplies the remote process policy, close counter and injected failure. */
+typedef struct stream_probe {
+    OPENNT_BASE_RESOURCE_SCOPE scope;
+    ULONG closes, fail_at;
+} stream_probe;
+
+static NTSTATUS probe_duplicate(void *context,HANDLE from,HANDLE source,HANDLE to,
+    PHANDLE target,ACCESS_MASK access,ULONG attributes,ULONG options)
 {
-    HANDLE target=NULL;
-    NTSTATUS status=deliver_stream_then_fail(context,GetCurrentProcess(),resource,GetCurrentProcess(),
-        &target,0,OBJ_INHERIT,DUPLICATE_SAME_ACCESS);
-    if (status>=0) *receipt=(uint32_t)target;
-    return status;
+    stream_probe *probe=context;
+    OPENNT_BASE_RESOURCE_SCOPE *scope=&probe->scope;
+    if (options==DUPLICATE_CLOSE_SOURCE) {
+        ++probe->closes;
+        return broker_vdm_receipt_revoke(scope->reservation.table,2,(uint32_t)source)
+            ? STATUS_INVALID_HANDLE : 0;
+    }
+    if (to!=GetCurrentProcess() || from!=caller.ProcessHandle) return STATUS_NOT_SUPPORTED;
+    if (probe->fail_at && !--probe->fail_at) return STATUS_ACCESS_DENIED;
+    return scope->binding.Duplicate(scope,from,source,to,target,access,attributes,options);
 }
 typedef struct resource_failure_test {
     HANDLE event;
@@ -718,6 +721,76 @@ static int get_reply_capacity(void)
     return 0;
 }
 
+static int check_stream_delivery(void)
+{
+    broker_vdm_receipts source={0};
+    broker_vdm_receipts target;
+    stream_probe probe={0};
+    OPENNT_BASE_RESOURCE_BINDING resources={&probe,probe_duplicate,NULL};
+    CRITICAL_SECTION lock;
+    VDMINFO info={0}; DOSRECORD record={0};
+    HANDLE reader,writer,event,borrowed;
+    uint32_t id,padding,shared;
+    DWORD bytes;char value;
+    CHECK(broker_vdm_receipts_initialize(&source,1)==0);
+    CHECK(broker_vdm_receipts_initialize(&target,2)==0);
+    CHECK(CreatePipe(&reader,&writer,NULL,0));
+    event=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(event!=NULL);
+    CHECK(!broker_vdm_receipt_accept(&target,BROKER_VDM_PARENT_WAIT,event,&padding));
+    CHECK(!broker_vdm_receipt_accept(&source,BROKER_VDM_STDOUT,writer,&id));
+    InitializeCriticalSection(&lock);
+    OpenNtBaseInitializeResourceScope(&probe.scope,GetCurrentProcess(),&source,2,0,NULL);
+    probe.scope.reservation.lock=&lock;
+    probe.scope.reservation.table=&target;
+    info.StdOut=info.StdErr=(HANDLE)id;record.lpVDMInfo=&info;
+    thread.Process=&caller;
+    CHECK(OpenNtBaseBindServerRequestThread(&thread)==NULL);
+    CHECK(OpenNtBaseBindResources(&resources)==NULL);
+    CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==(ULONG)STATUS_INVALID_HANDLE);
+    CHECK(target.issued==padding && info.StdOut==(HANDLE)id && info.StdErr==(HANDLE)id);
+    probe.scope.generation=1;
+    CHECK(BaseSrvDupStandardHandles((HANDLE)1,&record)==0xc00000bbUL);
+    CHECK(target.issued==padding && info.StdOut==(HANDLE)id && info.StdErr==(HANDLE)id);
+    CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==0);
+    CHECK(target.issued==padding+1 && info.StdOut==info.StdErr && info.StdOut!=(HANDLE)id);
+    shared=(uint32_t)(ULONG_PTR)info.StdOut;
+    CHECK(!broker_vdm_receipt_resolve(&target,2,shared,BROKER_VDM_STDERR,&borrowed));
+    CHECK(WriteFile(borrowed,"x",1,&bytes,NULL) && bytes==1);
+    CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='x');
+    BaseSrvCloseStandardHandles(GetCurrentProcess(),&record);
+    CHECK(probe.closes==2 && !info.StdOut && !info.StdErr);
+    CHECK(broker_vdm_receipt_resolve(&target,2,shared,
+        BROKER_VDM_STDERR,&borrowed)==ERROR_NOT_FOUND && !borrowed);
+    {
+        broker_vdm_receipts failed;
+        uint32_t second;
+        CHECK(!broker_vdm_receipts_initialize(&failed,7));
+        CHECK(!broker_vdm_receipt_accept(&source,BROKER_VDM_STDIN,writer,&second));
+        CHECK(second!=1);
+        probe.scope.reservation.table=&failed;
+        probe.fail_at=2;
+        info.StdIn=info.StdOut=(HANDLE)second;
+        CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==(ULONG)STATUS_ACCESS_DENIED);
+        CHECK(!probe.fail_at && failed.issued==1 && info.StdIn==(HANDLE)1 && info.StdOut==(HANDLE)second && !info.StdErr);
+        CHECK(!broker_vdm_receipt_revoke(&failed,7,(uint32_t)info.StdIn));
+        CHECK(!broker_vdm_receipt_resolve(&source,1,second,BROKER_VDM_STDIN,&borrowed));
+        CHECK(WriteFile(borrowed,"y",1,&bytes,NULL) && bytes==1);
+        CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='y');
+        CHECK(broker_vdm_receipt_resolve(&failed,7,1,BROKER_VDM_STDIN,&borrowed)==ERROR_NOT_FOUND);
+        broker_vdm_receipts_drain(&failed);
+    }
+    CHECK(OpenNtBaseBindResources(NULL)==&resources);
+    CHECK(OpenNtBaseBindServerRequestThread(NULL)==&thread);
+    broker_vdm_receipts_drain(&source);
+    CHECK(CloseHandle(writer));
+    CHECK(!PeekNamedPipe(reader,NULL,0,NULL,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+    broker_vdm_receipts_drain(&target);
+    DeleteCriticalSection(&lock);
+    CHECK(CloseHandle(reader) && CloseHandle(event));
+    puts("PASS: original stream copy/alias/close calls use receipt translation and actual pipe data");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     BASE_API_MSG m;
@@ -817,70 +890,7 @@ int main(int argc, char **argv)
      * authenticated cross-process Console ID required by product dispatch. */
     NtCurrentPeb()->ProcessParameters->ConsoleHandle = (HANDLE)1;
     CHECK(registry_setup()==0);
-    {
-        broker_vdm_receipts source={0};
-        stream_target_test target={0};
-        OPENNT_BASE_STREAM_BINDING streams={0};
-        OPENNT_BASE_RESOURCE_BINDING resources={&streams,OpenNtBaseDuplicateStream,NULL};
-        VDMINFO info={0}; DOSRECORD record={0};
-        HANDLE reader,writer,event,borrowed;
-        uint32_t id,padding,shared;
-        DWORD bytes;char value;
-        CHECK(broker_vdm_receipts_initialize(&source,1)==0);
-        CHECK(broker_vdm_receipts_initialize(&target.receipts,2)==0);
-        CHECK(CreatePipe(&reader,&writer,NULL,0));
-        event=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(event!=NULL);
-        CHECK(!broker_vdm_receipt_accept(&target.receipts,BROKER_VDM_PARENT_WAIT,event,&padding));
-        CHECK(!broker_vdm_receipt_accept(&source,BROKER_VDM_STDOUT,writer,&id));
-        streams.source_process=caller.ProcessHandle;streams.target_process=GetCurrentProcess();
-        streams.source_receipts=&source;streams.source_generation=1;
-        streams.context=&target;streams.deliver=accept_stream_target;streams.revoke=revoke_stream_target;
-        info.StdOut=info.StdErr=(HANDLE)id;record.lpVDMInfo=&info;
-        thread.Process=&caller;
-        CHECK(OpenNtBaseBindServerRequestThread(&thread)==NULL);
-        CHECK(OpenNtBaseBindResources(&resources)==NULL);
-        streams.source_generation=2;
-        CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==(ULONG)STATUS_INVALID_HANDLE);
-        CHECK(target.copies==0 && info.StdOut==(HANDLE)id && info.StdErr==(HANDLE)id);
-        streams.source_generation=1;
-        CHECK(BaseSrvDupStandardHandles((HANDLE)1,&record)==0xc00000bbUL);
-        CHECK(target.copies==0 && info.StdOut==(HANDLE)id && info.StdErr==(HANDLE)id);
-        CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==0);
-        CHECK(target.copies==1 && info.StdOut==info.StdErr && info.StdOut!=(HANDLE)id);
-        shared=(uint32_t)(ULONG_PTR)info.StdOut;
-        CHECK(!broker_vdm_receipt_resolve(&target.receipts,2,shared,BROKER_VDM_STDERR,&borrowed));
-        CHECK(WriteFile(borrowed,"x",1,&bytes,NULL) && bytes==1);
-        CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='x');
-        BaseSrvCloseStandardHandles(GetCurrentProcess(),&record);
-        CHECK(target.closes==2 && !info.StdOut && !info.StdErr);
-        CHECK(broker_vdm_receipt_resolve(&target.receipts,2,shared,
-            BROKER_VDM_STDERR,&borrowed)==ERROR_NOT_FOUND && !borrowed);
-        {
-            stream_rollback_test failed={0};
-            uint32_t second;
-            CHECK(!broker_vdm_receipts_initialize(&failed.receipts,7));
-            CHECK(!broker_vdm_receipt_accept(&source,BROKER_VDM_STDIN,writer,&second));
-            CHECK(second!=1);
-            streams.context=&failed;streams.deliver=accept_stream_then_fail;
-            info.StdIn=info.StdOut=(HANDLE)second;
-            CHECK(BaseSrvDupStandardHandles(GetCurrentProcess(),&record)==(ULONG)STATUS_ACCESS_DENIED);
-            CHECK(failed.attempts==2 && info.StdIn==(HANDLE)1 && info.StdOut==(HANDLE)second && !info.StdErr);
-            CHECK(!broker_vdm_receipt_revoke(&failed.receipts,7,(uint32_t)info.StdIn));
-            CHECK(!broker_vdm_receipt_resolve(&source,1,second,BROKER_VDM_STDIN,&borrowed));
-            CHECK(WriteFile(borrowed,"y",1,&bytes,NULL) && bytes==1);
-            CHECK(ReadFile(reader,&value,1,&bytes,NULL) && bytes==1 && value=='y');
-            CHECK(broker_vdm_receipt_resolve(&failed.receipts,7,1,BROKER_VDM_STDIN,&borrowed)==ERROR_NOT_FOUND);
-            broker_vdm_receipts_drain(&failed.receipts);
-        }
-        CHECK(OpenNtBaseBindResources(NULL)==&resources);
-        CHECK(OpenNtBaseBindServerRequestThread(NULL)==&thread);
-        broker_vdm_receipts_drain(&source);
-        CHECK(CloseHandle(writer));
-        CHECK(!PeekNamedPipe(reader,NULL,0,NULL,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
-        broker_vdm_receipts_drain(&target.receipts);
-        CHECK(CloseHandle(reader) && CloseHandle(event));
-        puts("PASS: original stream copy/alias/close calls use receipt translation and actual pipe data");
-    }
+    CHECK(check_stream_delivery()==0);
     thread.Process = &caller;
     thread.ThreadHandle = GetCurrentThread();
     thread.ClientId.UniqueProcess = (HANDLE)GetCurrentProcessId();

@@ -18,11 +18,11 @@ BOOL OpenNtBaseInitializeVdmConfig(OPENNT_BASE_VDM_CONFIG *config,
     if (!imageLength || !kernelLength ||
         imageLength+4+kernelLength>=MAX_VDM_CFG_LINE) return FALSE;
     if (strpbrk(image,"\"\r\n") || strpbrk(kernelStem,"\"\r\n")) return FALSE;
-    memcpy(config->Dos,image,imageLength+1);
-    memcpy(config->Wow,image,imageLength);
-    memcpy(config->Wow+imageLength," -a ",4);
-    memcpy(config->Wow+imageLength+4,kernelStem,kernelLength+1);
+    memcpy(config->Command,image,imageLength);
+    memcpy(config->Command+imageLength," -a ",4);
+    memcpy(config->Command+imageLength+4,kernelStem,kernelLength+1);
     config->ImageLength=(ULONG)imageLength;
+    config->CommandLength=(ULONG)(imageLength+4+kernelLength);
     return TRUE;
 }
 
@@ -36,17 +36,16 @@ const OPENNT_BASE_VDM_CONFIG *OpenNtBaseBindVdmConfig(const OPENNT_BASE_VDM_CONF
 BOOL OpenNtBaseGetVDMKeyword(LPWSTR keyword, LPSTR output, LPDWORD capacity,
     LPWSTR sizeKeyword, LPDWORD vdmSize)
 {
-    PCSTR value;
-    size_t length;
+    DWORD length;
     if (!boundConfig || !boundConfig->ImageLength || !keyword || !output ||
         !capacity || !sizeKeyword || !vdmSize) return FALSE;
-    if (!wcscmp(keyword,CMDLINE) && !wcscmp(sizeKeyword,DOSSIZE)) value=boundConfig->Dos;
-    else if (!wcscmp(keyword,WOWCMDLINE) && !wcscmp(sizeKeyword,WOWSIZE)) value=boundConfig->Wow;
+    if (!wcscmp(keyword,CMDLINE) && !wcscmp(sizeKeyword,DOSSIZE)) length=boundConfig->ImageLength;
+    else if (!wcscmp(keyword,WOWCMDLINE) && !wcscmp(sizeKeyword,WOWSIZE)) length=boundConfig->CommandLength;
     else return FALSE;
-    length=strlen(value);
     if (length>=*capacity) return FALSE;
-    memcpy(output,value,length+1);
-    *capacity=(DWORD)length;
+    memcpy(output,boundConfig->Command,length);
+    output[length]=0;
+    *capacity=length;
     *vdmSize=32L*1024L*1024L; /* XP BaseGetVDMKeyword reservation. */
     return TRUE;
 }
@@ -54,6 +53,6 @@ BOOL OpenNtBaseGetVDMKeyword(LPWSTR keyword, LPSTR output, LPDWORD capacity,
 PCHAR OpenNtBaseVdmImageEnd(PCHAR line)
 {
     if (!boundConfig || !boundConfig->ImageLength || !line ||
-        strncmp(line,boundConfig->Dos,boundConfig->ImageLength)) return NULL;
+        strncmp(line,boundConfig->Command,boundConfig->ImageLength)) return NULL;
     return line+boundConfig->ImageLength;
 }

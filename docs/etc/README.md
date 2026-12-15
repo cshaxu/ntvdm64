@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P1](evidence/t497-s2-p1.md) covers resource scope and VDM configuration. [Results](evidence/t497-s2-p1-result.json).
+
 [T497 S1 P6](evidence/t497-s1-p6.md) covers common closure. [S1 self-review and Full](evidence/t497-s1-p6-result.json).
 
 [T497 S1 P5](evidence/t497-s1-p5.md) covers launch and stream ownership. [P4 and P5 self-review data](evidence/t497-s1-p5-result.json).

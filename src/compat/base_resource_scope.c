@@ -1,5 +1,4 @@
 #include "include/base_resource_scope.h"
-#include "include/base_stream.h"
 
 NTSTATUS OpenNtBaseDeliverScopedWait(void *context, HANDLE event, uint32_t *receipt)
 {
@@ -22,16 +21,23 @@ static NTSTATUS revoke_wait(void *context, uint32_t receipt)
         ? (NTSTATUS)0xc0000008L : 0;
 }
 
-static NTSTATUS deliver_stream(void *context, HANDLE stream, uint32_t *receipt)
+static NTSTATUS duplicate_stream(OPENNT_BASE_RESOURCE_SCOPE *scope,
+    const OPENNT_BASE_RECEIPT_ROUTE *route, HANDLE source, PHANDLE target)
 {
-    const OPENNT_BASE_RECEIPT_ROUTE *route = context;
+    HANDLE resource;
+    uint32_t receipt;
     DWORD error;
-    if (!stream || !receipt) return (NTSTATUS)0xc000000dL;
-    if (!route->table) return (NTSTATUS)0xc0000008L;
+
+    /* Standard streams share a receipt family for stdout/stderr aliasing. */
+    if (!route->table || broker_vdm_receipt_resolve(scope->request, scope->generation,
+            (uint32_t)(ULONG_PTR)source, BROKER_VDM_STDIN, &resource))
+        return (NTSTATUS)0xc0000008L;
     EnterCriticalSection(route->lock);
-    error = broker_vdm_receipt_accept(route->table, BROKER_VDM_STDIN, stream, receipt);
+    error = broker_vdm_receipt_accept(route->table, BROKER_VDM_STDIN, resource, &receipt);
     LeaveCriticalSection(route->lock);
-    return error ? (NTSTATUS)0xc0000008L : 0;
+    if (error) return (NTSTATUS)0xc0000008L;
+    *target = (HANDLE)(ULONG_PTR)receipt;
+    return 0;
 }
 
 static NTSTATUS duplicate_resource(void *context, HANDLE source_process,
@@ -54,17 +60,7 @@ static NTSTATUS duplicate_resource(void *context, HANDLE source_process,
         options == DUPLICATE_SAME_ACCESS) {
         OPENNT_BASE_RECEIPT_ROUTE *route = target_process && scope->resident.lock
             ? &scope->resident : &scope->reservation;
-        if (route->lock) {
-            OPENNT_BASE_STREAM_BINDING streams = {0};
-            streams.source_process = source_process;
-            streams.target_process = target_process;
-            streams.source_receipts = scope->request;
-            streams.source_generation = scope->generation;
-            streams.context = route;
-            streams.deliver = deliver_stream;
-            return OpenNtBaseDuplicateStream(&streams, source_process, source,
-                target_process, target, access, attributes, options);
-        }
+        if (route->lock) return duplicate_stream(scope, route, source, target);
     }
     return OpenNtBaseDuplicateWait(&scope->wait, source_process, source,
         target_process, target, access, attributes, options);

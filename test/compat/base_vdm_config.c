@@ -25,6 +25,8 @@ static DWORD WINAPI independent_thread(void *unused)
 }
 int main(void)
 {
+    static const char image[] = "O:\\package with spaces\\ntvdm.exe";
+    static const char wow[] = "O:\\package with spaces\\ntvdm.exe -a wowkernel";
     OPENNT_BASE_VDM_CONFIG first, second, invalid;
     char text[MAX_VDM_CFG_LINE], expected[MAX_VDM_CFG_LINE];
     DWORD size, reserve, code;
@@ -33,18 +35,22 @@ int main(void)
     CHECK(!read_dos(text, &size));
     CHECK(!OpenNtBaseInitializeVdmConfig(&invalid, "bad\"path", "kernel"));
     CHECK(!invalid.ImageLength);
-    CHECK(OpenNtBaseInitializeVdmConfig(&first, "O:\\package with spaces\\ntvdm.exe", "wowkernel"));
+    CHECK(OpenNtBaseInitializeVdmConfig(&first, image, "wowkernel"));
     CHECK(OpenNtBaseInitializeVdmConfig(&second, "second.exe", "kernel"));
     CHECK(OpenNtBaseBindVdmConfig(&first) == NULL);
-    size = sizeof(text);
+    size = sizeof(image);
     CHECK(read_dos(text, &size));
-    CHECK(!strcmp(text, first.Dos) && size == strlen(first.Dos));
+    CHECK(!strcmp(text, image) && size == strlen(image));
     CHECK(OpenNtBaseVdmImageEnd(text) == text + first.ImageLength);
     CHECK(OpenNtBaseVdmImageEnd("different.exe") == NULL);
-    size = sizeof(text); reserve = 0;
-    CHECK(OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
-    CHECK(!strcmp(text, first.Wow));
     memset(text, 'x', sizeof(text)); memcpy(expected, text, sizeof(text));
+    size = sizeof(wow)-1; reserve = 0;
+    CHECK(!OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
+    CHECK(size == sizeof(wow)-1 && !reserve && !memcmp(text,expected,sizeof(text)));
+    size = sizeof(wow);
+    CHECK(OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
+    CHECK(!strcmp(text, wow) && size == sizeof(wow)-1 && reserve == 32UL*1024*1024);
+    memset(text, 'x', sizeof(text));
     size = first.ImageLength;
     CHECK(!read_dos(text, &size) && !memcmp(text, expected, sizeof(text)));
     CHECK(OpenNtBaseBindVdmConfig(&second) == &first);
@@ -57,7 +63,7 @@ int main(void)
         CHECK(GetExitCodeThread(thread, &code) && code == 0);
         CloseHandle(thread);
     }
-    size = sizeof(text); CHECK(read_dos(text, &size) && !strcmp(text, first.Dos));
+    size = sizeof(text); CHECK(read_dos(text, &size) && !strcmp(text, image));
     CHECK(OpenNtBaseBindVdmConfig(NULL) == &first);
     size = sizeof(text); CHECK(!read_dos(text, &size));
     printf("BASE_VDM_CONFIG failures=%u\n", failures);

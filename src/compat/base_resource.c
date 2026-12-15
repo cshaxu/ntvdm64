@@ -16,16 +16,17 @@ const OPENNT_BASE_RESOURCE_BINDING *OpenNtBaseBindResources(const OPENNT_BASE_RE
 NTSTATUS NTAPI OpenNtBaseDuplicateObject(HANDLE sourceProcess,HANDLE source,HANDLE targetProcess,
     PHANDLE target,ACCESS_MASK access,ULONG attributes,ULONG options)
 {
-    DWORD sourcePid,targetPid=GetCurrentProcessId();
+    DWORD pid,sourcePid,targetPid;
     if (resources) {
         if (!resources->Duplicate) return (NTSTATUS)0xc00000bbL;
         return resources->Duplicate(resources->Context,sourceProcess,source,targetProcess,
             target,access,attributes,options);
     }
+    pid=GetCurrentProcessId();
     sourcePid=GetProcessId(sourceProcess);
-    if (targetProcess) targetPid=GetProcessId(targetProcess);
+    targetPid=targetProcess ? GetProcessId(targetProcess) : pid;
     if (!sourcePid || !targetPid) return (NTSTATUS)0xc0000008L;
-    if (sourcePid!=GetCurrentProcessId() || targetPid!=GetCurrentProcessId())
+    if (sourcePid!=pid || targetPid!=pid)
         return (NTSTATUS)0xc00000bbL;
     return NtDuplicateObject(sourceProcess,source,targetProcess,target,access,attributes,options);
 }

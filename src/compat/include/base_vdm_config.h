@@ -8,9 +8,8 @@
 #define DOSSIZE L"size"
 #define WOWSIZE L"wowsize"
 typedef struct {
-    CHAR Dos[MAX_VDM_CFG_LINE];
-    CHAR Wow[MAX_VDM_CFG_LINE];
-    ULONG ImageLength;
+    CHAR Command[MAX_VDM_CFG_LINE]; /* DOS uses the image prefix. */
+    ULONG ImageLength, CommandLength;
 } OPENNT_BASE_VDM_CONFIG;
 BOOL OpenNtBaseInitializeVdmConfig(OPENNT_BASE_VDM_CONFIG *, PCSTR, PCSTR);
 const OPENNT_BASE_VDM_CONFIG *OpenNtBaseBindVdmConfig(const OPENNT_BASE_VDM_CONFIG *);
