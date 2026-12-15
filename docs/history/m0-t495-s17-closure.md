@@ -648,3 +648,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P158
 
 [PCM transfers](../etc/evidence/t495-s17-p158.md) share cleanup and retain failure state. Effective 1810 / 8477. Assets 09C07F94, 1079 units and one file since P157 Full.
+
+## Reopened P159
+
+[WOW resource callbacks](../etc/evidence/t495-s17-p159.md) exclude four unused cleanup exceptions. Effective 1810 / 8476. Assets 0EF13BD0, 1079 units and two files since P157 Full.

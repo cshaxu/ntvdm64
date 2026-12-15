@@ -1,0 +1,1073 @@
+{
+  "extension": [
+    "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11",
+    "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1",
+    "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11",
+    "PASS wow-extension-contracts"
+  ],
+  "base": "695f9162f",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1577,
+    "held": 210,
+    "verify": 23
+  },
+  "effective": [
+    1810,
+    8476
+  ],
+  "physical": [
+    3088,
+    33115
+  ],
+  "withTemplates": [
+    3346,
+    34404
+  ],
+  "controls": {
+    "wow/extension": {
+      "486-extension": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=222 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=224 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=6 inline_pairs=21 callbacks=16 ready_entries=4 resource_entries=14 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "compatible": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "486-mm-body": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=222 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=224 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=6 inline_pairs=27 callbacks=16 ready_entries=4 resource_entries=14 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "compatible": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "386-extension": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=222 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=224 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=6 inline_pairs=21 callbacks=16 ready_entries=4 resource_entries=14 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "compatible": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "386-mm-body": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=221 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=222 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=224 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=6 inline_pairs=27 callbacks=16 ready_entries=4 resource_entries=14 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "compatible": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      }
+    },
+    "wow/callbacks": {
+      "msvc-x86-release": {
+        "sha256": "d974c4c1dc058786f927af1f7f0737f7a766d3e84961690243c3c0bb140a0c28",
+        "text": "156a1f6916598ed06814e1fb90b8325188d7cb63767cd8068a069915f751a03a",
+        "callback": "10081600",
+        "relative_calls": 77,
+        "absolute_address_refs": 0,
+        "ids": 42,
+        "unused": {
+          "22": "RET_LOCKSEGMENT",
+          "23": "RET_UNLOCKSEGMENT",
+          "47": "RET_GETDOSPDB",
+          "48": "RET_GETDOSSFT"
+        },
+        "sites": {
+          "36": [
+            "1000107B"
+          ],
+          "27": [
+            "100043AD",
+            "1000447B",
+            "1000F246"
+          ],
+          "52": [
+            "100064FD"
+          ],
+          "42": [
+            "10006597"
+          ],
+          "53": [
+            "1000664F"
+          ],
+          "6": [
+            "100066C0"
+          ],
+          "11": [
+            "10006728"
+          ],
+          "7": [
+            "1000680E"
+          ],
+          "10": [
+            "10006874"
+          ],
+          "19": [
+            "10006913",
+            "1000A1F4"
+          ],
+          "56": [
+            "1000696D",
+            "100069C4"
+          ],
+          "12": [
+            "10006A05",
+            "10006A9B"
+          ],
+          "14": [
+            "10006A33",
+            "10006C3D"
+          ],
+          "13": [
+            "10006AFE",
+            "10006B8D",
+            "10006BE3"
+          ],
+          "15": [
+            "10006B25",
+            "10006C8B"
+          ],
+          "37": [
+            "10006D69"
+          ],
+          "54": [
+            "100071B2"
+          ],
+          "45": [
+            "1000725E"
+          ],
+          "51": [
+            "10008439",
+            "100089C9",
+            "10008F25",
+            "10009382",
+            "1000956F",
+            "100096B7",
+            "10009704"
+          ],
+          "20": [
+            "10009E54",
+            "1000A422"
+          ],
+          "16": [
+            "10009FF4"
+          ],
+          "18": [
+            "1000A0F3",
+            "1002D7FD",
+            "1002DBC3"
+          ],
+          "17": [
+            "1000A18A"
+          ],
+          "21": [
+            "1000A39A"
+          ],
+          "3": [
+            "1000C34D",
+            "1000C5E6",
+            "10026015",
+            "10028EE6",
+            "1003416F"
+          ],
+          "57": [
+            "10010645",
+            "1003650A"
+          ],
+          "34": [
+            "10010978"
+          ],
+          "32": [
+            "10010A90"
+          ],
+          "28": [
+            "10010AE8"
+          ],
+          "4": [
+            "10013E95"
+          ],
+          "24": [
+            "10014D94"
+          ],
+          "49": [
+            "10017BB9"
+          ],
+          "55": [
+            "1001F1E0"
+          ],
+          "35": [
+            "10027465"
+          ],
+          "29": [
+            "100274E0"
+          ],
+          "5": [
+            "1002941F"
+          ],
+          "26": [
+            "1002AB83",
+            "1002B096",
+            "1002B28A",
+            "1002B4ED",
+            "1002BAC0",
+            "1002C4FA",
+            "1002C5DD"
+          ],
+          "33": [
+            "1002D7CA",
+            "1002DB90",
+            "1002DC67",
+            "1002DD9A"
+          ],
+          "50": [
+            "10030811"
+          ],
+          "59": [
+            "100361F8",
+            "100368F1",
+            "10036B13",
+            "10036BB4"
+          ],
+          "60": [
+            "100362FF"
+          ],
+          "58": [
+            "1003654C"
+          ]
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "sha256": "899a538d81f849875b2acf6c6f34fd19a8bb7febb45f7f28bdce4c63871178bb",
+        "text": "abd7a8ad2689ff9ff802c4413ce73f762c133b6e0e52570897bb2f82f3715a93",
+        "callback": "10081A90",
+        "relative_calls": 80,
+        "absolute_address_refs": 0,
+        "ids": 42,
+        "unused": {
+          "22": "RET_LOCKSEGMENT",
+          "23": "RET_UNLOCKSEGMENT",
+          "47": "RET_GETDOSPDB",
+          "48": "RET_GETDOSSFT"
+        },
+        "sites": {
+          "36": [
+            "1000107B"
+          ],
+          "27": [
+            "100043CD",
+            "1000449B",
+            "1000F5E6"
+          ],
+          "52": [
+            "1000651D"
+          ],
+          "42": [
+            "100065B7"
+          ],
+          "53": [
+            "1000666F"
+          ],
+          "6": [
+            "100066E0"
+          ],
+          "11": [
+            "10006748"
+          ],
+          "7": [
+            "1000682E"
+          ],
+          "10": [
+            "10006894"
+          ],
+          "19": [
+            "10006933",
+            "1000A444"
+          ],
+          "56": [
+            "1000698D",
+            "100069E4"
+          ],
+          "12": [
+            "10006A25",
+            "10006ABB"
+          ],
+          "14": [
+            "10006A53",
+            "10006C5D"
+          ],
+          "13": [
+            "10006B1E",
+            "10006BAD",
+            "10006C03"
+          ],
+          "15": [
+            "10006B45",
+            "10006CAB"
+          ],
+          "37": [
+            "10006D89"
+          ],
+          "54": [
+            "100071D2"
+          ],
+          "45": [
+            "1000727E"
+          ],
+          "51": [
+            "10008469",
+            "1000887A",
+            "10008A40",
+            "10008FE6",
+            "100093F7",
+            "10009516",
+            "10009629",
+            "100097BF",
+            "10009907",
+            "10009954"
+          ],
+          "20": [
+            "1000A0A4",
+            "1000A672"
+          ],
+          "16": [
+            "1000A244"
+          ],
+          "18": [
+            "1000A343",
+            "1002DC3D",
+            "1002E003"
+          ],
+          "17": [
+            "1000A3DA"
+          ],
+          "21": [
+            "1000A5EA"
+          ],
+          "3": [
+            "1000C59D",
+            "1000C836",
+            "100263D5",
+            "100292A6",
+            "100345AF"
+          ],
+          "57": [
+            "100109E5",
+            "1003694A"
+          ],
+          "34": [
+            "10010D18"
+          ],
+          "32": [
+            "10010E30"
+          ],
+          "28": [
+            "10010E88"
+          ],
+          "4": [
+            "10014235"
+          ],
+          "24": [
+            "10015144"
+          ],
+          "49": [
+            "1001A939"
+          ],
+          "55": [
+            "1001F580"
+          ],
+          "35": [
+            "10027825"
+          ],
+          "29": [
+            "100278A0"
+          ],
+          "5": [
+            "1002980F"
+          ],
+          "26": [
+            "1002AFB3",
+            "1002B4C6",
+            "1002B6BA",
+            "1002B91D",
+            "1002BEF0",
+            "1002C92A",
+            "1002CA0D"
+          ],
+          "33": [
+            "1002DC0A",
+            "1002DFD0",
+            "1002E0A7",
+            "1002E1DA"
+          ],
+          "50": [
+            "10030C51"
+          ],
+          "59": [
+            "10036638",
+            "10036D31",
+            "10036F53",
+            "10036FF4"
+          ],
+          "60": [
+            "1003673F"
+          ],
+          "58": [
+            "1003698C"
+          ]
+        }
+      },
+      "release": {
+        "sha256": "102028e30086f0fb6295fcb9b9da546bbdb85303138402042bdc6284cd2c2ee7",
+        "text": "156a1f6916598ed06814e1fb90b8325188d7cb63767cd8068a069915f751a03a"
+      }
+    },
+    "nonuser/result": {
+      "nt": "16aeee8373299eefe1f178722728b15622a6cc25",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "basis": "s17p289 scope.csv and post.json. Each post row has empty physical references. Locate unique retained XP range by preceding #line and uninterrupted offset; compare exact lines excluding EOL. No scope changes.",
+      "rows": 19,
+      "lines": 21,
+      "status": "All already present. No independent functional delta or restoration.",
+      "records": [
+        {
+          "file": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+          "xp": 130,
+          "scope": 140,
+          "lines": 1,
+          "kind": "blank",
+          "anchor": [
+            24,
+            "#line 15"
+          ],
+          "actual": 140,
+          "equalXP": [
+            15,
+            130
+          ],
+          "equalNT": [
+            25,
+            140
+          ],
+          "context": "TaskFree32 #endif -> SHrMapping"
+        },
+        {
+          "file": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+          "xp": 1938,
+          "scope": 1891,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            1882,
+            "#line 1930"
+          ],
+          "actual": 1891,
+          "equalXP": [
+            1930,
+            1939
+          ],
+          "equalNT": [
+            1883,
+            1892
+          ],
+          "context": "FrTask32 -> ArStack32, skips ArStack16"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/classc.c",
+          "xp": 344,
+          "scope": 296,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            294,
+            "#line 344"
+          ],
+          "actual": 295,
+          "equalXP": [
+            344,
+            491
+          ],
+          "equalNT": [
+            295,
+            442
+          ],
+          "context": "ClassNameToVersion header through EOF"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "xp": 278,
+          "scope": 102,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            63,
+            "#line 240"
+          ],
+          "actual": 102,
+          "equalXP": [
+            240,
+            279
+          ],
+          "equalNT": [
+            64,
+            103
+          ],
+          "context": "GetMouseKeyState -> LAME_BUTTON"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "xp": 1072,
+          "scope": 157,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            155,
+            "#line 1072"
+          ],
+          "actual": 156,
+          "equalXP": [
+            1072,
+            1093
+          ],
+          "equalNT": [
+            156,
+            177
+          ],
+          "context": "DefaultOWP header -> DefWindowProcWorker"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "xp": 1092,
+          "scope": 176,
+          "lines": 2,
+          "kind": "close",
+          "anchor": [
+            155,
+            "#line 1072"
+          ],
+          "actual": 176,
+          "equalXP": [
+            1072,
+            1093
+          ],
+          "equalNT": [
+            156,
+            177
+          ],
+          "context": "DefaultOWP end -> DefWindowProcWorker"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 358,
+          "scope": 272,
+          "lines": 2,
+          "kind": "close",
+          "anchor": [
+            193,
+            "#line 280"
+          ],
+          "actual": 272,
+          "equalXP": [
+            280,
+            359
+          ],
+          "equalNT": [
+            194,
+            273
+          ],
+          "context": "AddAccResource block and function end -> LoadAcc"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 498,
+          "scope": 372,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            274,
+            "#line 401"
+          ],
+          "actual": 372,
+          "equalXP": [
+            401,
+            499
+          ],
+          "equalNT": [
+            275,
+            373
+          ],
+          "context": "LoadAcc -> SkipIDorString"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 1543,
+          "scope": 822,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            820,
+            "#line 1543"
+          ],
+          "actual": 821,
+          "equalXP": [
+            1543,
+            1581
+          ],
+          "equalNT": [
+            821,
+            859
+          ],
+          "context": "_FreeResource/_LockResource/_UnlockResource header -> CreateIconFromResource"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 1654,
+          "scope": 862,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            860,
+            "#line 1654"
+          ],
+          "actual": 861,
+          "equalXP": [
+            1654,
+            1678
+          ],
+          "equalNT": [
+            861,
+            885
+          ],
+          "context": "CreateIconFromResource header -> Convert1BppToMonoBitmap"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 1677,
+          "scope": 884,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            860,
+            "#line 1654"
+          ],
+          "actual": 884,
+          "equalXP": [
+            1654,
+            1678
+          ],
+          "equalNT": [
+            861,
+            885
+          ],
+          "context": "CreateIconFromResource end -> Convert1BppToMonoBitmap"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "xp": 2727,
+          "scope": 1324,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            1168,
+            "#line 2572"
+          ],
+          "actual": 1324,
+          "equalXP": [
+            2572,
+            2728
+          ],
+          "equalNT": [
+            1169,
+            1325
+          ],
+          "context": "LoadDIB -> BitmapFromDIB"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h",
+          "xp": 642,
+          "scope": 194,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            192,
+            "#line 641"
+          ],
+          "actual": 194,
+          "equalXP": [
+            641,
+            642
+          ],
+          "equalNT": [
+            193,
+            194
+          ],
+          "context": "InitClsMenuName errorexit: extra two LocalFree lines precede #line 641, return FALSE and end retained -> _WIN64"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h",
+          "xp": 1046,
+          "scope": 388,
+          "lines": 1,
+          "kind": "guard",
+          "anchor": [
+            385,
+            "#line 1045"
+          ],
+          "actual": 387,
+          "equalXP": [
+            1045,
+            1092
+          ],
+          "equalNT": [
+            386,
+            433
+          ],
+          "context": "UnregisterClassW/A FUNCLOG2 split: current 387/389/391 #ifdef/#else/#endif -> common BOOL UnregisterClass 392"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+          "xp": 852,
+          "scope": 299,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            296,
+            "#line 851"
+          ],
+          "actual": 298,
+          "equalXP": [
+            851,
+            877
+          ],
+          "equalNT": [
+            297,
+            323
+          ],
+          "context": "FindPCPD header after _WIN64 -> DBG"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+          "xp": 121,
+          "scope": 129,
+          "lines": 1,
+          "kind": "close",
+          "anchor": [
+            21,
+            "#line 14"
+          ],
+          "actual": 129,
+          "equalXP": [
+            14,
+            122
+          ],
+          "equalNT": [
+            22,
+            130
+          ],
+          "context": "_AllowForegroundActivation end -> QUERY_VALUE_BUFFER"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+          "xp": 5453,
+          "scope": 757,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            755,
+            "#line 5453"
+          ],
+          "actual": 756,
+          "equalXP": [
+            5453,
+            5461
+          ],
+          "equalNT": [
+            756,
+            764
+          ],
+          "context": "ClearWakeMask header after QS_TEST undef -> EOF"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/server.c",
+          "xp": 1759,
+          "scope": 1050,
+          "lines": 1,
+          "kind": "blank",
+          "anchor": [
+            1045,
+            "#line 1755"
+          ],
+          "actual": 1050,
+          "equalXP": [
+            1755,
+            1759
+          ],
+          "equalNT": [
+            1046,
+            1050
+          ],
+          "context": "CALC_DELTA macro ends on previous line -> IsDBCSEnabledSystem"
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/rtl/draw.c",
+          "xp": 770,
+          "scope": 726,
+          "lines": 1,
+          "kind": "comment",
+          "anchor": [
+            724,
+            "#line 770"
+          ],
+          "actual": 725,
+          "equalXP": [
+            770,
+            783
+          ],
+          "equalNT": [
+            725,
+            738
+          ],
+          "context": "RealDrawFrameControl header and signature -> #line 785 body. Separate XP 784 #endif closed XP 758 #ifndef _USERK_ (both absent)."
+        }
+      ]
+    }
+  },
+  "packageId": "0EF13BD0-03BD-4B98-8788-0FD4755163C4",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "E69BAC83B1B45E4C217A89ECA59C7916DF6021DB2093614BEDECB8E765CB9F69"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "C6D7A103BA31B46FDBE0C5C1AF0C6030AC71400CE3EDA25B36407700555D90DD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "A3BB053C76FB9BEE0B55BF203DB6E6BC313E76E5C5A6C8D5F374C51236C3AC25"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "F2497F2E1EC33F088F342CFC865D5D91F1691C0C746DA16CCA68D103262C924A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "4D2BADBD0BE30268EF076FB75917C498ECA741D67C8173A1BC468B50A42FEAC6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "2C82D239A729D44F8E6C7D3714867D0375D089F24FF2CFCBB439F5C90674322C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "934C60DF03948C550D4B3A98A236E79B7F4FE9D9F477BEED56FD980AF93BA415"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "38F425921D64A3770BAA1CC3DB91BEC64B293D3810237BF50F6B68D789738558"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "2A44BF311A7B173B7355E02317A0EE32B6B57691C2A2D84DA7BB8226E77BB0A7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "87D91403AF6656E864026149B389B2038853640BAFB09BF8C66116435A4F311C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "8552D2474E5DDEB491D03C8D1A73A715FDED22A7E587744BD44C8F54347B3371"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "34BEA3748744F3E0515B315355C5A535518D8388B5656E95C6FC235FBADD669A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "A75AC22DE4CE9A07CC34FAEC44BF820F345574518D3EA5A6F6B1A7DC2C19B461"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "268E3DE941C3757CF52E16B7DFD0B7392C70711F7C87BEC72C47A98F58B54270"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "268E3DE941C3757CF52E16B7DFD0B7392C70711F7C87BEC72C47A98F58B54270"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1876,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2030
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 8927,
+      "preparationMs": 609,
+      "executionMs": 7325,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 17033
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 25176,
+      "preparationMs": 2,
+      "executionMs": 28708,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 54036
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 46355,
+      "preparationMs": 118,
+      "executionMs": 16762,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 63401
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 38034,
+      "preparationMs": 37,
+      "executionMs": 17158,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 55390
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 8671,
+      "preparationMs": 299,
+      "executionMs": 6366,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 15497
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 54737,
+      "preparationMs": 38,
+      "executionMs": 5882,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 60805
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 13903,
+      "preparationMs": 12,
+      "executionMs": 5649,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 19727
+    }
+  ],
+  "boundaries": {
+    "X00173": "P135 WOW exception entry dpmiint.c 513-518. No independent live return trace.",
+    "X00229": "dxstrt.asm 586 and 1192-1207 reach InitLDT on startup and last client exit. LSL precedes rebind. Loss of shadow not established.",
+    "X00230": "dxstrt.asm 586 and 1192-1207 reach InitLDT on startup and last client exit. LSL precedes rebind. Loss of shadow not established.",
+    "X00238": "INT31 0201 installs an INT21 handler. stack.c 75 and modesw.c 387 leave DS/ES exposed. P58 alias synthetic.",
+    "X00302": "Third declaration has zero parameters. DEM /Gd and WOW /Gz require agreement even without stack bytes. First two stack checks do not prove this owner.",
+    "X00341": "vrnmpipe.c 1516/1605/1711/2108/2146 ANR owner slot, epoch, error and count outlive a single XP word. Individual fields still under review.",
+    "X00489": "Ordinal 4 DBCS width fixture hits 65536. Natural boundary not established.",
+    "X00490": "Ordinal 4 DBCS width fixture hits 65536. Natural boundary not established.",
+    "X00492": "Ordinal 10 demlfn.c 3782 uses a variable capacity. Caller maximum unresolved.",
+    "X00493": "GetComputerNameOem in demgset.c 799 requests 16. Capacity 65536 and null plus zero are fixture boundaries.",
+    "X00495": "GetComputerNameOem in demgset.c 799 requests 16. Capacity 65536 and null plus zero are fixture boundaries.",
+    "X00496": "GetComputerNameOem in demgset.c 799 requests 16. Capacity 65536 and null plus zero are fixture boundaries.",
+    "X00497": "GetComputerNameOem in demgset.c 799 requests 16. Capacity 65536 and null plus zero are fixture boundaries.",
+    "X06480": "No surviving production calls for 22/23/47/48. Remove only cleanup exceptions. Normal path and guest table retained. Other 25 require caller review.",
+    "X06526": "FindReplace restores cursor on stack_leave. W32HungAppNotifyThread compares selectors. Natural selector change unproved.",
+    "X06618": "Temporary _X86_ around vdmdbg. ld.asm 1415 consumes SYS32X86 via WK32WowIsKnownDLL. Exact guard need still open.",
+    "X06693": "idle_hook_binding 52 and registration bridge/state reach task_lifecycle 1827. Production idle_registered zero not excluded.",
+    "X06808": "First use versus retirement order unresolved.",
+    "X07002": "Bridge formatter consumes thunk scope for diagnostics. Normal dependency unresolved.",
+    "X12433": "Get/Peek putmsg16 DATA/POKE may reenter during selector failure while fThunkDDEmsg controls release. No live damaged consumer in P83.",
+    "X07263": "Get/Peek putmsg16 DATA/POKE may reenter during selector failure while fThunkDDEmsg controls release. No live damaged consumer in P83.",
+    "X07264": "Get/Peek putmsg16 DATA/POKE may reenter during selector failure while fThunkDDEmsg controls release. No live damaged consumer in P83.",
+    "X07272": "P76 and P85 separate ACK and W16FinishDDEPack rollback. Natural failure unresolved.",
+    "X07300": "P111 retained keys. HeapFree last error effect unresolved.",
+    "X07304": "P111 retained keys. HeapFree last error effect unresolved."
+  }
+}
