@@ -11,6 +11,8 @@ org 200000h
 bits 32
 segment _LTEXT public align=16 class=CODE use32
 control:
+ cmp eax,3
+ je ifs_finish
  test eax,eax
  jnz pdb_control
  cmp dword [stage],0
