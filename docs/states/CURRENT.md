@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S9** — Timer registration and release.
+**Active: M0 T498 S10** — Diagnose Me startup fault before the atomic migration.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,31 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S9, Ordinary Mode, independent codex/win9x-drivers worktree. |
-| Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Identifier Mode | M0 T498 S10, Ordinary Mode, independent codex/win9x-drivers-s10 worktree. |
+| Parallel Task Reservation | M0 T497 S2 active on main at 5624e1b5ba, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner authorized autonomous T498 execution. Keep the release interface. |
-| Objective | Timer registration and release. |
-| Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | Previous delivery bc5fdf7fab. |
-| Files And ABI Surface | Timer VxD, fixture and manifest. |
+| Admission And Approval | Owner directed T498 to keep the ten released drivers and fix Me before the eight-file switch. |
+| Objective | P2 isolate Me 0E at 0028 C003C2C2 and verify DOS exits. |
+| Non-goals | No unqualified package switch, shared host publication, physical disk access or changes to user files. |
+| Reference Baseline | Previous delivery 27c80f6358. |
+| Files And ABI Surface | Driver and Setup consumers, protected-mode diagnostics, CCPU guest observation and DOS exit fixtures. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Run addon suite, failure retries and isolated QPC measurements. |
+| Verification | Compare merged and separate drivers on private copies, verify active host and addon inputs. |
 | Expected Markers | Preserve published interfaces and observable behavior. |
-| Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
+| Asset Needs | Isolated copies, verified host with matching worker MAP, original guest inputs. |
 | Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
-| Stop Conditions | Unexpected behavior or lost resources. |
-| Exit Criteria | Retain the qualified binary after failed Me trials. Deliver regression tests and evidence. |
+| Stop Conditions | Unverified host identity, loss of isolation or proposed change outside the identified owner. |
+| Exit Criteria | Prove the core obligations before the switch. Preserve the separate release and document blockers if they fail. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
 | Similar-Issue Sweep | Inspect related acquisition and failure paths and matching fixtures. |
+
+The rebase preserves [T497 S1](../history/m0-t497-s1-closure.md) and the [S4 withdrawal](../etc/evidence/t497-s4-withdrawal.md) on main. Earlier evidence refers to commits on codex/win9x-drivers.
+
+[Core exit gate](../etc/evidence/t498-s10-core-exit.md) records results and limits.
+
+## S9 Closure Record
+
+Tests delivered at 115f136233, rebased as 27c80f6358. The timer change was withdrawn.
 
 [Timer lifetime](../etc/evidence/t498-s9-timer.md) records results and limits.
 
