@@ -28,9 +28,9 @@ BOOL WINAPI wow_task_state_bind(const wow_task_state_callbacks *provider)
     return TRUE;
 }
 
-BOOL WINAPI wow_user_idle_hook_registered(DWORD native_thread_id)
+BOOL WINAPI wow_user_idle_hook_registered(void)
 {
-    return callbacks->idle_registered(native_thread_id);
+    return callbacks->idle_registered();
 }
 
 BOOL WINAPI wow_current_separate_launch(void)
@@ -49,7 +49,7 @@ static LRESULT dispatch_idle(int code, WPARAM wp, LPARAM lp)
      * this worker gates the current task's observer. Never treat an unbound
      * TEB as a TD. */
     if (code < 0 || !binding || !binding->thread || !binding->thread->ptdb ||
-            !wow_user_idle_hook_registered(0))
+            !wow_user_idle_hook_registered())
         return 0;
     if (!wow_task_callback_enter(&task)) return 0;
     __try {

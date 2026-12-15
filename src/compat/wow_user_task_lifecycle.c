@@ -191,7 +191,7 @@ static BOOL WINAPI idle_hooked(wow_task_order_thread *thread)
         lifecycle_failure("idle-hook-query-owner", ERROR_INVALID_STATE);
     /* The idle vector is shared by the worker. The selected task supplies
      * the callback context even when another live task registered it. */
-    return wow_user_idle_hook_registered(0);
+    return wow_user_idle_hook_registered();
 }
 
 static void WINAPI idle_hook(wow_task_order_thread *thread)

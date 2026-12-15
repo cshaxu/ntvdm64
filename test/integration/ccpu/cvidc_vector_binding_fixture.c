@@ -790,6 +790,26 @@ static int check_chain2_rules(IU8 *planes)
         static const IU32 patterns[] = {0x89abcdefu, 0x89ab00efu, 0x89abffefu};
         unsigned variant;
         setVideovideo_copy(marks);
+        c_ev_write_ptr=chain2_evid[4];setMarkPointers(2);setVideov7_bank_vid_copy_off(0);
+        for (parity=0; parity<4; ++parity)
+        for (slot=0; slot<7; ++slot) {
+            offset=0x100+parity;
+            count=slot==5?0x80000000u:slot==6?0x40000000u:0;
+            memset(planes,0x5a,sizeof(image));memcpy(image,planes,sizeof(image));
+            memset(marks,0,sizeof(marks));memset(bitmap,0,sizeof(bitmap));
+            setVideodirty_total(0);setVideodirty_low(0x80001);setVideodirty_high(-1);
+            r1=(IUH)Gdp;r2=offset;r3=0x12345678u;r4=count;r5=1;
+            switch(slot) {
+            case 0:c_ev_write_ptr.b_fill(offset,0x78,count);break;
+            case 1:case 5:c_ev_write_ptr.w_fill(offset,0x5678,count);break;
+            case 2:case 6:c_ev_write_ptr.d_fill(offset,0x12345678u,count);break;
+            case 3:r3=(IHPE)(input+32);c_ev_write_ptr.b_fwd_move(offset,r3,count,TRUE);break;
+            case 4:r3=(IHPE)(input+32);c_ev_write_ptr.b_bwd_move(offset,r3,count,TRUE);break;
+            }
+            CHECK(getVideodirty_total()==0 && getVideodirty_low()==0x80001 && getVideodirty_high()==-1);
+            CHECK(!memcmp(planes,image,sizeof(image)) && !memcmp(marks,bitmap,sizeof(bitmap)));
+        }
+        fprintf(stderr,"zero byte spans=28\n");
         for (group = 0; group < 5; ++group)
         for (mode = 0; mode < 5; ++mode)
         for (parity = 0; parity < 4; ++parity)

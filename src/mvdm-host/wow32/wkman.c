@@ -6555,7 +6555,7 @@ void WK32RevertDisplayMode(void) {
 }
 
 /* DIVERGENCE(MVDM-HOST-DIV-902): original TD queries for B callbacks. */
-BOOL WINAPI wow_original_idle_registered(DWORD native_thread_id)
+BOOL WINAPI wow_original_idle_registered(void)
 {
     PTD task;
     BOOL registered = FALSE;
@@ -6563,8 +6563,7 @@ BOOL WINAPI wow_original_idle_registered(DWORD native_thread_id)
     if (!gptdTaskHead) return FALSE;
     EnterCriticalSection(&gcsWOW);
     for (task = gptdTaskHead; task; task = task->ptdNext) {
-        if ((!native_thread_id || task->dwThreadID == native_thread_id) &&
-                task->hThread && task->hIdleHook) {
+        if (task->hThread && task->hIdleHook) {
             registered = TRUE;
             break;
         }

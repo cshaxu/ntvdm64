@@ -752,3 +752,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P184
 
 [Resume, strings, WOW and probe setup](../etc/evidence/t495-s17-p184.md). Effective 1798 / 8372 (-2 points, -13 lines). Dual BA1996BF, 1079 units and two WOW integrations.
+
+## Reopened P185
+
+[Spans and WOW ownership](../etc/evidence/t495-s17-p185.md). Effective 1798 / 8364 (0 points, -8 lines). Assets D0255679, 1079 units and cumulative Full 37/37.

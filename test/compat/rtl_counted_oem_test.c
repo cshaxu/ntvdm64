@@ -21,6 +21,12 @@ typedef struct environment_case {
 static DWORD WINAPI environment_thread(PVOID argument)
 {
     environment_case *test = argument;
+    SetLastError(0xe0447015);
+    POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
+    DWORD first = GetLastError();
+    SetLastError(0xe0447016);
+    if (teb != opennt_support_current_teb() || GetLastError() != 0xe0447016) return 16;
+    if (first != 0xe0447015) { printf("cold=%08lx\n",first); return 15; }
     POPENNT_SUPPORT_PROCESS_PARAMETERS parameters = NtCurrentPeb()->ProcessParameters;
     PVOID previous = parameters->Environment;
     MEMORY_BASIC_INFORMATION memory;

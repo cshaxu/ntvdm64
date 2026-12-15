@@ -43,7 +43,7 @@ INT WINAPI GetStdClassNumber(LPSTR);
 LPCSTR WINAPI wow_original_class_name(UINT);
 ATOM WINAPI wow_original_class_atom(UINT);
 BOOL WINAPI wow_original_class_capture(LPCSTR, struct _UNICODE_STRING *);
-BOOL WINAPI wow_original_idle_registered(DWORD);
+BOOL WINAPI wow_original_idle_registered(void);
 BOOL WINAPI wow_original_separate_launch(void);
 LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 void WINAPI wow_hook_capture_context(wow_hook_context *);

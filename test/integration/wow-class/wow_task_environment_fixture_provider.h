@@ -16,7 +16,7 @@ extern const wow_cleanup_provider wow_original_cleanup_provider;
 BOOL WINAPI wow_original_task_cleanup_uninitialized(DWORD);
 VOID WINAPI wow_original_task_retire_async(void);
 VOID WINAPI WowOriginalFreeTask(PVOID);
-BOOL WINAPI wow_original_idle_registered(DWORD);
+BOOL WINAPI wow_original_idle_registered(void);
 BOOL WINAPI wow_original_separate_launch(void);
 LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 BOOL __cdecl ntvdm_dpmi_initialize(void);

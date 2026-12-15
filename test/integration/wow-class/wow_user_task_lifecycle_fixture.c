@@ -32,7 +32,7 @@ extern VOID WINAPI WowOriginalFreeTask(PVOID);
 static const wow_task_cleanup_provider task_cleanup_provider = {
     wow_original_task_cleanup_uninitialized, wow_original_task_retire_async, WowOriginalFreeTask };
 #include "wow_idle_hook_binding.h"
-extern BOOL WINAPI wow_original_idle_registered(DWORD);
+extern BOOL WINAPI wow_original_idle_registered(void);
 extern BOOL WINAPI wow_original_separate_launch(void);
 extern LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 static const wow_task_state_callbacks task_callbacks = {

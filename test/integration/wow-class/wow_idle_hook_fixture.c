@@ -195,18 +195,17 @@ int __cdecl main(int argc, char **argv)
     thread.ptdb = &entry;
     thread.native_thread_id = GetCurrentThreadId();
     SetLastError(0xe0447015);
-    CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
+    CHECK(!wow_user_idle_hook_registered());
     CHECK(GetLastError() == 0xe0447015);
     gptdTaskHead = &first;
     first.ptdNext = &second;
-    CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
+    CHECK(!wow_user_idle_hook_registered());
     second.hIdleHook = (HHOOK)(ULONG_PTR)1; /* Mock original TD state only. */
     second.dwThreadID = thread.native_thread_id;
-    CHECK(!wow_user_idle_hook_registered(thread.native_thread_id)); /* Published but not initialized. */
+    CHECK(!wow_user_idle_hook_registered()); /* Published but not initialized. */
     CHECK(GetLastError() == 0xe0447015);
     second.hThread = (HANDLE)(ULONG_PTR)1;
-    CHECK(wow_user_idle_hook_registered(thread.native_thread_id));
-    CHECK(wow_user_idle_hook_registered(0));
+    CHECK(wow_user_idle_hook_registered());
     (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(GetLastError() == 0xe0447015);
     nested = TRUE;
@@ -233,17 +232,18 @@ int __cdecl main(int argc, char **argv)
     (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(calls == 4 && !task_depth && !borrow_depth);
     second.hIdleHook = NULL;
-    CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
+    CHECK(!wow_user_idle_hook_registered());
     thread.ptdb = &entry;
     first.dwThreadID = thread.native_thread_id + 1;
     first.hThread = (HANDLE)(ULONG_PTR)2;
     first.hIdleHook = (HHOOK)(ULONG_PTR)2;
-    CHECK(!wow_user_idle_hook_registered(thread.native_thread_id));
-    CHECK(wow_user_idle_hook_registered(0));
+    CHECK(wow_user_idle_hook_registered());
     (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     /* Original registration is worker-shared: a foreign live TD's intent
      * causes this selected task to receive INT 2F:1689. */
     CHECK(calls == 5 && !task_depth && !borrow_depth);
+    first.hThread = NULL;
+    CHECK(!wow_user_idle_hook_registered());
     first.hIdleHook = NULL;
     (void)wow_user_foreground_idle_hook(HC_ACTION, 0, 0);
     CHECK(calls == 5 && !task_depth && !borrow_depth);

@@ -111,7 +111,7 @@ static OPENNT_SUPPORT_THREAD_STATE *opennt_support_thread(void)
     OPENNT_SUPPORT_THREAD_STATE *state = &opennt_support_thread_state;
     if (state->Peb.ProcessParameters == NULL) {
         STARTUPINFOW startup;
-        DWORD imageCharacters;
+        DWORD imageCharacters, error = GetLastError();
         GetStartupInfoW(&startup);
         state->Teb.StaticUnicodeString.Buffer = state->StaticBuffer;
         state->Teb.StaticUnicodeBuffer = state->StaticBuffer;
@@ -134,6 +134,7 @@ static OPENNT_SUPPORT_THREAD_STATE *opennt_support_thread(void)
         state->Peb.FastPebLock = opennt_support_peb_lock();
         state->Teb.ClientId.UniqueProcess = (HANDLE)(ULONG_PTR)GetCurrentProcessId();
         state->Teb.ClientId.UniqueThread = (HANDLE)(ULONG_PTR)GetCurrentThreadId();
+        SetLastError(error);
     }
     return state;
 }

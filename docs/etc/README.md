@@ -3624,3 +3624,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P182](evidence/t495-s17-p182.md) restores seven XP terminal calls.
 - [T495 S17 P183](evidence/t495-s17-p183.md) simplifies leases and VGA setup.
 - [T495 S17 P184](evidence/t495-s17-p184.md) simplifies resume, strings, WOW and probe setup.
+- [T495 S17 P185](evidence/t495-s17-p185.md) simplifies spans and WOW ownership.

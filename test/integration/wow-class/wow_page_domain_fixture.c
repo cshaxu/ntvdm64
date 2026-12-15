@@ -31,7 +31,7 @@ extern BOOL WINAPI wow_bitmap_bind_provider(HBITMAP (WINAPI *)(HINSTANCE, LPCSTR
 #include "../../support/wow_native_extension_provider.h"
 #include "../../support/wow_thunk_provider.h"
 #ifndef WOW_INITIAL_PUBLICATION_FIXTURE
-extern BOOL WINAPI wow_original_idle_registered(DWORD);
+extern BOOL WINAPI wow_original_idle_registered(void);
 extern BOOL WINAPI wow_original_separate_launch(void);
 extern LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 /* The executable fixture bypasses WOW32 DLL attach. Register its real task

@@ -3607,14 +3607,12 @@ void WINAPI wow_message_release32(LPWM32MSGPARAMEX message)
 
 void WINAPI wow_message_stack_enter(wow_message_stack *scope)
 {
-    DWORD error = GetLastError();
     PTD ptd = CURRENTPTD();
     scope->task = ptd;
     scope->cursor = ptd ? ptd->vpCBStack : 0;
     scope->allocations = ptd ? ptd->cStackAlloc16 : 0;
     scope->task16 = ptd ? ptd->htask16 : 0;
     scope->completed = FALSE;
-    SetLastError(error);
 }
 
 void WINAPI wow_message_stack_leave(wow_message_stack *scope, BOOL abnormal)
