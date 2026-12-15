@@ -668,3 +668,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P163
 
 [Redirector controls](../etc/evidence/t495-s17-p163.md) distinguish conversion from packed-buffer cleanup. Effective 1810 / 8464. Evidence only and six files since P157 Full.
+
+## Reopened P164
+
+[DSP helpers](../etc/evidence/t495-s17-p164.md) precede their callers without forward declarations. Effective 1810 / 8461. Assets 513FB5EB, 1079 units and six files since P157 Full.

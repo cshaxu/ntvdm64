@@ -90,6 +90,11 @@ int main(void)
     CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&a, lease, 1));
     CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
     copied[0] = 0x51;
+    {
+        unsigned reads = ma.reads;
+        CHECK(!ccpu_guest_memory_copy(&a, a.epoch - 1u, 8, copied, 1, 0));
+        CHECK(ma.reads == reads && copied[0] == 0x51);
+    }
     CHECK(!ccpu_guest_memory_copy(&a, a.epoch - 1u, 8, copied, 1, 1));
     CHECK(ma.bytes[8] == 0);
     CHECK(ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 1));

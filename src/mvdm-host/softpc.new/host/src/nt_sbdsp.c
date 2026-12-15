@@ -553,9 +553,6 @@ static lib_status DspCloseOutput(void)
     return status;
 }
 IU16 MixerGetVoiceGain(void);
-static lib_status DspSubmitBlock(void);
-static lib_status DspPrepareOutput(void);
-static lib_status DspArmCompletion(void);
 static void DspCancelTransfer(void)
 {
     if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
@@ -574,45 +571,6 @@ void StopDspTransfer(IBOOL reset)
         (WaveFormat.wf.nSamplesPerSec != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
     DspResetOutput = FALSE;
     if (reset) bDspActive = FALSE;
-}
-
-void DspServiceTransfer(void)
-{
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return;
-    DspTransferStatus = DspSubmitBlock();
-    if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
-        DspTransferStatus = DspArmCompletion();
-        if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
-            ExitAutoMode();
-    }
-}
-
-static void StartDspTransfer(DSP_MODE mode)
-{
-    lib_status status;
-    if (DspTransferStatus != LIB_STATUS_OK)
-        return;
-    if (!bDspActive) bExitAuto = FALSE;
-    if (mode == Single) ExitAutoMode();
-    DspCancelTransfer();
-    status = DspPrepareOutput();
-    if (status == LIB_STATUS_OK && DspMode != Auto) {
-        status = softpc_sb_pcm_clear();
-        if (status == LIB_STATUS_OK && mode == Auto &&
-            !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
-            status = LIB_STATUS_INVALID_STATE;
-    }
-    if (status != LIB_STATUS_OK) {
-        StopDspTransfer(TRUE);
-        DspTransferStatus = status;
-        return;
-    }
-    bDspActive = TRUE;
-    bDspPaused = FALSE;
-    DspMode = mode;
-    DmaDataToDsp(mode);
 }
 
 static lib_status DspWakeOutput(void *context)
@@ -735,6 +693,45 @@ static lib_status DspSubmitBlock(void)
     }
     bWriteBurstStarted = TRUE;
     return LIB_STATUS_OK;
+}
+
+void DspServiceTransfer(void)
+{
+    if (DspTransferStatus != LIB_STATUS_OK) return;
+    if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
+        return;
+    DspTransferStatus = DspSubmitBlock();
+    if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
+        DspTransferStatus = DspArmCompletion();
+        if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
+            ExitAutoMode();
+    }
+}
+
+static void StartDspTransfer(DSP_MODE mode)
+{
+    lib_status status;
+    if (DspTransferStatus != LIB_STATUS_OK)
+        return;
+    if (!bDspActive) bExitAuto = FALSE;
+    if (mode == Single) ExitAutoMode();
+    DspCancelTransfer();
+    status = DspPrepareOutput();
+    if (status == LIB_STATUS_OK && DspMode != Auto) {
+        status = softpc_sb_pcm_clear();
+        if (status == LIB_STATUS_OK && mode == Auto &&
+            !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
+            status = LIB_STATUS_INVALID_STATE;
+    }
+    if (status != LIB_STATUS_OK) {
+        StopDspTransfer(TRUE);
+        DspTransferStatus = status;
+        return;
+    }
+    bDspActive = TRUE;
+    bDspPaused = FALSE;
+    DspMode = mode;
+    DmaDataToDsp(mode);
 }
 
 
