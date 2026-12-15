@@ -24,7 +24,7 @@ _Static_assert(offsetof(LFN_REQUEST, filesystem) == 1080, "wire offset filesyste
 _Static_assert(offsetof(LFN_REQUEST, result) == 1112, "wire offset result");
 _Static_assert(sizeof(LFN_REQUEST) == 1156 && sizeof(LFN_SPACE) == 44, "wire size");
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SEARCH_FAILED, REQUEST_ERROR, UNLOCK, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = sizeof(LFN_REQUEST),
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -649,6 +649,66 @@ static void verify_unicode_short_input(uc_engine *cpu,const uint32_t *offsets)
     UC(uc_hook_del(cpu,hook));
 }
 
+typedef struct {
+    unsigned calls, released;
+    uint32_t direct;
+} completion_trace;
+
+static void completion_service(uc_engine *cpu, uint32_t vector, void *context)
+{
+    completion_trace *t = context;
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP);
+    static const uint32_t nested[] = {0x1008d, 0x10082, 0x1004c, 0x10085, 0x10086, 0x1008e};
+    CHECK(vector == 0x20);
+    if (machine_get(cpu, ip) == 0x1012f) {
+        CHECK(++t->released == 1);
+        /* Simulate immediate reuse by a different client on mutex release. */
+        machine_put(cpu, t->direct, machine_get(cpu, t->direct) == 2 ? 0 : 2);
+    } else {
+        CHECK(t->calls < _countof(nested) && machine_get(cpu, ip) == nested[t->calls]);
+        ++t->calls;
+    }
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void verify_completion(uc_engine *cpu, const uint32_t *symbols)
+{
+    completion_trace t = {0, 0, symbols[IS_DIRECT]};
+    uc_hook hook;
+    const uint32_t stack = 0xe0000, stop = 0xf0000;
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)completion_service, &t, 1, 0));
+    for (unsigned op = 8; op <= 9; ++op) {
+        t.calls = 0;
+        machine_put(cpu, symbols[OPERATION], op);
+        machine_put(cpu, symbols[PATH_BUFFER], BUFFER);
+        machine_put(cpu, REQUEST + 4, op);
+        machine_put_word(cpu, REQUEST + 20, 0x4012);
+        machine_set(cpu, UC_X86_REG_ESP, stack);
+        machine_set(cpu, UC_X86_REG_EBP, CLIENT);
+        machine_set(cpu, UC_X86_REG_EAX, 87);
+        UC(uc_emu_start(cpu, symbols[SEARCH_FAILED], symbols[REQUEST_ERROR], 1000000, 200));
+        CHECK(machine_reg(cpu, UC_X86_REG_EIP) == symbols[REQUEST_ERROR]);
+        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 87 && machine_reg(cpu, UC_X86_REG_ESP) == stack);
+        CHECK(t.calls == (op == 8 ? 6u : 0u));
+        CHECK(machine_get(cpu, REQUEST + 4) == (op == 8 ? 0x4012000au : 9u));
+    }
+    for (unsigned direct = 0; direct <= 2; ++direct) {
+        t.released = 0;
+        machine_put(cpu, symbols[IS_DIRECT], direct);
+        machine_put(cpu, CLIENT + 0x24, 0x12345678);
+        machine_put(cpu, stack + 8, CLIENT);
+        machine_put(cpu, stack + 32, 0x247);
+        machine_put(cpu, stack + 36, stop);
+        machine_set(cpu, UC_X86_REG_ESP, stack);
+        UC(uc_emu_start(cpu, symbols[UNLOCK], stop, 1000000, 100));
+        CHECK(t.released == 1 && machine_reg(cpu, UC_X86_REG_EIP) == stop);
+        CHECK(machine_reg(cpu, UC_X86_REG_ESP) == stack + 40);
+        CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x247);
+        CHECK((machine_get(cpu, CLIENT + 0x24) == 0x12345678) == (direct != 2));
+    }
+    UC(uc_hook_del(cpu, hook));
+}
+
 void run_lfncmp(machine_bytes payload)
 {
     static const struct { uint16_t operation, mode, action; } cases[] = {
@@ -699,6 +759,7 @@ void run_lfncmp(machine_bytes payload)
     verify_unicode_short_input(cpu, offsets);
     verify_direct(cpu, offsets);
     verify_direct_find_times(cpu, offsets);
+    verify_completion(cpu, offsets);
     UC(uc_close(cpu));
     puts("PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages");
 }
