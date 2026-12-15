@@ -12,6 +12,9 @@
 #define ADAPTER_MVDM_HOST_OUT_WIN32_WINUSERP_H
 
 #include <windows.h>
+#ifdef RC_INVOKED
+#include "compat/include/wow_control_resource_abi.h"
+#endif
 #include "wow_gdi_alias.h"
 #include "non-mvdm/windows/core/w32inc/w32wow64.h"
 /* Opaque NT activation-context pointer used by original USER declarations. */

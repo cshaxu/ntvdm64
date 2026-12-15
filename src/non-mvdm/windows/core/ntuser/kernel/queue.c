@@ -350,7 +350,7 @@ VOID SetAppStarting(
 VOID ClearAppStarting(
     PPROCESSINFO ppi)
 {
-    REMOVE_FROM_LIST(wow_task_order_process, gppiStarting, ppi, ppiNext);
+    REMOVE_FROM_LIST(PROCESSINFO, gppiStarting, ppi, ppiNext);
     ppi->W32PF_Flags &= ~W32PF_APPSTARTING;
 }
 

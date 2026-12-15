@@ -768,3 +768,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P188
 
 [USER and OEM ownership](../etc/evidence/t495-s17-p188.md). Effective 1606 / 7380 (-5 points, -9 lines). Dual 000C757A and 1079 units.
+
+## Reopened P189
+
+[USER queue and resource ownership](../etc/evidence/t495-s17-p189.md). Effective 1604 / 7377 (-2 points, -3 lines). Dual 64B8FE72, 1079 units and Full 37/37.

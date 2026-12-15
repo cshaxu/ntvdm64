@@ -11,8 +11,6 @@
 
 #include "usercli.h"
 #include "winuserp.h"
-#include "compat/include/wow_control_resource_abi.h"
-#line 14
 #undef NOSCROLL
 #include <winuser.h>
 
