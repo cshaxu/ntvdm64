@@ -58,6 +58,10 @@
     {
       "path": "jft.asm",
       "sha256": "CD52108C9A4E57D7C66073CA98E4C72457DEE1E1DA48532F8DC3315929D58324"
+    },
+    {
+      "path": "xms.asm",
+      "sha256": "6E1EAE77996B2ACCE02FE6261A8519715DD0BDFCF31877F720D6F5438C7FDA3E"
     }
   ],
   "thirdPartyNotices": [
