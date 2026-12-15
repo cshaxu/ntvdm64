@@ -1963,10 +1963,9 @@ int mvdm_softpc_guest_memory_range_valid(uint32_t address,
     return 1;
 }
 
-static int ccpu_guest_memory_transfer(guest_memory_lease_context *context,
-    uint32_t address, uint8_t *bytes, uint32_t byte_count, int write)
+static int ccpu_guest_memory_transfer(uint32_t address, uint8_t *bytes,
+    uint32_t byte_count, int write)
 {
-    (void)context;
     if (!mvdm_softpc_guest_memory_range_valid(address, byte_count, write)) return 0;
     if (byte_count) {
         if (write) c_sas_stores(address, bytes, byte_count);
@@ -1985,7 +1984,7 @@ int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
     *bytes_out = NULL;
     lease = guest_memory_lease_prepare(context, address, byte_count, access);
     if (!lease) return 0;
-    if (byte_count && !ccpu_guest_memory_transfer(context, address, lease->bounce, byte_count, 0)) {
+    if (byte_count && !ccpu_guest_memory_transfer(address, lease->bounce, byte_count, 0)) {
         guest_memory_lease_discard(lease);
         return 0;
     }
@@ -2000,7 +1999,7 @@ int ccpu_guest_memory_release(guest_memory_lease_context *context,
     int result;
     if (!guest_memory_lease_validate(context, lease)) return 0;
     result = commit == 0 || (lease->access & GUEST_MEMORY_ACCESS_WRITE) == 0u ||
-        lease->byte_count == 0u || ccpu_guest_memory_transfer(context, lease->address,
+        lease->byte_count == 0u || ccpu_guest_memory_transfer(lease->address,
             lease->bounce, lease->byte_count, 1);
     guest_memory_lease_discard(lease);
     return result;
@@ -2010,7 +2009,7 @@ int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
 {
     int result;
     if (!guest_memory_lease_copy_enter(context, epoch)) return 0;
-    result = ccpu_guest_memory_transfer(context, address, bytes, byte_count, write);
+    result = ccpu_guest_memory_transfer(address, bytes, byte_count, write);
     guest_memory_lease_copy_leave(context);
     return result;
 }

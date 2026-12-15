@@ -1,0 +1,654 @@
+{
+  "base": "167efdde1cd9c88802a4ab246dde594e6f60461e",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1588,
+    "held": 212,
+    "verify": 6
+  },
+  "effective": [
+    1806,
+    8427
+  ],
+  "physical": [
+    3085,
+    33071
+  ],
+  "withTemplates": [
+    3343,
+    34354
+  ],
+  "checks": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "471134619581e69c16644a52dc5c65a4b9d8ed9b37f4f922424a2777704ff66e",
+    "tools/build/SourceProjection.cmake": "2aad7c38744e5558624d858720b1e4f388ab5ea72db00113fe7a5d2267425cfd",
+    "test/support/guest_memory_provider.h": "87c02166e240564df2ee0c6b35d6bdcfcf3610f8cb26c730fc20cf2a41f7d2bf",
+    "test/support/session_guest_memory_fixture.h": "60c4dcb6f9a4bbb8ab5e255ed99291e2b875b9dfa0c0ef2c2c2ffa5942383b30",
+    "test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c": "6738e6d1f21008cf601f7fd1e2404d6763a7003b8ddb2d1f48733c0bb74588df",
+    "test/mvdm-host/dos/dem/dem_handle_io_test.c": "11b7d64d648cd0fddbe4636b623a76ddfe0caa23b33f51da09ced0fe8c5135fb",
+    "src/mvdm-host/softpc.new/host/src/nt_eoi.c": "d2439f9a228af9a6e882fe6ff12291f43c54ed30a9f113a6e9f0ecc3103f9112"
+  },
+  "packageId": "C5DA6302-7DCF-487D-802C-1EEFEEC62844",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "2469BC3AE1990081FFDC86F1E49B3378FF5CAE8A5D3C61C883F2187E50299FFE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "CD30D7DDBDA260AD59596A53E3A3F1B3D1BB2F511D4CFF6BC8D5346FFA8E501C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "564FEA43149AC768EC010774D2896E5EBFA5942C131EDAC4559549D8EBDF5C6C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "BD8118063D4640AC8F0E1B07B8F10C64796B47ED80795F230527C422C7648E91"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "C3A0C274B726752FD9283AFE58FDB54C346700096BA064AAF4E870E136B5667E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "CD9E270D8DD44385CE7787C80F3A740E169F636344122754DE1E3106E4987443"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "D81010329C4D5593DAE440CC5E05281ED51F7E4F9E92FFA7330F7656BA267633"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "763F92B2DBC053164CD4EBE7F88567130F8ECFDE863B6C487E46C9B8C1318B00"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "B90BDCF1483C78C18CE95BAE6F5E3FB24753ADA9E8554E0A0DE0B67962C98900"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "D60910D2F17F36B06B334B76C455956364389BA6054B2D7B16A26BAFD27D1EA9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "641F9109E309B6BE860FAFDE2D07D40421A3BCDE54CE798011AD38B2BD1BBAD3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "4FBAF56F0279C3FF4AC6E094B792F7F173923A8268DFDAFB5DF2A2B0BFA161D5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "5A189F3B001D20298362190CB6072D84D4E9A2C8FA0F6F57EA68B0DA7A2F2785"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "FC69DD65C8D743E904220C725ACA5B4564F2FD32A0BCD7CC6A6E808EECCDB911"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "FC69DD65C8D743E904220C725ACA5B4564F2FD32A0BCD7CC6A6E808EECCDB911"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 8,
+      "executionMs": 3034,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 3295
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 20464,
+      "preparationMs": 851,
+      "executionMs": 9126,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 30655
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 30431,
+      "preparationMs": 3,
+      "executionMs": 32537,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 63142
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 52733,
+      "preparationMs": 214,
+      "executionMs": 19932,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 73058
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 47045,
+      "preparationMs": 54,
+      "executionMs": 23982,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 71255
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 53291,
+      "preparationMs": 559,
+      "executionMs": 8089,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 62136
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 29180,
+      "preparationMs": 54,
+      "executionMs": 7062,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 36465
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 15973,
+      "preparationMs": 8,
+      "executionMs": 6239,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 22388
+    }
+  ],
+  "boundaries": {
+    "X01101": "Remove the unused private SAS context. Only the lease boundary selects the owner. Both CCPU variants pass all 22 DEM cases with actual noncontiguous mappings. The old mock chose another address space by lease. The updated mock separates the current address space from lease validation.",
+    "X08203": "Master IRQ5 is lost in XP. Maintain the XP mask contract and short circuit slave-first in one condition. The real cascade fixture distinguishes the shift-only substitution. Both shipping callbacks produce one bit. No combined producer is claimed.",
+    "X03004": "Keep the sampled live mode. Across 90 cases XP cached mode gives 18 stale results. Two live reads preserve geometry but cost 81 more SAS reads. No proof of a natural transition inside paint or material application cost.",
+    "X03005": "Keep the sampled live mode. Across 90 cases XP cached mode gives 18 stale results. Two live reads preserve geometry but cost 81 more SAS reads. No proof of a natural transition inside paint or material application cost."
+  },
+  "controls": {
+    "a/result": {
+      "386base": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=1,0 irr=20,01 vec=13,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   base.obj",
+          "0001:00003c60       _host_ica_lock             00404c60 f   base.obj",
+          "0001:00003c80       _ica_RestartInterrupts     00404c80 f   base.obj",
+          "0001:0001b460       _ica_hw_interrupt          0041c460 f   original-softpc-system:ica.obj",
+          "0001:0001b660       _ica_eoi                   0041c660 f   original-softpc-system:ica.obj",
+          "0001:0001b840       _ica_intack                0041c840 f   original-softpc-system:ica.obj",
+          "0001:0001b8c0       _ica_interrupt_cpu         0041c8c0 f   original-softpc-system:ica.obj",
+          "0001:0001bd00       _ica_scan_irr              0041cd00 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00587000     base.obj"
+        ],
+        "sha256": "afb27b6c0e46c577fa67bc7006aa94ce9306f01cf5c428ec777d1e458ef53cf8"
+      },
+      "386xp": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=0,0 irr=20,01 vec=-1,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   xp.obj",
+          "0001:00003c40       _host_ica_lock             00404c40 f   xp.obj",
+          "0001:00003c60       _ica_RestartInterrupts     00404c60 f   xp.obj",
+          "0001:0001b420       _ica_hw_interrupt          0041c420 f   original-softpc-system:ica.obj",
+          "0001:0001b620       _ica_eoi                   0041c620 f   original-softpc-system:ica.obj",
+          "0001:0001b800       _ica_intack                0041c800 f   original-softpc-system:ica.obj",
+          "0001:0001b880       _ica_interrupt_cpu         0041c880 f   original-softpc-system:ica.obj",
+          "0001:0001bcc0       _ica_scan_irr              0041ccc0 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00587000     xp.obj"
+        ],
+        "sha256": "547bf6bfe2b2c3fd8ba5d1c20b034e8d8416577b3871c30fcbeb96778257ba3c"
+      },
+      "386shift": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=0,0 irr=20,01 vec=-1,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   shift.obj",
+          "0001:00003c40       _host_ica_lock             00404c40 f   shift.obj",
+          "0001:00003c60       _ica_RestartInterrupts     00404c60 f   shift.obj",
+          "0001:0001b420       _ica_hw_interrupt          0041c420 f   original-softpc-system:ica.obj",
+          "0001:0001b620       _ica_eoi                   0041c620 f   original-softpc-system:ica.obj",
+          "0001:0001b800       _ica_intack                0041c800 f   original-softpc-system:ica.obj",
+          "0001:0001b880       _ica_interrupt_cpu         0041c880 f   original-softpc-system:ica.obj",
+          "0001:0001bcc0       _ica_scan_irr              0041ccc0 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00587000     shift.obj"
+        ],
+        "sha256": "b66faf925611bef6a1c70c7fd9c720b2580b70f0e5ecf2c21c3e4199aa93c3a7"
+      },
+      "386short": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=1,0 irr=20,01 vec=13,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   short.obj",
+          "0001:00003c60       _host_ica_lock             00404c60 f   short.obj",
+          "0001:00003c80       _ica_RestartInterrupts     00404c80 f   short.obj",
+          "0001:0001b460       _ica_hw_interrupt          0041c460 f   original-softpc-system:ica.obj",
+          "0001:0001b660       _ica_eoi                   0041c660 f   original-softpc-system:ica.obj",
+          "0001:0001b840       _ica_intack                0041c840 f   original-softpc-system:ica.obj",
+          "0001:0001b8c0       _ica_interrupt_cpu         0041c8c0 f   original-softpc-system:ica.obj",
+          "0001:0001bd00       _ica_scan_irr              0041cd00 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00587000     short.obj"
+        ],
+        "sha256": "d2439f9a228af9a6e882fe6ff12291f43c54ed30a9f113a6e9f0ecc3103f9112"
+      },
+      "486base": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=1,0 irr=20,01 vec=13,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   base.obj",
+          "0001:00003c60       _host_ica_lock             00404c60 f   base.obj",
+          "0001:00003c80       _ica_RestartInterrupts     00404c80 f   base.obj",
+          "0001:0001b460       _ica_hw_interrupt          0041c460 f   original-softpc-system:ica.obj",
+          "0001:0001b660       _ica_eoi                   0041c660 f   original-softpc-system:ica.obj",
+          "0001:0001b840       _ica_intack                0041c840 f   original-softpc-system:ica.obj",
+          "0001:0001b8c0       _ica_interrupt_cpu         0041c8c0 f   original-softpc-system:ica.obj",
+          "0001:0001bd00       _ica_scan_irr              0041cd00 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00588000     base.obj"
+        ],
+        "sha256": "afb27b6c0e46c577fa67bc7006aa94ce9306f01cf5c428ec777d1e458ef53cf8"
+      },
+      "486xp": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=0,0 irr=20,01 vec=-1,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   xp.obj",
+          "0001:00003c40       _host_ica_lock             00404c40 f   xp.obj",
+          "0001:00003c60       _ica_RestartInterrupts     00404c60 f   xp.obj",
+          "0001:0001b420       _ica_hw_interrupt          0041c420 f   original-softpc-system:ica.obj",
+          "0001:0001b620       _ica_eoi                   0041c620 f   original-softpc-system:ica.obj",
+          "0001:0001b800       _ica_intack                0041c800 f   original-softpc-system:ica.obj",
+          "0001:0001b880       _ica_interrupt_cpu         0041c880 f   original-softpc-system:ica.obj",
+          "0001:0001bcc0       _ica_scan_irr              0041ccc0 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00588000     xp.obj"
+        ],
+        "sha256": "547bf6bfe2b2c3fd8ba5d1c20b034e8d8416577b3871c30fcbeb96778257ba3c"
+      },
+      "486shift": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=0,0 irr=20,00 vec=-1,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=0,0 irr=20,01 vec=-1,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   shift.obj",
+          "0001:00003c40       _host_ica_lock             00404c40 f   shift.obj",
+          "0001:00003c60       _ica_RestartInterrupts     00404c60 f   shift.obj",
+          "0001:0001b420       _ica_hw_interrupt          0041c420 f   original-softpc-system:ica.obj",
+          "0001:0001b620       _ica_eoi                   0041c620 f   original-softpc-system:ica.obj",
+          "0001:0001b800       _ica_intack                0041c800 f   original-softpc-system:ica.obj",
+          "0001:0001b880       _ica_interrupt_cpu         0041c880 f   original-softpc-system:ica.obj",
+          "0001:0001bcc0       _ica_scan_irr              0041ccc0 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00588000     shift.obj"
+        ],
+        "sha256": "b66faf925611bef6a1c70c7fd9c720b2580b70f0e5ecf2c21c3e4199aa93c3a7"
+      },
+      "486short": {
+        "rc": 0,
+        "log": [
+          "irq5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "irq8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "both delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "only5 delay=0000 int=1,0 irr=20,00 vec=13,-1",
+          "only8 delay=0000 int=1,1 irr=04,01 vec=112,-1",
+          "mask8 delay=0000 int=1,0 irr=20,01 vec=13,-1",
+          "mask2 delay=0000 int=1,1 irr=24,01 vec=13,-1",
+          "priority1 delay=0000 int=1,1 irr=06,01 vec=9,112",
+          "q5q8 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "q8q5 delay=0000 int=1,1 irr=24,01 vec=112,13",
+          "empty delay=0000 int=0,0 irr=00,00 vec=-1,-1"
+        ],
+        "symbols": [
+          "0001:000039b0       _DelayIrqQuickEvent        004049b0 f   short.obj",
+          "0001:00003c60       _host_ica_lock             00404c60 f   short.obj",
+          "0001:00003c80       _ica_RestartInterrupts     00404c80 f   short.obj",
+          "0001:0001b460       _ica_hw_interrupt          0041c460 f   original-softpc-system:ica.obj",
+          "0001:0001b660       _ica_eoi                   0041c660 f   original-softpc-system:ica.obj",
+          "0001:0001b840       _ica_intack                0041c840 f   original-softpc-system:ica.obj",
+          "0001:0001b8c0       _ica_interrupt_cpu         0041c8c0 f   original-softpc-system:ica.obj",
+          "0001:0001bd00       _ica_scan_irr              0041cd00 f   original-softpc-system:ica.obj",
+          "0003:00000000       _DelayIrqLine              00588000     short.obj"
+        ],
+        "sha256": "d2439f9a228af9a6e882fe6ff12291f43c54ed30a9f113a6e9f0ecc3103f9112"
+      }
+    },
+    "b/cost": {
+      "current": [
+        206,
+        1047,
+        1004,
+        [
+          "@@ -224 +226 @@ IMPORT VOID (**ge",
+          "@@ -1247 +1249 @@ void mouse_io_i",
+          "@@ -5757,0 +5780,2 @@ void LOCAL ",
+          "@@ -5759 +5783 @@ void LOCAL EGA_",
+          "@@ -5915 +5941,3 @@ void LOCAL EG",
+          "@@ -5920 +5948 @@ void LOCAL EGA_"
+        ]
+      ],
+      "alias": [
+        207,
+        1049,
+        1006,
+        [
+          "@@ -224 +226 @@ IMPORT VOID (**ge",
+          "@@ -1247,2 +1249,2 @@ void mouse_",
+          "@@ -3480 +3505 @@ LOCAL void mous",
+          "@@ -5402 +5429 @@ LOCAL void curs",
+          "@@ -5757,0 +5780,2 @@ void LOCAL ",
+          "@@ -5915 +5941,3 @@ void LOCAL EG",
+          "@@ -5920 +5948 @@ void LOCAL EGA_"
+        ]
+      ],
+      "indent": [
+        207,
+        1047,
+        1004,
+        [
+          "@@ -224 +226 @@ IMPORT VOID (**ge",
+          "@@ -1247,2 +1249,2 @@ void mouse_",
+          "@@ -3480 +3505 @@ LOCAL void mous",
+          "@@ -5402 +5429 @@ LOCAL void curs",
+          "@@ -5757,0 +5780,2 @@ void LOCAL ",
+          "@@ -5914,0 +5941,2 @@ void LOCAL ",
+          "@@ -5920 +5948 @@ void LOCAL EGA_"
+        ]
+      ],
+      "arg": [
+        209,
+        1049,
+        1008,
+        [
+          "@@ -224 +226 @@ IMPORT VOID (**ge",
+          "@@ -1247 +1249 @@ void mouse_io_i",
+          "@@ -5407 +5434 @@ LOCAL void curs",
+          "@@ -5759 +5781 @@ void LOCAL EGA_",
+          "@@ -5915 +5939,3 @@ void LOCAL EG",
+          "@@ -5920 +5946 @@ void LOCAL EGA_"
+        ]
+      ],
+      "aliasarg": [
+        210,
+        1051,
+        1010,
+        [
+          "@@ -224 +226 @@ IMPORT VOID (**ge",
+          "@@ -1247,2 +1249,2 @@ void mouse_",
+          "@@ -3480 +3505 @@ LOCAL void mous",
+          "@@ -5402 +5429 @@ LOCAL void curs",
+          "@@ -5407 +5434 @@ LOCAL void curs",
+          "@@ -5915 +5939,3 @@ void LOCAL EG",
+          "@@ -5920 +5946 @@ void LOCAL EGA_"
+        ]
+      ]
+    },
+    "c/dem": {
+      "current486": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0\n",
+        "",
+        [
+          "0001:00000ad0       _c_sas_stores              00401ad0 f   current486.obj",
+          "0001:00001c80       _mvdm_guest_location_acquire 00402c80 f   current486.obj",
+          "0001:00001cd0       _mvdm_guest_location_release 00402cd0 f   current486.obj",
+          "0001:00003de0       _demRead                   00404de0 f   dem-real.obj",
+          "0001:00003f70       _demWrite                  00404f70 f   dem-real.obj",
+          "0001:0012e860       _xtrn2phy                  0052f860 f   original-ccpu386:c_tlb.obj"
+        ]
+      ],
+      "reduced486": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0\n",
+        "",
+        [
+          "0001:00000ad0       _c_sas_stores              00401ad0 f   reduced486.obj",
+          "0001:00001c80       _mvdm_guest_location_acquire 00402c80 f   reduced486.obj",
+          "0001:00001cd0       _mvdm_guest_location_release 00402cd0 f   reduced486.obj",
+          "0001:00003de0       _demRead                   00404de0 f   dem-real.obj",
+          "0001:00003f70       _demWrite                  00404f70 f   dem-real.obj",
+          "0001:0012e860       _xtrn2phy                  0052f860 f   original-ccpu386:c_tlb.obj"
+        ]
+      ],
+      "current386": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0\n",
+        "",
+        [
+          "0001:00000ad0       _c_sas_stores              00401ad0 f   current386.obj",
+          "0001:00001c80       _mvdm_guest_location_acquire 00402c80 f   current386.obj",
+          "0001:00001cd0       _mvdm_guest_location_release 00402cd0 f   current386.obj",
+          "0001:00003de0       _demRead                   00404de0 f   dem-real.obj",
+          "0001:00003f70       _demWrite                  00404f70 f   dem-real.obj",
+          "0001:0012de30       _xtrn2phy                  0052ee30 f   original-ccpu386:c_tlb.obj"
+        ]
+      ],
+      "reduced386": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0\n",
+        "",
+        [
+          "0001:00000ad0       _c_sas_stores              00401ad0 f   reduced386.obj",
+          "0001:00001c80       _mvdm_guest_location_acquire 00402c80 f   reduced386.obj",
+          "0001:00001cd0       _mvdm_guest_location_release 00402cd0 f   reduced386.obj",
+          "0001:00003de0       _demRead                   00404de0 f   dem-real.obj",
+          "0001:00003f70       _demWrite                  00404f70 f   dem-real.obj",
+          "0001:0012de30       _xtrn2phy                  0052ee30 f   original-ccpu386:c_tlb.obj"
+        ]
+      ]
+    },
+    "c/fixture": {
+      "guest_memory_coordination_test": [
+        0,
+        "LEASE_BOUNDARY_PASS checks=80\n",
+        ""
+      ],
+      "wrong-owner": [
+        1,
+        "",
+        "LEASE_BOUNDARY_FAIL line=143 checks=59\n"
+      ],
+      "dem_handle_io_test": [
+        0,
+        "DEM_HANDLE_IO cases=22 failures=0\n",
+        ""
+      ],
+      "guest_location_test": [
+        0,
+        "",
+        ""
+      ],
+      "guest_memory_lease_test": [
+        0,
+        "",
+        ""
+      ]
+    },
+    "c/more": {
+      "frame": [
+        0,
+        "WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0\n",
+        ""
+      ],
+      "negative486": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=3\n",
+        ""
+      ],
+      "negative386": [
+        1,
+        "DEM_HANDLE_IO cases=22 failures=3\n",
+        ""
+      ]
+    },
+    "samples": {
+      "live": [
+        90,
+        720,
+        0
+      ],
+      "alias": [
+        90,
+        720,
+        0
+      ],
+      "pair": [
+        90,
+        801,
+        0
+      ],
+      "arg": [
+        90,
+        639,
+        0
+      ],
+      "stale": [
+        90,
+        606,
+        18
+      ]
+    },
+    "386picObjects": [
+      [
+        15,
+        1105,
+        "f321fbc398ab0836ffab8c4979db67aeea58fa0faccebcd4adae637fe4687ef0"
+      ],
+      [
+        15,
+        1020,
+        "b9ebe26f8dc97cbf598239f2735ef0ccff0a7042c93c805c254a056f713eb13b"
+      ]
+    ],
+    "486picObjects": [
+      [
+        15,
+        1105,
+        "f321fbc398ab0836ffab8c4979db67aeea58fa0faccebcd4adae637fe4687ef0"
+      ],
+      [
+        15,
+        1020,
+        "b9ebe26f8dc97cbf598239f2735ef0ccff0a7042c93c805c254a056f713eb13b"
+      ]
+    ]
+  }
+}

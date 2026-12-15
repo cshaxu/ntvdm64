@@ -63,6 +63,7 @@ int main(void)
     CHECK(lease->active && lease->bounce == saved && bytes[0] == 0x42u);
     CHECK(ccpu_guest_memory_release(&b, lease, 1));
     CHECK(mb.bytes[8] == 0x42u && mb.writes == 1u);
+    fixture_memory_bind(&ma, read_bytes, write_bytes);
     CHECK(!ccpu_guest_memory_acquire(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(!lease && !bytes);
     CHECK(ccpu_guest_memory_acquire(&a, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
@@ -100,8 +101,10 @@ int main(void)
     CHECK(ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 1));
     CHECK(ma.bytes[8] == 0x51 && mb.bytes[8] == 0x42);
     copied[0] = 0;
+    fixture_memory_bind(&mb, read_bytes, write_bytes);
     CHECK(ccpu_guest_memory_copy(&b, b.epoch, 8, copied, 1, 0));
     CHECK(copied[0] == 0x42 && ma.bytes[8] == 0x51);
+    fixture_memory_bind(&ma, read_bytes, write_bytes);
     ma.fail_read = 1;
     CHECK(!ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 0));
     ma.fail_read = 0;
@@ -134,6 +137,8 @@ int main(void)
     CHECK(!mvdm_softpc_guest_memory_copy_from(0, copied, sizeof(copied)));
     CHECK(copied[0] == 0xcd && copied[sizeof(copied)-1] == 0xcd);
     ma.fail_read = 0;
+    /* A wrong owner on the second chunk must reject the inactive lease pool. */
+    guest_memory_lease_end(&b);
     ma.switch_from = &ca; ma.switch_to = &cb;
     CHECK(mvdm_softpc_guest_memory_copy_from(0, copied, sizeof(copied)));
     CHECK(!memcmp(copied, ma.bytes, sizeof(copied)));
@@ -153,7 +158,6 @@ int main(void)
     CHECK(!mvdm_softpc_guest_memory_copy_from(0, NULL, 0));
     CHECK(!mvdm_softpc_guest_memory_copy_to(0, NULL, 0));
     guest_memory_lease_end(&a);
-    guest_memory_lease_end(&b);
     printf("LEASE_BOUNDARY_PASS checks=%u\n", checks);
     return 0;
 }

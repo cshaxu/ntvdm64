@@ -40,7 +40,7 @@ function(ntvdm_guest_memory_projection output end)
   foreach(header IN ITEMS guest_memory_access.h guest_location.h guest_memory_lease.h host_context.h)
     string(APPEND preamble "#include \"${NTVDM_REPO}/src/compat/include/${header}\"\n")
   endforeach()
-  string(APPEND preamble "#include <stddef.h>\n#include <string.h>\nint ccpu_guest_memory_transfer(guest_memory_lease_context *, uint32_t, uint8_t *, uint32_t, int);\n")
+  string(APPEND preamble "#include <stddef.h>\n#include <string.h>\nint ccpu_guest_memory_transfer(uint32_t, uint8_t *, uint32_t, int);\n")
   ntvdm_source_projection("${output}"
     "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
     "int ccpu_guest_memory_acquire(" "${end}" "${preamble}" TRUE)

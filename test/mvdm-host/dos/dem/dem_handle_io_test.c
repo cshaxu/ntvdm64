@@ -33,10 +33,10 @@ static struct { WORD ExtendedError; BYTE ExtendedErrorLocus, ExtendedErrorAction
 static guest_memory_lease_context leases;
 static compat_host_context context;
 /* A transfer across 0x1fff maps to two separated byte pairs. */
-int ccpu_guest_memory_transfer(guest_memory_lease_context *p,
-    uint32_t a, uint8_t *bytes, uint32_t n, int write)
+int ccpu_guest_memory_transfer(uint32_t a, uint8_t *bytes, uint32_t n, int write)
 {
-    if (a!=0x1ffe || n!=4 || p!=&leases || (write && writes)) { ++errors; return 0; }
+    if (a!=0x1ffe || n!=4 || compat_host_context_current()!=&context ||
+            context.guest_memory!=&leases || (write && writes)) { ++errors; return 0; }
     if (write) {
         if (scenario==failed_commit) return 0;
         memcpy(memory,bytes,2);

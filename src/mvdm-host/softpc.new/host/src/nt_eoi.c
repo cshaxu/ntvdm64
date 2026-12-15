@@ -488,9 +488,8 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 
     DelayIrqLine &= ~IrqLine;
 
-    if (!(IrqLine & 0xff00) || !ica_restart_interrupts(ICA_SLAVE))
-        if (IrqLine & 0x00ff)
-            ica_restart_interrupts(ICA_MASTER);
+    if ((!(IrqLine & 0xff00) || !ica_restart_interrupts(ICA_SLAVE)) && (IrqLine & 0xff))
+        ica_restart_interrupts(ICA_MASTER);
 #line 492
 
     host_ica_unlock();

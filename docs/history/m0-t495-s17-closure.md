@@ -728,3 +728,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P178
 
 [C-VID, DPMI and DMA controls](../etc/evidence/t495-s17-p178.md). Effective 1806 / 8429 (-6 lines). Assets B7290304, 1079 units and Full 37/37. Full cadence reset.
+
+## Reopened P179
+
+[SAS and interrupt controls](../etc/evidence/t495-s17-p179.md). Effective 1806 / 8427 (-2 lines). Assets C5DA6302, 1079 units. Two files since P178 Full.
