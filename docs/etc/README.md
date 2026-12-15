@@ -3616,3 +3616,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P174](evidence/t495-s17-p174.md) reviews non-template holds and WOW cleanup ordering.
 - [T495 S17 P175](evidence/t495-s17-p175.md) compares C-VID continuation parents and a caller repair.
 - [T495 S17 P176](evidence/t495-s17-p176.md) simplifies DPMI, DDE and text handling and assigns the fifteen verify entries.
+- [T495 S17 P177](evidence/t495-s17-p177.md) restores the paired USER guard and records four behavioral controls.

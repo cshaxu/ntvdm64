@@ -721,6 +721,8 @@ BOOL DrawScrollArrow(
 }
 
 
+#line 758
+#ifndef _USERK_     // Eliminate UAH code in kernel build.
 #line 770
 /***************************************************************************\
 * RealDrawFrameControl
@@ -736,7 +738,7 @@ BOOL RealDrawFrameControl(
     UINT   wState)
 {
 
-#line 785
+#endif              // _USERK_
 
     RECT     rc;
     HFONT    hFont;

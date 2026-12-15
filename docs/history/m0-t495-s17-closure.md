@@ -720,3 +720,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P176
 
 [Four-file changes and decisions](../etc/evidence/t495-s17-p176.md). Effective 1807 / 8436 (-9 lines). Assets 8991D0EE, 1079 units and 164 targeted cases. Eight files since P167 Full.
+
+## Reopened P177
+
+[Paired USER restoration and controls](../etc/evidence/t495-s17-p177.md). Effective 1806 / 8435 (-1 point, -1 line). Assets 97902609, 1079 units and 40 WOW controls. Nine files since P167 Full.

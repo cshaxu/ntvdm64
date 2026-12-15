@@ -1,0 +1,1743 @@
+{
+  "base": "01d5065ea29045d4efb7fd2446d4e38c20c7c22e",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1584,
+    "held": 212,
+    "verify": 10
+  },
+  "effective": [
+    1806,
+    8435
+  ],
+  "physical": [
+    3085,
+    33073
+  ],
+  "withTemplates": [
+    3343,
+    34362
+  ],
+  "checks": {
+    "src/non-mvdm/windows/core/ntuser/rtl/draw.c": "7afefcc7b24586869d8b9070d6654b25c97f7f248eb4161af8a74162e61ce40a"
+  },
+  "packageId": "97902609-165E-4405-9ADD-53BB6C6B5AFB",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "C589E323D35B713D06D2CF12A3EDC1AA2AD29B749CFC0AF99D3193A64BC3C3DC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "311E88AF68303D3DCD756303CB4367F6296E03DCDC7208BB1C558FF06C1E284F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3E218F6FE9600D8B468EFD6D731176D4766906610502BA7C978102C86242F086"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E9C0DFB505DEED202B455334CAE8C6DFE53172F61EBBE85DFDB101EF9F68C21A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "94B3DF28199C9F2E28CCEE19D3CF9C21C22B45E7D5DE66192E3AF2F7BCEB298E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "30EDDB47007129ECA75A45BDAB6914477948AE8205725490AC25BDBC5321FAE0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "15FEAF955C2213F5A6E74502A40B57589318500F8BA4DF5E5398FC02B7CD5023"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "51054806E534ECAA4171791C6A2BD782C955C38BE0C7E9BE1EDF8101ABF1692A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8B51A83A91ABDB4C14E9EC77C10752E97E076FE953F926402EA24673AB6CDD38"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "5A1CCCEF3C9483280A4422E50AF807CB2A89A88CA90D1D7229A750208C4BDACF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "115DA93B52FB6814BCA4D87F4D5828447C1658DC8970EEE2D340CCC1AEABFAE6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "F36E4FD887633D9315169B77D52967D0AF19106417D8630C8B9B8DAC6CC386E3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "75EAA6E40B8E332C31B06441640DAC3E0CDD3A6BE36AAB20D0A4749013F56298"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "C0CBF57C92C86317EE185DEBCDAEA7E0E2B8C2B3A2F0927AA17618220D055814"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "C0CBF57C92C86317EE185DEBCDAEA7E0E2B8C2B3A2F0927AA17618220D055814"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 5,
+      "executionMs": 2254,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2423
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 12626,
+      "preparationMs": 644,
+      "executionMs": 10562,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 24012
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 36354,
+      "preparationMs": 2,
+      "executionMs": 28964,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 65496
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 55195,
+      "preparationMs": 163,
+      "executionMs": 20796,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 76326
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 41096,
+      "preparationMs": 51,
+      "executionMs": 24159,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 65477
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9589,
+      "preparationMs": 396,
+      "executionMs": 7614,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 17780
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 20824,
+      "preparationMs": 48,
+      "executionMs": 6117,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 27139
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14624,
+      "preparationMs": 10,
+      "executionMs": 6495,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 21311
+    }
+  ],
+  "boundaries": {
+    "X08159": "Keep the omitted public USER32 hook wrapper split at the original guard. The kernel signature is outside both selected builds.",
+    "X00956": "Real keyboard reset requests coalesce before fetch. Omitting resume reset adds a poll but does not lose a second keyboard request in the twelve controls. Mid-fetch injection remains distinct.",
+    "X03004": "Three real dirty callbacks leave the mode unchanged. Re-reading the BDA adds two SAS calls. A translation failure plus injected VGA mode change leaves scaled coordinates behind. Natural reachability remains open.",
+    "X03005": "Three real dirty callbacks leave the mode unchanged. Re-reading the BDA adds two SAS calls. A translation failure plus injected VGA mode change leaves scaled coordinates behind. Natural reachability remains open.",
+    "X05026": "Guest FLDCW does not restore a changed host MXCSR overflow mask. Real FMUL throws after targeted injection. No natural drift observed in two callback families."
+  },
+  "paired": {
+    "wow32current": [
+      "4fea0d2769fda2ad501c620cf0e54d38bd8df92babd7aac2ee49ac9ff48b4042",
+      16501,
+      [
+        "P177_SIG \"draw.c\" 777",
+        "P177_BODY \"draw.c\" 786"
+      ]
+    ],
+    "wow32paired": [
+      "4fea0d2769fda2ad501c620cf0e54d38bd8df92babd7aac2ee49ac9ff48b4042",
+      16501,
+      [
+        "P177_SIG \"draw.c\" 777",
+        "P177_BODY \"draw.c\" 786"
+      ]
+    ],
+    "call-boundaries-nativecurrent": [
+      "dc5af1ed7b751ad4d22753d56cc6aae9e14e130ea781137392371ae82a9bf6cc",
+      16246,
+      [
+        "P177_SIG \"draw.c\" 777",
+        "P177_BODY \"draw.c\" 786"
+      ]
+    ],
+    "call-boundaries-nativepaired": [
+      "dc5af1ed7b751ad4d22753d56cc6aae9e14e130ea781137392371ae82a9bf6cc",
+      16246,
+      [
+        "P177_SIG \"draw.c\" 777",
+        "P177_BODY \"draw.c\" 786"
+      ]
+    ],
+    "current": [
+      "@@ -724,46 +724 @@ BOOL DrawScrollArrow(",
+      "@@ -784 +739 @@ BOOL RealDrawFrameControl("
+    ],
+    "paired": [
+      "@@ -724,34 +724 @@ BOOL DrawScrollArrow(",
+      "@@ -759,11 +726 @@ BOOL DrawFrameControl("
+    ]
+  },
+  "controls": {
+    "fpu/result": {
+      "current4860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current4861": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 1 guest=037f beforeFMUL=0277 00001b80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 1 guest=0377 beforeFMUL=0277 00001b80\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current4862": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 2 guest=037f beforeFMUL=027f 00001b80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 2 guest=0377 beforeFMUL=027f 00001ba8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current4863": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 3 guest=037f beforeFMUL=0277 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 3 guest=0377 beforeFMUL=0277 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear4860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear4861": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 1 guest=037f beforeFMUL=0277 00001b80\nhostSEH c0000091\n",
+        ""
+      ],
+      "clear4862": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 2 guest=037f beforeFMUL=027f 00001b80\nhostSEH c0000091\n",
+        ""
+      ],
+      "clear4863": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 3 guest=037f beforeFMUL=0277 00001f80\nstatus=3828 guestTraps=0 after=0277 00001fa8\ncb 3 guest=0377 beforeFMUL=0277 00001fa8\nstatus=38a8 guestTraps=1 after=0277 00001fa8\n",
+        ""
+      ],
+      "xp4860": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nhostSEH c0000091\n",
+        ""
+      ],
+      "current3860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current3861": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 1 guest=037f beforeFMUL=0277 00001b80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 1 guest=0377 beforeFMUL=0277 00001b80\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current3862": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 2 guest=037f beforeFMUL=027f 00001b80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 2 guest=0377 beforeFMUL=027f 00001ba8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "current3863": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 3 guest=037f beforeFMUL=0277 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 3 guest=0377 beforeFMUL=0277 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear3860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear3861": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 1 guest=037f beforeFMUL=0277 00001b80\nhostSEH c0000091\n",
+        ""
+      ],
+      "clear3862": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 2 guest=037f beforeFMUL=027f 00001b80\nhostSEH c0000091\n",
+        ""
+      ],
+      "clear3863": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 3 guest=037f beforeFMUL=0277 00001f80\nstatus=3828 guestTraps=0 after=0277 00001fa8\ncb 3 guest=0377 beforeFMUL=0277 00001fa8\nstatus=38a8 guestTraps=1 after=0277 00001fa8\n",
+        ""
+      ],
+      "xp3860": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nhostSEH c0000091\n",
+        ""
+      ]
+    },
+    "fpu/native": {
+      "current4860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear4860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "xp4860": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nhostSEH c0000091\n",
+        ""
+      ],
+      "current3860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "clear3860": [
+        0,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nstatus=3828 guestTraps=0 after=027f 00001fa8\ncb 0 guest=0377 beforeFMUL=027f 00001fa8\nstatus=38a8 guestTraps=1 after=027f 00001fa8\n",
+        ""
+      ],
+      "xp3860": [
+        5,
+        "initial 027f 00001f80\nFLDCW n=512 callbacks=512 errors=0 guestTraps=0\ncb 0 guest=037f beforeFMUL=027f 00001f80\nhostSEH c0000091\n",
+        ""
+      ]
+    },
+    "mouse/result": {
+      "live": [
+        [
+          0,
+          0,
+          0,
+          0,
+          17,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          17,
+          16,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          19,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          19,
+          16,
+          1,
+          1,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          2,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          17,
+          48,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          17,
+          48,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          19,
+          48,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          19,
+          48,
+          1,
+          1,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          17,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          1,
+          17,
+          16,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          19,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          1,
+          19,
+          16,
+          1,
+          1,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          2,
+          1,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          2,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ]
+      ],
+      "pair": [
+        [
+          0,
+          0,
+          0,
+          0,
+          17,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          17,
+          16,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          21,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          19,
+          16,
+          1,
+          1,
+          1,
+          23,
+          475,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          0,
+          2,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          0,
+          2,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          17,
+          48,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          17,
+          48,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          21,
+          48,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          19,
+          48,
+          1,
+          1,
+          1,
+          23,
+          475,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          1,
+          2,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          17,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          0,
+          0,
+          1,
+          17,
+          16,
+          1,
+          0,
+          1,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          0,
+          1,
+          0,
+          21,
+          16,
+          0,
+          0,
+          1,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          0,
+          1,
+          1,
+          19,
+          16,
+          1,
+          1,
+          1,
+          23,
+          475,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          1,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          1,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          1
+        ],
+        [
+          2,
+          2,
+          1,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ],
+        [
+          2,
+          2,
+          1,
+          1,
+          4,
+          0,
+          0,
+          0,
+          0,
+          10,
+          200,
+          0
+        ]
+      ]
+    },
+    "reset/result": [
+      [
+        "386base",
+        0,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=1 polls=1 stale=0 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "386base",
+        1,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=2 polls=1 stale=0 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "386base",
+        2,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=4 request=2 polls=1 stale=0 IPs=0,fff0,1000,f00f AX=beef\n"
+      ],
+      [
+        "386omit",
+        0,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=1 polls=2 stale=1 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "386omit",
+        1,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=2 polls=2 stale=1 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "386omit",
+        2,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=4 request=2 polls=2 stale=1 IPs=0,fff0,1000,f00f AX=beef\n"
+      ],
+      [
+        "486base",
+        0,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=1 polls=1 stale=0 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "486base",
+        1,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=2 polls=1 stale=0 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "486base",
+        2,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=4 request=2 polls=1 stale=0 IPs=0,fff0,1000,f00f AX=beef\n"
+      ],
+      [
+        "486omit",
+        0,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=1 polls=2 stale=1 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "486omit",
+        1,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=3 request=2 polls=2 stale=1 IPs=0,fff0,1000,0 AX=beef\n"
+      ],
+      [
+        "486omit",
+        2,
+        0,
+        "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000\nreset=4 request=2 polls=2 stale=1 IPs=0,fff0,1000,f00f AX=beef\n"
+      ]
+    ]
+  },
+  "wow": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 6304,
+        "exit": 0,
+        "started": "2026-12-15T03:40:59.851Z",
+        "sha256": "CD0FA0B7BA178E117A81E4693531C3607B4BA14833FC4CCED3461B0F19495AFD"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 28864,
+        "exit": 0,
+        "started": "2026-12-15T03:40:59.981Z",
+        "sha256": "909686EE2E84101B23B832F1DE0C9861E1C21B0AFC32044C447F582BD83C0E01"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 6892,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.458Z",
+        "sha256": "9A09A368AA35A3B49BEA41BABBA5FD5CC911A40597EC7CBE138B1CDAB921BA45"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 764,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.564Z",
+        "sha256": "6DA959D1B107423F8F09861553A327D194B2FB8090AF1302210F8372D02AECFD"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 19564,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.707Z",
+        "sha256": "7A3EF1AB02FCEF94055B8A2E4991C0C493A962F0BDDFCAC7B65AAD7D90704A4E"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 7204,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.800Z",
+        "sha256": "05854D05B053069DAFC90444D0FF2209E7CB5A0BC06017E15B0FA98BADF4F451"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 13260,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.881Z",
+        "sha256": "A07B9D7F8D509C92350FEE081D97FDDE558C67A9DEBE49D96CE3D9EACFC34AD2"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 14360,
+        "exit": 0,
+        "started": "2026-12-15T03:41:00.960Z",
+        "sha256": "0E96050B3130C7503472302B90B5638A29752F8C23D628329A49FB0AAD0AE6FB"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 13564,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.040Z",
+        "sha256": "94B2F04CE00B117117FFA4E4FC6F10095FE3671A8589B30F0E93291042B545BA"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 28124,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.111Z",
+        "sha256": "B23A031AAD3306768369D32E4CE60D861F975757EA5333BB63053E8CF5EEE63F"
+      },
+      {
+        "name": "wow_default_native_fixture",
+        "pid": 8476,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.192Z",
+        "sha256": "23B8AB4BBCE64FF3DCF95BD6745A925450884C8B8C3D1109FB533475D64C7B17"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 24592,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.325Z",
+        "sha256": "3D42D54E5829F501C80DCBBB248428C3EAC5B18B517F34D3FE52FE16DED104CB"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 2648,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.422Z",
+        "sha256": "BD55C9AFF2E6960FE6B40D0792BDD925C02FA5BA108F87206C550064AB6A5592"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 30160,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.489Z",
+        "sha256": "32523F7A16FC1236B228BAAE3794A4F29A1841BDCAE7CAB86B6334F4E03F4012"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 24092,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.599Z",
+        "sha256": "00AD82285ABAF5A5DCE5D1213160807257F6BD67EEEEF61163840F7DDE4FAB0B"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 8212,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.770Z",
+        "sha256": "DDE1ECB298EE12F4461AE409EC70608EA282EBF0DE76018FF914E1620E85D0F7"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 25248,
+        "exit": 0,
+        "started": "2026-12-15T03:41:01.904Z",
+        "sha256": "C1051CC7C8AA75DC64D103BA6EF684ED018F84FA8C0895072AFA3099360BEDFD"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 25532,
+        "exit": 0,
+        "started": "2026-12-15T03:41:02.054Z",
+        "sha256": "91FC21876A1138C0BDE1F5810D9A6E4D70D7EAB19B5B839F0DED9FEABE45732B"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 23064,
+        "exit": 0,
+        "started": "2026-12-15T03:41:02.227Z",
+        "sha256": "EF4CB731200D95FA18D4EBD6A67CC892BB38A9AA0E8214EE840E5449732BD19B"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 12972,
+        "exit": 0,
+        "started": "2026-12-15T03:41:02.873Z",
+        "sha256": "756108B6167E2CFE323D8980E03D01613B6AC884159CFEA60DF077848E1546A9"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 11052,
+        "exit": 0,
+        "started": "2026-12-15T03:41:02.980Z",
+        "sha256": "626B50FA5E58642DE571B742A3D89B1A7EFAB2F6465AEC5890293A12FEFC807C"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 6864,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.194Z",
+        "sha256": "865CC3057FA77324764D4DC87C3AD4D1E4EAF08E096D434114B0333FBB9422A4"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 28620,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.303Z",
+        "sha256": "7FD5809F4A7C33B22011D0F5BFA9AAF3F583E888B41CF97BD00243C01258A618"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 17960,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.505Z",
+        "sha256": "9C8A7433742B1272AD07175E59210DD973283DABE26E480A8285F496872B0529"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 18488,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.709Z",
+        "sha256": "06EB45B384F0C8D0A071B42B95A278228774F79BA7D10119F087C1E6BFCA9875"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 12032,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.833Z",
+        "sha256": "D3CBEBD06222E11E876B8D0FFEEDD46F20246F65007889A75590AAECA4B151EC"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 3800,
+        "exit": 0,
+        "started": "2026-12-15T03:41:03.933Z",
+        "sha256": "93929C7CB55E56B3F9E81AB691BEAA86293F7803811FD1FA44AE736F65FAEE7E"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 10964,
+        "exit": 0,
+        "started": "2026-12-15T03:41:04.018Z",
+        "sha256": "650B37BCE940652A2441810AEE9CB5F38EA376A218129F79E09B1545D5E7B0F6"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 12812,
+        "exit": 0,
+        "started": "2026-12-15T03:41:04.313Z",
+        "sha256": "F2505109E7D317BBFA446E98BD82D2232E207D8A6C9FC7775555750936D89632"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 18780,
+        "exit": 0,
+        "started": "2026-12-15T03:41:04.455Z",
+        "sha256": "D534D9F0FF5A7B0F0FE29A79B5BC1649574FC3EB335615530A506EF8287437DC"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 25192,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.255Z",
+        "sha256": "AE1519AE8650E0DDC63B53B5BAC59D0E03675309E473FA298120C1A6FE683E07"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 21472,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.331Z",
+        "sha256": "644771CC08184EB2E21DA51EC72463C5C3E7841672C91FC31857FF3A5C30A6C8"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 18692,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.453Z",
+        "sha256": "A907693AA298575A982E71260A7262695D857B9286F0867B36F7E518E3382753"
+      },
+      {
+        "name": "wow_dialog_template_fixture",
+        "pid": 26312,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.588Z",
+        "sha256": "5C19117D1EDEB8115072444078CC1CE55C301212E5F9934242738678D888A29D"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 18100,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.673Z",
+        "sha256": "DD4D0C1E3FDA56C4EFBE03231E2BF8920595A46CA2408AD40D85900ECBED9F4C"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 4324,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.760Z",
+        "sha256": "A5B05A830748BF6FCDBD5A9D76018B9A9369A5FFA5336465618EFFB0241BFF0E"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 29836,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.888Z",
+        "sha256": "707820BD3F651AFC0B0FFC3BDF5EC072FC3758F6AC17A29343AFEC402438C310"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 29324,
+        "exit": 0,
+        "started": "2026-12-15T03:41:05.980Z",
+        "sha256": "0DA1127EC822CB94B46073681CAA66C3C3912A15785265034A1693CA014D876C"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 26012,
+        "exit": 0,
+        "started": "2026-12-15T03:41:06.081Z",
+        "sha256": "2AC8EC2F2D85A2B78A96CFDF16AF996B9C0B4BE3E708C94F41B0D610454B0E8E"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 25568,
+        "exit": 0,
+        "started": "2026-12-15T03:41:06.199Z",
+        "sha256": "05E64BCF8795DF3ECD359997ED5C3587D02D202193E3AE67F35F810ABEE786F7"
+      }
+    ]
+  }
+}
