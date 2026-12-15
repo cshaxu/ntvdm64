@@ -736,3 +736,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P180
 
 [CSR and WOW address ceilings](../etc/evidence/t495-s17-p180.md). Effective 1805 / 8426 (-1 point, -1 line). Dual 82B5FC0F, 1079 units and 40 WOW controls. Six files since P178 Full.
+
+## Reopened P181
+
+[OEM, async and WOW decisions](../etc/evidence/t495-s17-p181.md). Effective 1805 / 8426 (unchanged). Evidence only. Six files since P178 Full.

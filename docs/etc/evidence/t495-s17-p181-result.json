@@ -1,0 +1,1112 @@
+{
+  "base": "05e68ac379849a0ecdeec6c24a748fbe7e382c9a",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1590,
+    "held": 209,
+    "verify": 6
+  },
+  "effective": [
+    1805,
+    8426
+  ],
+  "decisions": {
+    "X00229 X00230": "P134/161/171. dpmi32.c:218 initial bind and dpmiselr.c:491 later bind differ. Injected limit FF passes LSL D7 yet faults DS 017F without rebind.",
+    "X00238": "P171. int21map.c:217-218 compare saved DS/ES after NoTranslation. DOS 5D can change returned selectors. Forced 004F reload changes base 04F0 to 24560.",
+    "X00302": "P170/174. wkman.c:4529 publishes /Gz callback, demlfn.c:5814 stores, demdasd.c:138,167 independently declares and invokes. Zero args do not ensure type identity.",
+    "X00341": "XP count and error are guest flat addresses. Zero-length asynchronous requests still need delayed completion state. A staged count cannot represent all results and void ** is not LPWORD *. The private pointer is the single slot preserving that lifetime.",
+    "X00489": "The exports reject paired XP arithmetic on 65535/65536 and short CP932 capacities. The known WOW caller passes MAX_PATH and active mappings use Compat. Do not claim live boundary traffic.",
+    "X00490": "The exports reject paired XP arithmetic on 65535/65536 and short CP932 capacities. The known WOW caller passes MAX_PATH and active mappings use Compat. Do not claim live boundary traffic.",
+    "X00492": "DEM LFN A0 forwards guest CX at demlfn.c 5304 to the filesystem-name size at 3789. The two-byte DBCS control exposes XP writing one byte too far and returning success. A mapped current directory cannot fix this volume path.",
+    "X00493": "Both workers have one private caller with input 16. The paired XP alternative preserves those samples only. 72 differences in 118 broader rows include zero capacity and USHORT wrapping. Preserve the existing private contract pending a supported domain decision.",
+    "X00495": "Both workers have one private caller with input 16. The paired XP alternative preserves those samples only. 72 differences in 118 broader rows include zero capacity and USHORT wrapping. Preserve the existing private contract pending a supported domain decision.",
+    "X00496": "Both workers have one private caller with input 16. The paired XP alternative preserves those samples only. 72 differences in 118 broader rows include zero capacity and USHORT wrapping. Preserve the existing private contract pending a supported domain decision.",
+    "X00497": "Both workers have one private caller with input 16. The paired XP alternative preserves those samples only. 72 differences in 118 broader rows include zero capacity and USHORT wrapping. Preserve the existing private contract pending a supported domain decision.",
+    "X06480": "Returning from inside the guarded try causes abnormal termination cleanup even on success in the controlled x86 projection. Removing the result temporary restores the wrong stack on both ordinary Boolean outcomes.",
+    "X06526": "Moving completion before reverse conversion keeps the wrong stack on an exception. Dropping it loses the successful stack. Native depth two is controlled, not a live dialogue trace.",
+    "X06693": "P115/174. wow32-dll-entry-bridge.c:30/43 binds cleanup and idle services. wkman.c:6602 retires socket requests.",
+    "X06808": "Moving completion before reverse conversion keeps the wrong stack on an exception. Dropping it loses the successful stack. Native depth two is controlled, not a live dialogue trace.",
+    "X07002": "P117/174. wow32.c:1301 filter precedes unwind. Bridge :24 projects opaque VDMFRAME to trace.",
+    "X12433": "P113. wumsg.c:898-902 scopes GetMessage mode across putmsg16. :931 modal retry precedes dispatcher restoration.",
+    "X07263": "P113. PeekMessage chooses PM_REMOVE then restores prior TLS value at :1221.",
+    "X07264": "P113. XP writes TRUE. wowhooks.c:976/1092/1875 can seed FALSE. wumsg.c:1246 can reenter before outer return.",
+    "X07272": "P176 supersedes P174. Successful post clears conversion pointer. Rejection still owns packet and aliases after private fallback. Outer unwind always runs.",
+    "X07300": "Original restoration fails five parameter-map assertions. Tested key-only and Boolean alternatives pass 67 cases but grow the XP difference. The selector resolution may reenter, so keep the saved key across it.",
+    "X07304": "Original restoration fails five parameter-map assertions. Tested key-only and Boolean alternatives pass 67 cases but grow the XP difference. The selector resolution may reenter, so keep the saved key across it."
+  },
+  "controls": {
+    "a/result": {
+      "base": {
+        "count": 118,
+        "diff": [],
+        "reference": [
+          "computer 1 0 0 3 111 90 90 0",
+          "computer 1 1 0 3 111 90 90 0",
+          "computer 1 2 0 3 111 90 90 0",
+          "computer 1 3 1 2 0 90 0 0",
+          "computer 1 16 1 2 0 90 0 0",
+          "computer 1 65535 1 2 0 90 0 0",
+          "computer 1 65536 1 2 0 90 0 0",
+          "computer 2 0 0 5 111 90 90 0",
+          "computer 2 1 0 5 111 90 90 0",
+          "computer 2 2 0 5 111 90 90 0",
+          "computer 2 3 0 5 111 90 90 0",
+          "computer 2 16 1 4 0 90 0 0",
+          "computer 2 65535 1 4 0 90 0 0",
+          "computer 2 65536 1 4 0 90 0 0",
+          "computer 3 0 0 7 111 90 90 0",
+          "computer 3 1 0 7 111 90 90 0",
+          "computer 3 2 0 7 111 90 90 0",
+          "computer 3 3 0 7 111 90 90 0",
+          "computer 3 16 1 6 0 90 0 0",
+          "computer 3 65535 1 6 0 90 0 0",
+          "computer 3 65536 1 6 0 90 0 0",
+          "computer 4 0 0 9 111 90 90 0",
+          "computer 4 1 0 9 111 90 90 0",
+          "computer 4 2 0 9 111 90 90 0",
+          "computer 4 3 0 9 111 90 90 0",
+          "computer 4 16 1 8 0 90 0 0",
+          "computer 4 65535 1 8 0 90 0 0",
+          "computer 4 65536 1 8 0 90 0 0",
+          "computer 5 0 0 11 111 90 90 0",
+          "computer 5 1 0 11 111 90 90 0",
+          "computer 5 2 0 11 111 90 90 0",
+          "computer 5 3 0 11 111 90 90 0",
+          "computer 5 16 1 10 0 90 0 0",
+          "computer 5 65535 1 10 0 90 0 0",
+          "computer 5 65536 1 10 0 90 0 0",
+          "computer 6 0 0 13 111 90 90 0",
+          "computer 6 1 0 13 111 90 90 0",
+          "computer 6 2 0 13 111 90 90 0",
+          "computer 6 3 0 13 111 90 90 0",
+          "computer 6 16 1 12 0 90 0 0",
+          "computer 6 65535 1 12 0 90 0 0",
+          "computer 6 65536 1 12 0 90 0 0",
+          "computer 7 0 0 15 111 90 90 0",
+          "computer 7 1 0 15 111 90 90 0",
+          "computer 7 2 0 15 111 90 90 0",
+          "computer 7 3 0 15 111 90 90 0",
+          "computer 7 16 1 14 0 90 0 0",
+          "computer 7 65535 1 14 0 90 0 0",
+          "computer 7 65536 1 14 0 90 0 0",
+          "computer 8 0 0 17 111 90 90 0",
+          "computer 8 1 0 17 111 90 90 0",
+          "computer 8 2 0 17 111 90 90 0",
+          "computer 8 3 0 17 111 90 90 0",
+          "computer 8 16 0 17 111 90 90 0",
+          "computer 8 65535 1 16 0 90 0 0",
+          "computer 8 65536 1 16 0 90 0 0",
+          "computer 9 0 0 19 111 90 90 0",
+          "computer 9 1 0 19 111 90 90 0",
+          "computer 9 2 0 19 111 90 90 0",
+          "computer 9 3 0 19 111 90 90 0",
+          "computer 9 16 0 19 111 90 90 0",
+          "computer 9 65535 1 18 0 90 0 0",
+          "computer 9 65536 1 18 0 90 0 0",
+          "computer 10 0 0 21 111 90 90 0",
+          "computer 10 1 0 21 111 90 90 0",
+          "computer 10 2 0 21 111 90 90 0",
+          "computer 10 3 0 21 111 90 90 0",
+          "computer 10 16 0 21 111 90 90 0",
+          "computer 10 65535 1 20 0 90 0 0",
+          "computer 10 65536 1 20 0 90 0 0",
+          "computer 11 0 0 23 111 90 90 0",
+          "computer 11 1 0 23 111 90 90 0",
+          "computer 11 2 0 23 111 90 90 0",
+          "computer 11 3 0 23 111 90 90 0",
+          "computer 11 16 0 23 111 90 90 0",
+          "computer 11 65535 1 22 0 90 0 0",
+          "computer 11 65536 1 22 0 90 0 0",
+          "computer 12 0 0 25 111 90 90 0",
+          "computer 12 1 0 25 111 90 90 0",
+          "computer 12 2 0 25 111 90 90 0",
+          "computer 12 3 0 25 111 90 90 0",
+          "computer 12 16 0 25 111 90 90 0",
+          "computer 12 65535 1 24 0 90 0 0",
+          "computer 12 65536 1 24 0 90 0 0",
+          "computer 13 0 0 27 111 90 90 0",
+          "computer 13 1 0 27 111 90 90 0",
+          "computer 13 2 0 27 111 90 90 0",
+          "computer 13 3 0 27 111 90 90 0",
+          "computer 13 16 0 27 111 90 90 0",
+          "computer 13 65535 1 26 0 90 0 0",
+          "computer 13 65536 1 26 0 90 0 0",
+          "computer 14 0 0 29 111 90 90 0",
+          "computer 14 1 0 29 111 90 90 0",
+          "computer 14 2 0 29 111 90 90 0",
+          "computer 14 3 0 29 111 90 90 0",
+          "computer 14 16 0 29 111 90 90 0",
+          "computer 14 65535 1 28 0 90 0 0",
+          "computer 14 65536 1 28 0 90 0 0",
+          "computer 15 0 0 31 111 90 90 0",
+          "computer 15 1 0 31 111 90 90 0",
+          "computer 15 2 0 31 111 90 90 0",
+          "computer 15 3 0 31 111 90 90 0",
+          "computer 15 16 0 31 111 90 90 0",
+          "computer 15 65535 1 30 0 90 0 0",
+          "computer 15 65536 1 30 0 90 0 0",
+          "error 0 16 0 3 8 0",
+          "error 1 16 0 16 8 0",
+          "cwd 0 0 12 0 90 0",
+          "cwd 0 1 12 0 90 0",
+          "cwd 0 11 12 0 90 0",
+          "cwd 0 12 11 0 90 0",
+          "cwd 0 260 11 0 90 0",
+          "cwd 0 65535 11 0 90 0",
+          "cwd 0 65536 11 0 90 0",
+          "fs 0 1 0 234 90 0",
+          "fs 0 2 0 234 90 0",
+          "fs 0 3 1 0 90 0",
+          "fs 0 4 1 0 90 0"
+        ]
+      },
+      "wide": {
+        "count": 118,
+        "diff": [
+          [
+            "computer 1 0 0 3 111 90 90 0",
+            "computer 1 0 0 2 111 90 90 0"
+          ],
+          [
+            "computer 1 1 0 3 111 90 90 0",
+            "computer 1 1 0 2 111 90 90 0"
+          ],
+          [
+            "computer 2 0 0 5 111 90 90 0",
+            "computer 2 0 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 1 0 5 111 90 90 0",
+            "computer 2 1 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 2 0 5 111 90 90 0",
+            "computer 2 2 0 3 111 90 90 0"
+          ],
+          [
+            "computer 3 0 0 7 111 90 90 0",
+            "computer 3 0 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 1 0 7 111 90 90 0",
+            "computer 3 1 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 2 0 7 111 90 90 0",
+            "computer 3 2 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 3 0 7 111 90 90 0",
+            "computer 3 3 0 4 111 90 90 0"
+          ],
+          [
+            "computer 4 0 0 9 111 90 90 0",
+            "computer 4 0 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 1 0 9 111 90 90 0",
+            "computer 4 1 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 2 0 9 111 90 90 0",
+            "computer 4 2 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 3 0 9 111 90 90 0",
+            "computer 4 3 0 5 111 90 90 0"
+          ],
+          [
+            "computer 5 0 0 11 111 90 90 0",
+            "computer 5 0 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 1 0 11 111 90 90 0",
+            "computer 5 1 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 2 0 11 111 90 90 0",
+            "computer 5 2 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 3 0 11 111 90 90 0",
+            "computer 5 3 0 6 111 90 90 0"
+          ],
+          [
+            "computer 6 0 0 13 111 90 90 0",
+            "computer 6 0 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 1 0 13 111 90 90 0",
+            "computer 6 1 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 2 0 13 111 90 90 0",
+            "computer 6 2 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 3 0 13 111 90 90 0",
+            "computer 6 3 0 7 111 90 90 0"
+          ],
+          [
+            "computer 7 0 0 15 111 90 90 0",
+            "computer 7 0 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 1 0 15 111 90 90 0",
+            "computer 7 1 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 2 0 15 111 90 90 0",
+            "computer 7 2 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 3 0 15 111 90 90 0",
+            "computer 7 3 0 8 111 90 90 0"
+          ],
+          [
+            "computer 8 0 0 17 111 90 90 0",
+            "computer 8 0 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 1 0 17 111 90 90 0",
+            "computer 8 1 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 2 0 17 111 90 90 0",
+            "computer 8 2 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 3 0 17 111 90 90 0",
+            "computer 8 3 0 9 111 90 90 0"
+          ],
+          [
+            "computer 9 0 0 19 111 90 90 0",
+            "computer 9 0 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 1 0 19 111 90 90 0",
+            "computer 9 1 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 2 0 19 111 90 90 0",
+            "computer 9 2 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 3 0 19 111 90 90 0",
+            "computer 9 3 0 10 111 90 90 0"
+          ],
+          [
+            "computer 10 0 0 21 111 90 90 0",
+            "computer 10 0 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 1 0 21 111 90 90 0",
+            "computer 10 1 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 2 0 21 111 90 90 0",
+            "computer 10 2 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 3 0 21 111 90 90 0",
+            "computer 10 3 0 11 111 90 90 0"
+          ],
+          [
+            "computer 11 0 0 23 111 90 90 0",
+            "computer 11 0 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 1 0 23 111 90 90 0",
+            "computer 11 1 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 2 0 23 111 90 90 0",
+            "computer 11 2 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 3 0 23 111 90 90 0",
+            "computer 11 3 0 12 111 90 90 0"
+          ],
+          [
+            "computer 12 0 0 25 111 90 90 0",
+            "computer 12 0 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 1 0 25 111 90 90 0",
+            "computer 12 1 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 2 0 25 111 90 90 0",
+            "computer 12 2 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 3 0 25 111 90 90 0",
+            "computer 12 3 0 13 111 90 90 0"
+          ],
+          [
+            "computer 13 0 0 27 111 90 90 0",
+            "computer 13 0 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 1 0 27 111 90 90 0",
+            "computer 13 1 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 2 0 27 111 90 90 0",
+            "computer 13 2 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 3 0 27 111 90 90 0",
+            "computer 13 3 0 14 111 90 90 0"
+          ],
+          [
+            "computer 14 0 0 29 111 90 90 0",
+            "computer 14 0 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 1 0 29 111 90 90 0",
+            "computer 14 1 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 2 0 29 111 90 90 0",
+            "computer 14 2 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 3 0 29 111 90 90 0",
+            "computer 14 3 0 15 111 90 90 0"
+          ],
+          [
+            "computer 15 0 0 31 111 90 90 0",
+            "computer 15 0 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 1 0 31 111 90 90 0",
+            "computer 15 1 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 2 0 31 111 90 90 0",
+            "computer 15 2 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 3 0 31 111 90 90 0",
+            "computer 15 3 0 16 111 90 90 0"
+          ]
+        ],
+        "reference": null
+      },
+      "cast": {
+        "count": 118,
+        "diff": [
+          [
+            "computer 1 65536 1 2 0 90 0 0",
+            "computer 1 65536 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 65536 1 4 0 90 0 0",
+            "computer 2 65536 0 5 111 90 90 0"
+          ],
+          [
+            "computer 3 65536 1 6 0 90 0 0",
+            "computer 3 65536 0 7 111 90 90 0"
+          ],
+          [
+            "computer 4 65536 1 8 0 90 0 0",
+            "computer 4 65536 0 9 111 90 90 0"
+          ],
+          [
+            "computer 5 65536 1 10 0 90 0 0",
+            "computer 5 65536 0 11 111 90 90 0"
+          ],
+          [
+            "computer 6 65536 1 12 0 90 0 0",
+            "computer 6 65536 0 13 111 90 90 0"
+          ],
+          [
+            "computer 7 65536 1 14 0 90 0 0",
+            "computer 7 65536 0 15 111 90 90 0"
+          ],
+          [
+            "computer 8 65536 1 16 0 90 0 0",
+            "computer 8 65536 0 17 111 90 90 0"
+          ],
+          [
+            "computer 9 65536 1 18 0 90 0 0",
+            "computer 9 65536 0 19 111 90 90 0"
+          ],
+          [
+            "computer 10 65536 1 20 0 90 0 0",
+            "computer 10 65536 0 21 111 90 90 0"
+          ],
+          [
+            "computer 11 65536 1 22 0 90 0 0",
+            "computer 11 65536 0 23 111 90 90 0"
+          ],
+          [
+            "computer 12 65536 1 24 0 90 0 0",
+            "computer 12 65536 0 25 111 90 90 0"
+          ],
+          [
+            "computer 13 65536 1 26 0 90 0 0",
+            "computer 13 65536 0 27 111 90 90 0"
+          ],
+          [
+            "computer 14 65536 1 28 0 90 0 0",
+            "computer 14 65536 0 29 111 90 90 0"
+          ],
+          [
+            "computer 15 65536 1 30 0 90 0 0",
+            "computer 15 65536 0 31 111 90 90 0"
+          ]
+        ],
+        "reference": null
+      },
+      "private": {
+        "count": 118,
+        "diff": [
+          [
+            "computer 1 0 0 3 111 90 90 0",
+            "computer 1 0 0 2 111 90 90 0"
+          ],
+          [
+            "computer 1 1 0 3 111 90 90 0",
+            "computer 1 1 0 2 111 90 90 0"
+          ],
+          [
+            "computer 1 65536 1 2 0 90 0 0",
+            "computer 1 65536 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 0 0 5 111 90 90 0",
+            "computer 2 0 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 1 0 5 111 90 90 0",
+            "computer 2 1 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 2 0 5 111 90 90 0",
+            "computer 2 2 0 3 111 90 90 0"
+          ],
+          [
+            "computer 2 65536 1 4 0 90 0 0",
+            "computer 2 65536 0 5 111 90 90 0"
+          ],
+          [
+            "computer 3 0 0 7 111 90 90 0",
+            "computer 3 0 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 1 0 7 111 90 90 0",
+            "computer 3 1 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 2 0 7 111 90 90 0",
+            "computer 3 2 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 3 0 7 111 90 90 0",
+            "computer 3 3 0 4 111 90 90 0"
+          ],
+          [
+            "computer 3 65536 1 6 0 90 0 0",
+            "computer 3 65536 0 7 111 90 90 0"
+          ],
+          [
+            "computer 4 0 0 9 111 90 90 0",
+            "computer 4 0 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 1 0 9 111 90 90 0",
+            "computer 4 1 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 2 0 9 111 90 90 0",
+            "computer 4 2 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 3 0 9 111 90 90 0",
+            "computer 4 3 0 5 111 90 90 0"
+          ],
+          [
+            "computer 4 65536 1 8 0 90 0 0",
+            "computer 4 65536 0 9 111 90 90 0"
+          ],
+          [
+            "computer 5 0 0 11 111 90 90 0",
+            "computer 5 0 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 1 0 11 111 90 90 0",
+            "computer 5 1 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 2 0 11 111 90 90 0",
+            "computer 5 2 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 3 0 11 111 90 90 0",
+            "computer 5 3 0 6 111 90 90 0"
+          ],
+          [
+            "computer 5 65536 1 10 0 90 0 0",
+            "computer 5 65536 0 11 111 90 90 0"
+          ],
+          [
+            "computer 6 0 0 13 111 90 90 0",
+            "computer 6 0 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 1 0 13 111 90 90 0",
+            "computer 6 1 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 2 0 13 111 90 90 0",
+            "computer 6 2 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 3 0 13 111 90 90 0",
+            "computer 6 3 0 7 111 90 90 0"
+          ],
+          [
+            "computer 6 65536 1 12 0 90 0 0",
+            "computer 6 65536 0 13 111 90 90 0"
+          ],
+          [
+            "computer 7 0 0 15 111 90 90 0",
+            "computer 7 0 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 1 0 15 111 90 90 0",
+            "computer 7 1 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 2 0 15 111 90 90 0",
+            "computer 7 2 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 3 0 15 111 90 90 0",
+            "computer 7 3 0 8 111 90 90 0"
+          ],
+          [
+            "computer 7 65536 1 14 0 90 0 0",
+            "computer 7 65536 0 15 111 90 90 0"
+          ],
+          [
+            "computer 8 0 0 17 111 90 90 0",
+            "computer 8 0 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 1 0 17 111 90 90 0",
+            "computer 8 1 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 2 0 17 111 90 90 0",
+            "computer 8 2 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 3 0 17 111 90 90 0",
+            "computer 8 3 0 9 111 90 90 0"
+          ],
+          [
+            "computer 8 65536 1 16 0 90 0 0",
+            "computer 8 65536 0 17 111 90 90 0"
+          ],
+          [
+            "computer 9 0 0 19 111 90 90 0",
+            "computer 9 0 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 1 0 19 111 90 90 0",
+            "computer 9 1 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 2 0 19 111 90 90 0",
+            "computer 9 2 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 3 0 19 111 90 90 0",
+            "computer 9 3 0 10 111 90 90 0"
+          ],
+          [
+            "computer 9 65536 1 18 0 90 0 0",
+            "computer 9 65536 0 19 111 90 90 0"
+          ],
+          [
+            "computer 10 0 0 21 111 90 90 0",
+            "computer 10 0 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 1 0 21 111 90 90 0",
+            "computer 10 1 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 2 0 21 111 90 90 0",
+            "computer 10 2 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 3 0 21 111 90 90 0",
+            "computer 10 3 0 11 111 90 90 0"
+          ],
+          [
+            "computer 10 65536 1 20 0 90 0 0",
+            "computer 10 65536 0 21 111 90 90 0"
+          ],
+          [
+            "computer 11 0 0 23 111 90 90 0",
+            "computer 11 0 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 1 0 23 111 90 90 0",
+            "computer 11 1 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 2 0 23 111 90 90 0",
+            "computer 11 2 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 3 0 23 111 90 90 0",
+            "computer 11 3 0 12 111 90 90 0"
+          ],
+          [
+            "computer 11 65536 1 22 0 90 0 0",
+            "computer 11 65536 0 23 111 90 90 0"
+          ],
+          [
+            "computer 12 0 0 25 111 90 90 0",
+            "computer 12 0 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 1 0 25 111 90 90 0",
+            "computer 12 1 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 2 0 25 111 90 90 0",
+            "computer 12 2 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 3 0 25 111 90 90 0",
+            "computer 12 3 0 13 111 90 90 0"
+          ],
+          [
+            "computer 12 65536 1 24 0 90 0 0",
+            "computer 12 65536 0 25 111 90 90 0"
+          ],
+          [
+            "computer 13 0 0 27 111 90 90 0",
+            "computer 13 0 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 1 0 27 111 90 90 0",
+            "computer 13 1 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 2 0 27 111 90 90 0",
+            "computer 13 2 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 3 0 27 111 90 90 0",
+            "computer 13 3 0 14 111 90 90 0"
+          ],
+          [
+            "computer 13 65536 1 26 0 90 0 0",
+            "computer 13 65536 0 27 111 90 90 0"
+          ],
+          [
+            "computer 14 0 0 29 111 90 90 0",
+            "computer 14 0 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 1 0 29 111 90 90 0",
+            "computer 14 1 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 2 0 29 111 90 90 0",
+            "computer 14 2 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 3 0 29 111 90 90 0",
+            "computer 14 3 0 15 111 90 90 0"
+          ],
+          [
+            "computer 14 65536 1 28 0 90 0 0",
+            "computer 14 65536 0 29 111 90 90 0"
+          ],
+          [
+            "computer 15 0 0 31 111 90 90 0",
+            "computer 15 0 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 1 0 31 111 90 90 0",
+            "computer 15 1 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 2 0 31 111 90 90 0",
+            "computer 15 2 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 3 0 31 111 90 90 0",
+            "computer 15 3 0 16 111 90 90 0"
+          ],
+          [
+            "computer 15 65536 1 30 0 90 0 0",
+            "computer 15 65536 0 31 111 90 90 0"
+          ]
+        ],
+        "reference": null
+      },
+      "cwdCap": {
+        "count": 118,
+        "diff": [
+          [
+            "cwd 0 65535 11 0 90 0",
+            "cwd 0 65535 0 234 90 0"
+          ],
+          [
+            "cwd 0 65536 11 0 90 0",
+            "cwd 0 65536 0 234 90 0"
+          ]
+        ],
+        "reference": null
+      },
+      "cwdSize": {
+        "count": 118,
+        "diff": [
+          [
+            "cwd 0 0 12 0 90 0",
+            "cwd 0 0 11 0 90 0"
+          ],
+          [
+            "cwd 0 1 12 0 90 0",
+            "cwd 0 1 11 0 90 0"
+          ],
+          [
+            "cwd 0 11 12 0 90 0",
+            "cwd 0 11 11 0 90 0"
+          ]
+        ],
+        "reference": null
+      },
+      "fs": {
+        "count": 118,
+        "diff": [
+          [
+            "fs 0 2 0 234 90 0",
+            "fs 0 2 1 0 0 0"
+          ]
+        ],
+        "reference": null
+      }
+    },
+    "a/pe": {
+      "386": {
+        "sha256": "2c0927ecc64cabfd123f012315c3c2a3e9102f198230ec95c26736b4566a867f",
+        "calls": [
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54b47d",
+            "_FillFcbVolume",
+            "8d84242001000050ff15e8715a0083f8ff7421c646010033c966660f1f8400000000008a81e41460008d490188440c0f84c075ef6a006a006a006a006a0068ff0000008d442438508d84243c01000050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54be67",
+            "_demFileFindFirst",
+            "715a0083f8ff7429807e0100751f33c9660f1f8400000000008a81e41460008d490188840c4302000084c075ecc64601006a006a006a006a006a0068ff0000008d84246c020000508d84247003000050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54ddab",
+            "_IsCdRomFile",
+            "5c75064183f90274098a4432014684c075e956528d44241050e84734eeffc64434145c83c40c4681fe040100007372c64434080068040100008d842410010000506a006a006a006a006a008d44242450"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x550ce6",
+            "_demLFNDispatch",
+            "108a9c2424040000894424380fb7450ac1e1100bc85351e8aee6efff0fb74d0e894424440fb74506c1e1100bc85351e896e6efff83c4108d4c242cff742438ff742440518d4c244c516a006a006a0050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x5542f6",
+            "_GetMediaId",
+            "a140b75f0033c4898424100200008a842418020000578bbc242002000004416804010000c74424083f3a5c00884424088d842414010000506a006a008d4424185068ff0000008d442428508d44242050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x55442a",
+            "_demGSetMediaID",
+            "e610e8ff59f4ff0fb7c00bc650e874afefff83c4088bf8e80a59f4ff6804010000c74424103f3a5c008d58418d84241c010000885c2410506a006a008d4424205068ff0000008d442430508d44242850"
+          ],
+          [
+            "_GetComputerNameOem@8",
+            "0x5545d3",
+            "_demGetComputerName",
+            "c3cccccccccccccccccccccccc83ec18a140b75f0033c48944241456c744240410000000e82458f4ff0fb7f06a00c1e610e82758f4ff0fb7c00bc650e89cadefff83c4088bf08d442404508d44240c50"
+          ]
+        ],
+        "exports": [
+          "GetCurrentDirectoryOem",
+          "GetVolumeInformationOem"
+        ]
+      },
+      "486": {
+        "sha256": "cd6d549b3a5d20f9f9751c7d1e11cb91e6d16f18d1fc50f7a24dcdda4522e59b",
+        "calls": [
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54bfdd",
+            "_FillFcbVolume",
+            "8d84242001000050ff15e8815a0083f8ff7421c646010033c966660f1f8400000000008a81242560008d490188440c0f84c075ef6a006a006a006a006a0068ff0000008d442438508d84243c01000050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54c9c7",
+            "_demFileFindFirst",
+            "815a0083f8ff7429807e0100751f33c9660f1f8400000000008a81242560008d490188840c4302000084c075ecc64601006a006a006a006a006a0068ff0000008d84246c020000508d84247003000050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x54e90b",
+            "_IsCdRomFile",
+            "5c75064183f90274098a4432014684c075e956528d44241050e86735eeffc64434145c83c40c4681fe040100007372c64434080068040100008d842410010000506a006a006a006a006a008d44242450"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x551846",
+            "_demLFNDispatch",
+            "108a9c2424040000894424380fb7450ac1e1100bc85351e8aee7efff0fb74d0e894424440fb74506c1e1100bc85351e896e7efff83c4108d4c242cff742438ff742440518d4c244c516a006a006a0050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x554e56",
+            "_GetMediaId",
+            "a180c75f0033c4898424100200008a842418020000578bbc242002000004416804010000c74424083f3a5c00884424088d842414010000506a006a008d4424185068ff0000008d442428508d44242050"
+          ],
+          [
+            "_GetVolumeInformationOem@32",
+            "0x554f8a",
+            "_demGSetMediaID",
+            "e610e8af5af4ff0fb7c00bc650e874b0efff83c4088bf8e8ba59f4ff6804010000c74424103f3a5c008d58418d84241c010000885c2410506a006a008d4424205068ff0000008d442430508d44242850"
+          ],
+          [
+            "_GetComputerNameOem@8",
+            "0x555133",
+            "_demGetComputerName",
+            "c3cccccccccccccccccccccccc83ec18a180c75f0033c48944241456c744240410000000e8d458f4ff0fb7f06a00c1e610e8d758f4ff0fb7c00bc650e89caeefff83c4088bf08d442404508d44240c50"
+          ]
+        ],
+        "exports": [
+          "GetCurrentDirectoryOem",
+          "GetVolumeInformationOem"
+        ]
+      }
+    },
+    "b/results": {
+      "currentprod": [
+        0,
+        ""
+      ],
+      "currentcc": [
+        0,
+        ""
+      ],
+      "currenttest": [
+        0,
+        "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72"
+      ],
+      "keyprod": [
+        0,
+        ""
+      ],
+      "keycc": [
+        0,
+        ""
+      ],
+      "keytest": [
+        0,
+        "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72"
+      ],
+      "boolprod": [
+        0,
+        ""
+      ],
+      "boolcc": [
+        0,
+        ""
+      ],
+      "booltest": [
+        0,
+        "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72"
+      ],
+      "xpprod": [
+        0,
+        ""
+      ],
+      "xpcc": [
+        0,
+        ""
+      ],
+      "xptest": [
+        1,
+        "FAIL API_OPTIONAL FAIL failed nested map update leaves original reference FAIL API_ABORT FAIL API cleanup survives expired native alias FAIL API abort preserves outer reference after argument mutation PARAMETER_MAP failures=5 scenarios=67 reverse=148 buffer=84 forward=72"
+      ]
+    },
+    "c/strict": {
+      "msvc-x86-release": {
+        "current": [
+          0,
+          []
+        ],
+        "xpheader": [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1512): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1512): error C2198: 'int mvdm_redirector_async_prepare(void **,DWORD *,DWORD *,UINT *,DWORD *,IU16,IU16,int,int,LPBYTE *,IU16 *)': too few arguments for call",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1607): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1607): error C2198: 'void mvdm_redirector_async_release(void **)': too few arguments for call",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1711): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1711): error C2198: 'void mvdm_redirector_async_release(void **)': too few arguments for call"
+          ]
+        ],
+        "reused": [
+          0,
+          []
+        ],
+        "vrdisp": [
+          0,
+          [
+            "        return (LPVOID)Sim32pGetVDMPointer((ULONG)(((ULONG)_seg << 16) | _off),0);",
+            "    return (_seg | _off) ? Sim32pGetVDMPointer(((DWORD)_seg << 16) + _off,Pm) : 0;"
+          ]
+        ],
+        "selected": [
+          "LPWORD  pBytesTransferred;",
+          "__declspec(dllimport) int mvdm_redirector_async_prepare(void **state_out,",
+          "if (!mvdm_redirector_async_prepare(&pAsyncInfo->pBytesTransferred,",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);",
+          "ok = mvdm_redirector_async_complete(pAsyncInfo->pBytesTransferred, bytesTransferred, error);",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);"
+        ],
+        "strict": [
+          "strict.c(1510): error C2338: static_assert failed: 'requires void **'"
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "current": [
+          0,
+          []
+        ],
+        "xpheader": [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1512): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1512): error C2198: 'int mvdm_redirector_async_prepare(void **,DWORD *,DWORD *,UINT *,DWORD *,IU16,IU16,int,int,LPBYTE *,IU16 *)': too few arguments for call",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1607): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1607): error C2198: 'void mvdm_redirector_async_release(void **)': too few arguments for call",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1711): error C2039: 'PrivateAsyncState': is not a member of '_DOS_ASYNC_NAMED_PIPE_INFO'",
+            "O:\\repos.hobby\\ntvdm64\\src\\mvdm-host\\vdmredir\\vrnmpipe.c(1711): error C2198: 'void mvdm_redirector_async_release(void **)': too few arguments for call"
+          ]
+        ],
+        "reused": [
+          0,
+          []
+        ],
+        "vrdisp": [
+          0,
+          [
+            "        return (LPVOID)Sim32pGetVDMPointer((ULONG)(((ULONG)_seg << 16) | _off),0);",
+            "    return (_seg | _off) ? Sim32pGetVDMPointer(((DWORD)_seg << 16) + _off,Pm) : 0;"
+          ]
+        ],
+        "selected": [
+          "LPWORD  pBytesTransferred;",
+          "__declspec(dllimport) int mvdm_redirector_async_prepare(void **state_out,",
+          "if (!mvdm_redirector_async_prepare(&pAsyncInfo->pBytesTransferred,",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);",
+          "ok = mvdm_redirector_async_complete(pAsyncInfo->pBytesTransferred, bytesTransferred, error);",
+          "mvdm_redirector_async_release(&pAsyncInfo->pBytesTransferred);"
+        ],
+        "strict": [
+          "strict.c(1510): error C2338: static_assert failed: 'requires void **'"
+        ]
+      }
+    },
+    "c/log": [
+      "PASS real zero-length has no staging or live lease but still has state",
+      "PASS delayed completion resolves both locations against active backing",
+      "PASS old XP flat WRITE_WORD pair writes prior backing",
+      "PASS real zero-length has no staging or live lease but still has state",
+      "PASS delayed completion resolves both locations against active backing",
+      "PASS old XP flat WRITE_WORD pair writes prior backing",
+      "PASS original request uses its shorter layout and returns its fields",
+      "PASS partial read completion succeeds",
+      "PASS payload precedes error then count publication",
+      "PASS partial read preserves actual bytes and error",
+      "PASS release is idempotent and leases are closed",
+      "PASS destination failure rejects completion",
+      "PASS failure does not publish later completion words",
+      "PASS failed commit closes lease",
+      "PASS destination failure rejects completion",
+      "PASS failure does not publish later completion words",
+      "PASS failed commit closes lease",
+      "PASS destination failure rejects completion",
+      "PASS failure does not publish later completion words",
+      "PASS failed commit closes lease",
+      "PASS Type2 rejects unreadable semaphore extension",
+      "PASS oversized read publishes nothing",
+      "PASS staged write is independent of guest payload changes",
+      "PASS Type2 returns the semaphore field",
+      "PASS write completion does not copy staging back",
+      "PASS zero read publishes only completion words",
+      "PASS bound completion thread can publish",
+      "PASS unbound thread cannot publish",
+      "PASS stale owner epoch rejected before publication",
+      "PASS cancelled owner rejects original completion entry",
+      "PASS ended guest memory cannot publish",
+      "PASS final lease and thread cleanup succeeds",
+      "assertions=32 failures=0"
+    ],
+    "b/baseline": [
+      "id=0 restores=0 stack=99",
+      "",
+      "id=1 restores=0 stack=99",
+      "",
+      "id=2 restores=1 stack=1",
+      ""
+    ],
+    "b/early": [
+      "id=0 restores=1 stack=1",
+      "",
+      "id=1 restores=1 stack=1",
+      "",
+      "id=2 restores=1 stack=1",
+      ""
+    ],
+    "b/pre": [
+      "mode=0 cursor=1 depth=2",
+      "",
+      "mode=1 cursor=88 depth=5",
+      "",
+      "mode=2 cursor=88 depth=5",
+      ""
+    ],
+    "b/absent": [
+      "mode=0 cursor=1 depth=2",
+      "",
+      "mode=1 cursor=1 depth=2",
+      "",
+      "mode=2 cursor=1 depth=2",
+      ""
+    ],
+    "b/done": [
+      "mode=0 cursor=1 depth=2",
+      "",
+      "mode=1 cursor=88 depth=5",
+      "",
+      "mode=2 cursor=1 depth=2",
+      ""
+    ]
+  }
+}
