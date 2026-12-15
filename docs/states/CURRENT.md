@@ -2,42 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T497 S1** — Code architecture and performance optimization
-
-The owner assigned Windows 9x driver consolidation to a separate session.
-This task starts with the project-owned host path. Keep the driver proposal
-and its implementation independent of this work.
-
-## Active Packet
-
-| Field | Scope |
-|---|---|
-| Identifier Mode | M0 T497 S1, Ordinary Mode. P1 admission and baseline plan. |
-| Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
-| Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
-| Objective | Trace one console input and output round trip from frontend to worker and back. Identify avoidable branches, forwarding, state copies and repeated work. Rank candidates by measured cost and maintenance impact. |
-| Non-goals | No Windows 9x driver or Setup changes. No guest, mirror, imported library or public ABI changes in the baseline. No production edit or publication at admission. |
-| Reference Baseline | Main 74b0655812, host 43055BE0. Preserve the T495 effective mirror baseline of 1582 groups / 7274 lines. |
-| Files And ABI Surface | Start at src/ntcon-exe, src/frontend-base and src/worker-base. Follow consumers in ntvwm-exe, ntsrv-exe, ntvdm-exe and Compat where relevant. Record call boundaries, ownership and actual build selection. |
-| Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
-| Verification | At admission run documentation governance and git diff --check. For baseline use actual call sites, existing tests and isolated repeatable workloads. Separate startup, steady input, screen update and teardown. |
-| Expected Markers | Per-function decision counts with stated method, call counts and data sizes. Record wall time, CPU, memory and image size independently. Identify fixture or scheduling noise. |
-| Asset Needs | No runtime required for admission. For measurements use identified private package copies and existing fixtures. Preserve installed profiles and other sessions. |
-| Reporting Requirements | Record baseline, candidate, tradeoffs, direct-call opportunities, required isolation, affected tests and unresolved questions. No speed claim from complexity or a microbenchmark alone. |
-| Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | P1 records this brief. S1 remains open for the trace, reproducible baseline and prioritized proposals. Require controlled comparisons and relevant regressions before retaining an optimization. |
-| Original Owner Request | Take ownership of code architecture and performance optimization under T497. Leave Windows 9x driver consolidation to the other session. |
-| Similar-Issue Sweep | Compare native and guest console paths, existing channel contracts, failure and shutdown behavior. Keep independent owners separate. Remove forwarding only when it adds no semantics. |
-
-## Previous closures
+**Active: M0 T498 S1** — Windows 9x driver decomposition and baseline review.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
 
 [T496 closed](../history/m0-t496-closure.md). The owner confirmed all
 manual acceptance, including the S13 fresh-install and cold-boot scope.
-[S12](../history/m0-t496-s12-closure.md) records the refresh tests. The Windows 9x
-driver consolidation proposal remains in the [queue](QUEUE.md).
+[S12](../history/m0-t496-s12-closure.md) records the refresh tests.
+
+## Active Packet
+
+| Field | Scope |
+| --- | --- |
+| Identifier Mode | M0 T498 S1, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Parallel Task Reservation | M0 T497; active on main at f031dc7d47, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
+| Admission And Approval | Owner confirmed T498 here and T497 on main. Admit S1 only. |
+| Objective | Map ten products to four components, identify complexity and ownership risks, sequence the work. |
+| Non-goals | No binary, guest, release, main branch or mirror changes in S1. |
+| Reference Baseline | Survey at 74b0655812, rebased onto f031dc7d47. |
+| Files And ABI Surface | Current, Queue, proposal, evidence and index. Review DOS, VxD and VDD interfaces read-only. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
+| Verification | node tools/governance/Verify-DocumentationGovernance.mjs and node tools/governance/Test-DocumentationRelativeLinks.mjs, git diff --check, inspect worktrees and scope. |
+| Expected Markers | One local packet, no duplicate candidate, ten inputs covered, testable stages with stop criteria. |
+| Asset Needs | Tracked sources and documentation only. |
+| Reporting Requirements | Show plan, branch, baseline and unverified runtime assumptions. |
+| Stop Conditions | Conflicting task ownership, impossible ABI preservation or unreviewed scope growth. |
+| Exit Criteria | Review the S sequence, measurements, links and diff. No runtime claim. |
+| Original Owner Request | Plan internal splits, merges, deletion, direct calls and complexity reduction in the proposal. Rebase periodically on main. |
+| Similar-Issue Sweep | Include all four pairs, build, Setup, uninstall, diagnostics and integration consumers. |
 
 ## T494 S3 Closure Record
 

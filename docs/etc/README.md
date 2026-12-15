@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S1](evidence/t498-s1-admission.md) records the parallel reservation and Windows 9x driver survey.
+
 [T496 S11 P2 through P4](evidence/t496-s11-p234.md) covers DOS command reentry, palette selection and startup PATH.
 
 [T496 S11 P8](evidence/t496-s11-p8.md) restores INSIGNIA and deploys the missing VMD provider.
