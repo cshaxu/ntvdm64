@@ -114,15 +114,65 @@ static BOOL short_name(const WIN32_FIND_DATAW *f, char out[11])
         out[0] = 0x05; /* FAT escape for a live name beginning with OEM E5. */
     return TRUE;
 }
+/* A surviving path takes precedence over any earlier empty slot. */
+static unsigned scan_slot(VOLUME *v, const WCHAR *path)
+{
+    unsigned slot = v->node_count;
+    for (unsigned i = 1; i < v->node_count; ++i)
+    {
+        if (!_wcsicmp(v->nodes[i].path, path))
+            return i;
+        if (!v->nodes[i].path[0] && slot == v->node_count)
+            slot = i;
+    }
+    if (slot == NFILES)
+        return 0;
+    if (slot == v->node_count)
+        ++v->node_count;
+    wcscpy_s(v->nodes[slot].path, MAX_PATH, path);
+    return slot;
+}
+
+static unsigned scan_entry(VOLUME *v, unsigned parent, const WIN32_FIND_DATAW *f,
+                           const char name[11])
+{
+    WCHAR path[MAX_PATH];
+    FILETIME local;
+    unsigned i;
+    NODE *node;
+    if (f->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
+        return 0;
+    if (swprintf_s(path, MAX_PATH, L"%s\\%s", v->nodes[parent].path, f->cFileName) < 0)
+        return 0;
+    if (f->nFileSizeHigh)
+    {
+        trace("SCAN name/size failure");
+        return 0;
+    }
+    i = scan_slot(v, path);
+    if (!i)
+        return 0;
+    node = &v->nodes[i];
+    memcpy(node->name, name, sizeof(node->name));
+    node->live = TRUE;
+    node->parent = parent;
+    node->size = f->nFileSizeLow;
+    node->attrs = f->dwFileAttributes;
+    node->count = 0;
+    v->nodes[parent].count++;
+    if (FileTimeToLocalFileTime(&f->ftLastWriteTime, &local))
+        FileTimeToDosDateTime(&local, &node->date, &node->time);
+    return i;
+}
+
 static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
 {
-    WCHAR pattern[MAX_PATH], path[MAX_PATH];
+    WCHAR pattern[MAX_PATH];
     WIN32_FIND_DATAW f;
     HANDLE h;
     unsigned i;
     char name[11];
     BOOL ok = TRUE;
-    FILETIME local;
     if (depth > 24 || swprintf_s(pattern, MAX_PATH, L"%s\\*", v->nodes[parent].path) < 0)
         return FALSE;
     h = g_find_first(pattern, &f);
@@ -143,49 +193,8 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
         /* Omit names without a valid DOS name or an existing host 8.3 alias. */
         if (!short_name(&f, name))
             continue;
-        if (f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
-        {
-            ok = FALSE;
-            break;
-        }
-        if (swprintf_s(path, MAX_PATH, L"%s\\%s", v->nodes[parent].path, f.cFileName) < 0)
-        {
-            ok = FALSE;
-            break;
-        }
-        for (i = 1; i < v->node_count; i++)
-            if (!_wcsicmp(v->nodes[i].path, path))
-                break;
-        if (i == v->node_count)
-        {
-            for (i = 1; i < v->node_count; i++)
-                if (!v->nodes[i].path[0])
-                    break;
-            if (i == NFILES)
-            {
-                ok = FALSE;
-                break;
-            }
-            if (i == v->node_count)
-                v->node_count++;
-            wcscpy_s(v->nodes[i].path, MAX_PATH, path);
-        }
-        if (f.nFileSizeHigh)
-        {
-            trace("SCAN name/size failure");
-            ok = FALSE;
-            break;
-        }
-        memcpy(v->nodes[i].name, name, sizeof(name));
-        v->nodes[i].live = TRUE;
-        v->nodes[i].parent = parent;
-        v->nodes[i].size = f.nFileSizeLow;
-        v->nodes[i].attrs = f.dwFileAttributes;
-        v->nodes[i].count = 0;
-        v->nodes[parent].count++;
-        if (FileTimeToLocalFileTime(&f.ftLastWriteTime, &local))
-            FileTimeToDosDateTime(&local, &v->nodes[i].date, &v->nodes[i].time);
-        if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(v, i, depth + 1))
+        i = scan_entry(v, parent, &f, name);
+        if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(v, i, depth + 1)))
         {
             ok = FALSE;
             break;
@@ -382,14 +391,42 @@ static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
     CloseHandle(f);
     return TRUE;
 }
+static BOOL write_block(const WCHAR *path, DWORD offset, const BYTE *b)
+{
+    DWORD written;
+    HANDLE file = g_open(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    BOOL ok;
+    if (file == INVALID_HANDLE_VALUE)
+        return FALSE;
+    ok = SetFilePointer(file, (LONG)offset, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
+         WriteFile(file, b, 512, &written, NULL) && written == 512 && FlushFileBuffers(file);
+    CloseHandle(file);
+    return ok;
+}
+
+static const NODE *writable_sector(const VOLUME *v, DWORD index, DWORD *offset)
+{
+    DWORD cluster = index / SPC + 2;
+    unsigned n;
+    const NODE *node;
+    if (cluster >= CLUSTERS)
+        return NULL;
+    n = v->owner[cluster];
+    node = &v->nodes[n];
+    if (!n || !node->live || (node->attrs & FILE_ATTRIBUTE_DIRECTORY))
+        return NULL;
+    *offset = v->ordinal[cluster] * CLUSTER_BYTES + index % SPC * 512;
+    if (*offset > node->size || node->size - *offset < 512)
+        return NULL;
+    return node;
+}
+
 static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
 {
     BYTE old[512];
     WCHAR path[MAX_PATH];
     FILE *f = NULL;
-    DWORD relative, cluster, off, n, written;
-    HANDLE file;
-    BOOL ok;
+    DWORD offset;
     if (!read_sector(v, lba, old))
         return FALSE;
     if (lba == 0)
@@ -408,29 +445,11 @@ static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
     }
     if (!memcmp(old, b, 512))
         return TRUE;
-    relative = lba - PART;
     if (lba >= PART + DATA)
     {
-        cluster = (relative - DATA) / SPC + 2;
-        if (cluster < CLUSTERS)
-        {
-            n = v->owner[cluster];
-            off = v->ordinal[cluster] * CLUSTER_BYTES + (relative - DATA) % SPC * 512;
-            if (n && v->nodes[n].live && !(v->nodes[n].attrs & FILE_ATTRIBUTE_DIRECTORY) &&
-                off <= v->nodes[n].size && v->nodes[n].size - off >= 512)
-            {
-                file = g_open(v->nodes[n].path, GENERIC_WRITE, FILE_SHARE_READ, NULL,
-                                   OPEN_EXISTING, 0, NULL);
-                if (file == INVALID_HANDLE_VALUE)
-                    return FALSE;
-                ok =
-                    SetFilePointer(file, (LONG)off, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
-                    WriteFile(file, b, 512, &written, NULL) && written == 512 &&
-                    FlushFileBuffers(file);
-                CloseHandle(file);
-                return ok;
-            }
-        }
+        const NODE *node = writable_sector(v, lba - PART - DATA, &offset);
+        if (node)
+            return write_block(node->path, offset, b);
     }
     /* Retain unsupported requests for investigation, without acknowledging them. */
     if (log_path[0] && swprintf_s(path, MAX_PATH, L"%s.%c.writes", log_path, L'A' + v->letter) > 0 &&
@@ -562,120 +581,138 @@ void WINAPI FatInit(void)
     trace(ready ? "INIT OK" : "INIT FAILED");
     g_cf(!ready);
 }
+typedef struct
+{
+    DWORD lba, count, buffer;
+    BOOL write;
+} TRANSFER;
+
+static VOLUME *request_volume(const REQUEST *r)
+{
+    if (r->kind == 0x13)
+    {
+        for (unsigned i = 0; i < 26; ++i)
+            if (volumes[i] && volumes[i]->bios == (unsigned)(r->dx & 255))
+                return volumes[i];
+    }
+    else if (r->kind == 0x25 || r->kind == 0x26)
+    {
+        unsigned drive = r->ax & 255;
+        if (drive < 26)
+            return volumes[drive];
+    }
+    return NULL;
+}
+
+/* Geometry and reset finish here. Only a data command requests transfer. */
+static BOOL bios_request(REQUEST *r, TRANSFER *t)
+{
+    unsigned op = r->ax >> 8, head = r->dx >> 8, sector = r->cx & 63;
+    if (op == 8)
+    {
+        r->cx = 0xff7f;
+        r->dx = (WORD)(0x0f00 | volume_count);
+    }
+    else if (op == 2 || op == 3)
+    {
+        if (head >= 16 || !sector)
+            return FALSE;
+        t->count = r->ax & 255;
+        t->write = op == 3;
+        t->lba = (((r->cx >> 8) | ((r->cx & 0xc0) << 2)) * 16 + head) * 63 + sector - 1;
+        t->buffer = ((DWORD)r->es << 16) | r->bx;
+        return TRUE;
+    }
+    else if (op != 0 && op != 0x0d)
+        return FALSE;
+    r->status = 0;
+    return FALSE;
+}
+
+static BOOL absolute_request(const REQUEST *r, TRANSFER *t)
+{
+    DWORD address = ((DWORD)r->ds << 16) | r->bx;
+    t->write = r->kind == 0x26;
+    if (r->cx == 0xffff)
+    {
+        WORD sectors;
+        const BYTE *p;
+        if (r->bx > 65536 - 10)
+            return FALSE;
+        p = g_map(address, 10, FALSE);
+        if (!p)
+            return FALSE;
+        memcpy(&t->lba, p, 4);
+        memcpy(&sectors, p + 4, 2);
+        memcpy(&t->buffer, p + 6, 4);
+        t->count = sectors;
+    }
+    else
+    {
+        t->lba = r->dx;
+        t->count = r->cx;
+        t->buffer = address;
+    }
+    if (t->lba >= TOTAL)
+        return FALSE;
+    t->lba += PART;
+    return TRUE;
+}
+
+static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
+{
+    BYTE block[512];
+    if (!t->count || t->count > 127 || t->lba >= PART + TOTAL ||
+        t->count > PART + TOTAL - t->lba || !refresh(v))
+        return FALSE;
+    for (DWORD i = 0; i < t->count; ++i)
+    {
+        DWORD offset = (t->buffer & 65535) + i * 512;
+        BYTE *p;
+        if (offset > 65536 - 512)
+            return FALSE;
+        p = g_map((t->buffer & 0xffff0000) | offset, 512, FALSE);
+        if (!p)
+            return FALSE;
+        if (t->write)
+        {
+            memcpy(block, p, 512);
+            if (!write_sector(v, t->lba + i, block))
+                return FALSE;
+        }
+        else
+        {
+            if (!read_sector(v, t->lba + i, block))
+                return FALSE;
+            memcpy(p, block, 512);
+        }
+    }
+    return TRUE;
+}
+
 void WINAPI FatDispatch(void)
 {
     REQUEST *r;
-    VOLUME *v = NULL;
-    WORD input_ax, input_dx;
-    DWORD lba = 0, count = 0, buffer = 0;
-    BOOL write = FALSE, ok = FALSE;
-    BYTE block[512];
+    VOLUME *v;
+    TRANSFER t = {0};
+    WORD input_dx;
     char line[240];
-    unsigned i;
     if (!g_map)
         return;
     r = (REQUEST *)g_map(((DWORD)g_ds() << 16) | g_si(), sizeof(*r), FALSE);
     if (!r)
         return;
-    input_ax = r->ax;
     input_dx = r->dx;
     r->status = 1;
-    if (!ready)
-        goto done;
-    for (i = 0; i < 26; i++)
-        if (volumes[i] && ((r->kind == 0x13 && volumes[i]->bios == (unsigned)(r->dx & 255)) ||
-                           ((r->kind == 0x25 || r->kind == 0x26) && i == (unsigned)(r->ax & 255))))
-        {
-            v = volumes[i];
-            break;
-        }
-    if (!v)
-        goto done;
-    if (r->kind == 0x13)
-    {
-        unsigned op = r->ax >> 8, head = r->dx >> 8, sector = r->cx & 63;
-        if (op == 8)
-        {
-            r->cx = 0xff7f;
-            r->dx = (WORD)(0x0f00 | volume_count);
-            r->ax = 0;
-            r->status = 0;
-            goto done;
-        }
-        if (op == 0 || op == 0x0d)
-        {
-            r->ax = 0;
-            r->status = 0;
-            goto done;
-        }
-        if (op != 2 && op != 3)
-            goto done;
-        if (head >= 16 || !sector)
-            goto done;
-        count = r->ax & 255;
-        write = op == 3;
-        lba = (((r->cx >> 8) | ((r->cx & 0xc0) << 2)) * 16 + (r->dx >> 8)) * 63 + (r->cx & 63) - 1;
-        buffer = ((DWORD)r->es << 16) | r->bx;
-    }
-    else if (r->kind == 0x25 || r->kind == 0x26)
-    {
-        write = r->kind == 0x26;
-        if (r->cx == 0xffff)
-        {
-            BYTE *p = g_map(((DWORD)r->ds << 16) | r->bx, 10, FALSE);
-            if (!p)
-                goto done;
-            memcpy(&lba, p, 4);
-            count = *(WORD *)(p + 4);
-            memcpy(&buffer, p + 6, 4);
-        }
-        else
-        {
-            lba = r->dx;
-            count = r->cx;
-            buffer = ((DWORD)r->ds << 16) | r->bx;
-        }
-        if (lba >= TOTAL)
-            goto done;
-        lba += PART;
-    }
-    else
-        goto done;
-    if (!count || count > 127 || lba >= PART + TOTAL || count > PART + TOTAL - lba || !refresh(v))
-        goto done;
-    for (i = 0; i < count; i++)
-    {
-        BYTE *p;
-        DWORD offset = (buffer & 65535) + i * 512;
-        if (offset > 65536 - 512)
-            break;
-        p = g_map((buffer & 0xffff0000) | offset, 512, FALSE);
-        if (!p)
-            break;
-        if (write)
-        {
-            memcpy(block, p, 512);
-            if (!write_sector(v, lba + i, block))
-                break;
-        }
-        else
-        {
-            if (!read_sector(v, lba + i, block))
-                break;
-            memcpy(p, block, 512);
-        }
-    }
-    ok = i == count;
-    r->status = ok ? 0 : 1;
-    r->ax = ok ? 0 : (r->kind == 0x13 ? 0xaa00 : 2);
-done:
+    v = ready ? request_volume(r) : NULL;
+    if (v && (r->kind == 0x13 ? bios_request(r, &t) : absolute_request(r, &t)))
+        r->status = transfer_sectors(v, &t) ? 0 : 1;
     sprintf_s(line, sizeof(line),
               "drive=%c bios=%02x dx=%04x kind=%04x ax=%04x op=%s lba=%lu count=%lu status=%u "
               "nodes=%u clusters=%u",
-              v ? 'A' + v->letter : '?', v ? v->bios : 0, input_dx, r->kind, input_ax,
-              write ? "write" : "read", lba, count, r->status, v ? v->node_count : 0,
+              v ? 'A' + v->letter : '?', v ? v->bios : 0, input_dx, r->kind, r->ax,
+              t.write ? "write" : "read", t.lba, t.count, r->status, v ? v->node_count : 0,
               v ? v->next_cluster : 0);
     trace(line);
-    if (r->status)
-        r->ax = r->kind == 0x13 ? 0xaa00 : 2;
+    r->ax = r->status ? (r->kind == 0x13 ? 0xaa00 : 2) : 0;
 }
