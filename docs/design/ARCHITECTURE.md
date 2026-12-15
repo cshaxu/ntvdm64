@@ -386,8 +386,9 @@ Classification, shell fallback, CLI and original EXEC semantics stay at their
 existing owners. The [S3 record](../etc/evidence/m0-t427-s3-application-search-isolation.md)
 contains production search, real image selection and internal handoff proof.
 
-T431 S2 owner correction places this unchanged application-search mechanism
-in common/application_search for both run16 and nthook32. Both link the same
+Run16 uses lib-win32/process-image/application_search directly.
+NTHook selects from the two CreateProcess fields in create_process.c.
+Both link the same
 selected original OpenNT binary classifier after discovery. The Hook must not
 add an independent argv[0]/basename eligibility policy; its native creation,
 injection and legacy redirection remain caller-owned. Launcher syntax and

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S1 P5](evidence/t497-s1-p5.md) covers launch and stream ownership. [P4 and P5 self-review data](evidence/t497-s1-p5-result.json).
+
 [T497 S1 P4](evidence/t497-s1-p4.md) records GetNext ownership, [measurements and verification](evidence/t497-s1-p4-result.json).
 
 [T496 S11 P2 through P4](evidence/t496-s11-p234.md) covers DOS command reentry, palette selection and startup PATH.

@@ -91,27 +91,17 @@ static NTSTATUS rpc_failure(DWORD error)
 
 /* BaseCheckVDM remains the classifier/record publisher. Its standard fields
  * cross RPC as typed attachments, preserving stdout/stderr aliasing. */
-static DWORD attach_standard_streams(PBASE_API_MSG message,ULONG receipts[3])
+static DWORD attach_standard_streams(const common_rpc_connection *client,
+    const BASE_CHECKVDM_MSG *message,ULONG receipts[3])
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    HANDLE values[3]={message->u.CheckVDM.StdIn,message->u.CheckVDM.StdOut,
-        message->u.CheckVDM.StdErr};
+    HANDLE values[3]={message->StdIn,message->StdOut,
+        message->StdErr};
     ULONG roles[3]={BROKER_VDM_STDIN,BROKER_VDM_STDOUT,BROKER_VDM_STDERR};
     DWORD standard_ids[3]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
-    DWORD present_mask=0u,original_console_mask=0u,current_console_mask=0u;
     ULONG index,previous;
     DWORD type;
     DWORD error=ERROR_SUCCESS;
-    if (!receipts) return ERROR_INVALID_PARAMETER;
-    receipts[0]=receipts[1]=receipts[2]=0;
     for (index=0;index<3;++index) {
-        BOOL original_console;
-        BOOL current_console;
-        if (values[index]) present_mask|=1u<<index;
-        original_console=OpenNtBaseIsConsoleHandle(values[index]);
-        current_console=current_standard_console(values[index],standard_ids[index]);
-        if (original_console) original_console_mask|=1u<<index;
-        if (current_console) current_console_mask|=1u<<index;
         /* Original BaseCheckVDM/CSR represents the interactive Console via
          * its ConsoleRecord, not through the three redirected standard-stream
          * fields.  The modern Console exposes ordinary Win32 handles, so the
@@ -119,7 +109,8 @@ static DWORD attach_standard_streams(PBASE_API_MSG message,ULONG receipts[3])
          * attachment.  Pipes and files deliberately remain untouched: they
          * are the original redirection contract and retain their typed
          * receipts below. */
-        if (original_console || current_console) {
+        if (OpenNtBaseIsConsoleHandle(values[index]) ||
+            current_standard_console(values[index],standard_ids[index])) {
             values[index]=NULL;
             continue;
         }
@@ -141,11 +132,11 @@ static DWORD attach_standard_streams(PBASE_API_MSG message,ULONG receipts[3])
             if(!error) {
                 RpcTryExcept {
                     if (type==FILE_TYPE_PIPE)
-                        Client_AttachPipe(&async,client.binding,client.connection,client.process,
-                            client.generation,roles[index],values[index],&receipts[index]);
+                        Client_AttachPipe(&async,client->binding,client->connection,client->process,
+                            client->generation,roles[index],values[index],&receipts[index]);
                     else
-                        Client_AttachFile(&async,client.binding,client.connection,client.process,
-                            client.generation,roles[index],values[index],&receipts[index]);
+                        Client_AttachFile(&async,client->binding,client->connection,client->process,
+                            client->generation,roles[index],values[index],&receipts[index]);
                 }
                 RpcExcept(1) { error=RpcExceptionCode(); }
                 RpcEndExcept
@@ -153,13 +144,8 @@ static DWORD attach_standard_streams(PBASE_API_MSG message,ULONG receipts[3])
                     INFINITE));
             }
         }
-        if (error || !receipts[index]) break;
-    }
-    if (error || index!=3) {
-        error=OpenNtBaseClientFailure(error ? error : ERROR_INVALID_HANDLE);
-        revoke_streams(&client,receipts);
-        receipts[0]=receipts[1]=receipts[2]=0;
-        return error ? error : ERROR_INVALID_HANDLE;
+        if (error || !receipts[index])
+            return error ? error : ERROR_INVALID_HANDLE;
     }
     return ERROR_SUCCESS;
 }
@@ -188,7 +174,7 @@ static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
     ULONG streams[3]={0,0,0};
     if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
     forwarded.u.CheckVDM=*command;
-    if ((error=attach_standard_streams(&forwarded,streams))!=ERROR_SUCCESS) goto done;
+    if ((error=attach_standard_streams(&client,command,streams))!=ERROR_SUCCESS) goto done;
     forwarded.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)streams[0];
     forwarded.u.CheckVDM.StdOut=(HANDLE)(ULONG_PTR)streams[1];
     forwarded.u.CheckVDM.StdErr=(HANDLE)(ULONG_PTR)streams[2];

@@ -12,17 +12,16 @@
 #include <string.h>
 #include <wchar.h>
 
-static DWORD environment_copy(PCWSTR source,HANDLE *capabilities,PWSTR *output)
+static DWORD environment_copy(PCWSTR source,DWORD characters,HANDLE *capabilities,PWSTR *output)
 {
     static const WCHAR *names[2]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE="};
     WCHAR values[2][80];
     PCWSTR entry;
     PWSTR destination;
-    SIZE_T count=2,length;
+    SIZE_T count=characters,length;
     DWORD i;
     if((capabilities[0]!=NULL)!=(capabilities[1]!=NULL)) return ERROR_INVALID_PARAMETER;
     *output=NULL;
-    for(entry=source;*entry;entry+=wcslen(entry)+1) count+=wcslen(entry)+1;
     for(i=0;i<2;++i) {
         values[i][0]=0;
         if(capabilities[i]) {
@@ -30,7 +29,7 @@ static DWORD environment_copy(PCWSTR source,HANDLE *capabilities,PWSTR *output)
             count+=wcslen(values[i])+1;
         }
     }
-    if(count>MAXDWORD/sizeof(WCHAR)) return ERROR_ARITHMETIC_OVERFLOW;
+    /* Validated packet size plus at most two local entries. */
     *output=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(WCHAR));
     if(!*output) return ERROR_NOT_ENOUGH_MEMORY;
     destination=*output;
@@ -75,7 +74,7 @@ static DWORD native_launch_start(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *
             0,TRUE,DUPLICATE_SAME_ACCESS)) { error=GetLastError();goto done; }
         unique[used++]=inherited[i];
     }
-    error=environment_copy(strings[3],inherited+3,&environment);
+    error=environment_copy(strings[3],header.characters[3],inherited+3,&environment);
     if(error) goto done;
     startup.StartupInfo.cb=sizeof(startup);
     /* Explicit stream selection preserves redirected files/pipes while

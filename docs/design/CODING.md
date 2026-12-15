@@ -84,12 +84,10 @@ islands. Original execution and mirror-minimality remain binding; see the
 
 ## Own-image root mechanics — T427 S2
 
-T431 S2 shares the unchanged run16 application-search implementation in
-common/application_search.[ch], directly selected by run16 and nthook32.
-It searches CWD then PATH, with COM/EXE/BAT/PIF order per directory, and
-has no classifier, creation, service or lifecycle dependency. Both callers
-use the already selected original OpenNT classifier; no DLL-only search or
-argv[0] identity policy remains. The shared search test links this same object.
+Run16 and the application discovery tests select the same
+lib-win32/process-image/application_search.c. Run16 searches CWD then PATH
+in COM/EXE/BAT/PIF order. NTHook handles the two CreateProcess arguments
+in create_process.c. Both retain the original OpenNT classifier.
 
 `common/system_root.[ch]` owns only checked actual-EXE directory derivation,
 bounded relative joins and loss-checked ANSI conversion. Its separately

@@ -40,6 +40,24 @@ int main(void)
     CHECK(header.characters[3] == 2 && !view[3][0] && !view[3][1]);
     CHECK(HeapFree(GetProcessHeap(), 0, payload));
 
+    /* The last input WCHAR is the only readable part of an empty block. */
+    {
+        SYSTEM_INFO info;
+        BYTE *pages;
+        WCHAR *end;
+        GetSystemInfo(&info);
+        pages=VirtualAlloc(NULL,2*info.dwPageSize,MEM_RESERVE,PAGE_NOACCESS);
+        CHECK(pages && VirtualAlloc(pages,info.dwPageSize,MEM_COMMIT,PAGE_READWRITE));
+        end=(WCHAR *)(pages+info.dwPageSize);
+        start.environment=end-1;
+        CHECK(!run16_native_launch_pack(&start,&payload,&bytes));
+        CHECK(!run16_native_launch_unpack(payload,bytes,&header,view));
+        CHECK(header.characters[3]==2 && !view[3][0] && !view[3][1]);
+        CHECK(HeapFree(GetProcessHeap(),0,payload));
+        CHECK(VirtualFree(pages,0,MEM_RELEASE));
+        start.environment=environment;
+    }
+
     start.console_mask = 8;
     CHECK(run16_native_launch_pack(&start, &payload, &bytes) == ERROR_INVALID_PARAMETER);
     CHECK(!payload && !bytes);

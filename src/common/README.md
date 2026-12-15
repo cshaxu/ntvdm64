@@ -29,11 +29,9 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/io`,
 including final native file-path resolution.
 
-T431 S2 owner correction shares application_search.[ch] between run16 and
-nthook32. This is run16's unchanged CWD/PATH directory-first COM/EXE/BAT/PIF
-discovery, with exact explicit paths and no product-root search injection.
-Both consumers then use the selected original OpenNT classifier. This module
-has no execution, frontend, task or native-child lifecycle policy.
+Run16 now links lib-win32/process-image/application_search directly.
+The CreateProcess hook has separate application and command inputs and
+uses its own legacy image selection before the original classifier.
 
 T424 S7 owns this bounded static-library family. Both admitted protocol
 families and their selected shared mechanisms are production-wired; the

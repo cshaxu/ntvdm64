@@ -96,6 +96,25 @@ Treat guest inputs and generation as inputs to their consumers.
   Recheck shared code at the layer and whole-system passes. Use the project
   delivery gates and retain measured regressions and unresolved limitations.
 
+## Self-review and reporting
+
+Before delivery, review the final code against its baseline, real callers
+and ownership contracts. Report counts and effects for each category at
+both batch and component level. Keep production and tests separate.
+
+- Count dependency edges removed or added and the actual call layers removed.
+  Dead files do not reduce runtime depth. Identify moved responsibilities.
+- Record per-function cyclomatic complexity before and after, including
+  helpers, peaks and totals. Specify branch counting and macro treatment.
+  A file-wide token count alone is insufficient.
+- Enumerate redundant guard removals and retained failure cases. Track dead
+  state, repeated conversions, copies, allocations, waits and cleanup owners.
+- Report added, removed and net lines and file splits, merges and retirements.
+  Explain why any new file or interface is necessary. Record zero counts.
+- Audit tests for lost assertions and coverage. Report timings, memory,
+  image size, regressions and unmeasured effects. Count overlapping categories
+  separately without adding them into a single score.
+
 ## Measurement method and console workload
 
 1. Locate the actual NTCON, NTVDM and NTVWM build inputs. Trace a single
