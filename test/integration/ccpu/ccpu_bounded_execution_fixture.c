@@ -529,6 +529,25 @@ static int fixture_high_linear_page(session *owner)
             mvdm_softpc_guest_memory_range_valid(linear + 4094u, 4u, 1) ||
             c_sas_dw_at(first + 4092u) != 0x44332211u)
             goto done;
+        /* A register-sized read must not publish a partial result across
+         * a missing page or a supervisor-only second page at CPL 3. */
+        {
+            IU8 output[24], untouched[24];
+            memset(untouched, 0x5a, sizeof(untouched));
+            memcpy(output, untouched, sizeof(output));
+            if (c_getCPL() != 3 ||
+                mvdm_softpc_guest_memory_copy_from(linear + 4084u, output, sizeof(output)) ||
+                memcmp(output, untouched, sizeof(output))) goto done;
+            /* xtrn2phy combines U/S across directory and page entries.
+             * Make the user denial explicit at both levels. */
+            phy_w32(pde, table | 3u);
+            phy_w32(pte + 4u, second | 3u);
+            c_setCR3(directory);
+            if (xtrn2phy(linear + 4096u, PG_U | PG_R, &translated) ||
+                mvdm_softpc_guest_memory_copy_from(linear + 4084u, output, sizeof(output)) ||
+                memcmp(output, untouched, sizeof(output))) goto done;
+        }
+        phy_w32(pde, table | 7u);
         phy_w32(pte, first | 5u);
         phy_w32(pte + 4u, second | 7u);
         c_setCR3(directory);

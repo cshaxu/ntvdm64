@@ -13,7 +13,7 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S2, Ordinary Mode. P5 delivered. Next review CPU bindings and DEM directory restart. |
+| Identifier Mode | M0 T497 S2, Ordinary Mode. P6 delivered. Next review guest leases and path ownership. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit Compat bindings and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
@@ -81,14 +81,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current assets/release package is
-B66050C0-9FA2-4BDB-B358-A021F7B48319 ([T497 S2 P5](../etc/evidence/t497-s2-p5.md),
-1079 unit runs and two targeted gates, 8/10 since Full). Previous package
-941D68F4-B17E-4B60-9F0B-92CA5DE22E29 ([T497 S2 P4](../etc/evidence/t497-s2-p4.md),
-1079 unit runs and two targeted gates, 6/10 since Full). Previous package
-37A87A57-B4E6-47CF-834D-CECC968FEFD4 ([T497 S2 P3](../etc/evidence/t497-s2-p3.md),
-1079 unit runs and two targeted gates, 5/10 since Full). Previous Full
-BDFA58F9-2104-498A-9ECA-651D86730A07 ([T497 S2 P2](../etc/evidence/t497-s2-p2.md),
-1079 unit runs, Full 37/37, 0/10 since Full).
+7F226662-D990-456C-AA4D-408039955F3F ([T497 S2 P6](../etc/evidence/t497-s2-p6.md),
+1079 unit runs, Full 37/37, 0/10 since Full). WINNT unchanged since P3 (37A87A57) by this task.
 Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;

@@ -38,6 +38,7 @@ static void capture_debug(ULONG *registers, BOOL *pending)
     *pending = debug_exception_pending;
 }
 static ULONG table_address = 0x100, memory_size = 0x200000;
+static unsigned translations;
 static int paging, mapping_ok = 1, decodes, supervisor_only;
 static unsigned int current_cpl;
 static int c_getPG(void) { return paging; }
@@ -46,6 +47,7 @@ static unsigned int c_getCPL(void) { return current_cpl; }
 static ULONG c_sas_memory_size(void) { return memory_size; }
 static int xtrn2phy(ULONG address, unsigned char access, ULONG *physical)
 {
+    ++translations;
     *physical = address;
     return mapping_ok && !(supervisor_only && address >= 0x1000 && (access & MVDM_CPU_ACCESS_USER));
 }
@@ -67,6 +69,8 @@ static void descriptor_fields(ULONG address, ULONG *base, ULONG *limit, USHORT *
 static int copy_from(uint32_t address, uint8_t *bytes,
     uint32_t count)
 {
+    /* The CPU provider owns data permissions. Refuse before publishing. */
+    if (paging && supervisor_only && current_cpl == 3 && address >= 0x1000) return 0;
     ++copies;
     copied_address = address;
     copied_size = count;
@@ -103,7 +107,7 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
         .selector_outside = selector_outside_GDT_LDT,
         .descriptor_fields = descriptor_fields,
         .translate = xtrn2phy,
-        .read_memory = copy_from,
+        .copy_memory_from = copy_from,
         .machine_status = c_getMSW,
         .flags = c_getEFLAGS,
         .delay_interrupt = host_DelayHwInterrupt,
@@ -189,8 +193,9 @@ int main(void)
     CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
     CHECK(decodes == 0); /* No faulting decoder before failed preflight. */
     mapping_ok = 1;
+    translations = 0;
     CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    CHECK(decodes == 1);
+    CHECK(decodes == 1 && translations == 8);
     /* Descriptor lookup is supervisory; the supplied register block obeys
      * the current CPL's paging permission, as in the original CCPU. */
     supervisor_only = 1;
@@ -262,6 +267,12 @@ int main(void)
     CHECK(mvdm_debug_task_exchange(0, 104));
     CHECK(registers_in_use[0] == 0);
     mvdm_debug_task_retire(104, FALSE);
+    input[5] = 0x10; /* Only low enable bits govern inheritance. */
+    CHECK(ThreadSetDebugContext(input));
+    CHECK(mvdm_debug_task_register(105));
+    CHECK(mvdm_debug_task_exchange(0, 105));
+    CHECK(registers_in_use[0] == 0);
+    mvdm_debug_task_retire(105, FALSE);
     puts("WOW_DEBUG_CONTEXT_LIFECYCLE_OK alloc_failure=1 bootstrap_rollback=1 broadcast=1 inheritance=1 pending=1 reuse=1");
     puts("COMPAT_DEBUG_REGISTER_SPAN_AND_HANDOFF_PASS");
     return 0;

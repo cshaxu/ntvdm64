@@ -21,7 +21,6 @@ typedef struct mvdm_cpu_access {
     BOOL (__cdecl *selector_outside)(USHORT, ULONG *);
     void (__cdecl *descriptor_fields)(ULONG, ULONG *, ULONG *, USHORT *);
     int (__cdecl *translate)(ULONG, unsigned char, ULONG *);
-    int (__cdecl *read_memory)(uint32_t, uint8_t *, uint32_t);
     USHORT (__cdecl *machine_status)(void);
     ULONG (__cdecl *flags)(void);
     BOOL (__cdecl *delay_interrupt)(int, int, ULONG);
@@ -78,6 +77,7 @@ typedef struct mvdm_cpu_access {
     void (__cdecl *call_far)(unsigned long [2]);
     int (__cdecl *acquire_memory)(uint32_t, uint32_t, uint32_t, guest_memory_lease **, uint8_t **);
     int (__cdecl *release_memory)(guest_memory_lease *, int);
+    /* Validates the whole debug payload under current guest permissions before copying. */
     int (__cdecl *copy_memory_from)(uint32_t, uint8_t *, uint32_t);
     int (__cdecl *copy_memory_to)(uint32_t, const uint8_t *, uint32_t);
     /* Original terminal-error reporting for native mapping failures. */

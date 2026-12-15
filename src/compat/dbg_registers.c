@@ -26,7 +26,6 @@ typedef struct debug_task_context {
 static SRWLOCK debug_context_lock = SRWLOCK_INIT;
 static debug_task_context *debug_tasks;
 static ULONG initial_debug_registers[6];
-static BOOL initial_debug_active;
 static BOOL bootstrap_debug_registered;
 
 static debug_task_context *debug_task_find(DWORD thread_id)
@@ -62,7 +61,7 @@ BOOL __cdecl mvdm_debug_task_register(DWORD thread_id)
         task->bootstrap = TRUE;
         bootstrap_debug_registered = TRUE;
     }
-    else if (initial_debug_active)
+    else if (initial_debug_registers[5] & 0x0f)
         CopyMemory(task->registers, initial_debug_registers, sizeof(task->registers));
     task->next = debug_tasks;
     debug_tasks = task;
@@ -111,15 +110,16 @@ void __cdecl mvdm_debug_task_retire(DWORD thread_id, BOOL rollback)
     SetLastError(saved);
 }
 
-static BOOL debug_readable_span(ULONG address, ULONG count, unsigned char access)
+/* The raw descriptor decoder needs a supervisor preflight. The register
+ * payload uses the checked guest copy with the current CPU permissions. */
+static BOOL descriptor_readable(const mvdm_cpu_access *cpu, ULONG address)
 {
-    ULONG i, physical, size = mvdm_cpu_access_current()->memory_size();
+    ULONG i, physical, size = cpu->memory_size();
 
-    if (!count || address > UINT32_MAX - (count - 1)) return FALSE;
-    for (i = 0; i < count; ++i) {
-        physical = address + i;
-        if (mvdm_cpu_access_current()->paging() && !mvdm_cpu_access_current()->translate(address + i, access, &physical)) return FALSE;
-        if (physical >= size) return FALSE;
+    if (address > UINT32_MAX - 7) return FALSE;
+    if (!cpu->paging()) return address + 7 < size;
+    for (i = 0; i < 8; ++i) {
+        if (!cpu->translate(address + i, 0, &physical) || physical >= size) return FALSE;
     }
     return TRUE;
 }
@@ -130,13 +130,13 @@ BOOL mvdm_debugger_read_debug_registers(USHORT selector, USHORT offset,
     ULONG descriptor_address, last = (ULONG)offset + 23;
     ULONG base, limit;
     USHORT rights;
-    unsigned char access;
+    const mvdm_cpu_access *cpu;
 
-    if (registers == NULL || (selector & 0xfffc) == 0 ||
-        mvdm_cpu_access_current()->selector_outside(selector, &descriptor_address) ||
-        !debug_readable_span(descriptor_address, 8, 0)) return FALSE;
-    mvdm_cpu_access_current()->descriptor_fields(descriptor_address,
-        &base, &limit, &rights);
+    if (!registers || !(selector & 0xfffc)) return FALSE;
+    cpu = mvdm_cpu_access_current();
+    if (cpu->selector_outside(selector, &descriptor_address) ||
+        !descriptor_readable(cpu, descriptor_address)) return FALSE;
+    cpu->descriptor_fields(descriptor_address, &base, &limit, &rights);
     if ((rights & 0x90) != 0x90 ||
         ((rights & 8) && !(rights & 2))) return FALSE;
     if ((rights & 0x0c) == 4) {
@@ -144,10 +144,7 @@ BOOL mvdm_debugger_read_debug_registers(USHORT selector, USHORT offset,
             last > ((rights & 0x4000) ? UINT32_MAX : 0xffff)) return FALSE;
     } else if (last > limit) return FALSE;
     if (base > UINT32_MAX - last) return FALSE;
-    access = mvdm_cpu_access_current()->privilege() == 3 ? MVDM_CPU_ACCESS_USER : 0;
-    if (mvdm_cpu_access_current()->virtual_mode()) access |= MVDM_CPU_ACCESS_V86;
-    if (!debug_readable_span(base + offset, 24, access)) return FALSE;
-    return mvdm_cpu_access_current()->read_memory(base + offset,
+    return cpu->copy_memory_from(base + offset,
         (uint8_t *)registers, 6 * sizeof(*registers));
 }
 
@@ -158,7 +155,6 @@ BOOL ThreadSetDebugContext(PULONG registers)
     if (registers == NULL) return FALSE;
     AcquireSRWLockExclusive(&debug_context_lock);
     CopyMemory(initial_debug_registers, registers, sizeof(initial_debug_registers));
-    initial_debug_active = (registers[5] & 0x0f) != 0;
     for (task = debug_tasks; task; task = task->next)
         CopyMemory(task->registers, registers, sizeof(task->registers));
     mvdm_cpu_access_current()->apply_debug(registers);
