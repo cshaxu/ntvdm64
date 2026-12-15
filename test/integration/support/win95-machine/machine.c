@@ -95,7 +95,7 @@ int wmain(int argc, wchar_t **argv)
             !wcscmp(argv[1], L"fatcmp95") || !wcscmp(argv[1], L"sftcon") ||
             !wcscmp(argv[1], L"insignia") || !wcscmp(argv[1], L"mltitask") ||
             !wcscmp(argv[1], L"tmrcmp") || !wcscmp(argv[1], L"lfncmp") || !wcscmp(argv[1], L"pehook") || !wcscmp(argv[1], L"nlsset") ||
-            !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") ||
+            !wcscmp(argv[1], L"rmm-unit") || !wcscmp(argv[1], L"pdb-unit") || !wcscmp(argv[1], L"core-unit") ||
             !wcscmp(argv[1], L"krnl-unit") || !wcscmp(argv[1], L"jft") || !wcscmp(argv[1], L"lfnjft"))) ||
         (argc == 5 && !wcscmp(argv[1], L"compat")) ||
         (argc >= 15 && !wcscmp(argv[1], L"krnl")));
@@ -122,7 +122,8 @@ int wmain(int argc, wchar_t **argv)
     else if (!wcscmp(argv[1], L"nlsset")) run_nlsset(payload);
     else if (!wcscmp(argv[1], L"pehook")) run_pehook(payload);
     else if (!wcscmp(argv[1], L"rmm-unit")) run_rmm_unit(payload);
-    else if (!wcscmp(argv[1], L"pdb-unit")) run_pdb_unit(payload);
+    else if (!wcscmp(argv[1], L"pdb-unit")) run_pdb_unit(payload, 0);
+    else if (!wcscmp(argv[1], L"core-unit")) run_pdb_unit(payload, 1);
     else if (!wcscmp(argv[1], L"krnl-unit")) run_krnl_unit(payload);
     else run_ios(payload);
     free(original.data);

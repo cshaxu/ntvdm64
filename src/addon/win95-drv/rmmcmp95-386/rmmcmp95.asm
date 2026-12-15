@@ -1,4 +1,8 @@
 ; Independent NTDOS/RMM query adapter. No writes to original executable code.
+%ifdef W9XCORE
+segment _LTEXT
+rmm_control:
+%else
 bits 32
 %ifdef RMM_TEST
 org 0
@@ -9,6 +13,7 @@ org 0
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 control:
+%endif
     cmp eax,0
     jne .ok
     pushad
@@ -135,7 +140,11 @@ exec_int:
     jmp [old_exec]
 
 ; Standard VxD API diagnostics (INT 2F/1684, BX=7FE1h).
+%ifdef W9XCORE
+rmm_diagnostic:
+%else
 diagnostic:
+%endif
     push eax
     mov eax,[view]
     test eax,eax
@@ -153,6 +162,9 @@ diagnostic:
     pop eax
     ret
 
+%ifdef W9XCORE
+segment _LDATA
+%else
 segment _LDATA public align=16 class=DATA use32
 global rmmcmp95_ddb
 rmmcmp95_ddb:
@@ -163,6 +175,7 @@ rmmcmp95_ddb:
     db 'RMMCMP95'
     dd 010000000h
     dd control,diagnostic,diagnostic,0,0,0,0,0
+%endif
 old_exec dd 0
 view dd 0
 list_return dd 0

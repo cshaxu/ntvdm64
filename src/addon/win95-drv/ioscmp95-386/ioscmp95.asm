@@ -1,5 +1,9 @@
 ; Independently authored resident IOS TSR-table provider.
 ; Publishes data once at the original IOS interrupt-chain registration.
+%ifdef W9XCORE
+segment _LTEXT
+ios_control:
+%else
 bits 32
 %ifdef TSR_TEST
 org 200000h
@@ -10,6 +14,7 @@ org 200000h
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 control:
+%endif
  cmp eax,0
  jne .later
  pushad
@@ -143,7 +148,11 @@ observe:
  popad
  popfd
  jmp [previous]
+%ifdef W9XCORE
+ios_diagnostic:
+%else
 diagnostic:
+%endif
  push eax
  mov dword [ebp+28],0x41525354
  mov eax,[calls]
@@ -163,6 +172,9 @@ diagnostic:
  mov [ebp],eax
  pop eax
  ret
+%ifdef W9XCORE
+segment _LDATA
+%else
 segment _LDATA public align=16 class=DATA use32
 global ioscmp95_ddb
 ioscmp95_ddb:
@@ -173,6 +185,7 @@ ioscmp95_ddb:
  db 'IOSCMP95'
  dd 010000000h
  dd control,diagnostic,diagnostic,0,0,0,0,0
+%endif
 previous dd 0
 calls dd 0
 caller dd 0
