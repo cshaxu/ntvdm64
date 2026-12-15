@@ -82,12 +82,35 @@ static void check_sft_pages(void)
     CHECK(call(sym[12],0x3000,0,0,0)==4);
 }
 
+static void check_table_identity(unsigned table)
+{
+    const uint32_t saved = dword(0x30034);
+    const uint16_t offsets[] = {0, 15, sym[2], (uint16_t)(saved + 1), sym[3], 0xffff};
+    const uint32_t generation = dword(table - 12);
+    for (unsigned i = 0; i < sizeof(offsets) / sizeof(offsets[0]); ++i) {
+        uint32_t candidate = 0x20000000u | offsets[i];
+        put(0x30034, &candidate, sizeof(candidate));
+        CHECK(call(sym[0], 0x3000, 24, 0, 0) == 8);
+        CHECK(dword(0x30034) == candidate && word(0x30032) == 36);
+        CHECK(dword(table - 12) == generation && word(table - 8) == 36);
+    }
+    put(0x30034, &saved, sizeof(saved));
+    for (unsigned i = 24; i < 36; ++i) {
+        uint8_t live = 7;
+        put(table + i, &live, 1);
+        CHECK(call(sym[0], 0x3000, 24, 0, 0) == 4);
+        CHECK(ptr(0x3000) == table && word(0x30032) == 36);
+        empty(table + i, 1);
+    }
+}
+
 void run_jft(machine_bytes payload)
 {
 unsigned a,old,token;uint32_t g,oldg;uint16_t off;
 memcpy(sym,payload.data+payload.size-sizeof(sym),sizeof(sym));u=machine_open(UC_MODE_16,0x200000);put(0x20000,payload.data,payload.size);
  check_sft_pages();
  psp(0x3000);CHECK(call(sym[0],0x3000,36,0,0)==0);a=ptr(0x3000);CHECK(word(0x30032)==36);CHECK(a>=0x20000u+sym[2]+16&&a<0x20000u+sym[3]);for(unsigned i=0;i<36;i++){uint8_t v;get(a+i,&v,1);CHECK(v==(i<5?i:255));}g=dword(a-12);CHECK(g==1);
+ check_table_identity(a);
  {uint8_t v=7;put(a+30,&v,1);}CHECK(call(sym[0],0x3000,20,0,0)==4);CHECK(ptr(0x3000)==a&&word(0x30032)==36);empty(a+30,1);CHECK(call(sym[0],0x3000,24,0,0)==0);CHECK(ptr(0x3000)==a&&word(0x30032)==24);CHECK(call(sym[0],0x3000,32,0,0)==0);CHECK(ptr(0x3000)==a);CHECK(call(sym[0],0x3000,20,0,0)==0);CHECK(ptr(0x3000)==0x30018);CHECK(word(0x20000u+sym[2])==4096);
  oldg=g;for(unsigned i=0;i<40;i++){psp(0x3000);CHECK(call(sym[0],0x3000,128,0,0)==0);a=ptr(0x3000);g=dword(a-12);CHECK(g>oldg);off=(uint16_t)(a-0x20000);CHECK(call(sym[1],0x3000,0,off,g)==6);empty(a,128);CHECK(call(sym[1],0x3000,0,off,oldg)==6);CHECK(call(sym[1],0x3000,0,off,g)==0);CHECK(call(sym[1],0x3000,0,off,g)==6);oldg=g;}CHECK(word(0x20000u+sym[2])==4096);
  psp(0x3000);psp(0x3100);CHECK(call(sym[0],0x3000,128,0,0)==0);old=ptr(0x3000);token=dword(old-12);CHECK(call(sym[0],0x3100,128,0,0)==0);CHECK(call(sym[0],0x3000,512,0,0)==0);a=ptr(0x3000);CHECK(a!=old);CHECK(call(sym[1],0x3000,0,(uint16_t)(old-0x20000),token)==6);CHECK(call(sym[0],0x3000,65535,0,0)==1);CHECK(call(sym[0],0x3000,4096,0,0)==8);CHECK(ptr(0x3000)==a&&word(0x30032)==512);
