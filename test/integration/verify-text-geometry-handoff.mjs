@@ -53,12 +53,14 @@ async function verify(rows) {
         const screen = fs.readFileSync(report + '.console.txt', 'utf8');
         const fixture = fs.readFileSync(native, 'utf8').trim().split(/\r?\n/);
         const cycles = fixture.filter(line => line.startsWith('AFTER cycle=')).length;
+        const grids = [0, 1, 2].every(cycle => fixture.some(line =>
+            line.startsWith('GRID cycle=' + cycle + ' size=80x' + rows + ' old-row-retained=')));
         const children = fixture.filter(line => /^CHILD .*result=0$/.test(line)).length;
         const failure = fixture.find(line => line.startsWith('FAIL '));
         const launcherExit = observed.find(line => line.startsWith('exit='))?.slice(5);
-        const record = 'PASS rows=' + rows + ' cycles=3 real-DOS-MEM=yes real-native-child=yes history-preserved=yes';
+        const record = 'PASS rows=' + rows + ' cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes';
         const passed = receipt.exit === 0 && observed.includes('result=exited') && launcherExit === '0x00000000' &&
-            !failure && cycles === 3 && children === 9 && fixture.includes(record) &&
+            !failure && grids && cycles === 3 && children === 9 && fixture.includes(record) &&
             screen.includes('S13-GUEST-GRID-PASS') && !screen.includes('S13-GUEST-GRID-FAIL') &&
             screen.includes('NATIVE-CHAIN-CONTINUED') && screen.includes('bytes total conventional memory');
         return { rows, passed, launcherExit, cycles, children, failure, fixture };

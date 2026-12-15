@@ -1540,41 +1540,47 @@ DWORD frontend_session_read(frontend_session *frontend,BOOL peek,
 {
     return frontend_session_read_tagged(frontend,peek,records,NULL,capacity,read);
 }
+typedef struct receipt_match {
+    frontend_input_owner *entry;
+    DWORD index,position;
+    BOOL marker;
+} receipt_match;
+
+static DWORD match_receipt(frontend_session *frontend,const INPUT_RECORD *record,
+    uint64_t receipt,receipt_match *match)
+{
+    for(frontend_input_owner *entry=frontend->input_owners;entry;entry=entry->next) {
+        if(entry->owner!=frontend->owner)continue;
+        for(DWORD k=0;k<entry->history_count;++k) {
+            if(entry->history[k].removed || entry->history[k].receipt!=receipt)continue;
+            if(record->EventType!=KEY_EVENT ||
+                record->Event.KeyEvent.bKeyDown!=entry->history[k].key.bKeyDown ||
+                record->Event.KeyEvent.wVirtualKeyCode!=entry->history[k].key.wVirtualKeyCode)
+                return ERROR_INVALID_DATA;
+            match->entry=entry;match->index=k;
+            return ERROR_SUCCESS;
+        }
+    }
+    return ERROR_NOT_FOUND;
+}
+
 DWORD frontend_session_prepend_tagged(frontend_session *frontend,const INPUT_RECORD *records,
     const uint64_t *receipts,DWORD count)
 {
-    typedef struct receipt_match {frontend_input_owner *entry;DWORD index;} receipt_match;
-    receipt_match *matches=NULL;INPUT_RECORD *batch=NULL;DWORD *positions=NULL;
-    BOOL *markers=NULL;DWORD i,j,error,extra=0;
+    receipt_match *matches;
+    INPUT_RECORD *batch=NULL;
+    DWORD i,j,error,extra=0;
+    if(!receipts || !count)return input_write(frontend,records,count,TRUE,0);
     if(count>MAXDWORD-frontend->input_count)return ERROR_ARITHMETIC_OVERFLOW;
-    if(receipts && count) {
-        if((SIZE_T)count>SIZE_MAX/sizeof(*matches))return ERROR_NOT_ENOUGH_MEMORY;
-        matches=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(SIZE_T)count*sizeof(*matches));
-        if(!matches)return ERROR_NOT_ENOUGH_MEMORY;
-        for(i=0;i<count;++i)if(receipts[i]) {
-            frontend_input_owner *entry;DWORD k;
-            for(j=0;j<i;++j)if(receipts[j]==receipts[i]) {error=ERROR_INVALID_DATA;goto done;}
-            for(entry=frontend->input_owners;entry && !matches[i].entry;entry=entry->next) {
-                if(entry->owner!=frontend->owner)continue;
-                for(k=0;k<entry->history_count;++k)if(!entry->history[k].removed &&
-                    entry->history[k].receipt==receipts[i]) {
-                    if(records[i].EventType!=KEY_EVENT ||
-                        records[i].Event.KeyEvent.bKeyDown!=entry->history[k].key.bKeyDown ||
-                        records[i].Event.KeyEvent.wVirtualKeyCode!=entry->history[k].key.wVirtualKeyCode) {
-                        error=ERROR_INVALID_DATA;goto done;
-                    }
-                    matches[i].entry=entry;matches[i].index=k;break;
-                }
-            }
-            if(!matches[i].entry) {error=ERROR_NOT_FOUND;goto done;}
-        }
+    if((SIZE_T)count>SIZE_MAX/sizeof(*matches))return ERROR_NOT_ENOUGH_MEMORY;
+    matches=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(SIZE_T)count*sizeof(*matches));
+    if(!matches)return ERROR_NOT_ENOUGH_MEMORY;
+    for(i=0;i<count;++i)if(receipts[i]) {
+        for(j=0;j<i;++j)if(receipts[j]==receipts[i]) {error=ERROR_INVALID_DATA;goto done;}
+        error=match_receipt(frontend,&records[i],receipts[i],&matches[i]);
+        if(error)goto done;
     }
-    if(matches && count) {
-        markers=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(SIZE_T)count*sizeof(*markers));
-        positions=HeapAlloc(GetProcessHeap(),0,(SIZE_T)count*sizeof(*positions));
-        if(!markers || !positions){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-    }
-    for(i=0;matches && i<count;++i)if(matches[i].entry && matches[i].entry->retired) {
+    for(i=0;i<count;++i)if(matches[i].entry && matches[i].entry->retired) {
         BOOL marker=FALSE,unread=FALSE;
         uint64_t source=matches[i].entry->source;
         for(j=i+1;j<count;++j)if(matches[j].entry && matches[j].entry->source==source)break;
@@ -1588,7 +1594,7 @@ DWORD frontend_session_prepend_tagged(frontend_session *frontend,const INPUT_REC
         /* A retired source cannot append more input. Its old queued records
          * must precede its original or reconstructed boundary. */
         if(unread && !marker) {error=ERROR_INVALID_STATE;goto done;}
-        if(!marker){markers[i]=TRUE;++extra;}
+        if(!marker){matches[i].marker=TRUE;++extra;}
     }
     if(extra) {
         DWORD at=0;
@@ -1598,13 +1604,13 @@ DWORD frontend_session_prepend_tagged(frontend_session *frontend,const INPUT_REC
         batch=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,(SIZE_T)(count+extra)*sizeof(*batch));
         if(!batch){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
         for(i=0;i<count;++i) {
-            positions[i]=at;batch[at++]=records[i];
-            if(markers[i])++at;
+            matches[i].position=at;batch[at++]=records[i];
+            if(matches[i].marker)++at;
         }
     }
     /* Validate each projected ledger before changing the queue. Receipt
      * identity, not equal key contents, selects the removed transitions. */
-    for(i=0;matches && i<count;++i)if(matches[i].entry) {
+    for(i=0;i<count;++i)if(matches[i].entry) {
         frontend_input_owner *entry=matches[i].entry;frontend_window_keyboard_state next=entry->baseline;
         DWORD k;BOOL skip;
         for(j=0;j<i;++j)if(matches[j].entry==entry)break;
@@ -1620,16 +1626,16 @@ DWORD frontend_session_prepend_tagged(frontend_session *frontend,const INPUT_REC
     }
     error=input_write(frontend,batch ? batch : records,count+extra,TRUE,0);
     if(error)goto done;
-    for(i=0;matches && i<count;++i)if(matches[i].entry) {
-        frontend_input_owner *entry=matches[i].entry;DWORD at=extra ? positions[i] : i;
+    for(i=0;i<count;++i)if(matches[i].entry) {
+        frontend_input_owner *entry=matches[i].entry;DWORD at=extra ? matches[i].position : i;
         frontend->input[at].source=entry->source;frontend->input[at].receipt=receipts[i];
-        if(markers[i]) {
+        if(matches[i].marker) {
             frontend->input[at+1].source=entry->source;
             frontend->input[at+1].retirement=TRUE;
         }
         entry->history[matches[i].index].removed=TRUE;
     }
-    for(i=0;matches && i<count;++i)if(matches[i].entry) {
+    for(i=0;i<count;++i)if(matches[i].entry) {
         frontend_input_owner *entry=matches[i].entry;frontend_window_keyboard_state next=entry->baseline;
         DWORD k;BOOL releasing=entry->keys.releasing,retiring=entry->keys.retiring;
         for(j=0;j<i;++j)if(matches[j].entry==entry)break;
@@ -1641,9 +1647,7 @@ DWORD frontend_session_prepend_tagged(frontend_session *frontend,const INPUT_REC
     }
 done:
     if(batch)HeapFree(GetProcessHeap(),0,batch);
-    if(positions)HeapFree(GetProcessHeap(),0,positions);
-    if(markers)HeapFree(GetProcessHeap(),0,markers);
-    if(matches)HeapFree(GetProcessHeap(),0,matches);
+    HeapFree(GetProcessHeap(),0,matches);
     return error;
 }
 DWORD frontend_session_prepend(frontend_session *frontend,const INPUT_RECORD *records,DWORD count)

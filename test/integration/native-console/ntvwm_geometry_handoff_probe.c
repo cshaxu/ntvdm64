@@ -26,7 +26,7 @@ int wmain(int argc,WCHAR **argv)
     HANDLE output=GetStdHandle(STD_OUTPUT_HANDLE);
     CONSOLE_SCREEN_BUFFER_INFO info;
     SMALL_RECT tiny={0,0,0,0},view;
-    COORD size;DWORD count,cycle,cycles=3;unsigned rows;WCHAR expected[80],actual[80];
+    COORD size;DWORD count,cycle,cycles=3;unsigned rows;WCHAR expected[80],actual[80*50+1];
     WCHAR grid[MAX_PATH],grid_command[MAX_PATH+32],*name;
     if((argc!=4 && argc!=5) || _wfopen_s(&report,argv[3],L"wx"))return 2;
     if(argc==5){cycles=wcstoul(argv[4],NULL,10);CHECK(cycles && cycles<=100);}
@@ -37,8 +37,8 @@ int wmain(int argc,WCHAR **argv)
     CHECK(swprintf_s(grid_command,ARRAYSIZE(grid_command),L"\"%ls\" %u",grid,rows)>0);
     CHECK(GetConsoleScreenBufferInfo(output,&info));
     CHECK(info.srWindow.Right-info.srWindow.Left+1==80 && info.srWindow.Bottom-info.srWindow.Top+1==25);
-    /* Leave scrollback headroom: at a full buffer's bottom a native echo
-     * legitimately discards its oldest row, independently of any handoff. */
+    /* Begin away from row zero. The owner projects the logical grid and
+     * makes no guarantee about scrollback outside that viewport. */
     size=(COORD){80,1000};view=(SMALL_RECT){0,200,79,(SHORT)(199+rows)};
     CHECK(SetConsoleWindowInfo(output,TRUE,&tiny));
     CHECK(SetConsoleScreenBufferSize(output,size));
@@ -58,16 +58,20 @@ int wmain(int argc,WCHAR **argv)
         CHECK(GetConsoleScreenBufferInfo(output,&info));
         CHECK(info.srWindow.Right-info.srWindow.Left+1==80 &&
             info.srWindow.Bottom-info.srWindow.Top+1==(SHORT)rows);
-        CHECK(info.dwSize.Y>=1000);
-        CHECK(ReadConsoleOutputCharacterW(output,actual,80,(COORD){0,0},&count) && count==80);
-        CHECK(!memcmp(actual,expected,sizeof(expected)));
+        CHECK(info.dwSize.X==80 && info.dwSize.Y==(SHORT)rows);
+        CHECK(ReadConsoleOutputCharacterW(output,actual,80*rows,(COORD){0,0},&count) && count==80*rows);
+        actual[count]=0;
+        fprintf(report,"GRID cycle=%lu size=80x%u old-row-retained=%d\n",cycle,rows,
+            !memcmp(actual,expected,sizeof(expected)));
+        CHECK(wcsstr(actual,L"S13-GUEST-GRID-PASS") && !wcsstr(actual,L"S13-GUEST-GRID-FAIL"));
+        CHECK(wcsstr(actual,L"bytes total conventional memory"));
         CHECK(child(argv[1],L"cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED")==0);
         CHECK(GetConsoleScreenBufferInfo(output,&info));
         CHECK(info.srWindow.Right-info.srWindow.Left+1==80 &&
             info.srWindow.Bottom-info.srWindow.Top+1==(SHORT)rows);
-        fprintf(report,"AFTER cycle=%lu rows=%u history-preserved=yes native-child=yes\n",cycle,rows);
+        fprintf(report,"AFTER cycle=%lu rows=%u logical-grid=yes native-child=yes\n",cycle,rows);
         fflush(report);
     }
-    fprintf(report,"PASS rows=%u cycles=%lu real-DOS-MEM=yes real-native-child=yes history-preserved=yes\n",rows,cycles);
+    fprintf(report,"PASS rows=%u cycles=%lu real-DOS-MEM=yes real-native-child=yes logical-grid=yes\n",rows,cycles);
     fclose(report);return 0;
 }

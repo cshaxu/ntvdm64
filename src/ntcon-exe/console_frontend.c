@@ -2,7 +2,9 @@
  * No guest execution state, scrollback engine, command selection or scheduler. */
 #include "console_frontend.h"
 #include "compat/include/console_io.h"
+#include "compat/include/console_grid.h"
 #include <limits.h>
+#include <stddef.h>
 #include <string.h>
 static BOOL encode_input(const INPUT_RECORD *record,console_io_input *wire)
 {
@@ -41,10 +43,6 @@ static BOOL encode_input(const INPUT_RECORD *record,console_io_input *wire)
 }
 
 
-#include "compat/include/console_grid.h"
-#include <limits.h>
-#include <stddef.h>
-#include <string.h>
 typedef char console_cell_layout_check[(sizeof(CHAR_INFO)==sizeof(console_io_cell) &&
     offsetof(CHAR_INFO,Attributes)==offsetof(console_io_cell,attribute)) ? 1 : -1];
 
@@ -81,6 +79,52 @@ DWORD frontend_console_prepare_text(HANDLE output,SMALL_RECT *window,COORD size)
 }
 
 
+static BOOL valid_payload(const console_io_request *request,BOOL cells,BOOL write_cells)
+{
+    const console_io_state *s=&request->state;
+    DWORD bytes=request->bytes;
+    if ((request->operation!=CONSOLE_IO_WINDOW_QUERY &&
+        request->operation<CONSOLE_IO_GET_POINTER &&
+        (!coordinate(s->width) || !coordinate(s->height) ||
+        !coordinate(s->x) || !coordinate(s->y) || !coordinate(s->left) ||
+        !coordinate(s->top) || !coordinate(s->right) || !coordinate(s->bottom) ||
+        !coordinate(s->clip_left) || !coordinate(s->clip_top) ||
+        !coordinate(s->clip_right) || !coordinate(s->clip_bottom))) ||
+        s->attribute>UINT16_MAX || s->character>UINT8_MAX ||
+        s->input>1 || s->has_clip>1 || s->cursor_visible>1) return FALSE;
+    if(cells || request->operation==CONSOLE_IO_PREPARE_TEXT_REGION) {
+        if(s->width<=0 || s->height<=0 || s->width>SHRT_MAX || s->height>SHRT_MAX)
+            return FALSE;
+        if(!cells)return !bytes;
+        uint32_t area=(uint32_t)s->width*s->height;
+        return area<=CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO) &&
+            bytes==(write_cells ? area*sizeof(CHAR_INFO) : 0);
+    }
+    switch(request->operation) {
+    case CONSOLE_IO_WRITE:return TRUE;
+    case CONSOLE_IO_VIDEO_BEGIN:return bytes==sizeof(console_video_description);
+    case CONSOLE_IO_VIDEO_DATA:return bytes!=0;
+    case CONSOLE_IO_GET_TITLE_A:return !bytes && s->count<=CONSOLE_IO_TILE_BYTES;
+    case CONSOLE_IO_PUBLISH_TITLE_A:
+    case CONSOLE_IO_SET_TITLE_A:
+        return bytes && (request->operation==CONSOLE_IO_SET_TITLE_A || bytes<=CONSOLE_IO_TITLE_BYTES) &&
+            memchr(request->data,0,bytes)==request->data+bytes-1;
+    case CONSOLE_IO_PREPEND_KEYS:
+        return s->count<=CONSOLE_IO_INPUT_CAPACITY && bytes==s->count*sizeof(console_io_input);
+    case CONSOLE_IO_PRESENT_BARRIER:return !bytes && s->mode;
+    case CONSOLE_IO_WINDOW_MODAL:return !bytes && s->mode<=1 && s->count;
+    case CONSOLE_IO_PEEK_INPUT:
+    case CONSOLE_IO_READ_INPUT:
+        if(s->count>CONSOLE_IO_INPUT_CAPACITY || s->mode>CONSOLE_IO_INPUT_RETURNABLE)return FALSE;
+        return !bytes || (request->operation==CONSOLE_IO_READ_INPUT &&
+            bytes<=CONSOLE_IO_INPUT_LIVE_CAPACITY*sizeof(uint64_t) &&
+            !(bytes%sizeof(uint64_t)) && s->mode==CONSOLE_IO_INPUT_RETURNABLE);
+    case CONSOLE_IO_WINDOW_RECT:
+    case CONSOLE_IO_CURRENT_FONT:return !bytes && s->mode<=1;
+    default:return !bytes;
+    }
+}
+
 DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request *request,
     console_io_reply *reply)
 {
@@ -104,58 +148,8 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
         return ERROR_INVALID_DATA;
     cells=request->operation>=CONSOLE_IO_READ_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
     write_cells=request->operation>=CONSOLE_IO_WRITE_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
-    if (request->operation!=CONSOLE_IO_WRITE && !write_cells &&
-        request->operation!=CONSOLE_IO_PREPEND_KEYS && request->operation!=CONSOLE_IO_READ_INPUT &&
-        request->operation!=CONSOLE_IO_SET_TITLE_A &&
-        request->operation!=CONSOLE_IO_PUBLISH_TITLE_A &&
-        request->operation!=CONSOLE_IO_VIDEO_BEGIN &&
-        request->operation!=CONSOLE_IO_VIDEO_DATA && request->bytes)
-        return ERROR_INVALID_DATA;
     s=&request->state;
-    if (request->operation==CONSOLE_IO_VIDEO_BEGIN &&
-        request->bytes!=sizeof(console_video_description)) return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_VIDEO_DATA && !request->bytes) return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_GET_TITLE_A && s->count>CONSOLE_IO_TILE_BYTES)
-        return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_SET_TITLE_A && (!request->bytes ||
-        memchr(console_io_request_payload(request),0,request->bytes)!=console_io_request_payload(request)+request->bytes-1))
-        return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_PUBLISH_TITLE_A && (!request->bytes ||
-        request->bytes>CONSOLE_IO_TITLE_BYTES ||
-        memchr(console_io_request_payload(request),0,request->bytes)!=console_io_request_payload(request)+request->bytes-1))
-        return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_PREPEND_KEYS &&
-        (s->count>CONSOLE_IO_INPUT_CAPACITY || request->bytes!=s->count*sizeof(console_io_input)))
-        return ERROR_INVALID_DATA;
-    if(request->operation==CONSOLE_IO_PRESENT_BARRIER && !s->mode)
-        return ERROR_INVALID_DATA;
-    if(request->operation==CONSOLE_IO_WINDOW_MODAL && (s->mode>1 || !s->count))
-        return ERROR_INVALID_DATA;
-    if ((request->operation==CONSOLE_IO_READ_INPUT || request->operation==CONSOLE_IO_PEEK_INPUT) &&
-        (s->count>CONSOLE_IO_INPUT_CAPACITY || s->mode>CONSOLE_IO_INPUT_RETURNABLE))
-        return ERROR_INVALID_DATA;
-    if(request->operation==CONSOLE_IO_READ_INPUT &&
-        (request->bytes>CONSOLE_IO_INPUT_LIVE_CAPACITY*sizeof(uint64_t) ||
-         request->bytes%sizeof(uint64_t) || (request->bytes && s->mode!=CONSOLE_IO_INPUT_RETURNABLE)))
-        return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_WINDOW_RECT && s->mode>1) return ERROR_INVALID_DATA;
-    if(request->operation==CONSOLE_IO_PREPARE_TEXT_REGION &&
-        (s->width<=0 || s->height<=0 || s->width>SHRT_MAX || s->height>SHRT_MAX || request->bytes))
-        return ERROR_INVALID_DATA;
-    if (request->operation==CONSOLE_IO_CURRENT_FONT && s->mode>1) return ERROR_INVALID_DATA;
-    if (cells && (s->width<=0 || s->height<=0 || s->width>SHRT_MAX || s->height>SHRT_MAX ||
-        (uint64_t)s->width*s->height>CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO) ||
-        (write_cells && request->bytes!=(uint32_t)(s->width*s->height*sizeof(CHAR_INFO)))))
-        return ERROR_INVALID_DATA;
-    if ((request->operation!=CONSOLE_IO_WINDOW_QUERY &&
-        request->operation<CONSOLE_IO_GET_POINTER &&
-        (!coordinate(s->width) || !coordinate(s->height) ||
-        !coordinate(s->x) || !coordinate(s->y) || !coordinate(s->left) ||
-        !coordinate(s->top) || !coordinate(s->right) || !coordinate(s->bottom) ||
-        !coordinate(s->clip_left) || !coordinate(s->clip_top) ||
-        !coordinate(s->clip_right) || !coordinate(s->clip_bottom))) ||
-        s->attribute>UINT16_MAX || s->character>UINT8_MAX ||
-        s->input>1 || s->has_clip>1 || s->cursor_visible>1) return ERROR_INVALID_DATA;
+    if (!valid_payload(request,cells,write_cells)) return ERROR_INVALID_DATA;
     owner->sequence=request->sequence;
     reply->version=CONSOLE_IO_VERSION;
     reply->generation=owner->generation;
@@ -422,13 +416,13 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
         break;
     case CONSOLE_IO_PREPEND_KEYS: {
         typedef BOOL (WINAPI *write_vdm_input)(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
-        write_vdm_input prepend=(write_vdm_input)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),
+        write_vdm_input prepend=owner->prepend_input ? NULL : (write_vdm_input)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),
             "WriteConsoleInputVDMW");
         INPUT_RECORD records[CONSOLE_IO_INPUT_CAPACITY];
         uint64_t receipts[CONSOLE_IO_INPUT_CAPACITY];
         DWORD i;
         if (!prepend && !owner->prepend_input) { SetLastError(ERROR_CALL_NOT_IMPLEMENTED);break; }
-        ZeroMemory(records,sizeof(records));
+        ZeroMemory(records,s->count*sizeof(*records));
         for (i=0;i<s->count;i++) {
             console_io_input wire;
             memcpy(&wire,console_io_request_payload(request)+i*sizeof(wire),sizeof(wire));

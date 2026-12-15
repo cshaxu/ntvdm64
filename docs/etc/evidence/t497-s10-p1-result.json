@@ -1,0 +1,1891 @@
+{
+ "package": "3CDEC8D8-72A9-4A81-BB41-18AE906DB1A0",
+ "review": {
+  "files": {
+   "src/ntcon-exe/console_frontend.c": {
+    "lines": [
+     51,
+     57
+    ],
+    "cf": {
+     "frontend_console_dispatch": [
+      [
+       473,
+       5,
+       260
+      ],
+      [
+       423,
+       5,
+       186
+      ]
+     ],
+     "valid_payload": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       44,
+       1,
+       57
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      287,
+      473,
+      5,
+      260
+     ],
+     [
+      5,
+      270,
+      423,
+      5,
+      186
+     ]
+    ]
+   },
+   "src/ntcon-exe/frontend_session.c": {
+    "lines": [
+     46,
+     42
+    ],
+    "cf": {
+     "frontend_session_prepend_tagged": [
+      [
+       101,
+       5,
+       76
+      ],
+      [
+       81,
+       3,
+       56
+      ]
+     ],
+     "match_receipt": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       15,
+       2,
+       9
+      ]
+     ]
+    },
+    "all": [
+     [
+      68,
+      788,
+      124,
+      5,
+      76
+     ],
+     [
+      69,
+      777,
+      124,
+      5,
+      67
+     ]
+    ]
+   },
+   "test/integration/native-console/ntvwm_geometry_handoff_probe.c": {
+    "lines": [
+     12,
+     8
+    ],
+    "cf": {
+     "wmain": [
+      [
+       48,
+       2,
+       18
+      ],
+      [
+       52,
+       2,
+       20
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      22,
+      48,
+      2,
+      18
+     ],
+     [
+      2,
+      24,
+      52,
+      2,
+      20
+     ]
+    ]
+   },
+   "test/integration/ntcon/console_frontend_test.c": {
+    "lines": [
+     33,
+     40
+    ],
+    "cf": {
+     "main": [
+      [
+       337,
+       3,
+       152
+      ],
+      [
+       330,
+       4,
+       153
+      ]
+     ]
+    },
+    "all": [
+     [
+      11,
+      171,
+      337,
+      3,
+      152
+     ],
+     [
+      11,
+      172,
+      330,
+      4,
+      153
+     ]
+    ]
+   },
+   "test/integration/verify-text-geometry-handoff.mjs": {
+    "lines": [
+     4,
+     2
+    ]
+   },
+   "test/ntcon-exe/console_video_test.c": {
+    "lines": [
+     3,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       100,
+       2,
+       42
+      ],
+      [
+       103,
+       2,
+       44
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      43,
+      100,
+      2,
+      42
+     ],
+     [
+      2,
+      45,
+      103,
+      2,
+      44
+     ]
+    ]
+   }
+  },
+  "component": {
+   "src/ntcon-exe/console_frontend.c": {
+    "lines": [
+     51,
+     57
+    ],
+    "cf": {
+     "frontend_console_dispatch": [
+      [
+       473,
+       5,
+       260
+      ],
+      [
+       423,
+       5,
+       186
+      ]
+     ],
+     "valid_payload": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       44,
+       1,
+       57
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      287,
+      473,
+      5,
+      260
+     ],
+     [
+      5,
+      270,
+      423,
+      5,
+      186
+     ]
+    ]
+   },
+   "src/ntcon-exe/frontend_session.c": {
+    "lines": [
+     46,
+     42
+    ],
+    "cf": {
+     "frontend_session_prepend_tagged": [
+      [
+       101,
+       5,
+       76
+      ],
+      [
+       81,
+       3,
+       56
+      ]
+     ],
+     "match_receipt": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       15,
+       2,
+       9
+      ]
+     ]
+    },
+    "all": [
+     [
+      68,
+      788,
+      124,
+      5,
+      76
+     ],
+     [
+      69,
+      777,
+      124,
+      5,
+      67
+     ]
+    ]
+   },
+   "test/integration/native-console/ntvwm_geometry_handoff_probe.c": {
+    "lines": [
+     12,
+     8
+    ],
+    "cf": {
+     "wmain": [
+      [
+       48,
+       2,
+       18
+      ],
+      [
+       52,
+       2,
+       20
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      22,
+      48,
+      2,
+      18
+     ],
+     [
+      2,
+      24,
+      52,
+      2,
+      20
+     ]
+    ]
+   },
+   "test/integration/ntcon/console_frontend_test.c": {
+    "lines": [
+     33,
+     40
+    ],
+    "cf": {
+     "main": [
+      [
+       337,
+       3,
+       152
+      ],
+      [
+       330,
+       4,
+       153
+      ]
+     ]
+    },
+    "all": [
+     [
+      11,
+      171,
+      337,
+      3,
+      152
+     ],
+     [
+      11,
+      172,
+      330,
+      4,
+      153
+     ]
+    ]
+   },
+   "test/integration/verify-text-geometry-handoff.mjs": {
+    "lines": [
+     4,
+     2
+    ]
+   },
+   "test/ntcon-exe/console_video_test.c": {
+    "lines": [
+     3,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       100,
+       2,
+       42
+      ],
+      [
+       103,
+       2,
+       44
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      43,
+      100,
+      2,
+      42
+     ],
+     [
+      2,
+      45,
+      103,
+      2,
+      44
+     ]
+    ]
+   }
+  },
+  "pe": {
+   "assets/release/ntcon.exe": [
+    {
+     "file": 424448,
+     "image": 442368,
+     ".text": 195504,
+     ".rdata": 209266,
+     ".data": 7960
+    },
+    {
+     "file": 424448,
+     "image": 442368,
+     ".text": 195424,
+     ".rdata": 209338,
+     ".data": 7960
+    }
+   ]
+  }
+ },
+ "grid": {
+  "geom-old": {
+   "cases": [
+    {
+     "rows": 22,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n798\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 25,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,224 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n880\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 28,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,227 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n07D\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 43,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,242 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n8FF\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 50,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,249 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n247\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    }
+   ],
+   "inputs": [
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\geom-old\\GEOMH.EXE",
+     "sha256": "697EC468E375D8925BF263F832B81827E0CA87E990E2D61343DC8B152E9BE955"
+    },
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\geom-old\\GRID.COM",
+     "sha256": "A03E5DDB80B9C70ADE391FF277D3C6FC3654BF423834BBD1047A305915645313"
+    }
+   ]
+  },
+  "geometry": {
+   "cases": [
+    {
+     "rows": 22,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nFDD\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 25,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,224 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nDDD\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 28,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,227 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nC2A\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 43,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,242 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n0BC\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    },
+    {
+     "rows": 50,
+     "passed": false,
+     "launcherExit": "0x00000001",
+     "cycles": 0,
+     "children": 2,
+     "failure": "FAIL line=61 error=0",
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,249 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n077\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "FAIL line=61 error=0"
+     ]
+    }
+   ],
+   "inputs": [
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\geometry\\GEOMH.EXE",
+     "sha256": "697EC468E375D8925BF263F832B81827E0CA87E990E2D61343DC8B152E9BE955"
+    },
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\geometry\\GRID.COM",
+     "sha256": "A03E5DDB80B9C70ADE391FF277D3C6FC3654BF423834BBD1047A305915645313"
+    }
+   ]
+  },
+  "base-grid": {
+   "cases": [
+    {
+     "rows": 22,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nFA1\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=22 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,21 buffer=80x22",
+      "CHILD arguments=\"O:\\tmp\\nFA1\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=22 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,21 buffer=80x22",
+      "CHILD arguments=\"O:\\tmp\\nFA1\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=22 logical-grid=yes native-child=yes",
+      "PASS rows=22 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 25,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,224 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nEC1\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=25 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,24 buffer=80x25",
+      "CHILD arguments=\"O:\\tmp\\nEC1\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=25 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,24 buffer=80x25",
+      "CHILD arguments=\"O:\\tmp\\nEC1\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=25 logical-grid=yes native-child=yes",
+      "PASS rows=25 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 28,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,227 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n21F\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=28 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,27 buffer=80x28",
+      "CHILD arguments=\"O:\\tmp\\n21F\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=28 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,27 buffer=80x28",
+      "CHILD arguments=\"O:\\tmp\\n21F\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=28 logical-grid=yes native-child=yes",
+      "PASS rows=28 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 43,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,242 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n3CD\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=43 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,42 buffer=80x43",
+      "CHILD arguments=\"O:\\tmp\\n3CD\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=43 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,42 buffer=80x43",
+      "CHILD arguments=\"O:\\tmp\\n3CD\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=43 logical-grid=yes native-child=yes",
+      "PASS rows=43 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 50,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,249 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n0DC\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=50 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,49 buffer=80x50",
+      "CHILD arguments=\"O:\\tmp\\n0DC\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=50 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,49 buffer=80x50",
+      "CHILD arguments=\"O:\\tmp\\n0DC\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=50 logical-grid=yes native-child=yes",
+      "PASS rows=50 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    }
+   ],
+   "inputs": [
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\base-grid\\GEOMH.EXE",
+     "sha256": "C177494F535D0F3FB96EEEC98E4857497F2BB97443DB36565001A52DECB7F104"
+    },
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\base-grid\\GRID.COM",
+     "sha256": "A03E5DDB80B9C70ADE391FF277D3C6FC3654BF423834BBD1047A305915645313"
+    }
+   ]
+  },
+  "runtime-grid": {
+   "cases": [
+    {
+     "rows": 22,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n966\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=22 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,21 buffer=80x22",
+      "CHILD arguments=\"O:\\tmp\\n966\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=22 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,21 buffer=80x22",
+      "CHILD arguments=\"O:\\tmp\\n966\\tests\\GRID.COM\" 22 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x22 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=22 logical-grid=yes native-child=yes",
+      "PASS rows=22 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 25,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,224 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n9CE\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=25 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,24 buffer=80x25",
+      "CHILD arguments=\"O:\\tmp\\n9CE\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=25 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,24 buffer=80x25",
+      "CHILD arguments=\"O:\\tmp\\n9CE\\tests\\GRID.COM\" 25 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x25 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=25 logical-grid=yes native-child=yes",
+      "PASS rows=25 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 28,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,227 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n844\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=28 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,27 buffer=80x28",
+      "CHILD arguments=\"O:\\tmp\\n844\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=28 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,27 buffer=80x28",
+      "CHILD arguments=\"O:\\tmp\\n844\\tests\\GRID.COM\" 28 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x28 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=28 logical-grid=yes native-child=yes",
+      "PASS rows=28 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 43,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,242 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\nAAA\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=43 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,42 buffer=80x43",
+      "CHILD arguments=\"O:\\tmp\\nAAA\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=43 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,42 buffer=80x43",
+      "CHILD arguments=\"O:\\tmp\\nAAA\\tests\\GRID.COM\" 43 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x43 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=43 logical-grid=yes native-child=yes",
+      "PASS rows=43 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    },
+    {
+     "rows": 50,
+     "passed": true,
+     "launcherExit": "0x00000000",
+     "cycles": 3,
+     "children": 9,
+     "fixture": [
+      "BEFORE cycle=0 view=0,200,79,249 buffer=80x1000",
+      "CHILD arguments=\"O:\\tmp\\n2C0\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=0 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=0 rows=50 logical-grid=yes native-child=yes",
+      "BEFORE cycle=1 view=0,0,79,49 buffer=80x50",
+      "CHILD arguments=\"O:\\tmp\\n2C0\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=1 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=1 rows=50 logical-grid=yes native-child=yes",
+      "BEFORE cycle=2 view=0,0,79,49 buffer=80x50",
+      "CHILD arguments=\"O:\\tmp\\n2C0\\tests\\GRID.COM\" 50 result=0",
+      "CHILD arguments=command.com /c mem.exe result=0",
+      "GRID cycle=2 size=80x50 old-row-retained=0",
+      "CHILD arguments=cmd.exe /d /c echo NATIVE-CHAIN-CONTINUED result=0",
+      "AFTER cycle=2 rows=50 logical-grid=yes native-child=yes",
+      "PASS rows=50 cycles=3 real-DOS-MEM=yes real-native-child=yes logical-grid=yes"
+     ]
+    }
+   ],
+   "inputs": [
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\runtime-grid\\GEOMH.EXE",
+     "sha256": "C177494F535D0F3FB96EEEC98E4857497F2BB97443DB36565001A52DECB7F104"
+    },
+    {
+     "copy": "O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\runtime-grid\\GRID.COM",
+     "sha256": "A03E5DDB80B9C70ADE391FF277D3C6FC3654BF423834BBD1047A305915645313"
+    }
+   ]
+  }
+ },
+ "mouse": [
+  {
+   "name": "count",
+   "marker": "CURSOR-COUNT-PASS",
+   "exit": 0,
+   "retiredSource": false,
+   "programSha256": "11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662"
+  },
+  {
+   "name": "video",
+   "marker": "CURSOR-VIDEO-PASS",
+   "exit": 0,
+   "retiredSource": false,
+   "programSha256": "642B672E5D8087E761B6E1616214BDFC3A5661916211F6494CC27C1A0CA45955"
+  },
+  {
+   "name": "text",
+   "marker": "CURSOR-TEXT-PASS",
+   "exit": 0,
+   "retiredSource": false,
+   "programSha256": "D918F3877A74A0137BDB41620A8A2AF7873041D0ED0351E4DAE73B76A5E87A2D"
+  },
+  {
+   "name": "move",
+   "marker": "WINDOW-MOUSE-PASS",
+   "exit": 0,
+   "retiredSource": false,
+   "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+   "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820"
+  },
+  {
+   "name": "retire",
+   "marker": "WINDOW-MOUSE-PASS",
+   "exit": 0,
+   "retiredSource": true,
+   "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+   "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820"
+  },
+  {
+   "name": "burst",
+   "marker": "WINDOW-MOUSE-PASS",
+   "exit": 0,
+   "burst": 1000,
+   "retiredSource": false,
+   "inputSinkAcknowledged": true,
+   "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+   "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820"
+  },
+  {
+   "name": "burst-retire",
+   "marker": "WINDOW-MOUSE-PASS",
+   "exit": 0,
+   "burst": 1000,
+   "retiredSource": true,
+   "inputSinkAcknowledged": true,
+   "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+   "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820"
+  },
+  {
+   "name": "latency",
+   "marker": "WINDOW-MOUSE-PASS",
+   "exit": 0,
+   "burst": 200,
+   "retiredSource": false,
+   "inputSinkAcknowledged": true,
+   "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+   "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820"
+  }
+ ],
+ "bench": {
+  "old": [
+   63.4096,
+   61.7622,
+   58.7381,
+   64.1529,
+   64.3667,
+   58.3966,
+   60.0343,
+   53.636,
+   60.5823,
+   52.7092
+  ],
+  "new": [
+   40.3394,
+   57.8919,
+   52.8836,
+   53.7229,
+   58.4192,
+   56.2145,
+   50.4085,
+   50.1623,
+   53.146,
+   48.5228
+  ]
+ },
+ "tests": {
+  "oldvideo": [
+   0,
+   "PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds, identity and teardown; no Window rendering claim\r\n",
+   ""
+  ],
+  "oldfrontend": [
+   0,
+   "",
+   "private Console frontend test exit=0\r\n"
+  ],
+  "newvideo": [
+   0,
+   "PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds, identity and teardown; no Window rendering claim\r\n",
+   ""
+  ],
+  "newfrontend": [
+   0,
+   "",
+   "private Console frontend test exit=0\r\n"
+  ]
+ },
+ "lifetime": [
+  [
+   "private Console font=4x6 maximum=320x121\\nPASS native viewport metadata preserves storage/last-row cursor; explicit TUI shrink remains valid",
+   "PASS native logical/physical 80x30 -> 80x25 projection, repeat, shrink/grow, cells/cursor and invalid rectangle",
+   "PASS native viewport metadata preserves storage/last-row cursor; explicit TUI shrink remains valid",
+   "PASS native logical/physical 80x30 -> 80x28 projection, repeat, shrink/grow, cells/cursor and invalid rectangle",
+   "PASS ten original VGA height thresholds; cursor-containing row retention and blank growth",
+   "PASS title handoff: root, nested owner, restored owner and parked root",
+   "PASS RPC-only activation and exact text-region request: retired peer activation rejected, inactive denied, invalid geometry preserves state",
+   "PASS standalone text kind=0 styled=0 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=0 styled=1 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=1 styled=0 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=1 styled=1 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner",
+   "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner",
+   "PASS real pipe EOF aborts unpublished channel grid without replacing committed cells",
+   "PASS real pipe EOF aborts unpublished channel grid without replacing committed cells",
+   "channel handles before=429 after=429",
+   "PASS sole-channel binding: immediate conflict rejection, ordered input, stale isolation and stable handles=429",
+   "PASS private Console handoff fixture"
+  ],
+  [
+   "private Console font=4x6 maximum=320x121\\nPASS native viewport metadata preserves storage/last-row cursor; explicit TUI shrink remains valid",
+   "PASS native logical/physical 80x30 -> 80x25 projection, repeat, shrink/grow, cells/cursor and invalid rectangle",
+   "PASS native viewport metadata preserves storage/last-row cursor; explicit TUI shrink remains valid",
+   "PASS native logical/physical 80x30 -> 80x28 projection, repeat, shrink/grow, cells/cursor and invalid rectangle",
+   "PASS ten original VGA height thresholds; cursor-containing row retention and blank growth",
+   "PASS title handoff: root, nested owner, restored owner and parked root",
+   "PASS RPC-only activation and exact text-region request: retired peer activation rejected, inactive denied, invalid geometry preserves state",
+   "PASS standalone text kind=0 styled=0 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=0 styled=1 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=1 styled=0 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS standalone text kind=1 styled=1 committed glyph/attribute, optional underline and malformed-style preservation",
+   "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner",
+   "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner",
+   "PASS real pipe EOF aborts unpublished channel grid without replacing committed cells",
+   "PASS real pipe EOF aborts unpublished channel grid without replacing committed cells",
+   "channel handles before=433 after=433",
+   "PASS sole-channel binding: immediate conflict rejection, ordered input, stale isolation and stable handles=433",
+   "PASS private Console handoff fixture"
+  ]
+ ],
+ "validation": [
+  "accept=324131 reject=695869",
+  "accept=324131 reject=695869"
+ ],
+ "inputs": {
+  "src/ntcon-exe/console_frontend.c": "c2cad5141aa72e74a09e719516d809df7480b5bfcca668f17b2e9c7b8f781f35",
+  "src/ntcon-exe/frontend_session.c": "69fc188a23aaf1e793a71ddc805d8ee734a17b678a876ee1a408a62aa97ca774",
+  "test/integration/ntcon/console_frontend_test.c": "11f169a7d60894086d3813ecfed104b9c251705c9a603373906630b724cae9fe",
+  "test/ntcon-exe/console_video_test.c": "9005c5b450f26a8fac37760678a83fda401c41e62aae1d66ca9f4fd7dc7b9f90",
+  "test/integration/native-console/ntvwm_geometry_handoff_probe.c": "fc10f74fb9d9bb17d33272859e66709e8fbb536093e97d6e3026830e0074276e",
+  "test/integration/verify-text-geometry-handoff.mjs": "4064c91c1460e037653598a791cede847b1e1fd857547c58824c7d7981b4131e"
+ },
+ "unit": {
+  "cpuProfiles": [
+   "spc486",
+   "spc386"
+  ],
+  "passed": true,
+  "suites": [
+   {
+    "name": "test-support",
+    "status": "passed",
+    "buildMs": 0,
+    "preparationMs": 6,
+    "executionMs": 2211,
+    "runs": 43,
+    "cpuProfile": "spc486",
+    "elapsedMs": 2403
+   },
+   {
+    "name": "ctest",
+    "status": "passed",
+    "buildMs": 12344,
+    "preparationMs": 709,
+    "executionMs": 11266,
+    "runs": 168,
+    "cpuProfile": "spc486",
+    "elapsedMs": 24497
+   },
+   {
+    "name": "addon",
+    "status": "passed",
+    "buildMs": 39075,
+    "preparationMs": 2,
+    "executionMs": 53405,
+    "runs": 33,
+    "cpuProfile": "spc486",
+    "elapsedMs": 92672
+   },
+   {
+    "name": "native-contracts",
+    "status": "passed",
+    "buildMs": 34568,
+    "preparationMs": 75,
+    "executionMs": 24956,
+    "runs": 200,
+    "cpuProfile": "spc486",
+    "elapsedMs": 59761
+   },
+   {
+    "name": "host-objects",
+    "status": "passed",
+    "buildMs": 85710,
+    "preparationMs": 29,
+    "executionMs": 36981,
+    "runs": 278,
+    "cpuProfile": "spc486",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+     "ninjaSha256": "3DF3BAB35186C4728CC9C688973EF7D0B1C67CCE91C627842968BCEF96E07F2E"
+    },
+    "elapsedMs": 122942
+   },
+   {
+    "name": "cpu-ctest-spc386",
+    "status": "passed",
+    "buildMs": 17534,
+    "preparationMs": 789,
+    "executionMs": 16938,
+    "runs": 168,
+    "cpuProfile": "spc386",
+    "elapsedMs": 35709
+   },
+   {
+    "name": "cpu-native-spc386",
+    "status": "passed",
+    "buildMs": 69453,
+    "preparationMs": 36,
+    "executionMs": 10205,
+    "runs": 106,
+    "cpuProfile": "spc386",
+    "elapsedMs": 79916
+   },
+   {
+    "name": "cpu-host-spc386",
+    "status": "passed",
+    "buildMs": 23009,
+    "preparationMs": 8,
+    "executionMs": 7892,
+    "runs": 79,
+    "cpuProfile": "spc386",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+     "ninjaSha256": "03AEEC1E1929C44D210CD4E00B73FBEA013946EFF71F0BB40B32E54D2BB2AB6B"
+    },
+    "elapsedMs": 31086
+   }
+  ],
+  "preparationMs": 1788,
+  "buildMs": 281693,
+  "executionMs": 163854,
+  "elapsedMs": 356553
+ },
+ "attempts": [
+  {
+   "Suite": "Full",
+   "ElapsedMs": 626727,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [],
+   "UnitsOmitted": true,
+   "PreparationMs": 38693,
+   "Gates": [
+    {
+     "Gate": "guest-media",
+     "StartMs": 51460,
+     "ElapsedMs": 17034,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-monitor",
+     "StartMs": 60971,
+     "ElapsedMs": 15061,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "console-input-batch",
+     "StartMs": 60933,
+     "ElapsedMs": 31827,
+     "CleanupMs": 194,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdm-export-ordinals",
+     "StartMs": 92954,
+     "ElapsedMs": 675,
+     "CleanupMs": 152,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdmd-live",
+     "StartMs": 76033,
+     "ElapsedMs": 34046,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rpc",
+     "StartMs": 93782,
+     "ElapsedMs": 27371,
+     "CleanupMs": 157,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-frontiers",
+     "StartMs": 60856,
+     "ElapsedMs": 69193,
+     "CleanupMs": 162,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-gui",
+     "StartMs": 121311,
+     "ElapsedMs": 25709,
+     "CleanupMs": 204,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "version-negatives",
+     "StartMs": 147225,
+     "ElapsedMs": 3931,
+     "CleanupMs": 364,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "strict-dir",
+     "StartMs": 151521,
+     "ElapsedMs": 12262,
+     "CleanupMs": 197,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 68497,
+     "ElapsedMs": 125068,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s10-p1\\gates\\commands\\006-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Console-17",
+     "StartMs": 130212,
+     "ElapsedMs": 67605,
+     "CleanupMs": 358,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "modern-edit-return",
+     "StartMs": 163981,
+     "ElapsedMs": 41354,
+     "CleanupMs": 257,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-audio",
+     "StartMs": 68546,
+     "ElapsedMs": 139592,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "cooked-return",
+     "StartMs": 205594,
+     "ElapsedMs": 43515,
+     "CleanupMs": 177,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rapid-relaunch",
+     "StartMs": 249287,
+     "ElapsedMs": 7358,
+     "CleanupMs": 182,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-install-drivers",
+     "StartMs": 110080,
+     "ElapsedMs": 147118,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Window-17",
+     "StartMs": 198177,
+     "ElapsedMs": 62436,
+     "CleanupMs": 325,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "interactive-relaunch",
+     "StartMs": 256828,
+     "ElapsedMs": 9066,
+     "CleanupMs": 182,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "session-isolation",
+     "StartMs": 266077,
+     "ElapsedMs": 11305,
+     "CleanupMs": 171,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-standard",
+     "StartMs": 193569,
+     "ElapsedMs": 109360,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-redirector-netapi",
+     "StartMs": 257199,
+     "ElapsedMs": 46640,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 277554,
+     "ElapsedMs": 37193,
+     "CleanupMs": 145,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "keyb-tsr-exit",
+     "StartMs": 314892,
+     "ElapsedMs": 8620,
+     "CleanupMs": 164,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "nested-window-handoff",
+     "StartMs": 323678,
+     "ElapsedMs": 10690,
+     "CleanupMs": 139,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos4gw-nesticle",
+     "StartMs": 334507,
+     "ElapsedMs": 21772,
+     "CleanupMs": 159,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-vdd-devices",
+     "StartMs": 303839,
+     "ElapsedMs": 52600,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 208139,
+     "ElapsedMs": 159973,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "patch-relocation",
+     "StartMs": 356440,
+     "ElapsedMs": 16929,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "mixed-batch-hooks",
+     "StartMs": 373370,
+     "ElapsedMs": 52215,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-native-launch",
+     "StartMs": 425586,
+     "ElapsedMs": 32029,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-sol-options",
+     "StartMs": 457616,
+     "ElapsedMs": 35656,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 368112,
+     "ElapsedMs": 258459,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 501736,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "compat95-version",
+    "compat95-xms",
+    "fatcmp95",
+    "guest-lfn",
+    "win30-enhanced"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 34976,
+   "Gates": [
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 45547,
+     "ElapsedMs": 100001,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-version",
+     "StartMs": 145550,
+     "ElapsedMs": 109252,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-xms",
+     "StartMs": 254803,
+     "ElapsedMs": 27797,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "fatcmp95",
+     "StartMs": 282601,
+     "ElapsedMs": 179699,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-lfn",
+     "StartMs": 462301,
+     "ElapsedMs": 38923,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  }
+ ],
+ "input95": {
+  "source": "O:/W95C/WINDOWS",
+  "count": 1086,
+  "overridesBeforeAfter": {
+   "SYSTEM.DAT": [
+    "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf"
+   ],
+   "SYSTEM.INI": [
+    "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+   ],
+   "USER.DAT": [
+    "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+    "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037"
+   ]
+  }
+ },
+ "publication": [
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "NTVDMD.DLL",
+   "1FF62CCC1898D01F83CB6BB5CF44DDA305313BB2B2C5CF89C1E6FA3AA40DF4C0"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VJOY.DLL",
+   "0D23A2C6DA840F086A7AC779DC25DB3F70FEA83D21387D4BC0F66812E17B1B42"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VCDEX.DLL",
+   "1F4B2651E87D8ACF5A2396B72836B36A3A1F29E14AA2A58111E06BFFC6A2885B"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "run16.exe",
+   "77A0A1767D89917F49D10EE844C56C2E0F08B190341763257B8DF41EA870D575"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntsrv.exe",
+   "776ADEE2E153FD6ED13CBB2D425A63A23570EDF1A21E5D9409DF61F3B9670763"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntcon.exe",
+   "54BDEAA6457C6896B24BADADD33B3B3DE751A91DB12BC63AC09BF6983CE64E70"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvdm.exe",
+   "87D919F84FFEAC4015B7B052E063602FCDAE437599CE34E47B746AB749A0CD06"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvwm.exe",
+   "123B95AEB2DE5CDDD9DE126F82E3864BB0B7894B9F65F6184AF2E0444E474442"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntmon.exe",
+   "6B5B18FCF0EA77E6708353E3B12B4050C5E466F6C5579CE499715C933FFE2C07"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "WOW32.DLL",
+   "F4D07F783022173FEF7F08FFC20490034BBBD9E3D7FC8826EF9579BCF1D08F48"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VDMREDIR.DLL",
+   "9DAA505F348EBB0B19154DBD9A3C1238D6DD443AC5DD039E903840AAD708F8DD"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook32.dll",
+   "84EB05FCEA2D9D52F15A15E625A3B156ED3457442094D86F945AD0AE7CA416F6"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook64.dll",
+   "312166A72F4DA81815BB84D09BBD9295EBFDC84D9B76D7FAFAFDED06D9F78727"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "product-system32-manifest.json",
+   "7A90A97EF72EA67C3C6F64CA15D9B05F179055678FFB0290DDCF353DE88279A5"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "release-manifest.json",
+   "7A90A97EF72EA67C3C6F64CA15D9B05F179055678FFB0290DDCF353DE88279A5"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "NTVDMD.DLL",
+   "1FF62CCC1898D01F83CB6BB5CF44DDA305313BB2B2C5CF89C1E6FA3AA40DF4C0"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VJOY.DLL",
+   "0D23A2C6DA840F086A7AC779DC25DB3F70FEA83D21387D4BC0F66812E17B1B42"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VCDEX.DLL",
+   "1F4B2651E87D8ACF5A2396B72836B36A3A1F29E14AA2A58111E06BFFC6A2885B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "run16.exe",
+   "77A0A1767D89917F49D10EE844C56C2E0F08B190341763257B8DF41EA870D575"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntsrv.exe",
+   "776ADEE2E153FD6ED13CBB2D425A63A23570EDF1A21E5D9409DF61F3B9670763"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntcon.exe",
+   "54BDEAA6457C6896B24BADADD33B3B3DE751A91DB12BC63AC09BF6983CE64E70"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvdm.exe",
+   "87D919F84FFEAC4015B7B052E063602FCDAE437599CE34E47B746AB749A0CD06"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvwm.exe",
+   "123B95AEB2DE5CDDD9DE126F82E3864BB0B7894B9F65F6184AF2E0444E474442"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntmon.exe",
+   "6B5B18FCF0EA77E6708353E3B12B4050C5E466F6C5579CE499715C933FFE2C07"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "WOW32.DLL",
+   "F4D07F783022173FEF7F08FFC20490034BBBD9E3D7FC8826EF9579BCF1D08F48"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VDMREDIR.DLL",
+   "9DAA505F348EBB0B19154DBD9A3C1238D6DD443AC5DD039E903840AAD708F8DD"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook32.dll",
+   "84EB05FCEA2D9D52F15A15E625A3B156ED3457442094D86F945AD0AE7CA416F6"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook64.dll",
+   "312166A72F4DA81815BB84D09BBD9295EBFDC84D9B76D7FAFAFDED06D9F78727"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "product-system32-manifest.json",
+   "7A90A97EF72EA67C3C6F64CA15D9B05F179055678FFB0290DDCF353DE88279A5"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "release-manifest.json",
+   "7A90A97EF72EA67C3C6F64CA15D9B05F179055678FFB0290DDCF353DE88279A5"
+  ]
+ ]
+}

@@ -228,52 +228,45 @@ int main(void)
     memcpy(request.data,"S36-NESTED-CMD",request.bytes);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         published_titles==1 && !strcmp(last_published_title,"S36-NESTED-CMD"));
-    operation(&owner,CONSOLE_IO_GET_TITLE_A);request.state.count=CONSOLE_IO_TILE_BYTES+1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_SET_POINTER_CLIP);request.state.has_clip=2;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_SET_POINTER);request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_READ_INPUT);
-    request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.bytes=(CONSOLE_IO_INPUT_LIVE_CAPACITY+1)*sizeof(uint64_t);
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.bytes=sizeof(uint64_t);request.state.mode=0;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_PEEK_INPUT);request.bytes=sizeof(uint64_t);
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_CURRENT_FONT);request.state.mode=2;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_FONT_SIZE);request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_GET_DISPLAY_MODE);request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_SET_DISPLAY_MODE);request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_CODE_PAGE);request.state.input=2;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.state.input=0;request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.bytes=0;
+    {
+        static const struct {DWORD op,bytes;console_io_state state;} invalid[]={
+            {CONSOLE_IO_GET_TITLE_A,0,{.count=CONSOLE_IO_TILE_BYTES+1}},
+            {CONSOLE_IO_SET_POINTER_CLIP,0,{.has_clip=2}},
+            {CONSOLE_IO_SET_POINTER,1},
+            {CONSOLE_IO_READ_INPUT,1,{.mode=CONSOLE_IO_INPUT_RETURNABLE}},
+            {CONSOLE_IO_READ_INPUT,(CONSOLE_IO_INPUT_LIVE_CAPACITY+1)*sizeof(uint64_t),
+                {.mode=CONSOLE_IO_INPUT_RETURNABLE}},
+            {CONSOLE_IO_READ_INPUT,sizeof(uint64_t)},
+            {CONSOLE_IO_PEEK_INPUT,sizeof(uint64_t)},
+            {CONSOLE_IO_CURRENT_FONT,0,{.mode=2}},
+            {CONSOLE_IO_FONT_SIZE,1},
+            {CONSOLE_IO_GET_DISPLAY_MODE,1},
+            {CONSOLE_IO_SET_DISPLAY_MODE,1},
+            {CONSOLE_IO_CODE_PAGE,0,{.input=2}},
+            {CONSOLE_IO_CODE_PAGE,1},
+            {CONSOLE_IO_READ_CELLS_W,1,{.width=1,.height=1}},
+            {CONSOLE_IO_PREPARE_TEXT_REGION,1,{.width=1,.height=1}},
+            {CONSOLE_IO_WRITE_CELLS_W,4,{.width=80,.height=50}},
+            {CONSOLE_IO_WRITE_CELLS_W,4,{.width=32767,.height=32767}},
+            {CONSOLE_IO_READ_CELLS_W,0,{.width=-1,.height=1}},
+            {CONSOLE_IO_PREPEND_KEYS,1,{.count=1}},
+            {CONSOLE_IO_PREPEND_KEYS,1,{.count=CONSOLE_IO_INPUT_CAPACITY+1}}
+        };
+        DWORD sequence=owner.sequence;
+        for(size_t i=0;i<ARRAYSIZE(invalid);++i) {
+            operation(&owner,invalid[i].op);
+            request.state=invalid[i].state;request.bytes=invalid[i].bytes;
+            CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
+            CHECK(owner.sequence==sequence);
+        }
+    }
+    operation(&owner,CONSOLE_IO_CODE_PAGE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         reply.state.count==GetConsoleOutputCP());
     operation(&owner,CONSOLE_IO_CODE_PAGE);request.state.input=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         reply.state.count==GetConsoleCP());
-    operation(&owner,CONSOLE_IO_WRITE_CELLS_W);
-    request.state.width=80;request.state.height=50;request.bytes=4;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.state.height=32767;request.state.width=32767;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    operation(&owner,CONSOLE_IO_READ_CELLS_W);
-    request.state.width=-1;request.state.height=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     operation(&owner,CONSOLE_IO_PREPEND_KEYS);
-    request.state.count=1;request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-    request.state.count=CONSOLE_IO_INPUT_CAPACITY+1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.state.count=1;request.bytes=sizeof(console_io_input);
     memset(request.data,0,request.bytes); /* Not a KEY_EVENT: no partial write. */
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&

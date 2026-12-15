@@ -28,6 +28,9 @@ int main(void)
     memcpy(request.data,&description,sizeof(description)); request.bytes=sizeof(description);
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,1)==0 && reply.result);
     REQUIRE(!owner.video.pixels && owner.video.pending);
+    request.bytes=0;
+    REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_DATA,1)==ERROR_INVALID_DATA);
+    REQUIRE(owner.sequence==1 && !owner.video.pixels && owner.video.pending);
     for(offset=0;offset<64000;offset+=count) {
         count=64000-offset; if(count>CONSOLE_IO_TILE_BYTES) count=CONSOLE_IO_TILE_BYTES;
         request.bytes=count; request.state.count=offset;
