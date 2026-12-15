@@ -13,7 +13,9 @@ turn static audit closure into product/runtime completion. Every candidate
 proposal applies that rule before adding a mirror difference or adapter. The
 active-packet transition does not change any candidate's proposed scope.
 
-No unadmitted candidates remain.
+| Remaining stable order | Candidate implementation package | Proposal |
+| --- | --- | --- |
+| 1 | Windows 9x driver consolidation and naming — group ten files into four components with eight release files, preserving Setup and installed launch on Windows 95, 98, 98 SE and Me. | [Proposal](../proposals/proposal-win9x-driver-consolidation-001.md) |
 
 ## Historical dispositions
 
