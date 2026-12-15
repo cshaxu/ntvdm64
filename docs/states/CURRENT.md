@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S8** — LFN namespace and handle ownership.
+**Active: M0 T498 S9** — Timer registration and release.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S8, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S9, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
 | Admission And Approval | Owner authorized autonomous T498 execution. Keep the release interface. |
-| Objective | LFN namespace and handle ownership. |
+| Objective | Timer registration and release. |
 | Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | Previous delivery d29a27e8bc. |
-| Files And ABI Surface | LFN VDD, contract tests and release metadata. |
+| Reference Baseline | Previous delivery bc5fdf7fab. |
+| Files And ABI Surface | Timer VxD, fixture and manifest. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Run native contract, addon suite and guest file operations. |
+| Verification | Run addon suite, failure retries and isolated QPC measurements. |
 | Expected Markers | Preserve published interfaces and observable behavior. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
 | Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
 | Stop Conditions | Unexpected behavior or lost resources. |
-| Exit Criteria | Publish qualified addon changes and identify remaining guest gates. |
+| Exit Criteria | Retain the qualified binary after failed Me trials. Deliver regression tests and evidence. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
 | Similar-Issue Sweep | Inspect related acquisition and failure paths and matching fixtures. |
+
+[Timer lifetime](../etc/evidence/t498-s9-timer.md) records results and limits.
+
+## S8 Closure Record
+
+Delivered at bc5fdf7fab.
 
 [LFN namespace](../etc/evidence/t498-s8-namespace.md) records results and limits.
 
