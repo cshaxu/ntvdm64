@@ -2,140 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T497 S25** — Code architecture and performance optimization
+**Active: M0 T498 S1** — Windows 9x driver decomposition and baseline review.
 
-S25 covers compat and corresponding tests. Follow the
-[three-group schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order)
-in order. All groups cover project src and test code outside mirrors, NXVM
-and addons. Windows 9x driver consolidation belongs to the separate worktree.
+[T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
+The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
+
+[T496 closed](../history/m0-t496-closure.md). The owner confirmed all
+manual acceptance, including the S13 fresh-install and cold-boot scope.
+[S12](../history/m0-t496-s12-closure.md) records the refresh tests.
 
 ## Active Packet
 
 | Field | Scope |
-|---|---|
-| Identifier Mode | M0 T497 S25, Ordinary Mode. Group two, layer B. |
-| Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
-| Admission And Approval | Owner admitted group two on 2026-12-15, products inward. S24 closed. |
-| Objective | Review bindings, adapters, conversions and redundant state across subsystems. Verify typed providers, exceptional returns and absence of outward imports. Reduce code size, coupling, complexity and repeated work. Reorganize by ownership. |
-| Non-goals | Exclude mirrors, addons and NXVM. Keep endpoint policy at the owner. |
-| Reference Baseline | S24 P1 published C87F6389. See [S24](../history/m0-t497-s24-closure.md). |
-| Files And ABI Surface | compat, their tests and matching inner owners for demonstrated reuse. Preserve external ABI, error codes and ownership. |
-| Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
-| Verification | Trace headers and providers. Paired behavior, cost, integration fixtures, cached build, publication and complete units. Full at 30 production files and S closure. |
-| Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
-| Asset Needs | Cached host build and verified publication. Use isolated identified packages for runtime work. |
-| Reporting Requirements | Self-audit each batch and component. Count decoupling, layers, per-function complexity, redundant checks, line changes, file splits and consolidation. Report measured effects and unresolved issues. No speed claim from complexity or a microbenchmark alone. |
-| Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | Review S25 scope and tests. Record transfers, rejected candidates, net effects and Large delivery. |
-| Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize horizontal relationships from outer to inner layers and finally the integrated system. |
-| Similar-Issue Sweep | Compare peer protocols, error paths, ownership and repeated conversions before moving code. |
-
-## S22 Closure Record
-
-[Layer F](../history/m0-t497-s22-closure.md) closed after [P1 Full](../etc/evidence/t497-s22-p1.md).
-
-## S23 Closure Record
-
-[Layer E](../history/m0-t497-s23-closure.md) closed after [P1 Full](../etc/evidence/t497-s23-p1.md).
-
-## S24 Closure Record
-
-[Layer D](../history/m0-t497-s24-closure.md) closed after [P1 Full](../etc/evidence/t497-s24-p1.md).
-
-## S9 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S8 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S7 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S6 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S21 Closure Record
-
-[wow32-dll](../history/m0-t497-s21-closure.md) closed after [P1 Full](../etc/evidence/t497-s21-p1.md).
-
-## S20 Closure Record
-
-[worker-base](../history/m0-t497-s20-closure.md) closed after [P1 Full](../etc/evidence/t497-s20-p1.md).
-
-## S19 Closure Record
-
-[vjoy-dll](../history/m0-t497-s19-closure.md) closed after [P1 Full](../etc/evidence/t497-s19-p1.md).
-
-## S18 Closure Record
-
-[vdmredir-dll](../history/m0-t497-s18-closure.md) closed after [P1 Full](../etc/evidence/t497-s18-p1.md).
-
-## S17 Closure Record
-
-[run16-exe](../history/m0-t497-s17-closure.md) closed after [P1 Full](../etc/evidence/t497-s17-p1.md).
-
-## S16 Closure Record
-
-[ntvwm-exe](../history/m0-t497-s16-closure.md) closed after [P1 Full](../etc/evidence/t497-s16-p1.md).
-
-## S15 Closure Record
-
-[ntvdmd-dll](../history/m0-t497-s15-closure.md) closed after [P1 Full](../etc/evidence/t497-s15-p1.md).
-
-## S14 Closure Record
-
-[ntvdm-exe](../history/m0-t497-s14-closure.md) closed after [P1 Full](../etc/evidence/t497-s14-p1.md).
-
-## S13 Closure Record
-
-[ntsrv-exe](../history/m0-t497-s13-closure.md) closed after [P1 Full](../etc/evidence/t497-s13-p1.md).
-
-## S12 Closure Record
-
-[ntmon-exe](../history/m0-t497-s12-closure.md) closed after [P1 Full](../etc/evidence/t497-s12-p1.md).
-
-## S11 Closure Record
-
-[nthook-dll](../history/m0-t497-s11-closure.md) closed after [P1 Full](../etc/evidence/t497-s11-p1.md).
-
-## S10 Closure Record
-
-[NTCON](../history/m0-t497-s10-closure.md) closed after [P1 Full](../etc/evidence/t497-s10-p1.md).
-
-## S5 Closure Record
-
-[Win32](../history/m0-t497-s5-closure.md) closed after [P1 Full](../etc/evidence/t497-s5-p1.md).
-
-## S3 Closure Record
-
-[Frontend](../history/m0-t497-s3-closure.md) closed after [P1 Full](../etc/evidence/t497-s3-p1.md).
-
-## S2 Closure Record
-
-[Compat](../history/m0-t497-s2-closure.md) closed after [P13 Full](../etc/evidence/t497-s2-p13.md).
-
-## S1 Closure Record
-
-[Common](../history/m0-t497-s1-closure.md) closed after [P6 Full](../etc/evidence/t497-s1-p6.md).
-
-## S4 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s4-withdrawal.md) by owner
-direction. No S4 execution or acceptance. S5 remains lib-win32.
-
-## Previous closures
-
-[T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
-The T495 closure [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
-
-[T496 closed](../history/m0-t496-closure.md). The owner confirmed all
-manual acceptance, including the S13 fresh-install and cold-boot scope.
-[S12](../history/m0-t496-s12-closure.md) records the refresh tests. The Windows 9x
-driver consolidation proposal remains in the [queue](QUEUE.md).
+| --- | --- |
+| Identifier Mode | M0 T498 S1, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Parallel Task Reservation | M0 T497; active on main at f031dc7d47, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
+| Admission And Approval | Owner confirmed T498 here and T497 on main. Admit S1 only. |
+| Objective | Map ten products to four components, identify complexity and ownership risks, sequence the work. |
+| Non-goals | No binary, guest, release, main branch or mirror changes in S1. |
+| Reference Baseline | Survey at 74b0655812, rebased onto f031dc7d47. |
+| Files And ABI Surface | Current, Queue, proposal, evidence and index. Review DOS, VxD and VDD interfaces read-only. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
+| Verification | node tools/governance/Verify-DocumentationGovernance.mjs and node tools/governance/Test-DocumentationRelativeLinks.mjs, git diff --check, inspect worktrees and scope. |
+| Expected Markers | One local packet, no duplicate candidate, ten inputs covered, testable stages with stop criteria. |
+| Asset Needs | Tracked sources and documentation only. |
+| Reporting Requirements | Show plan, branch, baseline and unverified runtime assumptions. |
+| Stop Conditions | Conflicting task ownership, impossible ABI preservation or unreviewed scope growth. |
+| Exit Criteria | Review the S sequence, measurements, links and diff. No runtime claim. |
+| Original Owner Request | Plan internal splits, merges, deletion, direct calls and complexity reduction in the proposal. Rebase periodically on main. |
+| Similar-Issue Sweep | Include all four pairs, build, Setup, uninstall, diagnostics and integration consumers. |
 
 ## T494 S3 Closure Record
 
@@ -168,11 +64,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current assets/release package is
-C87F6389-F282-41A5-831C-34C25A177D1F ([T497 S24 P1](../etc/evidence/t497-s24-p1.md),
-1075 units, Full 37/37, 0/30 since Full).
-Earlier T497 receipts are indexed in [Supporting Material](../etc/README.md).
-Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
+VCDEX.DLL and VJOY.DLL. Current host package is
+43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
 S12 delivered0E250990 under Small. Previous T495 S4 P2
