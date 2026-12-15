@@ -48,7 +48,17 @@ void run_tmrcmp(machine_bytes payload)
         machine_set(c,UC_X86_REG_EAX,1);machine_call32(c,f.s[CONTROL]);
         CHECK((machine_reg(c,UC_X86_REG_EFLAGS)&1)==(unsigned)(failure!=0));
         CHECK(f.frees==(unsigned)(failure>=2));CHECK(f.unregisters==(unsigned)(failure>=3));
-        if(!failure) {
+        if(failure) {
+            const unsigned frees = f.frees, unregisters = f.unregisters;
+            CHECK(machine_get(c,f.s[STATS]+4)==(failure > 3 ? 3 : failure));
+            machine_set(c,UC_X86_REG_EAX,5); machine_call32(c,f.s[CONTROL]);
+            CHECK(f.frees==frees && f.unregisters==unregisters);
+            f.fail=0;
+            machine_set(c,UC_X86_REG_EAX,1); machine_call32(c,f.s[CONTROL]);
+            CHECK(!(machine_reg(c,UC_X86_REG_EFLAGS)&1) && machine_get(c,f.s[STATS]+4)==4);
+            machine_set(c,UC_X86_REG_EAX,5); machine_call32(c,f.s[CONTROL]);
+            CHECK(f.frees==frees+1 && f.unregisters==unregisters+1);
+        } else {
             CHECK(machine_get(c,f.s[STATS]+4)==4);
             CHECK(machine_get(c,f.s[ANCHOR])==0 && machine_get(c,f.s[ANCHOR]+4)==1);
             machine_set(c,UC_X86_REG_EAX,1);machine_call32(c,f.s[CONTROL]);CHECK(f.allocs==1 && f.hooks==1);
@@ -77,6 +87,8 @@ void run_tmrcmp(machine_bytes payload)
             CHECK(machine_get(c,0x61000)==0x38524d54);
             f.fail=6;machine_set(c,UC_X86_REG_EAX,5);machine_call32(c,f.s[CONTROL]);
             CHECK(f.frees==0 && f.unregisters==0 && machine_get(c,f.s[STATS]+4)==4);
+            machine_call32(c,f.s[CLOCK]);
+            CHECK(f.frees==0 && f.unregisters==0);
             f.fail=0;machine_set(c,UC_X86_REG_EAX,5);machine_call32(c,f.s[CONTROL]);
             CHECK(f.frees==1 && f.unregisters==1 && machine_get(c,f.s[STATS]+4)==0);
             machine_set(c,UC_X86_REG_EAX,5);machine_call32(c,f.s[CONTROL]);CHECK(f.frees==1);
