@@ -445,10 +445,10 @@ GLOBAL void mouse_set_position IFN2(USHORT, newx, USHORT, newy)
 // reset does this too.
 //
 
-if((sc.ScreenState == WINDOWED && bPointerOff) || mvdm_softpc_mouse_route_active())
+if(mvdm_softpc_mouse_route_active()) bFunctionZeroReset = FALSE;
+else if(sc.ScreenState != WINDOWED || !bPointerOff) return;
+#line 437
    {
-   if(mvdm_softpc_mouse_route_active()) bFunctionZeroReset = FALSE;
-#line 438
    newF4x = (IS16)newx;
    newF4y = (IS16)newy;
    bFunctionFour = TRUE;

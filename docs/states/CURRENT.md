@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P165 delivered.** T495 and T496 remain open.
+**Active: M0 T495 S17 P166 delivered.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P165 |
+| Identifier Mode | Ordinary T495 S17 P166 |
 | Admission And Approval | Owner directed ongoing XP minimization following coordinated P139 handback |
-| Objective | Scope SIGIO declaration to its caller and check remaining isolated declarations |
+| Objective | Sample the active mouse route once per host position request |
 | Non-goals | No original guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | Fixed XP a2f6d7c93, NT c4df87bf2 and read-only SoftPC |
-| Files And ABI Surface | stubs.c and declaration review and S17 ledgers. No public ABI growth |
+| Reference Baseline | Fixed XP a2f6d7c93, NT f9fa77878 and read-only SoftPC |
+| Files And ABI Surface | nt_mouse.c and relative mouse adapter fixture and S17 ledgers. No public ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
-| Verification | XP controls, production linkage and targeted tests. Dual-profile DSP controls, cached build, publication and full units |
+| Verification | XP controls, production linkage and targeted tests. Dual-profile mouse controls, cached build, publication and full units |
 | Expected Markers | Behavioral controls and full census |
 | Asset Needs | Dual publication when idle, otherwise assets only for production changes |
 | Reporting Requirements | Point review, full scan and statistics after each P |
@@ -24,7 +24,7 @@
 | Original Owner Request | Investigate paired restoration and minimal retained differences |
 | Similar-Issue Sweep | Original owners, production consumers and shared declarations |
 
-[S17 history](../history/m0-t495-s17-closure.md) through [P164](../etc/evidence/t495-s17-p164.md). [P165](../etc/evidence/t495-s17-p165.md) effective 1809 / 8461. Assets 71F50886, 1079 units, seven files since P157 Full. S17 open.
+[S17 history](../history/m0-t495-s17-closure.md) through [P165](../etc/evidence/t495-s17-p165.md). [P166](../etc/evidence/t495-s17-p166.md) effective 1808 / 8461. Assets 62F65094, 1079 units, eight files since P157 Full. S17 open.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

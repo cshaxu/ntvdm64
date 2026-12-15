@@ -676,3 +676,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P165
 
 [SIGIO declaration and call](../etc/evidence/t495-s17-p165.md) share one insertion. Effective 1809 / 8461. Assets 71F50886, 1079 units and seven files since P157 Full.
+
+## Reopened P166
+
+[Mouse requests](../etc/evidence/t495-s17-p166.md) use one active-route query. Effective 1808 / 8461. Assets 62F65094, 1079 units and eight files since P157 Full.

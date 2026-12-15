@@ -35,7 +35,7 @@ static int old_x=100,old_y=50;
 static IS16 newF4x,newF4y;
 static struct { BOOL bF7,bF8; IS16 xmin,xmax,ymin,ymax; } confine;
 static half_word bios_mode=3,rows=24;
-static unsigned locked,interrupts;
+static unsigned locked,interrupts,queries;
 static mvdm_mouse_bridge bridge;
 half_word c_sas_hw_at(sys_addr address)
 {
@@ -43,7 +43,7 @@ half_word c_sas_hw_at(sys_addr address)
     if(address==0x484)return rows;
     assert(!"unexpected guest-memory read");return 0;
 }
-void host_ica_lock(void) { assert(!locked);locked=1; }
+void host_ica_lock(void) { assert(!locked);++queries;locked=1; }
 void host_ica_unlock(void) { assert(locked);locked=0; }
 void DoMouseInterrupt(void) { assert(locked);++interrupts; }
 static int draws,hides;
@@ -69,6 +69,23 @@ int main(void)
     MOUSE_VECTOR counter={0};
     static const mvdm_mouse_services services={host_ica_lock,host_ica_unlock,DoMouseInterrupt};
     bridge.services=&services;
+    {
+        static const DWORD modes[]={WINDOWED,FULLSCREEN,STREAM_IO};
+        unsigned mode,flags;
+        for(mode=0;mode<sizeof(modes)/sizeof(modes[0]);++mode) for(flags=0;flags<16;++flags) {
+            BOOL active=flags&1,hidden=(flags>>1)&1,reset=(flags>>2)&1,position=(flags>>3)&1;
+            BOOL accept=active || (modes[mode]==WINDOWED && hidden);
+            bridge.active=active;sc.ScreenState=modes[mode];bPointerOff=hidden;
+            bFunctionZeroReset=reset;bFunctionFour=position;newF4x=44;newF4y=31;
+            queries=0;
+            mouse_set_position(80,40);
+            assert(!locked && queries==1);
+            assert(bFunctionZeroReset==(active?FALSE:reset) && bFunctionFour==(accept?TRUE:position));
+            assert(newF4x==(accept?80:44) && newF4y==(accept?40:31));
+        }
+        bridge.active=FALSE;sc.ScreenState=0;bPointerOff=FALSE;
+        bFunctionZeroReset=bFunctionFour=FALSE;newF4x=newF4y=0;
+    }
     { INPUT_RECORD invalid={0};
       assert(mvdm_softpc_mouse_receive(&invalid)==ERROR_INVALID_DATA); }
     current_video_mode=3;

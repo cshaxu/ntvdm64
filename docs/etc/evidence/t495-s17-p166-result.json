@@ -1,0 +1,388 @@
+{
+  "base": "f9fa77878",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 16
+  },
+  "effective": [
+    1808,
+    8461
+  ],
+  "physical": [
+    3086,
+    33099
+  ],
+  "withTemplates": [
+    3344,
+    34388
+  ],
+  "controls": {
+    "base": "c4df87bf2dfca0772207b4bd4a3e47920b7f1fee",
+    "test": "48 states varying active, screen mode, hidden, pending reset and position. Production route and adapter, mocked IRQ lock, memory and drawing. Sample count = lock calls only during host mouse_set_position.",
+    "variants": {
+      "SPC486/baseline": {
+        "workerCompile": 0,
+        "fixture": [
+          0,
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ],
+        "probe": [
+          0,
+          "n=48 wrong=0 samples=68 none=0 once=28 twice=20\r\nPASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "SPC486/guard": {
+        "workerCompile": 0,
+        "fixture": [
+          0,
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ],
+        "probe": [
+          0,
+          "n=48 wrong=0 samples=48 none=0 once=48 twice=0\r\nPASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "SPC486/noclear": {
+        "probe": [
+          1,
+          "n=48 wrong=12 samples=48 none=0 once=48 twice=0"
+        ]
+      },
+      "SPC486/xp": {
+        "probe": [
+          1,
+          "n=48 wrong=22 samples=0 none=48 once=0 twice=0"
+        ]
+      },
+      "SPC486/nohidden": {
+        "probe": [
+          1,
+          "n=48 wrong=8 samples=48 none=0 once=48 twice=0"
+        ]
+      },
+      "SPC486/alwaysclear": {
+        "probe": [
+          1,
+          "n=48 wrong=2 samples=48 none=0 once=48 twice=0"
+        ]
+      },
+      "SPC386/baseline": {
+        "workerCompile": 0,
+        "fixture": [
+          0,
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ],
+        "probe": [
+          0,
+          "n=48 wrong=0 samples=68 none=0 once=28 twice=20\r\nPASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "SPC386/guard": {
+        "workerCompile": 0,
+        "fixture": [
+          0,
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ],
+        "probe": [
+          0,
+          "n=48 wrong=0 samples=48 none=0 once=48 twice=0\r\nPASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "SPC386/noclear": {
+        "probe": [
+          1,
+          "n=48 wrong=12 samples=48 none=0 once=48 twice=0"
+        ]
+      },
+      "SPC386/xp": {
+        "probe": [
+          1,
+          "n=48 wrong=22 samples=0 none=48 once=0 twice=0"
+        ]
+      },
+      "SPC386/nohidden": {
+        "probe": [
+          1,
+          "n=48 wrong=8 samples=48 none=0 once=48 twice=0"
+        ]
+      },
+      "SPC386/alwaysclear": {
+        "probe": [
+          1,
+          "n=48 wrong=2 samples=48 none=0 once=48 twice=0"
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "count",
+      "marker": "CURSOR-COUNT-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662",
+      "runtimeId": "B2042AE1-828F-4C32-ABA1-6C960B51C43E",
+      "cleaned": "O:\\tmp\\nBAC"
+    },
+    {
+      "name": "video",
+      "marker": "CURSOR-VIDEO-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "642B672E5D8087E761B6E1616214BDFC3A5661916211F6494CC27C1A0CA45955",
+      "runtimeId": "CD55D7FD-06CE-4F6A-809F-D3C203CFE0C1",
+      "cleaned": "O:\\tmp\\nA1E"
+    },
+    {
+      "name": "text",
+      "marker": "CURSOR-TEXT-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "D918F3877A74A0137BDB41620A8A2AF7873041D0ED0351E4DAE73B76A5E87A2D",
+      "runtimeId": "2EAB5F02-8E53-450E-9579-7E3FBA293330",
+      "cleaned": "O:\\tmp\\nA9F"
+    },
+    {
+      "name": "move",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820",
+      "runtimeId": "2906E3A4-EAE3-40BC-B303-ECEFAE11CDCC",
+      "cleaned": "O:\\tmp\\n121"
+    },
+    {
+      "name": "retire",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "retiredSource": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820",
+      "runtimeId": "DEF0CF4B-AFAC-48AC-89D3-10A7822F66CE",
+      "cleaned": "O:\\tmp\\nCD4"
+    },
+    {
+      "name": "burst",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 1000,
+      "retiredSource": false,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820",
+      "runtimeId": "684753C2-C0FB-4BBB-A9FE-0C1BB38CA8DD",
+      "cleaned": "O:\\tmp\\n61F"
+    },
+    {
+      "name": "burst-retire",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 1000,
+      "retiredSource": true,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820",
+      "runtimeId": "A2C96261-103B-4AE4-BF0A-CC3EC81AE0B6",
+      "cleaned": "O:\\tmp\\nD42"
+    },
+    {
+      "name": "latency",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 200,
+      "retiredSource": false,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "320DC943ABF95548E0EA21029350440A7482B6E63069F1010916429839370820",
+      "runtimeId": "207060F2-D2AD-489B-8D42-6AA8A2367FC1",
+      "cleaned": "O:\\tmp\\nC88"
+    }
+  ],
+  "hits": [
+    "units\\host-objects\\original-mouse-units\\relative-mouse-adapter.stdout.txt",
+    "units\\cpu-host-spc386\\original-mouse-units\\relative-mouse-adapter.stdout.txt"
+  ],
+  "packageId": "62F65094-C30A-4920-AE33-3CE9421B2DFE",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "88748899EE77AD2D636B73BD84440018EA6C661697EB2F2A2C49FD73B7DFD561"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "A432DE5083F56C980E0E5E9FC6557346BBDF45C526E7EDD57AC64E7550601750"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "9F05D1B91F180ED1718DFAD055A7C5AD93BA76BEDCDD003AC771743ACDBF5CBF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "A4A0E11DB515AC9A94DBC821EED710BDCABCFC7C5AB362055D6632693B6E417D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "920D8DFB37F00379C032E0FEC2196E5D809D28741E4B187C21D268965D447CBD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "B8B6C53DF824197CCE0F5D150006C8C6259B45BDFCB12A8935BEC02459054EF8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "68539BABC7460271F5133B5F3139B4E2168C6DD7753662E0F0FAD9819DAD9088"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "E55125A31A22A68A53D5B2E6AC59636A5AE5FF240FC7AD3D4DFEB594DC42B686"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "DA2EA0F1857FF95417D401032B2239A51B29B77579B42A06062D77B82B5F1473"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "E5DCA27F794D77F35746EFD750272EBF3FB7F2992185D532FD5D2857FE605EBA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "5FF06923EC790B491BFF1EF66DCEACA0C8EB2E39066E8DBFD567C815913C92E6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "48114C29759621F165D4EE71D5C1032A26417744A1485AB1E9DD87115C25E254"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "75FBFBE29D0E2520E6A70265B1021A0B1662745C454CDE914B3C33A021FEDD7C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "B7F841D94714741FA08AFA85ADBA148B3310B514696B72BF565D19656A338DAB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "B7F841D94714741FA08AFA85ADBA148B3310B514696B72BF565D19656A338DAB"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 6,
+      "executionMs": 2309,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2465
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 12264,
+      "preparationMs": 650,
+      "executionMs": 10597,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 23794
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 30789,
+      "preparationMs": 3,
+      "executionMs": 29566,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 60505
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 52976,
+      "preparationMs": 148,
+      "executionMs": 18714,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 71998
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 43869,
+      "preparationMs": 31,
+      "executionMs": 22621,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 66687
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 10239,
+      "preparationMs": 415,
+      "executionMs": 8245,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 19067
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 55981,
+      "preparationMs": 41,
+      "executionMs": 8160,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 64350
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 15550,
+      "preparationMs": 10,
+      "executionMs": 6710,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 22468
+    }
+  ],
+  "boundaries": {
+    "X05918": "One active snapshot controls reset precedence and position acceptance. Inactive hidden window queues a position without cancelling reset. Other inactive modes return unchanged.",
+    "X05904": "Moving the static callback before the host pointer entry crosses the original boundary and introduces a new block. Keep private declaration.",
+    "X05627": "Text sync has an earlier tick caller and shares the original palette projection with the text fixture. No existing declaration.",
+    "X06911": "W32DispatchException takes saved entry and publication state. Two-argument W32Exception alone reads current PTD. Prior combined removal failed modal and unwind controls."
+  },
+  "consolidated": {
+    "X05919": "Reset precedence now belongs to the single route decision at X05918. No effective lines removed."
+  }
+}
