@@ -20,7 +20,18 @@ static int irq_test;
 void host_clear_hw_int(void) { InterlockedExchange(&unexpected_call, 1); }
 void ActivityCheckAfterTimeSlice(void) { InterlockedExchange(&unexpected_call, 1); }
 void delete_q_event(void) { InterlockedExchange(&unexpected_call, 1); }
-int add_q_event_i(void) { InterlockedExchange(&unexpected_call, 1); return 0; }
+extern BOOL host_DelayHwInterrupt(int irq, int count, ULONG delay);
+extern LONGLONG DelayHandle[16];
+static void (*queued)(long);
+static long queued_irq;
+LONGLONG add_q_event_i(void (*fn)(long), ULONG delay, long irq)
+{
+    if (queued || fn != DelayIrqQuickEvent || !delay || (unsigned long)irq >= 16)
+        InterlockedExchange(&unexpected_call, 1);
+    queued = fn;
+    queued_irq = irq;
+    return 0x100000001LL;
+}
 int ica_scan_irr(unsigned adapter)
 {
     unsigned available, line;
@@ -45,7 +56,14 @@ void ica_interrupt_cpu(unsigned adapter, unsigned line)
 }
 void ica_eoi(void) { InterlockedExchange(&unexpected_call, 1); }
 void ica_clear_int(void) { InterlockedExchange(&unexpected_call, 1); }
-void ica_hw_interrupt(void) { InterlockedExchange(&unexpected_call, 1); }
+void ica_hw_interrupt(unsigned adapter, unsigned line, int count)
+{
+    if (!queued || (unsigned long)queued_irq >= 16 || adapter != (unsigned)queued_irq / 8 || line != (unsigned)queued_irq % 8 ||
+        count != 1 || DelayIrqLine != (1u << queued_irq))
+        InterlockedExchange(&unexpected_call, 1);
+    else
+        pending[adapter] = 1u << line;
+}
 void *Start_of_M_area;
 void *VirtualIca;
 LARGE_INTEGER CurrHeartBeat;
@@ -101,6 +119,23 @@ static int release_case(ULONG release, unsigned master, unsigned slave,
     return 1;
 }
 
+static int scheduled_case(unsigned irq)
+{
+    unsigned chip = irq / 8;
+    DelayIrqLine = 0;
+    pending[0] = pending[1] = 0;
+    scans[0] = scans[1] = dispatches[0] = dispatches[1] = 0;
+    expected_delay = 1u << irq;
+    if (!host_DelayHwInterrupt(irq, 1, 1000) || !queued || queued_irq != (long)irq ||
+        DelayHandle[irq] != 0x100000001LL || ica_scan_irr(chip)) return 0;
+    scans[chip] = 0;
+    expected_delay = 0;
+    queued(queued_irq);
+    queued = NULL;
+    return !unexpected_call && !DelayIrqLine && !DelayHandle[irq] &&
+        scans[chip] == 1 && !scans[1-chip] && dispatches[chip] == 1 && !dispatches[1-chip];
+}
+
 int main(void)
 {
     HANDLE worker;
@@ -126,6 +161,12 @@ int main(void)
         !release_case(0x0120, 32, 0, 1, 1, 1, 0, 0) ||
         !release_case(0x0020, 0, 0, 1, 0, 0, 0, 0) ||
         !release_case(0, 32, 1, 0, 0, 0, 0, 0)) return 4;
-    puts("PASS: ICA lock and 8 delayed IRQ release cases");
+    irq_test = 1;
+    for (unsigned irq = 0; irq < 16; ++irq)
+        if (!scheduled_case(irq)) {
+            fprintf(stderr, "scheduled IRQ %u failed\n", irq);
+            return 5;
+        }
+    puts("PASS: ICA lock, 8 release masks and 16 scheduled IRQs");
     return 0;
 }

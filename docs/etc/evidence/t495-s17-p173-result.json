@@ -1,0 +1,134 @@
+{
+  "base": "e7423845ba46122c0dbefdbfbe3f57b2a2cddb9e",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1583,
+    "held": 209,
+    "verify": 15
+  },
+  "effective": [
+    1807,
+    8445
+  ],
+  "physical": [
+    3085,
+    33083
+  ],
+  "withTemplates": [
+    3343,
+    34372
+  ],
+  "controls": {
+    "current386both": [
+      0,
+      "PASS: ICA lock, 8 release masks and 16 scheduled IRQs"
+    ],
+    "current386schedule": [
+      0,
+      "failures=0000"
+    ],
+    "xp386both": [
+      4,
+      "release=0020 scans=0,1 dispatch=0,0"
+    ],
+    "xp386schedule": [
+      1,
+      "failures=00f8"
+    ],
+    "shift8386both": [
+      4,
+      "release=0120 scans=0,1 dispatch=0,0"
+    ],
+    "shift8386schedule": [
+      0,
+      "failures=0000"
+    ],
+    "current486both": [
+      0,
+      "PASS: ICA lock, 8 release masks and 16 scheduled IRQs"
+    ],
+    "current486schedule": [
+      0,
+      "failures=0000"
+    ],
+    "xp486both": [
+      4,
+      "release=0020 scans=0,1 dispatch=0,0"
+    ],
+    "xp486schedule": [
+      1,
+      "failures=00f8"
+    ],
+    "shift8486both": [
+      4,
+      "release=0120 scans=0,1 dispatch=0,0"
+    ],
+    "shift8486schedule": [
+      0,
+      "failures=0000"
+    ]
+  },
+  "units": {
+    "386": [
+      {
+        "suite": "host-thread-boundaries",
+        "case": "softpc-delay-heartbeat",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 200,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      },
+      {
+        "suite": "host-thread-boundaries",
+        "case": "softpc-ica-lock",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 173,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      }
+    ],
+    "486": [
+      {
+        "suite": "host-thread-boundaries",
+        "case": "softpc-delay-heartbeat",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 202,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      },
+      {
+        "suite": "host-thread-boundaries",
+        "case": "softpc-ica-lock",
+        "architecture": "x86",
+        "component": "mvdm-host",
+        "elapsedMs": 173,
+        "exit": 0,
+        "expectedExit": 0,
+        "passed": true
+      }
+    ]
+  },
+  "review": {
+    "X00956": "Re-entering after reset clears pending separately from the event latch. Double removal can dispatch an obsolete event. No proof that single removal preserves a second reset.",
+    "X01101": "Native child and VM capture pass real bases. The lease survives absent owner but not an inactive owner. No general permission to use null pointers in a zero-length transfer.",
+    "X01750": "CPU private SetCPL is rebound at runtime. The static replacement missed rebinding and grew both images in P171.",
+    "X03004": "Keep the same scale decision across drawing and the skipped exit. The fixture changes the mode but no normal producer was found between the BDA reads.",
+    "X03005": "Keep the same scale decision across drawing and the skipped exit. The fixture changes the mode but no normal producer was found between the BDA reads.",
+    "X05026": "XP unmasked exceptions instead of clearing state. Guest FLDCW changes rounding and guest masks separately. Necessity of remasking on each call remains open.",
+    "X08203": "XP loses IRQ3 through IRQ7 including DSP IRQ5 from the registered callback. Shift by eight alone fails the combined release 0120h. No production combined producer found.",
+    "X05806": "Text route changes publish palette state. EGA bounds do not prove the CGA input bound. No ordinary overflow proof.",
+    "X05948": "Mouse sampling consumes the active instance range. Both axes matter on resolution changes. The prior-width-only distinction remains controlled.",
+    "X08235": "DMA and worker signal service share block state. Closing or cancelling must stop progress before deactivation. No proof for each internal guard in isolation.",
+    "X07325": "XP depends on absent CsrNtSysInfo. The linked capture object needs the host upper limit. A mapped symbol alone does not establish runtime use.",
+    "X07326": "XP depends on absent CsrNtSysInfo. The linked capture object needs the host upper limit. A mapped symbol alone does not establish runtime use.",
+    "X07327": "XP exp.h absent. Standalone tests exercise alignment, page bounds and overflow without touching memory. No active production owner.",
+    "X07385": "XP fragment stops inside the Init signature. Its class consumers reside in the omitted STGMEDIUM region. No current class binding.",
+    "X08329": "XP closing directive belongs to the shared DrawFrameControl conditional. Restoring the wrapper changes USER32 binding."
+  }
+}
