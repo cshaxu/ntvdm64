@@ -688,3 +688,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P168
 
 [Sound and USER](../etc/evidence/t495-s17-p168.md) remove a submit wrapper and a redundant write. Effective 1808 / 8447. Assets 74EAC484, 1079 units and three selected gates, two files since P167 Full.
+
+## Reopened P169
+
+[Assembly and DSP](../etc/evidence/t495-s17-p169.md) restore one XP file and simplify transfer guards. Effective 1807 / 8446. Assets DA48BEF7, 1079 units and guest audio, three files since P167 Full.

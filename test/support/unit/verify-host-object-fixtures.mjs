@@ -489,7 +489,9 @@ Object.assign(profiles, {
     },
     'rtl-original-x86': {
         unitComponent: 'non-mvdm', worker: true, target: 'rtl-x86-fixture.exe',
-        cases: [one('rtl-x86-fixture', ['PASS original and host RTL scalar behavior'])],
+        cases: [one('rtl-x86-fixture', ['PASS original and host RTL scalar behavior'], {
+            map: [mapOwner('RtlCompareMemory@12', 'movemem.obj'), mapOwner('RtlFillMemoryUlong@12', 'movemem.obj')]
+        })],
         before: () => ['test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c']
     },
     'vdm-environment-projection': {

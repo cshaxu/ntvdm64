@@ -122,7 +122,7 @@ worker_unit("obj/compat/remote_rap.obj" "${NTVDM_REPO}/src/compat/remote_rap.c" 
 worker_unit("obj/adapter-redir/mvdm_redirector_worker_copy.obj" "${NTVDM_REPO}/src/ntvdm-exe/redir/mvdm_redirector_worker_copy.c" "${profile_19}")
 worker_unit("obj/compat/mvdm_redirector_async.obj" "${NTVDM_REPO}/src/compat/mvdm_redirector_async.c" "${profile_22}")
 worker_unit("obj/opennt-rtl-x86/largeint.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/i386/largeint.asm" "/nologo /c /coff /DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
-worker_unit("obj/opennt-rtl-x86/movemem.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/i386/movemem.asm" "/nologo /c /coff /DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
+worker_unit("obj/opennt-rtl-x86/movemem.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/i386/movemem.asm" "/nologo /c /coff /Zm /Cx /DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
 worker_unit("obj/opennt-rtl/environ.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/environ.c" "${profile_28}")
 worker_unit("obj/opennt-rtl/error.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/error.c" "/I \"${NTVDM_REPO}/build/.ninja/build-tools/rtl\" ${profile_29}" "${NTVDM_REPO}/build/.ninja/build-tools/rtl/error.h")
 worker_unit("obj/kernel-vdm/mvdm_monitor_printer.obj" "${NTVDM_REPO}/src/compat/mvdm_monitor_printer.c" "${profile_23}")
@@ -738,7 +738,7 @@ worker_archive("session.lib"
   "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj" "obj/compat/wow_worker_state.obj" "obj/compat/guest_memory_lease.obj" "obj/compat/wow_user_runtime.obj" "obj/compat/mvdm_softpc_observation.obj" "obj/compat/wow_shared_clock.obj" "obj/compat/wow_window_graph.obj")
 worker_archive("wow-worker-bindings.lib"
   "obj/adapter-wow-worker/wow_gdi_alias.obj" "obj/adapter-wow-worker/wow_user_session_binding.obj")
-worker_link("rtl-x86-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
+worker_link("rtl-x86-fixture.exe" "/nologo /out:$out /map:$out.map" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-x86.lib"
     "obj/opennt-rtl-x86/largeint.obj" "obj/opennt-rtl-x86/movemem.obj")
 worker_link("environment-projection-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"

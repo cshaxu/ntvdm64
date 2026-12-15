@@ -680,12 +680,12 @@ static void DspCompleteBlock(long unused)
 
 void DspServiceTransfer(void)
 {
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
+    if (DspTransferStatus != LIB_STATUS_OK || bDspPaused ||
+        DspTransferSize == 0 || DspCompletionEvent != 0)
         return;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
-        lib_u32 accepted = 0;
+        lib_u32 accepted;
         lib_status status;
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;

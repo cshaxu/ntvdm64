@@ -62,16 +62,13 @@ static int fail_write;
 lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
 {
     unsigned n=count>7?7:count; /* Exercise partial acceptance. */
+    *accepted=0;
     if(!opened || written+n>sizeof(output)) { overflow=1; return LIB_STATUS_IO_ERROR; }
     if (fail_write && written) {
         fail_write=0;
-        *accepted=0;
         return LIB_STATUS_IO_ERROR;
     }
-    if (backpressure && written) {
-        *accepted=0;
-        return LIB_STATUS_LIMIT_EXCEEDED;
-    }
+    if (backpressure && written) return LIB_STATUS_LIMIT_EXCEEDED;
     memcpy(output+written,data,n); written+=n; *accepted=n; return LIB_STATUS_OK;
 }
 lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
@@ -110,6 +107,11 @@ int main(void)
 {
     session owner;unsigned pg,reverse,k,i,cases=0;
     const WORD starts[]={0x0ff8,0xfff8,7};
+    {
+        lib_u32 accepted=42;
+        if(SoundPcmWrite(output,1,&accepted)!=LIB_STATUS_IO_ERROR || accepted!=0 || !overflow)return 89;
+        overflow=0;
+    }
     session_initialize(&owner,41);
     if(!session_activate(&owner)||!session_thread_bind(&owner))return 2;
     sas_init(0x200000);

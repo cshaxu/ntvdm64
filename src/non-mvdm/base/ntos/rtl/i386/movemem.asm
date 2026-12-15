@@ -795,7 +795,6 @@ MEMORY_ALIGNMENT_LOG2_0 = 6
 MEMORY_ALIGNMENT_MASK1  = 3
 MEMORY_ALIGNMENT_LOG2_1 = 2
 
-option nokeyword:<sfence>
 sfence            macro
                    db      0FH, 0AEH, 0F8H
                   endm
