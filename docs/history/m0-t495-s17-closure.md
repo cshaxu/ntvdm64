@@ -696,3 +696,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P170
 
 [USER controls](../etc/evidence/t495-s17-p170.md) remove a redundant include. Effective 1807 / 8445. Assets 3AED9AB4, 1079 units, four files since P167 Full.
+
+## Reopened P171
+
+[Boundary controls](../etc/evidence/t495-s17-p171.md) confirm original lines and WOW macro scope. Effective 1807 / 8445. Audit only, four files since P167 Full.

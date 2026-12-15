@@ -1,0 +1,1569 @@
+{
+  "base": "6f7cf78021716e033386528d581b1992b955ad2f",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1583,
+    "held": 209,
+    "verify": 15
+  },
+  "effective": [
+    1807,
+    8445
+  ],
+  "physical": [
+    3085,
+    33083
+  ],
+  "withTemplates": [
+    3343,
+    34372
+  ],
+  "controls": {
+    "non/result": {
+      "ref": "6f7cf78021716e033386528d581b1992b955ad2f",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "inputs": {
+        "scope.csv": "0c8b71b5a6b157776774b09556a0d783a9c0bf67eb007f6b2e414b42934f6150",
+        "post.json": "9f731d3956c4b35176cf2e8822bb9647ed92941b2f7e877d68249c4040a28922"
+      },
+      "files": {
+        "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx": {
+          "xpBlob": "685af99f8b30bdfb9c440e72aca4cf8b271e2e5e",
+          "currentBlob": "7622f50b0f14bbc1d85eca3d3dbeb04c257fb234"
+        },
+        "src/non-mvdm/windows/core/ntuser/client/classc.c": {
+          "xpBlob": "13ee43d5ccdcae28f5c8114b0de1a6c52f26bb60",
+          "currentBlob": "830aa5f73a59834ce6266da982db72c3c96edc20"
+        },
+        "src/non-mvdm/windows/core/ntuser/client/clmsg.c": {
+          "xpBlob": "a46279e99539cd7780f574cadfba70b4f0e05c1d",
+          "currentBlob": "913875f2e24049226f853aaa2e6642ca2a41b9db"
+        },
+        "src/non-mvdm/windows/core/ntuser/client/clres.c": {
+          "xpBlob": "8085809158b0e31f60058823bb36bc71f524c85c",
+          "currentBlob": "afbf6fa770644cf011768244b8f1edd33dc8ab03"
+        },
+        "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h": {
+          "xpBlob": "e1fad45a3432fb5b1f3dfd59e74ed9163958738b",
+          "currentBlob": "e8eab35dd411fe22054b87829081504724b00274"
+        },
+        "src/non-mvdm/windows/core/ntuser/kernel/getset.c": {
+          "xpBlob": "7f721d604212d819d13255fc59bd402ed98370e6",
+          "currentBlob": "7c24c59245b558786bed1978269c182f1b4d6171"
+        },
+        "src/non-mvdm/windows/core/ntuser/kernel/queue.c": {
+          "xpBlob": "acb3619e95949290c2ad8b9174f86a6ed58aa3b1",
+          "currentBlob": "fa9b9785d688ed8ca31bafd0506921fe49778cfc"
+        },
+        "src/non-mvdm/windows/core/ntuser/kernel/server.c": {
+          "xpBlob": "508bcc9ca7b813e1a8235d98ecf5ae09ccf37eff",
+          "currentBlob": "1f36111597a7a5ea313b6bea1e481922ffa42000"
+        },
+        "src/non-mvdm/windows/core/ntuser/rtl/draw.c": {
+          "xpBlob": "16f15ca95b18b7efd7d05dd89e75f252bde85885",
+          "currentBlob": "c30e7e71e94d7d74d28150cbd986aef933b0c092"
+        }
+      },
+      "records": [
+        {
+          "file": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+          "postIndex0": 1271,
+          "post": [
+            130,
+            140,
+            "\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 140,
+          "linePairs": [
+            [
+              130,
+              140,
+              130,
+              ""
+            ]
+          ],
+          "precedingDirective": [
+            24,
+            "#line 15"
+          ],
+          "nextDirective": [
+            141,
+            "#line 167"
+          ],
+          "equalXpSpan": [
+            15,
+            130
+          ],
+          "equalNewSpan": [
+            25,
+            140
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08292",
+            131,
+            166
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "    }",
+            "}",
+            "#endif",
+            "",
+            "#line 167",
+            "// List of 16/32 HRESULT mappings for mapping functions",
+            "struct SHrMapping"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+          "postIndex0": 1274,
+          "post": [
+            1938,
+            1891,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 1891,
+          "linePairs": [
+            [
+              1938,
+              1891,
+              1938,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            1882,
+            "#line 1930"
+          ],
+          "nextDirective": [
+            1893,
+            "#line 1950"
+          ],
+          "equalXpSpan": [
+            1930,
+            1939
+          ],
+          "equalNewSpan": [
+            1883,
+            1892
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08293",
+            1940,
+            1949
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "void FrTask32(void *pv, UINT cb)",
+            "{",
+            "    TaskFree32(pv);",
+            "}",
+            "",
+            "#line 1950",
+            "void *ArStack32(UINT cb)"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/classc.c",
+          "postIndex0": 1383,
+          "post": [
+            344,
+            296,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 295,
+          "linePairs": [
+            [
+              344,
+              295,
+              344,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            294,
+            "#line 344"
+          ],
+          "nextDirective": null,
+          "equalXpSpan": [
+            344,
+            492
+          ],
+          "equalNewSpan": [
+            295,
+            443
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07622",
+            294,
+            343
+          ],
+          "gitU0Overlap": [],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "#endif",
+            "",
+            "#line 344",
+            "/***************************************************************************\\",
+            "* ClassNameToVersion",
+            "*",
+            "* Map class name to class name+version."
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "postIndex0": 1385,
+          "post": [
+            278,
+            102,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 102,
+          "linePairs": [
+            [
+              278,
+              102,
+              278,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            63,
+            "#line 240"
+          ],
+          "nextDirective": [
+            104,
+            "#line 780"
+          ],
+          "equalXpSpan": [
+            240,
+            279
+          ],
+          "equalNewSpan": [
+            64,
+            103
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07639",
+            280,
+            779
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "    TESTANDSETKEYSTATE(CONTROL)",
+            "",
+            "    return keystate;",
+            "}",
+            "",
+            "#line 780",
+            "#ifdef LAME_BUTTON"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "postIndex0": 1386,
+          "post": [
+            1072,
+            157,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 156,
+          "linePairs": [
+            [
+              1072,
+              156,
+              1072,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            155,
+            "#line 1072"
+          ],
+          "nextDirective": [
+            178,
+            "#line 1262"
+          ],
+          "equalXpSpan": [
+            1072,
+            1093
+          ],
+          "equalNewSpan": [
+            156,
+            177
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08294",
+            830,
+            1071
+          ],
+          "gitU0Overlap": [],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "",
+            "",
+            "#line 1072",
+            "/***************************************************************************\\",
+            "* DefaultOWP",
+            "*",
+            "* This function provides an empty OWP implementation that can be safely"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clmsg.c",
+          "postIndex0": 1387,
+          "post": [
+            1092,
+            176,
+            "}\n\n",
+            "",
+            [],
+            2,
+            0
+          ],
+          "actualNew": 176,
+          "linePairs": [
+            [
+              1092,
+              176,
+              1092,
+              "}"
+            ],
+            [
+              1093,
+              177,
+              1093,
+              ""
+            ]
+          ],
+          "precedingDirective": [
+            155,
+            "#line 1072"
+          ],
+          "nextDirective": [
+            178,
+            "#line 1262"
+          ],
+          "equalXpSpan": [
+            1072,
+            1093
+          ],
+          "equalNewSpan": [
+            156,
+            177
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08295",
+            1094,
+            1261
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "    UNREFERENCED_PARAMETER(pvCookie);",
+            "",
+            "    return FALSE;",
+            "}",
+            "",
+            "#line 1262",
+            "/***************************************************************************\\",
+            "* DefWindowProcWorker"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1391,
+          "post": [
+            358,
+            272,
+            "    }\n}\n",
+            "",
+            [],
+            2,
+            0
+          ],
+          "actualNew": 272,
+          "linePairs": [
+            [
+              358,
+              272,
+              358,
+              "    }"
+            ],
+            [
+              359,
+              273,
+              359,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            193,
+            "#line 280"
+          ],
+          "nextDirective": [
+            274,
+            "#line 401"
+          ],
+          "equalXpSpan": [
+            280,
+            359
+          ],
+          "equalNewSpan": [
+            194,
+            273
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08297",
+            360,
+            400
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "            gpac = pac;",
+            "        RtlLeaveCriticalSection(&gcsAccelCache);",
+            "",
+            "    }",
+            "}",
+            "#line 401",
+            "/***************************************************************************\\",
+            "* LoadAcc (Worker)"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1392,
+          "post": [
+            498,
+            372,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 372,
+          "linePairs": [
+            [
+              498,
+              372,
+              498,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            274,
+            "#line 401"
+          ],
+          "nextDirective": [
+            374,
+            "#line 597"
+          ],
+          "equalXpSpan": [
+            401,
+            499
+          ],
+          "equalNewSpan": [
+            275,
+            373
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08298",
+            500,
+            596
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "    }",
+            "",
+            "    return handle;",
+            "}",
+            "",
+            "#line 597",
+            "/***************************************************************************\\"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1393,
+          "post": [
+            1543,
+            822,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 821,
+          "linePairs": [
+            [
+              1543,
+              821,
+              1543,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            820,
+            "#line 1543"
+          ],
+          "nextDirective": [
+            860,
+            "#line 1654"
+          ],
+          "equalXpSpan": [
+            1543,
+            1581
+          ],
+          "equalNewSpan": [
+            821,
+            859
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07660",
+            1042,
+            1542
+          ],
+          "gitU0Overlap": [
+            [
+              1207,
+              598,
+              953,
+              11
+            ]
+          ],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "}",
+            "",
+            "#line 1543",
+            "/***************************************************************************\\",
+            "* _FreeResource   (API)",
+            "* _LockResource   (API)",
+            "* _UnlockResource (API)"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1394,
+          "post": [
+            1654,
+            862,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 861,
+          "linePairs": [
+            [
+              1654,
+              861,
+              1654,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            860,
+            "#line 1654"
+          ],
+          "nextDirective": [
+            886,
+            "#line 1728"
+          ],
+          "equalXpSpan": [
+            1654,
+            1678
+          ],
+          "equalNewSpan": [
+            861,
+            885
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07662",
+            1582,
+            1653
+          ],
+          "gitU0Overlap": [
+            [
+              1207,
+              598,
+              953,
+              11
+            ]
+          ],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "}",
+            "",
+            "#line 1654",
+            "/***************************************************************************\\",
+            "* CreateIconFromResource (API)",
+            "*",
+            "* Takes resource bits and creates either an icon or cursor."
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1395,
+          "post": [
+            1677,
+            884,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 884,
+          "linePairs": [
+            [
+              1677,
+              884,
+              1677,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            860,
+            "#line 1654"
+          ],
+          "nextDirective": [
+            886,
+            "#line 1728"
+          ],
+          "equalXpSpan": [
+            1654,
+            1678
+          ],
+          "equalNewSpan": [
+            861,
+            885
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08299",
+            1679,
+            1727
+          ],
+          "gitU0Overlap": [
+            [
+              1207,
+              598,
+              953,
+              11
+            ]
+          ],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "                                    0,",
+            "                                    0,",
+            "                                    LR_DEFAULTSIZE | LR_SHARED);",
+            "}",
+            "",
+            "#line 1728",
+            "/***************************************************************************\\"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/clres.c",
+          "postIndex0": 1396,
+          "post": [
+            2727,
+            1324,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 1324,
+          "linePairs": [
+            [
+              2727,
+              1324,
+              2727,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            1168,
+            "#line 2572"
+          ],
+          "nextDirective": [
+            1326,
+            "#line 3019"
+          ],
+          "equalXpSpan": [
+            2572,
+            2728
+          ],
+          "equalNewSpan": [
+            1169,
+            1325
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08302",
+            2729,
+            3018
+          ],
+          "gitU0Overlap": [
+            [
+              2698,
+              301,
+              1295,
+              5
+            ]
+          ],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "        hRes = LOADRESOURCE(hmod, hRes);",
+            "",
+            "    return hRes;",
+            "}",
+            "",
+            "#line 3019",
+            "/***************************************************************************\\"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h",
+          "postIndex0": 1440,
+          "post": [
+            642,
+            194,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 194,
+          "linePairs": [
+            [
+              642,
+              194,
+              642,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            192,
+            "#line 641"
+          ],
+          "nextDirective": [
+            195,
+            "#line 710"
+          ],
+          "equalXpSpan": [
+            641,
+            642
+          ],
+          "equalNewSpan": [
+            193,
+            194
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07818",
+            643,
+            709
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "    LocalFree(pcmn->pwszClientUnicodeMenuName);",
+            "#line 641",
+            "   return FALSE;",
+            "}",
+            "#line 710",
+            "",
+            "#ifdef _WIN64"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h",
+          "postIndex0": 1441,
+          "post": [
+            1046,
+            388,
+            "#ifdef UNICODE\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 387,
+          "linePairs": [
+            [
+              1046,
+              387,
+              1046,
+              "#ifdef UNICODE"
+            ]
+          ],
+          "precedingDirective": [
+            385,
+            "#line 1045"
+          ],
+          "nextDirective": [
+            434,
+            "#line 1130"
+          ],
+          "equalXpSpan": [
+            1045,
+            1092
+          ],
+          "equalNewSpan": [
+            386,
+            433
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07819",
+            899,
+            1044
+          ],
+          "gitU0Overlap": [],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "}",
+            "#line 1045",
+            "",
+            "#ifdef UNICODE",
+            "FUNCLOG2(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, UnregisterClassW, LPCTSTR, pszClassName, HINSTANCE, hModule)",
+            "#else",
+            "FUNCLOG2(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, UnregisterClassA, LPCTSTR, pszClassName, HINSTANCE, hModule)"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/getset.c",
+          "postIndex0": 1487,
+          "post": [
+            852,
+            299,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 298,
+          "linePairs": [
+            [
+              852,
+              298,
+              852,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            296,
+            "#line 851"
+          ],
+          "nextDirective": [
+            324,
+            "#line 895"
+          ],
+          "equalXpSpan": [
+            851,
+            877
+          ],
+          "equalNewSpan": [
+            297,
+            323
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X07959",
+            504,
+            850
+          ],
+          "gitU0Overlap": [],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "#endif",
+            "#line 851",
+            "",
+            "/***************************************************************************\\",
+            "* FindPCPD",
+            "*",
+            "* Searches the list of CallProcData's associated with window to see if"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+          "postIndex0": 1491,
+          "post": [
+            121,
+            129,
+            "}\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 129,
+          "linePairs": [
+            [
+              121,
+              129,
+              121,
+              "}"
+            ]
+          ],
+          "precedingDirective": [
+            21,
+            "#line 14"
+          ],
+          "nextDirective": [
+            132,
+            "#line 685"
+          ],
+          "equalXpSpan": [
+            14,
+            122
+          ],
+          "equalNewSpan": [
+            22,
+            130
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08317",
+            123,
+            136
+          ],
+          "gitU0Overlap": [],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "{",
+            "    SET_PUDF(PUDF_ALLOWFOREGROUNDACTIVATE);",
+            "    TAGMSG0(DBGTAG_FOREGROUND, \"AllowSetForegroundWindows set PUDF.\");",
+            "}",
+            "",
+            "",
+            "#line 685"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+          "postIndex0": 1496,
+          "post": [
+            5453,
+            757,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 756,
+          "linePairs": [
+            [
+              5453,
+              756,
+              5453,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            755,
+            "#line 5453"
+          ],
+          "nextDirective": null,
+          "equalXpSpan": [
+            5453,
+            5462
+          ],
+          "equalNewSpan": [
+            756,
+            765
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08319",
+            4415,
+            5452
+          ],
+          "gitU0Overlap": [
+            [
+              2296,
+              4554,
+              763,
+              1
+            ]
+          ],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "#undef QS_TEST",
+            "",
+            "#line 5453",
+            "/***************************************************************************\\",
+            "* ClearWakeMask",
+            "*",
+            "\\***************************************************************************/"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/server.c",
+          "postIndex0": 1500,
+          "post": [
+            1759,
+            1050,
+            "\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 1050,
+          "linePairs": [
+            [
+              1759,
+              1050,
+              1759,
+              ""
+            ]
+          ],
+          "precedingDirective": [
+            1045,
+            "#line 1755"
+          ],
+          "nextDirective": [
+            1051,
+            "#line 2305"
+          ],
+          "equalXpSpan": [
+            1755,
+            1759
+          ],
+          "equalNewSpan": [
+            1046,
+            1050
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08324",
+            1760,
+            2304
+          ],
+          "gitU0Overlap": [
+            [
+              1582,
+              1346,
+              1110,
+              2
+            ]
+          ],
+          "location": "before omitted interval",
+          "adjacentContext": [
+            "        (PVOID)((PBYTE)pClientBase +          \\",
+            "        ((PBYTE)gSharedInfo.element -         \\",
+            "        (PBYTE)gpvSharedBase))",
+            "",
+            "#line 2305",
+            "/**************************************************************************\\",
+            "* IsDBCSEnabledSystem"
+          ]
+        },
+        {
+          "file": "src/non-mvdm/windows/core/ntuser/rtl/draw.c",
+          "postIndex0": 1538,
+          "post": [
+            770,
+            726,
+            "/***************************************************************************\\\n",
+            "",
+            [],
+            1,
+            0
+          ],
+          "actualNew": 725,
+          "linePairs": [
+            [
+              770,
+              725,
+              770,
+              "/***************************************************************************\\"
+            ]
+          ],
+          "precedingDirective": [
+            724,
+            "#line 770"
+          ],
+          "nextDirective": [
+            739,
+            "#line 785"
+          ],
+          "equalXpSpan": [
+            770,
+            783
+          ],
+          "equalNewSpan": [
+            725,
+            738
+          ],
+          "nearestPhysicalXPRemoval": [
+            "X08159",
+            724,
+            769
+          ],
+          "gitU0Overlap": [],
+          "location": "after omitted interval",
+          "adjacentContext": [
+            "",
+            "",
+            "#line 770",
+            "/***************************************************************************\\",
+            "* RealDrawFrameControl",
+            "*",
+            "* History:"
+          ]
+        }
+      ],
+      "positiveDeletionControls": [
+        {
+          "id": "X08329",
+          "file": "src/non-mvdm/windows/core/ntuser/rtl/draw.c",
+          "physicalXP": [
+            784,
+            784
+          ],
+          "postXP": [
+            784,
+            784
+          ],
+          "postReferences": [
+            [
+              784,
+              739,
+              1,
+              1
+            ]
+          ],
+          "newLine": 739,
+          "text": [
+            "#endif              // _USERK_"
+          ],
+          "hasSameTextAtLogicalLine": false
+        },
+        {
+          "id": "X07385",
+          "file": "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx",
+          "physicalXP": [
+            2923,
+            4241
+          ],
+          "postXP": [
+            2923,
+            2947
+          ],
+          "postReferences": [
+            [
+              2923,
+              2867,
+              1319,
+              1
+            ]
+          ],
+          "newLine": 2867,
+          "text": [
+            "//+---------------------------------------------------------------------------",
+            "//",
+            "//  Class:      CSm32ReleaseHandler (srh)"
+          ],
+          "hasSameTextAtLogicalLine": false
+        },
+        {
+          "id": "X08317",
+          "file": "src/non-mvdm/windows/core/ntuser/kernel/queue.c",
+          "physicalXP": [
+            123,
+            136
+          ],
+          "postXP": null,
+          "postReferences": [],
+          "newLine": 131,
+          "text": [
+            "/***************************************************************************\\",
+            "* xxxSetProcessInitState",
+            "*"
+          ],
+          "hasSameTextAtLogicalLine": false
+        }
+      ],
+      "note": "Read-only cross-check of existing post.json records, no recount. One-based physical source lines. Normalize CRLF only. Git -U0 hunk overlap is diagnostic only: repeated braces, comments and blanks can align differently. Map #line N to next physical line; compare literal bytes and retained context with fixed XP, and check physical S22 ranges separately.",
+      "checks": {
+        "before omitted interval": 11,
+        "lines": 21,
+        "raw overlaps": 6,
+        "after omitted interval": 8
+      }
+    },
+    "cvid/result": {
+      "msvc-x86-release": {
+        "base": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2094080,
+            1559552,
+            4255232,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00009028       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005be028     ev_glue.obj"
+          ],
+          "test": 0,
+          "tail": "N2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\n"
+        },
+        "static": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2094592,
+            1560064,
+            4255232,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00000018       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005b5018     ev_glue.obj"
+          ],
+          "test": 0,
+          "tail": "N2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\n"
+        },
+        "noCPL": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2094080,
+            1559552,
+            4255232,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00009028       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005be028     ev_glue.obj"
+          ],
+          "test": 1,
+          "tail": "FAIL line 1018: Cpu.Private && Cpu.Private->SetCPL\n"
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "base": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2090496,
+            1556992,
+            4254720,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00008fe8       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005bdfe8     ev_glue.obj"
+          ],
+          "test": 0,
+          "tail": "N2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\n"
+        },
+        "static": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2091008,
+            1556992,
+            4254720,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00000018       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005b5018     ev_glue.obj"
+          ],
+          "test": 0,
+          "tail": "N2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\n"
+        },
+        "noCPL": {
+          "compile": 0,
+          "link": 0,
+          "image": [
+            2090496,
+            1556992,
+            4254720,
+            0
+          ],
+          "map": [
+            "0001:00003910       _mvdm_cvidc_bind_vectors   00404910 f   ev_glue.obj",
+            "0003:00008fe8       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005bdfe8     ev_glue.obj"
+          ],
+          "test": 1,
+          "tail": "FAIL line 1018: Cpu.Private && Cpu.Private->SetCPL\n"
+        }
+      }
+    },
+    "cvid/prod": {
+      "msvc-x86-release": {
+        "base": [
+          2379264,
+          1731072,
+          3081728,
+          0,
+          4829184,
+          [
+            "0001:00003ea0       _mvdm_cvidc_bind_vectors   00404ea0 f   ev_glue.obj",
+            "0003:00021008       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 00603008     ev_glue.obj"
+          ]
+        ],
+        "static": [
+          2379776,
+          1731072,
+          3081728,
+          0,
+          4829184,
+          [
+            "0001:00003ea0       _mvdm_cvidc_bind_vectors   00404ea0 f   ev_glue.obj",
+            "0003:00000018       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005e2018     ev_glue.obj"
+          ]
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "base": [
+          2375168,
+          1728000,
+          3080704,
+          0,
+          4825088,
+          [
+            "0001:00003ea0       _mvdm_cvidc_bind_vectors   00404ea0 f   ev_glue.obj",
+            "0003:00020fc8       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 00601fc8     ev_glue.obj"
+          ]
+        ],
+        "static": [
+          2376192,
+          1728512,
+          3080704,
+          0,
+          4825088,
+          [
+            "0001:00003ea0       _mvdm_cvidc_bind_vectors   00404ea0 f   ev_glue.obj",
+            "0003:00000018       ?CvidCpuPrivate@?1??mvdm_cvidc_bind_vectors@@9@9 005e1018     ev_glue.obj"
+          ]
+        ]
+      }
+    },
+    "dpmi/result": [
+      {
+        "profile": "msvc-x86-release",
+        "case": "base",
+        "rc": 0,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=0 calls=1 DS=4f/4f0 ES=4f/4f0 SP=88\nserver=0 big=1 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=1 calls=1 DS=4f/4f0 ES=4f/4f0 SP=88\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX CLI dispatch\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      },
+      {
+        "profile": "msvc-x86-release",
+        "case": "ds",
+        "rc": 46,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/24560 ES=47/23450 SP=88\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      },
+      {
+        "profile": "msvc-x86-release",
+        "case": "es",
+        "rc": 46,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=0 calls=1 DS=4f/4f0 ES=4f/24560 SP=88\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "base",
+        "rc": 0,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=0 calls=1 DS=4f/4f0 ES=4f/4f0 SP=88\nserver=0 big=1 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=1 calls=1 DS=4f/4f0 ES=4f/4f0 SP=88\nPASS WOW flat SS reloaded from selected GDT\nPASS WOW DOSX CLI dispatch\nPASS WOW DOSX internal and BOP page restoration\nPASS DOSX BIOS descriptor publication and original guest GDT0040 ownership\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "ds",
+        "rc": 46,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/24560 ES=47/23450 SP=88\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "es",
+        "rc": 46,
+        "output": "DOSX unpublished selector load=13\nDOSX LDT baseLow=3450 cached DS=23450\nDOSX mapped string same=1 length=8\nPASS InitLDT via DOSX alias\nPASS DOSX IDT bind, rebind, absent, short and republished descriptor\nserver=0 big=0 calls=1 DS=4f/4f0 ES=47/23450 SP=88\nserver=1 big=0 calls=1 DS=4f/4f0 ES=4f/24560 SP=88\n",
+        "links": [
+          " 0001:00009bc0       _server_result             0040abc0 f   fixture.obj",
+          " 0001:0000a150       _NoTranslation             0040b150 f   prod.obj",
+          " 0001:0000a470       _NotSupportedBad           0040b470 f   prod.obj",
+          " 0001:0000bb70       _Func5Dh                   0040cb70 f   prod.obj",
+          " 0001:0000c6c0       _DpmiXlatInt21Call         0040d6c0 f   prod.obj",
+          " 0001:00116900       _DpmiPushRmInt             00517900 f   original-mvdm-dpmi32:stack.obj"
+        ]
+      }
+    ],
+    "wow/arch": {
+      "msvc-x86-release": {
+        "current": {
+          "rc": 0,
+          "sys32": 2,
+          "references": 4
+        },
+        "omit_define": {
+          "rc": 2,
+          "errors": [
+            "O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\\vdmdbg.h(96): fatal error C1189: #error:  Unsupported excluded original configuration"
+          ]
+        },
+        "omit_undef": {
+          "rc": 0,
+          "sys32": 0,
+          "references": 0
+        },
+        "xp": {
+          "rc": 2,
+          "errors": [
+            "wkman.c(29): fatal error C1083: Cannot open include file: 'ntseapi.h': No such file or directory"
+          ]
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "current": {
+          "rc": 0,
+          "sys32": 2,
+          "references": 4
+        },
+        "omit_define": {
+          "rc": 2,
+          "errors": [
+            "O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\\vdmdbg.h(96): fatal error C1189: #error:  Unsupported excluded original configuration"
+          ]
+        },
+        "omit_undef": {
+          "rc": 0,
+          "sys32": 0,
+          "references": 0
+        },
+        "xp": {
+          "rc": 2,
+          "errors": [
+            "wkman.c(29): fatal error C1083: Cannot open include file: 'ntseapi.h': No such file or directory"
+          ]
+        }
+      }
+    },
+    "wow/omit": {
+      "msvc-x86-release": {
+        "noheader": {
+          "rc": 2,
+          "errors": [
+            "wkman.c(1757): error C2061: syntax error: identifier 'vcRemote'",
+            "wkman.c(1757): error C2059: syntax error: ';'",
+            "wkman.c(1758): error C2061: syntax error: identifier 'vcSave'",
+            "wkman.c(1758): error C2059: syntax error: ';'",
+            "wkman.c(1836): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1836): error C2224: left of '.SegSs' must have struct/union type",
+            "wkman.c(1837): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1837): error C2224: left of '.SegCs' must have struct/union type",
+            "wkman.c(1838): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1838): error C2224: left of '.SegDs' must have struct/union type"
+          ]
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "noheader": {
+          "rc": 2,
+          "errors": [
+            "wkman.c(1757): error C2061: syntax error: identifier 'vcRemote'",
+            "wkman.c(1757): error C2059: syntax error: ';'",
+            "wkman.c(1758): error C2061: syntax error: identifier 'vcSave'",
+            "wkman.c(1758): error C2059: syntax error: ';'",
+            "wkman.c(1836): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1836): error C2224: left of '.SegSs' must have struct/union type",
+            "wkman.c(1837): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1837): error C2224: left of '.SegCs' must have struct/union type",
+            "wkman.c(1838): error C2065: 'vcSave': undeclared identifier",
+            "wkman.c(1838): error C2224: left of '.SegDs' must have struct/union type"
+          ]
+        }
+      }
+    },
+    "wow/full": {
+      "current": {
+        "rc": 0,
+        "output": "fallback=1 HeapFreeChanged=0 injected=0 code=7361 trapped=1 nodes=0\r\nfallback=1 HeapFreeChanged=0 injected=1 code=7361 trapped=1 nodes=0\r\nPARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      },
+      "omit": {
+        "rc": 1,
+        "output": "fallback=1 HeapFreeChanged=0 injected=0 code=7361 trapped=1 nodes=0\r\nfallback=1 HeapFreeChanged=0 injected=1 code=7412 trapped=1 nodes=0\r\nFAIL FALLBACK_ABORT\r\nPARAMETER_MAP failures=1 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      }
+    }
+  },
+  "boundaries": {
+    "X06617": "vdmdbg.h supplies VDMCONTEXT. Require x86 layout locally, then restore the incoming undefined _X86_ for the linked known DLL branch.",
+    "X06618": "vdmdbg.h supplies VDMCONTEXT. Require x86 layout locally, then restore the incoming undefined _X86_ for the linked known DLL branch.",
+    "X00229": "The table allocation is not an XmemHead entry. LSL on D7 reads the alias extent, not hidden LDTR.limit. No ordinary short-limit observation.",
+    "X00230": "The table allocation is not an XmemHead entry. LSL on D7 reads the alias extent, not hidden LDTR.limit. No ordinary short-limit observation.",
+    "X00238": "Real 5D06 and 5D00 translation routes can return changed segment values. Controlled real-mode output demonstrates the wrong hidden base after unconditional reload.",
+    "X07300": "Actual fallback heap release retained the error in both variants. An injected change distinguished the finally restore. Ordinary clobber remains unproved.",
+    "X07304": "Actual fallback heap release retained the error in both variants. An injected change distinguished the finally restore. Ordinary clobber remains unproved.",
+    "X01750": "Static CPL initialization passed both vector runs but enlarged the private product links and dropped per-bind member restoration."
+  }
+}
