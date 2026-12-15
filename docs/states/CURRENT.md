@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S4** — Protected-mode core qualification.
+**Active: M0 T498 S5** — Virtual FAT disk protocol and volume lifetime.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S4, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S5, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner authorized autonomous execution under T498. Qualify the candidate in isolation. |
-| Objective | Compare real-mode reservation, RMM, IOS and PDB event order, failure behavior and all three diagnostic views. |
-| Non-goals | No release cutover, user installation changes, shared publication or guest code changes. |
-| Reference Baseline | [S2](../etc/evidence/t498-s2-baseline.md) and S3 DOS core. |
-| Files And ABI Surface | Win9x protected-mode modules, private build and witness fixtures, evidence. Preserve PDB 7FE3h queries and test explicit RMM and IOS selectors. |
+| Admission And Approval | Owner authorized autonomous T498 execution. Admit FAT pair under existing release names. |
+| Objective | Separate BIOS and DOS request decoding from bounded sector transfer. Preserve isolation, refresh and metadata policy. |
+| Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
+| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S4 delivery. |
+| Files And ABI Surface | fatcmp95-sys, fatcmp95-dll, machine and native tests, branch release and manifest. Keep BOP58 and request packing. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | NASM and WLINK, control and failure fixtures, isolated guest probes, documentation checks and git diff --check. |
-| Expected Markers | One descriptor, load-on-call real-mode entry, separate predecessor state and correct handler outputs. |
+| Verification | Build FAT pair and contract, native private directory checks, DOS instruction tests, installed guest controls, CFG and documentation checks. |
+| Expected Markers | Bounded packet and sector access, isolated volume identity, reduced dispatch complexity. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
-| Reporting Requirements | Record exact candidate identity, trace comparison and unverified behavior. |
-| Stop Conditions | Retain three released images on any unresolved merge obligation. |
-| Exit Criteria | Record merge proof or concrete blocker for review before cutover. |
+| Reporting Requirements | Document ABI, identities, complexity, read/write results and unverified profiles. |
+| Stop Conditions | Unexpected data mutation or loss of isolation. |
+| Exit Criteria | Publish qualified addon changes and identify remaining guest gates. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
-| Similar-Issue Sweep | All INT 2Fh diagnostic callers, critical initialization hooks, duplicate events and partial acquisition. |
+| Similar-Issue Sweep | Volume routing, partition offset, CHS bounds, packet wrap, incomplete transfers and failed refresh. |
+
+[FAT evidence](../etc/evidence/t498-s5-fat.md) records the private disk and Win95 checks.
+
+## S4 Closure Record
+
+Prototype delivery 5c9d886aa1. Release selection remains deferred pending DOS box and package acceptance.
 
 [Candidate evidence](../etc/evidence/t498-s4-core.md) records the prototype and outstanding acceptance work.
 
