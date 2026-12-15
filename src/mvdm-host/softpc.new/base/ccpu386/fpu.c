@@ -3216,7 +3216,7 @@ GLOBAL VOID FIST IFN1(VOID *, memPtr)
 					  }
 				          break;
 			case M64I	: FPRes = npx_rint(TOSPtr->fpvalue);
-					  CVTFPHI64((FPU_I64 *)&FPTemp, &FPRes);
+					  CVTFPHI64((FPU_I64 *)&FPTemp, &FPRes); /* Must be writing the result to FPTemp as well... */
 #line 3253
 					  CVTI64FPH((FPU_I64 *)&FPTemp);	/* Result in FPRes */
 					  /* Check for overflow */

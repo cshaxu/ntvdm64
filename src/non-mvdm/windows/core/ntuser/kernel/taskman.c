@@ -15,6 +15,7 @@
 #define WOW_ORIGINAL_TASK_ORDER
 #include "wow_task_order_bindings.h"
 #include "userk.h"
+#include "wow_task_order_calls.h"
 /* XP ntcb.h receive-side contract, using the existing C client callback. */
 DWORD xxxClientWOWTask16SchedNotify(DWORD notify, DWORD parameter)
 {

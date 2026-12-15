@@ -205,16 +205,10 @@ typedef wow_task_order_waiter *PWOWTHREADINFO;
 #define UserAllocPoolNonPaged(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)
 #define KeWaitForMultipleObjects(count, events, kind, reason, mode, alert, timeout, blocks) \
     pti->host->wait(pti,(count),(events),(alert))
-#define LeaveCrit() pti->host->release_lock(pti)
-#define EnterCrit() pti->host->acquire_lock(pti)
-#define ClientDeliverUserApc() pti->host->deliver_apc(pti)
 #define IsHooked(thread, hook) ((thread)->host->idle_hooked(thread))
-#define xxxCallHook(code, wp, lp, hook) pti->host->idle_hook(pti)
-#define zzzWakeInputIdle(thread) (thread)->host->wake_input_idle(thread)
 #define xxxReceiveMessages(thread) (thread)->host->receive(thread)
 #define RIPMSG0(level, text) ((void)0)
 #define DY_OLDYIELD ((DWORD)-1)
-#define PtiFromThreadId(id) ptiOld->host->find_thread(ptiOld, id)
 /* The reached KeSetEvent return value is unused; native event ownership
  * and lifetime remain the complete scheduler binding's responsibility. */
 #define KeSetEvent(event, increment, wait) SetEvent(event)

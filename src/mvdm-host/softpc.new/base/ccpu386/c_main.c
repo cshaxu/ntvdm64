@@ -35,12 +35,12 @@ Actual worker routines are spun off elsewhere.
 #endif
 
 #include <c_main.h>	/* C CPU definitions-interfaces */
-#include <c_addr.h>	/* C CPU address calculation contract */
+#include <c_addr.h>
 #line 38
 #include <c_page.h>	/* Paging Interface */
 #include <c_mem.h>	/* CPU - Memory Interface */
 #include <c_intr.h>	/* Interrupt Interface */
-#include <c_seg.h>	/* Segment-cache and pseudo-descriptor contract */
+#include <c_seg.h>
 #line 41
 #include <c_debug.h>	/* Debug Regs and Breakpoint Interface */
 #include <c_oprnd.h>	/* Operand decoding functions(macros) */

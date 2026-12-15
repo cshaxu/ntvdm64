@@ -652,7 +652,7 @@ Routine Description:
     if ( nBufferLength >= RtlUnicodeStringToOemSize(Unicode) ) {
 #endif
         OemString.Buffer = lpBuffer;
-        OemString.MaximumLength = (USHORT)(nBufferLength+1);
+        OemString.MaximumLength = (USHORT)min(nBufferLength,65535);
         Status = RtlUnicodeStringToOemString(&OemString,Unicode,FALSE);
         if ( !NT_SUCCESS(Status) ) {
             BaseSetLastNTError(Status);

@@ -4,6 +4,8 @@
  * original zzzInitTask; all original retry, rollback and termination code runs.
  * No guest image/code/data is altered and no product fault switch is added. */
 #define WOW_ORIGINAL_TASK_ORDER
+#include "wow_task_order_bindings.h"
+#include "non-mvdm/windows/core/ntuser/kernel/userk.h"
 #include "wow_task_init_bindings.h"
 #include <stdio.h>
 

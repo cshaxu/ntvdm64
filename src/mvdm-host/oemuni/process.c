@@ -664,7 +664,7 @@ GetEnvironmentVariableOem(
                 }
 
                 OemString.Buffer        = lpBuffer;
-                OemString.MaximumLength = (USHORT)(nSize > 65535 ? 65535 : nSize);
+                OemString.MaximumLength = (USHORT)min(nSize,65535);
                 ReturnValue = RtlUnicodeStringToOemSize(&Unicode);
                 if (ReturnValue > nSize)
                     goto try_exit;

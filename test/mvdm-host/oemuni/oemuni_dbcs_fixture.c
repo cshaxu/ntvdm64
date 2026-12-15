@@ -54,8 +54,10 @@ static NTSTATUS NTAPI cp932_oem(POEM_STRING dst, PUNICODE_STRING src, BOOLEAN al
     return 0;
 }
 
+static int single_byte_size;
 static ULONG NTAPI cp932_size(PCUNICODE_STRING src)
 {
+    if (single_byte_size) return src->Length / sizeof(WCHAR) + 1;
     if (!src->Length) return 1;
     return WideCharToMultiByte(932, 0, src->Buffer, src->Length / 2,
         NULL, 0, NULL, NULL) + 1;
@@ -262,15 +264,23 @@ int main(void)
     }
     puts("S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK");
     {
-        static const DWORD capacities[][6] = {
-            {0, 1, 10, 11, 12, MAX_PATH}, /* WOW32 DIR_NT_TO_DOS */
-            {0, 1, 10, 11, 12, 65536}
-        };
+        /* Force the single-byte sizing path with a CP932 converter. Each
+         * destination has room for a sentinel beyond the declared capacity. */
+        single_byte_size = 1;
+        path_mode = 11;
+        memset(output, 0x5a, sizeof(output));
+        if (GetCurrentDirectoryOem(MAX_PATH, output) || output[MAX_PATH] != 0x5a) return 62;
+        path_mode = 0;
+        if (SearchPathOem(NULL, "x.txt", NULL, 11, output, NULL) || output[11] != 0x5a) return 63;
+        if (GetShortPathNameOem("x.txt", output, 11) || output[11] != 0x5a) return 64;
+        if (GetShortPathNameOem("x.txt", output, 12) != 11 || memcmp(output,expected,12)) return 66;
+        single_byte_size = 0;
+        static const DWORD capacities[] = {0, 1, 10, 11, 12, 65536};
         static const char *names[] = {"current", "search"};
         unsigned i, api, mismatches = 0;
         for (api = 0; api < 2; ++api) {
-            for (i = 0; i < sizeof(capacities[api])/sizeof(capacities[api][0]); ++i) {
-                DWORD cap = capacities[api][i], wanted = cap < 12 ? 12 : 11;
+            for (i = 0; i < sizeof(capacities)/sizeof(capacities[0]); ++i) {
+                DWORD cap = capacities[i], wanted = cap < 12 ? 12 : 11;
                 int valid;
                 memset(output, 0x5a, sizeof(output));
                 SetLastError(0);
@@ -373,6 +383,11 @@ int main(void)
             printf("S37_ENV_DBCS cap=%lu actual=%lu expected=%lu failures=%d\n",cap,actual,wanted,failures);
         }
         if (failures) return 36;
+        single_byte_size = 1;
+        memset(output, 0x5a, sizeof(output));
+        if (GetEnvironmentVariableOem("S37_ENV_DBCS", output, 2) || output[2] != 0x5a ||
+            output[0] != 0x5a || outstanding) return 65;
+        single_byte_size = 0;
         memset(output, 0x5a, sizeof(output));
         if (ExpandEnvironmentStringsOem("%S37_ENV_DBCS%", output, 3) != 3 ||
             memcmp(output, expected, 3) || output[3] != 0x5a) return 43;

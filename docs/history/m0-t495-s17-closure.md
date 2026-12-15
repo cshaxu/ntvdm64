@@ -764,3 +764,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P187
 
 [C-VID, DOSX and WOW synchronization](../etc/evidence/t495-s17-p187.md). Effective 1611 / 7389 (-22 points, -38 lines). Assets 6C20D0C7, 1079 units and cumulative Full 37/37.
+
+## Reopened P188
+
+[USER and OEM ownership](../etc/evidence/t495-s17-p188.md). Effective 1606 / 7380 (-5 points, -9 lines). Dual 000C757A and 1079 units.

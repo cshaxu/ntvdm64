@@ -4982,7 +4982,7 @@ VOID    WakeSomeone(PQ pq, UINT message, PQMSG pqmsg);
 VOID    ClearWakeBit(PTHREADINFO pti, UINT wWakeBit, BOOL fSysCheck);
 NTSTATUS xxxInitProcessInfo(PW32PROCESS);
 
-PTHREADINFO (PtiFromThreadId)(DWORD idThread);
+PTHREADINFO PtiFromThreadId(DWORD idThread);
 BOOL    zzzAttachThreadInput(PTHREADINFO ptiAttach, PTHREADINFO ptiAttachTo, BOOL fAttach);
 BOOL    zzzReattachThreads(BOOL fJournalAttach);
 PQ      AllocQueue(PTHREADINFO, PQ);
@@ -5073,9 +5073,9 @@ VOID    zzzInternalShowCaret();
 VOID    zzzInternalHideCaret();
 VOID    zzzInternalDestroyCaret();
 VOID    ChangeAcquireResourceType(VOID);
-VOID    (EnterCrit)(VOID);
+VOID    EnterCrit(VOID);
 VOID    EnterSharedCrit(VOID);
-VOID    (LeaveCrit)(VOID);
+VOID    LeaveCrit(VOID);
 VOID    _AssertCritIn(VOID);
 VOID    _AssertDeviceInfoListCritIn(VOID);
 VOID    _AssertCritInShared(VOID);
@@ -5763,7 +5763,7 @@ UINT SystoChar(UINT message, LPARAM lParam);
 PHOOK PhkFirstValid(PTHREADINFO pti, int nFilterType);
 PHOOK PhkFirstGlobalValid(PTHREADINFO pti, int nFilterType);
 VOID  FreeHook(PHOOK phk);
-int   (xxxCallHook)(int, WPARAM, LPARAM, int);
+int   xxxCallHook(int, WPARAM, LPARAM, int);
 LRESULT xxxCallHook2(PHOOK, int, WPARAM, LPARAM, LPBOOL);
 BOOL  xxxCallMouseHook(UINT message, PMOUSEHOOKSTRUCTEX pmhs, BOOL fRemove);
 VOID  xxxCallJournalRecordHook(PQMSG pqmsg);
@@ -6196,7 +6196,7 @@ BOOL xxxWaitMessage(VOID);
 
 VOID DBGValidateQueueStates(PDESKTOP pdesk);
 VOID IdleTimerProc(VOID);
-VOID (zzzWakeInputIdle)(PTHREADINFO pti);
+VOID zzzWakeInputIdle(PTHREADINFO pti);
 VOID SleepInputIdle(PTHREADINFO pti);
 BOOL xxxInternalGetMessage(LPMSG lpmsg, HWND hwnd, UINT wMsgFilterMin,
         UINT wMsgFilterMax, UINT wRemoveMsg, BOOL fGetMessage);
@@ -7053,7 +7053,7 @@ BOOL CopyToClient(LPBYTE lpByte, LPBYTE lpByteClient,
 VOID ClientNoMemoryPopup(VOID);
 NTSTATUS xxxClientThreadSetup(VOID);
 
-VOID (ClientDeliverUserApc)(VOID);
+VOID ClientDeliverUserApc(VOID);
 
 BOOL ClientImmLoadLayout(HKL, PIMEINFOEX);
 DWORD ClientImmProcessKey(HWND, HKL, UINT, LPARAM, DWORD);

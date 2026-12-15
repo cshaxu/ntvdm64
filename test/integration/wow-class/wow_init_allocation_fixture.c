@@ -2,6 +2,10 @@
  * No original InitTask body or production allocator is replaced. */
 #define WOW_ORIGINAL_TASK_ORDER
 #include "wow_task_order_bindings.h"
+#if defined(EnterCrit) || defined(LeaveCrit) || defined(ClientDeliverUserApc) || \
+    defined(xxxCallHook) || defined(zzzWakeInputIdle) || defined(PtiFromThreadId)
+#error Taskman private call bindings must not precede the USER declarations
+#endif
 #include "non-mvdm/windows/core/ntuser/kernel/userk.h"
 #include "wow_task_init_bindings.h"
 
