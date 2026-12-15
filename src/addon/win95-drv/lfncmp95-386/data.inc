@@ -41,7 +41,6 @@ client_unicode dd 0
 output_extent dd 260
 output_charset dd 0
 conversion_flags dd 0
-search_created dd 0
 force_oem dd 0
 request_mutex dd 0
 

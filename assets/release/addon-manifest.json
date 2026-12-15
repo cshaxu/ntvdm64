@@ -244,7 +244,7 @@
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-386/dispatch.inc",
-      "sha256" : "f6c79167fa9443c99d6f49feb15f5b28bfed6f63d1a0e5ecabde4d4f1d1baa6b"
+      "sha256" : "3d9aaf1afaf54d31ba3e8b4018e78bfc658e075ec424e40d114d82980328c577"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-386/classic.inc",
@@ -272,7 +272,7 @@
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-386/data.inc",
-      "sha256" : "5ff847611c4147d9e6cb80b1471f934832c844a260fc6293640dd90c38c0c2b0"
+      "sha256" : "fdd6eab720ccfb21f84a9e6e583dcfd2f097db041e112b4b0fea9977139b1feb"
     },
     {
       "path" : "tools/build/addon/LfnSources.cmake",
@@ -300,7 +300,7 @@
   ],
   "validation" : "Win95 protected-mode LFN namespace and Unicode ABI verified with matching worker; see t495-s5-lfn-api-audit.md"
 ,
-"sha256":"F3357D4A8BE8354CBD4DBDA3D323301C77530397E3639ECA778C5BFE46607023"}
+"sha256":"CA6A9213F0FA85AC3D65EBBB67C857D420971EFDDF1B2613B4E8CE813AD18D81"}
 ,
 {
   "acceptance" : "candidate",

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S7 LFN execution](evidence/t498-s7-execution.md) records the delivery.
+
 [T498 S6 LFN](evidence/t498-s6-lfn.md) verifies the mechanical split and request layout.
 
 [T498 S5 FAT](evidence/t498-s5-fat.md) records the virtual disk protocol review.
