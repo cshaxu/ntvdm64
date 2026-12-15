@@ -1,0 +1,76 @@
+{
+  "base": "d19d0222f",
+  "counts": {
+    "proven": 1584,
+    "held": 210,
+    "verify": 16
+  },
+  "controls": {
+    "baseline": {
+      "rc": 0,
+      "stdout": "ACP=1252 OEM=437 CNLEN=15\ncase=0 result=120 reached=1 freed=1 name_match=1 ok=1\ncase=1 result=120 reached=1 freed=1 name_match=1 ok=1\ncase=2 result=13 reached=0 freed=1 name_match=0 ok=1\ncase=3 result=5 reached=0 freed=0 name_match=0 ok=1\ncases=4 failures=0; long-name rejection is retained boundary, not fixed\n",
+      "objects": {
+        "vrremote.obj": "dbce65b1bfcbc844ee0fdcc2173fc0f79ad49207bed03e176f5d0f00f715fffe",
+        "opennt_support_rtl.obj": "32edf4957d8be27fac34ea776162c684ac63585e6a65d9e6d1568747fa779d58",
+        "remote_computer_name_test.obj": "51e930629b27514ce244288865d5780318b83c4a061c83b142ecbefe5ad922af"
+      }
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "ACP=1252 CNLEN=15\ncase=0 bytes=2 status=120 reached=1 packed=1 netfree=1 alloc=0 release=0 bad=0 ok=1\ncase=1 bytes=1 status=120 reached=1 packed=1 netfree=1 alloc=0 release=0 bad=0 ok=1\ncase=2 bytes=13 status=120 reached=1 packed=1 netfree=1 alloc=0 release=0 bad=0 ok=1\ncase=3 bytes=14 status=13 reached=0 packed=0 netfree=1 alloc=0 release=0 bad=0 ok=1\ncase=4 bytes=15 status=13 reached=0 packed=0 netfree=1 alloc=0 release=0 bad=0 ok=1\ncase=5 bytes=2 status=5 reached=0 packed=0 netfree=0 alloc=0 release=0 bad=0 ok=1\nfailures=0\n",
+      "objects": {
+        "vrremote.obj": "dbce65b1bfcbc844ee0fdcc2173fc0f79ad49207bed03e176f5d0f00f715fffe",
+        "opennt_support_rtl.obj": "32edf4957d8be27fac34ea776162c684ac63585e6a65d9e6d1568747fa779d58",
+        "fixture.obj": "d48f1fa6031413b8a808f0a4a524c57cfee0ec7643ff79c9998facbc8d929a84"
+      }
+    },
+    "observed": {
+      "rc": 0,
+      "stdout": "ACP=1252 CNLEN=15\ncase=0 bytes=2 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=1 bytes=1 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=2 bytes=13 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=3 bytes=14 status=13 reached=0 packed=0 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=4 bytes=15 status=13 reached=0 packed=0 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=5 bytes=2 status=5 reached=0 packed=0 netfree=0 alloc=1 release=1 bad=0 ok=1\nfailures=0\n",
+      "objects": {
+        "observed.obj": "be6f9b648b2f3d77b1840ad808055729288d22d8f1c36463d3b94fea72417da3",
+        "opennt_support_rtl.obj": "32edf4957d8be27fac34ea776162c684ac63585e6a65d9e6d1568747fa779d58",
+        "fixture.obj": "4cbf440f718da5d46f1784b0f9af98bd47575a1cc89381d45ccfa8479485cfc3"
+      }
+    },
+    "negative": {
+      "rc": 1,
+      "stdout": "ACP=1252 CNLEN=15\ncase=0 bytes=2 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=1 bytes=1 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=2 bytes=13 status=120 reached=1 packed=1 netfree=1 alloc=1 release=1 bad=0 ok=1\ncase=3 bytes=14 status=13 reached=0 packed=0 netfree=1 alloc=1 release=0 bad=0 ok=0\ncase=4 bytes=15 status=13 reached=0 packed=0 netfree=1 alloc=1 release=0 bad=0 ok=0\ncase=5 bytes=2 status=5 reached=0 packed=0 netfree=0 alloc=1 release=1 bad=0 ok=1\nfailures=2\n",
+      "objects": {
+        "negative.obj": "e5f7c47335c7c95816124d86113ce46cb1242789a263354c6b977e92289bdc74",
+        "opennt_support_rtl.obj": "32edf4957d8be27fac34ea776162c684ac63585e6a65d9e6d1568747fa779d58",
+        "fixture.obj": "6686f068e7590023d5d9c94346acdd3a90659298ce340750788443dfeb6970a2"
+      }
+    }
+  },
+  "target": [
+    "ACP=1252 OEM=437 CNLEN=15",
+    "case=0 result=120 reached=1 freed=1 name_match=1 ok=1",
+    "case=1 result=120 reached=1 freed=1 name_match=1 ok=1",
+    "case=2 result=13 reached=0 freed=1 name_match=0 ok=1",
+    "case=3 result=5 reached=0 freed=0 name_match=0 ok=1",
+    "case=4 result=120 reached=1 freed=1 name_match=1 ok=1",
+    "case=5 result=13 reached=0 freed=1 name_match=0 ok=1",
+    "cases=6 failures=0; long-name rejection is retained boundary, not fixed",
+    "PASS redirector-remote-name x86"
+  ],
+  "evidence": {
+    "X06442": "VrRemoteApi receives a wide WKSTA name. XP byte strcpy loses the tail. Keep bounded ACP conversion into the CNLEN buffer with two prefix bytes and terminator.",
+    "X06443": "Packing sT with an external string allocates before conversion. Dropping the error release leaks once at both 14 and 15 bytes even though status and NetAPI frees match.",
+    "X07325": "Selected capture object requires a valid maximum user address. XP CSR startup data absent. CsrProbeForWrite only verified via native_capture_test. No production execution attributed.",
+    "X07326": "Selected capture object requires a valid maximum user address. XP CSR startup data absent. CsrProbeForWrite only verified via native_capture_test. No production execution attributed.",
+    "X07327": "Production WOW32 object removed at 912d71d7b. Independent test still compiles range checks without XP exp.h. Do not count as a live WOW call."
+  },
+  "effective": [
+    1810,
+    8464
+  ],
+  "physical": [
+    3088,
+    33103
+  ],
+  "withTemplates": [
+    3346,
+    34392
+  ]
+}

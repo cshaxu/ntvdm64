@@ -664,3 +664,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P162
 
 [C-VID template controls](../etc/evidence/t495-s17-p162.md) isolate a direct CHAIN2 mismatch. Effective 1810 / 8464. Evidence only and six files since P157 Full.
+
+## Reopened P163
+
+[Redirector controls](../etc/evidence/t495-s17-p163.md) distinguish conversion from packed-buffer cleanup. Effective 1810 / 8464. Evidence only and six files since P157 Full.

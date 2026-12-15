@@ -621,7 +621,7 @@ Object.assign(profiles, {
         ] })]
     },
     'redirector-remote-name': {
-        worker: true, unitComponent: 'mvdm-host', cases: [one('remote-computer-name-test', ['cases=4 failures=0'],
+        worker: true, unitComponent: 'mvdm-host', cases: [one('remote-computer-name-test', ['cases=6 failures=0'],
             { copy: true, map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
     },
     'redirector-guest-copy': {
