@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S10 Core exit gate](evidence/t498-s10-core-exit.md) records the delivery.
+
 [T498 S9 Timer lifetime](evidence/t498-s9-timer.md) records the delivery.
 
 [T498 S8 LFN namespace](evidence/t498-s8-namespace.md) records the delivery.
