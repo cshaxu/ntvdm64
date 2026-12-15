@@ -660,3 +660,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P161
 
 [WOW and BASE](../etc/evidence/t495-s17-p161.md) narrow cleanup and decode the task identifier once. Effective 1810 / 8464. Assets 45809043, 1079 units and six files since P157 Full.
+
+## Reopened P162
+
+[C-VID template controls](../etc/evidence/t495-s17-p162.md) isolate a direct CHAIN2 mismatch. Effective 1810 / 8464. Evidence only and six files since P157 Full.

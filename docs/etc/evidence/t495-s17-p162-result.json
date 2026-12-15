@@ -1,0 +1,2847 @@
+{
+ "base": "9188d373b9e3bbd084b00c5bf5738d68ff145af9",
+ "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+ "counts": {
+  "proven": 1582,
+  "held": 210,
+  "verify": 18
+ },
+ "effective": [
+  1810,
+  8464
+ ],
+ "physical": [
+  3088,
+  33103
+ ],
+ "withTemplates": [
+  3346,
+  34392
+ ],
+ "review": {
+  "read": {
+   "refs": [
+    "27c49c0060294bcbb81307570e5c7bcbb8610d9c",
+    "68afe399227d6748114185318b360f0b5b576706",
+    "a2f6d7c93aa4f11efc51147566d5961c59a8ef89"
+   ],
+   "files": {
+    "sevid000.c.in": {
+     "xpBytes": 151329,
+     "xpSha256": "e2d3d1eb1d08a323c131f18fabe5322a35f8a09f6ae3017fc3793a97ec07c18b",
+     "softDiffNTtoSoft": [
+      [
+       922,
+       923,
+       922,
+       922
+      ],
+      [
+       967,
+       968,
+       966,
+       966
+      ],
+      [
+       1791,
+       1792,
+       1789,
+       1789
+      ],
+      [
+       1856,
+       1857,
+       1853,
+       1853
+      ]
+     ]
+    },
+    "sevid001.c.in": {
+     "xpBytes": 152386,
+     "xpSha256": "77b08a47e90ab64182118de473a1b7f0c921585a5a92acc0454a3b773d542644",
+     "softDiffNTtoSoft": []
+    }
+   },
+   "records": [
+    {
+     "id": "X12044",
+     "rule": "S_2088_RdMode0Chain2WordRead_id",
+     "template": 0,
+     "xp": 822,
+     "new": 822,
+     "p67": [
+      [
+       "514"
+      ]
+     ],
+     "reason": "Continuation needs caller slots after nested WORD; ordinary SAS WORD does not prove that branch.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12046",
+     "rule": "S_2089_RdMode0Chain2DwordRead_id",
+     "template": 0,
+     "xp": 872,
+     "new": 871,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Second WORD is two logical bytes later, not physical +4/+8.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12047",
+     "rule": "S_2089_RdMode0Chain2DwordRead_id",
+     "template": 0,
+     "xp": 888,
+     "new": 887,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Merge both WORDs into one full DWORD.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12119",
+     "rule": "S_2090_RdMode0Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 922,
+     "new": 921,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Odd forward/even reverse first stride 7, not 3.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12121",
+     "rule": "S_2090_RdMode0Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 942,
+     "new": 941,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Physical 4*(ea & ~1) + parity; existing adjacent GC4 adds unintended displacement vs scalar. See minpair.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12122",
+     "rule": "S_2090_RdMode0Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 962,
+     "new": 961,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12124",
+     "rule": "S_2090_RdMode0Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 987,
+     "new": 986,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12125",
+     "rule": "S_2090_RdMode0Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 997,
+     "new": 996,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12050",
+     "rule": "S_2097_RdMode0UnchainedDwordRead_id",
+     "template": 0,
+     "xp": 1371,
+     "new": 1370,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Second WORD is two logical bytes later, not physical +4/+8.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12066",
+     "rule": "S_2100_RdMode1Chain2WordRead_id",
+     "template": 0,
+     "xp": 1658,
+     "new": 1657,
+     "p67": [
+      [
+       "514"
+      ]
+     ],
+     "reason": "Continuation needs caller slots after nested WORD; ordinary SAS WORD does not prove that branch.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12074",
+     "rule": "S_2101_RdMode1Chain2DwordRead_id",
+     "template": 0,
+     "xp": 1742,
+     "new": 1740,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Second WORD is two logical bytes later, not physical +4/+8.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12075",
+     "rule": "S_2101_RdMode1Chain2DwordRead_id",
+     "template": 0,
+     "xp": 1758,
+     "new": 1756,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Merge both WORDs into one full DWORD.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12137",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1792,
+     "new": 1790,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Odd forward/even reverse first stride 7, not 3.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12139",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1812,
+     "new": 1810,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Physical 4*(ea & ~1) + parity; existing adjacent GC4 adds unintended displacement vs scalar. See minpair.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12140",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1825,
+     "new": 1823,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12395",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1829,
+     "new": 1827,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12142",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1837,
+     "new": 1835,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12396",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1840,
+     "new": 1838,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12144",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1852,
+     "new": 1850,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12146",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1870,
+     "new": 1868,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12397",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1874,
+     "new": 1872,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12148",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1882,
+     "new": 1880,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12398",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1885,
+     "new": 1883,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12150",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1897,
+     "new": 1895,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12151",
+     "rule": "S_2102_RdMode1Chain2StringReadFwd_id",
+     "template": 0,
+     "xp": 1907,
+     "new": 1905,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12081",
+     "rule": "S_2109_RdMode1UnchainedDwordRead_id",
+     "template": 0,
+     "xp": 2519,
+     "new": 2517,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Preserve packed byte at 16 or 24; narrow write loses upper bits (P65).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12082",
+     "rule": "S_2109_RdMode1UnchainedDwordRead_id",
+     "template": 0,
+     "xp": 2573,
+     "new": 2571,
+     "p67": [
+      [
+       "267"
+      ]
+     ],
+     "reason": "Preserve packed byte at 16 or 24; narrow write loses upper bits (P65).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12370",
+     "rule": "S_2110_RdMode1UnchainedStringReadFwd_id",
+     "template": 0,
+     "xp": 2609,
+     "new": 2607,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Keep four-plane group aligned in unchained mode1. Restoring only 1372 assignment leaves an unused register store.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12158",
+     "rule": "S_2110_RdMode1UnchainedStringReadFwd_id",
+     "template": 0,
+     "xp": 2621,
+     "new": 2617,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12371",
+     "rule": "S_2110_RdMode1UnchainedStringReadFwd_id",
+     "template": 0,
+     "xp": 2624,
+     "new": 2620,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12160",
+     "rule": "S_2110_RdMode1UnchainedStringReadFwd_id",
+     "template": 0,
+     "xp": 2680,
+     "new": 2675,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12372",
+     "rule": "S_2110_RdMode1UnchainedStringReadFwd_id",
+     "template": 0,
+     "xp": 2683,
+     "new": 2678,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12162",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1161,
+     "new": 1161,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Odd forward/even reverse first stride 7, not 3.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12163",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1165,
+     "new": 1165,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Physical 4*(ea & ~1) + parity; existing adjacent GC4 adds unintended displacement vs scalar. See minpair.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12164",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1186,
+     "new": 1186,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12165",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1213,
+     "new": 1213,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12166",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1221,
+     "new": 1221,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12167",
+     "rule": "S_2119_RdMode0Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1223,
+     "new": 1223,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12168",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1461,
+     "new": 1461,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Odd forward/even reverse first stride 7, not 3.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12170",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1475,
+     "new": 1475,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Physical 4*(ea & ~1) + parity; existing adjacent GC4 adds unintended displacement vs scalar. See minpair.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12171",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1488,
+     "new": 1488,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12403",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1492,
+     "new": 1492,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12173",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1500,
+     "new": 1500,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12404",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1503,
+     "new": 1503,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12175",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1515,
+     "new": 1515,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12176",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1533,
+     "new": 1533,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12405",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1537,
+     "new": 1537,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12178",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1545,
+     "new": 1545,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12406",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1548,
+     "new": 1548,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Per-plane compare and dont-care lane on first and +2 byte for each destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12180",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1560,
+     "new": 1560,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "XOR 6 toggles stride 1 and 7 for either destination direction.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12181",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1568,
+     "new": 1568,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12182",
+     "rule": "S_2122_RdMode1Chain2StringReadBwd_id",
+     "template": 1,
+     "xp": 1570,
+     "new": 1570,
+     "p67": [
+      [
+       "pass",
+       "600"
+      ]
+     ],
+     "reason": "Last latch rounds to 8-byte group after post-step correction (-1 forward, +7 reverse).",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12373",
+     "rule": "S_2124_RdMode1UnchainedStringReadBwd_id",
+     "template": 1,
+     "xp": 1710,
+     "new": 1710,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Keep four-plane group aligned in unchained mode1. Restoring only 1372 assignment leaves an unused register store.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12187",
+     "rule": "S_2124_RdMode1UnchainedStringReadBwd_id",
+     "template": 1,
+     "xp": 1722,
+     "new": 1720,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12374",
+     "rule": "S_2124_RdMode1UnchainedStringReadBwd_id",
+     "template": 1,
+     "xp": 1725,
+     "new": 1723,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12189",
+     "rule": "S_2124_RdMode1UnchainedStringReadBwd_id",
+     "template": 1,
+     "xp": 1781,
+     "new": 1778,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12375",
+     "rule": "S_2124_RdMode1UnchainedStringReadBwd_id",
+     "template": 1,
+     "xp": 1784,
+     "new": 1781,
+     "p67": [
+      [
+       "601"
+      ]
+     ],
+     "reason": "Full 32-bit compare and care on all four planes, not one lane.",
+     "softpcSameAtChange": true
+    },
+    {
+     "id": "X12191",
+     "rule": "S_2134_UnchainedMarkString_id",
+     "template": 1,
+     "xp": 2380,
+     "new": 2376,
+     "p67": [
+      [
+       "196"
+      ]
+     ],
+     "reason": "Mark last inclusive byte before shifting; skip zero count. Direct registered bulk marker, scalar path insufficient.",
+     "softpcSameAtChange": true
+    }
+   ],
+   "status": "58 held. No XP restoration. Registered direct string mismatch under nonzero GC4 is not an observed guest defect.",
+   "consumer": "ev_glue:509-510/520-521 copies table entries. Only ev_glue:458/481 dispatch. Forward registered via ega_read:204. cpu_vid.h:91 str_read has no named consumer. ccpusas4:605-606/915-934 uses WORDs and byte loads.",
+   "profiles": {
+    "msvc-x86-release": {
+     "reg0": {
+      "all": [
+       1536,
+       0,
+       1152,
+       576,
+       576,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       192,
+       96,
+       96,
+       0
+      ]
+     },
+     "reg80": {
+      "all": [
+       1536,
+       0,
+       576,
+       288,
+       288,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       96,
+       48,
+       48,
+       0
+      ]
+     },
+     "reg81": {
+      "all": [
+       1536,
+       0,
+       576,
+       288,
+       288,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       96,
+       48,
+       48,
+       0
+      ]
+     },
+     "reg170": {
+      "all": [
+       1536,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "minpair": {
+      "all": [
+       1536,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "unchanged": "PASS",
+     "fixed": "PASS",
+     "minfixed": "PASS"
+    },
+    "msvc-x86-spc386-release": {
+     "reg0": {
+      "all": [
+       1536,
+       0,
+       1152,
+       576,
+       576,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       192,
+       96,
+       96,
+       0
+      ]
+     },
+     "reg80": {
+      "all": [
+       1536,
+       0,
+       576,
+       288,
+       288,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       96,
+       48,
+       48,
+       0
+      ]
+     },
+     "reg81": {
+      "all": [
+       1536,
+       0,
+       576,
+       288,
+       288,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       96,
+       48,
+       48,
+       0
+      ]
+     },
+     "reg170": {
+      "all": [
+       1536,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "minpair": {
+      "all": [
+       1536,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "sr2_15_gc4_1": [
+       192,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "unchanged": "PASS",
+     "fixed": "PASS",
+     "minfixed": "PASS"
+    }
+   },
+   "columns": [
+    "n",
+    "scalarByteDiff",
+    "stringDiff",
+    "latchDiff",
+    "writeDiff",
+    "guardDiff"
+   ],
+   "variants": "reg0: unchanged, reg80: only 000, reg81: only 001, reg170: pair, minpair: preserve assignment to r21 then L5. Original fixture unchanged/fixed/minfixed. CHAIN2 forced then production SR2 and GC4 handlers. Marker, DWORD and continuation evidence historical.",
+   "minpair": "000 remove new 942-943 and 1811-1812; 001 remove 1476-1477 and 1164, omit GDP1372 term in 1165. +1/-8 vs parent; net +7 physical lines, +0 points vs XP count."
+  },
+  "middle": {
+   "soft": "68afe399227d6748114185318b360f0b5b576706",
+   "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+   "head": "99b94c28fac30a0f0c95430295624d322d63f6cb",
+   "files": {
+    "sevid016.c.in": {
+     "pinned": "779010fc9ac72e8ffc0c760d434588526e6fb417b467917a43828d3870826794",
+     "original": "8d3f6e03bc89343d68e6c44c41ea734ab7571d10964134060d4f899f201044e1",
+     "current": "17d28c78ecf3d2b7d364236a2bfab867e955067140ab4fdefd12aa2b174f68c9",
+     "NTtoSoft": []
+    },
+    "sevid017.c.in": {
+     "pinned": "c03486571fa8f0954a4a63a22563faebc5732ce5f6bd9133ef6829916ded5a58",
+     "original": "d3a29c55a943e11095078d5e2c71da76f70f60ef9396b27c0630e361f5d781c9",
+     "current": "1894593cd39ff08eadf845497c02c5c01393c7702f75150c0f5d04b1cda4fd7f",
+     "NTtoSoft": [
+      [
+       3043,
+       3044,
+       3043,
+       3043
+      ]
+     ]
+    },
+    "sevid018.c.in": {
+     "pinned": "870093e49a0bf12cc26b0b21e8bd0d13cd2d084d0685b3968950351592b37f0a",
+     "original": "8ef8b3aa1a71217c473fef8e94a75eca99c62d25f9370494fb717af4e0771e32",
+     "current": "fe86b914bbca8650c292626953ee90c7eecc58c7bfa4d0b922773094ae02a89e",
+     "NTtoSoft": []
+    }
+   },
+   "groups": {
+    "liveParent": [
+     "X12088",
+     "X12090",
+     "X12094",
+     "X12098",
+     "X12102"
+    ],
+    "byteOddAdvance": [
+     "X12193",
+     "X12219",
+     "X12245",
+     "X12271"
+    ],
+    "bytePairStep": [
+     "X12194",
+     "X12220",
+     "X12246",
+     "X12272"
+    ],
+    "duplicateMark": [
+     "X12195",
+     "X12205",
+     "X12221",
+     "X12231",
+     "X12247",
+     "X12257",
+     "X12273",
+     "X12283"
+    ],
+    "wordOddTail": [
+     "X12409",
+     "X12414",
+     "X12418",
+     "X12425"
+    ],
+    "wordOddAdvance": [
+     "X12203",
+     "X12229",
+     "X12255",
+     "X12281"
+    ],
+    "wordStep": [
+     "X12204",
+     "X12230",
+     "X12256",
+     "X12282"
+    ],
+    "dwordUpperWord": [
+     "X12209",
+     "X12235",
+     "X12261",
+     "X12287"
+    ],
+    "dwordOddTail": [
+     "X12412",
+     "X12415",
+     "X12421",
+     "X12428"
+    ],
+    "dwordOddMiddle": [
+     "X12215",
+     "X12241",
+     "X12267",
+     "X12293"
+    ],
+    "dwordOddAdvance": [
+     "X12216",
+     "X12242",
+     "X12268",
+     "X12294"
+    ],
+    "dwordStep": [
+     "X12217",
+     "X12243",
+     "X12269",
+     "X12295"
+    ]
+   },
+   "ids": {
+    "X12088": {
+     "file": 16,
+     "XP": 3961,
+     "current": 3938,
+     "rule": 2625,
+     "mode": 0,
+     "role": "liveParent",
+     "control": "P68 133=exception,137=exception,139=exception",
+     "join": "L21_1if_d",
+     "leave": 3969,
+     "sameFileParent": [
+      2627,
+      4042,
+      4047
+     ]
+    },
+    "X12193": {
+     "file": 16,
+     "XP": 4070,
+     "current": 4046,
+     "rule": 2627,
+     "mode": 0,
+     "role": "byteOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12194": {
+     "file": 16,
+     "XP": 4100,
+     "current": 4076,
+     "rule": 2627,
+     "mode": 0,
+     "role": "bytePairStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12195": {
+     "file": 16,
+     "XP": 4185,
+     "current": 4161,
+     "rule": 2629,
+     "mode": 0,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 26,
+     "history": "S_2629 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12090": {
+     "file": 17,
+     "XP": 878,
+     "current": 877,
+     "rule": 2631,
+     "mode": 0,
+     "role": "liveParent",
+     "control": "P68 133=exception,137=pass",
+     "join": "L21_19if_d",
+     "leave": 898,
+     "same11LineArms": [
+      866,
+      881
+     ],
+     "sameFileParent": [
+      2637,
+      1332,
+      1338
+     ]
+    },
+    "X12409": {
+     "file": 17,
+     "XP": 983,
+     "current": 980,
+     "rule": 2633,
+     "mode": 0,
+     "role": "wordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12203": {
+     "file": 17,
+     "XP": 1002,
+     "current": 999,
+     "rule": 2633,
+     "mode": 0,
+     "role": "wordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12204": {
+     "file": 17,
+     "XP": 1021,
+     "current": 1018,
+     "rule": 2633,
+     "mode": 0,
+     "role": "wordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12205": {
+     "file": 17,
+     "XP": 1093,
+     "current": 1090,
+     "rule": 2635,
+     "mode": 0,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 36,
+     "history": "S_2635 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12209": {
+     "file": 17,
+     "XP": 1377,
+     "current": 1337,
+     "rule": 2637,
+     "mode": 0,
+     "role": "dwordUpperWord",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12412": {
+     "file": 17,
+     "XP": 1480,
+     "current": 1439,
+     "rule": 2639,
+     "mode": 0,
+     "role": "dwordOddTail",
+     "control": {
+      "133": "exception"
+     }
+    },
+    "X12215": {
+     "file": 17,
+     "XP": 1524,
+     "current": 1483,
+     "rule": 2639,
+     "mode": 0,
+     "role": "dwordOddMiddle",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12216": {
+     "file": 17,
+     "XP": 1540,
+     "current": 1499,
+     "rule": 2639,
+     "mode": 0,
+     "role": "dwordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12217": {
+     "file": 17,
+     "XP": 1559,
+     "current": 1518,
+     "rule": 2639,
+     "mode": 0,
+     "role": "dwordStep",
+     "control": {
+      "386": {
+       "133": "835"
+      },
+      "486": {
+       "133": "exception"
+      }
+     }
+    },
+    "X12219": {
+     "file": 17,
+     "XP": 1873,
+     "current": 1808,
+     "rule": 2645,
+     "mode": 1,
+     "role": "byteOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12220": {
+     "file": 17,
+     "XP": 1903,
+     "current": 1838,
+     "rule": 2645,
+     "mode": 1,
+     "role": "bytePairStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12221": {
+     "file": 17,
+     "XP": 1988,
+     "current": 1923,
+     "rule": 2647,
+     "mode": 1,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 26,
+     "history": "S_2647 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12094": {
+     "file": 17,
+     "XP": 2280,
+     "current": 2189,
+     "rule": 2649,
+     "mode": 1,
+     "role": "liveParent",
+     "control": "P68 133=exception,137=pass",
+     "join": "L21_53if_d",
+     "leave": 2210,
+     "same11LineArms": [
+      2178,
+      2193
+     ],
+     "sameFileParent": [
+      2655,
+      2646,
+      2652
+     ]
+    },
+    "X12414": {
+     "file": 17,
+     "XP": 2385,
+     "current": 2293,
+     "rule": 2651,
+     "mode": 1,
+     "role": "wordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12229": {
+     "file": 17,
+     "XP": 2404,
+     "current": 2312,
+     "rule": 2651,
+     "mode": 1,
+     "role": "wordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12230": {
+     "file": 17,
+     "XP": 2423,
+     "current": 2331,
+     "rule": 2651,
+     "mode": 1,
+     "role": "wordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12231": {
+     "file": 17,
+     "XP": 2495,
+     "current": 2403,
+     "rule": 2653,
+     "mode": 1,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 36,
+     "history": "S_2653 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12235": {
+     "file": 17,
+     "XP": 2779,
+     "current": 2651,
+     "rule": 2655,
+     "mode": 1,
+     "role": "dwordUpperWord",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12415": {
+     "file": 17,
+     "XP": 2882,
+     "current": 2754,
+     "rule": 2657,
+     "mode": 1,
+     "role": "dwordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12241": {
+     "file": 17,
+     "XP": 2926,
+     "current": 2798,
+     "rule": 2657,
+     "mode": 1,
+     "role": "dwordOddMiddle",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12242": {
+     "file": 17,
+     "XP": 2942,
+     "current": 2814,
+     "rule": 2657,
+     "mode": 1,
+     "role": "dwordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12243": {
+     "file": 17,
+     "XP": 2961,
+     "current": 2833,
+     "rule": 2657,
+     "mode": 1,
+     "role": "dwordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12245": {
+     "file": 18,
+     "XP": 933,
+     "current": 933,
+     "rule": 2663,
+     "mode": 2,
+     "role": "byteOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12246": {
+     "file": 18,
+     "XP": 963,
+     "current": 963,
+     "rule": 2663,
+     "mode": 2,
+     "role": "bytePairStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12247": {
+     "file": 18,
+     "XP": 1048,
+     "current": 1048,
+     "rule": 2665,
+     "mode": 2,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 26,
+     "history": "S_2665 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12098": {
+     "file": 18,
+     "XP": 1340,
+     "current": 1313,
+     "rule": 2667,
+     "mode": 2,
+     "role": "liveParent",
+     "control": "P68 133=exception,137=pass",
+     "join": "L21_87if_d",
+     "leave": 1334,
+     "same11LineArms": [
+      1302,
+      1317
+     ],
+     "sameFileParent": [
+      2673,
+      1768,
+      1774
+     ]
+    },
+    "X12418": {
+     "file": 18,
+     "XP": 1445,
+     "current": 1416,
+     "rule": 2669,
+     "mode": 2,
+     "role": "wordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12255": {
+     "file": 18,
+     "XP": 1464,
+     "current": 1435,
+     "rule": 2669,
+     "mode": 2,
+     "role": "wordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12256": {
+     "file": 18,
+     "XP": 1483,
+     "current": 1454,
+     "rule": 2669,
+     "mode": 2,
+     "role": "wordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12257": {
+     "file": 18,
+     "XP": 1555,
+     "current": 1526,
+     "rule": 2671,
+     "mode": 2,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 36,
+     "history": "S_2671 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12261": {
+     "file": 18,
+     "XP": 1839,
+     "current": 1773,
+     "rule": 2673,
+     "mode": 2,
+     "role": "dwordUpperWord",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12421": {
+     "file": 18,
+     "XP": 1942,
+     "current": 1875,
+     "rule": 2675,
+     "mode": 2,
+     "role": "dwordOddTail",
+     "control": {
+      "133": "exception"
+     }
+    },
+    "X12267": {
+     "file": 18,
+     "XP": 1986,
+     "current": 1919,
+     "rule": 2675,
+     "mode": 2,
+     "role": "dwordOddMiddle",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12268": {
+     "file": 18,
+     "XP": 2002,
+     "current": 1935,
+     "rule": 2675,
+     "mode": 2,
+     "role": "dwordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12269": {
+     "file": 18,
+     "XP": 2021,
+     "current": 1954,
+     "rule": 2675,
+     "mode": 2,
+     "role": "dwordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12271": {
+     "file": 18,
+     "XP": 2348,
+     "current": 2257,
+     "rule": 2681,
+     "mode": 3,
+     "role": "byteOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12272": {
+     "file": 18,
+     "XP": 2378,
+     "current": 2287,
+     "rule": 2681,
+     "mode": 3,
+     "role": "bytePairStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12273": {
+     "file": 18,
+     "XP": 2463,
+     "current": 2372,
+     "rule": 2683,
+     "mode": 3,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 26,
+     "history": "S_2683 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12102": {
+     "file": 18,
+     "XP": 2755,
+     "current": 2637,
+     "rule": 2685,
+     "mode": 3,
+     "role": "liveParent",
+     "control": "P68 133=exception,137=pass",
+     "join": "L21_121if_d",
+     "leave": 2658,
+     "same11LineArms": [
+      2626,
+      2641
+     ],
+     "sameFileParent": [
+      2691,
+      3092,
+      3098
+     ]
+    },
+    "X12425": {
+     "file": 18,
+     "XP": 2860,
+     "current": 2740,
+     "rule": 2687,
+     "mode": 3,
+     "role": "wordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12281": {
+     "file": 18,
+     "XP": 2879,
+     "current": 2759,
+     "rule": 2687,
+     "mode": 3,
+     "role": "wordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12282": {
+     "file": 18,
+     "XP": 2898,
+     "current": 2778,
+     "rule": 2687,
+     "mode": 3,
+     "role": "wordStep",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12283": {
+     "file": 18,
+     "XP": 2970,
+     "current": 2850,
+     "rule": 2689,
+     "mode": 3,
+     "role": "duplicateMark",
+     "control": "P66 direct 32",
+     "XPcount": 36,
+     "history": "S_2689 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12287": {
+     "file": 18,
+     "XP": 3254,
+     "current": 3097,
+     "rule": 2691,
+     "mode": 3,
+     "role": "dwordUpperWord",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12428": {
+     "file": 18,
+     "XP": 3357,
+     "current": 3199,
+     "rule": 2693,
+     "mode": 3,
+     "role": "dwordOddTail",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12293": {
+     "file": 18,
+     "XP": 3401,
+     "current": 3243,
+     "rule": 2693,
+     "mode": 3,
+     "role": "dwordOddMiddle",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12294": {
+     "file": 18,
+     "XP": 3417,
+     "current": 3259,
+     "rule": 2693,
+     "mode": 3,
+     "role": "dwordOddAdvance",
+     "control": {
+      "133": "835"
+     }
+    },
+    "X12295": {
+     "file": 18,
+     "XP": 3436,
+     "current": 3278,
+     "rule": 2693,
+     "mode": 3,
+     "role": "dwordStep",
+     "control": {
+      "133": "835"
+     }
+    }
+   },
+   "consumer": [
+    "evidfunc.c:99-153 CHAIN2 write modes 0-3; ev_glue.c:634,648-659 installs active table.",
+    "ega_writ.c:100-107,219 selects byte and word writes, fills, forward moves only. ccpusas4.c:1215-1220 registers these; scalar byte/word writes at 797/855, DWORD split 871-874/1854-1892.",
+    "ccpusas4.c:974-1097 scalar moves and fills. No shipping bulk or direct DWORD consumer demonstrated. Direct vectors remain callable.",
+    "P66 direct marker controls and P68 substitutions are historical, P157 model is arithmetic only. No product execution here."
+   ],
+   "reason": {
+    "liveParent": "Join body only leaves and returns. XP continuation enters a fresh crules with all four inputs zero. Its automatic CopyLocalIUH is null since the continuation bypasses enter, and cannot recover the same-unit parent. A local goto shares the original leave.",
+    "duplicateMark": "XP bulk accounting adds to GDP 1340/1344/1348 before existing per-element writers. P66 all direct 32 per slot mismatch even though VRAM agrees.",
+    "byteOddAdvance": "After first odd byte, next guest byte at +1, not +3.",
+    "bytePairStep": "Two bytes per pair, advance +2 not +4.",
+    "wordOddTail": "Odd head consumed, cursor backed up one byte. Tail uses original count * 2, not remaining * 4.",
+    "wordOddAdvance": "First aligned word starts +2 from backed-up cursor.",
+    "wordStep": "Each full word advances 2 guest bytes.",
+    "dwordUpperWord": "Second guest word starts +2.",
+    "dwordOddTail": "Odd head consumed, cursor backed up one byte. Tail uses original count * 4, not remaining * 8.",
+    "dwordOddMiddle": "Interior word at +2 from backed-up cursor.",
+    "dwordOddAdvance": "Aligned DWORD loop starts +4 from backed-up cursor.",
+    "dwordStep": "Each DWORD advances 4 guest bytes."
+   }
+  },
+  "tail": {
+   "base": "27c49c0060294bcbb81307570e5c7bcbb8610d9c",
+   "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+   "softpc": "68afe399227d6748114185318b360f0b5b576706",
+   "scope": "Static, no shared writes or guest execution. Historical controls are not reruns. Direct PE addressing and model of destination bytes/source steps only, not generalized indirect reachability.",
+   "files": {
+    "src/mvdm-templates/new/cvidc/sevid019.c.in": {
+     "renderedOriginalMatchesXP": true,
+     "originalMatchesSoftPC": true,
+     "NT_New_SHA": "65c67ea871379134e2fb766235d1ba20694c380f8481d671e89e6812d1bb95cf",
+     "NTvsSoftPCNew": [
+      [
+       1430,
+       1431,
+       1430,
+       1430
+      ],
+      [
+       1473,
+       1474,
+       1472,
+       1472
+      ],
+      [
+       1501,
+       1502,
+       1499,
+       1499
+      ],
+      [
+       1530,
+       1531,
+       1527,
+       1527
+      ]
+     ]
+    },
+    "src/mvdm-templates/new/cvidc/sevid020.c.in": {
+     "renderedOriginalMatchesXP": true,
+     "originalMatchesSoftPC": true,
+     "NT_New_SHA": "1636a9c3db0aa059e49cfc245c7e3a0e29c57f9d5eaa11bda450c2f9a76ac3e4",
+     "NTvsSoftPCNew": []
+    }
+   },
+   "ids": {
+    "X12297": {
+     "unit": 19,
+     "XP": 1323,
+     "current": 1300,
+     "rule": 2697,
+     "group": 0,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12298": {
+     "unit": 19,
+     "XP": 1362,
+     "current": 1317,
+     "rule": 2697,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12299": {
+     "unit": 19,
+     "XP": 1373,
+     "current": 1328,
+     "rule": 2697,
+     "group": 2,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12300": {
+     "unit": 19,
+     "XP": 1385,
+     "current": 1340,
+     "rule": 2697,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12301": {
+     "unit": 19,
+     "XP": 1408,
+     "current": 1363,
+     "rule": 2697,
+     "group": 3,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2697 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12302": {
+     "unit": 19,
+     "XP": 1442,
+     "current": 1397,
+     "rule": 2698,
+     "group": 0,
+     "history": {
+      "133": "pass",
+      "135": "670"
+     },
+     "note": "S_2698 XP leaves the copy bitmap wrong despite correct bytes. Bulk consumer pending."
+    },
+    "X12303": {
+     "unit": 19,
+     "XP": 1485,
+     "current": 1418,
+     "rule": 2698,
+     "group": 1,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12304": {
+     "unit": 19,
+     "XP": 1496,
+     "current": 1429,
+     "rule": 2698,
+     "group": 2,
+     "history": {
+      "133": "637"
+     },
+     "note": "P157 restored separate immediate return; stride alone still fails RAM cases/control."
+    },
+    "X12305": {
+     "unit": 19,
+     "XP": 1508,
+     "current": 1441,
+     "rule": 2698,
+     "group": 1,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12306": {
+     "unit": 19,
+     "XP": 1534,
+     "current": 1467,
+     "rule": 2698,
+     "group": 3,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12376": {
+     "unit": 19,
+     "XP": 1550,
+     "current": 1483,
+     "rule": 2698,
+     "group": 4,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12308": {
+     "unit": 19,
+     "XP": 1558,
+     "current": 1489,
+     "rule": 2698,
+     "group": 1,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12309": {
+     "unit": 19,
+     "XP": 1569,
+     "current": 1500,
+     "rule": 2698,
+     "group": 2,
+     "history": {
+      "133": "665"
+     },
+     "note": "P157 restored separate immediate return; stride alone still fails 14 video cases/control."
+    },
+    "X12310": {
+     "unit": 19,
+     "XP": 1581,
+     "current": 1512,
+     "rule": 2698,
+     "group": 1,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12311": {
+     "unit": 19,
+     "XP": 1598,
+     "current": 1529,
+     "rule": 2698,
+     "group": 2,
+     "history": {
+      "133": "665"
+     },
+     "note": "P157 restored separate immediate return; stride alone still fails 14 video cases/control."
+    },
+    "X12312": {
+     "unit": 19,
+     "XP": 1623,
+     "current": 1554,
+     "rule": 2698,
+     "group": 3,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12313": {
+     "unit": 19,
+     "XP": 1625,
+     "current": 1556,
+     "rule": 2698,
+     "group": 3,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2698 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12316": {
+     "unit": 19,
+     "XP": 1750,
+     "current": 1654,
+     "rule": 2700,
+     "group": 0,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12317": {
+     "unit": 19,
+     "XP": 1793,
+     "current": 1671,
+     "rule": 2700,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12318": {
+     "unit": 19,
+     "XP": 1815,
+     "current": 1693,
+     "rule": 2700,
+     "group": 2,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12319": {
+     "unit": 19,
+     "XP": 1829,
+     "current": 1707,
+     "rule": 2700,
+     "group": 5,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12320": {
+     "unit": 19,
+     "XP": 1849,
+     "current": 1727,
+     "rule": 2700,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12321": {
+     "unit": 19,
+     "XP": 1867,
+     "current": 1745,
+     "rule": 2700,
+     "group": 5,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2700 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12322": {
+     "unit": 19,
+     "XP": 1946,
+     "current": 1824,
+     "rule": 2702,
+     "group": 6,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12323": {
+     "unit": 19,
+     "XP": 1956,
+     "current": 1834,
+     "rule": 2702,
+     "group": 6,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12324": {
+     "unit": 19,
+     "XP": 1984,
+     "current": 1836,
+     "rule": 2702,
+     "group": 7,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12325": {
+     "unit": 19,
+     "XP": 2001,
+     "current": 1853,
+     "rule": 2702,
+     "group": 7,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12326": {
+     "unit": 19,
+     "XP": 2009,
+     "current": 1861,
+     "rule": 2702,
+     "group": 7,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12327": {
+     "unit": 19,
+     "XP": 2029,
+     "current": 1881,
+     "rule": 2702,
+     "group": 7,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2702 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12328": {
+     "unit": 19,
+     "XP": 2067,
+     "current": 1919,
+     "rule": 2703,
+     "group": 0,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12329": {
+     "unit": 19,
+     "XP": 2110,
+     "current": 1936,
+     "rule": 2703,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12335": {
+     "unit": 19,
+     "XP": 2159,
+     "current": 1985,
+     "rule": 2703,
+     "group": 1,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12336": {
+     "unit": 19,
+     "XP": 2187,
+     "current": 2013,
+     "rule": 2703,
+     "group": 5,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12337": {
+     "unit": 19,
+     "XP": 2191,
+     "current": 2017,
+     "rule": 2703,
+     "group": 8,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12338": {
+     "unit": 19,
+     "XP": 2192,
+     "current": 2022,
+     "rule": 2703,
+     "group": 5,
+     "history": {
+      "133": "835"
+     },
+     "note": "S_2703 XP disagrees with the direct aperture byte or dirty range oracle. Bulk consumer pending."
+    },
+    "X12339": {
+     "unit": 19,
+     "XP": 2309,
+     "current": 2139,
+     "rule": 2706,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2706 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12341": {
+     "unit": 19,
+     "XP": 2583,
+     "current": 2387,
+     "rule": 2708,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2708 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12343": {
+     "unit": 19,
+     "XP": 2941,
+     "current": 2719,
+     "rule": 2712,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2712 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12345": {
+     "unit": 19,
+     "XP": 3215,
+     "current": 2967,
+     "rule": 2714,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2714 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12347": {
+     "unit": 19,
+     "XP": 3573,
+     "current": 3299,
+     "rule": 2718,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2718 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12349": {
+     "unit": 19,
+     "XP": 3847,
+     "current": 3547,
+     "rule": 2720,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2720 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12351": {
+     "unit": 19,
+     "XP": 4205,
+     "current": 3879,
+     "rule": 2724,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2724 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12353": {
+     "unit": 20,
+     "XP": 795,
+     "current": 795,
+     "rule": 2726,
+     "group": 9,
+     "history": "P66",
+     "note": "S_2726 XP adds a second dirty count in all 32 direct samples. SAS uses scalar stores. Production bulk consumer unconfirmed."
+    },
+    "X12355": {
+     "unit": 20,
+     "XP": 1115,
+     "current": 1089,
+     "rule": 2729,
+     "group": 0,
+     "history": {
+      "133": "pass",
+      "135": "670"
+     },
+     "note": "S_2729 XP leaves the copy bitmap wrong despite correct bytes. Bulk consumer pending."
+    },
+    "X12356": {
+     "unit": 20,
+     "XP": 1161,
+     "current": 1114,
+     "rule": 2729,
+     "group": 1,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12358": {
+     "unit": 20,
+     "XP": 1184,
+     "current": 1137,
+     "rule": 2729,
+     "group": 1,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12359": {
+     "unit": 20,
+     "XP": 1193,
+     "current": 1146,
+     "rule": 2729,
+     "group": 2,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12360": {
+     "unit": 20,
+     "XP": 1209,
+     "current": 1162,
+     "rule": 2729,
+     "group": 3,
+     "history": {
+      "133": "637"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12377": {
+     "unit": 20,
+     "XP": 1225,
+     "current": 1178,
+     "rule": 2729,
+     "group": 4,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12362": {
+     "unit": 20,
+     "XP": 1233,
+     "current": 1184,
+     "rule": 2729,
+     "group": 1,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12364": {
+     "unit": 20,
+     "XP": 1256,
+     "current": 1207,
+     "rule": 2729,
+     "group": 1,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12365": {
+     "unit": 20,
+     "XP": 1265,
+     "current": 1216,
+     "rule": 2729,
+     "group": 2,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12367": {
+     "unit": 20,
+     "XP": 1279,
+     "current": 1230,
+     "rule": 2729,
+     "group": 2,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12368": {
+     "unit": 20,
+     "XP": 1298,
+     "current": 1249,
+     "rule": 2729,
+     "group": 3,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    },
+    "X12369": {
+     "unit": 20,
+     "XP": 1300,
+     "current": 1251,
+     "rule": 2729,
+     "group": 3,
+     "history": {
+      "133": "665"
+     },
+     "note": "S_2729 XP breaks forward or backward copy source or destination addressing. SAS scalar moves bypass the bulk vector."
+    }
+   },
+   "groups": [
+    [
+     [
+      "X12297",
+      "X12302",
+      "X12316",
+      "X12328",
+      "X12355"
+     ],
+     "Span marker byte count 1/1/2/4/1. Bwd start subtracts n-1. Empty bypass. P68 X12302/55 data alone misses bitmap."
+    ],
+    [
+     [
+      "X12298",
+      "X12300",
+      "X12303",
+      "X12305",
+      "X12308",
+      "X12310",
+      "X12317",
+      "X12320",
+      "X12329",
+      "X12335",
+      "X12356",
+      "X12358",
+      "X12362",
+      "X12364"
+     ],
+     "Pair shifts 3: 8 bytes per pair, both parities and RAM/video."
+    ],
+    [
+     [
+      "X12299",
+      "X12304",
+      "X12309",
+      "X12311",
+      "X12318",
+      "X12359",
+      "X12365",
+      "X12367"
+     ],
+     "Physical skip 7. Isolate three continuation changes below."
+    ],
+    [
+     [
+      "X12301",
+      "X12306",
+      "X12312",
+      "X12313",
+      "X12360",
+      "X12368",
+      "X12369"
+     ],
+     "Toggle physical strides 1 and 7 via xor 6; separate source and destination."
+    ],
+    [
+     [
+      "X12376",
+      "X12377"
+     ],
+     "XP decrements odd destination remaining before any video byte consumed. P2 odd 16/32 mismatch per direction."
+    ],
+    [
+     [
+      "X12319",
+      "X12321",
+      "X12336",
+      "X12338"
+     ],
+     "WORD pairs advance 8 bytes in body, independent of guest words."
+    ],
+    [
+     [
+      "X12322",
+      "X12323"
+     ],
+     "Mark four guest bytes once via active span instead of inline XP accounting."
+    ],
+    [
+     [
+      "X12324",
+      "X12325",
+      "X12326",
+      "X12327"
+     ],
+     "DWORD lane: clear low bit and shift two, next pair distance 7, last hop odd 7/even 1."
+    ],
+    [
+     [
+      "X12337"
+     ],
+     "Odd DWORD tail stores low byte only after initial byte; avoid fifth write. P65 companion X12430/31 retain."
+    ],
+    [
+     [
+      "X12339",
+      "X12341",
+      "X12343",
+      "X12345",
+      "X12347",
+      "X12349",
+      "X12351",
+      "X12353"
+     ],
+     "Bwd ModeX S2706+2i. Inner scalar writers mark; XP accounts twice, P66 32/32 each. No inference of contiguous destinations."
+    ]
+   ],
+   "models": {
+    "2697": {
+     "ids": [
+      "X12298",
+      "X12299",
+      "X12300",
+      "X12301"
+     ],
+     "choices": 16,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    "2698": {
+     "ids": [
+      "X12303",
+      "X12304",
+      "X12305",
+      "X12306",
+      "X12376",
+      "X12308",
+      "X12309",
+      "X12310",
+      "X12311",
+      "X12312",
+      "X12313"
+     ],
+     "choices": 2048,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    "2700": {
+     "ids": [
+      "X12317",
+      "X12318",
+      "X12319",
+      "X12320",
+      "X12321"
+     ],
+     "choices": 32,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    "2702": {
+     "ids": [
+      "X12324",
+      "X12325",
+      "X12326",
+      "X12327"
+     ],
+     "choices": 16,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    "2703": {
+     "ids": [
+      "X12329",
+      "X12335",
+      "X12336",
+      "X12337",
+      "X12338"
+     ],
+     "choices": 32,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    },
+    "2729": {
+     "ids": [
+      "X12356",
+      "X12358",
+      "X12359",
+      "X12360",
+      "X12377",
+      "X12362",
+      "X12364",
+      "X12365",
+      "X12367",
+      "X12368",
+      "X12369"
+     ],
+     "choices": 2048,
+     "surviving": "current only",
+     "starts": [
+      256,
+      257
+     ],
+     "source": [
+      128,
+      129
+     ],
+     "counts": [
+      1,
+      2,
+      3,
+      6
+     ]
+    }
+   },
+   "PE": {
+    "486": {
+     "textSHA": "7d4afc7df508aff0c68999031262a942a73490b17ba67972c911adea808315c3",
+     "glue": [
+      "fill_byte_ev_glue",
+      "fill_word_ev_glue",
+      "move_byte_fwd_ev_glue",
+      "move_word_fwd_ev_glue",
+      "read_byte_ev_glue",
+      "read_str_fwd_ev_glue",
+      "read_word_ev_glue",
+      "write_byte_ev_glue",
+      "write_word_ev_glue"
+     ],
+     "ops": {
+      "b_move_ptrs": [
+       "004028FE: mov         dword ptr [edx*4+008554C0h],eax"
+      ],
+      "b_fill_ptrs": [
+       "00402912: mov         dword ptr [edx*4+00855520h],eax"
+      ],
+      "w_move_ptrs": [
+       "00402908: mov         dword ptr [edx*4+00855500h],eax"
+      ],
+      "w_fill_ptrs": [
+       "0040291C: mov         dword ptr [edx*4+008554A0h],eax"
+      ],
+      "b_write_ptrs": [
+       "00401D7C: mov         ecx,dword ptr [eax*4+00855480h]",
+       "0040206A: mov         ecx,dword ptr [edi*4+00855480h]",
+       "004028EA: mov         dword ptr [edx*4+00855480h],eax"
+      ],
+      "w_write_ptrs": [
+       "0040214A: mov         ecx,dword ptr [edi*4+008554E0h]",
+       "004028F4: mov         dword ptr [edx*4+008554E0h],eax"
+      ],
+      "Glue_writes": [],
+      "c_ev_write_ptr": [
+       "0049BCF6: mov         dword ptr ds:[008544A0h],eax",
+       "0049BE3E: jmp         dword ptr ds:[008544A0h]"
+      ]
+     }
+    },
+    "386": {
+     "textSHA": "6794abe4ed9fab20477cdcd362bfd059bb9c802597951975731d4d02a110b604",
+     "glue": [
+      "fill_byte_ev_glue",
+      "fill_word_ev_glue",
+      "move_byte_fwd_ev_glue",
+      "move_word_fwd_ev_glue",
+      "read_byte_ev_glue",
+      "read_str_fwd_ev_glue",
+      "read_word_ev_glue",
+      "write_byte_ev_glue",
+      "write_word_ev_glue"
+     ],
+     "ops": {
+      "b_move_ptrs": [
+       "004028FE: mov         dword ptr [edx*4+00854480h],eax"
+      ],
+      "b_fill_ptrs": [
+       "00402912: mov         dword ptr [edx*4+008544E0h],eax"
+      ],
+      "w_move_ptrs": [
+       "00402908: mov         dword ptr [edx*4+008544C0h],eax"
+      ],
+      "w_fill_ptrs": [
+       "0040291C: mov         dword ptr [edx*4+00854460h],eax"
+      ],
+      "b_write_ptrs": [
+       "00401D7C: mov         ecx,dword ptr [eax*4+00854440h]",
+       "0040206A: mov         ecx,dword ptr [edi*4+00854440h]",
+       "004028EA: mov         dword ptr [edx*4+00854440h],eax"
+      ],
+      "w_write_ptrs": [
+       "0040214A: mov         ecx,dword ptr [edi*4+008544A0h]",
+       "004028F4: mov         dword ptr [edx*4+008544A0h],eax"
+      ],
+      "Glue_writes": [],
+      "c_ev_write_ptr": [
+       "0049AC86: mov         dword ptr ds:[00853460h],eax",
+       "0049ADCE: jmp         dword ptr ds:[00853460h]"
+      ]
+     }
+    }
+   },
+   "releaseText": "7d4afc7df508aff0c68999031262a942a73490b17ba67972c911adea808315c3"
+  }
+ }
+}

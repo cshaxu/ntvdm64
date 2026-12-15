@@ -3601,3 +3601,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P159](evidence/t495-s17-p159.md) narrows WOW cleanup admission.
 - [T495 S17 P160](evidence/t495-s17-p160.md) simplifies USER state transfer.
 - [T495 S17 P161](evidence/t495-s17-p161.md) checks WOW cleanup and BASE task decoding.
+- [T495 S17 P162](evidence/t495-s17-p162.md) reviews 166 C-VID template differences.
