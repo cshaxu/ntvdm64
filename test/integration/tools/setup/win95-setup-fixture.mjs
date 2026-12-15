@@ -2,7 +2,7 @@ import { bitmap } from '../../../addon/tools-exe/winlogo/fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, repo, runOwned } from '../../../support/fixture-process.mjs';
+import { hashFile, cmdLine, repo, runOwned } from '../../../support/fixture-process.mjs';
 
 export async function withShortSetupStage(run) {
     const scratch = fs.realpathSync('O:/tmp');
@@ -28,10 +28,13 @@ export async function createSetupMedia(stage, out, payload = path.join(repo, 'as
     const patch = path.join(media, 'PATCH'), bin = path.join(media, 'bin');
     fs.mkdirSync(patch); fs.mkdirSync(bin);
     fs.writeFileSync(path.join(patch, 'LOGO.SYS'), bitmap(2));
-    for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
-        'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
+    for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'LOCALE.EXE', 'NLSSET.COM', 'W9XFAT.SYS', 'W9XFAT.DLL', 'w9xcore.sys', 'KRNLEXEC.SYS',
+        'INSIGNIA.386', 'MLTITASK.386', 'w9xcore.386', 'w9xlfn.386', 'W9XLFN.DLL', 'w9xtimer.386', 'W9XTIMER.DLL']) {
         if (fs.existsSync(path.join(payload, name))) fs.copyFileSync(path.join(payload, name), path.join(patch, name));
     }
+    const images = fs.readdirSync(patch).filter(name => /^w9x/i.test(name));
+    fs.writeFileSync(path.join(patch, 'W9XSET.TXT'), images.map(name =>
+        name + ' ' + hashFile(path.join(patch, name)) + '\r\n').join(''));
     for (const name of ['SETUP.CMD', 'WIN.CMD']) fs.copyFileSync(path.join(scripts, name), path.join(patch, name));
     fs.copyFileSync(path.join(repo, 'tools/common/DRVCFG.CMD'), path.join(patch, 'DRVCFG.CMD'));
     for (const file of [path.join(media, 'SETUP.EXE'), path.join(bin, 'FORCEDOS.EXE')]) fs.writeFileSync(file, 'presence-only fixture');

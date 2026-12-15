@@ -60,6 +60,11 @@ for /f "usebackq tokens=1,2,3,4,* delims=	" %%A in ("%WORK%\listing") do (
     set "OLD_VALUE=!OLD_VALUE:/=\!"
     for %%N in ("!OLD_VALUE!") do (
       if /i "%%~nxN"=="!LEAF!" >>"!WORK!\matches" echo %%A
+      if /i "!ACTION!"=="install" (
+        if /i "!LEAF!"=="W9XCORE.386" for %%L in (RMMCMP95.386 IOSCMP95.386 PDBCMP95.386) do if /i "%%~nxN"=="%%L" >>"!WORK!\matches" echo %%A
+        if /i "!LEAF!"=="W9XLFN.386" if /i "%%~nxN"=="LFNCMP95.386" >>"!WORK!\matches" echo %%A
+        if /i "!LEAF!"=="W9XTIMER.386" if /i "%%~nxN"=="TMRCMP98.386" >>"!WORK!\matches" echo %%A
+      )
       if /i "!LEAF!"=="MLTITASK.386" if /i "%%~nxN"=="NTVDM64.386" >>"!WORK!\matches" echo %%A
       if /i "!LEAF!"=="MLTITASK.386" if /i "%%~nxN"=="MULTITSK.386" >>"!WORK!\matches" echo %%A
     )

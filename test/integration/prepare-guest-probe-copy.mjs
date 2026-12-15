@@ -1,3 +1,4 @@
+import {retireCopiedDrivers} from './setup/stage-win9x.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -142,6 +143,7 @@ export async function prepareGuestProbeCopy(options) {
     writeJson(path.join(task, 'original.json'), original);
     try {
         await prepareCommand(task, 'copy', 'copy-guest-probe', [source, destination, task]);
+        if (win95 && fs.existsSync(path.join(destination, "PATCH"))) retireCopiedDrivers(path.join(destination, "PATCH"));
         const installed = !win95 && fs.existsSync(path.join(destination, 'PROGMAN.INI')) ?
             discoverRoot('31', destination, path.join(task, 'installed-root.txt')) : registered;
         if (win95) await prepareCommand(task, 'hive-relocation', 'relocate-guest-hives', [destination, registered, task]);

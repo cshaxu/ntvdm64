@@ -19,7 +19,7 @@ const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
 const guestObserver = fs.realpathSync(GuestObserver);
 const release = path.join(repo, 'assets/release');
-const driver = path.join(AddonBuildRoot, 'compat95.sys');
+const driver = path.join(AddonBuildRoot, 'w9xcore.sys');
 const input = verifiedPackageManifest(runtime).find(row => row.name.toLowerCase() === 'ntvdm.exe');
 assert(input && input.inputSha256.toUpperCase() === hashFile(path.join(WorkerBuildRoot, 'ntvdm.exe')),
     'Worker MAP and layout must describe the build input of the selected package');
@@ -27,7 +27,7 @@ const logoSha256 = hashFile(Logo);
 assert.equal(logoSha256, 'D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F',
     'Expected the documented Win95 boot logo fixture');
 const driverSha256 = hashFile(driver);
-assert.equal(driverSha256, hashFile(path.join(release, 'compat95.sys')), 'Driver listing must match released compat95.sys');
+assert.equal(driverSha256, hashFile(path.join(release, 'w9xcore.sys')), 'Driver listing must match released w9xcore.sys');
 
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const at = name => path.join(out, name);
@@ -41,10 +41,10 @@ const preflight = await runOwned(observer, ['--environment-check', '9', at('envi
 assert.equal(preflight.exit, 0, 'Win95 desktop/audio environment unavailable: ' + at('environment.txt'));
 for (const [file, name] of [
     [Logo, 'LOGO.SYS'], [path.join(WorkerBuildRoot, 'ntvdm.exe.map'), 'current-worker.map'], [NativeLayout, 'layout.json'],
-    [path.join(AddonBuildRoot, 'compat95.lst'), 'compat95.lst'], [driver, 'compat95.sys']
+    [path.join(AddonBuildRoot, 'w9xcore-sys.lst'), 'w9xcore-sys.lst'], [driver, 'w9xcore.sys']
 ]) fs.copyFileSync(file, at(name), fs.constants.COPYFILE_EXCL);
 writeJson(at('inputs.json'), { inputSha256: input.inputSha256, mapSha256: hashFile(at('current-worker.map')),
-    layoutSha256: hashFile(at('layout.json')), logoSha256, driverSha256, listingSha256: hashFile(at('compat95.lst')),
+    layoutSha256: hashFile(at('layout.json')), logoSha256, driverSha256, listingSha256: hashFile(at('w9xcore-sys.lst')),
     guestObserverSha256: hashFile(guestObserver) });
 const samplerBuild = await buildFixture(['x64', 'win95-bootlogo-snapshot'], { stdout: at('sampler-build.txt') });
 assert.equal(samplerBuild.exit, 0, 'Cannot build Win95 sampler: ' + at('sampler-build.txt'));
@@ -58,15 +58,15 @@ try {
     if (LogoCase === 'Enabled') fs.copyFileSync(at('LOGO.SYS'), logoPath, fs.constants.COPYFILE_EXCL);
     if (LogoCase === 'Invalid' || LogoCase === 'Missing') fs.writeFileSync(logoPath, Buffer.from([1, 2, 3]), { flag: 'wx' });
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task,
-        path.join(release, 'compat95.sys'), 'compat95.sys'], out, 'stage-driver.txt');
+        path.join(release, 'w9xcore.sys'), 'w9xcore.sys'], out, 'stage-driver.txt');
     await runGuestCommand('select-guest-launch', [destination, copy.Task, '95', '0', '0', 'install'], out, 'launch.txt');
     if (LogoCase === 'Missing') fs.unlinkSync(logoPath);
     const config = path.join(patch, 'CONFIG.NT');
-    const lines = fs.readFileSync(config, 'latin1').split(/\r?\n/).filter(line => /^device=.*\\compat95\.sys\b/i.test(line));
-    const expected = 'device=' + path.join(patch, 'compat95.sys') + ' /ROOT=' + destination +
+    const lines = fs.readFileSync(config, 'latin1').split(/\r?\n/).filter(line => /^device=.*\\w9xcore\.sys\b/i.test(line));
+    const expected = 'device=' + path.join(patch, 'w9xcore.sys') + ' /ROOT=' + destination +
         (LogoCase === 'Disabled' ? '' : ' /LOGO=' + logoPath);
     assert.deepEqual(lines.map(line => line.toLowerCase()), [expected.toLowerCase()], 'Wrong owned /ROOT or /LOGO');
-    assert.equal(hashFile(path.join(patch, 'compat95.sys')), driverSha256, 'Owned compat95 driver differs');
+    assert.equal(hashFile(path.join(patch, 'w9xcore.sys')), driverSha256, 'Owned compat95 driver differs');
     fs.copyFileSync(config, at('CONFIG.NT'));
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task, guestObserver, 'DSP95.EXE'],
         out, 'stage-witness.txt');

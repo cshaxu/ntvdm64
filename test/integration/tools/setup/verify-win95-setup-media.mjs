@@ -212,7 +212,7 @@ const logo = hashFile(path.join(patch, 'LOGO.SYS'));
     assert.equal(decode.exit, 0);
     assert.equal(logo, hashFile(embedded));
 }
-for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL', 'PIF.EXE', 'INI.EXE']) {
+for (const name of ['W9XFAT.SYS', 'W9XFAT.DLL', 'w9xcore.sys', 'w9xcore.386', 'w9xlfn.386', 'W9XLFN.DLL', 'w9xtimer.386', 'W9XTIMER.DLL', 'PIF.EXE', 'INI.EXE']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(payloadFile(name)), 'Deployed payload mismatch: ' + name);
 }
 assert(!fs.existsSync(path.join(patch, 'MOUSE.DRV')), 'Mouse belongs only in installation cabinets');

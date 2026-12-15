@@ -67,8 +67,8 @@ static void register_vdd(uc_engine *cpu, uint64_t address, uint32_t size, void *
     {
         char name[13];
         uint32_t segment = machine_reg(cpu, UC_X86_REG_ES) << 4;
-        UC(uc_mem_read(cpu, segment + machine_reg(cpu, UC_X86_REG_SI), name, 12));
-        CHECK(!memcmp(name, "FATCMP95.DLL", 12));
+        UC(uc_mem_read(cpu, segment + machine_reg(cpu, UC_X86_REG_SI), name, sizeof("W9XFAT.DLL")));
+        CHECK(!memcmp(name, "W9XFAT.DLL", sizeof("W9XFAT.DLL")));
         UC(uc_mem_read(cpu, segment + machine_reg(cpu, UC_X86_REG_DI), name, 8));
         CHECK(!memcmp(name, "FatInit", 8));
         UC(uc_mem_read(cpu, segment + machine_reg(cpu, UC_X86_REG_BX), name, 12));
@@ -212,5 +212,5 @@ void run_dos_device(machine_bytes payload, int fatcmp95)
     check_device(payload, fatcmp95, 1, 0, 0x8103);
     check_device(payload, fatcmp95, 0, 1, 0x810c);
     check_device(payload, fatcmp95, 0, 0, 0x0100);
-    printf("PASS %s DOS request, duplicate refusal and initialization\n", fatcmp95 ? "FATCMP95" : "SFTCON");
+    printf("PASS %s DOS request, duplicate refusal and initialization\n", fatcmp95 ? "W9XFAT" : "SFTCON");
 }

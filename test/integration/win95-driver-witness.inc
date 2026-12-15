@@ -39,28 +39,22 @@ jmp .driver_end
 
 .driver_query:
 push si
-%ifdef W9XCORE
 push bx
 mov bx,7fe3h
-%endif
 xor ax,ax
 mov es,ax
 xor di,di
 mov ax,1684h
 int 2fh
-%ifdef W9XCORE
 pop bx
-%endif
 mov ax,es
 or ax,di
 jz .driver_missing
 mov [ss:bp-4],di
 mov [ss:bp-2],es
-%ifdef W9XCORE
 movzx eax,bx
 cmp bx,7fe3h
 jne .driver_call
-%endif
 xor eax,eax                      ; ordinary status query for PDBCMP95
 .driver_call:
 call far [ss:bp-4]

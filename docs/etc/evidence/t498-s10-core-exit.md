@@ -81,7 +81,7 @@ A separate Me pair ran the S4 Win16 diagnostics with both witness
 digests reproduced. The control returned RMMC 1/1, TSRA one publication,
 PDBP ready 63, fault zero and 8070 PSP calls. The merged run displayed
 the same 0E without a receipt. S4 had the opposite result. Also see
-the earlier [LFN repeat boot](../../../src/addon/win95-drv/lfncmp95-386/README.md).
+the earlier [LFN repeat boot](../../../src/addon/win9x-drv/w9xlfn/386/README.md).
 The failure can occur without the pair launcher. No causal attribution
 to the merger, LFN or timer. All sixteen isolated stages removed.
 The protected SYSTEM.DAT, USER.DAT, SYSTEM.INI and WIN.INI hashes matched

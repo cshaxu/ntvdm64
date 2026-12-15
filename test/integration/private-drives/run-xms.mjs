@@ -6,7 +6,7 @@ import { observer, stageDos } from './observe-private-dos.mjs';
 
 const { PackageRoot, Driver, OutputRoot } = fixtureOptions(['PackageRoot', 'Driver', 'OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const probe = path.join(repo, 'build/.ninja/addon/compat95-xms-test/XMS.COM');
+const probe = path.join(repo, 'build/.ninja/addon/w9xcore-sys-xms-test/XMS.COM');
 for (const kib of [15360, 49152]) {
     const log = path.join(out, String(kib));
     fs.mkdirSync(log);
@@ -16,7 +16,7 @@ for (const kib of [15360, 49152]) {
         fs.mkdirSync(drive);
         fs.writeFileSync(path.join(stage, 'ntvdm64.ini'), '[Drives]\r\nC=' + drive + '\r\n');
         const config = path.join(bin, 'CONFIG.NT');
-        const driver = path.join(bin, 'COMPAT95.SYS');
+        const driver = path.join(bin, 'W9XCORE.SYS');
         fs.copyFileSync(Driver, driver);
         fs.appendFileSync(config, '\r\ndevice=' + driver + ' /ROOT=C:\\WINDOWS\r\n');
         const pif = path.join(cwd, 'XMSCASE.PIF');

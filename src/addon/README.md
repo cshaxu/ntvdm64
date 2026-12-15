@@ -8,17 +8,11 @@ Microsoft guest sources, installed systems and media are not build targets.
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
-| [fatcmp95-sys](win95-drv/fatcmp95-sys/) | fatcmp95.asm -> FATCMP95.SYS (guest DOS device) | tools/build-addon.cmd fatcmp95-sys |
-| [fatcmp95-dll](win95-drv/fatcmp95-dll/) | fatcmp95.c -> x86 FATCMP95.DLL (host VDD) | tools/build-addon.cmd fatcmp95-dll |
+| [w9xcore](win9x-drv/w9xcore/README.md) | W9XCORE.SYS and W9XCORE.386 | win9x-drv/w9xcore/build.cmd |
+| [w9xfat](win9x-drv/w9xfat/README.md) | W9XFAT.SYS and W9XFAT.DLL | win9x-drv/w9xfat/build.cmd |
+| [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 and W9XLFN.DLL | win9x-drv/w9xlfn/build.cmd |
+| [w9xtimer](win9x-drv/w9xtimer/README.md) | W9XTIMER.386 and W9XTIMER.DLL | win9x-drv/w9xtimer/build.cmd |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
-| compat95 | compat95.asm and functional ASM modules → compat95.sys (includes IOS real-mode layout) | tools/build-addon.cmd compat95 |
-| rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
-| ioscmp95-386 | ioscmp95.asm -> ioscmp95.386 (protected-mode IOS adapter) | tools/build-addon.cmd ioscmp95 |
-| pdbcmp95-386 | pdbcmp95.asm -> pdbcmp95.386 (DOS VM process bookkeeping adapter) | tools/build-addon.cmd pdbcmp95 |
-| tmrcmp98-386 | tmrcmp98.asm -> tmrcmp98.386 (Win95/98 VTD clock bridge) | tools/build-addon.cmd tmrcmp98 |
-| tmrcmp98-dll | tmrcmp98.c -> x86 TMRCMP98.DLL (host QPC provider) | tools/build-addon.cmd tmrcmp98-vdd |
-| lfncmp95-386 | lfncmp95.asm -> lfncmp95.386 (Win95 Unicode request bridge) | tools/build-addon.cmd lfncmp95 |
-| [lfncmp95-dll](win95-drv/lfncmp95-dll/) | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | mltitask-386 | mltitask.asm → mltitask.386 | tools/build-addon.cmd mltitask |
 | pehook16-exe | pehook16.asm → pehook16.exe (Win1.01 and 2.03 PE launch adapter) | tools/build-addon.cmd pehook16 |
@@ -36,7 +30,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
 
 The native tools are AMD64 standalone programs. All supported Windows setup
-packages use one independent NE mouse driver. Compat95, KRNLEXEC and SFTCON
+packages use one independent NE mouse driver. W9XCORE.SYS, KRNLEXEC and SFTCON
 are real-mode DOS drivers. The host components do not link these add-ons.
 Driver source and output identity alone does not establish guest runtime
 acceptance.
@@ -49,21 +43,13 @@ component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom
 WLINK through native CMake/Ninja targets in `build/.ninja/addon`. WLINK is
 resolved from PATH or `build/.tools/openwatcom/binnt64`; the linker DLL and
 configuration beside it are tracked inputs. No tools are downloaded.
-The Win95 driver sources and their host DLLs live under `win95-drv`;
-matching native fixtures live under `test/addon/win95-drv`. The existing
-`fatcmp95-sys` and `fatcmp95-dll` targets build independently; `fatcmp95`
-builds both. LFNCMP95 retains its `lfncmp95-vdd` target ID. Installation
-scripts consume the paired FATCMP95.SYS/FATCMP95.DLL from `assets/release`.
-
-FATCMP95's x86 VDD uses `build/.ninja/addon-fatcmp95-x86` through the same producer;
-the native utilities remain AMD64. Its [configuration and supported disk
-operations](win95-drv/fatcmp95-dll/README.md) are separate from ordinary DOS drive mapping.
+Windows 9x drivers live under src/addon/win9x-drv with matching fixtures under test/addon/win9x-drv. See [disk operations](win9x-drv/w9xfat/dll/README.md).
 
 The native `BUILD.CMD output-exe` entries delegate to this producer and
 copy the selected result; objects stay in the stable cache. Driver outputs
 carry `build.sha256` and `build.inputs.json`, binding output identity to source
 and tool hashes. The configure-time `source-inputs.json` is not a build receipt.
-The `compat95-control` target builds the no-logo control separately.
+The `w9xcore-sys-control` target builds the no-logo control separately.
 
 `mouse101-tests` and `mouse30-tests` build independently authored probe
 programs, separately from release targets. Existing observation runners invoke
@@ -79,7 +65,7 @@ claim or a default runtime dependency.
 
 The former win101-setup script directory is consolidated into
 tools/win101-setup. PIF and HASH usage documentation lives with each component.
-The compat95 third-party notices remain with its source.
+The W9XCORE.SYS third-party notices remain with its source.
 Apply the [source policy](../../docs/etc/operations/policy/source-policy.md)
 before importing or deriving any additional source or guest material.
 
