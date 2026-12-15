@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S3 JFT](evidence/t498-s3-jft.md) records DOS ownership checks and process lifetime trials.
+
 [T498 S2 baseline](evidence/t498-s2-baseline.md) covers binary identity, decision counts and guest probes.
 
 [T498 S1](evidence/t498-s1-admission.md) records the parallel reservation and Windows 9x driver survey.
