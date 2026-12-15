@@ -740,3 +740,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P181
 
 [OEM, async and WOW decisions](../etc/evidence/t495-s17-p181.md). Effective 1805 / 8426 (unchanged). Evidence only. Six files since P178 Full.
+
+## Reopened P182
+
+[C-VID terminal calls](../etc/evidence/t495-s17-p182.md). Effective 1801 / 8410 (-4 points, -16 lines). Dual 4A2F27D7, 1079 units and Full 37/37.

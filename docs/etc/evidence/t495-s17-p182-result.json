@@ -1,0 +1,5191 @@
+{
+  "base": "378a6754d8aea7edc50cc7fe2ba678470726a99c",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1590,
+    "held": 205,
+    "verify": 6
+  },
+  "effective": [
+    1801,
+    8410
+  ],
+  "physical": [
+    3084,
+    33069
+  ],
+  "withTemplates": [
+    3338,
+    34336
+  ],
+  "checks": {
+    "src/mvdm-templates/new/cvidc/sevid016.c.in": "b6ac5d8142e7b53e0f36b14b40f86e29b05c9d7abb28b36239d680928bc00083",
+    "src/mvdm-templates/new/cvidc/sevid017.c.in": "8c0305c50bdff210b72b0cc95beeec54154a922b97d3edcccf886cbdb5d975c7",
+    "src/mvdm-templates/new/cvidc/sevid018.c.in": "c7dff720aaaaf92ce3a2940a1e6e77dc42a10af917cfa0c9c73a726da60e12af",
+    "src/mvdm-templates/new/cvidc/sevid019.c.in": "722e9f01897be3338ea0f8343f80f9b718f6980e16f49397d91e8c2506d1ea92",
+    "test/support/cvid-templates.test.mjs": "884f2ef40338abb6eb850e1d16a0790e23c0fe55a499e6283ad3f2f5366d910f",
+    "test/support/cvid-local-storage.test.mjs": "f76e1887f4e8df6564c124245ea05cb271beea6a471d4de8d8356aec1fb1823f"
+  },
+  "packageId": "4A2F27D7-16AF-447B-BAC8-19D24673FD22",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "82BC1414FD867DCB28223E1F7EE070A70E0491E5813900A6DED02B55E4148267"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "AEE71A1CC5E183F52CE50642E7235DE010B474027B58247D885537E1CAB8BA89"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "959575906E77C944A09CBEBF4191978FF6624FF9BBFBADE3262306295C6EFBAB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "EA74D583DCAB537E5FD2D8709A00EE23A3C4DD3D3F9865B44F72AA8880842703"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "0B6F728685F20A8C07A3933BAF4641CDE0FA750FA3D387ED2F1A8E0BD6F80939"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "2F0DFF688FBDA94A553AFB9E63416521F42C81D9666084EE5606DCEE7840704D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "10A412049F164CB7C520958E10CEF4232F13259120052BB34B607788A9D84781"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "3F4F97CE346352B943C4B474C2D8DDB5B19F8AA344A6ABF3BA660254D6145D93"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "57BDA189A0CC2E41C59F0BFEA5CECE9BBFEC44564F3F0AAC4D6CBBD34CD31BE2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "103FAD67A554866196AAFD3E487E1E76D3A2939A1F29B5429FF8EB948C66D438"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "36B85BB26ECBC622B858250CEDD0C0D5D8058E8474401F7C40CF5EC6EA824B6B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "1BE94A12DDF3FC31F761C17B9DEEA6E4EFDE8FC8A59E37B5F8A52E434699D43D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "296E03438428153C0640DF02DF6D8041DB7E53EFF18C2DB40A49625D72B752AA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "78A95CF4646FF4F1B4736D7A508963465D30AAEB08B90E7A3963DDC3FC8FE96D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "78A95CF4646FF4F1B4736D7A508963465D30AAEB08B90E7A3963DDC3FC8FE96D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "82BC1414FD867DCB28223E1F7EE070A70E0491E5813900A6DED02B55E4148267"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "AEE71A1CC5E183F52CE50642E7235DE010B474027B58247D885537E1CAB8BA89"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "959575906E77C944A09CBEBF4191978FF6624FF9BBFBADE3262306295C6EFBAB"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "EA74D583DCAB537E5FD2D8709A00EE23A3C4DD3D3F9865B44F72AA8880842703"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "0B6F728685F20A8C07A3933BAF4641CDE0FA750FA3D387ED2F1A8E0BD6F80939"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "2F0DFF688FBDA94A553AFB9E63416521F42C81D9666084EE5606DCEE7840704D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "10A412049F164CB7C520958E10CEF4232F13259120052BB34B607788A9D84781"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "3F4F97CE346352B943C4B474C2D8DDB5B19F8AA344A6ABF3BA660254D6145D93"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "57BDA189A0CC2E41C59F0BFEA5CECE9BBFEC44564F3F0AAC4D6CBBD34CD31BE2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "103FAD67A554866196AAFD3E487E1E76D3A2939A1F29B5429FF8EB948C66D438"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "36B85BB26ECBC622B858250CEDD0C0D5D8058E8474401F7C40CF5EC6EA824B6B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "1BE94A12DDF3FC31F761C17B9DEEA6E4EFDE8FC8A59E37B5F8A52E434699D43D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "296E03438428153C0640DF02DF6D8041DB7E53EFF18C2DB40A49625D72B752AA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "78A95CF4646FF4F1B4736D7A508963465D30AAEB08B90E7A3963DDC3FC8FE96D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "78A95CF4646FF4F1B4736D7A508963465D30AAEB08B90E7A3963DDC3FC8FE96D"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 5,
+      "executionMs": 2022,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2198
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 10746,
+      "preparationMs": 520,
+      "executionMs": 9274,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 20700
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 35555,
+      "preparationMs": 3,
+      "executionMs": 32946,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 68675
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 30220,
+      "preparationMs": 216,
+      "executionMs": 22041,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 52654
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 51068,
+      "preparationMs": 83,
+      "executionMs": 27453,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 78772
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 11706,
+      "preparationMs": 457,
+      "executionMs": 8548,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 20945
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 60439,
+      "preparationMs": 61,
+      "executionMs": 6809,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 67485
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16656,
+      "preparationMs": 17,
+      "executionMs": 6614,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 23477
+    }
+  ],
+  "boundaries": {
+    "X12337": "Both current targets require x86. Use the initialized unsigned cells directly. The last odd byte cannot be replaced with a full word even with paired rotation and stepping changes."
+  },
+  "controls": {
+    "a/result": {
+      "gdp": {
+        "1332": {
+          "indirect": 102
+        },
+        "1336": {
+          "indirect": 86
+        },
+        "1364": {
+          "indirect": 276,
+          "inline": 6
+        }
+      },
+      "images": {
+        "386": {
+          "_Video": [
+            [
+              0,
+              "0x49a781",
+              "6b4000bf",
+              "_mvdm_cvidc_bind_vectors"
+            ]
+          ],
+          "_C_Video": [
+            [
+              0,
+              "0x48b4d5",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b4e7",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b4fc",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b511",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b603",
+              "4800ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b61c",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b638",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48b654",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48de6c",
+              "4800ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48de7e",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48de93",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48dea8",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x496bf8",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496c03",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496c7e",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496c89",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496cf6",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496d01",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496d56",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496d61",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496dc7",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496dd2",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496e4b",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496e56",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496ec1",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496ecc",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496f39",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x496f44",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x4970ca",
+              "0bd8ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4970d5",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497161",
+              "b6eaff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x49716c",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4971fb",
+              "b6eaff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497206",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4972ec",
+              "0bd8ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4972f7",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497388",
+              "b6daff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497393",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x49741e",
+              "b6daff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497429",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4975da",
+              "0bd8ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4975e5",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497692",
+              "2430ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49769d",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497750",
+              "2430ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49775b",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497891",
+              "0bd8ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49789c",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497942",
+              "242cff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49794d",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497a04",
+              "242cff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497a0f",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x497e22",
+              "0000ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x497e2d",
+              "8500ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x497ec8",
+              "241cff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x497ed3",
+              "8500ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x4980af",
+              "7418ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x4980d0",
+              "7462ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x4980fd",
+              "7414ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x49811a",
+              "7418ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x498163",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498184",
+              "7415ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x4981a2",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x4981c7",
+              "0000ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x4981f4",
+              "7414ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498211",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498232",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498253",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x4984cf",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4984da",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x49853e",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x498549",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4985bb",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4985c6",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x498629",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x498634",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x498759",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498764",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4987c8",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4987d3",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49882f",
+              "e608ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49883a",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49889a",
+              "0c04ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4988a5",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498916",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498921",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498984",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49898f",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4989eb",
+              "e604ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4989f6",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498a56",
+              "0c08ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498a61",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x498c6d",
+              "7445ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498c78",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498d33",
+              "744bff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498d3e",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498dc7",
+              "7449ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498dd2",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498e8a",
+              "7447ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498e95",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498f3e",
+              "7441ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498f49",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498fc4",
+              "7441ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498fcf",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499122",
+              "7445ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49912d",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4991e3",
+              "744bff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4991ee",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499272",
+              "7449ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49927d",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499331",
+              "744bff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49933c",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4993e6",
+              "7441ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4993f1",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49946c",
+              "7441ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499477",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499588",
+              "7424ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x4995b7",
+              "2418ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x4995d2",
+              "0431ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x4995dd",
+              "8500ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49964f",
+              "eb72ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49969a",
+              "6801ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x4996fa",
+              "7424ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x499724",
+              "1f4bff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x499746",
+              "2414ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x499751",
+              "8500ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x4997c2",
+              "5bc3ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x499805",
+              "5bc3ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x499ae4",
+              "2414ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x499aef",
+              "8500ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x499b80",
+              "2420ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x499b8b",
+              "8500ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x49a772",
+              "694000be",
+              "_mvdm_cvidc_bind_vectors"
+            ],
+            [
+              156,
+              "0x48b922",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48b93b",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48b954",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48b96d",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48bb7a",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48bba3",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48bbcc",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48bbec",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x499ad4",
+              "2424ff15",
+              "_ega_mode2_chn_move_guts"
+            ]
+          ],
+          "_read_mode0_evid": [
+            [
+              0,
+              "0x49acd1",
+              "008b0c95",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49acca",
+              "b68b0495",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49acdd",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49ace9",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49acf5",
+              "008b0495",
+              "_setReadPointers"
+            ]
+          ],
+          "_read_mode1_evid": [
+            [
+              0,
+              "0x49ad3a",
+              "008b0c95",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49ad33",
+              "b68b0495",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49ad46",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49ad52",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49ad5e",
+              "008b0495",
+              "_setReadPointers"
+            ]
+          ],
+          "_read_pointers": [
+            [
+              0,
+              "0x401be7",
+              "5b00ff35",
+              "_phyR"
+            ],
+            [
+              0,
+              "0x401c73",
+              "0051ff35",
+              "_phy_r8"
+            ],
+            [
+              0,
+              "0x401e28",
+              "de51ff35",
+              "_c_sas_PRS"
+            ],
+            [
+              0,
+              "0x401e68",
+              "de51ff35",
+              "_c_sas_PRS_no_check"
+            ],
+            [
+              0,
+              "0x402c00",
+              "1651ff35",
+              "_bios_read_byte"
+            ],
+            [
+              0,
+              "0x402c53",
+              "1851ff35",
+              "_bios_read_byte"
+            ],
+            [
+              0,
+              "0x48391a",
+              "660fd605",
+              "_ega_read_init"
+            ],
+            [
+              0,
+              "0x495538",
+              "660fd605",
+              "_cga_init"
+            ],
+            [
+              4,
+              "0x401c93",
+              "cc51ff35",
+              "_phy_r16"
+            ],
+            [
+              4,
+              "0x401cbb",
+              "5751ff35",
+              "_phy_r32"
+            ],
+            [
+              4,
+              "0x401cd3",
+              "b202ff35",
+              "_phy_r32"
+            ],
+            [
+              4,
+              "0x401f46",
+              "0c51ff35",
+              "_c_sas_dw_at"
+            ],
+            [
+              4,
+              "0x401f60",
+              "b202ff35",
+              "_c_sas_dw_at"
+            ],
+            [
+              4,
+              "0x40249e",
+              "3851ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x4024b8",
+              "b202ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402518",
+              "0251ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402530",
+              "b202ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402cc0",
+              "1651ff35",
+              "_bios_read_word"
+            ],
+            [
+              4,
+              "0x402d13",
+              "1851ff35",
+              "_bios_read_word"
+            ],
+            [
+              8,
+              "0x48391f",
+              "338500a3",
+              "_ega_read_init"
+            ],
+            [
+              8,
+              "0x49553d",
+              "338500a3",
+              "_cga_init"
+            ]
+          ],
+          "_Glue_reads": [
+            [
+              0,
+              "0x48390d",
+              "f30f7e05",
+              "_ega_read_init"
+            ],
+            [
+              0,
+              "0x495526",
+              "f30f7e05",
+              "_cga_init"
+            ],
+            [
+              8,
+              "0x483912",
+              "e15f00a1",
+              "_ega_read_init"
+            ],
+            [
+              8,
+              "0x49552b",
+              "e15f00a1",
+              "_cga_init"
+            ]
+          ],
+          "_c_ev_read_ptr": [
+            [
+              0,
+              "0x49aaee",
+              "8500ff15",
+              "_read_byte_ev_glue"
+            ],
+            [
+              0,
+              "0x49acfb",
+              "6000890d",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49ad64",
+              "6000890d",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49ada1",
+              "000f1105",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49addb",
+              "000f1105",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49ab6e",
+              "8500ff15",
+              "_read_word_ev_glue"
+            ],
+            [
+              4,
+              "0x49acd6",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49ad3f",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49ace2",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49ad4b",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49ab3f",
+              "8500ff15",
+              "_read_str_fwd_ev_glue"
+            ],
+            [
+              12,
+              "0x49acee",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49ad57",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49ad00",
+              "348500a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49ad69",
+              "348500a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49ad9a",
+              "026000a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49add4",
+              "026000a3",
+              "_setReadPointers"
+            ]
+          ],
+          "_c_ev_write_ptr": [
+            [
+              0,
+              "0x49b097",
+              "008b06a3",
+              "_setWritePointers"
+            ],
+            [
+              0,
+              "0x49b1e0",
+              "2404ff25",
+              "_write_byte_ev_glue"
+            ],
+            [
+              4,
+              "0x49b09f",
+              "8b4604a3",
+              "_setWritePointers"
+            ],
+            [
+              4,
+              "0x49b220",
+              "2404ff25",
+              "_write_word_ev_glue"
+            ],
+            [
+              8,
+              "0x49b0a7",
+              "8b4608a3",
+              "_setWritePointers"
+            ],
+            [
+              12,
+              "0x49a339",
+              "2408ff25",
+              "_fill_byte_ev_glue"
+            ],
+            [
+              12,
+              "0x49b0af",
+              "8b460ca3",
+              "_setWritePointers"
+            ],
+            [
+              16,
+              "0x49a379",
+              "2408ff25",
+              "_fill_word_ev_glue"
+            ],
+            [
+              16,
+              "0x49b0b7",
+              "8b4610a3",
+              "_setWritePointers"
+            ],
+            [
+              20,
+              "0x49b0bf",
+              "8b4614a3",
+              "_setWritePointers"
+            ],
+            [
+              24,
+              "0x49a3d0",
+              "8500ff15",
+              "_move_byte_fwd_ev_glue"
+            ],
+            [
+              24,
+              "0x49b0c7",
+              "8b4618a3",
+              "_setWritePointers"
+            ],
+            [
+              28,
+              "0x49b0cf",
+              "8b461ca3",
+              "_setWritePointers"
+            ],
+            [
+              32,
+              "0x49a430",
+              "8500ff15",
+              "_move_word_fwd_ev_glue"
+            ],
+            [
+              32,
+              "0x49b0d7",
+              "8b4620a3",
+              "_setWritePointers"
+            ],
+            [
+              36,
+              "0x49b0df",
+              "8b4624a3",
+              "_setWritePointers"
+            ],
+            [
+              40,
+              "0x49b0e7",
+              "8b4628a3",
+              "_setWritePointers"
+            ],
+            [
+              44,
+              "0x49b0f0",
+              "462c5ea3",
+              "_setWritePointers"
+            ]
+          ],
+          "_b_fill_ptrs": [
+            [
+              0,
+              "0x402915",
+              "08890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_w_fill_ptrs": [
+            [
+              0,
+              "0x40291f",
+              "0c890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_b_move_ptrs": [
+            [
+              0,
+              "0x402901",
+              "10890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_w_move_ptrs": [
+            [
+              0,
+              "0x40290b",
+              "14890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_read_str_fwd_ev_glue": [
+            [
+              0,
+              "0x5fe178",
+              "50ab4900",
+              "data"
+            ]
+          ],
+          "hash": "2c0927ecc64cabfd123f012315c3c2a3e9102f198230ec95c26736b4566a867f",
+          "absent": [
+            "_read_dword_ev_glue",
+            "_read_str_bwd_ev_glue",
+            "_write_dword_ev_glue",
+            "_fill_dword_ev_glue",
+            "_move_dword_fwd_ev_glue"
+          ],
+          "registered": {
+            "415": [
+              "0x5ff7b8",
+              "0x6003d0"
+            ],
+            "416": [
+              "0x5ff7bc",
+              "0x6003d4"
+            ],
+            "2089": [
+              "0x600264",
+              "0x601328"
+            ],
+            "2090": [
+              "0x600268",
+              "0x60132c"
+            ],
+            "2097": [
+              "0x600250",
+              "0x601348"
+            ],
+            "2101": [
+              "0x6002a0",
+              "0x601358"
+            ],
+            "2102": [
+              "0x6002a4",
+              "0x60135c"
+            ],
+            "2109": [
+              "0x60028c",
+              "0x601378"
+            ],
+            "2110": [
+              "0x600290",
+              "0x60137c"
+            ],
+            "2119": [
+              "0x60026c",
+              "0x600448"
+            ],
+            "2122": [
+              "0x6002a8",
+              "0x600454"
+            ],
+            "2124": [
+              "0x600294",
+              "0x60045c"
+            ],
+            "2134": [
+              "0x6002ec",
+              "0x600484"
+            ],
+            "2138": [
+              "0x6002fc",
+              "0x600494"
+            ]
+          },
+          "E8_E9_candidates": [],
+          "backlinks": {
+            "415": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_0415_CiSetVideofwd_str_read_addr_00000034",
+                    "0x6003d0"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "416": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_0416_CiSetVideobwd_str_read_addr_00000035",
+                    "0x6003d4"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2089": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2089_RdMode0Chain2DwordRead",
+                    "0x601328"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2090": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2090_RdMode0Chain2StringReadFwd",
+                    "0x60132c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2097": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2097_RdMode0UnchainedDwordRead",
+                    "0x601348"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2101": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2101_RdMode1Chain2DwordRead",
+                    "0x601358"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2102": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2102_RdMode1Chain2StringReadFwd",
+                    "0x60135c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2109": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2109_RdMode1UnchainedDwordRead",
+                    "0x601378"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2110": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2110_RdMode1UnchainedStringReadFwd",
+                    "0x60137c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2119": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2119_RdMode0Chain2StringReadBwd",
+                    "0x600448"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2122": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2122_RdMode1Chain2StringReadBwd",
+                    "0x600454"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2124": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2124_RdMode1UnchainedStringReadBwd",
+                    "0x60045c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2134": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2134_UnchainedMarkString",
+                    "0x600484"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2138": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2138_Chain4MarkString",
+                    "0x600494"
+                  ]
+                ]
+              ],
+              []
+            ]
+          },
+          "ranges": {
+            "_Video": "0x853ba0",
+            "_C_Video": "0x5ff6e8",
+            "_read_mode0_evid": "0x600248",
+            "_read_mode1_evid": "0x600284",
+            "_read_pointers": "0x853330",
+            "_Glue_reads": "0x5fe170",
+            "_c_ev_read_ptr": "0x853440",
+            "_c_ev_write_ptr": "0x853460",
+            "_b_fill_ptrs": "0x8544e0",
+            "_w_fill_ptrs": "0x854460",
+            "_b_move_ptrs": "0x854480",
+            "_w_move_ptrs": "0x8544c0",
+            "_read_str_fwd_ev_glue": "0x49ab00"
+          },
+          "raw_unrelocated": []
+        },
+        "486": {
+          "_Video": [
+            [
+              0,
+              "0x49b391",
+              "6b4000bf",
+              "_mvdm_cvidc_bind_vectors"
+            ]
+          ],
+          "_C_Video": [
+            [
+              0,
+              "0x48c0e5",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c0f7",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c10c",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c121",
+              "01c3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c213",
+              "4800ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c22c",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c248",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48c264",
+              "fcc3ff15",
+              "_vga_extn_inb"
+            ],
+            [
+              0,
+              "0x48ea6c",
+              "4800ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48ea7e",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48ea93",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x48eaa8",
+              "01c3ff15",
+              "_vga_crtc_inb"
+            ],
+            [
+              0,
+              "0x4977f8",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497803",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x49787e",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497889",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x4978f6",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497901",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497956",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497961",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x4979c7",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x4979d2",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497a4b",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497a56",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497ac1",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497acc",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497b39",
+              "241cff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497b44",
+              "8500ff15",
+              "_ega_mode0_chn_b_write"
+            ],
+            [
+              0,
+              "0x497cca",
+              "0bd8ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497cd5",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497d61",
+              "b6eaff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497d6c",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497dfb",
+              "b6eaff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497e06",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497eec",
+              "0bd8ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497ef7",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497f88",
+              "b6daff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x497f93",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x49801e",
+              "b6daff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x498029",
+              "8500ff15",
+              "_ega_mode0_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4981da",
+              "0bd8ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x4981e5",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498292",
+              "2430ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49829d",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498350",
+              "2430ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49835b",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498491",
+              "0bd8ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49849c",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498542",
+              "242cff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49854d",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498604",
+              "242cff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49860f",
+              "8500ff15",
+              "_ega_mode0_chn_w_fill"
+            ],
+            [
+              0,
+              "0x498a22",
+              "0000ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x498a2d",
+              "8500ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x498ac8",
+              "241cff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x498ad3",
+              "8500ff15",
+              "_ega_mode0_chn_move_ram_src"
+            ],
+            [
+              0,
+              "0x498caf",
+              "7418ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x498cd0",
+              "7462ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x498cfd",
+              "7414ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x498d1a",
+              "7418ff15",
+              "_ega_mode1_chn_b_write"
+            ],
+            [
+              0,
+              "0x498d63",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498d84",
+              "7415ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498da2",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498dc7",
+              "0000ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498df4",
+              "7414ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498e11",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498e32",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x498e53",
+              "7418ff15",
+              "_ega_mode1_chn_w_write"
+            ],
+            [
+              0,
+              "0x4990df",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4990ea",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x49914e",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x499159",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4991cb",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x4991d6",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x499239",
+              "2414ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x499244",
+              "8500ff15",
+              "_ega_mode2_chn_b_write"
+            ],
+            [
+              0,
+              "0x499369",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499374",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4993d8",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4993e3",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49943f",
+              "e608ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49944a",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4994aa",
+              "0c04ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4994b5",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499526",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499531",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499594",
+              "2414ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49959f",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x4995fb",
+              "e604ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499606",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499666",
+              "0c08ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x499671",
+              "8500ff15",
+              "_ega_mode2_chn_w_write"
+            ],
+            [
+              0,
+              "0x49987d",
+              "7445ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499888",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499943",
+              "744bff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x49994e",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4999d7",
+              "7449ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x4999e2",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499a9a",
+              "7447ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499aa5",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499b4e",
+              "7441ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499b59",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499bd4",
+              "7441ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499bdf",
+              "8500ff15",
+              "_ega_mode2_chn_b_fill"
+            ],
+            [
+              0,
+              "0x499d32",
+              "7445ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499d3d",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499df3",
+              "744bff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499dfe",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499e82",
+              "7449ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499e8d",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499f41",
+              "744bff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499f4c",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x499ff6",
+              "7441ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49a001",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49a07c",
+              "7441ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49a087",
+              "8500ff15",
+              "_ega_mode2_chn_w_fill"
+            ],
+            [
+              0,
+              "0x49a198",
+              "7424ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a1c7",
+              "2418ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a1e2",
+              "0431ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a1ed",
+              "8500ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a25f",
+              "eb72ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a2aa",
+              "6801ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a30a",
+              "7424ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a334",
+              "1f4bff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a356",
+              "2414ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a361",
+              "8500ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a3d2",
+              "5bc3ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a415",
+              "5bc3ff15",
+              "_ega_mode1_chn_fill"
+            ],
+            [
+              0,
+              "0x49a6f4",
+              "2414ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x49a6ff",
+              "8500ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x49a790",
+              "2420ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x49a79b",
+              "8500ff15",
+              "_ega_mode2_chn_move_guts"
+            ],
+            [
+              0,
+              "0x49b382",
+              "694000be",
+              "_mvdm_cvidc_bind_vectors"
+            ],
+            [
+              156,
+              "0x48c532",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c54b",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c564",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c57d",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c78a",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c7b3",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c7dc",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x48c7fc",
+              "8500ff15",
+              "_vga_extn_outb"
+            ],
+            [
+              156,
+              "0x49a6e4",
+              "2424ff15",
+              "_ega_mode2_chn_move_guts"
+            ]
+          ],
+          "_read_mode0_evid": [
+            [
+              0,
+              "0x49b8e1",
+              "008b0c95",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49b8da",
+              "b68b0495",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49b8ed",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49b8f9",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b905",
+              "008b0495",
+              "_setReadPointers"
+            ]
+          ],
+          "_read_mode1_evid": [
+            [
+              0,
+              "0x49b94a",
+              "008b0c95",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49b943",
+              "b68b0495",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49b956",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49b962",
+              "008b0495",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b96e",
+              "008b0495",
+              "_setReadPointers"
+            ]
+          ],
+          "_read_pointers": [
+            [
+              0,
+              "0x401be7",
+              "5b00ff35",
+              "_phyR"
+            ],
+            [
+              0,
+              "0x401c73",
+              "0051ff35",
+              "_phy_r8"
+            ],
+            [
+              0,
+              "0x401e28",
+              "de51ff35",
+              "_c_sas_PRS"
+            ],
+            [
+              0,
+              "0x401e68",
+              "de51ff35",
+              "_c_sas_PRS_no_check"
+            ],
+            [
+              0,
+              "0x402c00",
+              "1651ff35",
+              "_bios_read_byte"
+            ],
+            [
+              0,
+              "0x402c53",
+              "1851ff35",
+              "_bios_read_byte"
+            ],
+            [
+              0,
+              "0x48454a",
+              "660fd605",
+              "_ega_read_init"
+            ],
+            [
+              0,
+              "0x496138",
+              "660fd605",
+              "_cga_init"
+            ],
+            [
+              4,
+              "0x401c93",
+              "cc51ff35",
+              "_phy_r16"
+            ],
+            [
+              4,
+              "0x401cbb",
+              "5751ff35",
+              "_phy_r32"
+            ],
+            [
+              4,
+              "0x401cd3",
+              "b202ff35",
+              "_phy_r32"
+            ],
+            [
+              4,
+              "0x401f46",
+              "0c51ff35",
+              "_c_sas_dw_at"
+            ],
+            [
+              4,
+              "0x401f60",
+              "b202ff35",
+              "_c_sas_dw_at"
+            ],
+            [
+              4,
+              "0x40249e",
+              "3851ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x4024b8",
+              "b202ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402518",
+              "0251ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402530",
+              "b202ff35",
+              "_c_sas_move_doubles_forward"
+            ],
+            [
+              4,
+              "0x402cc0",
+              "1651ff35",
+              "_bios_read_word"
+            ],
+            [
+              4,
+              "0x402d13",
+              "1851ff35",
+              "_bios_read_word"
+            ],
+            [
+              8,
+              "0x48454f",
+              "438500a3",
+              "_ega_read_init"
+            ],
+            [
+              8,
+              "0x49613d",
+              "438500a3",
+              "_cga_init"
+            ]
+          ],
+          "_Glue_reads": [
+            [
+              0,
+              "0x48453d",
+              "f30f7e05",
+              "_ega_read_init"
+            ],
+            [
+              0,
+              "0x496126",
+              "f30f7e05",
+              "_cga_init"
+            ],
+            [
+              8,
+              "0x484542",
+              "f15f00a1",
+              "_ega_read_init"
+            ],
+            [
+              8,
+              "0x49612b",
+              "f15f00a1",
+              "_cga_init"
+            ]
+          ],
+          "_c_ev_read_ptr": [
+            [
+              0,
+              "0x49b6fe",
+              "8500ff15",
+              "_read_byte_ev_glue"
+            ],
+            [
+              0,
+              "0x49b90b",
+              "6000890d",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49b974",
+              "6000890d",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49b9b1",
+              "000f1105",
+              "_setReadPointers"
+            ],
+            [
+              0,
+              "0x49b9eb",
+              "000f1105",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49b77e",
+              "8500ff15",
+              "_read_word_ev_glue"
+            ],
+            [
+              4,
+              "0x49b8e6",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              4,
+              "0x49b94f",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49b8f2",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              8,
+              "0x49b95b",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49b74f",
+              "8500ff15",
+              "_read_str_fwd_ev_glue"
+            ],
+            [
+              12,
+              "0x49b8fe",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              12,
+              "0x49b967",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b910",
+              "448500a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b979",
+              "448500a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b9aa",
+              "126000a3",
+              "_setReadPointers"
+            ],
+            [
+              16,
+              "0x49b9e4",
+              "126000a3",
+              "_setReadPointers"
+            ]
+          ],
+          "_c_ev_write_ptr": [
+            [
+              0,
+              "0x49bca7",
+              "008b06a3",
+              "_setWritePointers"
+            ],
+            [
+              0,
+              "0x49bdf0",
+              "2404ff25",
+              "_write_byte_ev_glue"
+            ],
+            [
+              4,
+              "0x49bcaf",
+              "8b4604a3",
+              "_setWritePointers"
+            ],
+            [
+              4,
+              "0x49be30",
+              "2404ff25",
+              "_write_word_ev_glue"
+            ],
+            [
+              8,
+              "0x49bcb7",
+              "8b4608a3",
+              "_setWritePointers"
+            ],
+            [
+              12,
+              "0x49af49",
+              "2408ff25",
+              "_fill_byte_ev_glue"
+            ],
+            [
+              12,
+              "0x49bcbf",
+              "8b460ca3",
+              "_setWritePointers"
+            ],
+            [
+              16,
+              "0x49af89",
+              "2408ff25",
+              "_fill_word_ev_glue"
+            ],
+            [
+              16,
+              "0x49bcc7",
+              "8b4610a3",
+              "_setWritePointers"
+            ],
+            [
+              20,
+              "0x49bccf",
+              "8b4614a3",
+              "_setWritePointers"
+            ],
+            [
+              24,
+              "0x49afe0",
+              "8500ff15",
+              "_move_byte_fwd_ev_glue"
+            ],
+            [
+              24,
+              "0x49bcd7",
+              "8b4618a3",
+              "_setWritePointers"
+            ],
+            [
+              28,
+              "0x49bcdf",
+              "8b461ca3",
+              "_setWritePointers"
+            ],
+            [
+              32,
+              "0x49b040",
+              "8500ff15",
+              "_move_word_fwd_ev_glue"
+            ],
+            [
+              32,
+              "0x49bce7",
+              "8b4620a3",
+              "_setWritePointers"
+            ],
+            [
+              36,
+              "0x49bcef",
+              "8b4624a3",
+              "_setWritePointers"
+            ],
+            [
+              40,
+              "0x49bcf7",
+              "8b4628a3",
+              "_setWritePointers"
+            ],
+            [
+              44,
+              "0x49bd00",
+              "462c5ea3",
+              "_setWritePointers"
+            ]
+          ],
+          "_b_fill_ptrs": [
+            [
+              0,
+              "0x402915",
+              "08890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_w_fill_ptrs": [
+            [
+              0,
+              "0x40291f",
+              "0c890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_b_move_ptrs": [
+            [
+              0,
+              "0x402901",
+              "10890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_w_move_ptrs": [
+            [
+              0,
+              "0x40290b",
+              "14890495",
+              "_gmi_define_mem"
+            ]
+          ],
+          "_read_str_fwd_ev_glue": [
+            [
+              0,
+              "0x5ff1b8",
+              "60b74900",
+              "data"
+            ]
+          ],
+          "hash": "cd6d549b3a5d20f9f9751c7d1e11cb91e6d16f18d1fc50f7a24dcdda4522e59b",
+          "absent": [
+            "_read_dword_ev_glue",
+            "_read_str_bwd_ev_glue",
+            "_write_dword_ev_glue",
+            "_fill_dword_ev_glue",
+            "_move_dword_fwd_ev_glue"
+          ],
+          "registered": {
+            "415": [
+              "0x6007f8",
+              "0x601410"
+            ],
+            "416": [
+              "0x6007fc",
+              "0x601414"
+            ],
+            "2089": [
+              "0x6012a4",
+              "0x602368"
+            ],
+            "2090": [
+              "0x6012a8",
+              "0x60236c"
+            ],
+            "2097": [
+              "0x601290",
+              "0x602388"
+            ],
+            "2101": [
+              "0x6012e0",
+              "0x602398"
+            ],
+            "2102": [
+              "0x6012e4",
+              "0x60239c"
+            ],
+            "2109": [
+              "0x6012cc",
+              "0x6023b8"
+            ],
+            "2110": [
+              "0x6012d0",
+              "0x6023bc"
+            ],
+            "2119": [
+              "0x6012ac",
+              "0x601488"
+            ],
+            "2122": [
+              "0x6012e8",
+              "0x601494"
+            ],
+            "2124": [
+              "0x6012d4",
+              "0x60149c"
+            ],
+            "2134": [
+              "0x60132c",
+              "0x6014c4"
+            ],
+            "2138": [
+              "0x60133c",
+              "0x6014d4"
+            ]
+          },
+          "E8_E9_candidates": [],
+          "backlinks": {
+            "415": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_0415_CiSetVideofwd_str_read_addr_00000034",
+                    "0x601410"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "416": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_0416_CiSetVideobwd_str_read_addr_00000035",
+                    "0x601414"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2089": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2089_RdMode0Chain2DwordRead",
+                    "0x602368"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2090": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2090_RdMode0Chain2StringReadFwd",
+                    "0x60236c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2097": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2097_RdMode0UnchainedDwordRead",
+                    "0x602388"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2101": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2101_RdMode1Chain2DwordRead",
+                    "0x602398"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2102": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2102_RdMode1Chain2StringReadFwd",
+                    "0x60239c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2109": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2109_RdMode1UnchainedDwordRead",
+                    "0x6023b8"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2110": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2110_RdMode1UnchainedStringReadFwd",
+                    "0x6023bc"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2119": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2119_RdMode0Chain2StringReadBwd",
+                    "0x601488"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2122": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2122_RdMode1Chain2StringReadBwd",
+                    "0x601494"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2124": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2124_RdMode1UnchainedStringReadBwd",
+                    "0x60149c"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2134": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2134_UnchainedMarkString",
+                    "0x6014c4"
+                  ]
+                ]
+              ],
+              []
+            ],
+            "2138": [
+              [
+                [],
+                [
+                  [
+                    "_j_S_2138_Chain4MarkString",
+                    "0x6014d4"
+                  ]
+                ]
+              ],
+              []
+            ]
+          },
+          "ranges": {
+            "_Video": "0x854be0",
+            "_C_Video": "0x600728",
+            "_read_mode0_evid": "0x601288",
+            "_read_mode1_evid": "0x6012c4",
+            "_read_pointers": "0x854370",
+            "_Glue_reads": "0x5ff1b0",
+            "_c_ev_read_ptr": "0x854480",
+            "_c_ev_write_ptr": "0x8544a0",
+            "_b_fill_ptrs": "0x855520",
+            "_w_fill_ptrs": "0x8554a0",
+            "_b_move_ptrs": "0x8554c0",
+            "_w_move_ptrs": "0x855500",
+            "_read_str_fwd_ev_glue": "0x49b710"
+          },
+          "raw_unrelocated": []
+        }
+      }
+    },
+    "b/sas/results": {
+      "msvc-x86-release/sasold10": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sasold11": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sasold30": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sasold31": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sasauto10": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sasauto11": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sasauto30": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sasauto31": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sas1710": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sas1711": [
+        1,
+        "CHAIN2 exception mode=1 parity=1 slot=1 flag=0 address=002ABDA0 code=c0000005\nmode=1 parity=1 caught=1 trace=2648,2649,2643,2126,0 cells=0000cd00,00000000"
+      ],
+      "msvc-x86-release/sas1730": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sas1731": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sas1810": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sas1811": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sas1830": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sas1831": [
+        1,
+        "CHAIN2 exception mode=3 parity=1 slot=1 flag=0 address=006DF8D2 code=c0000005\nmode=3 parity=1 caught=1 trace=2684,2685,2679,2126,0 cells=0000cd00,00000000"
+      ],
+      "msvc-x86-release/sascheck1710": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sascheck1711": [
+        1702171,
+        ""
+      ],
+      "msvc-x86-release/sascheck1730": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sascheck1731": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sascheck1810": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sascheck1811": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-release/sascheck1830": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-release/sascheck1831": [
+        1802619,
+        ""
+      ],
+      "msvc-x86-spc386-release/sasold10": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sasold11": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sasold30": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sasold31": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sasauto10": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sasauto11": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sasauto30": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sasauto31": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sas1710": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sas1711": [
+        1,
+        "CHAIN2 exception mode=1 parity=1 slot=1 flag=0 address=00A4BDA0 code=c0000005\nmode=1 parity=1 caught=1 trace=2648,2649,2643,2126,0 cells=0000cd00,00000000"
+      ],
+      "msvc-x86-spc386-release/sas1730": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sas1731": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sas1810": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sas1811": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sas1830": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sas1831": [
+        1,
+        "CHAIN2 exception mode=3 parity=1 slot=1 flag=0 address=0064F8D2 code=c0000005\nmode=3 parity=1 caught=1 trace=2684,2685,2679,2126,0 cells=0000cd00,00000000"
+      ],
+      "msvc-x86-spc386-release/sascheck1710": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sascheck1711": [
+        1702171,
+        ""
+      ],
+      "msvc-x86-spc386-release/sascheck1730": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sascheck1731": [
+        0,
+        "mode=3 parity=1 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sascheck1810": [
+        0,
+        "mode=1 parity=0 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sascheck1811": [
+        0,
+        "mode=1 parity=1 caught=0 trace=2648,2649,2643,2126,2643 cells=0000cd00,000000cd"
+      ],
+      "msvc-x86-spc386-release/sascheck1830": [
+        0,
+        "mode=3 parity=0 caught=0 trace=2684,2685,2679,2126,2679 cells=0000cdcd,00000000"
+      ],
+      "msvc-x86-spc386-release/sascheck1831": [
+        1802619,
+        ""
+      ]
+    },
+    "b/results": {
+      "current16": [
+        [
+          7,
+          64
+        ],
+        [
+          7,
+          64
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "current17": [
+        [
+          37,
+          215
+        ],
+        [
+          38,
+          218
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "current18": [
+        [
+          42,
+          220
+        ],
+        [
+          42,
+          220
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "currentmsvc-x86-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 87,
+        "C4457": 348,
+        "C4102": 49,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "currentmsvc-x86-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 73,
+        "C4457": 292,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 36,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "currentmsvc-x86-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 85,
+        "C4457": 340,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 36,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "currentmsvc-x86-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ],
+      "currentmsvc-x86-spc386-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 87,
+        "C4457": 348,
+        "C4102": 49,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "currentmsvc-x86-spc386-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 73,
+        "C4457": 292,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 36,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "currentmsvc-x86-spc386-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 85,
+        "C4457": 340,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 36,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "currentmsvc-x86-spc386-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ],
+      "auto16": [
+        [
+          7,
+          63
+        ],
+        [
+          7,
+          64
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "auto17": [
+        [
+          35,
+          208
+        ],
+        [
+          38,
+          218
+        ],
+        [
+          5,
+          14
+        ]
+      ],
+      "auto18": [
+        [
+          40,
+          213
+        ],
+        [
+          42,
+          220
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "automsvc-x86-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 88,
+        "C4457": 352,
+        "C4102": 50,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "automsvc-x86-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 76,
+        "C4457": 304,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "automsvc-x86-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 88,
+        "C4457": 352,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "automsvc-x86-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ],
+      "automsvc-x86-spc386-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 88,
+        "C4457": 352,
+        "C4102": 50,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "automsvc-x86-spc386-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 76,
+        "C4457": 304,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "automsvc-x86-spc386-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 88,
+        "C4457": 352,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "automsvc-x86-spc386-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ]
+    },
+    "b/trace": {
+      "trace16": [
+        [
+          7,
+          63
+        ],
+        [
+          7,
+          64
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "trace17": [
+        [
+          35,
+          208
+        ],
+        [
+          38,
+          218
+        ],
+        [
+          5,
+          14
+        ]
+      ],
+      "trace18": [
+        [
+          40,
+          213
+        ],
+        [
+          42,
+          220
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "audit16": {
+        "ordinary": 32,
+        "wrappers": 134,
+        "targets": [
+          "L21_1if_d",
+          "L21_9if_d",
+          "L23_709if_d",
+          "L23_715if_d",
+          "L23_725if_d",
+          "L23_731if_d",
+          "L23_741if_d",
+          "L23_747if_d",
+          "L23_757if_d",
+          "L23_763if_d",
+          "L28_345if_d",
+          "L28_347if_d",
+          "L28_349if_d",
+          "L28_351if_d",
+          "L28_353if_d",
+          "L28_355if_d",
+          "L28_357if_d",
+          "L28_359if_d"
+        ],
+        "missing": [
+          "L25_18if_f",
+          "L25_19if_f",
+          "L25_20if_f",
+          "L25_21if_f"
+        ],
+        "after_call": 53
+      },
+      "audit17": {
+        "ordinary": 32,
+        "wrappers": 96,
+        "targets": [
+          "L21_19if_d",
+          "L21_24if_d",
+          "L21_35if_d",
+          "L21_43if_d",
+          "L21_53if_d",
+          "L21_58if_d",
+          "L21_69if_d"
+        ],
+        "missing": [
+          "L25_22if_f",
+          "L25_23if_f",
+          "L25_24if_f",
+          "L25_25if_f",
+          "L25_26if_f",
+          "L25_27if_f",
+          "L25_28if_f",
+          "L25_29if_f",
+          "L25_30if_f",
+          "L25_31if_f"
+        ],
+        "after_call": 66
+      },
+      "audit18": {
+        "ordinary": 32,
+        "wrappers": 106,
+        "targets": [
+          "L21_103if_d",
+          "L21_111if_d",
+          "L21_121if_d",
+          "L21_126if_d",
+          "L21_77if_d",
+          "L21_87if_d",
+          "L21_92if_d"
+        ],
+        "missing": [
+          "L25_32if_f",
+          "L25_33if_f",
+          "L25_34if_f",
+          "L25_35if_f",
+          "L25_36if_f",
+          "L25_37if_f",
+          "L25_38if_f",
+          "L25_39if_f",
+          "L25_40if_f",
+          "L25_41if_f"
+        ],
+        "after_call": 77
+      },
+      "tracemsvc-x86-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 88,
+        "C4457": 352,
+        "C4102": 50,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "tracemsvc-x86-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 76,
+        "C4457": 304,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "tracemsvc-x86-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 88,
+        "C4457": 352,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "tracemsvc-x86-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ],
+      "tracemsvc-x86-spc386-releaseSEVID016": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 40,
+        "C4013": 1,
+        "C4210": 2,
+        "C4456": 88,
+        "C4457": 352,
+        "C4102": 50,
+        "C4100": 4,
+        "C4702": 17,
+        "C4715": 1
+      },
+      "tracemsvc-x86-spc386-releaseSEVID017": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 76,
+        "C4457": 304,
+        "C4210": 1,
+        "C4013": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "tracemsvc-x86-spc386-releaseSEVID018": {
+        "C4201": 2,
+        "C4005": 76,
+        "C4273": 11,
+        "C4028": 1,
+        "C4127": 64,
+        "C4245": 34,
+        "C4456": 88,
+        "C4457": 352,
+        "C4013": 1,
+        "C4210": 1,
+        "C4102": 39,
+        "C4100": 4,
+        "C4702": 16,
+        "C4715": 1
+      },
+      "tracemsvc-x86-spc386-release": [
+        0,
+        "s with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n"
+      ]
+    },
+    "b/negative/results": {
+      "msvc-x86-release": {
+        "SEVID016": {
+          "generated": "365c4a9db7bdd993566a1be2d04501de4dce21cc77136307e184f95fb1dd272f",
+          "matches": [
+            "auto"
+          ]
+        },
+        "SEVID017": {
+          "generated": "4d7398bfcb8e29531e8a4b90e05aa69c4d0d2a4fcdf2e43f1ab69266a80e81e0",
+          "matches": [
+            "auto"
+          ]
+        },
+        "SEVID018": {
+          "generated": "629ca02b4f3b9678a8e61cd33137872c99979bf04e132cbe7ead8b4d7c57e151",
+          "matches": [
+            "auto"
+          ]
+        },
+        "testoldg": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "oldg16.obj",
+            "oldg17.obj",
+            "oldg18.obj"
+          ]
+        },
+        "testautog": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "autog17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test16g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "xpg16.obj",
+            "autog17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test17g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "xpg17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test18g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "autog17.obj",
+            "xpg18.obj"
+          ]
+        },
+        "testallg": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "xpg16.obj",
+            "xpg17.obj",
+            "xpg18.obj"
+          ]
+        },
+        "testold": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "old16.obj",
+            "old17.obj",
+            "old18.obj"
+          ]
+        },
+        "testauto": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "auto17.obj",
+            "auto18.obj"
+          ]
+        },
+        "test16": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "xp16.obj",
+            "auto17.obj",
+            "auto18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=0 slot=3 flag=0 address=00C29C69 code=c0000005"
+        },
+        "test17": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "xp17.obj",
+            "auto18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=1 slot=2 flag=0 address=0021AA62 code=c0000005"
+        },
+        "test18": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "auto17.obj",
+            "xp18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=2 parity=1 slot=2 flag=0 address=003CE562 code=c0000005"
+        },
+        "testall": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "xp16.obj",
+            "xp17.obj",
+            "xp18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=0 slot=3 flag=0 address=00D09C69 code=c0000005"
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "SEVID016": {
+          "generated": "43db910f1deb5b4de8448806cc40342496da98f80243a7f21b7530776dc62151",
+          "matches": [
+            "current"
+          ]
+        },
+        "SEVID017": {
+          "generated": "ab35ed1d02fa1646767f48ff862de07746b8e90ec05d3fb0c2c0f9ab893ba11e",
+          "matches": [
+            "current"
+          ]
+        },
+        "SEVID018": {
+          "generated": "a4832463a91a4d2a0d61cd56c5c236e511462368cbaedf9e0f14b077f896047c",
+          "matches": [
+            "current"
+          ]
+        },
+        "testoldg": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "oldg16.obj",
+            "oldg17.obj",
+            "oldg18.obj"
+          ]
+        },
+        "testautog": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "autog17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test16g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "xpg16.obj",
+            "autog17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test17g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "xpg17.obj",
+            "autog18.obj"
+          ]
+        },
+        "test18g": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "autog16.obj",
+            "autog17.obj",
+            "xpg18.obj"
+          ]
+        },
+        "testallg": {
+          "code": "0x58",
+          "loss": [],
+          "objects": [
+            "xpg16.obj",
+            "xpg17.obj",
+            "xpg18.obj"
+          ]
+        },
+        "testold": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "old16.obj",
+            "old17.obj",
+            "old18.obj"
+          ]
+        },
+        "testauto": {
+          "code": "0x0",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "auto17.obj",
+            "auto18.obj"
+          ]
+        },
+        "test16": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "xp16.obj",
+            "auto17.obj",
+            "auto18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=0 slot=3 flag=0 address=00179C69 code=c0000005"
+        },
+        "test17": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "xp17.obj",
+            "auto18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=1 slot=2 flag=0 address=0045AA62 code=c0000005"
+        },
+        "test18": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "auto16.obj",
+            "auto17.obj",
+            "xp18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=2 parity=1 slot=2 flag=0 address=00B2E562 code=c0000005"
+        },
+        "testall": {
+          "code": "0x1",
+          "loss": [],
+          "objects": [
+            "xp16.obj",
+            "xp17.obj",
+            "xp18.obj"
+          ],
+          "observation": "CHAIN2 exception mode=0 parity=0 slot=3 flag=0 address=004C9C69 code=c0000005"
+        }
+      }
+    },
+    "b/negative/code": {
+      "msvc-x86-release16": [
+        1604073,
+        "LOSS tu=16 call=4073 next=4078 parent=S_2627_Chain2ModeXByteFill_00000000 child=S_2625_Chain2ModeXByteWrite_00000000",
+        true
+      ],
+      "msvc-x86-release17": [
+        1701333,
+        "LOSS tu=17 call=1333 next=1339 parent=S_2637_Chain2ModeXDwordWrite_00000000 child=S_2631_Chain2ModeXWordWrite_00000000",
+        true
+      ],
+      "msvc-x86-release18": [
+        1801769,
+        "LOSS tu=18 call=1769 next=1775 parent=S_2673_Chain2ModeXDwordWrite_00000002 child=S_2667_Chain2ModeXWordWrite_00000002",
+        true
+      ],
+      "msvc-x86-releaseall": [
+        1604073,
+        "LOSS tu=16 call=4073 next=4078 parent=S_2627_Chain2ModeXByteFill_00000000 child=S_2625_Chain2ModeXByteWrite_00000000",
+        true
+      ],
+      "msvc-x86-spc386-release16": [
+        1604073,
+        "LOSS tu=16 call=4073 next=4078 parent=S_2627_Chain2ModeXByteFill_00000000 child=S_2625_Chain2ModeXByteWrite_00000000",
+        true
+      ],
+      "msvc-x86-spc386-release17": [
+        1701333,
+        "LOSS tu=17 call=1333 next=1339 parent=S_2637_Chain2ModeXDwordWrite_00000000 child=S_2631_Chain2ModeXWordWrite_00000000",
+        true
+      ],
+      "msvc-x86-spc386-release18": [
+        1801769,
+        "LOSS tu=18 call=1769 next=1775 parent=S_2673_Chain2ModeXDwordWrite_00000002 child=S_2667_Chain2ModeXWordWrite_00000002",
+        true
+      ],
+      "msvc-x86-spc386-releaseall": [
+        1604073,
+        "LOSS tu=16 call=4073 next=4078 parent=S_2627_Chain2ModeXByteFill_00000000 child=S_2625_Chain2ModeXByteWrite_00000000",
+        true
+      ]
+    },
+    "c/result": {
+      "msvc-x86-release": {
+        "current": [
+          "6be3f4a87d527081957a549b19e626d2cdb56871b72e5d4546b493eeb3b7bae5",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          0,
+          "cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792 errors=0\nVGA_SCANOUT errors=0\nV7_POINTER cases=16 failures=0\nVGA_GC8 ports=512 cycles=2 failures=0\n"
+        ],
+        "short": [
+          "6be3f4a87d527081957a549b19e626d2cdb56871b72e5d4546b493eeb3b7bae5",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          0,
+          "cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792 errors=0\nVGA_SCANOUT errors=0\nV7_POINTER cases=16 failures=0\nVGA_GC8 ports=512 cycles=2 failures=0\n"
+        ],
+        "xp": [
+          "9f0bb94e70624c278cec7a3812c0224971e5b0d554545fa63d35ba7216445a46",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "lanes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=101 slot=5 count=1\nVRAM mode=4 offset=101 slot=5 count=2\nVRAM mode=4 offset=101 slot=5 count=3\nVRAM mode=4 offset=101 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=90 dirty=0\n"
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "current": [
+          "6be3f4a87d527081957a549b19e626d2cdb56871b72e5d4546b493eeb3b7bae5",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          0,
+          "cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792 errors=0\nVGA_SCANOUT errors=0\nV7_POINTER cases=16 failures=0\nVGA_GC8 ports=512 cycles=2 failures=0\n"
+        ],
+        "short": [
+          "6be3f4a87d527081957a549b19e626d2cdb56871b72e5d4546b493eeb3b7bae5",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          0,
+          "cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792 errors=0\nVGA_SCANOUT errors=0\nV7_POINTER cases=16 failures=0\nVGA_GC8 ports=512 cycles=2 failures=0\n"
+        ],
+        "xp": [
+          "9f0bb94e70624c278cec7a3812c0224971e5b0d554545fa63d35ba7216445a46",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "lanes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=101 slot=5 count=1\nVRAM mode=4 offset=101 slot=5 count=2\nVRAM mode=4 offset=101 slot=5 count=3\nVRAM mode=4 offset=101 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=90 dirty=0\n"
+        ]
+      }
+    },
+    "c/pair": {
+      "msvc-x86-release": {
+        "rotate": [
+          "b7ec14f4c9161d228e0e6a16082fba69f54428c2bbd1e5201ed16a0793bb19b8",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "lanes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=101 slot=5 count=1\nVRAM mode=4 offset=101 slot=5 count=2\nVRAM mode=4 offset=101 slot=5 count=3\nVRAM mode=4 offset=101 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=90 dirty=0\n"
+        ],
+        "stride": [
+          "0738f182c2c6a0ef7b21f969c70d57d6d51c989ce8a9fb6f8f3f6fbb1bbe080c",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "anes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=100 slot=5 count=1\nVRAM mode=4 offset=100 slot=5 count=2\nVRAM mode=4 offset=100 slot=5 count=3\nVRAM mode=4 offset=100 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=180 dirty=0\n"
+        ],
+        "whole": [
+          "fe0a704ce8aa3bf81e6fa2ff992513647ec104443db1b782ed4320eb1a1816a6",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "t=1 lo=100 hi=104 total=1\nVRAM mode=4 offset=100 slot=5 count=2\nMARK mode=4 offset=100 slot=5 count=2 lo=100 hi=108 total=2\nVRAM mode=4 offset=100 slot=5 count=3\nMARK mode=4 offset=100 slot=5 count=3 lo=100 hi=10c total=3\nVRAM mode=4 offset=100 slot=5 count=4\nMARK mode=4 offset=100 slot=5 count=4 lo=100 hi=110 total=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=180 dirty=180\n"
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "rotate": [
+          "b7ec14f4c9161d228e0e6a16082fba69f54428c2bbd1e5201ed16a0793bb19b8",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "lanes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=101 slot=5 count=1\nVRAM mode=4 offset=101 slot=5 count=2\nVRAM mode=4 offset=101 slot=5 count=3\nVRAM mode=4 offset=101 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=90 dirty=0\n"
+        ],
+        "stride": [
+          "0738f182c2c6a0ef7b21f969c70d57d6d51c989ce8a9fb6f8f3f6fbb1bbe080c",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "anes)==0\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nVRAM mode=4 offset=100 slot=5 count=1\nVRAM mode=4 offset=100 slot=5 count=2\nVRAM mode=4 offset=100 slot=5 count=3\nVRAM mode=4 offset=100 slot=5 count=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=180 dirty=0\n"
+        ],
+        "whole": [
+          "fe0a704ce8aa3bf81e6fa2ff992513647ec104443db1b782ed4320eb1a1816a6",
+          " 0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   sevid019.obj",
+          1,
+          "t=1 lo=100 hi=104 total=1\nVRAM mode=4 offset=100 slot=5 count=2\nMARK mode=4 offset=100 slot=5 count=2 lo=100 hi=108 total=2\nVRAM mode=4 offset=100 slot=5 count=3\nMARK mode=4 offset=100 slot=5 count=3 lo=100 hi=10c total=3\nVRAM mode=4 offset=100 slot=5 count=4\nMARK mode=4 offset=100 slot=5 count=4 lo=100 hi=110 total=4\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=180 dirty=180\n"
+        ]
+      }
+    }
+  },
+  "input95": {
+    "source": "O:\\W95C\\WINDOWS",
+    "count": 1086,
+    "override": {
+      "USER.DAT": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+      "SYSTEM.DAT": "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf",
+      "SYSTEM.INI": "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+    },
+    "tree": "a75f3d6fe130441cc0771f54f0085d5bc7159ede9cf7037bb5668302cbd38e56"
+  },
+  "full": [
+    {
+      "run": "full",
+      "elapsedMs": 578702,
+      "stages": {
+        "source": "4A2F27D7-16AF-447B-BAC8-19D24673FD22",
+        "control": "36400FE2-729A-42A3-99A7-B8037FB153B7",
+        "product": "C4A380A3-A750-4663-9C86-A12458130003"
+      },
+      "gates": [
+        {
+          "Gate": "guest-media",
+          "StartMs": 41867,
+          "ElapsedMs": 10761,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-monitor",
+          "StartMs": 47177,
+          "ElapsedMs": 10302,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "StartMs": 47159,
+          "ElapsedMs": 27208,
+          "CleanupMs": 346,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "StartMs": 74713,
+          "ElapsedMs": 597,
+          "CleanupMs": 110,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "StartMs": 57480,
+          "ElapsedMs": 24399,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rpc",
+          "StartMs": 75422,
+          "ElapsedMs": 22747,
+          "CleanupMs": 104,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "StartMs": 47142,
+          "ElapsedMs": 67560,
+          "CleanupMs": 128,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-gui",
+          "StartMs": 98274,
+          "ElapsedMs": 23806,
+          "CleanupMs": 122,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "StartMs": 122203,
+          "ElapsedMs": 2439,
+          "CleanupMs": 139,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "StartMs": 124782,
+          "ElapsedMs": 12162,
+          "CleanupMs": 226,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win30-enhanced",
+          "StartMs": 52631,
+          "ElapsedMs": 111231,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "StartMs": 81880,
+          "ElapsedMs": 93866,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Console-17",
+          "StartMs": 114831,
+          "ElapsedMs": 67187,
+          "CleanupMs": 188,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "StartMs": 52649,
+          "ElapsedMs": 134577,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "StartMs": 137171,
+          "ElapsedMs": 53920,
+          "CleanupMs": 283,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "StartMs": 175747,
+          "ElapsedMs": 53495,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "StartMs": 191375,
+          "ElapsedMs": 42451,
+          "CleanupMs": 226,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "StartMs": 234052,
+          "ElapsedMs": 5861,
+          "CleanupMs": 156,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Window-17",
+          "StartMs": 182207,
+          "ElapsedMs": 64459,
+          "CleanupMs": 213,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "StartMs": 240069,
+          "ElapsedMs": 8935,
+          "CleanupMs": 185,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "StartMs": 249190,
+          "ElapsedMs": 11556,
+          "CleanupMs": 145,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "StartMs": 163876,
+          "ElapsedMs": 107085,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "StartMs": 229243,
+          "ElapsedMs": 52918,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "StartMs": 187230,
+          "ElapsedMs": 109570,
+          "CleanupMs": 0,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\s17p314\\full\\commands\\020-node.exe.txt)\n\n1 !== 0\n",
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "StartMs": 260892,
+          "ElapsedMs": 36248,
+          "CleanupMs": 245,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "patch-relocation",
+          "StartMs": 282161,
+          "ElapsedMs": 20133,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "StartMs": 297386,
+          "ElapsedMs": 14893,
+          "CleanupMs": 162,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "StartMs": 312442,
+          "ElapsedMs": 11111,
+          "CleanupMs": 112,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "StartMs": 323666,
+          "ElapsedMs": 21199,
+          "CleanupMs": 106,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "StartMs": 302296,
+          "ElapsedMs": 59342,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-version",
+          "StartMs": 270963,
+          "ElapsedMs": 111446,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-native-launch",
+          "StartMs": 361638,
+          "ElapsedMs": 32503,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-xms",
+          "StartMs": 382410,
+          "ElapsedMs": 22320,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "StartMs": 394142,
+          "ElapsedMs": 46442,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "StartMs": 296910,
+          "ElapsedMs": 217173,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "fatcmp95",
+          "StartMs": 404731,
+          "ElapsedMs": 149742,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "StartMs": 554474,
+          "ElapsedMs": 24073,
+          "CleanupMs": 0,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\s17p314\\full\\commands\\041-node.exe.txt)\n\n1 !== 0\n",
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    {
+      "run": "retry",
+      "elapsedMs": 152642,
+      "stages": {
+        "source": "4A2F27D7-16AF-447B-BAC8-19D24673FD22",
+        "control": "B0BA48F0-0E7D-447A-ACB4-C9DF62C0336A"
+      },
+      "gates": [
+        {
+          "Gate": "guest-lfn",
+          "StartMs": 40346,
+          "ElapsedMs": 30125,
+          "CleanupMs": 0,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\s17p314\\retry\\commands\\004-node.exe.txt)\n\n1 !== 0\n",
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "StartMs": 40330,
+          "ElapsedMs": 112200,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    {
+      "run": "lfnretry",
+      "elapsedMs": 64327,
+      "stages": {
+        "source": "83329485-DA72-4B65-B2E5-88DA01B48E05",
+        "control": "163BEEFD-BD2A-4BDF-8D3B-66F2E9681AF9"
+      },
+      "gates": [
+        {
+          "Gate": "guest-lfn",
+          "StartMs": 35290,
+          "ElapsedMs": 28710,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  ],
+  "cleanedRoots": [
+    "n004",
+    "n03D",
+    "n176",
+    "n1BD",
+    "n1EC",
+    "n237",
+    "n35B",
+    "n3B7",
+    "n3CF",
+    "n3E2",
+    "n3EF",
+    "n3F0",
+    "n4B3",
+    "n4DC",
+    "n4EC",
+    "n519",
+    "n5AD",
+    "n638",
+    "n6BC",
+    "n70A",
+    "n724",
+    "n77D",
+    "n81E",
+    "n82E",
+    "n883",
+    "n8DC",
+    "n8EB",
+    "n926",
+    "n93E",
+    "n9CB",
+    "nB0E",
+    "nBEE",
+    "nC47",
+    "nC64",
+    "nDF0",
+    "nE10",
+    "nE4C",
+    "nE6A",
+    "nF64",
+    "nFAF",
+    "nFD4"
+  ]
+}

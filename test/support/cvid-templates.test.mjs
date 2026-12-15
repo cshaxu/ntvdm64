@@ -13,10 +13,10 @@ const records = JSON.parse(fs.readFileSync(path.join(root,
 const adapted = {
     "sevid000.c": "82e0d9d4a6c17ced37f45e475e6fc7713fda8ca9bdbf9113ca7811987c234de2",
     "sevid001.c": "831488452c891c72bed94dcb2b466e1650383f66961f90170cc0ff825736c12e",
-    "sevid016.c": "43db910f1deb5b4de8448806cc40342496da98f80243a7f21b7530776dc62151",
-    "sevid017.c": "ab35ed1d02fa1646767f48ff862de07746b8e90ec05d3fb0c2c0f9ab893ba11e",
-    "sevid018.c": "a4832463a91a4d2a0d61cd56c5c236e511462368cbaedf9e0f14b077f896047c",
-    "sevid019.c": "ea3c5190e2be900e5a1f5d02a6a6f0e904a9f1af8d6e3c47d95ae0b1dfea3e90",
+    "sevid016.c": "365c4a9db7bdd993566a1be2d04501de4dce21cc77136307e184f95fb1dd272f",
+    "sevid017.c": "4d7398bfcb8e29531e8a4b90e05aa69c4d0d2a4fcdf2e43f1ab69266a80e81e0",
+    "sevid018.c": "629ca02b4f3b9678a8e61cd33137872c99979bf04e132cbe7ead8b4d7c57e151",
+    "sevid019.c": "5dd4890490207bbfcfb77644ff846baa2e2eca2410f1e34d09cc472b9a2d4afb",
     "sevid020.c": "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c"
 };
 

@@ -5,13 +5,25 @@ import { temporaryCvid } from './cvid-render.mjs';
 import test, { after } from 'node:test';
 
 const directory = temporaryCvid('new', after);
-function verify(source) {
+function verify(source, file) {
     const body = source.slice(source.indexOf('LOCAL   IUH     crules  IFN5'));
     const frame = body.match(/^IUH LocalStorage\[(\d+)\];$/m);
     assert(frame, 'missing invocation-owned frame');
     const capacity = Number(frame[1]);
     assert(!/static\s+IUH\s+LocalStorage/.test(body), 'shared frame');
-    assert(/SAVED\s+IUH\s*\*LocalIUH/.test(body), 'continuation pointer changed');
+    const count = { 'sevid016.c': 18, 'sevid017.c': 7, 'sevid018.c': 7 }[file];
+    if (count) {
+        assert.match(body, /^IUH\s+\*LocalIUH\s*=\s*\(IUH \*\)0;/m, 'per-call pointer');
+        const calls = [...body.matchAll(/returnValue\s*=\s*(L\w+)\(v1/g)];
+        assert.equal(calls.length, count, 'terminal calls');
+        for (const [, label] of calls) {
+            const target = body.split('case\t' + label + '_id')[1];
+            assert(target && /J_LEAVE_SECTION/.test(target));
+            assert.doesNotMatch(target.split('J_LEAVE_SECTION')[0], /\bLocalIUH\b/, 'terminal reads caller');
+        }
+    } else {
+        assert.match(body, /SAVED\s+IUH\s*\*LocalIUH/, 'saved pointer');
+    }
     assert(!/LocalIUH\s*=\s*\(IUH\s*\*\)\s*(?:malloc|calloc)/.test(body), 'heap allocation');
     assert(!/free\s*\(\s*LocalIUH\s*\)/.test(body), 'heap release');
     const entries = [...body.matchAll(/if\(\s*(\d+)\s*>\s*0\s*\)\s*LocalIUH\s*=\s*([^;]+);/g)];
@@ -35,16 +47,21 @@ function verify(source) {
 const files = fs.readdirSync(directory).filter(name => /^(sevid\d{3}|sinit01[123])\.c$/.test(name));
 test('C-VID: 34 invocation frames preserve all 1062 entry lifetimes', () => {
     assert.equal(files.length, 34);
-    assert.equal(files.reduce((count, file) => count + verify(fs.readFileSync(path.join(directory, file), 'utf8')), 0), 1062);
+    assert.equal(files.reduce((count, file) => count + verify(fs.readFileSync(path.join(directory, file), 'utf8'), file), 0), 1062);
 });
 test('C-VID: reject shared/undersized frames, lost restoration and changed zeroing', () => {
     for (const file of files) {
         const source = fs.readFileSync(path.join(directory, file), 'utf8');
+        if (/^sevid01[678]\.c$/.test(file)) {
+            assert.throws(() => verify(source.replace(/^IUH\s+\*LocalIUH/m, 'SAVED $&'), file), /per-call pointer/);
+            const label = source.match(/returnValue\s*=\s*(L\w+)\(v1/)[1];
+            assert.throws(() => verify(source.replace('case\t' + label + '_id', '$& LocalIUH[0]'), file), /terminal reads caller/);
+        }
         for (const candidate of [source.replace(/IUH LocalStorage\[\d+\]/, 'IUH LocalStorage[0]'),
             source.replace('IUH LocalStorage[', 'static IUH LocalStorage['),
             source.replace('LocalIUH=CopyLocalIUH', 'LocalIUH=0'),
             source.replace('LocalStorage\t;', 'memset(LocalStorage, 0, sizeof(LocalStorage));')])
-            assert.throws(() => verify(candidate));
+            assert.throws(() => verify(candidate, file));
     }
 });
 

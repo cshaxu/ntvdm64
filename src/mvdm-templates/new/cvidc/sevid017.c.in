@@ -792,7 +792,7 @@ LOCAL   IUH     crules  IFN5( ID ,id ,IUH ,v1 ,IUH ,v2 ,IUH ,v3 ,IUH, v4 )
 @frame(9)@
 IUH		 *CopyLocalIUH = (IUH *)0; 
 EXTENDED	*CopyLocalFPH = (EXTENDED *)0 ;
-SAVED IUH		 *LocalIUH = (IUH *)0; 
+IUH		 *LocalIUH = (IUH *)0; 
 SAVED EXTENDED	*LocalFPH = (EXTENDED *)0 ;
 switch ( id ) 
 {
@@ -874,7 +874,8 @@ switch ( id )
 	/*	j_state	(IS32)(-2013004273),	(IS32)(-1),	(IS32)(0)	*/
 /*	J_LOAD_RETURN	NOT	IMPLIMENTED	*/
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
-	goto L21_19if_d;
+	{	extern	IUH	L21_19if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_19if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_18if_f_id	:
 		L21_18if_f:	;	
@@ -1697,7 +1698,8 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	*((IU8	*)((*((IHPE	*)&(r20)))	+	*((IHPE	*)&(r22)))	)	=	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	;	
 	case	L21_36if_f_id	:
 		L21_36if_f:	;	
-	goto L21_35if_d;
+	{	extern	IUH	L21_35if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_35if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_34if_f_id	:
 		L21_34if_f:	;	
@@ -2186,7 +2188,8 @@ if(*((IU32	*)&(r20)	+	REGLONG)>=32)
 	/*	j_state	(IS32)(-2013004273),	(IS32)(-1),	(IS32)(0)	*/
 /*	J_LOAD_RETURN	NOT	IMPLIMENTED	*/
 	*((IUH	*)(r1+0))	=	(IS32)(16501)	;	
-	goto L21_53if_d;
+	{	extern	IUH	L21_53if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_53if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_52if_f_id	:
 		L21_52if_f:	;	

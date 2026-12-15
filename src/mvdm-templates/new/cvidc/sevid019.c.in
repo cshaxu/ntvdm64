@@ -2009,8 +2009,7 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	*((IUH	*)&(r20))	=	*((IUH	*)(LocalIUH+3))	+	*((IUH	*)&(r21))	;		
 	*((IUH	*)(LocalIUH+3))	=	*((IUH	*)&(r20))	;	
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+3))	;	
-	if (*((IU32 *)(LocalIUH+6) + REGLONG) == 0 &&
-	    (*((IU32 *)(LocalIUH+0) + REGLONG) & 1u) != 0)
+	if (LocalIUH[6] == 0 && (LocalIUH[0] & 1u))
 	    *((IU8	*)(*((IHPE	*)&(r21)))	) = *((IU8 *)(LocalIUH+5) + REGBYTE);
 	else
 	*((IU16	*)(*((IHPE	*)&(r21)))	)	=	*((IU16	*)(LocalIUH+5)	+	REGWORD)	;	

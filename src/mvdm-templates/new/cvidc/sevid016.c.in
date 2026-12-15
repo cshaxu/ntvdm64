@@ -1020,7 +1020,7 @@ LOCAL   IUH     crules  IFN5( ID ,id ,IUH ,v1 ,IUH ,v2 ,IUH ,v3 ,IUH, v4 )
 @frame(12)@
 IUH		 *CopyLocalIUH = (IUH *)0; 
 EXTENDED	*CopyLocalFPH = (EXTENDED *)0 ;
-SAVED IUH		 *LocalIUH = (IUH *)0; 
+IUH		 *LocalIUH = (IUH *)0; 
 SAVED EXTENDED	*LocalFPH = (EXTENDED *)0 ;
 switch ( id ) 
 {
@@ -3935,7 +3935,8 @@ switch ( id )
 	*((IU8	*)((*((IHPE	*)&(r20)))	+	*((IHPE	*)&(r22)))	)	=	*((IU8	*)(LocalIUH+2)	+	REGBYTE)	;	
 	case	L21_2if_f_id	:
 		L21_2if_f:	;	
-	goto L21_1if_d;
+	{	extern	IUH	L21_1if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L21_1if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L21_0if_f_id	:
 		L21_0if_f:	;	
