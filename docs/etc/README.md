@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S8 LFN namespace](evidence/t498-s8-namespace.md) records the delivery.
+
 [T498 S7 LFN execution](evidence/t498-s7-execution.md) records the delivery.
 
 [T498 S6 LFN](evidence/t498-s6-lfn.md) verifies the mechanical split and request layout.

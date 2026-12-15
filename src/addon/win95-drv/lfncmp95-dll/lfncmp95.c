@@ -65,55 +65,11 @@ static BOOL valid_path(const uint16_t *path, WORD chars)
     return TRUE;
 }
 
-/* Interpret the original 716C action/access/share fields. The byte-to-Unicode
- * conversion belongs to IFSMGR in the guest, before this boundary. */
-static DWORD open_request(LFN_REQUEST *r)
+static DWORD associate_open(LFN_REQUEST *r, HANDLE file, DWORD error)
 {
-    DWORD access, share, disposition, flags, error;
     WORD taken = 1;
-    HANDLE file;
     PVOID sft;
     SHORT handle;
-    SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, FALSE};
-    r->handle = 0xffff;
-    r->taken = 0;
-    if (!valid_request(r) || r->operation != 1 ||
-        !r->pdb || (r->pdb & 0xffff) || !valid_path(r->path,r->chars) || (r->mode & ~0xf7ffu) || (r->attributes & ~0x27u))
-        return ERROR_INVALID_PARAMETER;
-    switch (r->action) {
-    case 1: disposition = OPEN_EXISTING; break;
-    case 2: disposition = TRUNCATE_EXISTING; break;
-    case 0x10: disposition = CREATE_NEW; break;
-    case 0x11: case 0x12: disposition = OPEN_ALWAYS; break;
-    default: return ERROR_INVALID_PARAMETER;
-    }
-    switch (r->mode & 0x70) {
-    case 0: share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE; break;
-    case 0x10: share = 0; break;
-    case 0x20: share = FILE_SHARE_READ; break;
-    case 0x30: share = FILE_SHARE_WRITE; break;
-    case 0x40: share = FILE_SHARE_READ | FILE_SHARE_WRITE; break;
-    default: return ERROR_INVALID_PARAMETER;
-    }
-    switch (r->mode & 7) {
-    case 0: case 4: access = GENERIC_READ; break;
-    case 1: access = GENERIC_WRITE; break;
-    case 2: access = GENERIC_READ | GENERIC_WRITE; break;
-    default: return ERROR_INVALID_PARAMETER;
-    }
-    flags = r->attributes ? r->attributes : FILE_ATTRIBUTE_NORMAL;
-    /* Win9x DFH modes: bit 3/15 are cache hints, not access rights.
-     * Extended-size bit 12 needs no native open flag: the handle and DOS
-     * offset provider already retain the full unsigned 32-bit file range. */
-    if (r->mode & 0x0008) flags |= FILE_FLAG_RANDOM_ACCESS;
-    if (r->mode & 0x8000) flags |= FILE_FLAG_SEQUENTIAL_SCAN;
-    if (r->mode & 0x100) flags |= FILE_FLAG_NO_BUFFERING;
-    if (r->mode & 0x4000) flags |= FILE_FLAG_WRITE_THROUGH;
-    sa.bInheritHandle = !(r->mode & 0x80);
-    SetLastError(ERROR_SUCCESS);
-    file = open_guest((LPCWSTR)r->path, access, share, &sa, disposition, flags, NULL);
-    error = GetLastError();
-    if (file == INVALID_HANDLE_VALUE) return error ? error : ERROR_OPEN_FAILED;
     if (error == ERROR_ALREADY_EXISTS && r->action == 0x12) {
         if (GetFileType(file) == FILE_TYPE_DISK) {
             if (!SetEndOfFile(file)) {
@@ -138,6 +94,46 @@ static DWORD open_request(LFN_REQUEST *r)
     return ERROR_SUCCESS;
 }
 
+
+static DWORD open_request(LFN_REQUEST *r)
+{
+    static const DWORD sharing[] = {
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0,
+        FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE
+    };
+    static const DWORD rights[] = {
+        GENERIC_READ, GENERIC_WRITE, GENERIC_READ | GENERIC_WRITE, 0, GENERIC_READ
+    };
+    DWORD mode = r->mode, share = (mode >> 4) & 7, access = mode & 7;
+    DWORD disposition, flags, error;
+    SECURITY_ATTRIBUTES sa = {sizeof(sa), NULL, !(mode & 0x80)};
+    HANDLE file;
+    r->handle = 0xffff;
+    r->taken = 0;
+    if (!valid_request(r) || r->operation != 1 || !r->pdb || (r->pdb & 0xffff) ||
+        !valid_path(r->path, r->chars) || (mode & ~0xf7ffu) || (r->attributes & ~0x27u))
+        return ERROR_INVALID_PARAMETER;
+    if (share >= _countof(sharing) || access >= _countof(rights) || !rights[access])
+        return ERROR_INVALID_PARAMETER;
+    switch (r->action) {
+    case 1: disposition = OPEN_EXISTING; break;
+    case 2: disposition = TRUNCATE_EXISTING; break;
+    case 0x10: disposition = CREATE_NEW; break;
+    case 0x11: case 0x12: disposition = OPEN_ALWAYS; break;
+    default: return ERROR_INVALID_PARAMETER;
+    }
+    /* Bits 3 and 15 are hints. Bit 12 retains the worker's 32-bit offset range. */
+    flags = r->attributes ? r->attributes : FILE_ATTRIBUTE_NORMAL;
+    if (mode & 0x0008) flags |= FILE_FLAG_RANDOM_ACCESS;
+    if (mode & 0x8000) flags |= FILE_FLAG_SEQUENTIAL_SCAN;
+    if (mode & 0x0100) flags |= FILE_FLAG_NO_BUFFERING;
+    if (mode & 0x4000) flags |= FILE_FLAG_WRITE_THROUGH;
+    SetLastError(ERROR_SUCCESS);
+    file = open_guest((LPCWSTR)r->path, rights[access], sharing[share], &sa, disposition, flags, NULL);
+    error = GetLastError();
+    if (file == INVALID_HANDLE_VALUE) return error ? error : ERROR_OPEN_FAILED;
+    return associate_open(r, file, error);
+}
 
 /* Namespace operations keep mapping in the exported open facade. Only a
  * single validated leaf is passed to native parent-handle-relative APIs. */
@@ -422,153 +418,166 @@ static DWORD volume_space(HANDLE file, LFN_SPACE *out)
     return format_space(out,&size);
 }
 
-static DWORD namespace_request(LFN_REQUEST *r)
+static DWORD open_parent(LPCWSTR path, DWORD access, HANDLE *parent, LPCWSTR *leaf)
 {
-    LPCWSTR path = (LPCWSTR)r->path, leaf, old_leaf;
-    WCHAR parent_path[LFN_PATH_CHARS], old_parent_path[LFN_PATH_CHARS], alias[14], original_leaf[LFN_PATH_CHARS];
-    HANDLE file = INVALID_HANDLE_VALUE, parent = INVALID_HANDLE_VALUE;
-    HANDLE old_parent = INVALID_HANDLE_VALUE;
-    DWORD error = 0;
-    FILE_BASIC_INFO basic;
-    BOOL long_target=FALSE;
-    r->handle = 0; r->taken = 0;
-    if (!valid_request(r) ||
-        !valid_path(r->path,r->chars)) return ERROR_INVALID_PARAMETER;
-    if (r->operation == 2 || r->operation == 5) {
-        LPCWSTR destination = r->operation == 5 ? (LPCWSTR)r->second_path : path;
-        if (r->operation == 5 && !valid_path(r->second_path,r->second_chars))
-            return ERROR_INVALID_PARAMETER;
-        error = split_parent(destination,parent_path,&leaf);
-        if (error) return error;
-        parent = open_directory(parent_path,FILE_LIST_DIRECTORY |
-            (r->operation == 2 ? FILE_ADD_SUBDIRECTORY : 0));
-        if (parent == INVALID_HANDLE_VALUE) return GetLastError();
-        if (r->operation == 2) {
-            UNICODE_STRING text;
-            OBJECT_ATTRIBUTES object = {0};
-            IO_STATUS_BLOCK io;
-            NTCREATE create = (NTCREATE)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),
-                                                       "NtCreateFile");
-            if (!create) { error = ERROR_PROC_NOT_FOUND; goto done; }
-            text.Buffer = (PWSTR)leaf;
-            text.Length = (USHORT)(wcslen(leaf)*sizeof(WCHAR));
-            text.MaximumLength = text.Length;
-            object.Length = sizeof(object); object.RootDirectory = parent;
-            object.ObjectName = &text; object.Attributes = 0x40;
-            error = native_error(create(&file,FILE_READ_ATTRIBUTES|SYNCHRONIZE,
-                &object,&io,NULL,FILE_ATTRIBUTE_DIRECTORY,
-                FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
-                2,0x21,NULL,0)); /* FILE_CREATE, directory, synchronous. */
-            if (error) file = INVALID_HANDLE_VALUE;
-            goto done;
-        }
-        error = split_parent(path,old_parent_path,&old_leaf);
-        if (error) goto done;
-        old_parent = open_directory(old_parent_path,FILE_LIST_DIRECTORY);
-        if (old_parent == INVALID_HANDLE_VALUE) { error = GetLastError(); goto done; }
-        file = open_directory(path,DELETE|FILE_READ_ATTRIBUTES);
-        if (file == INVALID_HANDLE_VALUE) { error = GetLastError(); goto done; }
-        {
-            BOOL spaces, legal;
-            if (!CheckNameLegalDOS8Dot3W(leaf,NULL,0,&spaces,&legal)) {
-                error = GetLastError(); goto done;
-            }
-            /* A short destination is its own DOS name. Keeping the old name
-             * would reserve it on the backup and prevent file replacement. */
-            alias[0] = 0;
-            long_target = !legal || spaces;
-            if (long_target) {
-                error = original_names(file,original_leaf,alias);
-                if (error) goto done;
-            }
-        }
-        error = relative_rename(file,parent,leaf);
-        if (error || !long_target) goto done;
-        error = generated_alias(file,leaf);
-        if (error) {
-            DWORD rollback;
-            rollback = relative_rename(file,old_parent,original_leaf);
-            if (!rollback && !SetFileShortNameW(file,alias)) rollback = GetLastError();
-            if (rollback) error = rollback;
-        }
-        goto done;
+    WCHAR directory[LFN_PATH_CHARS];
+    DWORD error = split_parent(path, directory, leaf);
+    if (error) return error;
+    *parent = open_directory(directory, FILE_LIST_DIRECTORY | access);
+    return *parent == INVALID_HANDLE_VALUE ? GetLastError() : ERROR_SUCCESS;
+}
+
+static DWORD create_directory(LPCWSTR path)
+{
+    HANDLE file, parent;
+    LPCWSTR leaf;
+    UNICODE_STRING text;
+    OBJECT_ATTRIBUTES object = {0};
+    IO_STATUS_BLOCK io;
+    NTCREATE create;
+    DWORD error = open_parent(path, FILE_ADD_SUBDIRECTORY, &parent, &leaf);
+    if (error) return error;
+    create = (NTCREATE)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtCreateFile");
+    if (!create) error = ERROR_PROC_NOT_FOUND;
+    else {
+        text.Buffer = (PWSTR)leaf;
+        text.Length = (USHORT)(wcslen(leaf)*sizeof(WCHAR));
+        text.MaximumLength = text.Length;
+        object.Length = sizeof(object);
+        object.RootDirectory = parent;
+        object.ObjectName = &text;
+        object.Attributes = 0x40;
+        error = native_error(create(&file, FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+            &object, &io, NULL, FILE_ATTRIBUTE_DIRECTORY,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            2, 0x21, NULL, 0)); /* FILE_CREATE, directory, synchronous. */
+        if (!error) CloseHandle(file);
     }
-    if (r->operation != 17 && (r->operation < 3 || r->operation > 6))
-        return ERROR_INVALID_FUNCTION;
-    if (r->operation == 4) {
-        if (r->mode > 8) return ERROR_INVALID_PARAMETER;
-        /* Original DOS ignores volume-id, rejects other non-settable bits. */
-        if (r->mode == 1 && (r->attributes & ~0x2fu)) return ERROR_ACCESS_DENIED;
-    }
-    file = open_guest(path,
-        (r->operation == 4 && (r->mode & 1) ? FILE_WRITE_ATTRIBUTES : FILE_READ_ATTRIBUTES) |
-        (r->operation == 3 ? DELETE : 0),
-        FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS,NULL);
-    if (file == INVALID_HANDLE_VALUE) return GetLastError();
-    switch (r->operation) {
-    case 3: {
-        FILE_DISPOSITION_INFO disposition = {TRUE};
-        BOOL directory;
-        if (!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic))) {
-            error=GetLastError();break;
-        }
-        directory = (basic.FileAttributes&FILE_ATTRIBUTE_DIRECTORY) != 0;
-        if (!directory) error = ERROR_DIRECTORY;
-        else if (!SetFileInformationByHandle(file,FileDispositionInfo,
-                                             &disposition,sizeof(disposition)))
-            error = GetLastError();
-        break;
-    }
-    case 4:
-        r->handle=0x7143;r->taken=r->attributes;
-        if(r->mode==2) {error=compressed_size(r,file);break;}
-        if(r->mode>=3) {error=attribute_time(r,file);break;}
-        if (!r->mode) {
-            if(!GetFileInformationByHandleEx(file,FileBasicInfo,&basic,sizeof(basic)))
-                error=GetLastError();
-            else r->handle = r->taken = (WORD)(basic.FileAttributes&0x37);
-        }
-        else {
-            memset(&basic,0,sizeof(basic));
-            basic.FileAttributes = (r->attributes & 0x27) ? (r->attributes & 0x27) : FILE_ATTRIBUTE_NORMAL;
-            if (!SetFileInformationByHandle(file,FileBasicInfo,&basic,sizeof(basic)))
-                error = GetLastError();
-        }
-        break;
-    case 17:
-        error = volume_space(file,&r->result.space);
-        break;
-    case 6: {
-        WCHAR filesystem[32];
-        DWORD maximum, flags;
-        if (!GetVolumeInformationByHandleW(file,NULL,0,NULL,&maximum,
-                                           &flags,filesystem,32))
-            error = GetLastError();
-        else {
-            unsigned i;
-            /* Only the original DOS-visible capability bits cross this ABI. */
-            r->volume_flags = (flags & 0x8007) | 0x4000;
-            r->maximum_component = min(maximum,LFN_PATH_CHARS-1);
-            r->maximum_path = LFN_PATH_CHARS;
-            for (i=0; i<32; ++i) {
-                if (filesystem[i]>127) { error = ERROR_INVALID_DATA; break; }
-                r->filesystem[i] = (char)filesystem[i];
-                if (!filesystem[i]) break;
-            }
-        }
-        break;
-    }
-    default: error = ERROR_INVALID_FUNCTION; break;
-    }
-done:
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
-    if (parent != INVALID_HANDLE_VALUE) CloseHandle(parent);
-    if (old_parent != INVALID_HANDLE_VALUE) CloseHandle(old_parent);
+    CloseHandle(parent);
     return error;
 }
 
+static DWORD rename_with_alias(HANDLE file, HANDLE old_parent, HANDLE parent, LPCWSTR leaf)
+{
+    WCHAR alias[14] = {0}, original[LFN_PATH_CHARS];
+    BOOL spaces, legal;
+    DWORD error, rollback;
+    if (!CheckNameLegalDOS8Dot3W(leaf, NULL, 0, &spaces, &legal))
+        return GetLastError();
+    /* A short destination is its own DOS name. Holding the previous alias
+     * on a backup would prevent a replacement at the old name. */
+    if (legal && !spaces) return relative_rename(file, parent, leaf);
+    error = original_names(file, original, alias);
+    if (error) return error;
+    error = relative_rename(file, parent, leaf);
+    if (error) return error;
+    error = generated_alias(file, leaf);
+    if (!error) return ERROR_SUCCESS;
+    rollback = relative_rename(file, old_parent, original);
+    if (rollback) return rollback;
+    if (!SetFileShortNameW(file, alias)) return GetLastError();
+    return error;
+}
 
+static DWORD rename_request(const LFN_REQUEST *r)
+{
+    LPCWSTR path = (LPCWSTR)r->path, old_leaf, leaf;
+    HANDLE file, parent, old_parent;
+    DWORD error;
+    if (!valid_path(r->second_path, r->second_chars)) return ERROR_INVALID_PARAMETER;
+    error = open_parent((LPCWSTR)r->second_path, 0, &parent, &leaf);
+    if (error) return error;
+    error = open_parent(path, 0, &old_parent, &old_leaf);
+    if (!error) {
+        file = open_directory(path, DELETE | FILE_READ_ATTRIBUTES);
+        if (file == INVALID_HANDLE_VALUE) error = GetLastError();
+        else {
+            error = rename_with_alias(file, old_parent, parent, leaf);
+            CloseHandle(file);
+        }
+        CloseHandle(old_parent);
+    }
+    CloseHandle(parent);
+    return error;
+}
+
+static DWORD remove_directory(HANDLE file)
+{
+    FILE_DISPOSITION_INFO disposition = {TRUE};
+    FILE_BASIC_INFO basic;
+    if (!GetFileInformationByHandleEx(file, FileBasicInfo, &basic, sizeof(basic)))
+        return GetLastError();
+    if (!(basic.FileAttributes & FILE_ATTRIBUTE_DIRECTORY)) return ERROR_DIRECTORY;
+    return SetFileInformationByHandle(file, FileDispositionInfo, &disposition, sizeof(disposition))
+        ? ERROR_SUCCESS : GetLastError();
+}
+
+static DWORD attribute_request(LFN_REQUEST *r, HANDLE file)
+{
+    FILE_BASIC_INFO basic = {0};
+    r->handle = 0x7143;
+    r->taken = r->attributes;
+    if (r->mode == 2) return compressed_size(r, file);
+    if (r->mode >= 3) return attribute_time(r, file);
+    if (!r->mode) {
+        if (!GetFileInformationByHandleEx(file, FileBasicInfo, &basic, sizeof(basic)))
+            return GetLastError();
+        r->handle = r->taken = (WORD)(basic.FileAttributes & 0x37);
+        return ERROR_SUCCESS;
+    }
+    basic.FileAttributes = r->attributes & 0x27;
+    if (!basic.FileAttributes) basic.FileAttributes = FILE_ATTRIBUTE_NORMAL;
+    return SetFileInformationByHandle(file, FileBasicInfo, &basic, sizeof(basic))
+        ? ERROR_SUCCESS : GetLastError();
+}
+
+static DWORD volume_request(LFN_REQUEST *r, HANDLE file)
+{
+    WCHAR filesystem[32];
+    DWORD maximum, flags;
+    if (!GetVolumeInformationByHandleW(file, NULL, 0, NULL, &maximum, &flags, filesystem, 32))
+        return GetLastError();
+    r->volume_flags = (flags & 0x8007) | 0x4000;
+    r->maximum_component = min(maximum, LFN_PATH_CHARS - 1);
+    r->maximum_path = LFN_PATH_CHARS;
+    for (unsigned i = 0; i < 32; ++i) {
+        if (filesystem[i] > 127) return ERROR_INVALID_DATA;
+        r->filesystem[i] = (char)filesystem[i];
+        if (!filesystem[i]) break;
+    }
+    return ERROR_SUCCESS;
+}
+
+static DWORD namespace_request(LFN_REQUEST *r)
+{
+    LPCWSTR path = (LPCWSTR)r->path;
+    DWORD error, access = FILE_READ_ATTRIBUTES;
+    HANDLE file;
+    r->handle = r->taken = 0;
+    if (!valid_request(r) || !valid_path(r->path, r->chars)) return ERROR_INVALID_PARAMETER;
+    switch (r->operation) {
+    case 2: return create_directory(path);
+    case 3: access |= DELETE; break;
+    case 4:
+        if (r->mode > 8) return ERROR_INVALID_PARAMETER;
+        if (r->mode == 1 && (r->attributes & ~0x2fu)) return ERROR_ACCESS_DENIED;
+        if (r->mode & 1) access = FILE_WRITE_ATTRIBUTES;
+        break;
+    case 5: return rename_request(r);
+    case 6: case 17: break;
+    default: return ERROR_INVALID_FUNCTION;
+    }
+    file = open_directory(path, access);
+    if (file == INVALID_HANDLE_VALUE) return GetLastError();
+    switch (r->operation) {
+    case 3: error = remove_directory(file); break;
+    case 4: error = attribute_request(r, file); break;
+    case 6: error = volume_request(r, file); break;
+    default: error = volume_space(file, &r->result.space); break;
+    }
+    CloseHandle(file);
+    return error;
+}
 
 /* GetShortPathName may succeed with unchanged long components on volumes
  * without automatic 8.3 creation. Only DOS short-path consumers need a
@@ -615,25 +624,13 @@ static DWORD dos_path(LPCWSTR input,LPWSTR output,WORD mode)
 
 /* Classic FindFirst still uses the DOS DTA. Resolve the parent separately
  * for a wildcard or an absent 8.3 leaf. Never truncate a literal long leaf. */
-static DWORD classic_path(WCHAR *path, WCHAR *output, WORD function)
+static DWORD classic_leaf(WCHAR *path, WCHAR *output)
 {
     WCHAR parent[LFN_PATH_CHARS];
     const WCHAR *leaf;
-    BOOL spaces,legal;
+    BOOL spaces, legal;
     DWORD error;
     size_t n;
-    if(!function) {
-        wcscpy_s(output,LFN_PATH_CHARS,path);
-        return 0;
-    }
-    if(function!=0x4e && function!=0x5a && function!=0x60)return ERROR_INVALID_PARAMETER;
-    if(!wcsncmp(path,L"\\\\",2))return ERROR_BAD_NETPATH;
-    for(WCHAR *p=path;*p;++p)if(*p==L'/')*p=L'\\';
-    if(!wcspbrk(path,L"*?")) {
-        error=dos_path(path,output,0x8001);
-        if(!error || function!=0x60 ||
-           (error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND))return error;
-    } else if(function==0x5a)return ERROR_INVALID_NAME;
     leaf=wcsrchr(path,L'\\');
     if(!leaf || !leaf[1])return ERROR_INVALID_NAME;
     ++leaf;
@@ -656,57 +653,81 @@ static DWORD classic_path(WCHAR *path, WCHAR *output, WORD function)
     return 0;
 }
 
+static DWORD classic_path(WCHAR *path, WCHAR *output, WORD function)
+{
+    DWORD error;
+    if(!function) {
+        wcscpy_s(output,LFN_PATH_CHARS,path);
+        return 0;
+    }
+    if(function!=0x4e && function!=0x5a && function!=0x60)return ERROR_INVALID_PARAMETER;
+    if(!wcsncmp(path,L"\\\\",2))return ERROR_BAD_NETPATH;
+    for(WCHAR *p=path;*p;++p)if(*p==L'/')*p=L'\\';
+    if(!wcspbrk(path,L"*?")) {
+        error=dos_path(path,output,0x8001);
+        if(!error || function!=0x60 ||
+           (error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND))return error;
+    } else if(function==0x5a)return ERROR_INVALID_NAME;
+    return classic_leaf(path, output);
+}
+
 /* DOS supplies the selected drive and its current directory through the SYS
  * callback. Normalize a fully qualified guest string (no host cwd lookup),
  * then call original DEM Unicode path providers, including their SUBST policy. */
+static DWORD join_guest_path(const LFN_REQUEST *r, WCHAR joined[LFN_PATH_CHARS])
+{
+    LPCWSTR tail = (LPCWSTR)r->path;
+    size_t count, used = 3;
+    if (tail[0] == L'\\' && tail[1] == L'\\') {
+        wcscpy_s(joined, LFN_PATH_CHARS, tail);
+        return ERROR_SUCCESS;
+    }
+    if (!r->action || r->action > 26 || r->second_chars >= LFN_PATH_CHARS ||
+        wcsnlen((LPCWSTR)r->second_path, LFN_PATH_CHARS) != r->second_chars)
+        return ERROR_INVALID_PARAMETER;
+    joined[0] = (WCHAR)(L'A' + r->action - 1);
+    joined[1] = L':';
+    joined[2] = L'\\';
+    if (tail[1] == L':') {
+        WCHAR drive = tail[0];
+        if (drive >= L'a' && drive <= L'z') drive -= L'a' - L'A';
+        if (drive != joined[0]) return ERROR_INVALID_DRIVE;
+        tail += 2;
+    }
+    if (*tail == L'\\' || *tail == L'/') ++tail;
+    else if (r->second_chars) {
+        count = r->second_chars;
+        if (used + count + 1 >= LFN_PATH_CHARS) return ERROR_FILENAME_EXCED_RANGE;
+        memcpy(joined + used, r->second_path, count * sizeof(WCHAR));
+        used += count;
+        joined[used++] = L'\\';
+    }
+    count = wcslen(tail);
+    if (used + count >= LFN_PATH_CHARS) return ERROR_FILENAME_EXCED_RANGE;
+    memcpy(joined + used, tail, (count + 1) * sizeof(WCHAR));
+    return ERROR_SUCCESS;
+}
+
 static DWORD path_request(LFN_REQUEST *r)
 {
     WCHAR joined[LFN_PATH_CHARS];
-    LPCWSTR input=(LPCWSTR)r->path,tail,cwd=(LPCWSTR)r->second_path;
-    size_t used=3,count;
-    DWORD n,status;
-    BOOL absolute,unc;
-    if(!valid_request(r) || (r->operation==7 && ((r->mode&~0x8003) || (r->mode&0xff)>2)) ||
-       !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
-    unc=input[0]==L'\\' && input[1]==L'\\';
-    if(unc)wcscpy_s(joined,LFN_PATH_CHARS,input);
+    LPWSTR output = (LPWSTR)r->second_path;
+    DWORD error;
+    if (!valid_request(r) || !valid_path(r->path, r->chars)) return ERROR_INVALID_PARAMETER;
+    if (r->operation == 7 && ((r->mode & ~0x8003) || (r->mode & 0xff) > 2))
+        return ERROR_INVALID_PARAMETER;
+    error = join_guest_path(r, joined);
+    if (error) return error;
+    if (r->operation == 18) error = classic_path(joined, output, r->mode);
+    else if ((r->mode & 0xff) == 1) error = dos_path(joined, output, r->mode);
     else {
-        if(r->action<1 || r->action>26 || r->second_chars>=LFN_PATH_CHARS ||
-           r->second_path[r->second_chars])return ERROR_INVALID_PARAMETER;
-        for(n=0;n<r->second_chars;++n)if(!cwd[n])return ERROR_INVALID_PARAMETER;
-        tail=input;
-        if(input[1]==L':') {
-            WCHAR drive=input[0];
-            if(drive>=L'a' && drive<=L'z')drive-=L'a'-L'A';
-            if(drive!=L'A'+r->action-1)return ERROR_INVALID_DRIVE;
-            tail+=2;
-        }
-        absolute=tail[0]==L'\\' || tail[0]==L'/';
-        joined[0]=(WCHAR)(L'A'+r->action-1);joined[1]=L':';joined[2]=L'\\';joined[3]=0;
-        if(!absolute && r->second_chars) {
-            count=r->second_chars;
-            if(used+count+1>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-            memcpy(joined+used,cwd,count*sizeof(WCHAR));used+=count;
-            joined[used++]=L'\\';
-        }
-        if(absolute)++tail;
-        count=wcslen(tail);
-        if(used+count>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
-        memcpy(joined+used,tail,(count+1)*sizeof(WCHAR));
+        DWORD status = query_path(joined, output, LFN_PATH_CHARS, r->mode);
+        if (status) return native_error((NTSTATUS)status);
     }
-    if(r->operation==18) {
-        status=classic_path(joined,(LPWSTR)r->second_path,r->mode);
-        if(status)return status;
-    } else if((r->mode&0xff)==1) {
-        status=dos_path(joined,(LPWSTR)r->second_path,r->mode);
-        if(status)return status;
-    } else {
-        status=query_path(joined,(LPWSTR)r->second_path,LFN_PATH_CHARS,r->mode);
-        if(status)return native_error((NTSTATUS)status);
-    }
-    r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
-    r->handle=0;r->taken=0;
-    return 0;
+    if (error) return error;
+    r->second_chars = (WORD)wcslen(output);
+    r->handle = r->taken = 0;
+    return ERROR_SUCCESS;
 }
 
 static DWORD short_name_request(LFN_REQUEST *r)
@@ -931,7 +952,13 @@ void WINAPI LfnDispatch(void)
         case 13:case 14:error=directory_request(&request);break;
         case 16:error=subst_request(&request);break;
         case 15:error=short_name_request(&request);break;
-        default:error=namespace_request(&request);break;
+        case 2: case 3: case 4: case 5: case 6: case 17:
+            error = namespace_request(&request);
+            break;
+        default:
+            request.handle = request.taken = 0;
+            error = valid_request(&request) ? ERROR_INVALID_FUNCTION : ERROR_INVALID_PARAMETER;
+            break;
         }
         request.error = (WORD)error;
         memcpy(guest, &request, sizeof(request));
