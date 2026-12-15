@@ -127,7 +127,7 @@
   "file" : "rmmcmp95.386",
   "id" : "rmmcmp95",
   "source" : "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
-  "sourceSha256" : "2D0A0C6E355C356C4D04D5C6EB135FCCA1CB2E9D6BAE2E5C124769B738AE06AA",
+  "sourceSha256" : "E46426D9AC69395F62A36E913CAD33323451E7DBB060D9B41D742808E9396B4A",
   "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending"
 ,
 "sha256":"CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"}
@@ -137,7 +137,7 @@
   "file" : "ioscmp95.386",
   "id" : "ioscmp95",
   "source" : "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
-  "sourceSha256" : "CFCE1E022427B7254C6110319A7D357E82C1E7B10D91863C9D578BE645130543",
+  "sourceSha256" : "1BC6E27538E4877EBDDE044EA541D38140FC32AA7D960DC3F543E4B3CF5E841D",
   "validation" : "Four DOSONLY/multitask original-IOS startup, Win16 file IO, machine guards and released APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
 "sha256":"F68907351CDB2B04D300AB62ADDCDF7553AFC8B4D185D819C11E65E54B78B1A4"}
@@ -147,7 +147,7 @@
   "file" : "pdbcmp95.386",
   "id" : "pdbcmp95",
   "source" : "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
-  "sourceSha256" : "1F56A769DD6B37144D63DE4B78A12688A5830C2B74795B613C794788C57AC9C4",
+  "sourceSha256" : "A2C0CE772BB44C02E1DBE86244FFF9EA2BB7C2AEA8292D205FA27059BF8F5B0C",
   "validation" : "Four DOSONLY/multitask production-driver cases, 4000 PSP/DTA checks, current published host default case, live DOSKey fixture, debug machine fixture and no-backup APPLY/UNAPPLY passed; known exit 1 retained; manual acceptance pending"
 ,
 "sha256":"ED3D29EC6D67418C2997183D7ECC1CC289B2179001ACDBAE6ECC4A95494A0489"}

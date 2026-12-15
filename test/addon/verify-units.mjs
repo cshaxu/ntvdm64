@@ -130,6 +130,7 @@ for (const [id, mode, image, marker] of [
     ['jft', 'jft', 'compat95.sys', 'PASS COMPAT95 JFT allocation, DOS migration, rollback, lifecycle tokens and dispatch'],
     ['lfnjft', 'lfnjft', 'lfncmp95.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration'],
     ['rmm', 'rmm-unit', 'rmmcmp95.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
+    ['core', 'core-unit', 'w9xcore.386', 'PASS W9XCORE reservation, hook order, partial initialization and diagnostics'],
     ['pdb', 'pdb-unit', 'pdbcmp95.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
     ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
 ]) {
