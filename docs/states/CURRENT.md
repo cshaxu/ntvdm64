@@ -2,22 +2,36 @@
 
 ## Current Work
 
-**No active numeric M/T/S packet.** T497 is closed after S26.
-
-[Component and horizontal reviews](../history/m0-t497-closure.md) are complete.
-The whole-system review is a separate unnumbered candidate at the end of
-the [queue](QUEUE.md). Windows 9x driver consolidation stays first.
-Neither candidate is admitted.
-
-## Previous closures
+**Active: M0 T498 S1** — Windows 9x driver decomposition and baseline review.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
-The T495 closure [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
+The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
 
 [T496 closed](../history/m0-t496-closure.md). The owner confirmed all
 manual acceptance, including the S13 fresh-install and cold-boot scope.
-[S12](../history/m0-t496-s12-closure.md) records the refresh tests. The Windows 9x
-driver consolidation proposal remains in the [queue](QUEUE.md).
+[S12](../history/m0-t496-s12-closure.md) records the refresh tests.
+
+## Active Packet
+
+| Field | Scope |
+| --- | --- |
+| Identifier Mode | M0 T498 S1, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Parallel Task Reservation | M0 T497; active on main at f031dc7d47, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
+| Admission And Approval | Owner confirmed T498 here and T497 on main. Admit S1 only. |
+| Objective | Map ten products to four components, identify complexity and ownership risks, sequence the work. |
+| Non-goals | No binary, guest, release, main branch or mirror changes in S1. |
+| Reference Baseline | Survey at 74b0655812, rebased onto f031dc7d47. |
+| Files And ABI Surface | Current, Queue, proposal, evidence and index. Review DOS, VxD and VDD interfaces read-only. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
+| Verification | node tools/governance/Verify-DocumentationGovernance.mjs and node tools/governance/Test-DocumentationRelativeLinks.mjs, git diff --check, inspect worktrees and scope. |
+| Expected Markers | One local packet, no duplicate candidate, ten inputs covered, testable stages with stop criteria. |
+| Asset Needs | Tracked sources and documentation only. |
+| Reporting Requirements | Show plan, branch, baseline and unverified runtime assumptions. |
+| Stop Conditions | Conflicting task ownership, impossible ABI preservation or unreviewed scope growth. |
+| Exit Criteria | Review the S sequence, measurements, links and diff. No runtime claim. |
+| Original Owner Request | Plan internal splits, merges, deletion, direct calls and complexity reduction in the proposal. Rebase periodically on main. |
+| Similar-Issue Sweep | Include all four pairs, build, Setup, uninstall, diagnostics and integration consumers. |
 
 ## T494 S3 Closure Record
 
@@ -51,10 +65,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),
-1075 units, Full 37/37, 0/30 since Full).
-Earlier T497 receipts are indexed in [Supporting Material](../etc/README.md).
-Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
+43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
 S12 delivered0E250990 under Small. Previous T495 S4 P2
@@ -108,8 +119,6 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
-
-- [T497](../history/m0-t497-closure.md) Component and horizontal architecture and performance reviews.
 
 - [T496](../history/m0-t496-closure.md) Windows Setup, installed startup and windowed EDIT refresh.
 

@@ -15,10 +15,13 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Windows 9x driver consolidation and naming — group ten files into four components with eight release files, preserving Setup and installed launch on Windows 95, 98, 98 SE and Me. | [Proposal](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| 2 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
+| 1 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
 
 ## Historical dispositions
+
+[Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md)
+was admitted in the independent driver worktree. See [Current](CURRENT.md).
+
 
 The owner closed the CPU profile and XP mirror review and the shared Windows Setup task. See [Current](CURRENT.md#recent-m0-closures) for acceptance limits.
 

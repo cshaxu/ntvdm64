@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S1](evidence/t498-s1-admission.md) records the parallel reservation and Windows 9x driver survey.
+
 [T497 S26 P1](evidence/t497-s26-p1.md) covers layer A. [Results](evidence/t497-s26-p1-result.json).
 
 [T497 S25 P1](evidence/t497-s25-p1.md) covers layer B. [Results](evidence/t497-s25-p1-result.json).
