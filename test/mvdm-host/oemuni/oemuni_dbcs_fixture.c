@@ -78,10 +78,12 @@ static DWORD WINAPI fixed_short(LPCWSTR input, LPWSTR output, DWORD chars)
 {
     return fixed_path(input, chars*sizeof(WCHAR), output, NULL)/sizeof(WCHAR);
 }
+static WCHAR computer_tail;
 static BOOL WINAPI fixed_computer(LPWSTR output, LPDWORD chars)
 {
-    if (*chars < 2) { *chars = 2; SetLastError(ERROR_BUFFER_OVERFLOW); return FALSE; }
-    output[0] = 0x8868; output[1] = 0; *chars = 1; return TRUE;
+    if (*chars != 16 || !computer_tail) { SetLastError(ERROR_INVALID_DATA); return FALSE; }
+    for (unsigned i = 0; i < 7; ++i) output[i] = 0x8868;
+    output[7] = computer_tail; output[8] = 0; *chars = 8; return TRUE;
 }
 
 static int volume_failure, outstanding, fail_allocation, environment_mode;
@@ -308,18 +310,30 @@ int main(void)
         if (GetShortPathNameOem("x.txt",output,12) || GetLastError()!=ERROR_NOT_ENOUGH_MEMORY || outstanding) return 28;
         conversion_status=0;
         memset(output, 0x5a, sizeof(output));
-        actual = 2;
+        /* demGetComputerName supplies 16 bytes. Seven CP932 pairs plus ASCII fit exactly. */
+        actual = 16;
+        computer_tail = L'A';
+        if (!GetComputerNameOem(output, &actual) || actual != 15 || output[14] != 'A' ||
+            output[15] || output[16] != 0x5a || outstanding) return 29;
+        memset(output, 0x5a, sizeof(output));
+        actual = 16;
+        computer_tail = 0x8868;
         SetLastError(0);
-        if (GetComputerNameOem(output, &actual) || actual != 3 || output[0] != 0x5a ||
-            GetLastError()!=ERROR_BUFFER_OVERFLOW || outstanding) return 25;
-        actual=65536;
-        if (!GetComputerNameOem(output,&actual) || actual!=2 || output[2] || outstanding) return 29;
-        actual=0;
-        if (GetComputerNameOem(NULL,&actual) || actual!=3 || GetLastError()!=ERROR_BUFFER_OVERFLOW || outstanding) return 30;
-        actual=12;
-        conversion_status=STATUS_NO_MEMORY;
-        if (GetComputerNameOem(output,&actual) || GetLastError()!=ERROR_NOT_ENOUGH_MEMORY || outstanding) return 31;
-        conversion_status=0;
+        if (GetComputerNameOem(output, &actual) || actual != 17 || output[0] != 0x5a ||
+            output[16] != 0x5a || GetLastError() != ERROR_BUFFER_OVERFLOW || outstanding) return 25;
+        actual = 16;
+        conversion_status = STATUS_NO_MEMORY;
+        if (GetComputerNameOem(output, &actual) || actual != 17 || output[0] != 0x5a ||
+            GetLastError() != ERROR_NOT_ENOUGH_MEMORY || outstanding) return 31;
+        conversion_status = 0;
+        actual = 16;
+        computer_tail = 0;
+        if (GetComputerNameOem(output, &actual) || output[0] != 0x5a ||
+            GetLastError() != ERROR_INVALID_DATA || outstanding) return 30;
+        fail_allocation = 1;
+        if (GetComputerNameOem(output, &actual) || output[0] != 0x5a ||
+            GetLastError() != ERROR_NOT_ENOUGH_MEMORY || outstanding) return 49;
+        fail_allocation = 0;
         puts("S37_SHORTPATH_COMPUTER_CAPACITY_LENGTH_FAILURE_CLEANUP_OK");
     }
     {

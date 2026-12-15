@@ -1108,7 +1108,6 @@ Routine Description:
     UNICODE_STRING UnicodeString;
     OEM_STRING     OemString;
     LPWSTR UnicodeBuffer;
-    DWORD UnicodeCapacity = MAX_COMPUTERNAME_LENGTH+1;
     NTSTATUS Status;
 
 #line 1094
@@ -1116,7 +1115,7 @@ Routine Description:
     // Work buffer needs to be twice the size of the user's buffer
     //
 
-    UnicodeBuffer = RtlAllocateHeap(RtlProcessHeap(), 0, UnicodeCapacity * sizeof(WCHAR));
+    UnicodeBuffer = RtlAllocateHeap(RtlProcessHeap(), 0, *nSize * sizeof(WCHAR));
     if (!UnicodeBuffer) {
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
         return(FALSE);
@@ -1126,7 +1125,7 @@ Routine Description:
     // Set up an ANSI_STRING that points to the user's buffer
     //
 
-    OemString.MaximumLength = (USHORT) min(*nSize,65535);
+    OemString.MaximumLength = (USHORT) *nSize;
     OemString.Length = 0;
     OemString.Buffer = lpBuffer;
 
@@ -1134,7 +1133,7 @@ Routine Description:
     // Call the UNICODE version to do the work
     //
 
-    if (!GetComputerNameW(UnicodeBuffer, &UnicodeCapacity)) {
+    if (!GetComputerNameW(UnicodeBuffer, nSize)) {
         RtlFreeHeap(RtlProcessHeap(), 0, UnicodeBuffer);
         return(FALSE);
     }

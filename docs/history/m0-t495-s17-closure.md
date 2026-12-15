@@ -756,3 +756,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P185
 
 [Spans and WOW ownership](../etc/evidence/t495-s17-p185.md). Effective 1798 / 8364 (0 points, -8 lines). Assets D0255679, 1079 units and cumulative Full 37/37.
+
+## Reopened P186
+
+[C-VID and OEM restoration](../etc/evidence/t495-s17-p186.md). Effective 1633 / 7427 (-165 points, -937 lines). Assets 78A5F774, 1078 units and cumulative Full 37/37.

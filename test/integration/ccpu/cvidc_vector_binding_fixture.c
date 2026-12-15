@@ -185,9 +185,12 @@ static int check_chain2_marks(void)
         IU32 offset=offsets[entry];
         memset(marks,0,sizeof(marks));
         setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
-        jccc_gdp=(IUH)Gdp; jccc_parm1=offset; jccc_parm2=count;
-        ((IUH (*)())getVideomark_string())(0,0,0,0);
-        CHECK(jccc_parm1==offset && jccc_parm2==count);
+        /* Aggregate the same per-byte marker selected by scalar writes. */
+        for (i=0; i<count; ++i) {
+            jccc_gdp=(IUH)Gdp; jccc_parm1=offset+i; jccc_parm2=count;
+            ((IUH (*)())getVideomark_byte())(0,0,0,0);
+            CHECK(jccc_parm1==offset+i && jccc_parm2==count);
+        }
         CHECK(getVideodirty_total()==count);
         /* Independent byte-span oracle: only cells containing written bytes
          * are dirty, including an odd last byte and the final aperture byte. */
@@ -250,18 +253,6 @@ static int check_chain2_dword_reads(IU8 *planes)
         if ((IU32)r2 != value) {
             ++failures;
             fprintf(stderr, "DWORD SAS chain=%u mode=%u offset=%x expected=%08x actual=%08x\n",
-                chain, mode, offset, value, (IU32)r2);
-        }
-        /* SAS splits DWORDs; also exercise the actual DWORD rule table. */
-        r1 = (IUH)Gdp; r2 = 0xa5a5a5a5u; r3 = offset;
-        __try { c_ev_read_ptr.d_read(offset); }
-        __except (EXCEPTION_EXECUTE_HANDLER) {
-            fprintf(stderr, "DWORD rule exception chain=%u mode=%u offset=%x\n", chain, mode, offset);
-            return 1;
-        }
-        if ((IU32)r2 != value) {
-            ++failures;
-            fprintf(stderr, "DWORD direct chain=%u mode=%u offset=%x expected=%08x actual=%08x\n",
                 chain, mode, offset, value, (IU32)r2);
         }
         ++cases;
@@ -470,6 +461,25 @@ static int check_chain2_mode1_registers(IU8 *planes)
     setVideorplane(planes);
     return 0;
 }
+/* SAS has forward bulk entries only. For descending spans the addresses
+ * identify the last byte, so issue each element at its low guest address. */
+static void move_span(IU32 src, IU32 dst, unsigned lane, unsigned count, unsigned backward)
+{
+    if (!backward) {
+        if (!lane) Sas.Sas_move_bytes_forward(src,dst,count);
+        else if (lane==1) Sas.Sas_move_words_forward(src,dst,count);
+        else Sas.Sas_move_doubles_forward(src,dst,count);
+    } else {
+        unsigned width = 1u << lane;
+        src -= width-1; dst -= width-1;
+        for (; count; --count, src-=width, dst-=width) {
+            if (!lane) Sas.Sas_store(dst,Sas.Sas_hw_at(src));
+            else if (lane==1) Sas.Sas_storew(dst,Sas.Sas_w_at(src));
+            else Sas.Sas_storedw(dst,Sas.Sas_dw_at(src));
+        }
+    }
+}
+
 static int check_chain2_rules(IU8 *planes)
 {
     static IU8 expected[4u * 65536u];
@@ -599,9 +609,20 @@ static int check_chain2_rules(IU8 *planes)
                 }
             }
             memset(output,0xcc,sizeof(output));
-            r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=count; r5=dest;
-            if(flag) reader.str_bwd_read(output+24,offset,count);
-            else reader.str_fwd_read(output+24,offset,count);
+            if (chain==1 || (!chain && mode)) {
+                /* CHAIN2 and unchained compare use the guest scalar readers.
+                 * SAS loads a contiguous ascending span, never a descending one. */
+                setVideochain(chain ? CHAIN_2 : UNCHAINED);
+                setReadPointers(mode ? READ_MODE_1 : READ_MODE_0);
+                if (!flag && !dest) Sas.Sas_loads(0xa0000+offset,output+24,count);
+                else for (i=0; i<count; ++i)
+                    output[flag==dest ? 24+i : 24-i] =
+                        Sas.Sas_hw_at(0xa0000+(flag ? offset-i : offset+i));
+            } else {
+                r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=count; r5=dest;
+                if(flag) reader.str_bwd_read(output+24,offset,count);
+                else reader.str_fwd_read(output+24,offset,count);
+            }
             /* The last guest byte selects the latch consumed by a Mode 1 write. */
             if (chain == 1) {
                 unsigned word;
@@ -634,8 +655,9 @@ static int check_chain2_rules(IU8 *planes)
         fprintf(stderr,"strings=%u failures=%u\n",cases,failures);
         CHECK(!failures);
     }
-    /* EVID's RAM source runs opposite the guest destination direction. */
+    /* Both addresses are guest addresses, with ascending native RAM layout. */
     for (i=0; i<sizeof(input); ++i) input[i]=(IU8)(i*13u+5u);
+    Sas.Sas_stores(0x80000,input,sizeof(input));
     for (flag=0; flag<2; ++flag)
     for (parity=0; parity<4; ++parity)
     for (pass=1; pass<=8; ++pass) {
@@ -644,14 +666,12 @@ static int check_chain2_rules(IU8 *planes)
         memset(planes,0x5a,sizeof(expected));
         for (i=0; i<pass; ++i) {
             IU32 a=flag ? offset-i : offset+i;
-            expected[4u*(a&~1u)+(a&1u)]=input[flag ? 32+i : 32-i];
+            expected[4u*(a&~1u)+(a&1u)]=input[flag ? 32-i : 32+i];
         }
-        r1=(IUH)Gdp; r2=offset; r3=(IUH)(input+32); r4=pass; r5=1;
-        if (flag) c_ev_write_ptr.b_bwd_move(offset,(IHPE)(input+32),pass,TRUE);
-        else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        move_span(0x80020,0xa0000+offset,0,pass,flag);
         CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
-    /* Width wrappers delegate their whole span to the forward byte mover. */
+    /* Verify the full destination of forward word and dword copies. */
     for (slot=1; slot<=2; ++slot)
     for (parity=0; parity<2; ++parity)
     for (pass=1; pass<=6; ++pass) {
@@ -660,14 +680,12 @@ static int check_chain2_rules(IU8 *planes)
         memset(expected,0x5a,sizeof(expected));
         for (i=0; i<(pass<<slot); ++i) {
             IU32 a=offset+i;
-            expected[4u*(a&~1u)+(a&1u)]=input[32-i];
+            expected[4u*(a&~1u)+(a&1u)]=input[32+i];
         }
-        r1=(IUH)Gdp; r2=offset; r3=(IUH)(input+32); r4=pass; r5=1;
-        if (slot==1) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
-        else c_ev_write_ptr.d_fwd_move(offset,(IHPE)(input+32),pass,TRUE);
+        move_span(0x80020,0xa0000+offset,slot,pass,0);
         CHECK(!memcmp(planes,expected,sizeof(expected)));
     }
-    /* Video sources are physical addresses. Destinations are guest offsets.
+    /* Read and write through the video aperture, checking physical bytes.
        A0 selects the plane. Crossing each pair consumes eight physical bytes. */
     {
         static IU8 copy_image[4 * 65536];
@@ -676,13 +694,14 @@ static int check_chain2_rules(IU8 *planes)
         setVideov7_bank_vid_copy_off(0);
         setMarkPointers(2);
         unsigned misses[2] = {0, 0};
+        setVideochain(CHAIN_2); setReadPointers(READ_MODE_0);
         for (flag=0; flag<2; ++flag)
         for (parity=0; parity<2; ++parity)
         for (slot=0; slot<2; ++slot)
         for (unsigned lane=0; lane<=2u; ++lane)
         for (unsigned count=0; count<=8; ++count) {
             pass=count<<lane;
-            IU32 source=0x700u+slot;
+            IU32 source=0x1c0u+slot;
             offset=0x108u+parity;
             memset(copy_image, 0x5a, sizeof(copy_image));
             memset(planes, 0x5a, sizeof(copy_image));
@@ -695,17 +714,7 @@ static int check_chain2_rules(IU8 *planes)
             }
             memset(copy_marks,0,sizeof(copy_marks));
             setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
-            r1=(IUH)Gdp; r2=offset; r3=source; r4=count; r5=0;
-            if (flag && lane==1) {
-                /* The backward word wrapper advances both addresses to the high byte. */
-                r2=offset-1; r3=source-1;
-                c_ev_write_ptr.w_bwd_move(offset-1,source-1,count,FALSE);
-            }
-            else if (flag && lane==2) c_ev_write_ptr.d_bwd_move(offset,source,count,FALSE);
-            else if (flag) c_ev_write_ptr.b_bwd_move(offset,source,count,FALSE);
-            else if (lane==0) c_ev_write_ptr.b_fwd_move(offset,source,count,FALSE);
-            else if (lane==1) c_ev_write_ptr.w_fwd_move(offset,source,count,FALSE);
-            else c_ev_write_ptr.d_fwd_move(offset,source,count,FALSE);
+            move_span(0xa0000+source,0xa0000+offset,lane,count,flag);
             for (i=0;i<sizeof(copy_marks);++i) {
                 IU32 start = flag ? offset + 1 - pass : offset;
                 CHECK(copy_marks[i] == (pass && i >= start/4 && i <= (start+pass-1)/4));
@@ -792,24 +801,21 @@ static int check_chain2_rules(IU8 *planes)
         setVideovideo_copy(marks);
         c_ev_write_ptr=chain2_evid[4];setMarkPointers(2);setVideov7_bank_vid_copy_off(0);
         for (parity=0; parity<4; ++parity)
-        for (slot=0; slot<7; ++slot) {
+        for (slot=0; slot<6; ++slot) {
             offset=0x100+parity;
-            count=slot==5?0x80000000u:slot==6?0x40000000u:0;
             memset(planes,0x5a,sizeof(image));memcpy(image,planes,sizeof(image));
             memset(marks,0,sizeof(marks));memset(bitmap,0,sizeof(bitmap));
             setVideodirty_total(0);setVideodirty_low(0x80001);setVideodirty_high(-1);
-            r1=(IUH)Gdp;r2=offset;r3=0x12345678u;r4=count;r5=1;
             switch(slot) {
-            case 0:c_ev_write_ptr.b_fill(offset,0x78,count);break;
-            case 1:case 5:c_ev_write_ptr.w_fill(offset,0x5678,count);break;
-            case 2:case 6:c_ev_write_ptr.d_fill(offset,0x12345678u,count);break;
-            case 3:r3=(IHPE)(input+32);c_ev_write_ptr.b_fwd_move(offset,r3,count,TRUE);break;
-            case 4:r3=(IHPE)(input+32);c_ev_write_ptr.b_bwd_move(offset,r3,count,TRUE);break;
+            case 0: Sas.Sas_fills(0xa0000+offset,0x78,0); break;
+            case 1: Sas.Sas_fillsw(0xa0000+offset,0x5678,0); break;
+            case 2: Sas.Sas_fillsdw(0xa0000+offset,0x12345678u,0); break;
+            default: move_span(0x80020,0xa0000+offset,slot-3,0,0); break;
             }
             CHECK(getVideodirty_total()==0 && getVideodirty_low()==0x80001 && getVideodirty_high()==-1);
             CHECK(!memcmp(planes,image,sizeof(image)) && !memcmp(marks,bitmap,sizeof(bitmap)));
         }
-        fprintf(stderr,"zero byte spans=28\n");
+        fprintf(stderr,"zero byte spans=24\n");
         for (group = 0; group < 5; ++group)
         for (mode = 0; mode < 5; ++mode)
         for (parity = 0; parity < 4; ++parity)
@@ -851,10 +857,10 @@ static int check_chain2_rules(IU8 *planes)
             switch(slot) {
             case 0: c_ev_write_ptr.b_write(offset,(IU8)pattern); break;
             case 1: c_ev_write_ptr.w_write(offset,(IU16)pattern); break;
-            case 2: c_ev_write_ptr.d_write(offset,pattern); break;
-            case 3: c_ev_write_ptr.b_fill(offset,(IU8)pattern,count); break;
-            case 4: c_ev_write_ptr.w_fill(offset,(IU16)pattern,count); break;
-            case 5: c_ev_write_ptr.d_fill(offset,pattern,count); break;
+            case 2: Sas.Sas_storedw(0xa0000+offset,pattern); break;
+            case 3: Sas.Sas_fills(0xa0000+offset,(IU8)pattern,count); break;
+            case 4: Sas.Sas_fillsw(0xa0000+offset,(IU16)pattern,count); break;
+            case 5: Sas.Sas_fillsdw(0xa0000+offset,pattern,count); break;
             }
             if (mode == 1) CHECK(getVideolatches() == 0xd4c3b2a1u);
             ++cases;
@@ -869,9 +875,9 @@ static int check_chain2_rules(IU8 *planes)
         }
 
         {
-            /* Direct CHAIN2 move vectors delegate marking to the scalar writers.
-               Check the actual changed plane bytes, including the interleaved gaps. */
+            /* Check physical dirty cells for SAS transfers in both orders. */
             unsigned failed = 0, total = 0, backward;
+            Sas.Sas_stores(0x80000,input,sizeof(input));
             for (backward = 0; backward < 2; ++backward)
             for (mode = 0; mode < 4; ++mode)
             for (parity = 0; parity < 4; ++parity)
@@ -885,13 +891,7 @@ static int check_chain2_rules(IU8 *planes)
                 memset(marks,0,sizeof(marks));
                 memset(planes,0x5a,sizeof(image));
                 setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
-                r1=(IUH)Gdp; r2=offset; r3=(IHPE)(input+32); r4=count; r5=1;
-                if (backward && slot == 2) c_ev_write_ptr.d_bwd_move(offset,(IHPE)(input+32),count,TRUE);
-                else if (slot == 2) c_ev_write_ptr.d_fwd_move(offset,(IHPE)(input+32),count,TRUE);
-                else if (backward && slot) c_ev_write_ptr.w_bwd_move(offset,(IHPE)(input+32),count,TRUE);
-                else if (backward) c_ev_write_ptr.b_bwd_move(offset,(IHPE)(input+32),count,TRUE);
-                else if (slot) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),count,TRUE);
-                else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),count,TRUE);
+                move_span(0x80020,0xa0000+offset,slot,count,backward);
                 ++total;
                 for (j = 0; j < sizeof(image); ++j) {
                     if (planes[j] != 0x5a && !marks[j / 16]) break;
