@@ -13,6 +13,7 @@ typedef struct frontend_base_result {
     BOOL reply;
     DWORD terminal_error; /* Close after the reply, if one was requested. */
 } frontend_base_result;
+/* Internal composition supplies every callback. Start copies the table. */
 typedef struct frontend_base_channel_ops {
     DWORD (*bind)(void *);
     DWORD (*attach)(void *,DWORD,HANDLE,HANDLE,DWORD *);

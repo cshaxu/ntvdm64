@@ -14,7 +14,7 @@ static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWO
     BYTE *cursor=buffer;
     while (bytes) {
         common_pipe_operation io;
-        DWORD done=0,error,wait;
+        DWORD done,error,wait;
         HANDLE waits[4]={channel->stop,channel->worker,channel->io_event,channel->input_ready};
         if (WaitForSingleObject(channel->stop,0)==WAIT_OBJECT_0) return ERROR_OPERATION_ABORTED;
         error=common_pipe_begin(&io,channel->pipe,channel->io_event,write,cursor,bytes,bytes,&done);
@@ -33,10 +33,11 @@ static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWO
                 return error;
             }
             error=common_pipe_finish(&io,&done);
-            common_pipe_cancel_drain(&io);
-            if(error)return error;
+            if(error) {
+                common_pipe_cancel_drain(&io);
+                return error;
+            }
         }
-        if (!done || done>bytes) return ERROR_BROKEN_PIPE;
         cursor+=done;bytes-=done;
     }
     return ERROR_SUCCESS;
@@ -45,10 +46,9 @@ static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWO
 static DWORD send_reply(frontend_base_channel *channel,const console_io_reply *reply)
 {
     DWORD error;
-    const BYTE *payload=console_io_reply_payload((console_io_reply *)reply);
-    if(reply->bytes && !payload)return ERROR_INVALID_PARAMETER;
+    if(reply->bytes && !reply->data)return ERROR_INVALID_PARAMETER;
     error=transfer(channel,TRUE,(void *)reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-    if(!error && reply->bytes)error=transfer(channel,TRUE,(void *)payload,reply->bytes);
+    if(!error && reply->bytes)error=transfer(channel,TRUE,reply->data,reply->bytes);
     return error;
 }
 
@@ -57,31 +57,31 @@ static DWORD WINAPI channel_main(void *context)
 {
     frontend_base_channel *channel=context;
     const frontend_base_cancel cancel={channel->stop,channel->worker};
-    console_io_request *request=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*request));
-    console_io_reply reply={0};
+    /* The fixed wire header ends before data. Only the payload grows. */
+    console_io_request request;
+    console_io_reply reply;
     BYTE reply_data[CONSOLE_IO_TILE_BYTES];
-    BYTE *request_data=NULL;
-    DWORD capacity=0,error=request ? ERROR_SUCCESS : ERROR_NOT_ENOUGH_MEMORY;
+    DWORD capacity=0,error=ERROR_SUCCESS;
+    request.data=NULL;
     while(!error) {
         frontend_base_result result={TRUE,0};
-        error=transfer(channel,FALSE,request,CONSOLE_IO_REQUEST_HEADER_BYTES);
+        error=transfer(channel,FALSE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
         if(error)break;
         ZeroMemory(&reply,sizeof(reply));reply.data=reply_data;
-        if(request->reserved || request->bytes>CONSOLE_IO_MAX_DATA_BYTES) {
+        if(request.reserved || request.bytes>CONSOLE_IO_MAX_DATA_BYTES) {
             error=ERROR_INVALID_DATA;break;
         }
-        if(request->bytes>capacity) {
-            BYTE *grown=request_data ? HeapReAlloc(GetProcessHeap(),0,request_data,request->bytes) :
-                HeapAlloc(GetProcessHeap(),0,request->bytes);
+        if(request.bytes>capacity) {
+            BYTE *grown=request.data ? HeapReAlloc(GetProcessHeap(),0,request.data,request.bytes) :
+                HeapAlloc(GetProcessHeap(),0,request.bytes);
             if(!grown){error=ERROR_NOT_ENOUGH_MEMORY;break;}
-            request_data=grown;capacity=request->bytes;
+            request.data=grown;capacity=request.bytes;
         }
-        request->data=request_data;
-        error=request->bytes ? transfer(channel,FALSE,request_data,request->bytes) : ERROR_SUCCESS;
+        error=transfer(channel,FALSE,request.data,request.bytes);
         if(error)break;
-        error=channel->ops.dispatch(channel->context,&cancel,request,&reply,&result);
-        if(!error && (request->operation==CONSOLE_IO_READ_INPUT ||
-            request->operation==CONSOLE_IO_PEEK_INPUT)) {
+        error=channel->ops.dispatch(channel->context,&cancel,&request,&reply,&result);
+        if(!error && (request.operation==CONSOLE_IO_READ_INPUT ||
+            request.operation==CONSOLE_IO_PEEK_INPUT)) {
             /* Reset before peeking: the host readiness event covers an arrival
              * after that peek, including input from a different presentation. */
             if(!ResetEvent(channel->ready))error=GetLastError();
@@ -92,8 +92,7 @@ static DWORD WINAPI channel_main(void *context)
         if(!error && result.terminal_error)error=result.terminal_error;
     }
     channel->ops.finish(channel->context);
-    if(request_data)HeapFree(GetProcessHeap(),0,request_data);
-    if(request)HeapFree(GetProcessHeap(),0,request);
+    if(request.data)HeapFree(GetProcessHeap(),0,request.data);
     CloseHandle(channel->pipe);
     SetEvent(channel->ready);
     return error;
@@ -131,8 +130,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
     DWORD error,pid=0,generation=0;
     static LONG serial; /* Process-unique pipe name only, not instance state. */
     if(!output || !request || !worker || worker==INVALID_HANDLE_VALUE || !input_ready ||
-        !ops || !ops->bind || !ops->attach || !ops->generation || !ops->active ||
-        !ops->dispatch || !ops->input_pending || !ops->finish) {
+        !ops) {
         if(worker && worker!=INVALID_HANDLE_VALUE)CloseHandle(worker);
         if(output)*output=NULL;
         return ERROR_INVALID_PARAMETER;
@@ -142,10 +140,11 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
     if(!channel){CloseHandle(worker);return ERROR_NOT_ENOUGH_MEMORY;}
     channel->worker=worker;channel->context=context;channel->ops=*ops;
     channel->input_ready=input_ready;
-    channel->stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    channel->io_event=CreateEventW(NULL,TRUE,FALSE,NULL);
-    channel->ready=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!channel->stop || !channel->io_event || !channel->ready){error=GetLastError();goto fail;}
+    if(!(channel->stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(channel->io_event=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(channel->ready=CreateEventW(NULL,TRUE,FALSE,NULL))) {
+        error=GetLastError();goto fail;
+    }
     swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),
         (DWORD)InterlockedIncrement(&serial));
     error=win32_pipe_pair_create(name,channel->io_event,&server,&channel->pipe);

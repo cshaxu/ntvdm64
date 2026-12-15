@@ -100,7 +100,6 @@ int main(void)
 {
     fixture a,b;
     frontend_base_service *rejected;
-    frontend_base_service_ops incomplete=ops;
     initialize(&a);initialize(&b);attach(&a);attach(&b);
     rejected=a.service;
     CHECK(frontend_base_service_start(NULL,a.retire,a.broker,a.state,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
@@ -108,9 +107,8 @@ int main(void)
     rejected=a.service;
     CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,NULL,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
-    incomplete.fault=NULL;
     rejected=a.service;
-    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,&incomplete,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,NULL,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
     InterlockedExchange(&a.request,2);SetEvent(a.notify);
     CHECK(WaitForSingleObject(a.detached,5000)==WAIT_OBJECT_0);

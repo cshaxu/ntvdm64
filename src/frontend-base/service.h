@@ -2,6 +2,7 @@
 #define FRONTEND_BASE_SERVICE_H
 #include <windows.h>
 typedef struct frontend_base_service frontend_base_service;
+/* Internal composition supplies every callback. Start copies the table. */
 typedef struct frontend_base_service_ops {
     DWORD (*retirement)(void *,DWORD *);
     DWORD (*prepare_requests)(void *);

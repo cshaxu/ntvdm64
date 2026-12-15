@@ -19,9 +19,46 @@ static DWORD frontend_retirement(frontend_base_service *scope,DWORD *action)
     default:return ERROR_INVALID_DATA;
     }
 }
+static DWORD serve_requests(frontend_base_service *scope)
+{
+    DWORD error;
+    error=scope->ops.prepare_requests(scope->context);
+    if(error)return error;
+    for (;;) {
+        HANDLE worker=NULL;
+        DWORD request=0;
+        if (WaitForSingleObject(scope->stop,0)==WAIT_OBJECT_0) return ERROR_SUCCESS;
+        error=scope->ops.request(scope->context,&request,&worker);
+        if(error==ERROR_NOT_FOUND) {
+            /* EOF is a transport failure unless NTSRV has authorized
+             * release. It cannot itself choose the next logical owner. */
+            if(scope->channel && WaitForSingleObject(
+                scope->ops.channel_thread(scope->context,scope->channel),0)==WAIT_OBJECT_0)
+                return ERROR_PIPE_NOT_CONNECTED;
+            return ERROR_SUCCESS;
+        }
+        if(error)return error;
+        if(!request && !worker) {
+            /* NTSRV orders the endpoint closed after final I/O. Joining
+             * and disposal precede our acknowledgement, never vice versa. */
+            error=scope->ops.channel_stop(scope->context,scope->channel);
+            if(error)return error;
+            scope->channel=NULL;
+            error=scope->ops.disconnected(scope->context);
+            if(error)return error;
+            continue;
+        }
+        if(!request || !worker || scope->channel) {
+            if(worker)CloseHandle(worker);
+            return ERROR_INVALID_STATE;
+        }
+        error=scope->ops.channel_start(scope->context,request,worker,&scope->channel);
+        if(error)return error;
+    }
+}
 static DWORD frontend_run(frontend_base_service *scope)
 {
-    HANDLE waits[7];
+    HANDLE waits[6];
     DWORD error=ERROR_SUCCESS;
     for (;;) {
         DWORD wait_count=0,retire_index=MAXDWORD,broker_index=MAXDWORD,wait;
@@ -38,7 +75,7 @@ static DWORD frontend_run(frontend_base_service *scope)
         if (wait==WAIT_OBJECT_0) break;
         if(broker_index!=MAXDWORD && wait==WAIT_OBJECT_0+broker_index)
             return ERROR_INVALID_HANDLE;
-        if (wait<WAIT_OBJECT_0 || wait>=WAIT_OBJECT_0+wait_count) {
+        if (wait>=WAIT_OBJECT_0+wait_count) {
             return GetLastError();
         }
         /* Broker shutdown is authoritative even with a stale lease/pending
@@ -56,41 +93,8 @@ static DWORD frontend_run(frontend_base_service *scope)
         if(scope->return_prepared)continue;
         if(retire_index!=MAXDWORD && wait==WAIT_OBJECT_0+retire_index)
             scope->retire_requested=TRUE;
-        error=scope->ops.prepare_requests(scope->context);
+        error=serve_requests(scope);
         if(error)return error;
-        for (;;) {
-            HANDLE worker=NULL;
-            DWORD request=0;
-            if (WaitForSingleObject(scope->stop,0)==WAIT_OBJECT_0) return ERROR_SUCCESS;
-            error=scope->ops.request(scope->context,&request,&worker);
-            if(error==ERROR_NOT_FOUND) {
-                /* EOF is a transport failure unless NTSRV has authorized
-                 * release. It cannot itself choose the next logical owner. */
-                if(scope->channel && WaitForSingleObject(
-                    scope->ops.channel_thread(scope->context,scope->channel),0)==WAIT_OBJECT_0)
-                    return ERROR_PIPE_NOT_CONNECTED;
-                break;
-            }
-            if(error)return error;
-            if(!request && !worker) {
-                /* NTSRV orders the endpoint closed after final I/O. Joining
-                 * and disposal precede our acknowledgement, never vice versa. */
-                error=scope->ops.channel_stop(scope->context,scope->channel);
-                if(error)return error;
-                scope->channel=NULL;
-                error=scope->ops.disconnected(scope->context);
-                if(error)return error;
-                continue;
-            }
-            if(!request || !worker || scope->channel) {
-                if(worker)CloseHandle(worker);
-                return ERROR_INVALID_STATE;
-            }
-            error=scope->ops.channel_start(scope->context,request,worker,&scope->channel);
-            if (error) {
-                return error;
-            }
-        }
     }
     return ERROR_SUCCESS;
 }
@@ -151,10 +155,7 @@ DWORD frontend_base_service_start(HANDLE notification,HANDLE retire,HANDLE broke
 {
     frontend_base_service *scope;
     DWORD error;
-    if(!output || !notification || (broker && !state_changed) || !ops ||
-        !ops->retirement || !ops->prepare_requests || !ops->request ||
-        !ops->channel_start || !ops->channel_stop || !ops->channel_thread ||
-        !ops->disconnected || !ops->fault) {
+    if(!output || !notification || (broker && !state_changed) || !ops) {
         if(output)*output=NULL;
         return ERROR_INVALID_PARAMETER;
     }

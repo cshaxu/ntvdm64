@@ -28,7 +28,10 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     CHECK(f->generation==71);
     InterlockedIncrement(&f->calls);
     reply->result=TRUE;reply->sequence=request->sequence;
-    if(request->bytes){CHECK(request->bytes==4);CHECK(!memcmp(request->data,"test",4));}
+    if(request->bytes){
+        CHECK(request->bytes==4 || request->bytes==8);
+        CHECK(!memcmp(request->data,"testmore",request->bytes));
+    }
     if(request->state.mode==1)result->reply=FALSE;
     if(request->state.mode==2)result->terminal_error=ERROR_WRITE_FAULT;
     if(request->state.mode==3)return ERROR_INVALID_DATA;
@@ -89,9 +92,16 @@ static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
         CHECK(r.result && r.sequence==sequence);
     }
 }
+static void check_exit(fixture *f,DWORD expected)
+{
+    HANDLE thread=frontend_base_channel_thread(f->channel);
+    DWORD code;
+    CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
+    CHECK(GetExitCodeThread(thread,&code) && code==expected);
+}
 int main(int argc,char **argv)
 {
-    fixture a={0},b={0},failed={0};HANDLE wa,wb,wf;DWORD exit_code,before,after;
+    fixture a={0},b={0},failed={0};HANDLE wa,wb,wf;DWORD before,after;
     if(argc==3 && !strcmp(argv[1],"--peer")) {
         HANDLE parent=OpenProcess(SYNCHRONIZE,FALSE,(DWORD)strtoul(argv[2],NULL,10));
         if(parent){WaitForSingleObject(parent,15000);CloseHandle(parent);}
@@ -100,13 +110,22 @@ int main(int argc,char **argv)
     CHECK(!start(&a,&wa));CHECK(!start(&b,&wb));
     request(&a,0,1,TRUE);request(&b,0,2,FALSE);
     request(&a,1,3,FALSE);request(&a,0,4,FALSE); /* No stray intermediate reply. */
+    {
+        console_io_request q={0};console_io_reply r;
+        q.operation=CONSOLE_IO_BARRIER;q.sequence=5;q.bytes=8;
+        transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+        transfer(a.peer,TRUE,"testmore",8);
+        transfer(a.peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
+        CHECK(r.result && r.sequence==5);
+        request(&a,0,6,TRUE);
+        CHECK(a.calls==5);
+    }
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     {
         console_io_request q={0};q.reserved=1;
         transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
-        CHECK(WaitForSingleObject(frontend_base_channel_thread(a.channel),5000)==WAIT_OBJECT_0);
-        CHECK(GetExitCodeThread(frontend_base_channel_thread(a.channel),&exit_code) && exit_code==ERROR_INVALID_DATA);
+        check_exit(&a,ERROR_INVALID_DATA);
         CHECK(!a.calls);stop(&a);CHECK(a.finished==1);
     }
     {
@@ -126,14 +145,12 @@ int main(int argc,char **argv)
         CHECK(TerminateProcess(process.hProcess,19));
         CHECK(WaitForSingleObject(process.hProcess,5000)==WAIT_OBJECT_0);
         CloseHandle(process.hProcess);
-        CHECK(WaitForSingleObject(frontend_base_channel_thread(a.channel),5000)==WAIT_OBJECT_0);
-        CHECK(GetExitCodeThread(frontend_base_channel_thread(a.channel),&exit_code) && exit_code==ERROR_PROCESS_ABORTED);
+        check_exit(&a,ERROR_PROCESS_ABORTED);
         stop(&a);CHECK(a.finished==1);
     }
     request(&b,0,5,FALSE); /* A's stop cannot cancel B. */
     request(&b,2,6,FALSE);
-    CHECK(WaitForSingleObject(frontend_base_channel_thread(b.channel),5000)==WAIT_OBJECT_0);
-    CHECK(GetExitCodeThread(frontend_base_channel_thread(b.channel),&exit_code) && exit_code==ERROR_WRITE_FAULT);
+    check_exit(&b,ERROR_WRITE_FAULT);
     stop(&b);CHECK(b.finished==1);
     /* Check resource accounting rather than querying a consumed handle:
      * strict-handle hosts may raise on that deliberately invalid API call. */
@@ -156,8 +173,7 @@ int main(int argc,char **argv)
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     request(&a,3,1,FALSE);
-    CHECK(WaitForSingleObject(frontend_base_channel_thread(a.channel),5000)==WAIT_OBJECT_0);
-    CHECK(GetExitCodeThread(frontend_base_channel_thread(a.channel),&exit_code) && exit_code==ERROR_INVALID_DATA);
+    check_exit(&a,ERROR_INVALID_DATA);
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     a.write_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(a.write_entered);
