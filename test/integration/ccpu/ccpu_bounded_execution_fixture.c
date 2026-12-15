@@ -576,7 +576,7 @@ static int fixture_high_linear_page(session *owner)
         /* Permission loss makes commit fail, but the borrowed slot is consumed. */
         phy_w32(pte, first | 5u);
         c_setCR3(directory);
-        if (mvdm_softpc_guest_memory_release(lease, 1) || lease->active || lease->bounce ||
+        if (mvdm_softpc_guest_memory_release(lease, 1) || lease->epoch || lease->bounce ||
             mvdm_softpc_guest_memory_release(lease, 0)) goto done;
         lease = NULL;
         for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)

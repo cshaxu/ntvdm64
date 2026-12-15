@@ -6,11 +6,10 @@
 #define GUEST_MEMORY_LEASE_MAXIMUM 8u
 
 struct guest_memory_lease {
-    uint32_t epoch;
+    uint32_t epoch; /* Zero until publication, including while bounce is reserved. */
     uint32_t address;
     uint32_t byte_count;
     uint32_t access;
-    uint32_t active;
     uint8_t *bounce;
 };
 

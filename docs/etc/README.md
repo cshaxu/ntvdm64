@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P7](evidence/t497-s2-p7.md) covers guest path buffers and lease lifetime. [Results](evidence/t497-s2-p7-result.json).
+
 [T497 S2 P6](evidence/t497-s2-p6.md) covers CPU binding and register read ownership. [Results](evidence/t497-s2-p6-result.json).
 
 [T497 S2 P5](evidence/t497-s2-p5.md) covers input normalization and activation rollback. [Results](evidence/t497-s2-p5-result.json).

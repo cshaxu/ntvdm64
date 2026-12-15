@@ -441,17 +441,28 @@ static BOOL alias_disk_policy(compat_guest_drives *owner)
     DWORD error=ERROR_ALREADY_EXISTS;
     unsigned drive=4;
     BOOL result=FALSE;
+    PWSTR guest=NULL,host=NULL,root=NULL,direct=NULL;
+    WCHAR path[]=L"?:\\sub\\..\\probe.txt";
     CHECK(!compat_guest_drives_clone_context(owner,&context));
     for(;drive<26 && error==ERROR_ALREADY_EXISTS;++drive)
         error=compat_guest_drives_subst(context,drive,L"C:\\",0);
     CHECK(error==ERROR_SUCCESS);
     --drive;
+    path[0]=(WCHAR)(L'A'+drive);
+    CHECK(!compat_guest_drives_resolve(context,path,&guest,&host));
+    CHECK(!compat_guest_drives_resolve(context,L"C:\\probe.txt",&root,&direct));
+    CHECK(guest!=host && guest[0]==path[0] && !wcscmp(guest+1,L":\\probe.txt"));
+    CHECK(!wcscmp(host,direct));
+    guest[0]=0;
+    CHECK(!wcscmp(host,direct));
     compat_guest_fs_bind(context);
     CHECK(!compat_guest_fs_raw_disk_allowed(drive) && GetLastError()==ERROR_NOT_SUPPORTED);
     CHECK(!compat_guest_drives_subst(context,drive,NULL,DDD_REMOVE_DEFINITION));
     CHECK(compat_guest_fs_raw_disk_allowed(drive));
     result=TRUE;
 done:
+    compat_guest_drives_free(guest);compat_guest_drives_free(host);
+    compat_guest_drives_free(root);compat_guest_drives_free(direct);
     compat_guest_fs_bind(NULL);
     compat_guest_drives_close(context);
     return result;

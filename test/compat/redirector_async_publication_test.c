@@ -140,7 +140,7 @@ static int no_live_leases(void)
 {
     unsigned i;
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        if (leases.leases[i].bounce != NULL || leases.leases[i].active) return 0;
+        if (leases.leases[i].bounce != NULL || leases.leases[i].epoch) return 0;
     return 1;
 }
 int main(void)

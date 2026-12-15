@@ -33,10 +33,14 @@ int main(void)
     lease = guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE);
     CHECK(lease);
     /* Preparing storage must not publish a live lease before C hydration. */
-    CHECK(!lease->active && lease->bounce);
+    CHECK(!lease->epoch && lease->bounce);
     CHECK(!guest_memory_lease_validate(&a, lease));
+    /* A reserved, unpublished slot cannot be acquired a second time. */
+    slots[0] = guest_memory_lease_prepare(&a, 3, 1, GUEST_MEMORY_ACCESS_READ);
+    CHECK(slots[0] && slots[0] != lease);
+    guest_memory_lease_discard(slots[0]);
     guest_memory_lease_discard(lease);
-    CHECK(!lease->active && !lease->bounce);
+    CHECK(!lease->epoch && !lease->bounce);
     lease = guest_memory_lease_prepare(&a, 8, 2, GUEST_MEMORY_ACCESS_WRITE);
     CHECK(lease);
     lease->bounce[0] = 0x42;
@@ -66,7 +70,7 @@ int main(void)
     CHECK(!guest_memory_lease_validate(&a, lease));
     CHECK(!guest_memory_lease_copy_enter(&a, a.epoch));
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        CHECK(!a.leases[i].active && !a.leases[i].bounce);
+        CHECK(!a.leases[i].epoch && !a.leases[i].bounce);
     guest_memory_lease_end(&a);
     a.epoch = UINT32_MAX;
     CHECK(guest_memory_lease_begin(&a) && a.epoch == 1);

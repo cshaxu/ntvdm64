@@ -106,13 +106,13 @@ int main(void)
         saved = lease;
         if (!compat_host_context_unbind(&instance)) return 19;
         if (mvdm_guest_location_release(&lease, 0) || lease.lease != saved.lease ||
-                lease.bytes != saved.bytes || !saved.lease->active) return 27;
+                lease.bytes != saved.bytes || !saved.lease->epoch) return 27;
         other.state = COMPAT_HOST_CONTEXT_ACTIVE;
         other.guest_memory = &other_leases;
         if (!fixture_lease_memory_begin(&other_leases, &memory, read_memory, write_memory) ||
                 !compat_host_context_bind(&other)) return 20;
         if (mvdm_guest_location_release(&lease, 0) || lease.lease || lease.bytes ||
-                !saved.lease->active) return 21;
+                !saved.lease->epoch) return 21;
         if (!compat_host_context_unbind(&other) || !compat_host_context_bind(&instance))
             return 22;
         guest_memory_lease_end(&other_leases);

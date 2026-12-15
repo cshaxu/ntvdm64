@@ -33,7 +33,7 @@ void compat_guest_drives_free(PWSTR text)
 
 static PWSTR buffer(void)
 {
-    return HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,PATH_CAP*sizeof(WCHAR));
+    return HeapAlloc(GetProcessHeap(),0,PATH_CAP*sizeof(WCHAR));
 }
 
 static PWSTR copy_path(PCWSTR input)
@@ -235,10 +235,10 @@ DWORD compat_guest_drives_clone_context(compat_guest_drives *source,
 
 /* Caller holds the instance lock; build an absolute guest path before asking
  * Win32 to normalize it, so host CWD never resolves a guest relative name. */
-static DWORD resolve_depth(compat_guest_drives *drives,PCWSTR input,
+static DWORD resolve_locked(compat_guest_drives *drives,PCWSTR input,
     PWSTR *guest,PWSTR *host,DWORD visited)
 {
-    PWSTR joined=NULL,absolute=NULL,backing=NULL;
+    PWSTR joined,absolute;
     PCWSTR suffix=input;
     unsigned drive=drives->current;
     DWORD length,error=0;
@@ -256,10 +256,10 @@ static DWORD resolve_depth(compat_guest_drives *drives,PCWSTR input,
         if(index<0)return ERROR_BAD_PATHNAME;
         drive=(unsigned)index;suffix+=2;
     }
-    joined=buffer();absolute=buffer();backing=buffer();
-    if(!joined || !absolute || !backing){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
+    joined=buffer();absolute=buffer();
+    if(!joined || !absolute){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
     if(*suffix==L'\\' || *suffix==L'/'){
-        joined[0]=(WCHAR)(L'A'+drive);joined[1]=L':';
+        joined[0]=(WCHAR)(L'A'+drive);joined[1]=L':';joined[2]=0;
     }else{
         wcscpy_s(joined,PATH_CAP,drives->cwd[drive]);
         length=(DWORD)wcslen(joined);
@@ -277,32 +277,29 @@ static DWORD resolve_depth(compat_guest_drives *drives,PCWSTR input,
         error=ERROR_NOT_SUPPORTED;goto done;
     }
     if(drives->subst[drive]){
-        PWSTR expanded=NULL,resolved=NULL;
+        PWSTR expanded;
         if(visited&(1u<<drive)){error=ERROR_CIRCULAR_DEPENDENCY;goto done;}
         if(wcslen(drives->subst[drive])+length-2>=PATH_CAP){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
         wcscpy_s(joined,PATH_CAP,drives->subst[drive]);
         wcscat_s(joined,PATH_CAP,absolute+2);
-        error=resolve_depth(drives,joined,&expanded,&resolved,visited|(1u<<drive));
+        error=resolve_locked(drives,joined,&expanded,host,visited|(1u<<drive));
         compat_guest_drives_free(expanded);
-        if(error){compat_guest_drives_free(resolved);goto done;}
-        compat_guest_drives_free(backing);backing=resolved;
-    }else if(drives->map->host[drive]){
-        if(wcslen(drives->map->host[drive])+length-2>=PATH_CAP){
-            error=ERROR_FILENAME_EXCED_RANGE;goto done;
-        }
-        wcscpy_s(backing,PATH_CAP,drives->map->host[drive]);
-        wcscat_s(backing,PATH_CAP,absolute+2);
-    }else wcscpy_s(backing,PATH_CAP,absolute);
-    *guest=absolute;absolute=NULL;*host=backing;backing=NULL;
+        if(error)goto done;
+    }else{
+        /* GetFullPathNameW has finished with its input. Reuse that storage
+         * for the independent host result. */
+        PCWSTR root=drives->map->host[drive];
+        if(root){
+            if(wcslen(root)+length-2>=PATH_CAP){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+            wcscpy_s(joined,PATH_CAP,root);
+            wcscat_s(joined,PATH_CAP,absolute+2);
+        }else wcscpy_s(joined,PATH_CAP,absolute);
+        *host=joined;joined=NULL;
+    }
+    *guest=absolute;absolute=NULL;
 done:
     compat_guest_drives_free(joined);compat_guest_drives_free(absolute);
-    compat_guest_drives_free(backing);
     return error;
-}
-
-static DWORD resolve_locked(compat_guest_drives *drives,PCWSTR input,PWSTR *guest,PWSTR *host)
-{
-    return resolve_depth(drives,input,guest,host,0);
 }
 
 DWORD compat_guest_drives_resolve(compat_guest_drives *drives,PCWSTR input,
@@ -311,7 +308,7 @@ DWORD compat_guest_drives_resolve(compat_guest_drives *drives,PCWSTR input,
     DWORD error;
     if(!drives || !guest || !host || guest==host)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&drives->lock);
-    error=resolve_locked(drives,input,guest,host);
+    error=resolve_locked(drives,input,guest,host,0);
     LeaveCriticalSection(&drives->lock);
     return error;
 }
@@ -325,8 +322,8 @@ DWORD compat_guest_drives_resolve_pair(compat_guest_drives *drives,
     *host_first=NULL;*host_second=NULL;
     if(!drives)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&drives->lock);
-    error=resolve_locked(drives,first,&guest_first,host_first);
-    if(!error)error=resolve_locked(drives,second,&guest_second,host_second);
+    error=resolve_locked(drives,first,&guest_first,host_first,0);
+    if(!error)error=resolve_locked(drives,second,&guest_second,host_second,0);
     if(error){
         compat_guest_drives_free(*host_first);compat_guest_drives_free(*host_second);
         *host_first=NULL;*host_second=NULL;
@@ -342,7 +339,7 @@ static DWORD set_directory(compat_guest_drives *drives,PCWSTR input,BOOL select_
     DWORD error,attributes;
     if(!drives)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&drives->lock);
-    error=resolve_locked(drives,input,&guest,&host);
+    error=resolve_locked(drives,input,&guest,&host,0);
     if(!error){
         attributes=GetFileAttributesW(host);
         if(attributes==INVALID_FILE_ATTRIBUTES)error=GetLastError();
@@ -450,7 +447,7 @@ DWORD compat_guest_drives_short_path(compat_guest_drives *drives,PCWSTR input,
     *output=NULL;
     if(!drives)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&drives->lock);
-    error=resolve_locked(drives,input,&guest,&host);
+    error=resolve_locked(drives,input,&guest,&host,0);
     if(error)goto done;
     if(!drives->map->host[letter(guest[0])] && !drives->subst[letter(guest[0])]){
         error=query_short(host,output);
@@ -459,7 +456,7 @@ DWORD compat_guest_drives_short_path(compat_guest_drives *drives,PCWSTR input,
     }
     if(wcspbrk(guest,L"*?")){error=ERROR_INVALID_NAME;goto done;}
     root_name[0]=guest[0];
-    error=resolve_locked(drives,root_name,&root_guest,&root_host);
+    error=resolve_locked(drives,root_name,&root_guest,&root_host,0);
     if(error)goto done;
     attributes=GetFileAttributesW(root_host);
     if(attributes==INVALID_FILE_ATTRIBUTES){error=GetLastError();goto done;}
@@ -557,7 +554,7 @@ DWORD compat_guest_drives_subst(compat_guest_drives *drives,unsigned drive,
     if(QueryDosDeviceW(name,native,4) || GetLastError()!=ERROR_FILE_NOT_FOUND){
         error=ERROR_ALREADY_EXISTS;goto done;
     }
-    error=resolve_locked(drives,target,&guest,&host);
+    error=resolve_locked(drives,target,&guest,&host,0);
     if(error)goto done;
     if(letter(guest[0])==(int)drive){error=ERROR_CIRCULAR_DEPENDENCY;goto done;}
     attributes=GetFileAttributesW(host);

@@ -16,35 +16,15 @@ int guest_memory_lease_context_valid(const guest_memory_lease_context *context)
     return context != NULL && context->active <= 1u;
 }
 
-static int lease_begin(guest_memory_lease_context *lease_context)
-{
-    if (!guest_memory_lease_context_valid(lease_context) ||
-        lease_context->active != 0u) return 0;
-    if (++lease_context->epoch == 0u) ++lease_context->epoch;
-    lease_context->active = 1u;
-    return 1;
-}
-
-static void lease_end(guest_memory_lease_context *context)
-{
-    uint32_t index;
-    if (!guest_memory_lease_context_valid(context)) return;
-    for (index = 0u; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index) {
-        free(context->leases[index].bounce);
-        memset(&context->leases[index], 0, sizeof(context->leases[index]));
-    }
-    context->active = 0u;
-}
-
 guest_memory_lease *guest_memory_lease_prepare(guest_memory_lease_context *context,
     uint32_t address, uint32_t byte_count, uint32_t access)
 {
     uint32_t index;
-    if (!guest_memory_lease_context_valid(context) || context->active == 0u ||
+    if (!context || context->active != 1u ||
         !access_valid(access) || byte_count > UINT32_MAX - address) return NULL;
     for (index = 0u; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index) {
         guest_memory_lease *lease = &context->leases[index];
-        if (lease->active) continue;
+        if (lease->bounce) continue;
         lease->bounce = (uint8_t *)malloc(byte_count == 0u ? 1u : byte_count);
         return lease->bounce ? lease : NULL;
     }
@@ -58,22 +38,18 @@ void guest_memory_lease_publish(guest_memory_lease_context *context,
     lease->address = address;
     lease->byte_count = byte_count;
     lease->access = access;
-    lease->active = 1u;
 }
 int guest_memory_lease_validate(guest_memory_lease_context *context, guest_memory_lease *lease)
 {
     uint32_t index;
-    if (!guest_memory_lease_context_valid(context) || context->active == 0u ||
+    if (!context || context->active != 1u ||
         lease == NULL)
         return 0;
     /* Validate slot ownership before dereferencing an untrusted lease pointer. */
-    for (index = 0u; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index) {
-        if (lease == &context->leases[index]) break;
-    }
-    if (index == GUEST_MEMORY_LEASE_MAXIMUM || lease->active == 0u ||
-        lease->epoch != context->epoch)
-        return 0;
-    return 1;
+    for (index = 0u; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index)
+        if (lease == &context->leases[index])
+            return lease->epoch && lease->epoch == context->epoch;
+    return 0;
 }
 void guest_memory_lease_discard(guest_memory_lease *lease)
 {
@@ -89,7 +65,11 @@ int guest_memory_lease_begin(guest_memory_lease_context *context)
     int result;
     if (context == NULL) return 0;
     AcquireSRWLockExclusive((PSRWLOCK)&context->copy_lock);
-    result = lease_begin(context);
+    result = context->active == 0u;
+    if (result) {
+        if (++context->epoch == 0u) ++context->epoch;
+        context->active = 1u;
+    }
     ReleaseSRWLockExclusive((PSRWLOCK)&context->copy_lock);
     return result;
 }
@@ -98,7 +78,11 @@ void guest_memory_lease_end(guest_memory_lease_context *context)
 {
     if (context == NULL) return;
     AcquireSRWLockExclusive((PSRWLOCK)&context->copy_lock);
-    lease_end(context);
+    if (context->active <= 1u) {
+        for (uint32_t index = 0; index < GUEST_MEMORY_LEASE_MAXIMUM; ++index)
+            if (context->leases[index].bounce) guest_memory_lease_discard(&context->leases[index]);
+        context->active = 0u;
+    }
     ReleaseSRWLockExclusive((PSRWLOCK)&context->copy_lock);
 }
 
@@ -106,7 +90,7 @@ int guest_memory_lease_copy_enter(guest_memory_lease_context *context, uint32_t 
 {
     if (context == NULL) return 0;
     AcquireSRWLockShared((PSRWLOCK)&context->copy_lock);
-    if (guest_memory_lease_context_valid(context) && context->active && context->epoch == epoch) return 1;
+    if (context->active == 1u && context->epoch == epoch) return 1;
     ReleaseSRWLockShared((PSRWLOCK)&context->copy_lock);
     return 0;
 }

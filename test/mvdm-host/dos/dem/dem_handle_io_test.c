@@ -82,7 +82,7 @@ static int check_io(unsigned write, unsigned what, unsigned cf, unsigned result)
     memset(&packet,0,sizeof(packet));
     if (write) demWrite(); else demRead();
     for (unsigned i=0;i<GUEST_MEMORY_LEASE_MAXIMUM;i++)
-        if (leases.leases[i].active) return 1;
+        if (leases.leases[i].epoch) return 1;
     if (errors || carry!=cf || ax!=result ||
         truncates!=(what==truncate_ok || what==truncate_fail) ||
         io!=(what!=failed_seek && what!=truncate_ok && what!=truncate_fail && what!=denied))

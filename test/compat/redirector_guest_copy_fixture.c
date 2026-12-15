@@ -32,10 +32,10 @@ int __cdecl mvdm_softpc_effective_address(uint16_t segment, uint32_t offset,
 int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
     uint32_t access, guest_memory_lease **lease, uint8_t **bytes)
 {
-    if (!available || active.active || count > sizeof(buffer) ||
+    if (!available || active.epoch || count > sizeof(buffer) ||
             address > sizeof(memory) || count > sizeof(memory) - address)
         return 0;
-    active.active = 1;
+    active.epoch = 1;
     active.address = address;
     active.byte_count = count;
     active.access = access;
@@ -47,8 +47,8 @@ int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
 }
 int __cdecl mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
 {
-    if (lease != &active || !active.active) return 0;
-    active.active = 0;
+    if (lease != &active || !active.epoch) return 0;
+    active.epoch = 0;
     if (++releases == reject_release) return 0;
     if (commit) {
         if (active.access != GUEST_MEMORY_ACCESS_WRITE) return 0;
@@ -100,11 +100,11 @@ int main(void)
     reject_release = releases + 2;
     before = acquisitions;
     CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 128, payload, sizeof(payload)));
-    CHECK(acquisitions == before + 2 && releases == acquisitions && !active.active);
+    CHECK(acquisitions == before + 2 && releases == acquisitions && !active.epoch);
     CHECK(!memcmp(memory + 128, payload, 4096) && memory[128 + 4096] == 0);
     available = 0;
     CHECK(mvdm_redirector_copy_wide_to_guest(0, 16, L"user", 5) == ERROR_INVALID_ADDRESS);
-    CHECK(!active.active);
+    CHECK(!active.epoch);
     puts("COMPAT_REDIRECTOR_GUEST_COPY_PASS");
     return 0;
 }

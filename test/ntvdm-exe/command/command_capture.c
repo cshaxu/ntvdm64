@@ -83,7 +83,7 @@ static int no_active_leases(void)
     unsigned i;
     if (leases) return 0;
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        if (owner.guest_memory_lease.leases[i].active) return 0;
+        if (owner.guest_memory_lease.leases[i].epoch) return 0;
     return 1;
 }
 
