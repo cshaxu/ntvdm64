@@ -1,8 +1,8 @@
 # M0 T496 S12 closure
 
 Owner-directed evidence review, 2026-12-15. Close the Windows 3.0
-windowed EDIT investigation and its delivered refresh change. T496 remains
-open for S13. [Experiment chronology](../proposals/proposal-win95-setup-installation-001.md)
+windowed EDIT investigation and its delivered refresh change. The owner subsequently [closed T496](m0-t496-closure.md)
+after confirming all manual acceptance, including S13. [Experiment chronology](../proposals/proposal-win95-setup-installation-001.md)
 includes the separate mouse observations.
 
 ## What shipped
@@ -40,4 +40,4 @@ FATCMP95 and guest LFN. The union matches all 37 integration gates.
 Both runtime manifests have SHA256
 7B26E745EC1A936A90A35D2FDC22BF806D6B2B1EDC08E02CAF8986881EC1FF76.
 These are historical results with host afaed7a22. No new build or test
-run is claimed. S13 retains the separate fresh-install acceptance.
+run is claimed. Fresh-install acceptance remained outside S12.

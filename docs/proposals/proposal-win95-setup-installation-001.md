@@ -2,6 +2,10 @@
 
 ## Scope and status
 
+[Closed after owner acceptance](../history/m0-t496-closure.md).
+The owner confirmed completion of all manual acceptance, including S13.
+The following plan and observations preserve the implementation history.
+
 This follow-up extends the Windows 95 installation scope originally
 delivered under T490. It does not reopen that work. The existing
 [win95-setup package](../../tools/win95-setup/README.md) now owns both media
@@ -174,7 +178,7 @@ paging reads. See the [closure](../history/m0-t496-s8-closure.md).
 
 [Closed](../history/m0-t496-s9-closure.md) after [P3](../etc/evidence/t496-s9-p3.md)
 restored the loader memory contract. The recovery boot and subsequent cold
-desktop verify input and display only. S13 retains fresh media coverage.
+desktop verify input and display only. See S13 for manual fresh-install acceptance.
 
 - **[P1 — Mouse routing](../etc/evidence/t496-s9-p1.md) verified.** Compare the installed driver and active [386Enh]
   mouse binding before hardware detection and after restart. In local
@@ -582,7 +586,7 @@ No guest or XP mirror changes. Records under build/t496-s12-p1:
 
 The [S12 closure audit](../history/m0-t496-s12-closure.md) closes the investigation and refresh delivery. The Win3.0 pointer symptom remains a documented limitation.
 
-### S13 — Fresh installation, cold boot and release acceptance
+### S13 — Fresh installation, cold boot and release acceptance (owner accepted manually)
 
 - Use the same final release for three independent installations starting at
   APPLY, through SETUP, deployment, installed WIN.CMD and each manual restart.

@@ -5,11 +5,10 @@
 **No active M/T/S packet.** [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
 
-**T496 remains open.** [S11](../etc/evidence/t496-s11-p8.md) and
-[S12](../history/m0-t496-s12-closure.md) are closed. Windowed EDIT refresh
-shipped. Win3.0 pointer selection and shadow remain documented limitations.
-[S13](../proposals/proposal-win95-setup-installation-001.md) covers fresh
-installation and cold boot. It is not admitted.
+[T496 closed](../history/m0-t496-closure.md). The owner confirmed all
+manual acceptance, including the S13 fresh-install and cold-boot scope.
+[S12](../history/m0-t496-s12-closure.md) records the refresh tests. The Windows 9x
+driver consolidation proposal remains in the [queue](QUEUE.md).
 
 ## T494 S3 Closure Record
 
@@ -97,6 +96,8 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
+
+- [T496](../history/m0-t496-closure.md) Windows Setup, installed startup and windowed EDIT refresh.
 
 - [T495](../history/m0-t495-closure.md) CPU profiles, Windows compatibility and XP mirror convergence.
 
