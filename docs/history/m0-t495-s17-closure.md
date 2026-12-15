@@ -783,4 +783,25 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 
 ## P192 closure
 
-[Final mirror review](../etc/evidence/t495-s17-p192.md). Effective 1602 / 7296 (+1 group, -45 lines). Dual 43055BE0, 1079 units and cumulative Full 37/37.
+[Final mirror review](../etc/evidence/t495-s17-p192.md). At delivery 1602 / 7296 (+1 group, -45 lines). Dual 43055BE0, 1079 units and cumulative Full 37/37.
+
+## Effective scope after P192
+
+M0 Td S11 P1 changes the count only. Keep the original P192 receipt for
+replay. From its [scope](../etc/evidence/t495-s17-p192-scope.csv), exclude
+the [verified alignments](../etc/evidence/t495-s17-p184-alignment.csv)
+matched by path and XP original line with independent_edit=no. Each match
+has zero additions and its removal count equals the retained span length.
+The fixed XP SP1 blobs and current contexts match at all 20 sites.
+clmsg.c at XP 1092 and clres.c at XP 358 each account for two lines.
+The other 18 account for one each. No template entry qualifies.
+
+| Scope | Excluded groups / lines | Effective files | Groups | Added | Removed | Lines |
+|---|---:|---:|---:|---:|---:|---:|
+| mvdm-host | 1 / 1 | 170 | 1232 | 3334 | 1329 | 4663 |
+| non-mvdm | 19 / 21 | 57 | 280 | 1098 | 1232 | 2330 |
+| Templates | 0 / 0 | 11 | 70 | 65 | 216 | 281 |
+| Total | 20 / 22 | 238 | 1582 | 4497 | 2777 | 7274 |
+
+All 1582 effective groups are proven. None remain pending or held.
+The physical census, source, package identity and runtime results are unchanged.

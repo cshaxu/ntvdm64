@@ -4,7 +4,7 @@
 
 **No active M/T/S packet.** M0 T495 S17 closed at P192. T495 and T496 remain open.
 
-[S17 history](../history/m0-t495-s17-closure.md) through [P191](../etc/evidence/t495-s17-p191.md). [P192](../etc/evidence/t495-s17-p192.md) effective 1602 / 7296. Dual 43055BE0, 1079 units and cumulative Full 37/37. S17 closed.
+[S17 history](../history/m0-t495-s17-closure.md) through [P191](../etc/evidence/t495-s17-p191.md). [P192](../etc/evidence/t495-s17-p192.md) [effective 1582 / 7274](../history/m0-t495-s17-closure.md#effective-scope-after-p192) across 238 files. Dual 43055BE0, 1079 units and cumulative Full 37/37. S17 closed.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

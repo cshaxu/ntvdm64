@@ -207,6 +207,23 @@ and identical baseline/exclusion evidence. Report baseline transitions and
 mirror additions/removals separately from edit-only changes. Never substitute
 batch-only or newline-normalized totals for this full-population report.
 
+### Effective XP mirror differences
+
+Report this separately from the byte-sensitive census. Count tracked host
+and non-mvdm source and compare new templates against original templates.
+Exclude ignored generated output, excluded #error bodies, necessary #line
+compensation and wholly omitted functions or independent data.
+
+Exclude an omission-boundary alignment from both point and line totals
+only when the pinned XP text survives unchanged in a uniquely matched
+source context and the apparent change has no independent edit. Record
+the path, XP and retained ranges, matching context and omitted neighbor.
+Recheck after source changes. A blank line, absent ID or held status alone
+does not qualify. In a mixed group remove only the proven alignment lines
+and count the group if any effective edit remains. Recount distinct files
+from the surviving groups. Report accounting changes separately from code
+reductions. See the [S17 reconciliation](../history/m0-t495-s17-closure.md#effective-scope-after-p192).
+
 ## Request Lifecycle
 
 1. Read the task reading set in [docs/README.md](../README.md) and re-read the
