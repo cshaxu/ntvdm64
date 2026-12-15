@@ -127,10 +127,10 @@
   "file" : "rmmcmp95.386",
   "id" : "rmmcmp95",
   "source" : "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
-  "sourceSha256" : "E46426D9AC69395F62A36E913CAD33323451E7DBB060D9B41D742808E9396B4A",
+  "sourceSha256" : "746245D79E5D5CC3DEFB281CE85E728CBBCC37F93EC997976779F775D1422B0C",
   "validation" : "Original registered RMM unchanged; four DOSONLY/multitask startup and query witnesses passed; known exit 1 retained; manual acceptance pending"
 ,
-"sha256":"CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663"}
+"sha256":"A13A74A1BF0E57CFAA496368EED6C06FE7AC6CD946079BDFC721C9C6A79A7F2C"}
 ,
 {
   "acceptance" : "candidate",

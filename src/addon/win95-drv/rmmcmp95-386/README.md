@@ -14,7 +14,7 @@ global V86 memory and hooks VMM Exec_Int through Hook_Device_Service. It
 recognizes the original RMM's INT 2F/AX=0803 caller sequence by read-only
 instruction comparisons, excluding relocated operands and the VMM-managed
 service call bytes. The following INT 21/AH=52 is accepted only at its paired
-return address in the same VM. All other calls chain to the previous service.
+return address in the same VM. Separate startup queries are described below. Unmatched calls chain.
 The pairing is consumed after AH=52. No original executable instructions or
 NTDOS metadata are written by this driver.
 
@@ -33,6 +33,21 @@ uses the caller signature guard described above, not a whole-file hash check.
 Configuration alone does not establish that the adapter matched a Win98 caller.
 Other Win95 revisions, hot reload and raw block devices are outside the contract.
 Allocation or service-hook failure rejects driver initialization.
+
+## Directory-table consumers
+
+NTDOS uses 71-byte current directory records on the measured profiles.
+Windows 9x consumers that assume 88-byte records cannot enumerate those
+records directly. During startup the driver locates IFS$HLP$ in the
+bounded DOS device chain and checks its list pointer against NTDOS.
+The last 80 bytes of the existing allocation hold a 64-byte copy of
+the list prefix. Only the CDS pointer in the copy changes. IFSMGR
+and two identified startup queries use the empty DOS7 table. At
+Sys_VM_Init restore the IFS helper's pointer if still owned.
+
+The driver leaves DOSMGR instance registration unchanged. See the
+[Me investigation](../../../../docs/etc/evidence/t498-s10-me-cds.md)
+for observations and scope.
 
 ## Diagnostics and validation
 

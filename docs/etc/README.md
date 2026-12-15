@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S10 Me directory tables](evidence/t498-s10-me-cds.md) records the fault and repair.
+
 [T498 S10 Core exit gate](evidence/t498-s10-core-exit.md) records the delivery.
 
 [T498 S9 Timer lifetime](evidence/t498-s9-timer.md) records the delivery.

@@ -1,3 +1,4 @@
+%define IFS_LIST (0c0h + 26 * 88)
 ; Independent NTDOS/RMM query adapter. No writes to original executable code.
 %ifdef W9XCORE
 segment _LTEXT
@@ -15,7 +16,7 @@ segment _LTEXT public align=16 class=CODE use32
 control:
 %endif
     cmp eax,0
-    jne .ok
+    jne ifs_finish
     pushad
     push dword 4
     push dword 2560
@@ -57,6 +58,7 @@ control:
     vmm_call 90h
     jc .fail
     mov [old_exec],esi
+    call ifs_prepare
     popad
 .ok:
     clc
@@ -66,17 +68,165 @@ control:
     stc
     ret
 
+; Supply IFSMGR with the same no-block-device CDS as RMM. Its startup
+; reads the list from IFS$HLP$, not through the RMM Exec_Int query.
+; The DOS list and its native file-backed CDS remain owned by NTDOS.
+ifs_prepare:
+    movzx edx,word [703h]
+    shl edx,4
+    add edx,26h
+    cmp edx,400h
+    jb .done
+    cmp edx,9ffc0h
+    ja .done
+    cmp byte [edx+21h],26
+    jne .done
+    mov eax,[edx+16h]
+    call dos_linear
+    cmp esi,400h
+    jb .done
+    cmp esi,9f800h
+    ja .done
+    cmp word [esi],3a41h
+    jne .done
+    cmp word [esi+71],3a42h
+    jne .done
+    jmp find_ifs
+.done:
+    ret
+
+find_ifs:
+    lea esi,[edx+22h]
+    mov ecx,32
+.next:
+    mov eax,[esi]
+    cmp ax,-1
+    je .done
+    call dos_linear
+    cmp esi,400h
+    jb .done
+    cmp esi,9ffc0h
+    ja .done
+    cmp dword [esi+10],'IFS$'
+    jne .skip
+    cmp dword [esi+14],'HLP$'
+    je ifs_publish
+.skip:
+    loop .next
+.done:
+    ret
+
+dos_linear:
+    movzx esi,ax
+    shr eax,16
+    shl eax,4
+    add esi,eax
+    ret
+
+ifs_publish:
+    lea ebx,[esi+30h]
+    movzx eax,word [703h]
+    shl eax,16
+    mov ax,26h
+    cmp [ebx],eax
+    jne .done
+    mov [ifs_saved],eax
+    mov [ifs_slot],ebx
+    mov esi,edx
+    mov edi,[view]
+    add edi,IFS_LIST
+    mov ecx,16
+    cld
+    rep movsd
+    mov edi,[view]
+    mov eax,[edi+56h]
+    mov [edi+IFS_LIST+16h],eax
+    mov ax,IFS_LIST
+    mov [ebx],eax
+.done:
+    ret
+
+; DOSMGR scans during Init_Complete. Restore before the system VM runs.
+ifs_finish:
+    cmp eax,3
+    jne .ok
+    pushad
+    xor ebx,ebx
+    xchg ebx,[ifs_slot]
+    test ebx,ebx
+    jz .done
+    movzx eax,word [view_segment]
+    shl eax,16
+    mov ax,IFS_LIST
+    cmp [ebx],eax
+    jne .done
+    mov eax,[ifs_saved]
+    mov [ebx],eax
+.done:
+    popad
+.ok:
+    clc
+    ret
+
+cds_query:
+    cmp dword [ifs_slot],0
+    je exec_int.chain
+    pushad
+    mov esi,[esp+32]
+    mov eax,esi
+    and eax,0fffh
+    cmp eax,0fc0h
+    ja .chain
+    ; Consumers that construct private 88-byte pointer arrays.
+    cmp dword [esi],385eb70fh
+    jne .scan
+    cmp dword [esi+7],104eb70fh
+    jne .chain
+    cmp dword [esi+34],1643b70fh
+    jne .chain
+    cmp dword [esi+38],1853b70fh
+    jne .chain
+    cmp dword [esi+52],58bah
+    jne .chain
+    mov edx,ebp
+    jmp .reply
+.scan:
+    cmp dword [esi],387ab70fh
+    jne .chain
+    cmp dword [esi+7],1072b70fh
+    jne .chain
+    cmp dword [esi+37],0f164e8bh
+    jne .chain
+    cmp dword [esi+40],14c8a40fh
+    jne .chain
+    ; This caller retains EBP as a stack frame and uses EDX as client.
+    cmp edx,[ebx+8]
+    jne .chain
+.reply:
+    cmp byte [edx+29],52h
+    jne .chain
+    mov eax,[view]
+    inc dword [eax+24]
+    mov ax,[view_segment]
+    mov [edx+56],ax
+    mov word [edx+16],IFS_LIST
+    popad
+    ret
+.chain:
+    popad
+    jmp [old_exec]
+
 exec_int:
     cmp eax,2fh
     je .ddt
     cmp eax,21h
     jne .chain
-    cmp byte [ebp+29],52h
-    jne .chain
     push eax
     mov eax,[esp+4]
     cmp eax,[list_return]
     pop eax
+    jne cds_query
+    cmp byte [ebp+29],52h
     jne .chain
     cmp ebx,[owner_vm]
     jne .chain
@@ -176,6 +326,8 @@ rmmcmp95_ddb:
     dd 010000000h
     dd control,diagnostic,diagnostic,0,0,0,0,0
 %endif
+ifs_saved dd 0
+ifs_slot dd 0
 old_exec dd 0
 view dd 0
 list_return dd 0
