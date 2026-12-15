@@ -10,7 +10,7 @@ typedef struct {
     uc_engine *cpu;
     uint32_t symbols[SYMBOL_COUNT];
     uint32_t notice[4];
-    unsigned fatals;
+    unsigned fatals, fail, steps, ios;
     size_t debug_length;
     char debug[4096];
 } pdb_machine;
@@ -65,8 +65,28 @@ static void interrupt(uc_engine *cpu, uint32_t number, void *user)
         break;
     case 0x1004a:
         break;
+    case 0x100a8:
+        CHECK(++fixture->steps == 1);
+        machine_set(cpu, UC_X86_REG_EAX, fixture->fail == 1 ? 0 : 0x90000);
+        break;
     case 0x10090:
         service = machine_reg(cpu, UC_X86_REG_EAX);
+        if (fixture->fail) {
+            static const uint32_t order[] = {0, 0x10084, 0x10041, 0x10142, 0x100a7,
+                0x10129, 0x1013b, 0x10041, 0x1000b, 0x100c4};
+            CHECK(fixture->steps < _countof(order) && service == order[fixture->steps]);
+            if (++fixture->steps == fixture->fail) {
+                machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) | 1u);
+                break;
+            }
+            if (fixture->steps == 3) fixture->ios = machine_reg(cpu, UC_X86_REG_ESI);
+            if (fixture->steps == 8) {
+                CHECK(fixture->ios >= LOAD);
+                machine_set(cpu, UC_X86_REG_ESI, fixture->ios);
+                machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u);
+                break;
+            }
+        }
         machine_set(cpu, UC_X86_REG_ESI, service == 0x10142 ? VMM : service == 0x100c4 ? 0x110010 : 0x110000);
         machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u);
         break;
@@ -224,7 +244,59 @@ static void page_cases(pdb_machine *fixture)
     UC(uc_hook_del(cpu, hook));
 }
 
-void run_pdb_unit(machine_bytes payload)
+/* Isolated control tests. The two clients of 10041h must chain in order. */
+static void core_cases(pdb_machine *f, machine_bytes payload)
+{
+    const uint32_t frame = 0x70000, slot = 0x80000;
+    uc_engine *cpu = f->cpu;
+    uc_hook hook;
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)interrupt, f, 1, 0));
+    machine_put_word(cpu, 0x703, DOS >> 4);
+    machine_put_word(cpu, VMM, 0x3d83);
+    machine_put(cpu, VMM + 2, slot + 4);
+    machine_put_word(cpu, VMM + 7, 0x5074);
+    machine_put_word(cpu, VMM + 0x59, 0x158b);
+    machine_put(cpu, VMM + 0x5b, slot);
+    machine_put_word(cpu, VMM + 0x5f, 0xeaeb);
+    for (unsigned fail = 1; fail <= 11; ++fail) {
+        UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
+        f->fail = fail;
+        f->steps = f->fatals = f->ios = 0;
+        machine_put(cpu, slot, DOS + 0x330);
+        machine_put(cpu, slot + 4, 0);
+        machine_set(cpu, UC_X86_REG_EAX, 0);
+        run(f, CONTROL, STOP, VM, 3000);
+        CHECK(f->steps == (fail > 10 ? 10 : fail));
+        CHECK(f->fatals == (unsigned)(fail <= 10));
+        CHECK(machine_get(cpu, slot) == DOS + (fail > 4 ? 0x332u : 0x330u));
+    }
+    CHECK(machine_get(cpu, f->symbols[READY]) == 33);
+    CHECK(machine_get(cpu, 0x90000) == 0x434d4d52);
+    CHECK(machine_get(cpu, 0x90020) == 0xffffffff);
+    CHECK(machine_get(cpu, 0x90040) == 0x90000080);
+    machine_set(cpu, UC_X86_REG_EBP, frame);
+    static const uint32_t queries[][2] = {
+        {0x7fe1, 0x434d4d52}, {0x7fe2, 0x41525354}, {0, 0x50424450}, {1, 0x50424450}
+    };
+    for (unsigned i = 0; i < _countof(queries); ++i) {
+        machine_put(cpu, frame + 28, queries[i][0]);
+        run(f, DIAGNOSTIC, STOP, VM, 100);
+        CHECK(machine_get(cpu, frame + 28) == queries[i][1]);
+    }
+    machine_put(cpu, f->symbols[READY], 63);
+    for (unsigned event = 0; event < 3; ++event) {
+        machine_set(cpu, UC_X86_REG_EAX, event);
+        run(f, CONTROL, STOP, VM, 100);
+        CHECK(!f->fatals && f->steps == 10 && !(machine_reg(cpu, UC_X86_REG_EFLAGS) & 1));
+    }
+    machine_put(cpu, f->symbols[READY], 33);
+    machine_set(cpu, UC_X86_REG_EAX, 2);
+    run(f, CONTROL, STOP, VM, 100);
+    CHECK(f->fatals == 1 && f->steps == 10);
+    UC(uc_hook_del(cpu, hook));
+}
+
+void run_pdb_unit(machine_bytes payload, int merged)
 {
     pdb_machine fixture = {0};
     uc_engine *cpu = machine_open(UC_MODE_32, 0x400000);
@@ -236,6 +308,12 @@ void run_pdb_unit(machine_bytes payload)
     real_init_cases(payload, fixture.symbols[REAL_INIT] - LOAD);
     CHECK(payload.size <= 0x200000);
     UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
+    if (merged) {
+        core_cases(&fixture, payload);
+        UC(uc_close(cpu));
+        puts("PASS W9XCORE reservation, hook order, partial initialization and diagnostics");
+        return;
+    }
     page_cases(&fixture);
     machine_put(cpu, fixture.symbols[PRIOR], STOP);
     machine_set(cpu, UC_X86_REG_EFLAGS, 0x247);

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S3** — DOS core lifetime and JFT ownership.
+**Active: M0 T498 S4** — Protected-mode core qualification.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S3, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S4, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner directed autonomous execution. Admit DOS core only, starting with JFT resize. |
-| Objective | Simplify owner validation and resize, remove redundant state, retain resident and DOS lifetime guarantees. |
-| Non-goals | No merge, rename, host edits or shared installation changes. |
-| Reference Baseline | [S2 results](../etc/evidence/t498-s2-baseline.md), 4988ef53f7. |
-| Files And ABI Surface | compat95-sys, addon tests, branch release and manifest, evidence. Preserve registers, flags, interrupt chain and JFT tokens. |
+| Admission And Approval | Owner authorized autonomous execution under T498. Qualify the candidate in isolation. |
+| Objective | Compare real-mode reservation, RMM, IOS and PDB event order, failure behavior and all three diagnostic views. |
+| Non-goals | No release cutover, user installation changes, shared publication or guest code changes. |
+| Reference Baseline | [S2](../etc/evidence/t498-s2-baseline.md) and S3 DOS core. |
+| Files And ABI Surface | Win9x protected-mode modules, private build and witness fixtures, evidence. Preserve PDB 7FE3h queries and test explicit RMM and IOS selectors. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | tools/build-addon.cmd, node test/addon/verify-units.mjs, verify-jft-migration.mjs, listing comparison, documentation checks and git diff --check. |
-| Expected Markers | Reduced peak complexity and resident state, correct failed migration and teardown, coherent addon identity. |
+| Verification | NASM and WLINK, control and failure fixtures, isolated guest probes, documentation checks and git diff --check. |
+| Expected Markers | One descriptor, load-on-call real-mode entry, separate predecessor state and correct handler outputs. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
-| Reporting Requirements | Record CFG, bytes, stack, test evidence, publication scope and unresolved guest cases. |
-| Stop Conditions | Failed ownership, lifetime or ABI assertions. No unsupported guest certification. |
-| Exit Criteria | Complete S3 scope and targeted acceptance before S4. |
+| Reporting Requirements | Record exact candidate identity, trace comparison and unverified behavior. |
+| Stop Conditions | Retain three released images on any unresolved merge obligation. |
+| Exit Criteria | Record merge proof or concrete blocker for review before cutover. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
-| Similar-Issue Sweep | Pool membership, MCB owner and extent, embedded table, shrink, reuse, rollback and exit. |
+| Similar-Issue Sweep | All INT 2Fh diagnostic callers, critical initialization hooks, duplicate events and partial acquisition. |
+
+[Candidate evidence](../etc/evidence/t498-s4-core.md) records the prototype and outstanding acceptance work.
+
+## S3 Closure Record
+
+S3 work delivered at 506260f026 and a6c851486a. Me lifecycle and intermittent sharing remain open for S11 comparison.
 
 [JFT review](../etc/evidence/t498-s3-jft.md) records the smaller resident image and the Win98 sharing failure. [Startup review](../etc/evidence/t498-s3-p2.md) records IOS preflight, discardable parsing and the guest follow-up.
 

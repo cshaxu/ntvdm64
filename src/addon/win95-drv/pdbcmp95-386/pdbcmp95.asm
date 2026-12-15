@@ -1,5 +1,9 @@
 ; Independently authored, identity-qualified CurrentPDB external adapter.
 ; No original instruction or DOS data-layout mutation.
+%ifdef W9XCORE
+segment _LTEXT
+pdb_control:
+%else
 bits 32
 %ifdef PDB_TEST
 org 200000h
@@ -10,6 +14,7 @@ org 200000h
 %endmacro
 segment _LTEXT public align=16 class=CODE use32
 control:
+%endif
  test eax,eax
  jnz .later
  pushad
@@ -595,7 +600,11 @@ debug_hex:
  popad
  ret
 
+%ifdef W9XCORE
+pdb_diagnostic:
+%else
 diagnostic:
+%endif
  push eax
 %ifdef PDB_TEST_API
  cmp dword [ebp+28],3
@@ -683,6 +692,9 @@ diagnostic:
  pop eax
  ret
 %endif
+%ifdef W9XCORE
+segment _LDATA
+%else
 segment _LDATA public align=16 class=DATA use32
 global pdbcmp95_ddb
 pdbcmp95_ddb:
@@ -693,6 +705,7 @@ pdbcmp95_ddb:
  db 'PDBCMP95'
  dd 010000000h
  dd control,diagnostic,diagnostic,0,0,0,0,0
+%endif
 previous_psp dd 0
 previous_area dd 0
 previous_thread dd 0
