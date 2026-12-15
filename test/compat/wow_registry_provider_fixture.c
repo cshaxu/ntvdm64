@@ -14,6 +14,14 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
 #include "compat/wow_registry_binding.c"
 static HANDLE start_event;
 static HKEY native_key, token;
+static BOOL single_value(DWORD bytes)
+{
+    DWORD children, values, name_max, data_max;
+    return ntvdm_shadow_reg_query_info_key(native_key,NULL,NULL,NULL,&children,NULL,NULL,
+        &values,&name_max,&data_max,NULL,NULL)==ERROR_SUCCESS &&
+        !children && values==1 && name_max==1 && data_max==bytes;
+}
+
 static DWORD WINAPI reader(void *argument)
 {
     unsigned i;
@@ -34,7 +42,7 @@ static DWORD WINAPI writer(void *argument)
     if (WaitForSingleObject(start_event,5000)!=WAIT_OBJECT_0) return 3;
     for(i=0;i<32;++i) {
         HKEY temporary;
-        const char *value=i%2 ? "A" : "BBBBBBBB";
+        const char *value=i%2 ? "BBBBBBBB" : "A";
         if(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Concurrent",&temporary) ||
             ntvdm_shadow_reg_set_value_ex(temporary,"V",0,REG_SZ,(const BYTE *)value,(DWORD)strlen(value)+1) ||
             ntvdm_shadow_reg_close_key(temporary)) return 4;
@@ -60,6 +68,7 @@ int main(int argc,char **argv)
         if(ntvdm_shadow_reg_open_key_ex(HKEY_CLASSES_ROOT,"Absent",0,KEY_QUERY_VALUE,&missing)
                 !=ERROR_FILE_NOT_FOUND || missing!=NULL)return 18;
     }
+    if(!single_value(2))return 19;
     start_event=CreateEventW(NULL,TRUE,FALSE,NULL); if(!start_event)return 9;
     for(i=0;i<4;++i) { threads[i]=CreateThread(NULL,0,reader,(void *)(ULONG_PTR)(i%2),0,NULL); if(!threads[i])return 10; }
     threads[4]=CreateThread(NULL,0,writer,NULL,0,NULL); if(!threads[4])return 10;
@@ -68,6 +77,7 @@ int main(int argc,char **argv)
     if(WaitForMultipleObjects(5,threads,TRUE,30000)!=WAIT_OBJECT_0)return 11;
     QueryPerformanceCounter(&end);
     for(i=0;i<5;++i) { GetExitCodeThread(threads[i],&code); CloseHandle(threads[i]); if(code)return 12; }
+    if(!single_value(9))return 20;
     __try {
         char value[32];
         (void)wow_registry_query_value_ex(token,"V",NULL,NULL,(BYTE *)value,(DWORD *)(ULONG_PTR)1);

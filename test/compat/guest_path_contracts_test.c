@@ -33,15 +33,12 @@ static BOOL narrow_path_contract(compat_guest_drives *owner)
     compat_guest_fs_bind(context);
     CHECK(compat_fs_SetCurrentDirectoryOem("C:\\sub"));
     CHECK(compat_fs_GetCurrentDirectoryOem(MAX_PATH,output)==6 && !strcmp(output,"C:\\sub"));
-    CHECK(compat_fs_GetCurrentDirectoryA(MAX_PATH,output)==6 && !strcmp(output,"C:\\sub"));
     length=compat_fs_GetFullPathNameOem("..\\probe.txt",0,NULL,&part);
     CHECK(length==13 && part==NULL);
     CHECK(compat_fs_GetFullPathNameOem("..\\probe.txt",2,small,&part)==length);
     CHECK(small[0]=='x' && small[1]=='y' && part==NULL);
     strcpy_s(output,MAX_PATH,"..\\probe.txt");
     CHECK(compat_fs_GetFullPathNameOem(output,MAX_PATH,output,&part)==12);
-    CHECK(!strcmp(output,"C:\\probe.txt") && part==output+3);
-    CHECK(compat_fs_GetFullPathNameA("..\\probe.txt",MAX_PATH,output,&part)==12);
     CHECK(!strcmp(output,"C:\\probe.txt") && part==output+3);
     CHECK(compat_fs_GetShortPathNameA("C:\\sub",output,MAX_PATH)==6);
     CHECK(!strcmp(output,"C:\\sub"));
@@ -123,17 +120,14 @@ static BOOL shared_map_contexts(compat_guest_drives *owner)
     CHECK(compat_guest_drives_resolve(second,L"C:probe.txt",&guest,&host)==0);
     CHECK(!wcscmp(guest,L"C:\\probe.txt"));
     compat_guest_drives_free(guest);guest=NULL;compat_guest_drives_free(host);host=NULL;
-    CHECK(compat_guest_drives_set_drive_directory(second,L"C:\\sub")==0);
+    CHECK(compat_guest_drives_set_directory(second,L"C:\\sub")==0);
+    CHECK(compat_guest_drives_set_directory(second,L"D:\\")==0);
+    CHECK(compat_guest_drives_set_directory(second,L"C:\\missing")!=0);
     CHECK(compat_guest_drives_get_directory(second,&guest)==0 && !wcscmp(guest,L"D:\\"));
     compat_guest_drives_free(guest);guest=NULL;
-    CHECK(compat_guest_drives_get_drive_directory(second,2,&guest)==0 && !wcscmp(guest,L"C:\\sub"));
-    compat_guest_drives_free(guest);guest=NULL;
-    CHECK(compat_guest_drives_set_drive_directory(second,L"C:\\missing")!=0);
-    CHECK(compat_guest_drives_select_drive(second,26)==ERROR_INVALID_PARAMETER);
-    CHECK(compat_guest_drives_select_drive(second,2)==0);
-    CHECK(compat_guest_drives_resolve(second,L"probe.txt",&guest,&host)==0);
+    CHECK(compat_guest_drives_resolve(second,L"C:probe.txt",&guest,&host)==0);
     CHECK(!wcscmp(guest,L"C:\\sub\\probe.txt"));
-    puts("per-drive-update-preserves-default-and-failure-preserves-directory=PASS");
+    puts("failed-set-preserves-default-and-drive-relative-path=PASS");
     puts("shared-map-independent-cwd-and-parent-context-retirement=PASS");
     result=TRUE;
 done:
@@ -229,7 +223,7 @@ static BOOL ansi_fs_contract(compat_guest_drives *owner)
     CHECK(compat_guest_drives_clone_context(owner,&context)==0);
     compat_guest_fs_bind(context);
     CHECK(compat_fs_CreateDirectoryA("C:\\ANSITEST",NULL));
-    CHECK(compat_fs_SetCurrentDirectoryA("C:\\ANSITEST"));
+    CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\ANSITEST"));
     for(mode=0;mode<2;++mode){
         if(mode)SetFileApisToOEM();else SetFileApisToANSI();
         /* Construct the Unicode witness from the selected code page, rather
@@ -241,13 +235,13 @@ static BOOL ansi_fs_contract(compat_guest_drives *owner)
         CHECK(file!=INVALID_HANDLE_VALUE && WriteFile(file,"ANSI",4,&count,NULL) && count==4);
         CloseHandle(file);file=INVALID_HANDLE_VALUE;
         CHECK(compat_fs_GetFileAttributesW(guest_path)!=INVALID_FILE_ATTRIBUTES);
-        CHECK(compat_fs_MoveFileExA(narrow,"renamed.txt",0));
+        CHECK(compat_fs_MoveFileExW(wide,L"renamed.txt",0));
         CHECK(compat_fs_GetFileAttributesA("renamed.txt")!=INVALID_FILE_ATTRIBUTES);
-        CHECK(compat_fs_SetFileAttributesA("renamed.txt",FILE_ATTRIBUTE_NORMAL));
+        CHECK(compat_fs_SetFileAttributesW(L"renamed.txt",FILE_ATTRIBUTE_NORMAL));
         CHECK(compat_fs_DeleteFileA("renamed.txt"));
     }
-    CHECK(compat_fs_SetCurrentDirectoryA("C:\\"));
-    CHECK(compat_fs_RemoveDirectoryA("C:\\ANSITEST"));
+    CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\"));
+    CHECK(compat_fs_RemoveDirectoryW(L"C:\\ANSITEST"));
     puts("ansi-oem-file-api-mode-common-wide-file-identity=PASS");
     result=TRUE;
 done:
@@ -305,7 +299,7 @@ static BOOL bound_fs_contract(compat_guest_drives *owner)
     find=compat_fs_FindFirstFileW(L"*.TXT",&data);
     CHECK(find!=INVALID_HANDLE_VALUE && !wcscmp(data.cFileName,L"RENAMED.TXT"));
     FindClose(find);find=INVALID_HANDLE_VALUE;
-    CHECK(compat_fs_GetFullPathNameW(L"RENAMED.TXT",128,path,NULL)>0);
+    CHECK(compat_fs_RtlGetFullPathName_U(L"RENAMED.TXT",sizeof(path),path,NULL)>0);
     CHECK(!wcscmp(path,L"C:\\ABITEST\\RENAMED.TXT"));
     CHECK(compat_fs_SetFileAttributesW(path,FILE_ATTRIBUTE_READONLY));
     CHECK(!compat_fs_DeleteFileW(path) && GetLastError()==ERROR_ACCESS_DENIED);
@@ -315,7 +309,9 @@ static BOOL bound_fs_contract(compat_guest_drives *owner)
     CHECK(compat_fs_RemoveDirectoryW(L"C:\\ABITEST"));
     CHECK(GetCurrentDirectoryW(32768,after) && !wcscmp(before,after));
     compat_guest_fs_bind(NULL);
-    CHECK(compat_fs_GetCurrentDirectoryW(32768,after) && !wcscmp(before,after));
+    CHECK(compat_fs_RtlGetFullPathName_U(L".",sizeof(after),after,NULL)==
+        GetFullPathNameW(L".",32768,before,NULL)*sizeof(WCHAR));
+    CHECK(!wcscmp(before,after));
     CHECK(compat_fs_GetLogicalDrives()==GetLogicalDrives());
     CHECK(compat_fs_RtlGetFullPathName_U(L"native-relative.txt",sizeof(after),after,NULL)==
         GetFullPathNameW(L"native-relative.txt",32768,before,NULL)*sizeof(WCHAR));
@@ -365,9 +361,7 @@ static BOOL selection_contract(compat_guest_drives *owner)
         REJECT(compat_fs_FindFirstFileW(NULL,&data),INVALID_HANDLE_VALUE);
         REJECT(compat_fs_MoveFileW(NULL,NULL),FALSE);
         REJECT(compat_fs_MoveFileExW(NULL,NULL,0),FALSE);
-        REJECT(compat_fs_GetFullPathNameW(L"C:\\",256,wide,NULL),0);
         REJECT(compat_fs_GetShortPathNameW(L"C:\\",wide,256),0);
-        REJECT(compat_fs_GetCurrentDirectoryW(256,wide),0);
         REJECT(compat_fs_SetCurrentDirectoryW(NULL),FALSE);
         REJECT(compat_fs_GetDriveTypeW(L"C:\\"),DRIVE_UNKNOWN);
         REJECT(compat_fs_GetLogicalDrives(),0);
@@ -377,14 +371,11 @@ static BOOL selection_contract(compat_guest_drives *owner)
         REJECT(compat_fs_GetTempFileNameA("C:\\","tmp",1,narrow),0);
         {
             LPSTR part=(LPSTR)1;
-            REJECT(compat_fs_GetFullPathNameA("C:\\",256,narrow,&part),0);
-            CHECK(!part);
-            part=(LPSTR)1;
             REJECT(compat_fs_GetFullPathNameOem("C:\\",256,narrow,&part),0);
             CHECK(!part);
         }
         REJECT(compat_fs_GetShortPathNameA("C:\\",narrow,256),0);
-        REJECT(compat_fs_GetCurrentDirectoryA(256,narrow),0);
+        REJECT(compat_fs_GetCurrentDirectoryOem(256,narrow),0);
         REJECT(compat_fs_RtlGetFullPathName_U(L"C:\\",sizeof(wide),wide,NULL),0);
         REJECT(compat_fs_QueryDosDeviceW(L"C:",wide,256),0);
         {
@@ -401,12 +392,12 @@ static BOOL selection_contract(compat_guest_drives *owner)
     CHECK(compat_fs_GetFileAttributesW(NULL)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_INVALID_STATE);
     CHECK(selection_native_opens==0);
     test.context=owner;
-    CHECK(compat_fs_GetFullPathNameW(L"C:\\",256,wide,NULL)==3 && !wcscmp(wide,L"C:\\"));
+    CHECK(compat_fs_RtlGetFullPathName_U(L"C:\\",sizeof(wide),wide,NULL)==3*sizeof(WCHAR) && !wcscmp(wide,L"C:\\"));
     test.calls=0;
-    CHECK(compat_fs_GetFullPathNameA("C:\\sub",256,narrow,NULL)==6);
+    CHECK(compat_fs_GetFullPathNameOem("C:\\sub",256,narrow,NULL)==6);
     CHECK(!strcmp(narrow,"C:\\sub") && test.calls==1);
     CHECK(compat_fs_GetShortPathNameA("C:\\sub",narrow,256)==6 && test.calls==2);
-    CHECK(compat_fs_GetCurrentDirectoryA(256,narrow) && test.calls==3);
+    CHECK(compat_fs_GetCurrentDirectoryOem(256,narrow) && test.calls==3);
     CHECK(compat_fs_GetTempFileNameA("C:\\sub","tmp",0x1234,narrow)==0x1234 && test.calls==4);
     CHECK(!compat_guest_fs_raw_disk_allowed(2) && GetLastError()==ERROR_NOT_SUPPORTED);
     CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);

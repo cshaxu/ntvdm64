@@ -333,7 +333,7 @@ DWORD compat_guest_drives_resolve_pair(compat_guest_drives *drives,
     return error;
 }
 
-static DWORD set_directory(compat_guest_drives *drives,PCWSTR input,BOOL select_drive)
+DWORD compat_guest_drives_set_directory(compat_guest_drives *drives,PCWSTR input)
 {
     PWSTR guest=NULL,host=NULL;
     DWORD error,attributes;
@@ -346,7 +346,7 @@ static DWORD set_directory(compat_guest_drives *drives,PCWSTR input,BOOL select_
         else if(!(attributes&FILE_ATTRIBUTE_DIRECTORY))error=ERROR_DIRECTORY;
         else {
             unsigned index=(unsigned)letter(guest[0]);
-            if(select_drive)drives->current=index;
+            drives->current=index;
             compat_guest_drives_free(drives->cwd[index]);
             drives->cwd[index]=guest;guest=NULL;
         }
@@ -354,45 +354,6 @@ static DWORD set_directory(compat_guest_drives *drives,PCWSTR input,BOOL select_
     compat_guest_drives_free(guest);compat_guest_drives_free(host);
     LeaveCriticalSection(&drives->lock);
     return error;
-}
-
-DWORD compat_guest_drives_set_directory(compat_guest_drives *drives,PCWSTR input)
-{
-    return set_directory(drives,input,TRUE);
-}
-
-DWORD compat_guest_drives_set_drive_directory(compat_guest_drives *drives,PCWSTR input)
-{
-    /* An explicit drive avoids updating an unintended drive through ambient CWD. */
-    if(!input || !input[0] || input[1]!=L':' || letter(input[0])<0)
-        return ERROR_INVALID_PARAMETER;
-    return set_directory(drives,input,FALSE);
-}
-
-DWORD compat_guest_drives_select_drive(compat_guest_drives *drives,unsigned index)
-{
-    DWORD mask;
-    if(!drives || index>=26)return ERROR_INVALID_PARAMETER;
-    mask=compat_guest_drives_logical_mask(drives);
-    if(!mask)return GetLastError();
-    if(!(mask&(1u<<index)))return ERROR_INVALID_DRIVE;
-    EnterCriticalSection(&drives->lock);
-    drives->current=index;
-    LeaveCriticalSection(&drives->lock);
-    return 0;
-}
-
-DWORD compat_guest_drives_get_drive_directory(compat_guest_drives *drives,
-    unsigned index,PWSTR *output)
-{
-    if(!output)return ERROR_INVALID_PARAMETER;
-    *output=NULL;
-    if(!drives || index>=26)return ERROR_INVALID_PARAMETER;
-    *output=buffer();if(!*output)return ERROR_NOT_ENOUGH_MEMORY;
-    EnterCriticalSection(&drives->lock);
-    wcscpy_s(*output,PATH_CAP,drives->cwd[index]);
-    LeaveCriticalSection(&drives->lock);
-    return 0;
 }
 
 DWORD compat_guest_drives_get_directory(compat_guest_drives *drives,PWSTR *output)

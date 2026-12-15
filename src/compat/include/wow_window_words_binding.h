@@ -138,10 +138,6 @@ BOOL WINAPI wow_window_words_project_relation_changes(ULONG,
 BOOL WINAPI wow_window_words_project_field_changes(ULONG,
     const struct mvdm_softpc_wow_window_observation *, ULONG,
     const struct mvdm_softpc_wow_window_field_update *);
-/* Caller owns execution. Commit prepared fields to the guest generation and
- * any already-existing host storage together; never create host projections. */
-BOOL WINAPI wow_window_words_publish_fields(ULONG,
-    const struct mvdm_softpc_wow_window_field_update *);
 /* Retained binding required. Protects only synchronous strName readers;
  * never call USER, refresh, application code or release the binding while
  * held. NULL acquires no lock. Original GETTEXT/LENGTH consumer wiring is
@@ -159,13 +155,6 @@ BOOL WINAPI wow_window_words_refresh(HWND, wow_window_words_binding *);
  * control carriers reuse this sample instead of a second query. */
 BOOL WINAPI wow_window_words_refresh_info(HWND, wow_window_words_binding *,
     WINDOWINFO *, DWORD *);
-/* Same-process, full-HWND observation after the existing graph transaction
- * validates/commits. Reuses its rectangles/styles/numeric child ID without
- * resampling them. Module identity also comes from that committed sample;
- * zero is a valid captured value. control_id is data, not a menu pointer.
- * An unenrolled native window is a no-op; no creation or guest write. */
-BOOL WINAPI wow_window_words_refresh_observed(HWND, const WINDOWINFO *,
-    DWORD control_id, DWORD module);
 /* Prepare all enrolled local scalar/name observations before committing the
  * existing page-domain graph. Caller holds the existing USER execution owner.
  * This is transaction scratch, not a new registry or host relationship owner. */

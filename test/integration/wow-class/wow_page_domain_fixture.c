@@ -735,6 +735,7 @@ static void verify_message_window_operands(void)
     bounds.lppos = &position;
     BORROW_CHECK(!wow_user_message_window_roots(WM_NCCALCSIZE, 0, (LPARAM)&bounds, roots));
     BORROW_CHECK(wow_user_message_window_roots(WM_NCCALCSIZE, 1, (LPARAM)&bounds, roots) == 2);
+    BORROW_CHECK(!wow_user_message_window_roots(WM_GETDLGCODE, 0, 0, roots));
     nested.hwnd = first; nested.message = WM_COMMAND; nested.lParam = (LPARAM)second;
     BORROW_CHECK(wow_user_message_window_roots(WM_GETDLGCODE, 0, (LPARAM)&nested, roots) == 2 && roots[1] == second);
     nested.message = WM_GETDLGCODE; nested.lParam = 1; /* Never recursively dereference. */
@@ -745,6 +746,8 @@ static void verify_message_window_operands(void)
     BORROW_CHECK(wow_user_queue_window_roots(&nested, roots) == 1); /* No lp=1 dereference. */
     nested.message = WM_DDE_ACK; nested.wParam = (WPARAM)second;
     BORROW_CHECK(wow_user_queue_window_roots(&nested, roots) == 2 && roots[1] == second);
+    BORROW_CHECK(wow_user_message_window_roots(WM_GETDLGCODE, 0, (LPARAM)&nested, roots) == 2 &&
+        roots[0] == first && roots[1] == second);
     next.hwndNext = second;
     BORROW_CHECK(wow_user_message_return_roots(WM_NEXTMENU, 0, (LPARAM)&next, 0, roots) == 1 && roots[0] == second);
     BORROW_CHECK(wow_user_message_return_roots(WM_MDIGETACTIVE, 0, 0, (LRESULT)first, roots) == 1 && roots[0] == first);
@@ -5941,6 +5944,299 @@ static BOOL verify_client_context_projection(ULONG teb, HWND window, ULONG backi
     return TRUE;
 }
 
+static const char *verify_menu_external_edge(uint32_t teb, uint32_t handles)
+{
+    const char *stage;
+    mvdm_softpc_wow_menu_observation rows[2] = {
+        {0x98760004u, 0u, 0u, 0u, 1u},
+        {0x98760003u, 0u, 0u, 1u, 0u}
+    };
+    mvdm_softpc_wow_menu_query_item item = {0u, 0u, 4u, 0x98760004u};
+    ULONG parent, child, items, delta = c_sas_dw_at(teb + 0x60u);
+    stage = "guest-menu-external-edge-withdrawal";
+    if (!mvdm_softpc_wow_page_domain_publish_menus(2, rows, 1, &item)) return stage;
+    parent = c_sas_dw_at(handles + 3u * 16u) - delta;
+    child = c_sas_dw_at(handles + 4u * 16u);
+    items = c_sas_dw_at(parent + 52u) - delta;
+    if (c_sas_dw_at(items + 12u) != child ||
+            !mvdm_softpc_wow_page_domain_retire_menu(0x98760004u) ||
+            c_sas_dw_at(items + 12u) != 0u ||
+            !mvdm_softpc_wow_page_domain_retire_menu(0x98760003u)) return stage;
+    fprintf(stderr, "WOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\n");
+    return NULL;
+}
+
+static const char *verify_window_link_lifetime(uint32_t teb, uint32_t handles)
+{
+    const char *stage;
+    mvdm_softpc_wow_window_links links[4] = {
+        { 0u, 0u, 0u, 0x23450002u, 0u },
+        { 0x23450002u, 0u, 0u, 0x34560005u, 0u },
+        { 0x34560005u, 0x34560006u, 0x23450002u, 0u, 0u },
+        { 0x34560006u, 0u, 0x23450002u, 0u, 0x23450002u }
+    };
+    ULONG delta = c_sas_dw_at(teb + 0x60u);
+    ULONG parent = c_sas_dw_at(handles + 32u) - delta;
+    ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
+    ULONG root = c_sas_dw_at(handles + LOWORD(native_desktop) * 16u) - delta;
+    ULONG child, sibling, retired = 0u;
+    mvdm_softpc_wow_window_observation retained_view;
+    ULONG relation_backing;
+    links[0].window = links[1].parent = native_desktop;
+    stage = "window-links-publication";
+    if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
+        !mvdm_softpc_wow_page_domain_publish_handle(6u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
+        !mvdm_softpc_wow_page_domain_publish_window_links(4u, links)) return stage;
+    child = c_sas_dw_at(parent + 56u) - c_sas_dw_at(parent + 16u) + parent;
+    sibling = c_sas_dw_at(child + 44u) - c_sas_dw_at(child + 16u) + child;
+    if (c_sas_dw_at(child) != 0x34560005u || c_sas_dw_at(sibling) != 0x34560006u ||
+        c_sas_dw_at(child + 52u) != parent + delta ||
+        c_sas_dw_at(sibling + 60u) != parent + delta ||
+        c_sas_dw_at(parent + 52u) != root + delta) return stage;
+    stage = "window-view-borrow";
+    if (mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
+        mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
+        mvdm_softpc_wow_page_domain_borrow_window(0x34560006u) != sibling ||
+        mvdm_softpc_wow_page_domain_borrow_window(0x99990005u)) return stage;
+    stage = "window-links-failure-atomicity";
+    relation_backing = 0x12345678u;
+    if (!mvdm_softpc_wow_page_domain_borrow_window_relation(child, 0, &relation_backing) ||
+            relation_backing != sibling ||
+            !mvdm_softpc_wow_page_domain_release_window(relation_backing) ||
+            !mvdm_softpc_wow_page_domain_borrow_window_relation(child, 1, &relation_backing) ||
+            relation_backing != parent ||
+            !mvdm_softpc_wow_page_domain_release_window(relation_backing) ||
+            !mvdm_softpc_wow_page_domain_borrow_window_relation(child, 2, &relation_backing) ||
+            relation_backing) return stage;
+    relation_backing = 0x12345678u;
+    if (mvdm_softpc_wow_page_domain_borrow_window_relation(child, 4, &relation_backing) ||
+            relation_backing != 0x12345678u) return stage;
+    if (!mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
+            retained_view.links.window != 0x34560005u ||
+            retained_view.links.parent != 0x23450002u ||
+            retained_view.links.next != 0x34560006u) return stage;
+    links[0].child = 0u; /* Earlier valid change must not commit on failure. */
+    links[3].owner = 0x98760002u; /* Full generation, not just slot. */
+    if (mvdm_softpc_wow_page_domain_publish_window_links(4u, links) ||
+        c_sas_dw_at(root + 56u) != parent + delta ||
+        c_sas_dw_at(sibling + 60u) != parent + delta ||
+        mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
+        mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) return stage;
+    stage = "window-links-update-and-retire";
+    /* Represent original pre-link creation: a parent backpointer does
+     * not require membership in that parent's child list yet. */
+    links[1].child = 0u;
+    links[2].next = 0u;
+    links[3].owner = 0u;
+    if (!mvdm_softpc_wow_page_domain_publish_window_links(4u, links) ||
+        c_sas_dw_at(parent + 56u) != 0u ||
+        c_sas_dw_at(child + 52u) != parent + delta ||
+        !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL) ||
+        !mvdm_softpc_wow_page_domain_retire_handle(6u, &retired)) return stage;
+    if (retired != sibling || c_sas_dw_at(retired + 44u) != 0u ||
+        c_sas_dw_at(retired + 52u) != root + delta ||
+        c_sas_dw_at(retired + 56u) != 0u ||
+        c_sas_dw_at(retired + 60u) != 0u ||
+        !mvdm_softpc_wow_page_domain_release_retained_window(retired) ||
+        c_sas_dw_at(retired) != 0x34560006u ||
+        !mvdm_softpc_wow_page_domain_release_window(retired)) return stage;
+    stage = "window-links-reused-slot";
+    if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3457u, 1u, 0u, 0u, 0u, NULL)) return stage;
+    /* A retained old generation must not resolve the newly reused slot.
+     * Its terminal links come from the existing withdrawal owner. */
+    if (!mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
+            retained_view.links.window != 0x34560005u ||
+            retained_view.links.parent != native_desktop ||
+            retained_view.links.next || retained_view.links.child ||
+            retained_view.links.owner) return stage;
+    if (c_sas_dw_at(handles + 5u * 16u) - delta == child ||
+        c_sas_dw_at(child) != 0x34560005u ||
+        !mvdm_softpc_wow_page_domain_release_window(child) ||
+        c_sas_dw_at(child) != 0x34560005u ||
+        !mvdm_softpc_wow_page_domain_release_window(child) ||
+        mvdm_softpc_wow_page_domain_release_window(child)) return stage;
+    retained_view.links.window = 0x12345678u;
+    if (mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
+            retained_view.links.window != 0x12345678u) return stage;
+    links[1].child = 0x34560005u;
+    if (mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
+        c_sas_dw_at(parent + 56u) != 0u) return stage;
+    links[1].child = 0x34570005u;
+    if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links)) return stage;
+    links[1].child = links[1].parent = 0u;
+    if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
+        !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) return stage;
+    /* The desktop is the only remaining incoming reference to parent.
+     * It is stored outside the ordinary window-borrow list. */
+    stage = "desktop-only-incoming-edge";
+    links[0].child = 0x23450002u;
+    links[1].parent = native_desktop;
+    if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
+        mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
+        c_sas_dw_at(root + 56u) != parent + delta) return stage;
+    links[0].child = links[1].parent = 0u;
+    if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links)) return stage;
+    fprintf(stderr, "WOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\n");
+    fprintf(stderr, "WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\n");
+    return NULL;
+}
+
+static const char *verify_retained_window_class(void)
+{
+    const char *stage;
+    ULONG sample_class, sample, retained = 0;
+    mvdm_softpc_wow_window_words_view initial = {0}, view;
+    static const char sample_name[] = "Borrowed class";
+    initial.module16 = 0x1234;
+    stage = "window-view-retained-class";
+    sample_class = mvdm_softpc_wow_page_domain_publish_named_class(
+        0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
+        sample_name, sizeof(sample_name));
+    if (!sample_class ||
+        !mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4567u,
+            1u, 0u, 0u, sample_class, &initial)) return stage;
+    sample = mvdm_softpc_wow_page_domain_borrow_window(0x45670007u);
+    if (!sample ||
+        !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
+        memcmp(&initial, &view, sizeof(view)) ||
+        !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
+        sample != retained ||
+        !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
+        memcmp(&initial, &view, sizeof(view)) ||
+        mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
+        !mvdm_softpc_wow_page_domain_release_window(sample) ||
+        mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
+        !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
+        mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
+        mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
+        memcmp(&initial, &view, sizeof(view)) ||
+        !mvdm_softpc_wow_page_domain_retire_class(sample_class)) return stage;
+    /* Retained ownership alone must also be registered and validated. */
+    if (!mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4568u,
+            1u, 0u, 0u, 0u, NULL) ||
+        !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
+        !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
+        mvdm_softpc_wow_page_domain_release_retained_window(retained)) return stage;
+    fprintf(stderr, "WOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\n");
+    return NULL;
+}
+
+static const char *verify_menu_graph_lifetime(uint32_t teb, uint32_t handles)
+{
+    const char *stage;
+    mvdm_softpc_wow_menu_query_item leaf = { 0u, MF_CHECKED, 7u, 0u };
+    mvdm_softpc_wow_menu_query_item entries[2] = {
+        { 0u, 0u, 4u, 0x45670004u }, { MF_SEPARATOR, MF_DISABLED, 8u, 0u }
+    };
+    ULONG child_menu, root_menu, root_client, item_array, window_client;
+    ULONG delta = c_sas_dw_at(teb + 0x60u);
+    stage = "guest-menu-graph-publication";
+    child_menu = mvdm_softpc_wow_page_domain_publish_menu(0x45670004u,
+        0x4321u, 1u, &leaf);
+    root_menu = mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
+        0x4321u, 2u, entries);
+    if (!child_menu || !root_menu) return stage;
+    root_client = root_menu - delta;
+    item_array = c_sas_dw_at(root_client + 52u) - delta;
+    window_client = c_sas_dw_at(handles + 32u) - delta;
+    stage = "guest-menu-unchanged-publication";
+    if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
+            0x4321u, 2u, entries) != root_menu ||
+            c_sas_dw_at(root_client + 52u) != item_array + delta) return stage;
+    if (!child_menu || !root_menu || c_sas_dw_at(root_client) != 0x45670003u ||
+            c_sas_dw_at(root_client + 16u) != root_menu ||
+            c_sas_dw_at(root_client + 8u) != 0x4321u ||
+            c_sas_dw_at(root_client + 32u) != 2u ||
+            c_sas_dw_at(item_array + 12u) != child_menu ||
+            c_sas_dw_at(item_array + 76u) != MF_SEPARATOR ||
+            c_sas_dw_at(item_array + 80u) != MF_DISABLED ||
+            c_sas_dw_at(handles + 48u) != root_menu ||
+            c_sas_dw_at(handles + 56u) != 0x45670002u ||
+            !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
+            c_sas_dw_at(window_client + 120u) != root_menu) return stage;
+    stage = "guest-menu-incoming-reference-retention";
+    {
+        ULONG original_style = c_sas_dw_at(window_client + 32u);
+        /* Synthetic carrier WND, not a live guest window: preserve the
+         * original TestwndChild distinction for a nonempty menu edge. */
+        c_sas_storedw(window_client + 32u,
+            original_style | WS_CHILD | WS_POPUP);
+        stage = "guest-menu-mixed-style-reference-retention";
+        if (!mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
+                mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
+                GetLastError() != ERROR_BUSY ||
+                c_sas_dw_at(window_client + 120u) != root_menu ||
+                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
+                c_sas_dw_at(window_client + 120u) != 0u ||
+                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u))
+            return stage;
+        c_sas_storedw(window_client + 32u, original_style);
+    }
+    stage = "guest-menu-incoming-reference-retention";
+    if (mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
+            GetLastError() != ERROR_BUSY ||
+            mvdm_softpc_wow_page_domain_retire_menu(0x45670004u) ||
+            GetLastError() != ERROR_BUSY ||
+            c_sas_dw_at(handles + 48u) != root_menu ||
+            c_sas_dw_at(root_client + 32u) != 2u ||
+            c_sas_dw_at(item_array + 12u) != child_menu ||
+            c_sas_dw_at(window_client + 120u) != root_menu) return stage;
+    stage = "guest-menu-rejection-preserves-graph";
+    entries[0].submenu = 0x98760004u; /* stale identity, same slot */
+    if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 2u, entries) ||
+            mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 1u, 0u, NULL) ||
+            mvdm_softpc_wow_page_domain_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
+            mvdm_softpc_wow_page_domain_publish_menu(0x23450002u, 0x4321u, 0u, NULL) ||
+            mvdm_softpc_wow_page_domain_publish_handle(3u, 0x4567u, 1u, 0u, 0u, 0u, NULL) ||
+            mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 0x4000000u, entries) ||
+            mvdm_softpc_wow_page_domain_window_menu(0x98760002u, 0x45670003u) ||
+            mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x98760003u) ||
+            c_sas_dw_at(root_client + 32u) != 2u ||
+            c_sas_dw_at(root_client + 52u) != item_array + delta ||
+            c_sas_dw_at(item_array + 12u) != child_menu) return stage;
+    entries[0].submenu = 0x45670003u;
+    if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
+            0x4321u, 2u, entries) ||
+            c_sas_dw_at(item_array + 12u) != child_menu) return stage;
+    {
+        mvdm_softpc_wow_menu_observation trees[2] = {
+            {0x45670004u, 0x4321u, 0u, 1u}, {0x45670003u, 0x4321u, 1u, 1u}
+        };
+        mvdm_softpc_wow_menu_query_item batch[2] = {
+            {0u, MF_DISABLED, 17u, 0u}, {0u, 0u, 4u, 0x98760004u}
+        };
+        ULONG child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
+        stage = "guest-menu-whole-tree-rollback";
+        if (mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch) ||
+                c_sas_dw_at(child_items + 8u) != 7u ||
+                c_sas_dw_at(root_client + 52u) != item_array + delta) return stage;
+        batch[1].submenu = 0x45670004u;
+        stage = "guest-menu-whole-tree-commit";
+        if (!mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch)) return stage;
+        child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
+        item_array = c_sas_dw_at(root_client + 52u) - delta;
+        if (c_sas_dw_at(child_items + 8u) != 17u ||
+                c_sas_dw_at(item_array + 12u) != child_menu) return stage;
+    }
+    stage = "guest-menu-update-and-detach";
+    /* Detached submenu remains independently published, as RemoveMenu
+     * requires. This fixture checks carrier lifetime, not native policy. */
+    if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 0u, NULL)
+                != root_menu || c_sas_dw_at(root_client + 32u) != 0u ||
+            c_sas_dw_at(root_client + 52u) != 0u ||
+            c_sas_dw_at(child_menu - delta) != 0x45670004u ||
+            !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
+            c_sas_dw_at(window_client + 120u) != 0u ||
+            !mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
+            !mvdm_softpc_wow_page_domain_retire_menu(0x45670004u)) return stage;
+    stage = "guest-menu-slot-reuse";
+    if (!mvdm_softpc_wow_page_domain_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
+            mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
+            !mvdm_softpc_wow_page_domain_retire_menu(0x98760003u) ||
+            c_sas_dw_at(handles + 56u) != 0x00010000u) return stage;
+    return NULL;
+}
+
 static int run_fixture(void)
 {
     session owner;
@@ -6247,284 +6543,14 @@ static int run_fixture(void)
         if (c_sas_dw_at(server_window) != 0x23450002u)
             goto guest_window_failure;
     }
-    {
-        mvdm_softpc_wow_menu_observation rows[2] = {
-            {0x98760004u, 0u, 0u, 0u, 1u},
-            {0x98760003u, 0u, 0u, 1u, 0u}
-        };
-        mvdm_softpc_wow_menu_query_item item = {0u, 0u, 4u, 0x98760004u};
-        ULONG parent, child, items, delta = c_sas_dw_at(teb + 0x60u);
-        stage = "guest-menu-external-edge-withdrawal";
-        if (!mvdm_softpc_wow_page_domain_publish_menus(2, rows, 1, &item)) goto done;
-        parent = c_sas_dw_at(handles + 3u * 16u) - delta;
-        child = c_sas_dw_at(handles + 4u * 16u);
-        items = c_sas_dw_at(parent + 52u) - delta;
-        if (c_sas_dw_at(items + 12u) != child ||
-                !mvdm_softpc_wow_page_domain_retire_menu(0x98760004u) ||
-                c_sas_dw_at(items + 12u) != 0u ||
-                !mvdm_softpc_wow_page_domain_retire_menu(0x98760003u)) goto done;
-        fprintf(stderr, "WOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\n");
-    }
-    stage = "guest-window-retirement";
-    {
-        mvdm_softpc_wow_window_links links[4] = {
-            { 0u, 0u, 0u, 0x23450002u, 0u },
-            { 0x23450002u, 0u, 0u, 0x34560005u, 0u },
-            { 0x34560005u, 0x34560006u, 0x23450002u, 0u, 0u },
-            { 0x34560006u, 0u, 0x23450002u, 0u, 0x23450002u }
-        };
-        ULONG delta = c_sas_dw_at(teb + 0x60u);
-        ULONG parent = c_sas_dw_at(handles + 32u) - delta;
-        ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
-        ULONG root = c_sas_dw_at(handles + LOWORD(native_desktop) * 16u) - delta;
-        ULONG child, sibling, retired = 0u;
-        mvdm_softpc_wow_window_observation retained_view;
-        ULONG relation_backing;
-        links[0].window = links[1].parent = native_desktop;
-        stage = "window-links-publication";
-        if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
-            !mvdm_softpc_wow_page_domain_publish_handle(6u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
-            !mvdm_softpc_wow_page_domain_publish_window_links(4u, links)) goto done;
-        child = c_sas_dw_at(parent + 56u) - c_sas_dw_at(parent + 16u) + parent;
-        sibling = c_sas_dw_at(child + 44u) - c_sas_dw_at(child + 16u) + child;
-        if (c_sas_dw_at(child) != 0x34560005u || c_sas_dw_at(sibling) != 0x34560006u ||
-            c_sas_dw_at(child + 52u) != parent + delta ||
-            c_sas_dw_at(sibling + 60u) != parent + delta ||
-            c_sas_dw_at(parent + 52u) != root + delta) goto done;
-        stage = "window-view-borrow";
-        if (mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
-            mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
-            mvdm_softpc_wow_page_domain_borrow_window(0x34560006u) != sibling ||
-            mvdm_softpc_wow_page_domain_borrow_window(0x99990005u)) goto done;
-        stage = "window-links-failure-atomicity";
-        relation_backing = 0x12345678u;
-        if (!mvdm_softpc_wow_page_domain_borrow_window_relation(child, 0, &relation_backing) ||
-                relation_backing != sibling ||
-                !mvdm_softpc_wow_page_domain_release_window(relation_backing) ||
-                !mvdm_softpc_wow_page_domain_borrow_window_relation(child, 1, &relation_backing) ||
-                relation_backing != parent ||
-                !mvdm_softpc_wow_page_domain_release_window(relation_backing) ||
-                !mvdm_softpc_wow_page_domain_borrow_window_relation(child, 2, &relation_backing) ||
-                relation_backing) goto done;
-        relation_backing = 0x12345678u;
-        if (mvdm_softpc_wow_page_domain_borrow_window_relation(child, 4, &relation_backing) ||
-                relation_backing != 0x12345678u) goto done;
-        if (!mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
-                retained_view.links.window != 0x34560005u ||
-                retained_view.links.parent != 0x23450002u ||
-                retained_view.links.next != 0x34560006u) goto done;
-        links[0].child = 0u; /* Earlier valid change must not commit on failure. */
-        links[3].owner = 0x98760002u; /* Full generation, not just slot. */
-        if (mvdm_softpc_wow_page_domain_publish_window_links(4u, links) ||
-            c_sas_dw_at(root + 56u) != parent + delta ||
-            c_sas_dw_at(sibling + 60u) != parent + delta ||
-            mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
-            mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) goto done;
-        stage = "window-links-update-and-retire";
-        /* Represent original pre-link creation: a parent backpointer does
-         * not require membership in that parent's child list yet. */
-        links[1].child = 0u;
-        links[2].next = 0u;
-        links[3].owner = 0u;
-        if (!mvdm_softpc_wow_page_domain_publish_window_links(4u, links) ||
-            c_sas_dw_at(parent + 56u) != 0u ||
-            c_sas_dw_at(child + 52u) != parent + delta ||
-            !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL) ||
-            !mvdm_softpc_wow_page_domain_retire_handle(6u, &retired)) goto done;
-        if (retired != sibling || c_sas_dw_at(retired + 44u) != 0u ||
-            c_sas_dw_at(retired + 52u) != root + delta ||
-            c_sas_dw_at(retired + 56u) != 0u ||
-            c_sas_dw_at(retired + 60u) != 0u ||
-            !mvdm_softpc_wow_page_domain_release_retained_window(retired) ||
-            c_sas_dw_at(retired) != 0x34560006u ||
-            !mvdm_softpc_wow_page_domain_release_window(retired)) goto done;
-        stage = "window-links-reused-slot";
-        if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3457u, 1u, 0u, 0u, 0u, NULL)) goto done;
-        /* A retained old generation must not resolve the newly reused slot.
-         * Its terminal links come from the existing withdrawal owner. */
-        if (!mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
-                retained_view.links.window != 0x34560005u ||
-                retained_view.links.parent != native_desktop ||
-                retained_view.links.next || retained_view.links.child ||
-                retained_view.links.owner) goto done;
-        if (c_sas_dw_at(handles + 5u * 16u) - delta == child ||
-            c_sas_dw_at(child) != 0x34560005u ||
-            !mvdm_softpc_wow_page_domain_release_window(child) ||
-            c_sas_dw_at(child) != 0x34560005u ||
-            !mvdm_softpc_wow_page_domain_release_window(child) ||
-            mvdm_softpc_wow_page_domain_release_window(child)) goto done;
-        retained_view.links.window = 0x12345678u;
-        if (mvdm_softpc_wow_page_domain_read_window_view(child, &retained_view) ||
-                retained_view.links.window != 0x12345678u) goto done;
-        links[1].child = 0x34560005u;
-        if (mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
-            c_sas_dw_at(parent + 56u) != 0u) goto done;
-        links[1].child = 0x34570005u;
-        if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links)) goto done;
-        links[1].child = links[1].parent = 0u;
-        if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
-            !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) goto done;
-        /* The desktop is the only remaining incoming reference to parent.
-         * It is stored outside the ordinary window-borrow list. */
-        stage = "desktop-only-incoming-edge";
-        links[0].child = 0x23450002u;
-        links[1].parent = native_desktop;
-        if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links) ||
-            mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
-            c_sas_dw_at(root + 56u) != parent + delta) goto done;
-        links[0].child = links[1].parent = 0u;
-        if (!mvdm_softpc_wow_page_domain_publish_window_links(2u, links)) goto done;
-        fprintf(stderr, "WOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\n");
-        fprintf(stderr, "WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\n");
-    }
-    {
-        ULONG sample_class, sample, retained = 0;
-        mvdm_softpc_wow_window_words_view initial = {0}, view;
-        static const char sample_name[] = "Borrowed class";
-        initial.module16 = 0x1234;
-        stage = "window-view-retained-class";
-        sample_class = mvdm_softpc_wow_page_domain_publish_named_class(
-            0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
-            sample_name, sizeof(sample_name));
-        if (!sample_class ||
-            !mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4567u,
-                1u, 0u, 0u, sample_class, &initial)) goto done;
-        sample = mvdm_softpc_wow_page_domain_borrow_window(0x45670007u);
-        if (!sample ||
-            !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-            memcmp(&initial, &view, sizeof(view)) ||
-            !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
-            sample != retained ||
-            !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-            memcmp(&initial, &view, sizeof(view)) ||
-            mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
-            !mvdm_softpc_wow_page_domain_release_window(sample) ||
-            mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
-            !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-            mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-            mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-            memcmp(&initial, &view, sizeof(view)) ||
-            !mvdm_softpc_wow_page_domain_retire_class(sample_class)) goto done;
-        /* Retained ownership alone must also be registered and validated. */
-        if (!mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4568u,
-                1u, 0u, 0u, 0u, NULL) ||
-            !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
-            !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-            mvdm_softpc_wow_page_domain_release_retained_window(retained)) goto done;
-        fprintf(stderr, "WOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\n");
-    }
-    {
-        mvdm_softpc_wow_menu_query_item leaf = { 0u, MF_CHECKED, 7u, 0u };
-        mvdm_softpc_wow_menu_query_item entries[2] = {
-            { 0u, 0u, 4u, 0x45670004u }, { MF_SEPARATOR, MF_DISABLED, 8u, 0u }
-        };
-        ULONG child_menu, root_menu, root_client, item_array, window_client;
-        ULONG delta = c_sas_dw_at(teb + 0x60u);
-        stage = "guest-menu-graph-publication";
-        child_menu = mvdm_softpc_wow_page_domain_publish_menu(0x45670004u,
-            0x4321u, 1u, &leaf);
-        root_menu = mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
-            0x4321u, 2u, entries);
-        if (!child_menu || !root_menu) goto done;
-        root_client = root_menu - delta;
-        item_array = c_sas_dw_at(root_client + 52u) - delta;
-        window_client = c_sas_dw_at(handles + 32u) - delta;
-        stage = "guest-menu-unchanged-publication";
-        if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
-                0x4321u, 2u, entries) != root_menu ||
-                c_sas_dw_at(root_client + 52u) != item_array + delta) goto done;
-        if (!child_menu || !root_menu || c_sas_dw_at(root_client) != 0x45670003u ||
-                c_sas_dw_at(root_client + 16u) != root_menu ||
-                c_sas_dw_at(root_client + 8u) != 0x4321u ||
-                c_sas_dw_at(root_client + 32u) != 2u ||
-                c_sas_dw_at(item_array + 12u) != child_menu ||
-                c_sas_dw_at(item_array + 76u) != MF_SEPARATOR ||
-                c_sas_dw_at(item_array + 80u) != MF_DISABLED ||
-                c_sas_dw_at(handles + 48u) != root_menu ||
-                c_sas_dw_at(handles + 56u) != 0x45670002u ||
-                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
-                c_sas_dw_at(window_client + 120u) != root_menu) goto done;
-        stage = "guest-menu-incoming-reference-retention";
-        {
-            ULONG original_style = c_sas_dw_at(window_client + 32u);
-            /* Synthetic carrier WND, not a live guest window: preserve the
-             * original TestwndChild distinction for a nonempty menu edge. */
-            c_sas_storedw(window_client + 32u,
-                original_style | WS_CHILD | WS_POPUP);
-            stage = "guest-menu-mixed-style-reference-retention";
-            if (!mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
-                    mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
-                    GetLastError() != ERROR_BUSY ||
-                    c_sas_dw_at(window_client + 120u) != root_menu ||
-                    !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
-                    c_sas_dw_at(window_client + 120u) != 0u ||
-                    !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u))
-                goto done;
-            c_sas_storedw(window_client + 32u, original_style);
-        }
-        stage = "guest-menu-incoming-reference-retention";
-        if (mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
-                GetLastError() != ERROR_BUSY ||
-                mvdm_softpc_wow_page_domain_retire_menu(0x45670004u) ||
-                GetLastError() != ERROR_BUSY ||
-                c_sas_dw_at(handles + 48u) != root_menu ||
-                c_sas_dw_at(root_client + 32u) != 2u ||
-                c_sas_dw_at(item_array + 12u) != child_menu ||
-                c_sas_dw_at(window_client + 120u) != root_menu) goto done;
-        stage = "guest-menu-rejection-preserves-graph";
-        entries[0].submenu = 0x98760004u; /* stale identity, same slot */
-        if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 2u, entries) ||
-                mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 1u, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_publish_menu(0x23450002u, 0x4321u, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_publish_handle(3u, 0x4567u, 1u, 0u, 0u, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 0x4000000u, entries) ||
-                mvdm_softpc_wow_page_domain_window_menu(0x98760002u, 0x45670003u) ||
-                mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x98760003u) ||
-                c_sas_dw_at(root_client + 32u) != 2u ||
-                c_sas_dw_at(root_client + 52u) != item_array + delta ||
-                c_sas_dw_at(item_array + 12u) != child_menu) goto done;
-        entries[0].submenu = 0x45670003u;
-        if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u,
-                0x4321u, 2u, entries) ||
-                c_sas_dw_at(item_array + 12u) != child_menu) goto done;
-        {
-            mvdm_softpc_wow_menu_observation trees[2] = {
-                {0x45670004u, 0x4321u, 0u, 1u}, {0x45670003u, 0x4321u, 1u, 1u}
-            };
-            mvdm_softpc_wow_menu_query_item batch[2] = {
-                {0u, MF_DISABLED, 17u, 0u}, {0u, 0u, 4u, 0x98760004u}
-            };
-            ULONG child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
-            stage = "guest-menu-whole-tree-rollback";
-            if (mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch) ||
-                    c_sas_dw_at(child_items + 8u) != 7u ||
-                    c_sas_dw_at(root_client + 52u) != item_array + delta) goto done;
-            batch[1].submenu = 0x45670004u;
-            stage = "guest-menu-whole-tree-commit";
-            if (!mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch)) goto done;
-            child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
-            item_array = c_sas_dw_at(root_client + 52u) - delta;
-            if (c_sas_dw_at(child_items + 8u) != 17u ||
-                    c_sas_dw_at(item_array + 12u) != child_menu) goto done;
-        }
-        stage = "guest-menu-update-and-detach";
-        /* Detached submenu remains independently published, as RemoveMenu
-         * requires. This fixture checks carrier lifetime, not native policy. */
-        if (mvdm_softpc_wow_page_domain_publish_menu(0x45670003u, 0x4321u, 0u, NULL)
-                    != root_menu || c_sas_dw_at(root_client + 32u) != 0u ||
-                c_sas_dw_at(root_client + 52u) != 0u ||
-                c_sas_dw_at(child_menu - delta) != 0x45670004u ||
-                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
-                c_sas_dw_at(window_client + 120u) != 0u ||
-                !mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
-                !mvdm_softpc_wow_page_domain_retire_menu(0x45670004u)) goto done;
-        stage = "guest-menu-slot-reuse";
-        if (!mvdm_softpc_wow_page_domain_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_retire_menu(0x45670003u) ||
-                !mvdm_softpc_wow_page_domain_retire_menu(0x98760003u) ||
-                c_sas_dw_at(handles + 56u) != 0x00010000u) goto done;
-    }
+    stage = verify_menu_external_edge(teb, handles);
+    if (stage) goto done;
+    stage = verify_window_link_lifetime(teb, handles);
+    if (stage) goto done;
+    stage = verify_retained_window_class();
+    if (stage) goto done;
+    stage = verify_menu_graph_lifetime(teb, handles);
+    if (stage) goto done;
     stage = "guest-window-retirement";
     if (!mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
         !mvdm_softpc_wow_page_domain_retire_class(guest_class) ||

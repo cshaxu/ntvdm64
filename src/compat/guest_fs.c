@@ -180,25 +180,11 @@ BOOL WINAPI compat_fs_MoveFileExW(LPCWSTR source,LPCWSTR target,DWORD flags)
     return context?compat_guest_file_move(context,source,target,flags):MoveFileExW(source,target,flags);
 }
 
-DWORD WINAPI compat_fs_GetFullPathNameW(LPCWSTR name,DWORD capacity,LPWSTR output,LPWSTR *part)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_full_path(context,name,capacity,output,part):GetFullPathNameW(name,capacity,output,part);
-}
-
 DWORD WINAPI compat_fs_GetShortPathNameW(LPCWSTR name,LPWSTR output,DWORD capacity)
 {
     compat_guest_drives *context;
     if(!select_mapping(&context))return 0;
     return context?compat_guest_short_path(context,name,output,capacity):GetShortPathNameW(name,output,capacity);
-}
-
-DWORD WINAPI compat_fs_GetCurrentDirectoryW(DWORD capacity,LPWSTR output)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_current_directory(context,capacity,output):GetCurrentDirectoryW(capacity,output);
 }
 
 UINT WINAPI compat_fs_GetDriveTypeW(LPCWSTR root)
@@ -283,50 +269,12 @@ DWORD WINAPI compat_fs_GetFileAttributesA(LPCSTR name)
     release_file_name(wide,GetLastError());return result;
 }
 
-BOOL WINAPI compat_fs_SetFileAttributesA(LPCSTR name,DWORD attributes)
-{
-    PWSTR wide=file_name_to_wide(name);BOOL result;
-    if(!wide)return FALSE;
-    result=compat_fs_SetFileAttributesW(wide,attributes);
-    release_file_name(wide,GetLastError());return result;
-}
-
 BOOL WINAPI compat_fs_CreateDirectoryA(LPCSTR name,LPSECURITY_ATTRIBUTES security)
 {
     PWSTR wide=file_name_to_wide(name);BOOL result;
     if(!wide)return FALSE;
     result=compat_fs_CreateDirectoryW(wide,security);
     release_file_name(wide,GetLastError());return result;
-}
-
-BOOL WINAPI compat_fs_RemoveDirectoryA(LPCSTR name)
-{
-    PWSTR wide=file_name_to_wide(name);BOOL result;
-    if(!wide)return FALSE;
-    result=compat_fs_RemoveDirectoryW(wide);
-    release_file_name(wide,GetLastError());return result;
-}
-
-BOOL WINAPI compat_fs_SetCurrentDirectoryA(LPCSTR name)
-{
-    PWSTR wide=file_name_to_wide(name);BOOL result;
-    if(!wide)return FALSE;
-    result=compat_fs_SetCurrentDirectoryW(wide);
-    release_file_name(wide,GetLastError());return result;
-}
-
-BOOL WINAPI compat_fs_MoveFileExA(LPCSTR source,LPCSTR target,DWORD flags)
-{
-    PWSTR from=file_name_to_wide(source),to=NULL;
-    BOOL result;DWORD error;
-    if(!from)return FALSE;
-    if(target){
-        to=file_name_to_wide(target);
-        if(!to){error=GetLastError();release_file_name(from,error);return FALSE;}
-    }
-    result=compat_fs_MoveFileExW(from,to,flags);
-    error=GetLastError();if(to)release_file_name(to,error);
-    release_file_name(from,error);return result;
 }
 
 UINT WINAPI compat_fs_GetTempFileNameW(LPCWSTR directory,LPCWSTR prefix,
@@ -418,26 +366,12 @@ done:
     return result;
 }
 
-DWORD WINAPI compat_fs_GetFullPathNameA(LPCSTR input,DWORD capacity,LPSTR output,LPSTR *part)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context)){if(part)*part=NULL;return 0;}
-    if(!context)return GetFullPathNameA(input,capacity,output,part);
-    return encoded_path(context,AreFileApisANSI()?CP_ACP:CP_OEMCP,path_full,input,capacity,output,part);
-}
 DWORD WINAPI compat_fs_GetShortPathNameA(LPCSTR input,LPSTR output,DWORD capacity)
 {
     compat_guest_drives *context;
     if(!select_mapping(&context))return 0;
     if(!context)return GetShortPathNameA(input,output,capacity);
     return encoded_path(context,AreFileApisANSI()?CP_ACP:CP_OEMCP,path_short,input,capacity,output,NULL);
-}
-DWORD WINAPI compat_fs_GetCurrentDirectoryA(DWORD capacity,LPSTR output)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    if(!context)return GetCurrentDirectoryA(capacity,output);
-    return encoded_path(context,AreFileApisANSI()?CP_ACP:CP_OEMCP,path_current,NULL,capacity,output,NULL);
 }
 DWORD WINAPI compat_fs_GetFullPathNameOem(LPCSTR input,DWORD capacity,LPSTR output,LPSTR *part)
 {

@@ -214,8 +214,14 @@ native CP932-host input conversion or a Japanese guest.
 
 `niddb-selector.exe <fresh-directory> [--clone-fail|--register-fail|--abnormal-exit|--stale-search]`
 now covers central search plus original NIDDB context switching and real file
-readback. All modes expect exit 0 except --stale-search, which expects
-0xc0000420 at the existing invalid-instance test boundary. The fixture requires
+readback. The normal, clone-failure, registration-failure and abnormal-exit
+cases expect exit 0. The isolated --stale-search diagnostic forces a
+previously retired slot. Commit 8c169c1ff retired the invalid-instance
+assertion, so the old 0xc0000420 expectation no longer applies. At
+T497 S2 P13 the baseline and candidate both ended in 0xc0000005. This
+is an unresolved diagnostic failure outside normal VM scheduling. Keep
+it separate from the successful retirement and slot-reuse cases.
+The fixture requires
 native QueryDosDeviceW(Z:) to return FILE_NOT_FOUND; a restricted-token access
 denial is an explicit prerequisite failure (66), not a runtime verdict. Use the
 desktop-capable token. These controlled BIOS inputs do not replace guest tests.

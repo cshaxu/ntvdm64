@@ -44,7 +44,3 @@ int mvdm_mouse_input_take(mvdm_mouse_input *queue,mvdm_mouse_input_sample *sampl
     }
     return 1;
 }
-void mvdm_mouse_input_clear(mvdm_mouse_input *queue)
-{
-    if(queue)queue->head=queue->count=0;
-}

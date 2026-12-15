@@ -99,9 +99,9 @@ const profiles = {
         cases: ['disabled', 'long', 'missing', 'enabled'].map(mode => {
             const trace = mode === 'missing' ? 'absent/trace.txt' : mode + '.trace';
             return { image: 'softpc-observer-error', name: mode, args: [trace, mode],
-                marker: /OBSERVER_LAST_ERROR checks=3 result=0/,
+                marker: /OBSERVER_LAST_ERROR result=0/,
                 artifacts: { [trace]: mode === 'enabled'
-                    ? [/wow-fast-binding stage=fixture/, /fixture cr0=/, /descriptor-publish selector=0008/]
+                    ? [/fixture cr0=00000001 cr3=00000002 csip=0003:0004 dsbase=00000005 dslimit=00000006/]
                     : null } };
         })
     },

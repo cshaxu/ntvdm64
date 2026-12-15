@@ -120,16 +120,7 @@ ULONG WINAPI wow_user_message_window_roots(UINT message, WPARAM wp,
             count = position_roots(((const NCCALCSIZE_PARAMS *)lp)->lppos, roots);
         break;
     case WM_GETDLGCODE:
-        if (lp) {
-            const MSG *nested = (const MSG *)lp;
-            roots[count++] = nested->hwnd;
-            /* putmsg16 converts only COMMAND, DDE and DROPFILES here.
-             * DROPFILES has an HDROP, not another window. */
-            if (nested->message == WM_COMMAND) roots[count++] = (HWND)nested->lParam;
-            else if (nested->message >= WM_DDE_FIRST && nested->message <= WM_DDE_LAST)
-                roots[count++] = (HWND)nested->wParam;
-        }
-        break;
+        return wow_user_queue_window_roots((const MSG *)lp, roots);
     }
     return count;
 }

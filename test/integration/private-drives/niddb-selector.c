@@ -16,8 +16,8 @@ void **fixture_register(int bytes,void (*create)(void **),void (*retire)(void))
 }
 static DWORD WINAPI foreign_selector(void *unused)
 {
-    WCHAR path[32];(void)unused;
-    if(compat_fs_GetFullPathNameW(L"C:\\",32,path,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 1;
+    char narrow[32];WCHAR path[32];(void)unused;
+    if(compat_fs_GetFullPathNameOem("C:\\",32,narrow,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 1;
     if(ntvdm_guest_fs_instances_end()!=ERROR_ACCESS_DENIED)return 2;
     if(compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,32,path,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 3;
     return 0;
@@ -39,7 +39,7 @@ static int search_current(char expected)
 int wmain(int argc,wchar_t **argv)
 {
     compat_guest_drives *base=NULL,*selected=NULL;
-    WCHAR root[2048],ini[2048],cwd[128];uint32_t a,b,reused;
+    char narrow[128];WCHAR root[2048],ini[2048],cwd[128];uint32_t a,b,reused;
     DWORD code;HANDLE thread=NULL;int result=1,active=0;
     if(argc<2 || argc>3)return 64;
     if(argc==3){
@@ -77,7 +77,7 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(compat_fs_DefineDosDeviceW(0,L"Z:",L"C:\\one"));
     b=control(9,200);current_virtual_byte=(uint8_t)b;
     if(fail_clone){
-        REQUIRE(!compat_fs_GetFullPathNameW(L"C:\\",128,cwd,NULL) && GetLastError()==ERROR_NOT_ENOUGH_MEMORY);
+        REQUIRE(!compat_fs_GetFullPathNameOem("C:\\",128,narrow,NULL) && GetLastError()==ERROR_NOT_ENOUGH_MEMORY);
         selected=base;REQUIRE(compat_guest_fs_select_context(&selected)==ERROR_NOT_ENOUGH_MEMORY && !selected);
         REQUIRE(!compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,128,cwd,NULL) && GetLastError()==ERROR_NOT_ENOUGH_MEMORY);
     }else{
@@ -94,7 +94,7 @@ int wmain(int argc,wchar_t **argv)
         puts("NIDDB_SEARCH INVALID_RETURN_FROM_RETIRED_SLOT");goto done;
     }
     reused=control(9,201);REQUIRE(reused==b);current_virtual_byte=(uint8_t)reused;
-    REQUIRE(compat_fs_GetCurrentDirectoryW(128,cwd)==3 && !wcscmp(cwd,L"C:\\"));
+    REQUIRE(compat_fs_GetCurrentDirectoryOem(128,narrow)==3 && !strcmp(narrow,"C:\\"));
     REQUIRE(!compat_guest_fs_select_context(&selected) && !(compat_guest_drives_mask(selected)&(1u<<25)));
     REQUIRE(!compat_fs_SearchPathW(L"Z:\\",L"relative.txt",NULL,128,cwd,NULL));
     REQUIRE(!compat_fs_SearchPathW(L".",L"relative.txt",NULL,128,cwd,NULL));

@@ -692,71 +692,6 @@ static WCHAR *commit_window_info(wow_window_words_binding *binding,
     return old_name;
 }
 
-BOOL WINAPI wow_window_words_publish_fields(ULONG count,
-    const mvdm_softpc_wow_window_field_update *rows)
-{
-    typedef struct field_binding {
-        ULONG backing;
-        wow_window_words_binding *binding;
-    } field_binding;
-    field_binding *targets;
-    ULONG i;
-    BOOL result = FALSE, locked = FALSE;
-    DWORD saved = GetLastError(), error = ERROR_INVALID_STATE;
-    if (!count || !rows || count >= 0x10000u) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    targets = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-        count * sizeof(*targets));
-    if (!targets) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    __try {
-        for (i = 0; i < count; ++i) {
-            targets[i].backing = mvdm_softpc_wow_page_domain_borrow_window(rows[i].window);
-            if (!targets[i].backing) goto done;
-            /* The exact generation pin already owns the storage lifetime.
-             * Absence means there is no host copy to update, not a request
-             * to allocate another WND or enroll a native window. */
-            targets[i].binding = mvdm_softpc_wow_page_domain_window_host_storage(
-                targets[i].backing);
-        }
-        AcquireSRWLockExclusive(&publication_lock);
-        locked = TRUE;
-        for (i = 0; i < count; ++i) {
-            wow_window_words_binding *binding = targets[i].binding;
-            if (binding && (binding->generation_backing != targets[i].backing ||
-                    binding->terminal_pending || !binding->words ||
-                    (binding->client_state &&
-                     wow_window_access_current()->window_handle(binding->client_state) !=
-                        (HWND)(ULONG_PTR)rows[i].window))) goto done;
-        }
-        if (!mvdm_softpc_wow_page_domain_update_window_fields(count, rows)) {
-            error = GetLastError(); goto done;
-        }
-        /* All fallible preparation precedes the guest commit. The retained
-         * refresh provider below only copies fields, without name capture,
-         * native calls, allocation, or application reentry. */
-        for (i = 0; i < count; ++i) if (targets[i].binding) {
-            WINDOWINFO info = {sizeof(info)};
-            CopyMemory(&info.rcWindow, rows[i].window_rect, sizeof(RECT));
-            CopyMemory(&info.rcClient, rows[i].client_rect, sizeof(RECT));
-            info.dwStyle = rows[i].style;
-            info.dwExStyle = rows[i].exstyle;
-            (void)commit_window_info(targets[i].binding, &info,
-                rows[i].control_id, rows[i].module, NULL, 0, 0);
-        }
-        result = TRUE;
-done:;
-    } __finally {
-        if (locked) ReleaseSRWLockExclusive(&publication_lock);
-        for (i = 0; i < count; ++i) if (targets[i].backing &&
-                !mvdm_softpc_wow_page_domain_release_window(targets[i].backing))
-            wow_user_native_call_failed("release-field-publication", ERROR_INVALID_STATE);
-        HeapFree(GetProcessHeap(), 0, targets);
-        SetLastError(result ? saved : error);
-    }
-    return result;
-}
-
 BOOL WINAPI wow_window_words_publish_client_graph(ULONG count,
     const wow_window_client_graph_row *rows)
 {
@@ -797,29 +732,21 @@ done:
 
 static BOOL apply_window_info(HWND window,
     wow_window_words_binding *binding, const WINDOWINFO *info,
-    const DWORD *observed_id, const DWORD *observed_module, DWORD *published_id)
+    DWORD *published_id)
 {
     LONG instance, control_id = 0;
     BOOL child = (info->dwStyle & (WS_CHILD | WS_POPUP)) == WS_CHILD;
-    DWORD saved = GetLastError();
     WCHAR scratch[256];
     WCHAR *name = NULL, *old_name = NULL, *unused_name=NULL;
     PVOID name_ticket=NULL;
     ULONG name_length = 0, name_capacity = 0;
-    if (!binding) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    if (observed_module) instance = (LONG)*observed_module;
-    else {
-        SetLastError(ERROR_SUCCESS);
-        instance = GetWindowLongA(window, GWL_HINSTANCE);
-        if (!instance && GetLastError() != ERROR_SUCCESS) return FALSE;
-    }
+    SetLastError(ERROR_SUCCESS);
+    instance = GetWindowLongA(window, GWL_HINSTANCE);
+    if (!instance && GetLastError() != ERROR_SUCCESS) return FALSE;
     if (child) {
-        if (observed_id) control_id = (LONG)*observed_id;
-        else {
-            SetLastError(ERROR_SUCCESS);
-            control_id = GetWindowLongA(window, GWL_ID);
-            if (!control_id && GetLastError() != ERROR_SUCCESS) return FALSE;
-        }
+        SetLastError(ERROR_SUCCESS);
+        control_id = GetWindowLongA(window, GWL_ID);
+        if (!control_id && GetLastError() != ERROR_SUCCESS) return FALSE;
     }
     if (wow_window_words_client_state_value(binding) &&
             !wow_window_client_capture_name_buffer(window, scratch, ARRAYSIZE(scratch), &name, &name_length, &name_capacity))
@@ -844,7 +771,6 @@ static BOOL apply_window_info(HWND window,
     if(unused_name)HeapFree(GetProcessHeap(),0,unused_name);
     finish_name_retirement(name_ticket,old_name);
     if (published_id) *published_id = (DWORD)control_id;
-    SetLastError(saved);
     return TRUE;
 }
 
@@ -855,33 +781,10 @@ BOOL WINAPI wow_window_words_refresh_info(HWND window,
     DWORD error = GetLastError();
     if (!binding) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     if (!GetWindowInfo(window, &info) ||
-            !apply_window_info(window, binding, &info, NULL, NULL, snapshot_id)) return FALSE;
+            !apply_window_info(window, binding, &info, snapshot_id)) return FALSE;
     if (snapshot) *snapshot = info;
     SetLastError(error);
     return TRUE;
-}
-
-BOOL WINAPI wow_window_words_refresh_observed(HWND window, const WINDOWINFO *info,
-    DWORD control_id, DWORD module)
-{
-    DWORD error = GetLastError();
-    wow_window_words_binding *binding;
-    BOOL result;
-    if (!info || info->cbSize != sizeof(*info)) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    binding = wow_window_words_acquire(window);
-    if (!binding) {
-        /* An observed native window need not be a recovered control. Never
-         * enroll it or allocate private storage merely to refresh a view. */
-        if (GetLastError() != ERROR_NOT_FOUND) return FALSE;
-        SetLastError(error); return TRUE;
-    }
-    result = apply_window_info(window, binding, info, &control_id, &module, NULL);
-    if (!result) error = GetLastError();
-    wow_window_words_release(binding);
-    SetLastError(error);
-    return result;
 }
 
 typedef enum window_projection_mode {

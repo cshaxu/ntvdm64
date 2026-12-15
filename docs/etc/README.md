@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P13](evidence/t497-s2-p13.md) covers private adapters, drive ownership and VM text. [Results](evidence/t497-s2-p13-result.json).
+
 [T497 S2 P12](evidence/t497-s2-p12.md) covers WOW hook, class, task and window bindings. [Results](evidence/t497-s2-p12-result.json).
 
 [T497 S2 P11](evidence/t497-s2-p11.md) covers WOW control and dialog bindings. [Results](evidence/t497-s2-p11-result.json).

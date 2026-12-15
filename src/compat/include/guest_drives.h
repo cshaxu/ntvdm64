@@ -23,11 +23,6 @@ DWORD compat_guest_drives_resolve(compat_guest_drives *drives, PCWSTR input,
 DWORD compat_guest_drives_resolve_pair(compat_guest_drives *drives,
     PCWSTR first,PCWSTR second,PWSTR *host_first,PWSTR *host_second);
 DWORD compat_guest_drives_set_directory(compat_guest_drives *drives, PCWSTR input);
-/* DOS per-drive directory updates do not implicitly change the default drive.
- * Indices are zero-based. Selecting a drive preserves its remembered CWD. */
-DWORD compat_guest_drives_set_drive_directory(compat_guest_drives *,PCWSTR);
-DWORD compat_guest_drives_select_drive(compat_guest_drives *,unsigned);
-DWORD compat_guest_drives_get_drive_directory(compat_guest_drives *,unsigned,PWSTR *);
 DWORD compat_guest_drives_get_directory(compat_guest_drives *drives, PWSTR *output);
 DWORD compat_guest_drives_short_path(compat_guest_drives *drives, PCWSTR input,
     PWSTR *guest_short);

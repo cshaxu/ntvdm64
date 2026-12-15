@@ -450,15 +450,6 @@ static DWORD serial_port_at(DWORD mask, DWORD index)
     return 0;
 }
 
-static DWORD serial_port_count(DWORD mask)
-{
-    DWORD number,count=0;
-
-    for (number=1; number<=9u; ++number)
-        if (mask&(1u<<(number-1u))) ++count;
-    return count;
-}
-
 static int hex_digit(char character)
 {
     if (character>='0' && character<='9') return character-'0';
@@ -751,54 +742,6 @@ static NTSTATUS NTAPI ntvdm_shadow_nt_close_locked(HANDLE handle)
     return status;
 }
 
-static LONG WINAPI ntvdm_shadow_reg_open_key_ex_readonly(HKEY root, LPCSTR subkey, DWORD options,
-    REGSAM access, PHKEY result)
-{
-    MVDM_SHADOW_KEY *key;
-    (void)options; (void)access;
-    if (!result || root!=HKEY_LOCAL_MACHINE || !subkey || !shadow_initialized)
-        return ERROR_FILE_NOT_FOUND;
-    *result=NULL;
-    key=(MVDM_SHADOW_KEY *)calloc(1,sizeof(*key));
-    if (!key) return ERROR_NOT_ENOUGH_MEMORY;
-    if (lstrlenA(subkey)+20u>=sizeof(key->section)) {
-        free(key); return ERROR_FILE_NOT_FOUND;
-    }
-    lstrcpyA(key->section,"HKEY_LOCAL_MACHINE\\");
-    lstrcatA(key->section,subkey);
-    if (_stricmp(subkey,MVDM_SERIALCOMM_SUBKEY)==0) {
-        key->source=MVDM_SHADOW_KEY_SERIALCOMM;
-        key->serial_ports=serial_port_mask();
-        if (!key->serial_ports) {
-            shadow_trace("SERIAL_DISCOVERY_ABSENT");
-            free(key); return ERROR_FILE_NOT_FOUND;
-        }
-        register_key(key);
-        *result=(HKEY)key;
-        shadow_trace("SERIAL_DISCOVERY_OK");
-        shadow_trace_section("OPEN_SECTION",key->section);
-        return ERROR_SUCCESS;
-    }
-    if (!admitted_host_section(key->section)) {
-        shadow_trace("OPEN_UNADMITTED");
-        free(key); return ERROR_FILE_NOT_FOUND;
-    }
-    {
-        LONG host_status=snapshot_host_values(key);
-        if (!find_section(key->section) && host_status!=ERROR_SUCCESS) {
-            shadow_trace("OPEN_ABSENT");
-            shadow_trace_section("OPEN_ABSENT_SECTION",key->section);
-            free_host_values(key->host_values);
-            free(key); return ERROR_FILE_NOT_FOUND;
-        }
-    }
-    register_key(key);
-    *result=(HKEY)key;
-    shadow_trace("OPEN_OK");
-    shadow_trace_section("OPEN_SECTION",key->section);
-    return ERROR_SUCCESS;
-}
-
 static LONG WINAPI ntvdm_shadow_reg_query_value_ex_readonly(HKEY handle, LPCSTR value,
     LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD data_size)
 {
@@ -842,73 +785,6 @@ static LONG WINAPI ntvdm_shadow_reg_query_value_ex_readonly(HKEY handle, LPCSTR 
     *data_size=length;
     free(decoded);
     shadow_trace("QUERY_OK");
-    return ERROR_SUCCESS;
-}
-
-static LONG WINAPI ntvdm_shadow_reg_query_info_key_readonly(HKEY handle, LPTSTR class_name,
-    LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
-    LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
-    LPDWORD values, LPDWORD maximum_value_name_length,
-    LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
-    PFILETIME last_write_time)
-{
-    MVDM_SHADOW_KEY *key=validate_key(handle);
-    const char *line;
-    DWORD count=0,max_name=0,max_data=0;
-
-    (void)class_name; (void)class_length; (void)reserved; (void)maximum_subkey_length;
-    (void)maximum_class_length; (void)security_descriptor; (void)last_write_time;
-    if (!key) return ERROR_FILE_NOT_FOUND;
-    if (key->source==MVDM_SHADOW_KEY_SERIALCOMM) {
-        if (subkeys) *subkeys=0;
-        if (values) *values=serial_port_count(key->serial_ports);
-        if (maximum_value_name_length) *maximum_value_name_length=4;
-        if (maximum_value_data_length) *maximum_value_data_length=5;
-        return ERROR_SUCCESS;
-    }
-    if (!(line=find_section(key->section))) {
-        MVDM_SHADOW_VALUE *value;
-        for (value=key->host_values; value; value=value->next) {
-            DWORD name_length=(DWORD)lstrlenA(value->name);
-            ++count;
-            if (name_length>max_name) max_name=name_length;
-            if (value->data_size>max_data) max_data=value->data_size;
-        }
-        if (!count) return ERROR_FILE_NOT_FOUND;
-        if (subkeys) *subkeys=0;
-        if (values) *values=count;
-        if (maximum_value_name_length) *maximum_value_name_length=max_name;
-        if (maximum_value_data_length) *maximum_value_data_length=max_data;
-        return ERROR_SUCCESS;
-    }
-    while (line<shadow_contents+shadow_size && line[0]!='[') {
-        const char *name,*raw,*end;
-        BYTE *decoded;
-        DWORD name_length,type,length;
-        if (value_line(line,&name,&name_length,&raw,&end) &&
-            decode_value(raw,end,&type,&decoded,&length)==ERROR_SUCCESS) {
-            ++count;
-            if (name_length>max_name) max_name=name_length;
-            if (length>max_data) max_data=length;
-            free(decoded);
-        }
-        line=next_line(line);
-    }
-    {
-        MVDM_SHADOW_VALUE *host;
-        for (host=key->host_values; host; host=host->next) {
-            const char *raw,*end;
-            DWORD name_length=(DWORD)lstrlenA(host->name);
-            if (find_value(key,host->name,&raw,&end)) continue;
-            ++count;
-            if (name_length>max_name) max_name=name_length;
-            if (host->data_size>max_data) max_data=host->data_size;
-        }
-    }
-    if (subkeys) *subkeys=0;
-    if (values) *values=count;
-    if (maximum_value_name_length) *maximum_value_name_length=max_name;
-    if (maximum_value_data_length) *maximum_value_data_length=max_data;
     return ERROR_SUCCESS;
 }
 

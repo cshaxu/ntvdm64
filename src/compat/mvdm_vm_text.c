@@ -246,6 +246,33 @@ static DWORD cells(ntvdm_vm_text *text, const console_io_request *request, conso
     return ERROR_SUCCESS;
 }
 
+static DWORD read_configuration(const ntvdm_vm_text *text, const console_io_request *request,
+    console_io_reply *reply)
+{
+    const uint32_t total = sizeof(console_text_configuration);
+    const uint32_t split = sizeof(console_text_style);
+    uint32_t offset = request->state.count, revision = request->state.mode;
+    uint32_t count, style;
+    if (offset >= total || (!revision && offset) || !reply->data)
+        return ERROR_INVALID_PARAMETER;
+    if (text->staged) return ERROR_BUSY;
+    if (!text->configuration_revision || !text->video.pixels ||
+        text->video.description.kind != CONSOLE_VIDEO_TEXT_FRAME)
+        return ERROR_NOT_FOUND;
+    if (revision && revision != text->configuration_revision) return ERROR_RETRY;
+    /* The wire layout joins the published style and the first 16 palette entries. */
+    count = min(total - offset, CONSOLE_IO_TILE_BYTES);
+    style = offset < split ? min(split - offset, count) : 0;
+    if (style) memcpy(reply->data, text->video.pixels + offset, style);
+    if (count > style)
+        memcpy((BYTE *)reply->data + style,
+            (const BYTE *)text->video.description.palette + (offset + style - split), count - style);
+    reply->bytes = count;
+    reply->state.count = total;
+    reply->state.mode = text->configuration_revision;
+    return ERROR_SUCCESS;
+}
+
 DWORD ntvdm_vm_text_dispatch(ntvdm_vm_text *text, const console_io_request *request, console_io_reply *reply)
 {
     ntvdm_vm_text_header *h;
@@ -281,7 +308,6 @@ DWORD ntvdm_vm_text_dispatch(ntvdm_vm_text *text, const console_io_request *requ
     case CONSOLE_IO_PUBLICATION_BEGIN:
         return ntvdm_vm_text_begin(text, FALSE);
     case CONSOLE_IO_PUBLICATION_ABORT:
-        if (!text->staged) return ERROR_INVALID_STATE;
         return ntvdm_vm_text_finish(text, ERROR_OPERATION_ABORTED) == ERROR_OPERATION_ABORTED ?
             ERROR_SUCCESS : ERROR_INVALID_STATE;
     case CONSOLE_IO_VIDEO_BEGIN: {
@@ -304,28 +330,8 @@ DWORD ntvdm_vm_text_dispatch(ntvdm_vm_text *text, const console_io_request *requ
         if (!text->staged || !text->video_started) return ERROR_INVALID_STATE;
         return frontend_video_stage_data(&text->video, request->state.mode,
             request->state.count, request->data, request->bytes);
-    case CONSOLE_IO_READ_TEXT_CONFIGURATION: {
-        console_text_configuration configuration;
-        uint32_t offset = request->state.count, revision = request->state.mode;
-        uint32_t count;
-        if (offset >= sizeof(configuration) || (!revision && offset) || !reply->data)
-            return ERROR_INVALID_PARAMETER;
-        if (text->staged) return ERROR_BUSY;
-        if (!text->configuration_revision || !text->video.pixels ||
-            text->video.description.kind != CONSOLE_VIDEO_TEXT_FRAME)
-            return ERROR_NOT_FOUND;
-        if (revision && revision != text->configuration_revision) return ERROR_RETRY;
-        /* Derive the wire view from the guest-acknowledged frame. No second
-         * independently maintained font/palette state is introduced. */
-        memcpy(&configuration.style, text->video.pixels, sizeof(configuration.style));
-        memcpy(configuration.palette, text->video.description.palette, sizeof(configuration.palette));
-        count = min((uint32_t)sizeof(configuration) - offset, CONSOLE_IO_TILE_BYTES);
-        memcpy(reply->data, (const BYTE *)&configuration + offset, count);
-        reply->bytes = count;
-        reply->state.count = sizeof(configuration);
-        reply->state.mode = text->configuration_revision;
-        return ERROR_SUCCESS;
-    }
+    case CONSOLE_IO_READ_TEXT_CONFIGURATION:
+        return read_configuration(text, request, reply);
     case CONSOLE_IO_PRESENT_BARRIER:
         if (!request->state.mode) return ERROR_INVALID_DATA;
         if (text->staged) return ERROR_BUSY;

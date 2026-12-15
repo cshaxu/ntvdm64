@@ -98,7 +98,6 @@ async function observe(runtime, binary) {
         TEMP: runtime, TMP: runtime, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
         MVDM_WOW_WINDOW_TRACE_PATH: at('window-trace.txt'),
         MVDM_WOW_CALLBACK_SCOPE_TRACE_PATH: at('callback-scope-trace.txt'),
-        MVDM_WOW_CALLBACK_CPU_TRACE_PATH: at('callback-cpu-trace.txt'),
         MVDM_WOW_DISPATCH_TRACE_PATH: at('dispatch-trace.txt'),
         MVDM_WOW_CLIPBOARD_BRIDGE_TRACE_PATH: at('native-bridge-trace.txt')
     });

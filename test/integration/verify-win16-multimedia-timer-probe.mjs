@@ -110,7 +110,7 @@ try {
             assert.equal(hashFile(local), hashFile(original), 'App-local MMSYSTEM differs');
         }
         const env = { ...captured, TEMP: runtime, TMP: runtime, MVDM_OBSERVER_PRIVATE_DESKTOP: '1',
-            MVDM_WOW_CALLBACK_CPU_TRACE_PATH: pathAt('cpu.txt'), MVDM_WOW_DISPATCH_TRACE_PATH: pathAt('dispatch.txt'),
+            MVDM_WOW_DISPATCH_TRACE_PATH: pathAt('dispatch.txt'),
             MVDM_WOW_WINDOW_TRACE_PATH: pathAt('windows.txt') };
         writeJson(pathAt('environment-shape.json'), Object.entries(env).map(([name, value]) => ({ name, characters: name.length + value.length + 2 })));
         const report = pathAt('observer.txt');

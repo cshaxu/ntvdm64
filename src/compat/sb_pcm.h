@@ -12,7 +12,6 @@ lib_status softpc_sb_pcm_write(const lib_u8 *samples, lib_u32 count,
     lib_u32 *accepted);
 lib_status softpc_sb_pcm_progress(lib_audio_pcm_progress *progress);
 lib_status softpc_sb_pcm_set_gain(lib_u16 gain);
-lib_status softpc_sb_pcm_set_active(lib_bool active);
 lib_status softpc_sb_pcm_clear(void);
 
 #endif

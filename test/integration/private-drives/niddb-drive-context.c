@@ -1,10 +1,11 @@
 /* Current original NIDDB object, real mapping contexts, controlled VMM inputs.
  * Reuse existing owned register/memory boundary stubs; not a VMM runtime test. */
 #include <windows.h>
+#include <string.h>
 #include <wchar.h>
 #include "compat/include/guest_fs.h"
 #define main niddb_reference_main
-#include "../../mvdm-host/niddb_object_contract_fixture.c"
+#include "../../mvdm-host/softpc.new/base/bios/niddb_object_contract_fixture.c"
 #undef main
 
 typedef struct drive_slot {compat_guest_drives *context;unsigned serial;} drive_slot;
@@ -45,7 +46,7 @@ static int read_alias(char expected)
 }
 int wmain(int argc,wchar_t **argv)
 {
-    WCHAR root[2048],ini[2048],cwd[128];compat_guest_drives *base=NULL;
+    WCHAR root[2048],ini[2048];char narrow[128];compat_guest_drives *base=NULL;
     uint32_t a,b,reused;unsigned serial_b;int result=1,started=0;
     if(argc!=2 && !(argc==3 && !wcscmp(argv[2],L"--omit-swap")))return 64;
     omit_swap=argc==3;
@@ -65,7 +66,7 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(compat_fs_SetCurrentDirectoryW(L"C:\\one") && write_current("A"));
     REQUIRE(compat_fs_DefineDosDeviceW(0,L"Z:",L"C:\\one"));
     b=control(9,200);REQUIRE(!errors && created==2);select_drive_slot(b);serial_b=(*slots)->serial;
-    REQUIRE(compat_fs_GetCurrentDirectoryW(128,cwd)==3 && !wcscmp(cwd,L"C:\\"));
+    REQUIRE(compat_fs_GetCurrentDirectoryOem(128,narrow)==3 && !strcmp(narrow,"C:\\"));
     REQUIRE(!(compat_guest_drives_mask((*slots)->context)&(1u<<25)));
     REQUIRE(compat_fs_SetCurrentDirectoryW(L"C:\\two") && write_current("B"));
     REQUIRE(compat_fs_DefineDosDeviceW(0,L"Z:",L"C:\\two"));
@@ -73,11 +74,11 @@ int wmain(int argc,wchar_t **argv)
     if(omit_swap)puts("NIDDB_OMIT_SWAP_CONTROL checking A after B ran");
     REQUIRE(read_alias('A'));
     select_drive_slot(b);REQUIRE(read_alias('B'));
-    select_drive_slot(a);REQUIRE(compat_fs_GetCurrentDirectoryW(128,cwd)==6 && !wcscmp(cwd,L"C:\\one"));
+    select_drive_slot(a);REQUIRE(compat_fs_GetCurrentDirectoryOem(128,narrow)==6 && !strcmp(narrow,"C:\\one"));
     control(11,200);REQUIRE(retired==1);select_drive_slot(a);REQUIRE(read_alias('A'));
     reused=control(9,201);REQUIRE(reused==b && created==3 && !errors);
     select_drive_slot(reused);REQUIRE((*slots)->serial!=serial_b);
-    REQUIRE(compat_fs_GetCurrentDirectoryW(128,cwd)==3 && !wcscmp(cwd,L"C:\\"));
+    REQUIRE(compat_fs_GetCurrentDirectoryOem(128,narrow)==3 && !strcmp(narrow,"C:\\"));
     REQUIRE(!(compat_guest_drives_mask((*slots)->context)&(1u<<25)));
     select_drive_slot(a);REQUIRE(read_alias('A'));
     control(5,100);started=0;

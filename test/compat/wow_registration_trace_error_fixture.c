@@ -37,7 +37,20 @@ int __cdecl main(int argc, char **argv)
     failures += check("invalid-path", "?:\\trace.txt");
     failures += check("oversized-path", too_long);
     failures += check("enabled", argv[1]);
-    if (GetFileAttributesA(argv[1]) == INVALID_FILE_ATTRIBUTES) ++failures;
+    {
+        DWORD pid = GetCurrentProcessId();
+        char expected[256], actual[256];
+        int length = sprintf_s(expected, sizeof(expected),
+            "%lu sentinel result=00000011\r\n"
+            "%lu RegisterClassName name=sentinel atom=0011\r\n"
+            "%lu RegisterClassContext value=00000000 private=00000000 public=00000000\r\n",
+            pid, pid, pid);
+        FILE *trace;
+        if (fopen_s(&trace, argv[1], "rb")) return 1;
+        if (fread(actual, 1, sizeof(actual), trace) != (size_t)length ||
+                memcmp(actual, expected, (size_t)length)) ++failures;
+        fclose(trace);
+    }
     SetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", NULL);
     printf("WOW_REGISTRATION_TRACE_LAST_ERROR cases=12 failures=%d\n", failures);
     return failures ? 1 : 0;

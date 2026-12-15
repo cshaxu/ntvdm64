@@ -108,6 +108,17 @@ static int publication_video(void)
         }
         CHECK(!memcmp(&configuration.style, &frame.style, sizeof(frame.style)));
         CHECK(!memcmp(configuration.palette, description.palette, sizeof(configuration.palette)));
+        /* A caller may resume inside either range, including the split. */
+        {
+            const uint32_t offsets[] = {1, sizeof(frame.style) - 1, sizeof(frame.style),
+                sizeof(frame.style) + 1, sizeof(configuration) - 1};
+            for (unsigned i = 0; i < ARRAYSIZE(offsets); ++i) {
+                q.state.count = offsets[i];
+                CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
+                CHECK(r.bytes == min(sizeof(configuration) - offsets[i], CONSOLE_IO_TILE_BYTES));
+                CHECK(!memcmp(tile, (BYTE *)&configuration + offsets[i], r.bytes));
+            }
+        }
         q.state.count = 0; q.state.mode = 1;
         CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_RETRY);
         q.state.count = sizeof(configuration); q.state.mode = 2;

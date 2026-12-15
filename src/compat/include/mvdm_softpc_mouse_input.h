@@ -23,5 +23,4 @@ typedef struct mvdm_mouse_input {
 int mvdm_mouse_input_push(mvdm_mouse_input *,const mvdm_mouse_input_sample *);
 int mvdm_mouse_input_take(mvdm_mouse_input *,mvdm_mouse_input_sample *);
 /* Only original IRQ cancellation/disposal may discard accepted samples. */
-void mvdm_mouse_input_clear(mvdm_mouse_input *);
 #endif
