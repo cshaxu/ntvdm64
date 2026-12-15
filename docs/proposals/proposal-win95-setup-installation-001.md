@@ -422,7 +422,7 @@ acceptance. Each copy has its own components.json, timing and frames.
   button delivery. No evidence to change the original guest or XP mirror.
 - All eleven runners exited zero, cleanup.txt true, stage paths absent.
   Some separate retirement helpers reported failure during runner cleanup.
-  No production edits or publication. S12 remains open.
+  No production edits or publication. The investigation remained open at this checkpoint.
 
 #### P1 extension — Win95 windowed EDIT.EXE
 
@@ -449,7 +449,7 @@ each key release before taking a frame. Count characters in the first row.
   Investigate notification of pending window updates at the MLTITASK
   work-to-semaphore transition. No mouse conclusion from keyboard timings.
 - All four cleanup.txt results true, private stage paths absent. No
-  product or original installation changes. S12 remains open.
+  product or original installation changes. The investigation remained open at this checkpoint.
 
 #### P1 timing control — why Win3.1 differs
 
@@ -554,7 +554,7 @@ and 285.5 ms. Win3.1 control nfy0w31 was 404.5 ms. No speedup claimed
 there. The Win98 trial used Program Manager. All four candidates switched
 to full screen and back, retained typed text and exited to the prompt.
 The old Me setup snapshot failed before EDIT, so Me remains unverified.
-All nfy private stages were removed. S12 remains open.
+All nfy private stages were removed. The investigation remained open at this checkpoint.
 
 #### P1 delivery — windowed text refresh
 
@@ -580,7 +580,7 @@ No guest or XP mirror changes. Records under build/t496-s12-p1:
   driver. The desktop gate passed fullscreen round trip and audio with
   accepted exit 1. The cause of the separate timeout remains unknown.
 
-S12 remains open for the separate pointer issue.
+The [S12 closure audit](../history/m0-t496-s12-closure.md) closes the investigation and refresh delivery. The Win3.0 pointer symptom remains a documented limitation.
 
 ### S13 — Fresh installation, cold boot and release acceptance
 

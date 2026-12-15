@@ -2,130 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** M0 T495 S17 closed at P192. T495 and T496 remain open.
+**No active M/T/S packet.** [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
+The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
 
-[S17 history](../history/m0-t495-s17-closure.md) through [P191](../etc/evidence/t495-s17-p191.md). [P192](../etc/evidence/t495-s17-p192.md) [effective 1582 / 7274](../history/m0-t495-s17-closure.md#effective-scope-after-p192) across 238 files. Dual 43055BE0, 1079 units and cumulative Full 37/37. S17 closed.
-
-**M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
-
-**M0 T495 S17 P5 closed.** T495 and T496 remain open.
-[Context reductions](../etc/evidence/t495-s17-p5.md) record one fewer
-point, seven fewer retained lines and eight fewer ledger lines.
-Dual publication 1679864F and 879 units passed. Small delivery only.
-
-**M0 T495 S17 P4 audit closed.** T495 and T496 remain open.
-[Deferred-point review](../etc/evidence/t495-s17-p4.md) covers all eight
-sites. No mirror change or release. SAD production necessity and the
-minimal diagnostic and validation contracts remain open for decisions.
-
-**M0 T495 S17 P3 closed.** T495 and T496 remain open.
-[Closure](../history/m0-t495-s17-closure.md) and
-[P3 controls](../etc/evidence/t495-s17-p3.md) record 3461 ledger points
-and 35569 lines, 879 unit runs and 36 Full gates. Dual publication
-resumed with 69516950.
-
-**M0 T495 S16 closed.** T496 S1 is closed. T496 and T495 remain open.
-[Closure](../history/m0-t496-s1-closure.md) records the verified media
-copies, 878 unit runs and 36 distinct Full gates. The
-[Setup plan](../proposals/proposal-win95-setup-installation-001.md)
-records the remaining S2–S4 acceptance work.
-
-## T495 S16 Closure Record
-
-[C-VID convergence](../history/m0-t495-s16-closure.md) records 3485
-points and 35631 lines. The owner temporarily limits publication to
-assets/release until explicitly lifted. Preserve the live user runtime.
-
-## T495 S15 Closure Record
-
-[XP residual review](../etc/evidence/t495-s15-xp.md) accounts for 3252
-points and 34166 lines, down one point and 38 lines from P6.
-
-## S14 Closure Record
-
-[P6 template migration](../etc/evidence/t495-s14-p6-templates.md) closed at ee92789c2 with 3253 points and 34204 lines.
-
-## S14 P2 Closure Record
-
-[S14 closure](../history/m0-t495-s14-closure.md) covers both the original
-[compression](../etc/evidence/t495-s14-mirror-compression.md) and the
-[shared fixes and defensive cleanup](../etc/evidence/t495-s14-shared-defects.md).
-Final package B8DA6AA1-199A-4DCF-954C-4FA391E26CCD is dual published with
-26 matching hashes. Both CPU profiles passed the full 874-case unit checkpoint.
-Full passed 36/36 through a documented three-gate continuation. Owned short
-copies were cleaned. The reconciled non-error XP inventory is 5391 points
-and 37383 lines.
-
-## S13 Closure Record
-
-[S13 closure](../history/m0-t495-s13-closure.md) and
-[evidence](../etc/evidence/t495-s13-guest-codepage.md): owner-selected Medium,
-package5FBE4894,26 hashes,866 units,656 presentation assertions and Win95/Win31
-DIR/VER/EDIT return. Mirror delta0; original installations unchanged; owned copies
-cleaned. Delivered separately in b54be4ae7; not part of S14.
-
-## S12 Closure Record
-
-[Closure](../history/m0-t495-s12-closure.md) and
-[evidence](../etc/evidence/t495-s12-tss-interrupt.md): one-line full TSS ESP load
-in c_intr.c; real INT matrix passes72 stack assertions on each CPU profile.
-Complete units866/866; package0E250990 dual published with26 matching hashes.
-Mirror increment+1 point/+2 lines. Owner explicitly selected Small: no integration
-acceptance is claimed for this package. Original guest and installations unchanged.
-
-## S11 Closure Record
-
-[Closure](../history/m0-t495-s11-closure.md) and
-[evidence](../etc/evidence/t495-s11-cvid-local-storage.md):34 C-VID rule files,
-1062 heap lifetimes replaced by invocation-owned arrays; source+1096/-2124.
-Both CPU profiles pass866 units; final-package Full36/36 passes through recorded
-continuations. Package3A4EC1AC is dual published with26 matching hashes.
-Actual Win95 GDI median11.42s to4.04s (256 colours),6.05s to2.58s (16 colours),
-24 samples/eight natural exits. Cursor-masked rendered pixels agree. Device-only
-and application results remain distinct; no host scanout claim. All owned copies
-are removed; persistent caches remain. The owner-requested248-file follow-up
-found only LF-to-CRLF drift and restored exact HEAD/upstream bytes; source and
-package identity remain unchanged, with documentation-only supplementary delivery.
-
-## S10 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s10-closure.md); [evidence](../etc/evidence/t495-s10-default-cpu.md).
-
-## S9 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s9-closure.md); [evidence](../etc/evidence/t495-s9-winlogo.md).
-
-## S8 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s8-closure.md); [evidence](../etc/evidence/t495-s8-conagent.md).
-
-## S7 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s7-closure.md); [evidence](../etc/evidence/t495-s7-extended-dpb.md).
-
-## S6 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Closure](../history/m0-t495-s6-closure.md); [delivery evidence](../etc/evidence/t495-s6-cmd-dependencies.md).
-
-## S5 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [Owner-scoped closure](../history/m0-t495-s5-closure.md); [NLS delivery](../etc/evidence/t495-s5-nls.md).
-
-## S4 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [S4](../etc/evidence/t495-s4-spc486-units.md).
-
-## S3 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [SPC486 delivery record](../etc/evidence/t495-s3-spc486-delivery.md); [Full integration receipt](../etc/evidence/t495-s3-spc486-full-verification.json).
-
-## S2 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [S2 units](../etc/evidence/t495-s2-spc486-unit-verification.md).
-
-## S1 Closure Record
-
-Closed; original scope, validation limits and delivery are retained in [S1](../etc/evidence/t495-s1-spc486-build.md); [S3 evidence](../etc/evidence/t494-s3-architecture-display-rtl.md); [T492 closure](../history/m0-t492-closure.md); [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit); [XP capability matrix and production footprint](../etc/evidence/t494-s1-inventory.md); [original host closure and exposed interfaces](../etc/evidence/t494-s1-core-closure.md); [completed research audit and candidate evidence](../etc/evidence/t494-s1-closure-audit.md); [source-component closure](../etc/evidence/t494-s1-source-closure.md); [S2 plan and delivery sequence](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#s2-delivery-sequence); [removes the A-to-C1 image query dependency](../etc/evidence/t494-s2-delivery.md#p1-independent-native-image-error-conversion); [restores the C1 ANSI USER display owner](../etc/evidence/t494-s2-delivery.md#p2-original-ansi-user-display-owner); [gives the USER helper its C1 data symbol](../etc/evidence/t494-s2-delivery.md#p3-c1-user-shared-data-namespace); [relocates the C-only declaration assemblies](../etc/evidence/t494-s2-delivery.md#p4-c-only-declaration-assembly).
+**T496 remains open.** [S11](../etc/evidence/t496-s11-p8.md) and
+[S12](../history/m0-t496-s12-closure.md) are closed. Windowed EDIT refresh
+shipped. Win3.0 pointer selection and shadow remain documented limitations.
+[S13](../proposals/proposal-win95-setup-installation-001.md) covers fresh
+installation and cold boot. It is not admitted.
 
 ## T494 S3 Closure Record
 
@@ -159,6 +43,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
 S12 delivered0E250990 under Small. Previous T495 S4 P2
@@ -185,7 +70,7 @@ The73-member guest archive is unchanged. By publication policy, addons and setup
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Current S14 non-guest census:1418 files,857 byte-identical,1054 identical after
+Historical S14 non-guest census:1418 files,857 byte-identical,1054 identical after
 evidenced #error exclusions,364 different,5371 points/37355 changed lines.
 S14 adds1435 non-error points/1428 lines from verified diagnostic controls;
 mirror physical net change is-32923 lines. No effective-code growth is claimed.
@@ -212,6 +97,8 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
+
+- [T495](../history/m0-t495-closure.md) CPU profiles, Windows compatibility and XP mirror convergence.
 
 - [T494](../history/m0-t494-closure.md): XP MVDM source closure audit,
   source-boundary repairs and ABI cleanup. Final unfiltered Full 37/37.

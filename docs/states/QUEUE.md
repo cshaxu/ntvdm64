@@ -19,6 +19,8 @@ active-packet transition does not change any candidate's proposed scope.
 
 ## Historical dispositions
 
+The owner closed the CPU profile and XP mirror review, and the windowed DOS editor investigation. See [Current](CURRENT.md) for the separate fresh installation work.
+
 The owner closed [XP MVDM capability expansion and footprint reduction](CURRENT.md#recent-m0-closures)
 after its inventory, source-boundary delivery and ABI cleanup.
 
