@@ -237,11 +237,6 @@ static void confirmation_text(WCHAR *line,DWORD capacity,const MONITOR_STATE *st
         state->confirm_key.category==MANAGEMENT_GUI_TARGET ? L"program" : L"worker",
         (unsigned long)state->confirm_pid);
 }
-static PCWSTR scrolled_text(PCWSTR text,DWORD offset)
-{
-    DWORD length=(DWORD)lstrlenW(text);
-    return text+(offset<length ? offset : length);
-}
 static void footer_text(WCHAR output[MONITOR_COLUMNS+1],DWORD status,DWORD action_error,
     PCWSTR left_text)
 {
@@ -387,7 +382,7 @@ static void render_trace(HANDLE output,MONITOR_STATE *state,
     else if(state->trace_first>visible-MONITOR_MODAL_ROWS)state->trace_first=visible-MONITOR_MODAL_ROWS;
     GetSystemTimeAsFileTime(&time);now=((uint64_t)time.dwHighDateTime<<32)|time.dwLowDateTime;
     for(uint32_t index=0;index<visible;++index) {
-        monitor_trace_primary((const common_task_trace_node *)&nodes[order[index].index],index+1,now,line,ARRAYSIZE(line));
+        monitor_trace_primary((const common_task_trace_node *)&nodes[order[index].index],index+1,now,0,line,ARRAYSIZE(line));
         ULONG length=(ULONG)wcslen(line);
         if(length>MONITOR_MODAL_WIDTH-4 && length-(MONITOR_MODAL_WIDTH-4)>state->trace_limit)
             state->trace_limit=length-(MONITOR_MODAL_WIDTH-4);
@@ -402,14 +397,11 @@ static void render_trace(HANDLE output,MONITOR_STATE *state,
     modal_line(output,y++,L"",L'\x2502',L'\x2502');
     modal_line(output,y++,L"  ID  METHOD   TYPE    ELAPSED    TASK",L'\x2502',L'\x2502');
     for(uint32_t index=state->trace_first;index<visible && index<state->trace_first+MONITOR_MODAL_ROWS;++index) {
-        WCHAR shown_line[640];
         const common_task_trace_node *node=(const common_task_trace_node *)&nodes[order[index].index];
-        const WCHAR *file=node->image[0] ? node->image : L"<UNKNOWN>";
-        monitor_trace_primary(node,index+1,now,line,ARRAYSIZE(line));
-        /* Horizontal pan exposes the address without moving METHOD/TYPE. */
-        size_t prefix=wcslen(line)-wcslen(file);
-        swprintf_s(shown_line,ARRAYSIZE(shown_line),L"  %.*s%s",(int)prefix,line,scrolled_text(file,state->trace_offset));
-        modal_line(output,y++,shown_line,L'\x2502',L'\x2502');
+        /* Pan only the image, keeping the method and type columns fixed. */
+        line[0]=line[1]=L' ';
+        monitor_trace_primary(node,index+1,now,state->trace_offset,line+2,ARRAYSIZE(line)-2);
+        modal_line(output,y++,line,L'\x2502',L'\x2502');
     }
     if(!visible) {
         swprintf_s(line,ARRAYSIZE(line),error ? L"  Unavailable (error %lu)." : L"  No known live tasks.",error);
@@ -441,16 +433,16 @@ static void accept_snapshot(MONITOR_STATE *state,const DTASKMGR_WORKER *items,UL
 }
 static DWORD refresh(MONITOR_STATE *state,DTASKMGR_WORKER **items,ULONG *count)
 {
-    ULONG result_count=0;
-    DTASKMGR_WORKER *result=NULL;
-    DWORD error=ERROR_SUCCESS;
+    DWORD error;
     common_rpc_management management;
-    *items=NULL;*count=0;
     if (!state->binding && !bind_basesrv(state)) {
-        error=GetLastError();clear_confirmation(state);return error;
+        error=GetLastError();
+        *items=NULL;*count=0;
+        clear_confirmation(state);
+        return error;
     }
     management.binding=state->binding;management.process=state->process;
-    error=common_rpc_task_snapshot(&management,&result_count,&result);
+    error=common_rpc_task_snapshot(&management,count,items);
     if (error) {
         /* With no authoritative snapshot, a queued kill cannot remain valid. */
         clear_confirmation(state);
@@ -458,8 +450,7 @@ static DWORD refresh(MONITOR_STATE *state,DTASKMGR_WORKER **items,ULONG *count)
     }
     /* NTSRV excludes transient GUI carriers. Keep genuine unassociated text
      * workers visible rather than guessing their role from native bitness. */
-    *items=result; *count=result_count;
-    accept_snapshot(state,result,result_count);
+    accept_snapshot(state,*items,*count);
     return ERROR_SUCCESS;
 }
 static DWORD close_selected_node(MONITOR_STATE *state)
@@ -469,17 +460,21 @@ static DWORD close_selected_node(MONITOR_STATE *state)
     management.binding=state->binding;management.process=state->process;
     return common_rpc_close_management_node(&management,&state->confirm_key);
 }
+static void navigate_trace(MONITOR_STATE *state,WORD key)
+{
+    if(key==VK_ESCAPE)ZeroMemory(&state->trace_key,sizeof(state->trace_key));
+    else if(key==VK_UP && state->trace_first)--state->trace_first;
+    else if(key==VK_DOWN && state->trace_first+MONITOR_MODAL_ROWS<state->trace_count)++state->trace_first;
+    else if(key==VK_LEFT && state->trace_offset)--state->trace_offset;
+    else if(key==VK_RIGHT && state->trace_offset<state->trace_limit)++state->trace_offset;
+}
 /* One production dispatch path, also exercised by the Console fixture. TRUE
  * means exit; no-op/readonly rows cannot fall through to a worker close. */
 static BOOL handle_key(MONITOR_STATE *state,const DTASKMGR_WORKER *items,
     ULONG count,WORD key,WCHAR character)
 {
     if(state->trace_key.category) {
-        if(key==VK_ESCAPE)ZeroMemory(&state->trace_key,sizeof(state->trace_key));
-        else if(key==VK_UP && state->trace_first)--state->trace_first;
-        else if(key==VK_DOWN && state->trace_first+MONITOR_MODAL_ROWS<state->trace_count)++state->trace_first;
-        else if(key==VK_LEFT && state->trace_offset)--state->trace_offset;
-        else if(key==VK_RIGHT && state->trace_offset<state->trace_limit)++state->trace_offset;
+        navigate_trace(state,key);
         return FALSE;
     }
     if(state->confirm_key.category) {
@@ -492,8 +487,8 @@ static BOOL handle_key(MONITOR_STATE *state,const DTASKMGR_WORKER *items,
     }
     if(key==VK_ESCAPE)return TRUE;
     accept_snapshot(state,items,count);
-    if(key==VK_UP && count && state->selected_row)--state->selected_row;
-    if(key==VK_DOWN && count && state->selected_row+1<count)++state->selected_row;
+    if(key==VK_UP && state->selected_row)--state->selected_row;
+    if(key==VK_DOWN && state->selected_row+1<count)++state->selected_row;
     if(count)state->selected_key=items[state->selected_row].key;
     if(key==VK_LEFT && state->horizontal_offset)--state->horizontal_offset;
     if(key==VK_RIGHT && state->horizontal_offset<state->horizontal_limit)++state->horizontal_offset;

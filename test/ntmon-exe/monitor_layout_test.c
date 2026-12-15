@@ -90,6 +90,22 @@ DWORD fixture_close_node(const common_rpc_management *client,const DTASKMGR_KEY 
     assert(client->binding && client->process);
     ++close_calls;closed_key=*key;return close_error;
 }
+static void trace_navigation(void)
+{
+    MONITOR_STATE state={0};
+    unsigned index;
+    state.trace_key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
+    state.trace_count=MONITOR_MODAL_ROWS+1;state.trace_limit=1;
+    for(index=0;index<2;++index) {
+        assert(!handle_key(&state,NULL,0,VK_DOWN,0) && state.trace_first==1);
+        assert(!handle_key(&state,NULL,0,VK_RIGHT,0) && state.trace_offset==1);
+    }
+    for(index=0;index<2;++index) {
+        assert(!handle_key(&state,NULL,0,VK_UP,0) && !state.trace_first);
+        assert(!handle_key(&state,NULL,0,VK_LEFT,0) && !state.trace_offset);
+    }
+    assert(!handle_key(&state,NULL,0,VK_ESCAPE,0) && !state.trace_key.category);
+}
 static void selection_and_input(void)
 {
     MONITOR_STATE state={0};
@@ -244,6 +260,7 @@ static void monitor_logic(void)
         MIDL_user_free(copy);reply_items=NULL;reply_count=0;
     }
     selection_and_input();
+    trace_navigation();
 }
 
 int wmain(int argc,WCHAR **argv)

@@ -25,12 +25,16 @@ int main(void)
     assert(!visible && monitor_trace_order(NULL,0,NULL,&visible) && !visible);
     nodes[0].kind=3;nodes[0].relation=TASK_TRACE_OBSERVED;
     nodes[0].created_filetime=10000000;lstrcpyW(nodes[0].image,L"C:\\TEST\\APP.EXE");
-    monitor_trace_primary(&nodes[0],2,660000000,text,ARRAYSIZE(text));
+    monitor_trace_primary(&nodes[0],2,660000000,0,text,ARRAYSIZE(text));
     assert(wcsstr(text,L"2 OBSERVED") && wcsstr(text,L"WIN64") &&
         wcsstr(text,L"00:01:05") && wcsstr(text,L"C:\\TEST\\APP.EXE"));
     assert(!wcsstr(text,L"PID=") && !wcsstr(text,L"HISTORY"));
+    monitor_trace_primary(&nodes[0],2,660000000,8,text,ARRAYSIZE(text));
+    assert(wcsstr(text,L"2 OBSERVED") && wcsstr(text,L"APP.EXE") && !wcsstr(text,L"TEST"));
+    monitor_trace_primary(&nodes[0],2,660000000,MAXDWORD,text,ARRAYSIZE(text));
+    assert(wcsstr(text,L"00:01:05") && !wcsstr(text,L"APP.EXE"));
     nodes[0].created_filetime=0;
-    monitor_trace_primary(&nodes[0],2,660000000,text,ARRAYSIZE(text));
+    monitor_trace_primary(&nodes[0],2,660000000,0,text,ARRAYSIZE(text));
     assert(wcsstr(text,L"--:--:--"));
     puts("PASS live/unconfirmed tasks, broker entry order, elapsed/path and no diagnostic/history UI");
     return 0;

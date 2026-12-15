@@ -23,7 +23,7 @@ BOOL monitor_trace_order(const common_task_trace_node *nodes,uint32_t count,
     return TRUE;
 }
 void monitor_trace_primary(const common_task_trace_node *node,uint32_t ordinal,
-    uint64_t now,WCHAR *text,size_t capacity)
+    uint64_t now,DWORD offset,WCHAR *text,size_t capacity)
 {
     WCHAR elapsed[32];
     const WCHAR *kind=node->kind==MANAGEMENT_KIND_DOS ? L"DOS" :
@@ -38,5 +38,5 @@ void monitor_trace_primary(const common_task_trace_node *node,uint32_t ordinal,
         node->relation==TASK_TRACE_DIRECT ? L"DIRECT" :
         node->relation==TASK_TRACE_OBSERVED ? L"OBSERVED" : L"UNKNOWN",
         kind,elapsed,
-        node->image[0] ? node->image : L"<UNKNOWN>");
+        scrolled_text(node->image[0] ? node->image : L"<UNKNOWN>",offset));
 }
