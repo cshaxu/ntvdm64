@@ -112,7 +112,6 @@ The witness hashes and stage cleanup were checked separately from exit codes.
 | --- | --- | --- |
 | W98C | 4.10.1998 | Passed. Receipt 0BD77FC0F70BACD280B613F0CBB04960CCFF81AF8F429D38972C609BB7A5DEE8 |
 | WMEC | 4.90.3000 | Passed. Receipt 5A1619836B061A718FDEBA67DDC8902D86DD8EDCE446CC045155585ACBC184F8 |
-| 98 SE | unavailable | No distinct installed profile in the approved inputs. O:/assets/pwin98 SETUP.EXE also reports 4.10.1998. |
 | W95C | 4.00.950 | First trial timed out at 180 s with no receipt. Fresh copy passed with display prompts dismissed. Receipt 802B1415BEE59E2273E395060458DBD00C729CCB8F1A55B8EDDD15A2FD25CFF8 |
 
 The LFN API witness built by the runner completed with zero stage and
@@ -134,8 +133,6 @@ and EE231CEB68C341278811DC70CDD91E417A3F2773DF47D2F08C74C78AAD5BCAA1.
 Only the second run had visual evidence. No source installation changes.
 The prior [Me investigation](t496-s11-p6.md) used the same prompt workflow.
 
-The approved installed-source table lists W98C. The prior Me investigation
-covers 95/98/Me. A docs search for 98 SE, 98SE, 4.10.2222 and 98 Second
-Edition identified no earlier SE run. Do not credit 98 as SE. These tests
+The owner confirmed Windows 95, 98 and Me as the acceptance scope. These tests
 prove file operations and DOS migration only. Setup, normal shutdown and
 a merged core remain outside these results.

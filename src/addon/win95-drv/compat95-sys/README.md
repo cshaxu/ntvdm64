@@ -82,7 +82,11 @@ to resolve absent pages. It neither pins pages nor changes SFT entries.
 The one-byte JFT index bounds traversal to 255 entries. A malformed count
 or segment overflow returns DOS error 4 before allocation.
 
-Managed AH67 requests use this same allocator. A verified PSP-owned DOS MCB
+Managed AH67 requests use this same allocator. jft_identify checks the
+embedded and resident tables. jft_check_dos verifies foreign DOS storage
+before jft_resize can grow it. Shrink examines the entire discarded range
+before updating the table length. See the [resize review](../../../../docs/etc/evidence/t498-s3-jft.md).
+A verified PSP-owned DOS MCB
 can migrate after its entries are copied; original AH49 releases that block.
 Release failure rolls back the new allocation without changing the PSP.
 Shrinking rejects live truncated entries and can restore the embedded20-entry
@@ -108,6 +112,7 @@ One flat SYS is assembled through NASM includes; no new linker or module ABI.
 | File | Responsibility |
 | --- | --- |
 | compat95.asm | DOS device entry, module composition and resident boundary |
+| jft.asm | PSP table validation, resident pool and lifecycle callbacks |
 | init.asm | Validate first, then commit all hooks and return resident size |
 | dispatch.asm | INT 2F diagnostics and service routing |
 | startup.asm | Win95 startup and DOS7 callback descriptor |
