@@ -135,6 +135,7 @@ addon_binary(sftcon SFTCON.SYS "${NTVDM_REPO}/src/addon/win3x-drv/sftcon-sys/sft
 addon_binary(mouse MOUSE.DRV "${NTVDM_REPO}/src/addon/mouse-drv/mouse.asm")
 set(addon_dependencies)
 
+include("${CMAKE_CURRENT_LIST_DIR}/LfnSources.cmake")
 foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp98)
   set(source "${NTVDM_REPO}/src/addon/win3x-win95-drv/${id}-386/${id}.asm")
   if(id MATCHES "^(rmmcmp95|ioscmp95|pdbcmp95|lfncmp95|tmrcmp98)$")
@@ -144,6 +145,13 @@ foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp
   file(MAKE_DIRECTORY "${directory}")
   addon_source("${source}")
   set(filename "${id}.386")
+  get_filename_component(source_dir "${source}" DIRECTORY)
+  if(id STREQUAL "lfncmp95")
+    foreach(module IN LISTS lfn_modules)
+      addon_source("${source_dir}/${module}")
+      list(APPEND lfn_inputs "src/addon/win95-drv/lfncmp95-386/${module}")
+    endforeach()
+  endif()
   if(id STREQUAL "rmmcmp95")
     set(filename "rmmcmp95.386")
   endif()
@@ -155,8 +163,8 @@ foreach(id IN ITEMS insignia mltitask rmmcmp95 ioscmp95 pdbcmp95 lfncmp95 tmrcmp
   file(CONFIGURE OUTPUT "${directory}/${id}.lnk" CONTENT
     "format windows vxd static\noption quiet\noption map=${id}.map\nname ${filename}\nfile ${id}.obj\nsegment _LTEXT shared resident\nsegment _LDATA shared resident\nexport ${id}_ddb.1\n@real_init@" @ONLY)
   add_custom_command(OUTPUT "${directory}/${id}.obj"
-    COMMAND "${NTVDM_NASM}" -f obj "${source}" -o "${id}.obj" -l "${id}.lst"
-    DEPENDS "${source}" "${NTVDM_NASM}" BYPRODUCTS "${directory}/${id}.lst"
+    COMMAND "${NTVDM_NASM}" -f obj "-I${source_dir}/" "${source}" -o "${id}.obj" -l "${id}.lst"
+    DEPENDS "${source}" "${NTVDM_NASM}" "${directory}/source-inputs.json" BYPRODUCTS "${directory}/${id}.lst"
     WORKING_DIRECTORY "${directory}" VERBATIM)
   add_custom_command(OUTPUT "${directory}/${filename}"
     COMMAND "${NTVDM_WLINK}" "@${id}.lnk"
@@ -234,6 +242,10 @@ function(driver_receipt id filename)
     file(SHA256 "${tool}" hash)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${tool}")
     file(TO_CMAKE_PATH "${tool}" tool_path)
+    cmake_path(IS_PREFIX NTVDM_REPO "${tool_path}" NORMALIZE local_tool)
+    if(local_tool)
+      file(RELATIVE_PATH tool_path "${NTVDM_REPO}" "${tool_path}")
+    endif()
     list(APPEND tool_rows "{\"path\":\"${tool_path}\",\"sha256\":\"${hash}\"}")
   endforeach()
   list(JOIN tool_rows "," tool_rows)
@@ -266,7 +278,7 @@ driver_receipt(mouse MOUSE.DRV src/addon/mouse-drv/mouse.asm)
 driver_receipt(rmmcmp95 rmmcmp95.386 src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm)
 driver_receipt(ioscmp95 ioscmp95.386 src/addon/win95-drv/ioscmp95-386/ioscmp95.asm)
 driver_receipt(pdbcmp95 pdbcmp95.386 src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm)
-driver_receipt(lfncmp95 lfncmp95.386 src/addon/win95-drv/lfncmp95-386/lfncmp95.asm)
+driver_receipt(lfncmp95 lfncmp95.386 src/addon/win95-drv/lfncmp95-386/lfncmp95.asm ${lfn_inputs} tools/build/addon/LfnSources.cmake)
 driver_receipt(insignia insignia.386 src/addon/win3x-win95-drv/insignia-386/insignia.asm)
 driver_receipt(mltitask mltitask.386 src/addon/win3x-win95-drv/mltitask-386/mltitask.asm)
 driver_receipt(fatcmp95-sys FATCMP95.SYS src/addon/win95-drv/fatcmp95-sys/fatcmp95.asm tools/build/addon/CMakeLists.txt)
@@ -378,7 +390,7 @@ foreach(index RANGE 15)
         "{\"name\":\"${name}\",\"sha256\":\"${hash}\"}")
     endforeach()
   endif()
-  if(target MATCHES "^fatcmp95" OR target MATCHES "^(lfncmp95|tmrcmp98)-vdd$")
+  if(target STREQUAL "lfncmp95" OR target MATCHES "^fatcmp95" OR target MATCHES "^(lfncmp95|tmrcmp98)-vdd$")
     file(READ "${CMAKE_BINARY_DIR}/${target}/source-inputs.json" inputs)
     foreach(field IN ITEMS sources tools)
       string(JSON current GET "${inputs}" ${field})

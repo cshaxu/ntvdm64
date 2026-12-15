@@ -1,7 +1,31 @@
 #include "machine.h"
+#include <stddef.h>
+#include "../../../../src/addon/win95-drv/lfncmp95-dll/request.h"
+
+_Static_assert(offsetof(LFN_REQUEST, size) == 0, "wire offset size");
+_Static_assert(offsetof(LFN_REQUEST, version) == 2, "wire offset version");
+_Static_assert(offsetof(LFN_REQUEST, operation) == 4, "wire offset operation");
+_Static_assert(offsetof(LFN_REQUEST, mode) == 6, "wire offset mode");
+_Static_assert(offsetof(LFN_REQUEST, attributes) == 8, "wire offset attributes");
+_Static_assert(offsetof(LFN_REQUEST, action) == 10, "wire offset action");
+_Static_assert(offsetof(LFN_REQUEST, pdb) == 12, "wire offset pdb");
+_Static_assert(offsetof(LFN_REQUEST, chars) == 16, "wire offset chars");
+_Static_assert(offsetof(LFN_REQUEST, error) == 18, "wire offset error");
+_Static_assert(offsetof(LFN_REQUEST, handle) == 20, "wire offset handle");
+_Static_assert(offsetof(LFN_REQUEST, taken) == 22, "wire offset taken");
+_Static_assert(offsetof(LFN_REQUEST, path) == 24, "wire offset path");
+_Static_assert(offsetof(LFN_REQUEST, second_chars) == 544, "wire offset second_chars");
+_Static_assert(offsetof(LFN_REQUEST, reserved) == 546, "wire offset reserved");
+_Static_assert(offsetof(LFN_REQUEST, second_path) == 548, "wire offset second_path");
+_Static_assert(offsetof(LFN_REQUEST, volume_flags) == 1068, "wire offset volume_flags");
+_Static_assert(offsetof(LFN_REQUEST, maximum_component) == 1072, "wire offset maximum_component");
+_Static_assert(offsetof(LFN_REQUEST, maximum_path) == 1076, "wire offset maximum_path");
+_Static_assert(offsetof(LFN_REQUEST, filesystem) == 1080, "wire offset filesystem");
+_Static_assert(offsetof(LFN_REQUEST, result) == 1112, "wire offset result");
+_Static_assert(sizeof(LFN_REQUEST) == 1156 && sizeof(LFN_SPACE) == 44, "wire size");
 
 enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SYMBOLS };
-enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
+enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = sizeof(LFN_REQUEST),
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
 static void owner_services(uc_engine *cpu, uint32_t vector, void *context)
@@ -628,10 +652,12 @@ static void verify_unicode_short_input(uc_engine *cpu,const uint32_t *offsets)
 void run_lfncmp(machine_bytes payload)
 {
     static const struct { uint16_t operation, mode, action; } cases[] = {
-        { 1, 0xab21, 0x3412 },
+        { 1, 0xab21, 0x3412 }, { 2, 0xab21, 0x3412 }, { 3, 0xab21, 0x3412 },
+        { 5, 0xab21, 0x3412 }, { 6, 0xab21, 0x3412 },
         { 4, 0x0021, 0x3412 },
         { 7, 0x8003, 0x3412 },
-        { 8, 0xab21, 1 },
+        { 8, 0xab21, 1 }, { 9, 0xab21, 1 }, { 10, 0xab21, 1 },
+        { 11, 0xab21, 1 }, { 17, 0xab21, 1 }, { 18, 0xab21, 1 },
         { 15, 0x34, 1 }, { 16, 0xab, 0x21 }, { 13, 0xab21, 1 }, { 14, 0x12, 1 },
         { 12, 0xab21, 0 }, { 12, 0xab21, 1 }, { 12, 0xab21, 0xffff }
     };
@@ -650,7 +676,7 @@ void run_lfncmp(machine_bytes payload)
     machine_set(cpu, UC_X86_REG_EBP, CLIENT);
     memset(input, 0xa5, sizeof(input));
     for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        const uint16_t header[] = { REQUEST_SIZE, 2, cases[i].operation, cases[i].mode, 0xef43, cases[i].action };
+        const uint16_t header[] = { REQUEST_SIZE, LFN_VERSION, cases[i].operation, cases[i].mode, 0xef43, cases[i].action };
         UC(uc_mem_write(cpu, REQUEST, input, sizeof(input)));
         machine_put(cpu, offsets[OPERATION], cases[i].operation);
         machine_put_word(cpu, CLIENT + 4, cases[i].operation == 12 ? cases[i].action : 0);
