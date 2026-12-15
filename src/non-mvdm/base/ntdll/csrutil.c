@@ -22,6 +22,7 @@ Revision History:
 #include <nt.h>
 #include <ntcsrmsg.h>
 #include "compat/include/base_capture_heap.h"
+#include "compat/include/user_address.h"
 NTSYSAPI VOID NTAPI RtlRaiseStatus(NTSTATUS);
 #define MAKE_CSRPORT_TAG(tag) 0
 #line 244
@@ -571,9 +572,6 @@ Return Value:
     volatile CHAR *StartAddress;
     volatile CHAR *EndAddress;
     CHAR Temp;
-    SYSTEM_INFO HostSystemInfo;
-    GetSystemInfo(&HostSystemInfo);
-#line 790
 
     //
     // If the structure has zero length, then do not probe the structure for
@@ -598,7 +596,7 @@ Return Value:
             // BUG, BUG - this should not be necessary once the 386 kernel
             // makes system space inaccessable to user mode.
             //
-            if ((ULONG_PTR)StartAddress > (ULONG_PTR)HostSystemInfo.lpMaximumApplicationAddress) {
+            if ((ULONG_PTR)StartAddress > host_maximum_user_address()) {
                 RtlRaiseStatus(STATUS_ACCESS_VIOLATION);
             }
 

@@ -3619,3 +3619,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P177](evidence/t495-s17-p177.md) restores the paired USER guard and records four behavioral controls.
 - [T495 S17 P178](evidence/t495-s17-p178.md) reviews the remaining 222 entries, shortens C-VID dispatch and verifies DMA wakeups.
 - [T495 S17 P179](evidence/t495-s17-p179.md) removes an unused SAS argument and simplifies interrupt release.
+- [T495 S17 P180](evidence/t495-s17-p180.md) shares the user address ceiling across CSR and WOW.

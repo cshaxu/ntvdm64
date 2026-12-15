@@ -1,4 +1,5 @@
 #include "include/wow_native_environment.h"
+#include "include/user_address.h"
 
 BOOL WINAPI wow_edit_native_ensure_gui_thread(void)
 {
@@ -26,9 +27,8 @@ BOOL WINAPI wow_edit_native_ensure_gui_thread(void)
 PVOID WINAPI wow_edit_native_highest_user_address(void)
 {
     DWORD error = GetLastError();
-    SYSTEM_INFO info;
-    GetSystemInfo(&info);
+    PVOID limit = (PVOID)host_maximum_user_address();
     SetLastError(error);
-    return info.lpMaximumApplicationAddress;
+    return limit;
 }
 

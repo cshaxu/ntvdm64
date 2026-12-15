@@ -72,6 +72,17 @@ int main(void)
             CHECK(1);
         }
     }
+    {
+        ULONG parameters = 0;
+        __try {
+            CsrProbeForWrite((PVOID)(ULONG_PTR)-1, 1, 1);
+            CHECK(0);
+        } __except((parameters = GetExceptionInformation()->ExceptionRecord->NumberParameters,
+                    GetExceptionCode() == STATUS_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH)) {
+            /* Explicit RtlRaiseStatus has no hardware fault parameters. */
+            CHECK(parameters == 0);
+        }
+    }
     CHECK(opennt_base_capture_heap_end() && CsrPortHeap==NULL);
     CHECK(opennt_base_capture_heap_end());
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);

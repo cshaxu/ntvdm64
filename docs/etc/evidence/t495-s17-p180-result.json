@@ -1,0 +1,1528 @@
+{
+  "base": "4f9833a34b0b313821c19e691452ddd86605dfa4",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1588,
+    "held": 211,
+    "verify": 6
+  },
+  "effective": [
+    1805,
+    8426
+  ],
+  "physical": [
+    3084,
+    33069
+  ],
+  "withTemplates": [
+    3342,
+    34352
+  ],
+  "checks": {
+    "src/non-mvdm/base/ntdll/csrutil.c": "30444d00a6709491d180717aa1d12cdee495cd099d69cb4a0c132c6c647e462e",
+    "src/compat/include/user_address.h": "c202a13f6c1ecdd2cfdcea511c27a263fa1cbd1bcd74b12a4c60ff0b8a504187",
+    "src/compat/include/wow_user_probe_bindings.h": "0f4eb16e9f1dece6c8aa8650e195dcb5f51cfd6725460a7fbdb9338766eec61d",
+    "src/compat/wow_native_environment.c": "6c45484fa7b5c307f0caef8051667d2e242c939c1d07cf75416c5cc09bc26bde",
+    "test/non-mvdm/base/ntdll/native_capture_test.c": "3a30ba7db6c627f7a9e42f94b8ffa78a70f19c32906f2763e4c14600e681ccfb"
+  },
+  "packageId": "82B5FC0F-8302-41A2-83F8-66C5F429F1DE",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "43D708EA1FBF0DCB3E67B838C1B14BDB993E2D821C7705325B7EAF0148C4A5A1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "3CD3C0B9406E8E0F0958D009C5D25B10F2325753229BBF4B03138CFA123D3F60"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "A2A6B4914D5391A138A4D16605B10B64B9DD21BC1FAC47BC2B86F5AE245114F5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "99F37ECD3E239B04782903124E762EFC2F96B10365E854D7BA377943C6D34C4B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "49127ABFEEF421B4EC7E29D55C6309377A4E33E3B112A3C26DAF33E23097CBE6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "B7103D480A458F7BCE993EFF56EB103C5BEDB9C015AFD300293A5F0931CBBD7B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "3C13ABEB4020242FE6E5718E3CDA9847E957C9811773986341ED5E14F0B5943A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "E3AFEBC15BB7685D52F4E1D7C8A6AAAB13C73BED2D64FE91167F5C5B38A36CEA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "E3F86D1E700B18DE7D2C435D98A10BE1391E0C8A8E7E6534C2B0F8C11679D972"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "B687C8429ACDB669E6CB50DFA808BB13E305601E71A2150D0A04F0DC493267D1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "C6187BDFF90CB050B5DA3C5AEC7885E8D94F4886E89C11F08F06FBEEE2C92B5C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "873486C2842FB40EC2DEE8098EE32F9AE081D4A53ED9661AA8A614AF43AE3239"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "8D77F214BFC08407F7FD8C10BD3ECE85D29FB67F993E500AE798326AEAE27831"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "03F8907F703EB973283D28BCDFD5112D4DB29AF42DFE62C7CFFEA86EA7844002"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "03F8907F703EB973283D28BCDFD5112D4DB29AF42DFE62C7CFFEA86EA7844002"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "43D708EA1FBF0DCB3E67B838C1B14BDB993E2D821C7705325B7EAF0148C4A5A1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "3CD3C0B9406E8E0F0958D009C5D25B10F2325753229BBF4B03138CFA123D3F60"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "A2A6B4914D5391A138A4D16605B10B64B9DD21BC1FAC47BC2B86F5AE245114F5"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "99F37ECD3E239B04782903124E762EFC2F96B10365E854D7BA377943C6D34C4B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "49127ABFEEF421B4EC7E29D55C6309377A4E33E3B112A3C26DAF33E23097CBE6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "B7103D480A458F7BCE993EFF56EB103C5BEDB9C015AFD300293A5F0931CBBD7B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "3C13ABEB4020242FE6E5718E3CDA9847E957C9811773986341ED5E14F0B5943A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "E3AFEBC15BB7685D52F4E1D7C8A6AAAB13C73BED2D64FE91167F5C5B38A36CEA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "E3F86D1E700B18DE7D2C435D98A10BE1391E0C8A8E7E6534C2B0F8C11679D972"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "B687C8429ACDB669E6CB50DFA808BB13E305601E71A2150D0A04F0DC493267D1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "C6187BDFF90CB050B5DA3C5AEC7885E8D94F4886E89C11F08F06FBEEE2C92B5C"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "873486C2842FB40EC2DEE8098EE32F9AE081D4A53ED9661AA8A614AF43AE3239"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "8D77F214BFC08407F7FD8C10BD3ECE85D29FB67F993E500AE798326AEAE27831"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "03F8907F703EB973283D28BCDFD5112D4DB29AF42DFE62C7CFFEA86EA7844002"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "03F8907F703EB973283D28BCDFD5112D4DB29AF42DFE62C7CFFEA86EA7844002"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1963,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2124
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9604,
+      "preparationMs": 556,
+      "executionMs": 6862,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 17164
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 32159,
+      "preparationMs": 1,
+      "executionMs": 26833,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 59143
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 52740,
+      "preparationMs": 114,
+      "executionMs": 16216,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 69198
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 44907,
+      "preparationMs": 47,
+      "executionMs": 21778,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 66890
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 8278,
+      "preparationMs": 297,
+      "executionMs": 6734,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 15472
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 51483,
+      "preparationMs": 53,
+      "executionMs": 6389,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 58090
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14081,
+      "preparationMs": 9,
+      "executionMs": 6151,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 20408
+    }
+  ],
+  "boundaries": {
+    "X07322": "Import a common process address ceiling instead of duplicating the WOW query. Do not import the XP CSR server startup state.",
+    "X07326": "XP CSR checks the inclusive upper bound before touching memory. Removing the check produces a hardware fault rather than explicit status. Both test widths now detect this.",
+    "X07327": "The kernel test owns a different full-range check. Its exclusive limit is one above the shared maximum. Test linkage does not prove live NTVDM consumption.",
+    "X00956": "Empty task resume still needs a reset poll before the first instruction. Consuming the resume flag earlier misses other reset paths under controlled timing. Chaining the two resets gives identical code, no state reduction.",
+    "X05026": "P179 component review found no lasting unmask on the examined normal return paths. Startup precision setup and status clearing cannot restore exception masks after a callback. Avoid repeating injection without new producers."
+  },
+  "controls": {
+    "a/result": [
+      [
+        "386base",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386base",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386base",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386base",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386consume",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386consume",
+        1,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff0 ax2=0 end=beef\n"
+      ],
+      [
+        "386consume",
+        2,
+        0,
+        "rounds=2 polls=1 first=1002 second=fff0 ax2=0 end=beef\n"
+      ],
+      [
+        "386consume",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386narrow",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386narrow",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386narrow",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386narrow",
+        3,
+        0,
+        "rounds=2 polls=0 first=1001 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386chain",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386chain",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386chain",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "386chain",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486base",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486base",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486base",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486base",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486consume",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486consume",
+        1,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff0 ax2=0 end=beef\n"
+      ],
+      [
+        "486consume",
+        2,
+        0,
+        "rounds=2 polls=1 first=1002 second=fff0 ax2=0 end=beef\n"
+      ],
+      [
+        "486consume",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486narrow",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486narrow",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486narrow",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486narrow",
+        3,
+        0,
+        "rounds=2 polls=0 first=1001 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486chain",
+        0,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486chain",
+        1,
+        0,
+        "rounds=2 polls=0 first=1000 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486chain",
+        2,
+        0,
+        "rounds=2 polls=0 first=1002 second=fff3 ax2=beef end=beef\n"
+      ],
+      [
+        "486chain",
+        3,
+        0,
+        "rounds=2 polls=1 first=1000 second=fff3 ax2=beef end=beef\n"
+      ]
+    ],
+    "a/plain": {
+      "386base": [
+        58986,
+        "a40455b8833feb868169dbf36f75ddfa19536ad2fff79d83a9d795e02f08691e",
+        67820,
+        "569b17c73cab51b46957f003bdd758a37084be3b2fdb269f82cea0d7faf4be6b"
+      ],
+      "386chain": [
+        58986,
+        "a40455b8833feb868169dbf36f75ddfa19536ad2fff79d83a9d795e02f08691e",
+        67820,
+        "569b17c73cab51b46957f003bdd758a37084be3b2fdb269f82cea0d7faf4be6b"
+      ],
+      "486base": [
+        61492,
+        "1065656f0f099209caea00227cf08ca3262eb19db090de67f2e2b84dc66e6919",
+        70860,
+        "91aca94d2f2a519052f92becb41b0c9f5fb68489673f1f4a5ecd43e06bd93666"
+      ],
+      "486chain": [
+        61492,
+        "1065656f0f099209caea00227cf08ca3262eb19db090de67f2e2b84dc66e6919",
+        70860,
+        "91aca94d2f2a519052f92becb41b0c9f5fb68489673f1f4a5ecd43e06bd93666"
+      ]
+    },
+    "b/results": {
+      "32currentcc": [
+        0,
+        ""
+      ],
+      "32currentlink": [
+        0,
+        ""
+      ],
+      "32currenttest": [
+        0,
+        "native capture bits=32 checks=451 failures=0; original allocation/table/cleanup"
+      ],
+      "32xpcc": [
+        2,
+        "xp.c(814): error C2065: 'CsrNtSysInfo': undeclared identifier xp.c(814): error C2224: left of '.MaximumUserModeAddress' must have struct/union type"
+      ],
+      "32omitcc": [
+        0,
+        ""
+      ],
+      "32omitlink": [
+        1120,
+        "native_capture.obj : error LNK2019: unresolved external symbol _CsrProbeForWrite@12 referenced in function _main omit.exe : fatal error LNK1120: 1 unresolved externals"
+      ],
+      "32nocheckcc": [
+        0,
+        ""
+      ],
+      "32nochecklink": [
+        0,
+        ""
+      ],
+      "32nochecktest": [
+        0,
+        "native capture bits=32 checks=451 failures=0; original allocation/table/cleanup"
+      ],
+      "32kernel": [
+        0,
+        ""
+      ],
+      "32kerneltest": [
+        0,
+        "WOW_ORIGINAL_PROBE errors=0 alignment=5 range=3 no_page_touch=1 access_fault_caught=1"
+      ],
+      "32kernelXP": [
+        2,
+        "kernelXP.c(25): fatal error C1083: Cannot open include file: 'exp.h': No such file or directory"
+      ],
+      "32noselector": [
+        2,
+        "noselector.c(104): error C2065: 'MM_USER_PROBE_ADDRESS': undeclared identifier noselector.c(126): error C2065: 'PAGE_SIZE': undeclared identifier noselector.c(126): error C2065: 'PAGE_SIZE': undeclared identifier noselector.c(130): error C2065: 'PAGE_SIZE': undeclared identifier noselector.c(130): error C2065: 'PAGE_SIZE': undeclared identifier noselector.c(148): error C2054: expected '(' to follow 'NTKERNELAPI' noselector.c(151): error C2082: re"
+      ],
+      "32omitkernel": [
+        2,
+        "wow_original_probe_fixture.obj : error LNK2019: unresolved external symbol _ProbeForRead@12 referenced in function _probe@12 omitkernel.exe : fatal error LNK1120: 1 unresolved externals"
+      ],
+      "64currentcc": [
+        0,
+        ""
+      ],
+      "64currentlink": [
+        0,
+        ""
+      ],
+      "64currenttest": [
+        0,
+        "native capture bits=64 checks=451 failures=0; original allocation/table/cleanup"
+      ],
+      "64xpcc": [
+        2,
+        "xp.c(814): error C2065: 'CsrNtSysInfo': undeclared identifier xp.c(814): error C2224: left of '.MaximumUserModeAddress' must have struct/union type"
+      ],
+      "64omitcc": [
+        0,
+        ""
+      ],
+      "64omitlink": [
+        1120,
+        "native_capture.obj : error LNK2019: unresolved external symbol CsrProbeForWrite referenced in function main omit.exe : fatal error LNK1120: 1 unresolved externals"
+      ],
+      "64nocheckcc": [
+        0,
+        ""
+      ],
+      "64nochecklink": [
+        0,
+        ""
+      ],
+      "64nochecktest": [
+        0,
+        "native capture bits=64 checks=451 failures=0; original allocation/table/cleanup"
+      ]
+    },
+    "b/edge": {
+      "32edgecc": [
+        0,
+        ""
+      ],
+      "32edgeoldcc": [
+        0,
+        ""
+      ],
+      "32edgeoldlink": [
+        0,
+        ""
+      ],
+      "32edgeoldtest": [
+        0,
+        "native capture bits=32 checks=452 failures=0; original allocation/table/cleanup"
+      ],
+      "32edgesharedcc": [
+        0,
+        ""
+      ],
+      "32edgesharedlink": [
+        0,
+        ""
+      ],
+      "32edgesharedtest": [
+        0,
+        "native capture bits=32 checks=452 failures=0; original allocation/table/cleanup"
+      ],
+      "32edgedropcc": [
+        0,
+        ""
+      ],
+      "32edgedroplink": [
+        0,
+        ""
+      ],
+      "32edgedroptest": [
+        1,
+        "native capture bits=32 checks=452 failures=1; original allocation/table/cleanup"
+      ],
+      "64edgecc": [
+        0,
+        ""
+      ],
+      "64edgeoldcc": [
+        0,
+        ""
+      ],
+      "64edgeoldlink": [
+        0,
+        ""
+      ],
+      "64edgeoldtest": [
+        0,
+        "native capture bits=64 checks=452 failures=0; original allocation/table/cleanup"
+      ],
+      "64edgesharedcc": [
+        0,
+        ""
+      ],
+      "64edgesharedlink": [
+        0,
+        ""
+      ],
+      "64edgesharedtest": [
+        0,
+        "native capture bits=64 checks=452 failures=0; original allocation/table/cleanup"
+      ],
+      "64edgedropcc": [
+        0,
+        ""
+      ],
+      "64edgedroplink": [
+        0,
+        ""
+      ],
+      "64edgedroptest": [
+        1,
+        "native capture bits=64 checks=452 failures=1; original allocation/table/cleanup"
+      ]
+    },
+    "b/shared": {
+      "32sharedcc": [
+        0,
+        ""
+      ],
+      "32sharedlink": [
+        0,
+        ""
+      ],
+      "32sharedtest": [
+        0,
+        "native capture bits=32 checks=451 failures=0; original allocation/table/cleanup"
+      ],
+      "32sharedkernel": [
+        0,
+        ""
+      ],
+      "32sharedkerneltest": [
+        0,
+        "WOW_ORIGINAL_PROBE errors=0 alignment=5 range=3 no_page_touch=1 access_fault_caught=1"
+      ],
+      "64sharedcc": [
+        0,
+        ""
+      ],
+      "64sharedlink": [
+        0,
+        ""
+      ],
+      "64sharedtest": [
+        0,
+        "native capture bits=64 checks=451 failures=0; original allocation/table/cleanup"
+      ]
+    },
+    "priorFloatingPoint": {
+      "ntvdm.exe": {
+        "text": "629eca39b2b448774d31389ef729f0a5849c5ca6317846353c62900e5db00197",
+        "calls": {
+          "__clearfp": 29,
+          "__control87": 32,
+          "__controlfp": 6,
+          "__controlfp_s": 5,
+          "___set_fpsr_sse2": 1,
+          "__ctrlfp": 10,
+          "__set_statfp": 5,
+          "__clrfp": 1
+        },
+        "sites": [
+          [
+            "0x431104",
+            "fnclex",
+            "?pre_c_initialization@@YAHXZ",
+            "libcmt:exe_main.obj"
+          ],
+          [
+            "0x435315",
+            "fnclex",
+            "__clearfp",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x43536e",
+            "ldmxcsr",
+            "__clearfp",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x4354b1",
+            "fldcw",
+            "__control87",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x4438bd",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x4438f4",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x443900",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x44391d",
+            "fnclex",
+            "__clrfp",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x443946",
+            "fldcw",
+            "__ctrlfp",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x443bb9",
+            "fldcw",
+            "__ctrandisp2",
+            "libucrt:87cdisp.obj"
+          ],
+          [
+            "0x443d87",
+            "fldcw",
+            "__cos_default",
+            "libucrt:cos_impl.obj"
+          ],
+          [
+            "0x44406b",
+            "fldcw",
+            "__log_default",
+            "libucrt:log_impl.obj"
+          ],
+          [
+            "0x44427c",
+            "fnsave",
+            "__pow_default",
+            "libucrt:pow_impl.obj"
+          ],
+          [
+            "0x444288",
+            "frstor",
+            "__pow_default",
+            "libucrt:pow_impl.obj"
+          ],
+          [
+            "0x4443c7",
+            "fldcw",
+            "__sin_default",
+            "libucrt:sin_impl.obj"
+          ],
+          [
+            "0x4444c7",
+            "fldcw",
+            "__tan_default",
+            "libucrt:tan_impl.obj"
+          ],
+          [
+            "0x4490b2",
+            "fldcw",
+            "__trandisp1",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x449127",
+            "fldcw",
+            "__trandisp2",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x4495d7",
+            "fldcw",
+            "__load_CW",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x449656",
+            "fldcw",
+            "__fast_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x449680",
+            "fldcw",
+            "__math_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x4496e5",
+            "fldcw",
+            "__check_range_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x44978e",
+            "fldcw",
+            "__startOneArgErrorHandling",
+            "libucrt:genexcep.obj"
+          ],
+          [
+            "0x449bf8",
+            "fnsave",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x449c03",
+            "frstor",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x44d670",
+            "fnstenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d673",
+            "fldenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d7a5",
+            "fnstenv",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d7c1",
+            "fldenv",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d7fb",
+            "ldmxcsr",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d870",
+            "fnstenv",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d881",
+            "fldenv",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44d8f7",
+            "ldmxcsr",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x44f80b",
+            "fldcw",
+            "__log10_default",
+            "libucrt:log10_impl.obj"
+          ]
+        ]
+      },
+      "NTVDMD.DLL": {
+        "text": "621ccb64cf5f796640d6ec8af41049954cc4525fbb9d0875c75a64b8109f407a",
+        "calls": {},
+        "sites": []
+      },
+      "VDMREDIR.dll": {
+        "text": "af871378e8f8489c677b22b8d1578cf6f847947d687269ed58c232011b578590",
+        "calls": {
+          "__ctrlfp": 7,
+          "__set_statfp": 5,
+          "__clrfp": 1
+        },
+        "sites": [
+          [
+            "0x100166db",
+            "fldcw",
+            "__log10_default",
+            "libucrt:log10_impl.obj"
+          ],
+          [
+            "0x10016a30",
+            "fnstenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x10016a33",
+            "fldenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x10017ef8",
+            "fnsave",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x10017f03",
+            "frstor",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x10017f42",
+            "fldcw",
+            "__trandisp1",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x10017fb7",
+            "fldcw",
+            "__trandisp2",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x100181a7",
+            "fldcw",
+            "__load_CW",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x10018226",
+            "fldcw",
+            "__fast_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x10018250",
+            "fldcw",
+            "__math_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x100182b5",
+            "fldcw",
+            "__check_range_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x1001835e",
+            "fldcw",
+            "__startOneArgErrorHandling",
+            "libucrt:genexcep.obj"
+          ],
+          [
+            "0x1001885f",
+            "fnclex",
+            "__clrfp",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x10018888",
+            "fldcw",
+            "__ctrlfp",
+            "libucrt:fpctrl.obj"
+          ]
+        ]
+      },
+      "VCDEX.DLL": {
+        "text": "2b8f6c865943759883e16556dd82d3b37b4394942fcfe6a996d4c3d743487b52",
+        "calls": {},
+        "sites": []
+      },
+      "WOW32.dll": {
+        "text": "b90fe6c9c7179dfeca077791f89457ab622655d3bc76f410d88f166e835c3aef",
+        "calls": {
+          "__controlfp_s": 4,
+          "__control87": 3,
+          "__clearfp": 1,
+          "___set_fpsr_sse2": 1,
+          "__ctrlfp": 7,
+          "__set_statfp": 5,
+          "__clrfp": 1
+        },
+        "sites": [
+          [
+            "0x10042540",
+            "fldenv",
+            "$LN83",
+            "editsl.c.obj"
+          ],
+          [
+            "0x1004c29c",
+            "fnsave",
+            "$LN238",
+            "lb1.c.obj"
+          ],
+          [
+            "0x100868fc",
+            "fldcw",
+            "$LN29",
+            "wow_fonts.c.obj"
+          ],
+          [
+            "0x10086908",
+            "fldcw",
+            "$LN29",
+            "wow_fonts.c.obj"
+          ],
+          [
+            "0x10086f38",
+            "fldcw",
+            "$LN15",
+            "wow_native_dialog.c.obj"
+          ],
+          [
+            "0x1009d53a",
+            "fnstenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d53d",
+            "fldenv",
+            "___acrt_fenv_get_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d66f",
+            "fnstenv",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d68b",
+            "fldenv",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d6c5",
+            "ldmxcsr",
+            "___acrt_fenv_set_control",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d73a",
+            "fnstenv",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d74b",
+            "fldenv",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009d7c1",
+            "ldmxcsr",
+            "___acrt_fenv_set_status",
+            "libucrt:_fenvutils.obj"
+          ],
+          [
+            "0x1009df3b",
+            "fldcw",
+            "__log10_default",
+            "libucrt:log10_impl.obj"
+          ],
+          [
+            "0x1009e650",
+            "fnclex",
+            "__clearfp",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x1009e6a9",
+            "ldmxcsr",
+            "__clearfp",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x1009e7ec",
+            "fldcw",
+            "__control87",
+            "libucrt:ieee87.obj"
+          ],
+          [
+            "0x1009ef58",
+            "fnsave",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x1009ef63",
+            "frstor",
+            "__ffexpm1",
+            "libucrt:87tran.obj"
+          ],
+          [
+            "0x1009efa2",
+            "fldcw",
+            "__trandisp1",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x1009f017",
+            "fldcw",
+            "__trandisp2",
+            "libucrt:87disp.obj"
+          ],
+          [
+            "0x1009f207",
+            "fldcw",
+            "__load_CW",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x1009f286",
+            "fldcw",
+            "__fast_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x1009f2b0",
+            "fldcw",
+            "__math_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x1009f315",
+            "fldcw",
+            "__check_range_exit",
+            "libucrt:common.obj"
+          ],
+          [
+            "0x1009f3be",
+            "fldcw",
+            "__startOneArgErrorHandling",
+            "libucrt:genexcep.obj"
+          ],
+          [
+            "0x1009f69e",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x1009f6d5",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x1009f6e1",
+            "ldmxcsr",
+            "___set_fpsr_sse2",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x1009f6fe",
+            "fnclex",
+            "__clrfp",
+            "libucrt:fpctrl.obj"
+          ],
+          [
+            "0x1009f727",
+            "fldcw",
+            "__ctrlfp",
+            "libucrt:fpctrl.obj"
+          ]
+        ]
+      }
+    },
+    "fpuCalls": {
+      "__clearfp": 28,
+      "__control87": 28,
+      "__controlfp": 6
+    }
+  },
+  "wow": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 25240,
+        "exit": 0,
+        "started": "2026-12-15T04:21:35.835Z",
+        "sha256": "D46F3C0AA9544477F12C1551874414EF5D0B6ADB5F2E91F04D8322866B429130"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 11096,
+        "exit": 0,
+        "started": "2026-12-15T04:21:35.973Z",
+        "sha256": "909686EE2E84101B23B832F1DE0C9861E1C21B0AFC32044C447F582BD83C0E01"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 18328,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.342Z",
+        "sha256": "9A09A368AA35A3B49BEA41BABBA5FD5CC911A40597EC7CBE138B1CDAB921BA45"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 25304,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.406Z",
+        "sha256": "6DA959D1B107423F8F09861553A327D194B2FB8090AF1302210F8372D02AECFD"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 25968,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.474Z",
+        "sha256": "7A3EF1AB02FCEF94055B8A2E4991C0C493A962F0BDDFCAC7B65AAD7D90704A4E"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 19796,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.556Z",
+        "sha256": "5B99B67113E4E935EC5F8B0C12CCF6D40812568DA57F7C51B4343C0AAF996AE0"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 14104,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.706Z",
+        "sha256": "328340288C2E1029C8EFEA10EF0D8BB79E37B8CA6E05F81F301CDAADEBF36C8E"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 18116,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.853Z",
+        "sha256": "0E96050B3130C7503472302B90B5638A29752F8C23D628329A49FB0AAD0AE6FB"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 30836,
+        "exit": 0,
+        "started": "2026-12-15T04:21:36.915Z",
+        "sha256": "1647DC410378BEDDC6B2A0CAF945938A9C8B2B756B6790252B21FA1330BC797B"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 27856,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.158Z",
+        "sha256": "B23A031AAD3306768369D32E4CE60D861F975757EA5333BB63053E8CF5EEE63F"
+      },
+      {
+        "name": "wow_default_native_fixture",
+        "pid": 16648,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.234Z",
+        "sha256": "A3618545D31CBB9692AFF6A2BACB17BC7925F78D417109604A58DEFB077437A6"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 7416,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.429Z",
+        "sha256": "31E54756CFCDFF9CCC2D135054FF5108F8A34538F88BA041BE9BC5C784B3353E"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 2556,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.588Z",
+        "sha256": "492F315777F57AA5E1655C4DC230F5564A040927CE586ED6DFF410AB80E2C0A9"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 15764,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.754Z",
+        "sha256": "41C18CCCE020205A9FFBB3B0214E7ACE523221E429F27F88AD4EA1588195C0B9"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 31612,
+        "exit": 0,
+        "started": "2026-12-15T04:21:37.923Z",
+        "sha256": "00AD82285ABAF5A5DCE5D1213160807257F6BD67EEEEF61163840F7DDE4FAB0B"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 18244,
+        "exit": 0,
+        "started": "2026-12-15T04:21:38.060Z",
+        "sha256": "80CA47B1651BB34CE64BF6D2FFE9D73C6CBAC944A8D51926DB43AB3944D51BFC"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 27748,
+        "exit": 0,
+        "started": "2026-12-15T04:21:38.220Z",
+        "sha256": "ED3F5053A0A0AABDF168D86D6AD44922177A668F5B6EECAD549551A9B71C5201"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 25984,
+        "exit": 0,
+        "started": "2026-12-15T04:21:38.411Z",
+        "sha256": "2E627CA5A7D85F4D162EF9D0A7E5F8DDEE0ABF5D46E00C98292F6BEC5E698244"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 10204,
+        "exit": 0,
+        "started": "2026-12-15T04:21:38.621Z",
+        "sha256": "10D175C21744EF674E68A4A1A70925C0ECF8410AC49CD27E70C846E76EA8BF46"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 3664,
+        "exit": 0,
+        "started": "2026-12-15T04:21:39.351Z",
+        "sha256": "227CB973C80D5FF60961EB6426811A356BFDC62E9B97800DF99166911695A4A1"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 14448,
+        "exit": 0,
+        "started": "2026-12-15T04:21:39.499Z",
+        "sha256": "4436FC696C5AA3E21531149E7194C3E45C38E82C7BD48634D1BF86B47038E12D"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 10180,
+        "exit": 0,
+        "started": "2026-12-15T04:21:39.641Z",
+        "sha256": "06856018FFE9436BCD5F5BB670B3EDB978D88FC9F1A76AB41EB17825A7CF9D16"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 27820,
+        "exit": 0,
+        "started": "2026-12-15T04:21:39.798Z",
+        "sha256": "7FD5809F4A7C33B22011D0F5BFA9AAF3F583E888B41CF97BD00243C01258A618"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 6264,
+        "exit": 0,
+        "started": "2026-12-15T04:21:39.882Z",
+        "sha256": "9C8A7433742B1272AD07175E59210DD973283DABE26E480A8285F496872B0529"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 7888,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.044Z",
+        "sha256": "06EB45B384F0C8D0A071B42B95A278228774F79BA7D10119F087C1E6BFCA9875"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 24804,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.141Z",
+        "sha256": "DB7DA7E427CDD9E568BE9F433385309AAA8EC9FDEF880F7B9D495A597395C247"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 29052,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.318Z",
+        "sha256": "93929C7CB55E56B3F9E81AB691BEAA86293F7803811FD1FA44AE736F65FAEE7E"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 8220,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.430Z",
+        "sha256": "650B37BCE940652A2441810AEE9CB5F38EA376A218129F79E09B1545D5E7B0F6"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 20176,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.685Z",
+        "sha256": "AC685E3095177130E467655CB309D83120CCAF59CC5C6C8F2904916E232A114C"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 29532,
+        "exit": 0,
+        "started": "2026-12-15T04:21:40.911Z",
+        "sha256": "AD45A6A227AABC9591F0A57A846DE4DCE803AEEC6B7BA8EC8292BBDA8D5A9634"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 16416,
+        "exit": 0,
+        "started": "2026-12-15T04:21:41.808Z",
+        "sha256": "AE1519AE8650E0DDC63B53B5BAC59D0E03675309E473FA298120C1A6FE683E07"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 10988,
+        "exit": 0,
+        "started": "2026-12-15T04:21:41.857Z",
+        "sha256": "644771CC08184EB2E21DA51EC72463C5C3E7841672C91FC31857FF3A5C30A6C8"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 11980,
+        "exit": 0,
+        "started": "2026-12-15T04:21:41.951Z",
+        "sha256": "631954DCB9362E23A62D766308CA7520E2FA4352B8F363B6C50F6305A797BBA0"
+      },
+      {
+        "name": "wow_dialog_template_fixture",
+        "pid": 30176,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.148Z",
+        "sha256": "5C19117D1EDEB8115072444078CC1CE55C301212E5F9934242738678D888A29D"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 25856,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.200Z",
+        "sha256": "DD4D0C1E3FDA56C4EFBE03231E2BF8920595A46CA2408AD40D85900ECBED9F4C"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 16396,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.276Z",
+        "sha256": "A5B05A830748BF6FCDBD5A9D76018B9A9369A5FFA5336465618EFFB0241BFF0E"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 15616,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.376Z",
+        "sha256": "707820BD3F651AFC0B0FFC3BDF5EC072FC3758F6AC17A29343AFEC402438C310"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 17596,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.472Z",
+        "sha256": "0DA1127EC822CB94B46073681CAA66C3C3912A15785265034A1693CA014D876C"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 9128,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.533Z",
+        "sha256": "2AC8EC2F2D85A2B78A96CFDF16AF996B9C0B4BE3E708C94F41B0D610454B0E8E"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 15224,
+        "exit": 0,
+        "started": "2026-12-15T04:21:42.606Z",
+        "sha256": "05E64BCF8795DF3ECD359997ED5C3587D02D202193E3AE67F35F810ABEE786F7"
+      }
+    ]
+  }
+}
