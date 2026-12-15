@@ -57,7 +57,13 @@ endfunction()
 machine_payload(rmm "${addons}/rmmcmp95-386/rmmcmp95.asm" RMM_TEST)
 machine_payload(ios "${addons}/ioscmp95-386/ioscmp95.asm" TSR_TEST)
 machine_payload(pdb "${addons}/pdbcmp95-386/pdbcmp95.asm" PDB_TEST)
-add_dependencies(win95-machine-tests rmm-payload pdb-payload)
+add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/core.bin"
+  COMMAND "${nasm}" -w-other -f bin -DCORE_TEST=1 "-I${addons}/"
+    -o "${CMAKE_CURRENT_BINARY_DIR}/core.bin" "${addons}/w9xcore-386/w9xcore.asm"
+  DEPENDS "${addons}/w9xcore-386/w9xcore.asm" "${addons}/rmmcmp95-386/rmmcmp95.asm"
+    "${addons}/ioscmp95-386/ioscmp95.asm" "${addons}/pdbcmp95-386/pdbcmp95.asm" "${nasm}" VERBATIM)
+add_custom_target(core-payload DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/core.bin")
+add_dependencies(win95-machine-tests rmm-payload pdb-payload core-payload)
 
 function(mouse_payload name scenario)
   set(source "${repo}/test/integration/observation/${scenario}_mouse_driver_guest.asm")
