@@ -3613,3 +3613,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P171](evidence/t495-s17-p171.md) checks boundary records and production bindings.
 - [T495 S17 P172](evidence/t495-s17-p172.md) distinguishes C-VID rule and branch hits and tests CHAIN2 move widths.
 - [T495 S17 P173](evidence/t495-s17-p173.md) checks delayed IRQ registration and the remaining verify records.
+- [T495 S17 P174](evidence/t495-s17-p174.md) reviews non-template holds and WOW cleanup ordering.

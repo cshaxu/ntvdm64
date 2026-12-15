@@ -708,3 +708,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P173
 
 [Delayed IRQ controls](../etc/evidence/t495-s17-p173.md) pass both CPU profiles. Effective 1807 / 8445 unchanged. Test only, four files since P167 Full.
+
+## Reopened P174
+
+[WOW cleanup ordering](../etc/evidence/t495-s17-p174.md) and 43 held records. Effective 1807 / 8445 unchanged. Audit only, four files since P167 Full.

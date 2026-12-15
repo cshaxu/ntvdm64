@@ -1,0 +1,456 @@
+{
+  "base": "c082ca1d9e6e75555dab838fa1273faa016fbc64",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1583,
+    "held": 209,
+    "verify": 15
+  },
+  "effective": [
+    1807,
+    8445
+  ],
+  "physical": [
+    3085,
+    33083
+  ],
+  "withTemplates": [
+    3343,
+    34372
+  ],
+  "linked": {
+    "cache": {
+      "sha": "af2fee244a4da1e9e355ca5f14abe790988befb388e87b40ae26442739f899d6",
+      "sections": {
+        ".text": [
+          4096,
+          654106,
+          "d912feffb479f668ba42a572a4dcca6bc3647c2a34dbd1964e06b5b701189926"
+        ],
+        "INIT": [
+          659456,
+          407,
+          "cc211e2afe33b247071ead25239dfbc849cec2d52bf84fe48ae12f8ded7ba945"
+        ],
+        ".rdata": [
+          663552,
+          88588,
+          "addce96e153d2ed35ab212749fe87d787e54041c8eb124d9c098aace0e29e0a6"
+        ],
+        ".data": [
+          753664,
+          31964,
+          "e43ad779ba4e570acaed3615911f3be22fbcdc0f5eaba6bf70c8e50ff6cecf12"
+        ],
+        ".rsrc": [
+          786432,
+          176136,
+          "64f295071ed3c5f5d2dce99060c6f394db8e97a528d31f86c05dcd6d0be74fbf"
+        ],
+        ".reloc": [
+          966656,
+          38080,
+          "42e74cdf3a502c4b0fc8f626df20d85fdcda25e5a7752857fa842c946a2c563e"
+        ]
+      }
+    },
+    "release": {
+      "sha": "a746f24dd67afc2db5224ca882c71506ccb2350cbea0a82de32b0b7f3f5610f5",
+      "sections": {
+        ".text": [
+          4096,
+          654106,
+          "d912feffb479f668ba42a572a4dcca6bc3647c2a34dbd1964e06b5b701189926"
+        ],
+        "INIT": [
+          659456,
+          407,
+          "cc211e2afe33b247071ead25239dfbc849cec2d52bf84fe48ae12f8ded7ba945"
+        ],
+        ".rdata": [
+          663552,
+          88588,
+          "addce96e153d2ed35ab212749fe87d787e54041c8eb124d9c098aace0e29e0a6"
+        ],
+        ".data": [
+          753664,
+          31964,
+          "e43ad779ba4e570acaed3615911f3be22fbcdc0f5eaba6bf70c8e50ff6cecf12"
+        ],
+        ".rsrc": [
+          786432,
+          175976,
+          "8d3c52ad9fc30117790cdef3eb1e54d6031aebc5c2ae3dba84e1fb421787872b"
+        ],
+        ".reloc": [
+          962560,
+          38080,
+          "42e74cdf3a502c4b0fc8f626df20d85fdcda25e5a7752857fa842c946a2c563e"
+        ]
+      }
+    },
+    "total": 8712,
+    "targets": {
+      "_GetExePtr16@4": [
+        "_InterpretThunk@8",
+        "_WU32MessageBoxIndirect@4",
+        "_FindClass16@8",
+        "_ThunkWMMsg16@4",
+        "_W32DestroyTask@4",
+        "_WS32ExtractIcon@4",
+        "_WU32GetClassInfo@4",
+        "_WU32RegisterClass@4",
+        "_WU32CreateCursor@4",
+        "_WU32LoadCursor@4",
+        "_WU32DialogBoxParam@4",
+        "_WU32SetWindowsHookEx@4",
+        "_WU32LoadMenu@4",
+        "_WU32CreateIcon@4",
+        "_WU32LoadBitmap@4",
+        "_WU32SignalProc@4",
+        "_W32CreateWindow@4",
+        "_WU32SetWindowWord@4",
+        "_SetupCursorIconAlias@24",
+        "_W32CreateCursorIcon32@4"
+      ],
+      "_wow_original_CallBack16@16": [
+        "_wow_original_callback_guarded@16"
+      ],
+      "_wow_original_kernel_resource_return@4": [],
+      "_W32GetExpWinVer@4": [
+        "_WU32RegisterClass@4"
+      ],
+      "_CallBack16@16": [
+        "_GetPModeVDMPointerAssert@4",
+        "_GetStdClassThunkProc@4",
+        "_GetStdClassWndProc@4",
+        "_ChangeSelector16@4",
+        "_GetExePtr16@4",
+        "_GetModuleFileName16@12",
+        "_LocalAlloc16@12",
+        "_LocalFree16@4",
+        "_LocalReAlloc16@12",
+        "_LocalSize16@4",
+        "_RealLockResource16@8",
+        "_WOWCallback16@8",
+        "_WOWCallback16Ex@20",
+        "_WOWGlobalAlloc16@8",
+        "_WOWGlobalAllocLock16@12",
+        "_WOWGlobalFree16@4",
+        "_WOWGlobalLock16@4",
+        "_WOWGlobalLockSize16@8",
+        "_WOWGlobalUnlock16@4",
+        "_WOWGlobalUnlockFree16@4",
+        "_WOWlstrcmp16@8",
+        "_W32EditNextWord@20",
+        "_W32GetExpWinVer@4",
+        "_DDEAddhandle@20",
+        "_DDECopyhData16@16",
+        "_DDECopyhData32@20",
+        "_DDERollback32@12",
+        "_W32DDEFreeGlobalMem32@4/_WOWFreeMetafile@4",
+        "_W32MarkDDEHandle@4",
+        "_W32UnMarkDDEHandle@4",
+        "_DestroyRes16@4",
+        "_FindResource16@12",
+        "_FreeResource16@4",
+        "_LoadResource16@8",
+        "_LockResource16@4",
+        "_SizeofResource16@8",
+        "_UnlockResource16@4",
+        "_W32Win16DlgProcEx@24",
+        "_W32Win16WndProcEx@24",
+        "_UnThunkEMMsg16@4",
+        "_Get_RLE_Compression_Size@12",
+        "_W32AbortProc@8",
+        "_W32EnumObjFunc@8",
+        "_W32LineDDAFunc@12",
+        "_W32EnumFontFunc@16",
+        "_WG32EnumMetaFileCallBack@20",
+        "_WK32ForegroundIdleHook@12",
+        "_W32ShellExecuteCallBack@12",
+        "_WU32CallWindowProc@4",
+        "_W32EnumPropsFunc@12",
+        "_W32GrayStringProc@12",
+        "_W32TimerFunc@16",
+        "_W32EnumWindowFunc@8",
+        "_ThunkCallWndProcHook@16",
+        "_ThunkCbtHook@16",
+        "_ThunkJournalHook@16",
+        "_ThunkMouseHook@16",
+        "_ThunkMsgFilterHook@16",
+        "_WowOriginalStdHookProc@16",
+        "_FreeCursorIconAlias@8",
+        "_InvalidateCursorIconAlias@4",
+        "_SetCursorIconFlag@8",
+        "_SetupCursorIconAlias@24",
+        "_WWS32CallBackHandler@0",
+        "_WCD32CommonDialogProc@24",
+        "_W32CheckAndFreeDibSectionInfo@4",
+        "_W32FreeDibInfoHandle@8",
+        "_W32HandleDibDrv@4",
+        "_WG32CreateDIBSection@4"
+      ]
+    },
+    "roots": {
+      "_wow_original_task_retire_async@0": {
+        "reached": 5,
+        "matched": [],
+        "calls": [
+          "_WWS32CancelAsyncRequestsForTask@4"
+        ]
+      },
+      "_destroy_terminal_windows@12": {
+        "reached": 343,
+        "matched": [],
+        "calls": [
+          "_wow_window_words_acquire@4",
+          "_wow_window_words_collect_retired@4",
+          "_wow_window_words_prepare_exit@8",
+          "_wow_window_words_release@4",
+          "_wow_user_window_refresh_graph@4",
+          "_wow_cleanup_provider_current@0",
+          "_wow_native_DestroyWindow@4",
+          "_wow_user_native_call_failed@8",
+          "_mvdm_softpc_wow_page_domain_active",
+          "_mvdm_softpc_wow_page_domain_collect_observed_classes",
+          "_wow_user_runtime_enter@4/wow_user_runtime_enter",
+          "_wow_user_runtime_leave@4/wow_user_runtime_leave"
+        ]
+      },
+      "_wow_user_task_prepare_exit@0": {
+        "reached": 345,
+        "matched": [],
+        "calls": [
+          "_destroy_terminal_windows@12",
+          "_wow_user_task_retire_async@0",
+          "_wow_user_runtime_current@0/wow_user_runtime_current"
+        ]
+      },
+      "_W32FreeTask@4": {
+        "reached": 346,
+        "matched": [],
+        "calls": [
+          "_wow_user_task_prepare_exit@0",
+          "_wow_user_native_call_failed@8"
+        ]
+      }
+    }
+  },
+  "boundaries": {
+    "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx@130": {
+      "pairs": [
+        [
+          130,
+          140
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx@1938": {
+      "pairs": [
+        [
+          1938,
+          1891
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/classc.c@344": {
+      "pairs": [
+        [
+          344,
+          295
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clmsg.c@278": {
+      "pairs": [
+        [
+          278,
+          102
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clmsg.c@1072": {
+      "pairs": [
+        [
+          1072,
+          156
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clmsg.c@1092": {
+      "pairs": [
+        [
+          1092,
+          176
+        ],
+        [
+          1093,
+          177
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@358": {
+      "pairs": [
+        [
+          358,
+          272
+        ],
+        [
+          359,
+          273
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@498": {
+      "pairs": [
+        [
+          498,
+          372
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@1543": {
+      "pairs": [
+        [
+          1543,
+          821
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@1654": {
+      "pairs": [
+        [
+          1654,
+          861
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@1677": {
+      "pairs": [
+        [
+          1677,
+          884
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/client/clres.c@2727": {
+      "pairs": [
+        [
+          2727,
+          1324
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h@642": {
+      "pairs": [
+        [
+          642,
+          194
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/client/ntcftxt.h@1046": {
+      "pairs": [
+        [
+          1046,
+          387
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/getset.c@852": {
+      "pairs": [
+        [
+          852,
+          298
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/queue.c@121": {
+      "pairs": [
+        [
+          121,
+          129
+        ]
+      ],
+      "overlap": false
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/queue.c@5453": {
+      "pairs": [
+        [
+          5453,
+          756
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/kernel/server.c@1759": {
+      "pairs": [
+        [
+          1759,
+          1050
+        ]
+      ],
+      "overlap": true
+    },
+    "src/non-mvdm/windows/core/ntuser/rtl/draw.c@770": {
+      "pairs": [
+        [
+          770,
+          725
+        ]
+      ],
+      "overlap": false
+    },
+    "src/mvdm-host/dpmi32/i386/dpmi386.c@123": {
+      "pairs": [
+        [
+          123,
+          123
+        ]
+      ],
+      "overlap": null
+    }
+  },
+  "review": {
+    "X00173": "The nine-line insertion provides the WOW context guard used by the exception entries. A DOSX reentry alone cannot test it.",
+    "X00229": "The later LDT bind is distinct from initial binding. A forced short table still breaks DS 017F, but its ordinary producer is unknown.",
+    "X00230": "The later LDT bind is distinct from initial binding. A forced short table still breaks DS 017F, but its ordinary producer is unknown.",
+    "X00238": "DS/ES must be compared with saved inputs before reloading hidden bases. A controlled change distinguishes unconditional reload.",
+    "X00302": "Zero-argument WINAPI does not change the stack footprint. The pointer type still differs from the actual provider on x86.",
+    "X00341": "Status storage outlives dispatch and is used at completion. Zero buffer length does not eliminate the output fields.",
+    "X00489": "OEM size saturation and multibyte conversion exceed the observed WOW caller contract. No ordinary large success sample.",
+    "X00490": "OEM size saturation and multibyte conversion exceed the observed WOW caller contract. No ordinary large success sample.",
+    "X00492": "Capacity includes the terminator. The short-buffer fixture exercises the extra byte, but not the maximum possible success.",
+    "X00493": "The ordinary DEM computer name caller supplies 16. Zero and 65536 are separate conversion controls with distinct allocation and capacity semantics.",
+    "X00495": "The ordinary DEM computer name caller supplies 16. Zero and 65536 are separate conversion controls with distinct allocation and capacity semantics.",
+    "X00496": "The ordinary DEM computer name caller supplies 16. Zero and 65536 are separate conversion controls with distinct allocation and capacity semantics.",
+    "X00497": "The ordinary DEM computer name caller supplies 16. Zero and 65536 are separate conversion controls with distinct allocation and capacity semantics.",
+    "X06480": "W32DestroyTask invokes GetExePtr16 after W32FreeTask. This edge does not justify cleanup admission. Native destruction and registered callbacks leave indirect paths open.",
+    "X06526": "Only successful dialog delivery sets completed. Error and SilentError bypass it. A cursor difference alone does not prove a normal selector change.",
+    "X06808": "Only successful dialog delivery sets completed. Error and SilentError bypass it. A cursor difference alone does not prove a normal selector change.",
+    "X06693": "Runtime retirement cancels WinSock requests but the idle hook query also checks live thread ownership. No proof for every branch of the joined insertion.",
+    "X07002": "Trace consumers check task and call identity across entry and return. Compat sees only an opaque frame. No ordinary non-tracing need established for all projected fields.",
+    "X12433": "DDE flag changes and paired restoration span nested MessageBox and PeekMessage paths. No new observation of a damaged consumer.",
+    "X07263": "DDE flag changes and paired restoration span nested MessageBox and PeekMessage paths. No new observation of a damaged consumer.",
+    "X07264": "DDE flag changes and paired restoration span nested MessageBox and PeekMessage paths. No new observation of a damaged consumer.",
+    "X07272": "Success transfers ownership before clearing packed state. Ordinary acknowledgement does not test exceptional rollback order.",
+    "X07300": "Mapping success and stable key matter separately. Only an injected last-error change distinguished the restoration.",
+    "X07304": "Mapping success and stable key matter separately. Only an injected last-error change distinguished the restoration."
+  }
+}
