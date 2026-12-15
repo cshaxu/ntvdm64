@@ -556,13 +556,8 @@ VOID WINAPI wow_original_initialize_window_state(struct tagWND *state,
     state->cbwndExtra = input->class_extra_bytes;
     state->rcWindow = input->info.rcWindow;
     state->rcClient = input->info.rcClient;
-    state->state = input->words->state;
-    state->state2 = input->words->state2;
-    state->style = input->words->style;
-    state->ExStyle = input->words->ExStyle;
-    state->hModule = input->words->hModule;
-    state->hMod16 = input->words->hMod16;
-    state->fnid = input->words->fnid;
+    C_ASSERT(STATEOFFSET + sizeof(WW) == FIELD_OFFSET(WND, spwndNext));
+    CopyMemory((PBYTE)state + STATEOFFSET, input->words, sizeof(WW));
     state->spmenu = (PMENU)(ULONG_PTR)(DWORD)input->control_id;
     /* ADAPTER-WOW-063: shared creation-state projection from original createw.c
      * (ANSI transfer and lines 354--371 compatibility branches). The full

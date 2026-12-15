@@ -652,3 +652,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P159
 
 [WOW resource callbacks](../etc/evidence/t495-s17-p159.md) exclude four unused cleanup exceptions. Effective 1810 / 8476. Assets 0EF13BD0, 1079 units and two files since P157 Full.
+
+## Reopened P160
+
+[USER state owners](../etc/evidence/t495-s17-p160.md) share final checks and copy the XP window words. Effective 1810 / 8466. Assets 5AE0E9BB, 1079 units and five files since P157 Full.

@@ -291,6 +291,10 @@ int main(void)
     reset(); dialog.pdlg = NULL; ClrWF(&dialog.wnd, WFDIALOGWINDOW);
     dialog.wnd.fnid |= FNID_DELETED_BIT;
     CHECK(!wow_dialog_finalize_bound(WINDOW) && !calls);
+    dialog.wnd.fnid |= FNID_CLEANEDUP_BIT;
+    CHECK(wow_dialog_finalize_bound(WINDOW) && !calls);
+    reset(); dialog.wnd.fnid |= FNID_CLEANEDUP_BIT;
+    CHECK(!wow_dialog_finalize_bound(WINDOW) && !calls);
     reset(); dialog.wnd.cbwndExtra = 0;
     CHECK(!wow_dialog_finalize_bound(WINDOW) && !calls);
     reset(); thread.TIF_flags = WOW_TASK_TIF_INCLEANUP;

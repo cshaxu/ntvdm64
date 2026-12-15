@@ -1,0 +1,867 @@
+{
+  "base": "27c49c006",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 18
+  },
+  "effective": [
+    1810,
+    8466
+  ],
+  "physical": [
+    3088,
+    33105
+  ],
+  "withTemplates": [
+    3346,
+    34394
+  ],
+  "controls": {
+    "user/audit": {
+      "nt": "5bdc88be3a21b28f6473271f4e11261854b7081b",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "scope": "Read existing bindings, direct CL isolated copies and projected pair probes only. No production link, guest or shared build.",
+      "units": {
+        "X07363": {
+          "src": "base/win32/server/srvvdm.c",
+          "bridge": "ntsrv-exe/opennt/source/service_core.c:45",
+          "functions": [
+            [
+              4025,
+              "BaseSrvDOSWorkerWaitPending",
+              "base_service.c:355-356 uses both pending and record existence. Need event state under DOS lock."
+            ],
+            [
+              4049,
+              "BaseProcessRecord",
+              "base_process.c:47,78,110 list to CSR owner"
+            ],
+            [
+              4053,
+              "BaseProcessView",
+              "base_process.c:48-59,79-82,112,157-160 link/pid/handle/sequence are borrowed mutable pointers."
+            ],
+            [
+              4060,
+              "BaseThreadView",
+              "base_process.c:182-183,201 caller count and target handle can differ"
+            ],
+            [
+              4067,
+              "BaseMessageView",
+              "base_process.c:221-231 capture length/count/offsets only under capture, caller on fallback"
+            ],
+            [
+              4082,
+              "BaseSrvFindSharedWowBySequence",
+              "management.c:65,321,466,796 and base_service.c:232 lookup by generation. XP 1575 resolves desktop using check message, different lifetime and key."
+            ]
+          ]
+        },
+        "X07607": {
+          "src": "client/btnctl.c",
+          "bridge": "wow32-dll-entry-bridge.c:96,97",
+          "functions": [
+            [
+              17,
+              "button_data",
+              "wow_button_lifetime.c:86 compares pbutn for oldest active frame"
+            ],
+            [
+              26,
+              "button_render",
+              "wow_button_resources.c:56,79,117-118 full or partial requests; skip shared geometry rows to avoid repaint"
+            ],
+            [
+              40,
+              "button_resources",
+              "image attach writes shared row offsets from sysBmpStyles, metadata for OBI consumers e.g. btnctl.c:438. Render reads this table."
+            ]
+          ]
+        },
+        "X07631": {
+          "src": "client/clglobal.c",
+          "bridge": "wow32-dll-entry-bridge.c:18",
+          "functions": [
+            [
+              206,
+              "registered_callbacks",
+              "wow_user_registration_state.c:269 returns live callbacks, edit memory macros read them"
+            ],
+            [
+              210,
+              "set_registered_callbacks",
+              "exchange:285 and wow_user_registration_state.c:385 (external wrapper used by menu fixture). pfnWowIlstrcmp consumed by lboxctl1.c:701"
+            ],
+            [
+              216,
+              "procedure_module",
+              "tagged GetProcModule16 only. wow_user_task_lifecycle.c:538 -> wow_class_client_bindings.c:8 -> wow_window_words_binding.c:558"
+            ],
+            [
+              223,
+              "registration_lifecycle",
+              "wow_user_registration_state.c:107 captures version/wndproc/module"
+            ],
+            [
+              229,
+              "registration_window_callback",
+              "wow_user_registration_state.c:340,357 checks and calls active handler"
+            ],
+            [
+              233,
+              "edit_callbacks_ready",
+              "wow_user_registration_state.c:275 validates mandatory operations before control use"
+            ],
+            [
+              247,
+              "aiClassWow",
+              "walias.c:717-721 inclusive FNID 29A..2B8. Last slots need 1, not implicit zero."
+            ],
+            [
+              281,
+              "registration_exchange",
+              "wow32.c:650 -> wow_user_registration_bridge.c:109-128. Remove overwritten clear only. registration.json includes all 22 assignments and consumers."
+            ]
+          ]
+        },
+        "X07714": {
+          "src": "client/dlgmgr.c",
+          "bridge": "wow32-dll-entry-bridge.c:60",
+          "functions": [
+            [
+              1471,
+              "TellWOWThehDlg",
+              "dlgbegin.c:997"
+            ],
+            [
+              1487,
+              "GetEditDS",
+              "dlgbegin.c:1204 DS_LOCALEDIT"
+            ],
+            [
+              1504,
+              "ReleaseEditDS",
+              "dlgbegin.c:1206 failure and dlgmgr.c:711 cleanup"
+            ],
+            [
+              1517,
+              "SetDialogPointer",
+              "same file:1561 changes pdlg, FNID and flag together"
+            ],
+            [
+              1536,
+              "_GetDlgItem",
+              "combodir.c:112, dlgmgr.c:697,768, dlgmgr2.c:769"
+            ],
+            [
+              1552,
+              "dialog_set_pointer",
+              "wow_dialog_state_bindings.c:14 checks size/server side before mutation"
+            ],
+            [
+              1566,
+              "dialog_owned",
+              "wow_dialog_finalization_binding.c:252,269 either FNID or flag"
+            ],
+            [
+              1571,
+              "dialog_finalize",
+              "wow_dialog_finalization_binding.c:148 requires FNID, capacity and post-worker status. Candidate shares final predicate."
+            ]
+          ]
+        },
+        "X07968": {
+          "src": "kernel/getset.c",
+          "bridge": "wow32-dll-entry-bridge.c:16,66",
+          "functions": [
+            [
+              386,
+              "window_handle",
+              "wow_default_window_bindings.c:41,54-56 reads borrowed HWND"
+            ],
+            [
+              391,
+              "change_compat_state",
+              "wow_edit_call_bindings.c:116-120 private flag"
+            ],
+            [
+              398,
+              "restore_window_words",
+              "wow_user_borrow_scope.c:602, wow_user_private_access.c:103"
+            ],
+            [
+              415,
+              "window_layout",
+              "wow_window_creation_binding.c:171,720,805 and wow_window_words_binding.c:290-298"
+            ],
+            [
+              424,
+              "capture_window_words",
+              "wow_user_object_bindings.c:499 and wow_window_words_binding.c:578,664. Public value view uses integral handles."
+            ],
+            [
+              436,
+              "window_state_extent",
+              "wow_window_words_binding.c:393 capacity before promote, getset.c:451 copy size"
+            ],
+            [
+              441,
+              "promote_window_state",
+              "wow_window_words_binding.c:428,434 null or in-place relink, preserve destination links/name ownership"
+            ],
+            [
+              460,
+              "initialize_resource_window",
+              "wow_window_words_binding.c:480 projection without creator flags or full state"
+            ],
+            [
+              476,
+              "refresh_window_state",
+              "wow_window_words_binding.c:689 reads old flags/fnid, updates style/hMod16, returns prior name. Preserve old and new child tests."
+            ],
+            [
+              505,
+              "publish_window_links",
+              "wow_window_words_binding.c:783 graph publication"
+            ],
+            [
+              514,
+              "window_name",
+              "wow_window_words_binding.c:1064 teardown"
+            ],
+            [
+              519,
+              "window_fnid",
+              "wow_window_words_binding.c:1420 read without mutation"
+            ],
+            [
+              524,
+              "mark_window_destroyed",
+              "wow_window_words_binding.c:1197 WFDESTROYED then read fnid"
+            ],
+            [
+              530,
+              "creation_class_name",
+              "wow_window_creation_binding.c:831 atom or checked unicode"
+            ],
+            [
+              547,
+              "initialize_window_state",
+              "wow_window_client_state_bindings.c:121-143 fresh target, independent WW. XP user.h:1975,2862 and wowuserp.h:281. Copy embedded WW only; guard next link."
+            ]
+          ]
+        }
+      },
+      "result": {
+        "base": 0,
+        "candidate": 0,
+        "pair": 0,
+        "pairlink": 0,
+        "pairrun": 0,
+        "short": 0,
+        "shortlink": 0,
+        "shortrun": 4
+      },
+      "dialog": {
+        "dlgbase": 0,
+        "dlgcand": 0,
+        "dlgpair": 0,
+        "dlgpairlink": 0,
+        "dlgpairrun": 0,
+        "dlgneg": 0,
+        "dlgneglink": 0,
+        "dlgnegrun": 4
+      },
+      "registration": {
+        "regbase": 0,
+        "regcand": 0,
+        "regcheck": 0
+      },
+      "registration_offsets": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40,
+        44,
+        48,
+        52,
+        56,
+        60,
+        64,
+        68,
+        72,
+        76,
+        80,
+        84
+      ],
+      "probes": "pairs.py 4096 baseline vs candidate WW, short by 2 expected code 4. dialog.py 512 status and worker combinations, missing DELETED expected code 4. reg.py 22 compile-time offsets plus size. Initial unprojected WW harness did not link unrelated owners; final executable projects only the owner under test."
+    },
+    "user/registration": {
+      "bindings": [
+        [
+          "dwBldInfo",
+          "WOW_USER_BUILD_INFO",
+          [
+            [
+              "wuman.c",
+              161
+            ]
+          ]
+        ],
+        [
+          "pfnCsCreateWindowEx",
+          "registered_create_window_ex",
+          [
+            [
+              "wuwind.c",
+              754
+            ]
+          ]
+        ],
+        [
+          "pfnDirectedYield",
+          "registered_directed_yield",
+          [
+            [
+              "wkgthunk.c",
+              636
+            ],
+            [
+              "wkman.c",
+              1149
+            ],
+            [
+              "wkman.c",
+              4266
+            ]
+          ]
+        ],
+        [
+          "pfnFreeDDEData",
+          "provider->free_dde_data",
+          [
+            [
+              "wumsg.c",
+              925
+            ],
+            [
+              "wumsg.c",
+              1241
+            ]
+          ]
+        ],
+        [
+          "pfnGetClassWOWWords",
+          "provider->class_words",
+          [
+            [
+              "walias.c",
+              203
+            ]
+          ]
+        ],
+        [
+          "pfnInitTask",
+          "registered_init_task",
+          [
+            [
+              "wkman.c",
+              1567
+            ]
+          ]
+        ],
+        [
+          "pfnRegisterClassWOWA",
+          "registered_register_class",
+          [
+            [
+              "wuclass.c",
+              552
+            ]
+          ]
+        ],
+        [
+          "pfnRegisterUserHungAppHandlers",
+          "registered_hung_handlers",
+          [
+            [
+              "wkman.c",
+              3743
+            ]
+          ]
+        ],
+        [
+          "pfnServerCreateDialog",
+          "wow_user_server_create_dialog",
+          [
+            [
+              "wudlg.c",
+              191
+            ]
+          ]
+        ],
+        [
+          "pfnServerLoadCreateCursorIcon",
+          "wow_private_user_load_create_cursor_icon",
+          [
+            [
+              "wucursor.c",
+              369
+            ]
+          ]
+        ],
+        [
+          "pfnServerLoadCreateMenu",
+          "wow_private_user_load_create_menu",
+          [
+            [
+              "wumenu.c",
+              1123
+            ]
+          ]
+        ],
+        [
+          "pfnWOWCleanup",
+          "registered_cleanup",
+          [
+            [
+              "wkman.c",
+              2238
+            ],
+            [
+              "wuser.c",
+              2453
+            ]
+          ]
+        ],
+        [
+          "pfnWOWModuleUnload",
+          "registered_module_unload",
+          [
+            [
+              "wuser.c",
+              2476
+            ]
+          ]
+        ],
+        [
+          "pfnWOWFindWindow",
+          "wow_native_FindWindowA",
+          [
+            [
+              "wuman.c",
+              77
+            ]
+          ]
+        ],
+        [
+          "pfnWOWLoadBitmapA",
+          "wow_bitmap_load",
+          [
+            [
+              "wuser.c",
+              1614
+            ]
+          ]
+        ],
+        [
+          "pfnWowWaitForMsgAndEvent",
+          "registered_wait_for_message",
+          [
+            [
+              "wkman.c",
+              3808
+            ]
+          ]
+        ],
+        [
+          "pfnYieldTask",
+          "registered_yield_task",
+          [
+            [
+              "wkman.c",
+              1018
+            ],
+            [
+              "wkman.c",
+              3109
+            ]
+          ]
+        ],
+        [
+          "pfnGetFullUserHandle",
+          "registered_full_handle",
+          [
+            [
+              "walias.h",
+              104
+            ]
+          ]
+        ],
+        [
+          "pfnGetMenuIndex",
+          "wow_private_user_get_menu_index",
+          [
+            [
+              "wmsg16.c",
+              754
+            ]
+          ]
+        ],
+        [
+          "pfnWowGetDefWindowProcBits",
+          "wow_private_user_get_def_window_proc_bits",
+          [
+            [
+              "wuman.c",
+              168
+            ]
+          ]
+        ],
+        [
+          "pfnFillWindow",
+          "registered_fill_window",
+          [
+            [
+              "wuser.c",
+              689
+            ]
+          ]
+        ],
+        [
+          "aiWowClass",
+          "aiClassWow",
+          [
+            [
+              "walias.c",
+              721
+            ],
+            [
+              "walias.h",
+              351
+            ]
+          ]
+        ]
+      ],
+      "regbase": 0,
+      "regcand": 0,
+      "regcheck": 0
+    },
+    "user/dialog": {
+      "dlgbase": 0,
+      "dlgcand": 0,
+      "dlgpair": 0,
+      "dlgpairlink": 0,
+      "dlgpairrun": 0,
+      "dlgneg": 0,
+      "dlgneglink": 0,
+      "dlgnegrun": 4
+    },
+    "video/result": {
+      "base": {
+        "exit": 0,
+        "stdout": [
+          "INT33 26h 640 200 expected 640 200",
+          "INT33 26h 640 480 expected 640 480",
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "only-reset": {
+        "exit": 47,
+        "stdout": [
+          "INT33 26h 800 600 expected 640 200",
+          "INT33 26h 800 600 expected 640 480"
+        ]
+      },
+      "X-only-reset": {
+        "exit": 47,
+        "stdout": [
+          "INT33 26h 800 200 expected 640 200",
+          "INT33 26h 800 480 expected 640 480"
+        ]
+      },
+      "Y-only-reset": {
+        "exit": 47,
+        "stdout": [
+          "INT33 26h 640 600 expected 640 200",
+          "INT33 26h 640 600 expected 640 480"
+        ]
+      }
+    },
+    "video/switch": {
+      "base": {
+        "exit": 0,
+        "stdout": [
+          "INT33 26h 640 200 expected 640 200",
+          "INT33 26h 640 480 expected 640 480",
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "only-reset": {
+        "exit": 47,
+        "stdout": [
+          "INT33 26h 640 200 expected 640 200",
+          "INT33 26h 640 200 expected 640 480"
+        ]
+      },
+      "X-only-reset": {
+        "exit": 0,
+        "stdout": [
+          "INT33 26h 640 200 expected 640 200",
+          "INT33 26h 640 480 expected 640 480",
+          "PASS production mouse adapter: copied ingress, original coordinates, reset/position, idle buttons, overflow, release/re-entry; memory/IRQ mocked, real route callback, paint mocked"
+        ]
+      },
+      "Y-only-reset": {
+        "exit": 47,
+        "stdout": [
+          "INT33 26h 640 200 expected 640 200",
+          "INT33 26h 640 200 expected 640 480"
+        ]
+      }
+    }
+  },
+  "checks": [
+    "wow_dialog_getset_fixture",
+    "wow_dialog_creator_lifetime_fixture",
+    "wow_dialog_lifetime_fixture",
+    "wow_default_messages_fixture",
+    "wow_default_state_fixture",
+    "wow_dialog_call_fixture",
+    "wow_edit_call_fixture",
+    "wow_edit_memory_callbacks_fixture",
+    "wow_control_brush_fixture",
+    "wow_default_window_binding_fixture",
+    "wow_default_native_fixture",
+    "wow_dialog_context_fixture",
+    "wow_dialog_creation_entry_fixture",
+    "wow_dialog_finalization_fixture",
+    "wow_dialog_end_original_fixture",
+    "wow_dialog_keyboard_entry_fixture",
+    "wow_dialog_mnemonic_lifetime_fixture",
+    "wow_dialog_keyboard_lifetime_fixture",
+    "wow_control_string_fixture",
+    "wow_text_measure_failure_fixture",
+    "wow_mnemonic_drawing_fixture",
+    "wow_default_original_fixture",
+    "wow_button_drawing_fixture",
+    "wow_button_resources_fixture",
+    "wow_control_draw_state_fixture",
+    "wow_dialog_navigation_fixture",
+    "wow_edit_view_fixture",
+    "wow_button_lifetime_fixture",
+    "wow_button_dc_fixture",
+    "wow_dialog_native_owner_probe",
+    "wow_control_fnid_fixture",
+    "wow_native_controls_fixture",
+    "wow_dialog_initialization_fixture",
+    "wow_dialog_template_fixture",
+    "wow_task_profile_fixture",
+    "wow_task_profile_existing_fixture",
+    "wow_edit_lookaside_fixture",
+    "wow_edit_conversion_fixture",
+    "wow_def_window_bits_fixture",
+    "wow_original_dde_free_fixture"
+  ],
+  "lifecycle": {
+    "task-lifecycle": "WOW_FIXTURE_OK case=task-lifecycle",
+    "task-order": "WOW_FIXTURE_OK case=task-order",
+    "window-borrow": "WOW_FIXTURE_OK case=window-borrow",
+    "init-notification": "WOW_FIXTURE_OK case=init-notification",
+    "process-retirement": "WOW_FIXTURE_OK case=process-retirement",
+    "class-client": "WOW_FIXTURE_OK case=class-client",
+    "class-lifetime": "WOW_FIXTURE_OK case=class-lifetime"
+  },
+  "packageId": "5AE0E9BB-49AD-4153-84C7-C207743330CF",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "D4255586D7FF131D0126A69E8A3506FE5897FC9C47A886149F7B404A8B24ECAB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "63DB68920F32FAD8D7B8D26231410471F10B0BDD75C4F97CC6B7EAE2A96FA47B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "BF5278AB5A8107815AE21F2019597EC442EF6505395F3D50062C921662B047D0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "D083C711BD4A747D91BC474C730CC1CC50EAB1AA5ECFCB5F5FFC5ED1B3B5A90F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "19EDE6A11037142B2B0D6FE36D5C0B27595562B5A26EB3E6BC9F796E06F5F8C4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8CBFE0E7ACC507290DB1EB02406258857CC725C1CA38DC9F44775BE5C1D8C5C9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "23E0AA823FEF9C9AB9DFC893A29BDEA4B3A5DB36132C09372195AD6ADC4D359A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "71C2556DE2026A0FBFD5A4F221918D93E73E4A917AC8CE402C133521A8637C78"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "95AE993B2940A822ECB33C1672B14DFB113997F3DBEE791268EE554007E94D49"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "DFFD221863F6C1E844C791656E7C1DE9E7BF0220213294317FC1680F303FD672"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "C214B0A3D6EB59B30CA8FC9DDBC06006E1C4EAA6F7FBA0EABC2872278518C95A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "CC3E2647873F20C44BF1E5D4D7A2F5D90A72F2C13F545B8115457AE9B6427A80"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "E613DF8977533E4090909F46958139BCA78FAEE391EC8C0F609A8AC7DB5AF594"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "B31244945C984972E2FB1FE617D100C966BE837BE7C0E9463CEB88F0169134BE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "B31244945C984972E2FB1FE617D100C966BE837BE7C0E9463CEB88F0169134BE"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1899,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2051
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 8570,
+      "preparationMs": 493,
+      "executionMs": 6872,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 16076
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 26748,
+      "preparationMs": 2,
+      "executionMs": 28910,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 55810
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 46851,
+      "preparationMs": 106,
+      "executionMs": 16594,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 63696
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 41226,
+      "preparationMs": 43,
+      "executionMs": 38771,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 80190
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 10135,
+      "preparationMs": 14122,
+      "executionMs": 7923,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 33961
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 21050,
+      "preparationMs": 83,
+      "executionMs": 7828,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 29142
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14323,
+      "preparationMs": 13,
+      "executionMs": 10194,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 24704
+    }
+  ],
+  "boundaries": {
+    "X07363": "Six service functions use distinct owner links, thread and process fields, capture fallback and sequence keys. XP desktop lookup cannot identify a retired generation.",
+    "X07607": "Button lifetime compares borrowed pbutn identity. Image attachment publishes OBI geometry. Rendering consumes geometry and distinguishes partial and whole requests.",
+    "X07631": "All 22 exchange fields have readers and are assigned before use. Remove dead clear. Edit callbacks and class indices remain visible through FNID_END.",
+    "X07714": "Keep WOW pointer and edit ownership at dialog boundaries. Merge final predicate for idempotent cleanup and worker completion. No allocation for an empty window.",
+    "X07968": "Creation owns a distinct 24-byte WW. Copy that XP subobject only. Promotion, refresh and borrowed names have different graph and ownership semantics.",
+    "X05948": "INT33 AX=26h sees stale height 200 after DOS to desktop when updating only at reset. Keep range refresh. Handler context partly simulated.",
+    "X05806": "Published 16 KiB includes unwritten scan lines. Keep clear. Upper bound above 32 lacks natural source evidence.",
+    "X03004": "BDA mode is a SAS read. Capture to pair paint and restore. Mid-paint change not observed outside controlled flip.",
+    "X03005": "BDA mode is a SAS read. Capture to pair paint and restore. Mid-paint change not observed outside controlled flip."
+  }
+}

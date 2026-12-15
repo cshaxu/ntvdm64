@@ -283,7 +283,6 @@ void WINAPI wow_original_registration_exchange(struct tagAPFNWOWHANDLERSIN *inpu
 {
     const wow_registration_provider *provider = wow_registration_provider_current();
     wow_original_set_registered_callbacks(input);
-    ZeroMemory(output, sizeof(*output));
     output->dwBldInfo = WOW_USER_BUILD_INFO;
     output->aiWowClass = aiClassWow;
     output->pfnCsCreateWindowEx = registered_create_window_ex;
