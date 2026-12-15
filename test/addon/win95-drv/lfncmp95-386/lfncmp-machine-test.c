@@ -1,6 +1,6 @@
 #include "machine.h"
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, CLASSIC_MAP, NEEDS_LFN, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -106,6 +106,39 @@ static void verify_lfn_map(uc_engine *cpu, uint32_t table)
         r->function=(uint16_t)(0x7100+i);
         r->handle=(i==0x4f || i==0xa1)?0x4001:0;
         r->selected=expected[i]!=0;
+    }
+}
+
+static void verify_classic_paths(uc_engine *cpu, const uint32_t *offsets)
+{
+    static const uint8_t routes16[256] = {
+        [0x39]=2,[0x3a]=3,[0x3b]=13,[0x3c]=1,[0x3d]=1,[0x41]=12,[0x43]=4,
+        [0x4e]=18,[0x56]=5,[0x5a]=18,[0x5b]=1,[0x60]=18,[0x6c]=1
+    };
+    static const struct { const char *name; unsigned need; } names[] = {
+        {"C:\\DOS\\*.INF",0},{"..\\a\\12345678.txt",0},{"A:.",0},
+        {"X:\\REPOS~1.HO~\\V7VGA-~1\\MSDISP.INF",0},{"C:\\CON",0},
+        {"O:\\repos.hobby\\MSDISP.INF",1},{"a/b/v7vga-winme/*.INF",1},
+        {"O:\\repos.hob\\short name",1},{"..\\test.a.b",1},{".hidden",1},
+        {"foo+bar",1},{"path\\file=1",1},{"longname9",1},{"..\\x.1234",1}
+    };
+    machine_equal(cpu,offsets[CLASSIC_MAP],routes16,sizeof(routes16));
+    for(unsigned i=0;i<sizeof(names)/sizeof(names[0]);++i) {
+        uint16_t wide[260]={0};
+        for(unsigned j=0;names[i].name[j];++j)wide[j]=(uint8_t)names[i].name[j];
+        UC(uc_mem_write(cpu,BUFFER,wide,sizeof(wide)));
+        machine_set(cpu,UC_X86_REG_ESI,BUFFER);
+        machine_call32(cpu,offsets[NEEDS_LFN]);
+        CHECK((machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==names[i].need);
+    }
+    /* Four DBCS characters fit the base, a fifth must not be truncated. */
+    for(unsigned length=4;length<=5;++length) {
+        uint16_t wide[]={0x6587,0x6587,0x6587,0x6587,0x6587,0};
+        wide[length]=0;
+        UC(uc_mem_write(cpu,BUFFER,wide,sizeof(wide)));
+        machine_set(cpu,UC_X86_REG_ESI,BUFFER);
+        machine_call32(cpu,offsets[NEEDS_LFN]);
+        CHECK((machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==(length==5 ? 1u : 0u));
     }
 }
 
@@ -632,6 +665,7 @@ void run_lfncmp(machine_bytes payload)
     }
     verify_media(cpu, offsets);
     verify_lfn_map(cpu, offsets[LFN_MAP]);
+    verify_classic_paths(cpu, offsets);
     verify_routes(cpu, offsets);
     verify_write_pages(cpu, offsets);
     verify_packed_find_times(cpu, offsets);

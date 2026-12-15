@@ -23,6 +23,42 @@ Real-mode DOS remains with NTDOS. The instruction test checks all 256
 AL values through both protected-mode routes and checks the request numbers
 independently of the driver's table.
 
+### Classic Win16 paths
+
+The direct Win16 entry also inspects AH 39/3A/3B/3C/3D/41/43 (AL 0 or 1),
+4E/56/5A/5B/60 and 6C (AL 0). It forwards short spellings on the original
+interrupt frame. The width check counts non-ASCII characters conservatively
+as two DOS bytes. For long operands the matching DLL resolves paths against
+the guest drive and directory. Rename resolves both operands separately.
+FindFirst and temporary file creation use a short path on a nested Win16
+stack so DOS retains its DTA, FindNext and file handle semantics. Wildcard
+patterns still have DOS 8.3 semantics. AH 60 returns a short path.
+
+WinMe KERNEL OpenFile can reject long components before issuing AH 3D.
+For Win16 callers such as SETUPX using LZOpenFile, pass the result of
+AX 7160, CX 8001 to the program. No INT 21 handler can change a rejection
+that occurs entirely inside the caller.
+
+For a trusted INF with a DefaultInstall section, the WinMe Win32 command
+`rundll32.exe setupapi.dll,InstallHinfSection DefaultInstall 132 <full-path-to-INF>`
+also accepted the long path in the isolated copy test. A matching file
+hash verifies the copy only. It does not verify display device startup.
+
+Assemble test/addon/win95-drv/lfncmp95-386/classic-win16.asm with NASM
+using -f bin. Use a disposable guest with C:\V7TEST, C:\WINDOWS\WIN.INI and
+O:\test.directory\driver package\ containing MSDISP.INF and SECOND.INF.
+Put a distinguishable MSDISP.INF under O:\test.dir\driver p\ to detect
+truncation. Compare its contents before and after the run. DIRP.BIN in
+C:\V7TEST records little-endian words at byte offsets 0 through 70.
+Expect the real size (low word) at 2, the first 16 bytes at 128, the short
+path at 160 and the generated temp name at 320. Check 14=18 (end of search),
+22=80 (already exists), 28=1 (opened), and 48/50/52=2 (missing).
+Offsets 56/58 and 60/62 compare OpenFile handles and errors for the long
+and short spellings. Offset 64 records the 7160 conversion result.
+Only define TEST_INSTALL with a trusted test INF on a disposable image.
+It runs the Win16 DefaultInstall command with the short path and reports
+WinExec at 66. Verify the copied INF separately by hash.
+
 For SI=0 searches the original guest 71A7 converts all three DOS timestamps.
 The Win16 vector has already simulated the interrupt return, so it starts a
 nested protected-mode frame at the saved INT 21h vector for each nonzero

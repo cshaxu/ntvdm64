@@ -4,6 +4,14 @@ This x86 VDD is the host half of the independently authored LFNCMP95 adapter.
 The owner approved it on 2026-12-04. It is not one of the thirteen host images.
 The worker exports the existing DEM time provider; original algorithms and guest code remain unchanged. Candidate builds are not releases.
 
+## Classic Win16 path preparation
+
+Operation 18 reuses the drive and current directory provided by SYS.
+Mode zero resolves a name for an existing Unicode operation, including
+creation of a new leaf. Modes 4E, 5A and 60 request real DOS aliases for
+FindFirst, temporary file creation and Truename respectively. This requires
+the matching LFNCMP95.386. The request size stays unchanged.
+
 ## Extended disk space
 
 Operation 17 shares the 44-byte search result slot. The existing directory

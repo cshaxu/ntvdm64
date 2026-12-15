@@ -613,6 +613,49 @@ static DWORD dos_path(LPCWSTR input,LPWSTR output,WORD mode)
     return ERROR_INVALID_NAME;
 }
 
+/* Classic FindFirst still uses the DOS DTA. Resolve the parent separately
+ * for a wildcard or an absent 8.3 leaf. Never truncate a literal long leaf. */
+static DWORD classic_path(WCHAR *path, WCHAR *output, WORD function)
+{
+    WCHAR parent[LFN_PATH_CHARS];
+    const WCHAR *leaf;
+    BOOL spaces,legal;
+    DWORD error;
+    size_t n;
+    if(!function) {
+        wcscpy_s(output,LFN_PATH_CHARS,path);
+        return 0;
+    }
+    if(function!=0x4e && function!=0x5a && function!=0x60)return ERROR_INVALID_PARAMETER;
+    if(!wcsncmp(path,L"\\\\",2))return ERROR_BAD_NETPATH;
+    for(WCHAR *p=path;*p;++p)if(*p==L'/')*p=L'\\';
+    if(!wcspbrk(path,L"*?")) {
+        error=dos_path(path,output,0x8001);
+        if(!error || function!=0x60 ||
+           (error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND))return error;
+    } else if(function==0x5a)return ERROR_INVALID_NAME;
+    leaf=wcsrchr(path,L'\\');
+    if(!leaf || !leaf[1])return ERROR_INVALID_NAME;
+    ++leaf;
+    n=(size_t)(leaf-path);
+    wcsncpy_s(parent,LFN_PATH_CHARS,path,n);
+    if(wcspbrk(parent,L"*?"))return ERROR_PATH_NOT_FOUND;
+    if(!wcspbrk(leaf,L"*?")) {
+        if(!CheckNameLegalDOS8Dot3W(leaf,NULL,0,&spaces,&legal))return GetLastError();
+        if(!legal || spaces)return ERROR_FILE_NOT_FOUND;
+    }
+    error=dos_path(parent,output,0x8001);
+    if(error)return error;
+    n=wcslen(output);
+    if(n && output[n-1]!=L'\\') {
+        if(n+1>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
+        output[n++]=L'\\';
+    }
+    if(n+wcslen(leaf)>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
+    wcscpy_s(output+n,LFN_PATH_CHARS-n,leaf);
+    return 0;
+}
+
 /* DOS supplies the selected drive and its current directory through the SYS
  * callback. Normalize a fully qualified guest string (no host cwd lookup),
  * then call original DEM Unicode path providers, including their SUBST policy. */
@@ -623,7 +666,7 @@ static DWORD path_request(LFN_REQUEST *r)
     size_t used=3,count;
     DWORD n,status;
     BOOL absolute,unc;
-    if(!valid_request(r) || (r->mode&~0x8003) || (r->mode&0xff)>2 ||
+    if(!valid_request(r) || (r->operation==7 && ((r->mode&~0x8003) || (r->mode&0xff)>2)) ||
        !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
     unc=input[0]==L'\\' && input[1]==L'\\';
     if(unc)wcscpy_s(joined,LFN_PATH_CHARS,input);
@@ -651,7 +694,10 @@ static DWORD path_request(LFN_REQUEST *r)
         if(used+count>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
         memcpy(joined+used,tail,(count+1)*sizeof(WCHAR));
     }
-    if((r->mode&0xff)==1) {
+    if(r->operation==18) {
+        status=classic_path(joined,(LPWSTR)r->second_path,r->mode);
+        if(status)return status;
+    } else if((r->mode&0xff)==1) {
         status=dos_path(joined,(LPWSTR)r->second_path,r->mode);
         if(status)return status;
     } else {
@@ -879,7 +925,7 @@ void WINAPI LfnDispatch(void)
         memcpy(&request, guest, sizeof(request));
         switch(request.operation) {
         case 1:error=open_request(&request);break;
-        case 7:error=path_request(&request);break;
+        case 7:case 18:error=path_request(&request);break;
         case 8:case 9:case 10:error=search_request(&request);break;
         case 12:error=delete_request(&request);break;
         case 13:case 14:error=directory_request(&request);break;
