@@ -113,10 +113,10 @@ One flat SYS is assembled through NASM includes; no new linker or module ABI.
 | --- | --- |
 | compat95.asm | DOS device entry, module composition and resident boundary |
 | jft.asm | PSP table validation, resident pool and lifecycle callbacks |
-| init.asm | Validate first, then commit all hooks and return resident size |
+| init.asm | Parse ROOT and LOGO, validate, commit hooks and return resident size |
 | dispatch.asm | INT 2F diagnostics and service routing |
 | startup.asm | Win95 startup and DOS7 callback descriptor |
-| root.asm | SYSTEM.DAT root and bounded /ROOT option parsing |
+| root.asm | Resident SYSTEM.DAT root and path state |
 | keyboard.asm | BIOS INT 16 chain and VKD return hook |
 | disk.asm | BIOS/A20 callback, raw-disk refusal, vector exchange and reboot |
 | ios.asm | Resident device-header forwarders and atomic IOS slot commit |

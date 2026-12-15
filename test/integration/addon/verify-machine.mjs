@@ -96,7 +96,8 @@ console.log(result);
 function writeCompatOffsets(listing, driver, output) {
     const names = ['request', 'ios_prepare', 'k_counter', 'k_return_hook', 'multiplex', 'd_read_vector', 'd_swap',
         'd_int19', 'lpt_strategy', 'lpt_interrupt', 'com_interrupt', 'k_int16_entry', 'collect_rmd',
-        'd_int13', 'a_bios_a20_callback', 'rmd_ready', 'r_count', 'r_himem_header', 'interrupt', 'a_versions', 'a_version', 'a_old_21', 'a_handler', 'a_old_2f', 'a_agent_version', 'logo_validate', 'logo_header', 'a_xms', 'a_xms_entry', 'root_dispatch'];
+        'd_int13', 'a_bios_a20_callback', 'rmd_ready', 'r_count', 'r_himem_header', 'interrupt', 'a_versions', 'a_version', 'a_old_21', 'a_handler', 'a_old_2f', 'a_agent_version', 'logo_validate', 'logo_header', 'a_xms', 'a_xms_entry', 'root_dispatch',
+        'root_parse_options', 'logo_parse_options', 'root_path', 'logo_path', 'logo_enabled'];
     const offsets = new Map();
     let pending = [];
     for (const line of fs.readFileSync(listing, 'utf8').split(/\r?\n/)) {
