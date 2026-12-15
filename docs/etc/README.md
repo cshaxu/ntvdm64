@@ -3596,3 +3596,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P154](evidence/t495-s17-p154.md) verifies text pitch, dialog dispatch and capture sizing.
 - [T495 S17 P155](evidence/t495-s17-p155.md) verifies USER client reductions, XMS and mouse controls.
 - [T495 S17 P156](evidence/t495-s17-p156.md) verifies OLE and profile binding reductions.
+- [T495 S17 P157](evidence/t495-s17-p157.md) verifies five XP CHAIN2 continuations.

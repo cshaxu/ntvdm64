@@ -563,7 +563,7 @@ static int check_chain2_rules(IU8 *planes)
     }
     /* Exercise both destination directions and all unchained read maps. */
     {
-        unsigned map, dest, chain,failures=0,cases=0;
+        unsigned map, dest, chain, count, failures=0,cases=0;
         IU32 saved_plane=getVideoread_mapped_plane();
         IU32 orig_comp=getVideocolour_comp(), orig_care=getVideodont_care();
         for (chain=0; chain<3; ++chain)
@@ -571,7 +571,8 @@ static int check_chain2_rules(IU8 *planes)
         for (parity=0; parity<4; ++parity)
         for (map=0; map<(chain==0 && mode ? 4u:1u); ++map)
         for (dest=0; dest<2; ++dest)
-        for (flag=0; flag<2; ++flag) {
+        for (flag=0; flag<2; ++flag)
+        for (count=(chain==1 && !flag) ? 1u : 6u; count<=6; ++count) {
             EVID_READ_POINTERS reader=mode?read_mode1_evid[chain]:read_mode0_evid[chain];
             setVideorplane(planes);
             setVideoread_mapped_plane(map);
@@ -579,7 +580,7 @@ static int check_chain2_rules(IU8 *planes)
             setVideodont_care(chain==2 ? 0 : 0xff000000u);
             for(i=0;i<0x800;++i) planes[i]=(IU8)(i*23+(i>>1));
             offset=0x100+parity+(flag?5:0);
-            for(i=0;i<6;++i) {
+            for(i=0;i<count;++i) {
                 IU32 a=flag?offset-i:offset+i;
                 r1=(IUH)Gdp; r3=a; reader.b_read(a); first[i]=(IU8)r2;
                 if (!chain && mode) {
@@ -588,14 +589,14 @@ static int check_chain2_rules(IU8 *planes)
                 }
             }
             memset(output,0xcc,sizeof(output));
-            r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=6; r5=dest;
-            if(flag) reader.str_bwd_read(output+24,offset,6);
-            else reader.str_fwd_read(output+24,offset,6);
+            r1=(IUH)Gdp; r2=(IUH)(output+24); r3=offset; r4=count; r5=dest;
+            if(flag) reader.str_bwd_read(output+24,offset,count);
+            else reader.str_fwd_read(output+24,offset,count);
             /* The last guest byte selects the latch consumed by a Mode 1 write. */
             if (chain == 1) {
                 unsigned word;
                 for (word = 0; word < 2; ++word) {
-                    IU32 last = flag ? offset - 5 : offset + 5;
+                    IU32 last = flag ? offset - 5 : offset + count - 1;
                     IU32 expected;
                     if (word) {
                         r1=(IUH)Gdp; r3=offset;
@@ -611,9 +612,9 @@ static int check_chain2_rules(IU8 *planes)
                 }
             }
             ++cases;
-            for(i=0; i<6; ++i)
+            for(i=0; i<count; ++i)
                 if (first[i]!=output[(flag==dest) ? 24+i : 24-i]) break;
-            if(i<6 || output[18]!=0xcc || output[30]!=0xcc) {
+            if(i<count || output[24-count]!=0xcc || output[24+count]!=0xcc) {
                 fprintf(stderr,"string chain=%u m=%u offset=%x bwd=%u want=%02x got=%02x\n",chain,mode,offset,flag,first[0],output[24]);
                 ++failures;
             }
@@ -668,7 +669,9 @@ static int check_chain2_rules(IU8 *planes)
         for (flag=0; flag<2; ++flag)
         for (parity=0; parity<2; ++parity)
         for (slot=0; slot<2; ++slot)
-        for (pass=0; pass<=8; ++pass) {
+        for (unsigned lane=0; lane<=(flag ? 0u : 2u); ++lane)
+        for (unsigned count=0; count<=8; ++count) {
+            pass=count<<lane;
             IU32 source=0x700u+slot;
             offset=0x108u+parity;
             memset(copy_image, 0x5a, sizeof(copy_image));
@@ -682,9 +685,11 @@ static int check_chain2_rules(IU8 *planes)
             }
             memset(copy_marks,0,sizeof(copy_marks));
             setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
-            r1=(IUH)Gdp; r2=offset; r3=source; r4=pass; r5=0;
+            r1=(IUH)Gdp; r2=offset; r3=source; r4=count; r5=0;
             if (flag) c_ev_write_ptr.b_bwd_move(offset,source,pass,FALSE);
-            else c_ev_write_ptr.b_fwd_move(offset,source,pass,FALSE);
+            else if (lane==0) c_ev_write_ptr.b_fwd_move(offset,source,count,FALSE);
+            else if (lane==1) c_ev_write_ptr.w_fwd_move(offset,source,count,FALSE);
+            else c_ev_write_ptr.d_fwd_move(offset,source,count,FALSE);
             for (i=0;i<sizeof(copy_marks);++i) {
                 IU32 start = flag ? offset + 1 - pass : offset;
                 CHECK(copy_marks[i] == (pass && i >= start/4 && i <= (start+pass-1)/4));

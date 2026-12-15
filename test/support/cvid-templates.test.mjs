@@ -11,12 +11,12 @@ const records = JSON.parse(fs.readFileSync(path.join(root,
     'docs/etc/evidence/t495-s14-p5-result.json'), 'utf8')).files;
 
 const adapted = {
-    "sevid000.c": "55058b8bc22e8d5a45d5737ee9a29e8df5410935ea72b89412714277c0c06b3c",
+    "sevid000.c": "82e0d9d4a6c17ced37f45e475e6fc7713fda8ca9bdbf9113ca7811987c234de2",
     "sevid001.c": "831488452c891c72bed94dcb2b466e1650383f66961f90170cc0ff825736c12e",
     "sevid016.c": "43db910f1deb5b4de8448806cc40342496da98f80243a7f21b7530776dc62151",
     "sevid017.c": "ab35ed1d02fa1646767f48ff862de07746b8e90ec05d3fb0c2c0f9ab893ba11e",
     "sevid018.c": "a4832463a91a4d2a0d61cd56c5c236e511462368cbaedf9e0f14b077f896047c",
-    "sevid019.c": "2074690cba11f3444430f615b1c1490ac2fcbc4324189036af1c245a99ace9c1",
+    "sevid019.c": "d296f27c08c3d659f24cdf85d467590dbd9256d041849b99c02b5ac9f86bd2fb",
     "sevid020.c": "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b"
 };
 

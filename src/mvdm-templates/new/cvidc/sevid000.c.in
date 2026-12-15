@@ -919,7 +919,8 @@ switch ( id )
 	else
 	if	((*((IU32	*)(LocalIUH+1)	+	REGLONG)	&	(1	<<	*((IU32	*)&(r20)	+	REGLONG)))	==	0)	goto	L26_2if_f;	
 	*((IUH	*)(LocalIUH+4))	=	(IS32)(7)	;	
-	goto L26_3if_d;
+	{	extern	IUH	L26_3if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_3if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_2if_f_id	:
 		L26_2if_f:	;	
@@ -1787,7 +1788,8 @@ switch ( id )
 	else
 	if	((*((IU32	*)(LocalIUH+1)	+	REGLONG)	&	(1	<<	*((IU32	*)&(r21)	+	REGLONG)))	==	0)	goto	L26_25if_f;	
 	*((IUH	*)(LocalIUH+4))	=	(IS32)(7)	;	
-	goto L26_26if_d;
+	{	extern	IUH	L26_26if_d()	;	
+	IUH	returnValue,v1=0,v2=0,v3=0,v4=0;		returnValue	=	L26_26if_d(v1,v2,v3,v4);	return(returnValue);	}	
 	/*	j_state	(IS32)(-2013004285),	(IS32)(0),	(IS32)(0)	*/
 	case	L26_25if_f_id	:
 		L26_25if_f:	;	

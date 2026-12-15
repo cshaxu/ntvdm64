@@ -640,3 +640,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P156
 
 [WOW ownership changes](../etc/evidence/t495-s17-p156.md) remove profile forwarding and redundant headers. Effective 1810 / 8496. Dual A0F20647, 1079 units and 47 WOW checks.
+
+## Reopened P157
+
+[CHAIN2 templates](../etc/evidence/t495-s17-p157.md) restore XP calls while preserving stride 7. Effective 1810 / 8481. Dual 237D129B, 1079 units and Full 25 + 12 isolated.
