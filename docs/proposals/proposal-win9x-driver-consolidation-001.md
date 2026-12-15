@@ -32,8 +32,10 @@ disk isolation and the original guest media.
 
 ## T498 execution plan
 
-Only S1 is active. Later stages require their own Current packet. Keep the
-old release interface through S9. Prove structural moves separately from
+S1 through S9 are recorded in Current. [S10 P1](../etc/evidence/t498-s10-core-exit.md)
+found an intermittent Me 0E in both driver configurations. By owner direction,
+keep the ten release files during S10 P2, isolate and repair Me first, then
+require the DOS exit and diagnostic comparisons before migration. Prove structural moves separately from
 logic changes. S10 switches the complete set in one coordinated change.
 See the [source survey](../etc/evidence/t498-s1-admission.md).
 

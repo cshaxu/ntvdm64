@@ -20,6 +20,10 @@ jc .peer
 mov bx,ax
 mov ah,3eh
 int 21h
+%ifdef PDB_PAIR
+mov dx,paired
+call write_result
+%endif
 ; Use a valid DTA address whose segment deliberately differs from the PSP.
 ; Exercise the allocated callback through its real V86 far-call trampoline.
 %ifdef PDB_CALL_CALLBACK
@@ -210,9 +214,15 @@ mov ah,3eh
 int 21h
 .return:
 ret
-running db 'O:\tmp\p95\PATCH\',ROLE,'.RUN',0
-peer db 'O:\tmp\p95\PATCH\',PEER,'.RUN',0
-done db 'O:\tmp\p95\PATCH\',ROLE,'.END',0
+%ifdef PDB_PAIR
+%define PDB_DIR 'C:\'
+paired db PDB_DIR,ROLE,'.PRG',0
+%else
+%define PDB_DIR 'O:\tmp\p95\PATCH\'
+%endif
+running db PDB_DIR,ROLE,'.RUN',0
+peer db PDB_DIR,PEER,'.RUN',0
+done db PDB_DIR,ROLE,'.END',0
 result:
 status dw 0
 vmid dw 0
