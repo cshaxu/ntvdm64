@@ -5,76 +5,12 @@ ios_prepare:
  int 2fh
  cmp ax,4956h
  je .reject
- ; Refuse live references; no silent migration of existing open handles.
- xor bp,bp
-.scan:
- mov bx,bp
- mov ax,1216h
- int 2fh
- jc .scanned
- cmp word [es:di],0
- je .next
- test byte [es:di+5],80h
- jz .next
- test word [es:di+5],8000h
- jnz .next
- cmp word [es:di+9],70h
- jne .next
- cmp word [es:di+7],0a2h
- je .reject
- cmp word [es:di+7],0b4h
- je .reject
-.next:
- inc bp
- cmp bp,255
- jb .scan
- jmp .reject
-.scanned:
- mov ax,70h
- mov es,ax
- cmp dword [es:90h],007000a2h
- jne .reject
- cmp dword [es:0a2h],007000b4h
- jne .reject
- cmp dword [es:0b4h],007000c6h
- jne .reject
- cmp word [es:0a6h],0a8c0h
- jne .reject
- cmp word [es:0b8h],8000h
- jne .reject
- cmp dword [es:0ach],3354504ch
- jne .reject
- cmp dword [es:0b0h],20202020h
- jne .reject
- cmp dword [es:0beh],324d4f43h
- jne .reject
- cmp dword [es:0c2h],20202020h
- jne .reject
- ; Bind only to XP NTIO's known cdev ABI. seg_reinit can move BIOS_CODE
- ; to the HMA, so follow the resident far pointer rather than a fixed CS.
- cmp word [es:1fah],0e4h
- jne .reject
- cmp word [es:1ffh],0fbh
- jne .reject
- cmp word [es:17dh],43h
- jne .reject
- les di,[es:17dh]
- cmp dword [es:di],52515056h
- jne .reject
- cmp dword [es:di+4],061e5557h
- jne .reject
- cmp dword [es:di+8],8bec8b53h
- jne .reject
- cmp word [es:di+12],1276h
- jne .reject
- cmp dword [es:di+19h],01082688h
- jne .reject
- cmp dword [es:di+1fh],00181ec4h
- jne .reject
- cmp dword [es:di+51h],00301e8eh
- jne .reject
- cmp dword [es:di+65h],0cb02c483h
- jne .reject
+ call ios_check_handles
+ jc .reject
+ call ios_check_headers
+ jc .reject
+ call ios_check_cdev
+ jc .reject
  add di,1fh
  mov [io_continue],di
  mov [io_continue+2],es
@@ -133,5 +69,99 @@ ios_prepare:
 .reject:
  push cs
  pop ds
+ stc
+ ret
+
+ios_check_handles:
+ ; Refuse live references; no silent migration of existing open handles.
+ xor bp,bp
+.scan:
+ mov bx,bp
+ mov ax,1216h
+ int 2fh
+ jc .done
+ cmp word [es:di],0
+ je .next
+ test byte [es:di+5],80h
+ jz .next
+ test word [es:di+5],8000h
+ jnz .next
+ cmp word [es:di+9],70h
+ jne .next
+ cmp word [es:di+7],0a2h
+ je .reject
+ cmp word [es:di+7],0b4h
+ je .reject
+.next:
+ inc bp
+ cmp bp,255
+ jb .scan
+ stc
+ ret
+.done:
+ clc
+ ret
+.reject:
+ stc
+ ret
+
+ios_check_headers:
+ mov ax,70h
+ mov es,ax
+ cmp dword [es:90h],007000a2h
+ jne .reject
+ cmp dword [es:0a2h],007000b4h
+ jne .reject
+ cmp dword [es:0b4h],007000c6h
+ jne .reject
+ cmp word [es:0a6h],0a8c0h
+ jne .reject
+ cmp word [es:0b8h],8000h
+ jne .reject
+ mov si,.lpt
+ mov di,0ach
+ mov cx,8
+ repe cmpsb
+ jne .reject
+ mov di,0beh
+ mov cx,8
+ repe cmpsb
+ jne .reject
+ clc
+ ret
+.lpt db 'LPT3    ','COM2    '
+.reject:
+ stc
+ ret
+
+ios_check_cdev:
+ ; Bind only to XP NTIO's known cdev ABI. seg_reinit can move BIOS_CODE
+ ; to the HMA, so follow the resident far pointer rather than a fixed CS.
+ cmp word [es:1fah],0e4h
+ jne .reject
+ cmp word [es:1ffh],0fbh
+ jne .reject
+ cmp word [es:17dh],43h
+ jne .reject
+ les di,[es:17dh]
+ mov si,.signature
+ mov cx,14
+ repe cmpsb
+ jne .reject
+ sub di,14
+ cmp dword [es:di+19h],01082688h
+ jne .reject
+ cmp dword [es:di+1fh],00181ec4h
+ jne .reject
+ cmp dword [es:di+51h],00301e8eh
+ jne .reject
+ cmp dword [es:di+65h],0cb02c483h
+ jne .reject
+ clc
+ ret
+.signature:
+ dd 52515056h,061e5557h,8bec8b53h
+ dw 1276h
+.reject:
  stc
  ret

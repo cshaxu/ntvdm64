@@ -33,7 +33,7 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
 | Similar-Issue Sweep | Pool membership, MCB owner and extent, embedded table, shrink, reuse, rollback and exit. |
 
-[JFT review](../etc/evidence/t498-s3-jft.md) records the smaller resident image and the Win98 sharing failure. S3 remains open for follow-up, IOS preflight and option lifetimes.
+[JFT review](../etc/evidence/t498-s3-jft.md) records the smaller resident image and the Win98 sharing failure. [Startup review](../etc/evidence/t498-s3-p2.md) records IOS preflight, discardable parsing and the guest follow-up.
 
 ## S2 Closure Record
 
