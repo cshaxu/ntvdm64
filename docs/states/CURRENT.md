@@ -6,28 +6,29 @@
 
 S1 covers src/common and its unit and integration test code. Follow the
 [three-group schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order)
-in order. Windows 9x driver consolidation belongs to the separate worktree.
+in order. All groups cover project src and test code outside mirrors, NXVM
+and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S1, Ordinary Mode. P3 shared library scope correction. |
+| Identifier Mode | M0 T497 S1, Ordinary Mode. P4 delivered. Next review the common RPC client core and launch handle ownership. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit and optimize common mechanisms and tests. Start with the base_srv payload, codec and RPC request paths. Check application search, native process, console, memory, hook, redirector, thread and WOW contracts before S1 closure. |
-| Non-goals | No addon, Setup, original guest or mirror changes. Keep endpoint lifecycle policy out of common. No runtime changes in this planning delivery. |
+| Non-goals | No addon, Setup, original guest or mirror changes. Keep endpoint lifecycle policy out of common. Preserve the external wire and RPC contracts. |
 | Reference Baseline | P1 f031dc7d47, host 43055BE0 and the T495 effective XP count of 1582 groups / 7274 lines. |
 | Files And ABI Surface | src/common, test/common, consumer units and test/integration including RPC, application search and native-command handoff. Preserve wire layouts, ABI, error and ownership contracts. |
 | Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
 | Verification | Check the schedule against tracked src and test paths and the layer table. For S1 use actual consumer links, positive and negative units, integration fixtures and measured comparisons. |
 | Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
-| Asset Needs | No assets for scheduling. Use isolated identified packages for runtime work. |
+| Asset Needs | Cached host build and verified publication. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Record baseline, candidate, tradeoffs, direct-call opportunities, required isolation, affected tests and unresolved questions. No speed claim from complexity or a microbenchmark alone. |
 | Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | P3 excludes shared NXVM code and retains lib-win32. S1 stays active until common, its units and integration tests have been optimized or justified with evidence and applicable gates passed. |
+| Exit Criteria | P4 verifies fixed GetNext sizing and single allocation against the prior wire, lifecycle and RPC tests. S1 stays active until common, its units and integration tests have been optimized or justified with evidence and applicable gates passed. |
 | Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize whole layers bottom-up and finally the integrated system. |
-| Similar-Issue Sweep | Trace shared consumers on both endpoints. Recheck duplicate serialization, conversions, waits and cleanup across test fixtures. |
+| Similar-Issue Sweep | Trace shared consumers on both endpoints. Apply the project-wide invariant ownership rule to production and tests. Recheck duplicate serialization, conversions, waits and cleanup across fixtures. |
 
 ## S4 Closure Record
 
@@ -76,7 +77,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
+D60D93F0-89B7-4F2E-BF10-CE82C122EDAF ([T497 S1 P4](../etc/evidence/t497-s1-p4.md),
+1079 unit runs and targeted RPC passed, 5/10 production files since Full).
+Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
 S12 delivered0E250990 under Small. Previous T495 S4 P2

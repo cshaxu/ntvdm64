@@ -29,8 +29,9 @@ BOOL OpenNtBaseEncodeCheckReply(const BASE_API_MSG *message,uint32_t request,uin
     void *output,uint32_t capacity,uint32_t *required)
 {
     check_reply wire={0};
-    if (required) *required=0;
-    if (!message || !request || !generation || !required) return FALSE;
+    if (!required) return FALSE;
+    *required=0;
+    if (!message || !request || !generation) return FALSE;
     wire.header.version=BROKER_VDM_MESSAGE_VERSION;wire.header.bytes=sizeof(wire);
     wire.header.operation=BROKER_VDM_CHECK;wire.header.request_id=request;
     wire.header.generation=generation;wire.header.reply=1;
@@ -48,7 +49,7 @@ BOOL OpenNtBaseApplyCheckReply(const void *input,uint32_t bytes,uint32_t generat
 {
     check_reply wire;
     broker_vdm_message_header header;
-    if (!message || !request || bytes!=sizeof(wire) ||
+    if (!message || bytes!=sizeof(wire) ||
         !broker_vdm_message_read(input,bytes,generation,1,&header) ||
         header.operation!=BROKER_VDM_CHECK || header.request_id!=request) return FALSE;
     memcpy(&wire,input,sizeof(wire));
@@ -76,8 +77,9 @@ BOOL OpenNtBaseEncodeUpdateReply(const BASE_API_MSG *message,uint32_t request,ui
     void *output,uint32_t capacity,uint32_t *required)
 {
     broker_vdm_message_header wire={0};
-    if (required) *required=0;
-    if (!message || !required || !request || !generation) return FALSE;
+    if (!required) return FALSE;
+    *required=0;
+    if (!message || !request || !generation) return FALSE;
     wire.version=BROKER_VDM_MESSAGE_VERSION;wire.bytes=sizeof(wire);
     wire.operation=BROKER_VDM_UPDATE;wire.request_id=request;wire.generation=generation;
     wire.reply=1;wire.status=message->ReturnValue;
@@ -90,7 +92,7 @@ BOOL OpenNtBaseApplyUpdateReply(const void *input,uint32_t bytes,uint32_t genera
     uint32_t request,PBASE_API_MSG message)
 {
     broker_vdm_message_header wire;
-    if (!message || !request || bytes!=sizeof(wire) ||
+    if (!message || bytes!=sizeof(wire) ||
         !broker_vdm_message_read(input,bytes,generation,1,&wire) ||
         wire.operation!=BROKER_VDM_UPDATE || wire.request_id!=request) return FALSE;
     message->ReturnValue=wire.status;
@@ -101,8 +103,9 @@ BOOL OpenNtBaseEncodeUpdateCommand(const BASE_API_MSG *message,uint32_t request,
     void *output,uint32_t capacity,uint32_t *required)
 {
     update_request wire={0};
-    if (required) *required=0;
-    if (!message || !required || !request || !generation ||
+    if (!required) return FALSE;
+    *required=0;
+    if (!message || !request || !generation ||
         message->u.UpdateVDMEntry.EntryIndex>UPDATE_VDM_HOOKED_CTRLC) return FALSE;
     wire.values.entry=message->u.UpdateVDMEntry.EntryIndex;
     wire.values.binary_type=message->u.UpdateVDMEntry.BinaryType;
@@ -139,8 +142,9 @@ BOOL OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message, uint32_t request,
 {
     check_prefix prefix={0};
     uint32_t payloadBytes,total;
-    if (required) *required=0;
-    if (!message || !required || !request || !generation ||
+    if (!required) return FALSE;
+    *required=0;
+    if (!message || !request || !generation ||
         !OpenNtBaseEncodeCheckPayload(&message->u.CheckVDM,NULL,0,&payloadBytes) ||
         payloadBytes>UINT32_MAX-sizeof(prefix)) return FALSE;
     total=sizeof(prefix)+payloadBytes;
@@ -206,10 +210,13 @@ BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *message,uint32_t request,uin
     void *output,uint32_t capacity,uint32_t *required)
 {
     get_prefix prefix={0};
-    uint32_t payloadBytes;
-    if (required) *required=0;
-    if (!message || !required || !request || !generation || !message->u.GetNextVDMCommand.StartupInfo ||
-        !OpenNtBaseEncodeGetRequest(&message->u.GetNextVDMCommand,NULL,0,&payloadBytes)) return FALSE;
+    const uint32_t bytes=OPENNT_GET_REQUEST_BYTES;
+    if (!required) return FALSE;
+    *required=0;
+    if (!message || !request || !generation || !message->u.GetNextVDMCommand.StartupInfo) return FALSE;
+    *required=bytes;
+    if (!output) return TRUE;
+    if (capacity<bytes) return FALSE;
     /* Original vdm.c initializes only these scalar inputs. In particular,
      * StartupInfo is an output capture, not an initialized STARTUPINFO. */
     prefix.values.state=message->u.GetNextVDMCommand.VDMState;
@@ -217,15 +224,11 @@ BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *message,uint32_t request,uin
     if (prefix.values.state & ASKING_FOR_PIF) prefix.values.task=message->u.GetNextVDMCommand.iTask;
     prefix.startup.present=1;
     prefix.header.version=BROKER_VDM_MESSAGE_VERSION;
-    prefix.header.bytes=sizeof(prefix)+payloadBytes;
+    prefix.header.bytes=bytes;
     prefix.header.operation=BROKER_VDM_GET_NEXT;
     prefix.header.request_id=request; prefix.header.generation=generation;
     prefix.header.payload_bytes=prefix.header.bytes-sizeof(prefix.header);
-    *required=prefix.header.bytes;
-    if (!output) return TRUE;
-    if (capacity<*required) return FALSE;
-    if (!OpenNtBaseEncodeGetRequest(&message->u.GetNextVDMCommand,
-        (unsigned char *)output+sizeof(prefix),payloadBytes,&payloadBytes)) return FALSE;
+    OpenNtBaseEncodeGetRequest(&message->u.GetNextVDMCommand,(unsigned char *)output+sizeof(prefix));
     memcpy(output,&prefix,sizeof(prefix));
     return TRUE;
 }
@@ -238,8 +241,7 @@ DWORD OpenNtBasePrepareGetCommand(const void *input,uint32_t bytes,uint32_t gene
     BASE_API_MSG decoded;
     STARTUPINFOA startup;
     DWORD error;
-    void *reply;
-    if (!message || !state || state->reply || state->payload.bytes || bytes<sizeof(prefix) ||
+    if (!message || !state || state->reply || bytes!=OPENNT_GET_REQUEST_BYTES ||
         !broker_vdm_message_read(input,bytes,generation,0,&header) ||
         header.operation!=BROKER_VDM_GET_NEXT) return ERROR_INVALID_PARAMETER;
     memcpy(&prefix,input,sizeof(prefix));
@@ -251,15 +253,9 @@ DWORD OpenNtBasePrepareGetCommand(const void *input,uint32_t bytes,uint32_t gene
         (!(prefix.values.state & ASKING_FOR_PIF) && prefix.values.task) ||
         !OpenNtBaseDecodeValues(&prefix.values,sizeof(prefix.values),BROKER_VDM_GET_NEXT,&decoded) ||
         !OpenNtBaseDecodeStartup(&prefix.startup,&startup)) return ERROR_INVALID_PARAMETER;
-    error=OpenNtBasePrepareGetPayload((const unsigned char *)input+sizeof(prefix),bytes-sizeof(prefix),
-        &decoded.u.GetNextVDMCommand,&state->payload);
+    error=OpenNtBasePrepareGetPayload((const unsigned char *)input+sizeof(prefix),
+        &decoded.u.GetNextVDMCommand,sizeof(prefix),&state->reply,&state->reply_bytes);
     if (error) return error;
-    if (state->payload.size>UINT32_MAX-sizeof(prefix)) {
-        OpenNtBaseReleaseGetPayload(&state->payload); return ERROR_ARITHMETIC_OVERFLOW;
-    }
-    reply=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(prefix)+state->payload.size);
-    if (!reply) { OpenNtBaseReleaseGetPayload(&state->payload); return ERROR_NOT_ENOUGH_MEMORY; }
-    state->reply=reply; state->reply_bytes=sizeof(prefix)+state->payload.size;
     state->request=header; state->startup=startup;
     decoded.u.GetNextVDMCommand.StartupInfo=&state->startup;
     *message=decoded;
@@ -270,7 +266,6 @@ BOOL OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,OPENNT_BASE_GET_COMM
 {
     get_prefix prefix={0};
     if (!message || !state || !state->reply ||
-        !OpenNtBaseFinishGetPayload(&message->u.GetNextVDMCommand,&state->payload) ||
         !OpenNtBaseEncodeValues(message,BROKER_VDM_GET_NEXT,&prefix.values,sizeof(prefix.values))) return FALSE;
     OpenNtBaseEncodeStartup(&state->startup,&prefix.startup);
     prefix.header=state->request;
@@ -279,17 +274,19 @@ BOOL OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,OPENNT_BASE_GET_COMM
     prefix.header.payload_bytes=state->reply_bytes-sizeof(prefix.header);
     prefix.observation=state->observation;
     memcpy(state->reply,&prefix,sizeof(prefix));
-    memcpy((unsigned char *)state->reply+sizeof(prefix),state->payload.bytes,state->payload.size);
+    OpenNtBaseFinishGetPayload(&message->u.GetNextVDMCommand,
+        (broker_vdm_payload_span *)((unsigned char *)state->reply+sizeof(prefix)));
     return TRUE;
 }
 
 BOOL OpenNtBaseApplyGetCommand(const void *input,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG message)
+    uint32_t request,PBASE_API_MSG message,uint64_t *direct)
 {
     get_prefix prefix;
     broker_vdm_message_header header;
     BASE_API_MSG decoded;
     STARTUPINFOA startup;
+    *direct=0;
     if (!message || !message->u.GetNextVDMCommand.StartupInfo || bytes<sizeof(prefix) ||
         !broker_vdm_message_read(input,bytes,generation,1,&header) ||
         header.operation!=BROKER_VDM_GET_NEXT || header.request_id!=request) return FALSE;
@@ -302,25 +299,14 @@ BOOL OpenNtBaseApplyGetCommand(const void *input,uint32_t bytes,uint32_t generat
     /* Every validation precedes publication, including buffer capacity. */
     *decoded.u.GetNextVDMCommand.StartupInfo=startup;
     decoded.ReturnValue=header.status;
+    *direct=prefix.observation.direct;
     *message=decoded;
     return TRUE;
-}
-
-BOOL OpenNtBaseReadGetObservation(const void *input,uint32_t bytes,uint32_t generation,
-    uint32_t request,uint64_t *direct)
-{
-    get_prefix prefix;broker_vdm_message_header header;
-    if(!direct)return FALSE;
-    *direct=0;
-    if(bytes<sizeof(prefix) || !broker_vdm_message_read(input,bytes,generation,1,&header) ||
-        header.operation!=BROKER_VDM_GET_NEXT || header.request_id!=request)return FALSE;
-    memcpy(&prefix,input,sizeof(prefix));*direct=prefix.observation.direct;return TRUE;
 }
 
 void OpenNtBaseReleaseGetCommand(OPENNT_BASE_GET_COMMAND *state)
 {
     if (!state) return;
-    OpenNtBaseReleaseGetPayload(&state->payload);
     if (state->reply) HeapFree(GetProcessHeap(),0,state->reply);
     memset(state,0,sizeof(*state));
 }

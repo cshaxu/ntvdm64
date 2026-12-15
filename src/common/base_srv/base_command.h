@@ -40,23 +40,21 @@ BOOL OpenNtBaseApplyUpdateReply(const void *,uint32_t bytes,uint32_t generation,
 /* Per-call native ownership. Initialize to zero; prepare reserves all reply
  * storage before source consumption. Never serialize this structure. */
 typedef struct OPENNT_BASE_GET_COMMAND {
-    OPENNT_BASE_GET_PAYLOAD payload;
     STARTUPINFOA startup;
     broker_vdm_message_header request;
     void *reply;
     uint32_t reply_bytes;
     common_dos_delivery observation;
 } OPENNT_BASE_GET_COMMAND;
+enum { OPENNT_GET_REQUEST_BYTES=112+sizeof(broker_vdm_payload_span)*BROKER_VDM_PAYLOAD_FIELDS };
 BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *,uint32_t request,uint32_t generation,
     void *,uint32_t capacity,uint32_t *required);
 DWORD OpenNtBasePrepareGetCommand(const void *,uint32_t bytes,uint32_t generation,
     PBASE_API_MSG,OPENNT_BASE_GET_COMMAND *);
 BOOL OpenNtBaseFinishGetCommand(const BASE_API_MSG *,OPENNT_BASE_GET_COMMAND *);
+/* Return the delivery observation from the same validated reply. */
 BOOL OpenNtBaseApplyGetCommand(const void *,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG);
-/* Read-only project metadata after the original copied reply is validated.
- * No original BASE message field or task wait is repurposed. */
-BOOL OpenNtBaseReadGetObservation(const void *,uint32_t,uint32_t,uint32_t,uint64_t *);
+    uint32_t request,PBASE_API_MSG,uint64_t *direct);
 /* Restore/discard borrowed native pointers before release; repeat-safe. */
 void OpenNtBaseReleaseGetCommand(OPENNT_BASE_GET_COMMAND *);
 #endif

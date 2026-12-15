@@ -12,14 +12,15 @@ Keep the Windows 9x addon project separate throughout.
 
 ### Group 1 - one source component at a time
 
-Use the sorted top-level directory names in Git-tracked src paths, excluding
-addon and lib-nxvm. This gives 20 component reviews and 30 stages overall. The empty local src/tools/common
-directory contributes no tracked files. Reconcile any new owner before moving
-to group 2. Do not count generated C-VID files as additional components.
+Use sorted tracked src component names. The owner limits all three groups
+to non-mirror, non-NXVM, non-addon src and test code. The current inventory
+has 16 source components, five layer reviews and three integrated reviews
+(24 stages). The empty src/tools/common directory contributes no tracked
+files. Reconcile new owners before group 2.
 
 [S4 was withdrawn](../etc/evidence/t497-s4-withdrawal.md) before admission.
-Continue from S3 to S5 without renumbering. S5 retains lib-win32, including
-its shared primitives. S1 common is unchanged.
+S6-S9 and S24-S25 are also withdrawn before admission. Preserve numbering.
+S5 retains lib-win32 including its shared primitives.
 
 Each row includes implementation **and optimization of the corresponding
 unit and integration test code**. The test columns give starting points
@@ -33,10 +34,6 @@ A test folder name alone does not prove coverage.
 | S2 | compat | Binding ownership, unnecessary conversions and error translation | compat, adapter-basesrv | ntsrv, private-drives, DOS and WOW service boundaries |
 | S3 | frontend-base | Transport, channel retirement and service callbacks | frontend-base | verify-frontend-lifetime.mjs, verify-frontend-relaunch.mjs |
 | S5 | lib-win32 | Handles, synchronization, thread entry and RPC lifetime | lib-win32 | monitor_rpc_test.c, thread_start_module_fixture.c, thread_start_session_fixture.c |
-| S6 | mvdm-guest | Immutable guest inputs and host-side consumption only | external-guest classification and host fixture tests | observation/verify-guest-media.mjs, verify-dos-guest-state.mjs |
-| S7 | mvdm-host | Split P batches by directory and consumer. Include CPU, devices, DOS, DPMI, VDD, redirector and WOW providers | mvdm-host, mvdm | ccpu, dpmi, dos, vdd, verify-dos4gw-nesticle.mjs |
-| S8 | mvdm-templates | Generator inputs, rule selection and call-frame cost. Preserve original templates | support/cvid-render.mjs, cvidc-vector-binding-fixture | tools/audit/verify-generated-input-stability.mjs, video frame checks |
-| S9 | non-mvdm | Selected providers, imported call shapes, USER and service state | non-mvdm, opennt-host | wow-class, wow-controls, wow-callback, ntsrv |
 | S10 | ntcon-exe | Presentation, damage, input routing and session retirement | ntcon-exe | ntcon, verify-window-mouse.mjs, verify-text-geometry-handoff.mjs |
 | S11 | nthook-dll | Hook installation, forwarding and release | nthook-dll, common/native-hook | nthook_install_test.c, verify-native-hook-chain.mjs, verify-missing-hook-dll.mjs |
 | S12 | ntmon-exe | Trace collection, RPC and view refresh | ntmon-exe | ntmon, monitor_rpc_test.c |
@@ -51,11 +48,11 @@ A test folder name alone does not prove coverage.
 | S21 | wow32-dll | Entry, loading, callback and USER thunk cost | wow32-dll, mvdm-host/wow32 | wow-host, wow-performance, verify-wow-paired-latency.mjs |
 
 Respect the [unit ownership map](../../test/support/unit/unit-component-coverage.mjs).
-S6 has no guest unit target. Verify host-side checks without modifying or
-rebuilding guest code. S8, S15 and S19 reuse C2 test providers. S7 owns
-the underlying implementations, S8 the template source, S15 and S19 the
-image contracts. Record shared test ownership once and reference earlier
-changes when a later component consumes the same fixture.
+Track every eligible test file, including shared support, build and observer
+fixtures, even without a same-named source directory. Assign each to its
+consumer or to S31 for shared infrastructure. Record one owner per file.
+Reconcile against git ls-files src test at S31. S15 and S19 cover the
+image contracts and project-authored tests only.
 
 ### Group 2 - bottom-up architecture review
 
@@ -69,8 +66,6 @@ Treat guest inputs and generation as inputs to their consumers.
 |---|---|---|
 | S22 | A | lib-win32 only. Review primitive ownership, lifetimes and boundary tests across consumers. Treat lib-nxvm as an external dependency. |
 | S23 | B | compat. Audit callback ownership and conversions across bindings. Prove failure contracts and absence of upper-layer imports. |
-| S24 | C1 | non-mvdm. Review provider families together, duplicate state and their consumer and projection fixtures. |
-| S25 | C2 | mvdm-host with generated units and guest contracts. Match original C1 calls, CPU and device dispatch, DOS and WOW provider tests. |
 | S26 | D | common. Check shared protocol and buffer ownership across all actual endpoints, with serialization and interoperability tests. |
 | S27 | E | frontend-base and worker-base. Reconcile duplicated transport work without sharing endpoint policy. Test close, loss and restart ordering. |
 | S28 | F | All eleven product owners in S10-S19 and S21. Trace cross-process handoffs, image roles and failure propagation. Audit launch and retirement fixtures together. |
@@ -132,7 +127,11 @@ Treat guest inputs and generation as inputs to their consumers.
 
 ## Boundaries
 
-All three groups exclude the shared NXVM sources and their upstream tests
+All groups exclude src/mvdm-guest, src/mvdm-host, src/mvdm-templates,
+src/non-mvdm, src/addon, src/lib-nxvm and corresponding mirror, addon
+and NXVM code under test. Classify by ownership in mixed test directories.
+Apply the [invariant ownership rule](../rules/CODING.md#check-each-invariant-at-its-owner)
+to all eligible code. Exclude upstream implementations
 from audit and refactoring. Project-owned callers, bindings and their local
 tests stay with the consuming component. Measure end-to-end behavior across
 that boundary without auditing library internals. Required regression runs

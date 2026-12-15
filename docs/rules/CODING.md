@@ -151,6 +151,24 @@ monitor-adapter material.
   dependency, rejected earlier rungs, smallest new ABI, failure contract,
   focused test and disposition.
 
+## Check each invariant at its owner
+
+This rule applies project-wide to production code, tools and tests. During
+each review, trace defensive branches to an actual input, caller, lifetime
+or failure contract. Remove redundant checks, fallback paths, defensive
+copies, resets and state flags when the owner already guarantees the
+invariant. Prefer one direct call and one cleanup owner. Do not move the
+same complexity into wrappers, macros or test helpers.
+
+Validate external data before use. Keep checks for real failures such as
+allocation, arithmetic overflow, partial I/O and ownership transfer. Repeat
+a check only when its premise can change, for example after an asynchronous
+handoff or mutation. Document the changing premise in the review. Preserve
+public failure semantics and test both the rejection and the normal path.
+A test calling a private helper outside its contract does not justify extra
+production branches. Exercise the responsible boundary instead. Respect
+mirror and shared-component ownership rules throughout.
+
 ## Optimization evidence
 
 Preserve behavior, correctness and lifetime rules. Evaluate code size,

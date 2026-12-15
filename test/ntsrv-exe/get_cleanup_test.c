@@ -103,7 +103,7 @@ static void service_failure(void)
 {
     OPENNT_BASE_SERVICE *owner=OpenNtBaseServiceStart();OPENNT_BASE_CONNECTION *connection=NULL;
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
-    DWORD generation=0,bytes=0,reply_bytes=0;void *wire,*reply=NULL;ULONG count=0;
+    DWORD generation=0,bytes=0,reply_bytes=0;unsigned char wire[OPENNT_GET_REQUEST_BYTES];void *reply=NULL;ULONG count=0;
     HANDLE standard[3],wait=NULL,reader=NULL;BASE_API_MSG message={0};STARTUPINFOA startup={0};
     assert(owner && self && !OpenNtBaseServiceConnect(owner,self,&connection,&generation));
     /* No live launch reservation: exercise the existing-worker receipt route. */
@@ -118,13 +118,13 @@ static void service_failure(void)
     message.u.GetNextVDMCommand.VDMState=ASKING_FOR_ENVIRONMENT;
     message.u.GetNextVDMCommand.StartupInfo=&startup;
     assert(OpenNtBaseEncodeGetCommand(&message,1,generation,NULL,0,&bytes));
-    wire=malloc(bytes);assert(wire && OpenNtBaseEncodeGetCommand(&message,1,generation,wire,bytes,&bytes));
+    assert(bytes==sizeof(wire) && OpenNtBaseEncodeGetCommand(&message,1,generation,wire,sizeof(wire),&bytes));
     assert(actual_service_get(connection,GetCurrentProcessId(),generation,wire,bytes,&reply,&reply_bytes,&wait,standard,&count)==ERROR_INVALID_HANDLE);
     assert(!reply && !count && !standard[0] && !standard[1] && !standard[2]);
     assert(dispatched==1 && wait_resolved==1);
     assert(closed[0]==1 && closed[1]==1 && closed[2]==1);
     {DWORD got;char byte;assert(!ReadFile(reader,&byte,1,&got,NULL) && GetLastError()==ERROR_BROKEN_PIPE);}
-    free(wire);CloseHandle(reader);CloseHandle(connection->console);connection->console=NULL;
+    CloseHandle(reader);CloseHandle(connection->console);connection->console=NULL;
     assert(!OpenNtBaseServiceDisconnect(connection));CloseHandle(self);assert(OpenNtBaseServiceStop(owner));
 }
 int main(void)

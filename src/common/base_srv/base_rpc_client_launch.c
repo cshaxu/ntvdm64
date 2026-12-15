@@ -247,7 +247,7 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     PBASE_API_MSG base=&decoded;
     uint32_t request=(uint32_t)InterlockedIncrement(&request_id),wire_bytes=0;
     unsigned char *reply=NULL;
-    void *wire=NULL;
+    unsigned char wire[OPENNT_GET_REQUEST_BYTES];
     HANDLE wait_event=NULL;
     HANDLE *wait_events=NULL;
     HANDLE *pipe_handles=NULL;
@@ -259,10 +259,8 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     BOOL applied=FALSE;
     decoded.u.GetNextVDMCommand=*result;
     if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
-    if (!OpenNtBaseEncodeGetCommand(base,request,client.generation,NULL,0,&wire_bytes) ||
-        !(wire=HeapAlloc(GetProcessHeap(),0,wire_bytes)) ||
-        !OpenNtBaseEncodeGetCommand(base,request,client.generation,wire,wire_bytes,&wire_bytes))
-        goto done;
+    if (!OpenNtBaseEncodeGetCommand(base,request,client.generation,wire,sizeof(wire),&wire_bytes))
+        return rpc_failure(ERROR_INVALID_DATA);
     {
         RPC_ASYNC_STATE async;
         error=OpenNtBaseClientFailure(0);
@@ -284,8 +282,7 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
         pipe_count<=3 && (!pipe_count || pipe_handles) &&
         file_count<=3 && (!file_count || file_handles) && reply && reply_bytes) {
         if (wait_event_count) {wait_event=wait_events[0];wait_events[0]=NULL;}
-        applied=OpenNtBaseApplyGetCommand(reply,(uint32_t)reply_bytes,client.generation,request,base);
-        if(applied)(void)OpenNtBaseReadGetObservation(reply,reply_bytes,client.generation,request,direct);
+        applied=OpenNtBaseApplyGetCommand(reply,(uint32_t)reply_bytes,client.generation,request,base,direct);
     }
     if (applied) {
         base->u.GetNextVDMCommand.WaitObjectForVDM=wait_event;
@@ -306,13 +303,11 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
             wait_event=NULL;
         }
     }
-done:
     release_handle_array(wait_events,wait_event_count);
     release_handle_array(pipe_handles,pipe_count);
     release_handle_array(file_handles,file_count);
     if (wait_event) CloseHandle(wait_event);
     if (reply) MIDL_user_free(reply);
-    if (wire) HeapFree(GetProcessHeap(),0,wire);
     *result=decoded.u.GetNextVDMCommand;
     if (error || !applied) {
         return rpc_failure(error ? error : ERROR_INVALID_DATA);

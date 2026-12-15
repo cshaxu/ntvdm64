@@ -94,6 +94,17 @@ int main(void)
     }
     memcpy(&span,output+16,16); span.offset=128; memcpy(output+16,&span,16);
     CHECK(!broker_vdm_payload_validate(output,required));
+    /* GetNext requests carry capacities only, even with all fields present. */
+    for (i=0;i<BROKER_VDM_PAYLOAD_FIELDS;++i) {
+        input[i].data_bytes=0; input[i].data=NULL; input[i].length=i*100;
+    }
+    CHECK(broker_vdm_payload_encode(input,output+1,128,&required) && required==128);
+    CHECK(broker_vdm_payload_validate(output+1,required));
+    for (i=0;i<BROKER_VDM_PAYLOAD_FIELDS;++i) {
+        memcpy(&span,output+1+i*sizeof(span),sizeof(span));
+        CHECK(span.present && span.length==i*100 && !span.offset && !span.data_bytes);
+        input[i].data_bytes=sizeof(text); input[i].data=text; input[i].length=sizeof(text);
+    }
     input[0].present=2;
     CHECK(!broker_vdm_payload_encode(input,output,sizeof(output),&required));
     input[0].present=1; input[0].length=0;
