@@ -1299,8 +1299,7 @@ switch ( id )
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG);
 	if (*((IU32 *)&(r3) + REGLONG) == 0) goto L21_139w_d;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1364)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IUH	*)&(r20))	=	(IS32)(0)	;	
@@ -1396,8 +1395,7 @@ switch ( id )
 	*((IU8	*)(LocalIUH+3)	+	REGBYTE)	=	*((IU8	*)&(r5)	+	REGBYTE)	;	
 	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG);
 	if (*((IU32 *)&(r3) + REGLONG) == 0) goto L21_141if_d;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1364)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IU32	*)(LocalIUH+4)	+	REGLONG)	=	*((IU32	*)(LocalIUH+2)	+	REGLONG)	;	
@@ -1653,8 +1651,7 @@ switch ( id )
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG) * 2u;
 	if (*((IU32 *)&(r3) + REGLONG) == 0) goto L21_155if_d;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1364)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IUH	*)&(r21))	=	(IS32)(0)	;	
@@ -1822,8 +1819,7 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r2)	+	REGLONG)	;	
 	*((IU32	*)(LocalIUH+1)	+	REGLONG)	=	*((IU32	*)&(r3)	+	REGLONG)	;	
 	*((IU32 *)&(r3) + REGLONG) = 4u;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1364)))(0u, 0u, 0u, 0u);
 	*((IUH	*)&(r20))	=	(IS32)(1)	;	
 	*((IU32	*)&(r21)	+	REGLONG)	=	*((IU32	*)(LocalIUH+0)	+	REGLONG)	&	*((IU32	*)&(r20)	+	REGLONG);	
 	*((IUH	*)&(r21))	=	*((IU32	*)&(r21)	+	REGLONG);	
@@ -1918,8 +1914,7 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	*((IU32	*)(LocalIUH+2)	+	REGLONG)	=	*((IU32	*)&(r4)	+	REGLONG)	;	
 	*((IU32 *)&(r3) + REGLONG) = *((IU32 *)(LocalIUH+2) + REGLONG) * 4u;
 	if (*((IU32 *)&(r3) + REGLONG) == 0) goto L21_165w_d;
-	*((IUH *)&(r21)) = (IS32)(1364);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1364)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IUH	*)&(r21))	=	(IS32)(0)	;	

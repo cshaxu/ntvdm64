@@ -16,8 +16,8 @@ const adapted = {
     "sevid016.c": "43db910f1deb5b4de8448806cc40342496da98f80243a7f21b7530776dc62151",
     "sevid017.c": "ab35ed1d02fa1646767f48ff862de07746b8e90ec05d3fb0c2c0f9ab893ba11e",
     "sevid018.c": "a4832463a91a4d2a0d61cd56c5c236e511462368cbaedf9e0f14b077f896047c",
-    "sevid019.c": "d296f27c08c3d659f24cdf85d467590dbd9256d041849b99c02b5ac9f86bd2fb",
-    "sevid020.c": "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b"
+    "sevid019.c": "ea3c5190e2be900e5a1f5d02a6a6f0e904a9f1af8d6e3c47d95ae0b1dfea3e90",
+    "sevid020.c": "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c"
 };
 
 for (const variant of ['original', 'new']) {

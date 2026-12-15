@@ -1,0 +1,2929 @@
+{
+  "base": "01119c4b66ac3c144d921c008bdf2361d8354af2",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1587,
+    "held": 212,
+    "verify": 7
+  },
+  "effective": [
+    1806,
+    8429
+  ],
+  "physical": [
+    3085,
+    33073
+  ],
+  "withTemplates": [
+    3343,
+    34356
+  ],
+  "checks": {
+    "src/mvdm-templates/new/cvidc/sevid019.c.in": "7e40054609d9dfa5ba4b85fda03634f5c098c204b3d3fc355ed0ac6fc77c188e",
+    "src/mvdm-templates/new/cvidc/sevid020.c.in": "290cedd9536ec551a0c0be7f83cafaec21efdde332b7e879336e07f79271eb15",
+    "src/mvdm-host/dpmi32/dpmiint.c": "d9a93dc3cb9be19e39d1da709804e80177bf8336ae961bac67b9c2652d656695",
+    "test/integration/audio/sound_dma_physical_fixture.c": "4c73b25dd97ab8a8c468ecbf61004c3895cb5389ec65287d4fe7dee9351decc0",
+    "test/support/cvid-templates.test.mjs": "86800d0952343e10e1e5fcbc9141f915f5e3ee03c00976815e455da1388d9cd3"
+  },
+  "packageId": "B7290304-36A2-4D44-A392-C186B64E3026",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "087B7EC738874FFA4580CEF0B44C1172B4BFABB97C59756740BA4C201F53DC29"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "57A33A297E8E96FAD67EFF7946CCC738181BCF60298E9EFCB6086AF903F2C93C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "6C25F7058DD6786A6A9D2F6B7BE01A69E81DB19BDAF5CB3ABA5E06586C608E68"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "20551BB0F10F8D71E7235C4EC37A4CE69CF4B1C78FC56D8D7C4089853F6183BA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "42089CC02AF1D2D594C1A7C5F38372353E8BEC7A838FF937A35F21C5ACE75601"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "345B1F72E52C193C0FD4DF0CB48A4F23CAE10D6487D23FEBC96DB0AD90CF9539"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "2041122583F0459E53C4EA91B0BDA85D3C64BC27AC98E0B01950124240BB29BD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "44EA214303FD6B05E01AE38CC97BB56AC74000421BCCF0EA3BBD24AA39FCEE53"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "E39FDC8D5D36A62985FFD72304DFC0A72ED0ADBF6929F1FA3C3B9BA20527670A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "B43570317636794B87CB57BE49BF6A77A84878E4061B25A92A1B280534D3554D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "7FAC8F304E6FF125716F4AC198FB0B351C9210FE37672955F3F9D10E5321C39C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "3676921F824815110979CEE1DA9C903ADE3E2AE9A16E1B73B319C3833425502F"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "50965D62E7D840EDE00815831969346FAEB5D1428E9CCD7B3FCCF9351E978F32"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "FEDC143DAC2F27A752F0B1859F2641FF513952378B2F250FD17914A8F9E973FB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "FEDC143DAC2F27A752F0B1859F2641FF513952378B2F250FD17914A8F9E973FB"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 6,
+      "executionMs": 2229,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2384
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 8865,
+      "preparationMs": 509,
+      "executionMs": 7595,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 17106
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 32772,
+      "preparationMs": 2,
+      "executionMs": 30796,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 63738
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 30086,
+      "preparationMs": 150,
+      "executionMs": 19042,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 49472
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 44495,
+      "preparationMs": 57,
+      "executionMs": 18324,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 63041
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9455,
+      "preparationMs": 383,
+      "executionMs": 7374,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 17367
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 62815,
+      "preparationMs": 44,
+      "executionMs": 7929,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 70954
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 18291,
+      "preparationMs": 10,
+      "executionMs": 6390,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 24872
+    }
+  ],
+  "boundaries": {
+    "X12297": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X12302": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X12316": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X12322": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X12328": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X12355": "Use GDP 1364 directly. None of the four selectable markers consumes incoming r21. The alternate offset mis-marks 703 spans per CPU. This proves direct vector semantics, not production dispatch.",
+    "X00173": "All three callers already selected PE immediately before the private check. Retain VM, table and descriptor ownership. The worker no longer needs the second GetMSW call.",
+    "X08235": "Single-guard removals fail on terminal partial write, paused wake, cancelled active sink and duplicate scheduled completion. Independent auto-init wake also duplicates scheduling.",
+    "X05948": "At constant 350 lines, widths 1056 and 640 require centers 527 and 319 respectively. Reset-only refresh picks the sender rather than the consuming instance on a pending swap.",
+    "X05806": "Local flush and publication have different gates. A shared gate lost pending text. Palette suppression and fullscreen errors each have independent counterexamples. Sharing the flush subexpression alone needs additional declaration or reorder without reduction.",
+    "X01101": "Keep explicit owner at lease boundaries. Implicit selection fails four of 21. The static transfer ignores its first parameter in production but the projection needs it. Pairing out that dependency remains open.",
+    "X01750": "The paired XP restoration loses dispatch. Static private initialization fails only after a forced slot clear and grew both P171 links. No proof of natural slot damage.",
+    "X08203": "DelayIrqQuickEvent is the sole product caller and passes one bit. IRQ5 needs a fix. Combined 0120 is an XP mask contract case with no current producer. Do not replace that contract silently."
+  },
+  "controls": {
+    "a/lanes": {
+      "inputs": "parity, compare, dontCare, bit0, bit2. Per direction, 2048 vectors per four-site XP substitution mask. Direction arms independent. GC4 offset zero.",
+      "ids": {
+        "X12140": 0,
+        "X12395": 1,
+        "X12142": 2,
+        "X12396": 3,
+        "X12146": 4,
+        "X12397": 5,
+        "X12148": 6,
+        "X12398": 7,
+        "X12171": 0,
+        "X12403": 1,
+        "X12173": 2,
+        "X12404": 3,
+        "X12176": 4,
+        "X12405": 5,
+        "X12178": 6,
+        "X12406": 7
+      },
+      "diffCountAndExample": {
+        "0": [
+          0,
+          []
+        ],
+        "1": [
+          384,
+          [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "2": [
+          384,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "3": [
+          544,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "4": [
+          192,
+          [
+            [
+              0,
+              4,
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        "5": [
+          544,
+          [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "6": [
+          544,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "7": [
+          688,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "8": [
+          192,
+          [
+            [
+              0,
+              0,
+              4,
+              1,
+              0
+            ]
+          ]
+        ],
+        "9": [
+          544,
+          [
+            [
+              0,
+              0,
+              4,
+              1,
+              0
+            ]
+          ]
+        ],
+        "10": [
+          576,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "11": [
+          704,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "12": [
+          288,
+          [
+            [
+              0,
+              0,
+              4,
+              1,
+              0
+            ]
+          ]
+        ],
+        "13": [
+          624,
+          [
+            [
+              0,
+              0,
+              4,
+              1,
+              0
+            ]
+          ]
+        ],
+        "14": [
+          640,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ],
+        "15": [
+          752,
+          [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ]
+        ]
+      },
+      "matched8bitMasks": [
+        0
+      ],
+      "baseEquivalenceEA": 65536
+    },
+    "a/dispatch": {
+      "386": {
+        "_read_pointers": [
+          [
+            0,
+            "0x401be7",
+            "5b00ff35",
+            "_phyR"
+          ],
+          [
+            0,
+            "0x401c73",
+            "0051ff35",
+            "_phy_r8"
+          ],
+          [
+            0,
+            "0x401e28",
+            "de51ff35",
+            "_c_sas_PRS"
+          ],
+          [
+            0,
+            "0x401e68",
+            "de51ff35",
+            "_c_sas_PRS_no_check"
+          ],
+          [
+            0,
+            "0x402c00",
+            "1651ff35",
+            "_bios_read_byte"
+          ],
+          [
+            0,
+            "0x402c53",
+            "1851ff35",
+            "_bios_read_byte"
+          ],
+          [
+            0,
+            "0x48391a",
+            "660fd605",
+            "_ega_read_init"
+          ],
+          [
+            0,
+            "0x495538",
+            "660fd605",
+            "_cga_init"
+          ],
+          [
+            4,
+            "0x401c93",
+            "cc51ff35",
+            "_phy_r16"
+          ],
+          [
+            4,
+            "0x401cbb",
+            "5751ff35",
+            "_phy_r32"
+          ],
+          [
+            4,
+            "0x401cd3",
+            "b202ff35",
+            "_phy_r32"
+          ],
+          [
+            4,
+            "0x401f46",
+            "0c51ff35",
+            "_c_sas_dw_at"
+          ],
+          [
+            4,
+            "0x401f60",
+            "b202ff35",
+            "_c_sas_dw_at"
+          ],
+          [
+            4,
+            "0x40249e",
+            "3851ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x4024b8",
+            "b202ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x402518",
+            "0251ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x402530",
+            "b202ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x402cc0",
+            "1651ff35",
+            "_bios_read_word"
+          ],
+          [
+            4,
+            "0x402d13",
+            "1851ff35",
+            "_bios_read_word"
+          ],
+          [
+            8,
+            "0x48391f",
+            "338500a3",
+            "_ega_read_init"
+          ],
+          [
+            8,
+            "0x49553d",
+            "338500a3",
+            "_cga_init"
+          ]
+        ],
+        "_Glue_reads": [
+          [
+            0,
+            "0x48390d",
+            "f30f7e05",
+            "_ega_read_init"
+          ],
+          [
+            0,
+            "0x495526",
+            "f30f7e05",
+            "_cga_init"
+          ],
+          [
+            8,
+            "0x483912",
+            "e15f00a1",
+            "_ega_read_init"
+          ],
+          [
+            8,
+            "0x49552b",
+            "e15f00a1",
+            "_cga_init"
+          ]
+        ],
+        "_c_ev_read_ptr": [
+          [
+            0,
+            "0x49aaee",
+            "8500ff15",
+            "_read_byte_ev_glue"
+          ],
+          [
+            0,
+            "0x49acfb",
+            "6000890d",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49ad64",
+            "6000890d",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49ada1",
+            "000f1105",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49addb",
+            "000f1105",
+            "_setReadPointers"
+          ],
+          [
+            4,
+            "0x49ab6e",
+            "8500ff15",
+            "_read_word_ev_glue"
+          ],
+          [
+            4,
+            "0x49acd6",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            4,
+            "0x49ad3f",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            8,
+            "0x49ace2",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            8,
+            "0x49ad4b",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            12,
+            "0x49ab3f",
+            "8500ff15",
+            "_read_str_fwd_ev_glue"
+          ],
+          [
+            12,
+            "0x49acee",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            12,
+            "0x49ad57",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49ad00",
+            "348500a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49ad69",
+            "348500a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49ad9a",
+            "026000a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49add4",
+            "026000a3",
+            "_setReadPointers"
+          ]
+        ],
+        "_c_ev_write_ptr": [
+          [
+            0,
+            "0x49b097",
+            "008b06a3",
+            "_setWritePointers"
+          ],
+          [
+            0,
+            "0x49b1e0",
+            "2404ff25",
+            "_write_byte_ev_glue"
+          ],
+          [
+            4,
+            "0x49b09f",
+            "8b4604a3",
+            "_setWritePointers"
+          ],
+          [
+            4,
+            "0x49b220",
+            "2404ff25",
+            "_write_word_ev_glue"
+          ],
+          [
+            8,
+            "0x49b0a7",
+            "8b4608a3",
+            "_setWritePointers"
+          ],
+          [
+            12,
+            "0x49a339",
+            "2408ff25",
+            "_fill_byte_ev_glue"
+          ],
+          [
+            12,
+            "0x49b0af",
+            "8b460ca3",
+            "_setWritePointers"
+          ],
+          [
+            16,
+            "0x49a379",
+            "2408ff25",
+            "_fill_word_ev_glue"
+          ],
+          [
+            16,
+            "0x49b0b7",
+            "8b4610a3",
+            "_setWritePointers"
+          ],
+          [
+            20,
+            "0x49b0bf",
+            "8b4614a3",
+            "_setWritePointers"
+          ],
+          [
+            24,
+            "0x49a3d0",
+            "8500ff15",
+            "_move_byte_fwd_ev_glue"
+          ],
+          [
+            24,
+            "0x49b0c7",
+            "8b4618a3",
+            "_setWritePointers"
+          ],
+          [
+            28,
+            "0x49b0cf",
+            "8b461ca3",
+            "_setWritePointers"
+          ],
+          [
+            32,
+            "0x49a430",
+            "8500ff15",
+            "_move_word_fwd_ev_glue"
+          ],
+          [
+            32,
+            "0x49b0d7",
+            "8b4620a3",
+            "_setWritePointers"
+          ],
+          [
+            36,
+            "0x49b0df",
+            "8b4624a3",
+            "_setWritePointers"
+          ],
+          [
+            40,
+            "0x49b0e7",
+            "8b4628a3",
+            "_setWritePointers"
+          ],
+          [
+            44,
+            "0x49b0f0",
+            "462c5ea3",
+            "_setWritePointers"
+          ]
+        ],
+        "_b_fill_ptrs": [
+          [
+            0,
+            "0x402915",
+            "08890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_w_fill_ptrs": [
+          [
+            0,
+            "0x40291f",
+            "0c890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_b_move_ptrs": [
+          [
+            0,
+            "0x402901",
+            "10890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_w_move_ptrs": [
+          [
+            0,
+            "0x40290b",
+            "14890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_read_str_fwd_ev_glue": [
+          [
+            0,
+            "0x5fe178",
+            "50ab4900",
+            "data"
+          ]
+        ],
+        "hash": "2c0927ecc64cabfd123f012315c3c2a3e9102f198230ec95c26736b4566a867f",
+        "absent": [
+          "_read_dword_ev_glue",
+          "_read_str_bwd_ev_glue",
+          "_write_dword_ev_glue",
+          "_fill_dword_ev_glue",
+          "_move_dword_fwd_ev_glue"
+        ],
+        "registered": {
+          "2089": [
+            "0x600264",
+            "0x601328"
+          ],
+          "2090": [
+            "0x600268",
+            "0x60132c"
+          ],
+          "2097": [
+            "0x600250",
+            "0x601348"
+          ],
+          "2101": [
+            "0x6002a0",
+            "0x601358"
+          ],
+          "2102": [
+            "0x6002a4",
+            "0x60135c"
+          ],
+          "2109": [
+            "0x60028c",
+            "0x601378"
+          ],
+          "2110": [
+            "0x600290",
+            "0x60137c"
+          ],
+          "2119": [
+            "0x60026c",
+            "0x600448"
+          ],
+          "2122": [
+            "0x6002a8",
+            "0x600454"
+          ],
+          "2124": [
+            "0x600294",
+            "0x60045c"
+          ],
+          "2134": [
+            "0x6002ec",
+            "0x600484"
+          ],
+          "2138": [
+            "0x6002fc",
+            "0x600494"
+          ]
+        },
+        "E8_E9_candidates": []
+      },
+      "486": {
+        "_read_pointers": [
+          [
+            0,
+            "0x404cf1",
+            "5b00ff35",
+            "_bios_read_byte"
+          ],
+          [
+            0,
+            "0x404d4d",
+            "5b00ff35",
+            "_bios_read_byte"
+          ],
+          [
+            0,
+            "0x405247",
+            "5b00ff35",
+            "_c_sas_PRS"
+          ],
+          [
+            0,
+            "0x405297",
+            "5b00ff35",
+            "_c_sas_PRS_no_check"
+          ],
+          [
+            0,
+            "0x4064d7",
+            "5b00ff35",
+            "_phyR"
+          ],
+          [
+            0,
+            "0x406587",
+            "5b00ff35",
+            "_phy_r8"
+          ],
+          [
+            0,
+            "0x4845ea",
+            "660fd605",
+            "_ega_read_init"
+          ],
+          [
+            0,
+            "0x490c78",
+            "660fd605",
+            "_cga_init"
+          ],
+          [
+            4,
+            "0x404de1",
+            "5b00ff35",
+            "_bios_read_word"
+          ],
+          [
+            4,
+            "0x404e3d",
+            "5b00ff35",
+            "_bios_read_word"
+          ],
+          [
+            4,
+            "0x4054aa",
+            "5b00ff35",
+            "_c_sas_dw_at"
+          ],
+          [
+            4,
+            "0x4054bd",
+            "5b00ff35",
+            "_c_sas_dw_at"
+          ],
+          [
+            4,
+            "0x405872",
+            "5b00ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x405885",
+            "5b00ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x4058f0",
+            "5b00ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x405903",
+            "5b00ff35",
+            "_c_sas_move_doubles_forward"
+          ],
+          [
+            4,
+            "0x406527",
+            "5b00ff35",
+            "_phy_r16"
+          ],
+          [
+            4,
+            "0x40654d",
+            "5b00ff35",
+            "_phy_r32"
+          ],
+          [
+            4,
+            "0x406560",
+            "5b00ff35",
+            "_phy_r32"
+          ],
+          [
+            8,
+            "0x4845ef",
+            "c48500a3",
+            "_ega_read_init"
+          ],
+          [
+            8,
+            "0x490c7d",
+            "c48500a3",
+            "_cga_init"
+          ]
+        ],
+        "_Glue_reads": [
+          [
+            0,
+            "0x4845dd",
+            "f30f7e05",
+            "_ega_read_init"
+          ],
+          [
+            0,
+            "0x490c66",
+            "f30f7e05",
+            "_cga_init"
+          ],
+          [
+            8,
+            "0x4845e2",
+            "716000a1",
+            "_ega_read_init"
+          ],
+          [
+            8,
+            "0x490c6b",
+            "716000a1",
+            "_cga_init"
+          ]
+        ],
+        "_c_ev_read_ptr": [
+          [
+            0,
+            "0x49bbee",
+            "8500ff15",
+            "_read_byte_ev_glue"
+          ],
+          [
+            0,
+            "0x49be2b",
+            "6000890d",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49be94",
+            "6000890d",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49bed1",
+            "000f1105",
+            "_setReadPointers"
+          ],
+          [
+            0,
+            "0x49bf0b",
+            "000f1105",
+            "_setReadPointers"
+          ],
+          [
+            4,
+            "0x49bc6e",
+            "8500ff15",
+            "_read_word_ev_glue"
+          ],
+          [
+            4,
+            "0x49be06",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            4,
+            "0x49be6f",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            8,
+            "0x49be12",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            8,
+            "0x49be7b",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            12,
+            "0x49bc3f",
+            "8500ff15",
+            "_read_str_fwd_ev_glue"
+          ],
+          [
+            12,
+            "0x49be1e",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            12,
+            "0x49be87",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49be30",
+            "c58500a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49be99",
+            "c58500a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49beca",
+            "926000a3",
+            "_setReadPointers"
+          ],
+          [
+            16,
+            "0x49bf04",
+            "926000a3",
+            "_setReadPointers"
+          ]
+        ],
+        "_c_ev_write_ptr": [
+          [
+            0,
+            "0x49c1c7",
+            "008b06a3",
+            "_setWritePointers"
+          ],
+          [
+            0,
+            "0x49c310",
+            "2404ff25",
+            "_write_byte_ev_glue"
+          ],
+          [
+            4,
+            "0x49c1cf",
+            "8b4604a3",
+            "_setWritePointers"
+          ],
+          [
+            4,
+            "0x49c350",
+            "2404ff25",
+            "_write_word_ev_glue"
+          ],
+          [
+            8,
+            "0x49c1d7",
+            "8b4608a3",
+            "_setWritePointers"
+          ],
+          [
+            12,
+            "0x49b179",
+            "2408ff25",
+            "_fill_byte_ev_glue"
+          ],
+          [
+            12,
+            "0x49c1df",
+            "8b460ca3",
+            "_setWritePointers"
+          ],
+          [
+            16,
+            "0x49b1b9",
+            "2408ff25",
+            "_fill_word_ev_glue"
+          ],
+          [
+            16,
+            "0x49c1e7",
+            "8b4610a3",
+            "_setWritePointers"
+          ],
+          [
+            20,
+            "0x49c1ef",
+            "8b4614a3",
+            "_setWritePointers"
+          ],
+          [
+            24,
+            "0x49b210",
+            "8500ff15",
+            "_move_byte_fwd_ev_glue"
+          ],
+          [
+            24,
+            "0x49c1f7",
+            "8b4618a3",
+            "_setWritePointers"
+          ],
+          [
+            28,
+            "0x49c1ff",
+            "8b461ca3",
+            "_setWritePointers"
+          ],
+          [
+            32,
+            "0x49b270",
+            "8500ff15",
+            "_move_word_fwd_ev_glue"
+          ],
+          [
+            32,
+            "0x49c207",
+            "8b4620a3",
+            "_setWritePointers"
+          ],
+          [
+            36,
+            "0x49c20f",
+            "8b4624a3",
+            "_setWritePointers"
+          ],
+          [
+            40,
+            "0x49c217",
+            "8b4628a3",
+            "_setWritePointers"
+          ],
+          [
+            44,
+            "0x49c220",
+            "462c5ea3",
+            "_setWritePointers"
+          ]
+        ],
+        "_b_fill_ptrs": [
+          [
+            0,
+            "0x405fa5",
+            "08890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_w_fill_ptrs": [
+          [
+            0,
+            "0x405faf",
+            "0c890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_b_move_ptrs": [
+          [
+            0,
+            "0x405f91",
+            "10890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_w_move_ptrs": [
+          [
+            0,
+            "0x405f9b",
+            "14890495",
+            "_gmi_define_mem"
+          ]
+        ],
+        "_read_str_fwd_ev_glue": [
+          [
+            0,
+            "0x6071c8",
+            "50bc4900",
+            "data"
+          ]
+        ],
+        "hash": "dd6ea8bc16de2dd91e734f26624ace370d209fd71820dada2bd1ddf04dd3ef4a",
+        "absent": [
+          "_read_dword_ev_glue",
+          "_read_str_bwd_ev_glue",
+          "_write_dword_ev_glue",
+          "_fill_dword_ev_glue",
+          "_move_dword_fwd_ev_glue"
+        ],
+        "registered": {
+          "2089": [
+            "0x6092bc",
+            "0x60a380"
+          ],
+          "2090": [
+            "0x6092c0",
+            "0x60a384"
+          ],
+          "2097": [
+            "0x6092a8",
+            "0x60a3a0"
+          ],
+          "2101": [
+            "0x6092f8",
+            "0x60a3b0"
+          ],
+          "2102": [
+            "0x6092fc",
+            "0x60a3b4"
+          ],
+          "2109": [
+            "0x6092e4",
+            "0x60a3d0"
+          ],
+          "2110": [
+            "0x6092e8",
+            "0x60a3d4"
+          ],
+          "2119": [
+            "0x6092c4",
+            "0x6094a0"
+          ],
+          "2122": [
+            "0x609300",
+            "0x6094ac"
+          ],
+          "2124": [
+            "0x6092ec",
+            "0x6094b4"
+          ],
+          "2134": [
+            "0x609344",
+            "0x6094dc"
+          ],
+          "2138": [
+            "0x609354",
+            "0x6094ec"
+          ]
+        },
+        "E8_E9_candidates": []
+      }
+    },
+    "b/routes-result": {
+      "reference": "01d5065ea29045d4efb7fd2446d4e38c20c7c22e",
+      "mouse": {
+        "axes": {
+          "wide": "399,199",
+          "narrow": "319,239",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,239",
+          "returnWide": "399,199",
+          "swapPending": "399,199"
+        },
+        "noX": {
+          "wide": "399,199",
+          "narrow": "399,239",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "399,239",
+          "returnWide": "399,199",
+          "swapPending": "399,199"
+        },
+        "resetOnly": {
+          "wide": "399,199",
+          "narrow": "319,239",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,239",
+          "returnWide": "399,199",
+          "swapPending": "319,199"
+        },
+        "guard": {
+          "wide": "399,199",
+          "narrow": "319,239",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,239",
+          "returnWide": "399,199",
+          "swapPending": "399,199"
+        },
+        "axes350": {
+          "wide": "527,174",
+          "narrow": "319,174",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,174",
+          "returnWide": "527,174",
+          "swapPending": "527,174"
+        },
+        "noX350": {
+          "wide": "527,174",
+          "narrow": "527,174",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "527,174",
+          "returnWide": "527,174",
+          "swapPending": "527,174"
+        },
+        "resetOnly350": {
+          "wide": "527,174",
+          "narrow": "319,174",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,174",
+          "returnWide": "527,174",
+          "swapPending": "319,174"
+        },
+        "guard350": {
+          "wide": "527,174",
+          "narrow": "319,174",
+          "F4": "93,121",
+          "F7": "120,121",
+          "reenter": "319,174",
+          "returnWide": "527,174",
+          "swapPending": "527,174"
+        }
+      },
+      "video": {
+        "route32": "order=aDFaDFaDFaDFFaaaDaaDaaaaPDFaaFDDADFaAADFAAaDFaDaDFDPDDPADFDPDDPADFPPPP",
+        "shared32": "order=aDFaDFaDFaDFFaaaDaaDaaaaPDFaaFDDADFaAADFAAaDFaDaDFDPDDPADFDPDDPADFPPPP",
+        "gate": "FAIL line 95: routes==1 && paints==1 && frames==1 && shapes==1 && !presentation_updated && !errors",
+        "gate32": "FAIL line 188: palette_changes==(unsigned)((index&1)&&!(index&4))",
+        "xp32": "FAIL line 147: frames==(unsigned)(case_index==5)",
+        "noGate32": "FAIL line 190: frames==(unsigned)((index&1)&&(index&2)&&!(index&4)&&!(index&16))"
+      },
+      "inputs": "routes.py, other.py and video.py in that order. video.py supplies final 32-case comparison. Only isolated fixtures. No guest, no production source or shared build write.",
+      "mouse_scope": "Two MM_INSTANCE_DATA records. Production mode geometry and mode-change assignment, host reset, F4, F7, coordinates, bridge and queue. Instance selection, hardware table setup, memory and IRQ mocked. Mode 44h uses default host Y clamp 199. Modes 41h and 10h both give center Y=174.",
+      "video_scope": "Projected production route and flush routines with mocked transport and hardware. A/a async on/off, D draw, F frame, P palette. 32 products of mode, fullscreen, change pending, previous frame, no updates."
+    },
+    "c/memory": {
+      "explicit": [
+        0,
+        "after_switch A=91 B=b2 child=1\ncount=21 bad=0\n",
+        ""
+      ],
+      "implicit": [
+        1,
+        "FAIL 231 *data==0xb2\nFAIL 233 raw==0xb2\nafter_switch A=a1 B=91 child=1\nFAIL 238 a[0]==0x91 && b[0]==0xb2\nFAIL 243 ccpu_guest_memory_copy(&ga,ga.epoch,0,&raw,1,0)\ncount=21 bad=4\n",
+        ""
+      ]
+    },
+    "c/saslink": {
+      "sas486current": [
+        0,
+        [
+          "0001:00000ae0       _c_sas_stores              00401ae0 f   sas486current.gl.obj",
+          "0001:000016c0       _mvdm_softpc_guest_memory_range_valid 004026c0 f   sas486current.gl.obj",
+          "0001:00001a20       _mvdm_softpc_guest_memory_acquire 00402a20 f   sas486current.gl.obj"
+        ],
+        "SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1\nCCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK\nDOS_LOW_PAGE_ALIAS_COUNTEREXAMPLE_OK original_wrong=1 lease_correct=1\nCCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1\nCCPU_SAS_PROVIDER_PREFLIGHT_NO_PARTIAL_WRITE_OK\nCCPU_LEASE_RESOURCE_OWNERSHIP_OK\nCCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\n",
+        "sas-init\ncpu-init\nSOFTPC_WORD_PORT_LAYOUT_OK scalar=65536 repeated=2\nseed\nstart\nreturned-start\nreenter\nreturned-recursive\n"
+      ],
+      "sas486reduced": [
+        0,
+        [
+          "0001:00000ae0       _c_sas_stores              00401ae0 f   sas486reduced.gl.obj",
+          "0001:000016c0       _mvdm_softpc_guest_memory_range_valid 004026c0 f   sas486reduced.gl.obj",
+          "0001:00001a20       _mvdm_softpc_guest_memory_acquire 00402a20 f   sas486reduced.gl.obj"
+        ],
+        "SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1\nCCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK\nDOS_LOW_PAGE_ALIAS_COUNTEREXAMPLE_OK original_wrong=1 lease_correct=1\nCCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1\nCCPU_SAS_PROVIDER_PREFLIGHT_NO_PARTIAL_WRITE_OK\nCCPU_LEASE_RESOURCE_OWNERSHIP_OK\nCCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\n",
+        "sas-init\ncpu-init\nSOFTPC_WORD_PORT_LAYOUT_OK scalar=65536 repeated=2\nseed\nstart\nreturned-start\nreenter\nreturned-recursive\n"
+      ],
+      "sas486removeXPaddition": [
+        "archive check",
+        [
+          "0001:00002390       _c_sas_stores              00403390 f   original-ccpu386:ccpusas4.obj",
+          "0001:00002f70       _mvdm_softpc_guest_memory_range_valid 00403f70 f   original-ccpu386:ccpusas4.obj",
+          "0001:000032d0       _mvdm_softpc_guest_memory_acquire 004042d0 f   original-ccpu386:ccpusas4.obj"
+        ]
+      ],
+      "sas386current": [
+        0,
+        [
+          "0001:00000ae0       _c_sas_stores              00401ae0 f   sas386current.gl.obj",
+          "0001:000016c0       _mvdm_softpc_guest_memory_range_valid 004026c0 f   sas386current.gl.obj",
+          "0001:00001a20       _mvdm_softpc_guest_memory_acquire 00402a20 f   sas386current.gl.obj"
+        ],
+        "SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1\nCCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK\nDOS_LOW_PAGE_ALIAS_COUNTEREXAMPLE_OK original_wrong=1 lease_correct=1\nCCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1\nCCPU_SAS_PROVIDER_PREFLIGHT_NO_PARTIAL_WRITE_OK\nCCPU_LEASE_RESOURCE_OWNERSHIP_OK\nCCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\n",
+        "sas-init\ncpu-init\nSOFTPC_WORD_PORT_LAYOUT_OK scalar=65536 repeated=2\nseed\nstart\nreturned-start\nreenter\nreturned-recursive\n"
+      ],
+      "sas386reduced": [
+        0,
+        [
+          "0001:00000ae0       _c_sas_stores              00401ae0 f   sas386reduced.gl.obj",
+          "0001:000016c0       _mvdm_softpc_guest_memory_range_valid 004026c0 f   sas386reduced.gl.obj",
+          "0001:00001a20       _mvdm_softpc_guest_memory_acquire 00402a20 f   sas386reduced.gl.obj"
+        ],
+        "SIM32_FLUSH_CONTRACT_OK ram=1 missing_scratch=1 paired_write=1 stale_overwrite=1 count_not_extent=1\nCCPU_REGISTER_VIEWS_AX_AL_AH_IP_EIP_CF_OK\nDOS_LOW_PAGE_ALIAS_COUNTEREXAMPLE_OK original_wrong=1 lease_correct=1\nCCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1\nCCPU_SAS_PROVIDER_PREFLIGHT_NO_PARTIAL_WRITE_OK\nCCPU_LEASE_RESOURCE_OWNERSHIP_OK\nCCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\n",
+        "sas-init\ncpu-init\nSOFTPC_WORD_PORT_LAYOUT_OK scalar=65536 repeated=2\nseed\nstart\nreturned-start\nreenter\nreturned-recursive\n"
+      ],
+      "sas386removeXPaddition": [
+        "archive check",
+        [
+          "0001:00002390       _c_sas_stores              00403390 f   original-ccpu386:ccpusas4.obj",
+          "0001:00002f70       _mvdm_softpc_guest_memory_range_valid 00403f70 f   original-ccpu386:ccpusas4.obj",
+          "0001:000032d0       _mvdm_softpc_guest_memory_acquire 004042d0 f   original-ccpu386:ccpusas4.obj"
+        ]
+      ]
+    },
+    "c/minus": {
+      "minus486removeXPaddition": [
+        1120,
+        "NK2001: unresolved external symbol _ccpu_guest_memory_copy\noriginal-mvdm-command.lib(cmdmisc.obj) : error LNK2001: unresolved external symbol _mvdm_guest_location_copy_to_guest\nsoftpc-fixture-bindings.lib(mvdm_dpmi_binding.obj) : error LNK2001: unresolved external symbol _mvdm_guest_location_copy_to_guest\nsoftpc-fixture-bindings.lib(mvdm_softpc_guest_memory.obj) : error LNK2001: unresolved external symbol _ccpu_guest_memory_acquire\nminus486removeXPaddition.exe : fatal error LNK1120: 11 unresolved externals\n"
+      ],
+      "minus386removeXPaddition": [
+        1120,
+        "NK2001: unresolved external symbol _ccpu_guest_memory_copy\noriginal-mvdm-command.lib(cmdmisc.obj) : error LNK2001: unresolved external symbol _mvdm_guest_location_copy_to_guest\nsoftpc-fixture-bindings.lib(mvdm_dpmi_binding.obj) : error LNK2001: unresolved external symbol _mvdm_guest_location_copy_to_guest\nsoftpc-fixture-bindings.lib(mvdm_softpc_guest_memory.obj) : error LNK2001: unresolved external symbol _ccpu_guest_memory_acquire\nminus386removeXPaddition.exe : fatal error LNK1120: 11 unresolved externals\n"
+      ]
+    },
+    "c/paired": {
+      "XPpaired486": {
+        "status": 1,
+        "text": "FAIL line 1026: Cpu.Private && Cpu.Private->SetCPL\n",
+        "owners": [
+          "0001:0000f1b0       _setup_vga_globals         004101b0 f   XPpaired486.obj"
+        ]
+      },
+      "XPpaired386": {
+        "status": 1,
+        "text": "FAIL line 1026: Cpu.Private && Cpu.Private->SetCPL\n",
+        "owners": [
+          "0001:0000f1b0       _setup_vga_globals         004101b0 f   XPpaired386.obj"
+        ]
+      }
+    },
+    "c/video": {
+      "current486": {
+        "status": 0,
+        "text": "before provider=00DAF038 cpl=00BCC3E0 overwrite=00AA2C90\nafter provider=00DAF038 cpl=00BCC3E0 overwrite=00AA2C90\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   current486.obj",
+          "0001:0000f850       _setup_vga_globals         00410850 f   current486.obj"
+        ]
+      },
+      "noSAS486": {
+        "status": 1,
+        "text": "FAIL line 1027: Sas.Sas_overwrite_memory==c_sas_overwrite_memory\n",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   noSAS486.obj",
+          "0001:0000f840       _setup_vga_globals         00410840 f   noSAS486.obj"
+        ]
+      },
+      "staticCPL486": {
+        "status": 1,
+        "text": "before provider=01056098 cpl=00FCC3E0 overwrite=00EA2C90\nafter provider=01056098 cpl=00000000 overwrite=00EA2C90\nFAIL line 1076: Cpu.Private == saved_private && Cpu.Private->SetCPL\n",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   staticCPL486.obj",
+          "0001:0000f840       _setup_vga_globals         00410840 f   staticCPL486.obj"
+        ]
+      },
+      "current386": {
+        "status": 0,
+        "text": "before provider=0123DFF8 cpl=0105C3E0 overwrite=00F32C90\nafter provider=0123DFF8 cpl=0105C3E0 overwrite=00F32C90\nDWORD_RULE_ORACLE cases=24 failures=0\nLEGACY_PLANE_ENABLE cases=8 failures=0 marks=8\nstrings=224 failures=0\nCHAIN2 video copies: forward=0 backward=0 mismatches\nMOVES cases=768 failed=0\nCVID spans=3400 VRAM=0 dirty=0\nCHAIN4 reads=6144 errors mask/byte/word/dword/fwd/bwd/sas=0/0/0/0/0/0/0\nCHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000 slots=0/0/0/0\nBIOS_CHAIN2 cases=68 failures=0\nBIOS_PIXEL cases=128 failures=0\nCURSOR cases=33792",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   current386.obj",
+          "0001:0000f850       _setup_vga_globals         00410850 f   current386.obj"
+        ]
+      },
+      "noSAS386": {
+        "status": 1,
+        "text": "FAIL line 1027: Sas.Sas_overwrite_memory==c_sas_overwrite_memory\n",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   noSAS386.obj",
+          "0001:0000f840       _setup_vga_globals         00410840 f   noSAS386.obj"
+        ]
+      },
+      "staticCPL386": {
+        "status": 1,
+        "text": "before provider=010F5098 cpl=0106C3E0 overwrite=00F42C90\nafter provider=010F5098 cpl=00000000 overwrite=00F42C90\nFAIL line 1076: Cpu.Private == saved_private && Cpu.Private->SetCPL\n",
+        "owners": [
+          "0001:0000eb20       _mvdm_cvidc_bind_vectors   0040fb20 f   staticCPL386.obj",
+          "0001:0000f840       _setup_vga_globals         00410840 f   staticCPL386.obj"
+        ]
+      }
+    },
+    "dsp": {
+      "386-status-orig": {
+        "rc": 88,
+        "log": "",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   status.obj",
+          "0001:000070a0       _host_sigio_event          004080a0 f   stubs.obj"
+        ],
+        "sha256": "566dddb8ebddd54f77bda56e23eba5f4db99965216b0ba6b2da8f9e5c21df567"
+      },
+      "386-status-new": {
+        "rc": 88,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   status.obj",
+          "0001:00007170       _host_sigio_event          00408170 f   stubs.obj"
+        ],
+        "sha256": "566dddb8ebddd54f77bda56e23eba5f4db99965216b0ba6b2da8f9e5c21df567"
+      },
+      "386-pause-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   pause.obj",
+          "0001:000070a0       _host_sigio_event          004080a0 f   stubs.obj"
+        ],
+        "sha256": "999f224389cf158cdb4154974db8ddc4855b0921abbec05a4895082b13e4ae63"
+      },
+      "386-pause-new": {
+        "rc": 94,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   pause.obj",
+          "0001:00007170       _host_sigio_event          00408170 f   stubs.obj"
+        ],
+        "sha256": "999f224389cf158cdb4154974db8ddc4855b0921abbec05a4895082b13e4ae63"
+      },
+      "386-size-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   size.obj",
+          "0001:00007090       _host_sigio_event          00408090 f   stubs.obj"
+        ],
+        "sha256": "ec456f66d3bcc3fb8afd19e1c0614559a24d3e8929722f467905aff9dc9183df"
+      },
+      "386-size-new": {
+        "rc": 96,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   size.obj",
+          "0001:00007160       _host_sigio_event          00408160 f   stubs.obj"
+        ],
+        "sha256": "ec456f66d3bcc3fb8afd19e1c0614559a24d3e8929722f467905aff9dc9183df"
+      },
+      "386-event-orig": {
+        "rc": 27,
+        "log": "",
+        "symbols": [
+          "0001:000059d0       _DspServiceTransfer        004069d0 f   event.obj",
+          "0001:00007070       _host_sigio_event          00408070 f   stubs.obj"
+        ],
+        "sha256": "dd063c0ef56102d65e7a038ff91b04a29c561900d47e70a8142c710cec69f8d9"
+      },
+      "386-event-new": {
+        "rc": 27,
+        "log": "",
+        "symbols": [
+          "0001:00005aa0       _DspServiceTransfer        00406aa0 f   event.obj",
+          "0001:00007140       _host_sigio_event          00408140 f   stubs.obj"
+        ],
+        "sha256": "dd063c0ef56102d65e7a038ff91b04a29c561900d47e70a8142c710cec69f8d9"
+      },
+      "386-base-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   base.obj",
+          "0001:000070b0       _host_sigio_event          004080b0 f   stubs.obj"
+        ],
+        "sha256": "994aa9b40c63713a32718a3f47da00a18cd7ea0b9f73c8fa69731a27198f4b74"
+      },
+      "386-base-new": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   base.obj",
+          "0001:00007180       _host_sigio_event          00408180 f   stubs.obj"
+        ],
+        "sha256": "994aa9b40c63713a32718a3f47da00a18cd7ea0b9f73c8fa69731a27198f4b74"
+      },
+      "486-status-orig": {
+        "rc": 88,
+        "log": "",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   status.obj",
+          "0001:000070a0       _host_sigio_event          004080a0 f   stubs.obj"
+        ],
+        "sha256": "566dddb8ebddd54f77bda56e23eba5f4db99965216b0ba6b2da8f9e5c21df567"
+      },
+      "486-status-new": {
+        "rc": 88,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   status.obj",
+          "0001:00007170       _host_sigio_event          00408170 f   stubs.obj"
+        ],
+        "sha256": "566dddb8ebddd54f77bda56e23eba5f4db99965216b0ba6b2da8f9e5c21df567"
+      },
+      "486-pause-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   pause.obj",
+          "0001:000070a0       _host_sigio_event          004080a0 f   stubs.obj"
+        ],
+        "sha256": "999f224389cf158cdb4154974db8ddc4855b0921abbec05a4895082b13e4ae63"
+      },
+      "486-pause-new": {
+        "rc": 94,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   pause.obj",
+          "0001:00007170       _host_sigio_event          00408170 f   stubs.obj"
+        ],
+        "sha256": "999f224389cf158cdb4154974db8ddc4855b0921abbec05a4895082b13e4ae63"
+      },
+      "486-size-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   size.obj",
+          "0001:00007090       _host_sigio_event          00408090 f   stubs.obj"
+        ],
+        "sha256": "ec456f66d3bcc3fb8afd19e1c0614559a24d3e8929722f467905aff9dc9183df"
+      },
+      "486-size-new": {
+        "rc": 96,
+        "log": "",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   size.obj",
+          "0001:00007160       _host_sigio_event          00408160 f   stubs.obj"
+        ],
+        "sha256": "ec456f66d3bcc3fb8afd19e1c0614559a24d3e8929722f467905aff9dc9183df"
+      },
+      "486-event-orig": {
+        "rc": 27,
+        "log": "",
+        "symbols": [
+          "0001:000059d0       _DspServiceTransfer        004069d0 f   event.obj",
+          "0001:00007070       _host_sigio_event          00408070 f   stubs.obj"
+        ],
+        "sha256": "dd063c0ef56102d65e7a038ff91b04a29c561900d47e70a8142c710cec69f8d9"
+      },
+      "486-event-new": {
+        "rc": 27,
+        "log": "",
+        "symbols": [
+          "0001:00005aa0       _DspServiceTransfer        00406aa0 f   event.obj",
+          "0001:00007140       _host_sigio_event          00408140 f   stubs.obj"
+        ],
+        "sha256": "dd063c0ef56102d65e7a038ff91b04a29c561900d47e70a8142c710cec69f8d9"
+      },
+      "486-base-orig": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:000059e0       _DspServiceTransfer        004069e0 f   base.obj",
+          "0001:000070b0       _host_sigio_event          004080b0 f   stubs.obj"
+        ],
+        "sha256": "994aa9b40c63713a32718a3f47da00a18cd7ea0b9f73c8fa69731a27198f4b74"
+      },
+      "486-base-new": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:00005ab0       _DspServiceTransfer        00406ab0 f   base.obj",
+          "0001:00007180       _host_sigio_event          00408180 f   stubs.obj"
+        ],
+        "sha256": "994aa9b40c63713a32718a3f47da00a18cd7ea0b9f73c8fa69731a27198f4b74"
+      },
+      "386-base-auto": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:00005a90       _DspServiceTransfer        00406a90 f   base.obj",
+          "0001:00007160       _host_sigio_event          00408160 f   stubs.obj"
+        ],
+        "sha256": "8c692cb088d12dd31e4088e9c414ae18ff668ba890281582d22ade7e205408b9"
+      },
+      "386-event-auto": {
+        "rc": 97,
+        "log": "",
+        "symbols": [
+          "0001:00005a80       _DspServiceTransfer        00406a80 f   event.obj",
+          "0001:00007120       _host_sigio_event          00408120 f   stubs.obj"
+        ],
+        "sha256": "df38006b3d58e74debd6b0961c82dbac6214553b3ddd74d980b63a795c2012dd"
+      },
+      "486-base-auto": {
+        "rc": 0,
+        "log": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\r\n",
+        "symbols": [
+          "0001:00005a90       _DspServiceTransfer        00406a90 f   base.obj",
+          "0001:00007160       _host_sigio_event          00408160 f   stubs.obj"
+        ],
+        "sha256": "ad1c629faedda176d5b24d34328b3ccc6292fa625b2b10532a82b0bb275ac025"
+      },
+      "486-event-auto": {
+        "rc": 97,
+        "log": "",
+        "symbols": [
+          "0001:00005a80       _DspServiceTransfer        00406a80 f   event.obj",
+          "0001:00007120       _host_sigio_event          00408120 f   stubs.obj"
+        ],
+        "sha256": "315845006c8323a4210113dc30b3400329acf29ed4f8ceebe5c28f0794632b12"
+      }
+    },
+    "cvid": {
+      "486base": {
+        "SEVID019.c": [
+          "d296f27c08c3d659f24cdf85d467590dbd9256d041849b99c02b5ac9f86bd2fb",
+          95520
+        ],
+        "SEVID020.c": [
+          "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b",
+          72941
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008670       _S_2729_Chain2ByteMove_Copy_Bwd 00409670 f   SEVID020.obj"
+        ]
+      },
+      "486direct": {
+        "SEVID019.c": [
+          "ea3c5190e2be900e5a1f5d02a6a6f0e904a9f1af8d6e3c47d95ae0b1dfea3e90",
+          95410
+        ],
+        "SEVID020.c": [
+          "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c",
+          72919
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      },
+      "486bad": {
+        "SEVID019.c": [
+          "f7f3d6ff169c2e23e0bc24a06fe9633325614e880a4a9a566aa9e54d4fcc867b",
+          95406
+        ],
+        "SEVID020.c": [
+          "5a360f014735bed43efa9fb7bfa0eb2241d4876573adec76fe93c81384d027fc",
+          72915
+        ],
+        "rc": 1,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      },
+      "486tail": {
+        "SEVID019.c": [
+          "a554f04f264541da92f0f9a405f2b05e534b5834fda620777cc8e03eef5abfd5",
+          95520
+        ],
+        "SEVID020.c": [
+          "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b",
+          72941
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008670       _S_2729_Chain2ByteMove_Copy_Bwd 00409670 f   SEVID020.obj"
+        ]
+      },
+      "486both": {
+        "SEVID019.c": [
+          "d8ce40c4496abab843d2fdbe4515e6d988460638aa9948881645f64d0c276756",
+          95406
+        ],
+        "SEVID020.c": [
+          "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c",
+          72915
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      },
+      "-spc386base": {
+        "SEVID019.c": [
+          "d296f27c08c3d659f24cdf85d467590dbd9256d041849b99c02b5ac9f86bd2fb",
+          95524
+        ],
+        "SEVID020.c": [
+          "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b",
+          72945
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008670       _S_2729_Chain2ByteMove_Copy_Bwd 00409670 f   SEVID020.obj"
+        ]
+      },
+      "-spc386direct": {
+        "SEVID019.c": [
+          "ea3c5190e2be900e5a1f5d02a6a6f0e904a9f1af8d6e3c47d95ae0b1dfea3e90",
+          95414
+        ],
+        "SEVID020.c": [
+          "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c",
+          72923
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      },
+      "-spc386bad": {
+        "SEVID019.c": [
+          "f7f3d6ff169c2e23e0bc24a06fe9633325614e880a4a9a566aa9e54d4fcc867b",
+          95410
+        ],
+        "SEVID020.c": [
+          "5a360f014735bed43efa9fb7bfa0eb2241d4876573adec76fe93c81384d027fc",
+          72919
+        ],
+        "rc": 1,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      },
+      "-spc386tail": {
+        "SEVID019.c": [
+          "a554f04f264541da92f0f9a405f2b05e534b5834fda620777cc8e03eef5abfd5",
+          95524
+        ],
+        "SEVID020.c": [
+          "688795dc9539cbb2abf42ae5ed58d901287481bd26da2b358792d27cd481f11b",
+          72945
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008670       _S_2729_Chain2ByteMove_Copy_Bwd 00409670 f   SEVID020.obj"
+        ]
+      },
+      "-spc386both": {
+        "SEVID019.c": [
+          "d8ce40c4496abab843d2fdbe4515e6d988460638aa9948881645f64d0c276756",
+          95410
+        ],
+        "SEVID020.c": [
+          "0de6c0db3e587239c6ad5781a92e977b987414acf19234bb10745aacd4312e7c",
+          72919
+        ],
+        "rc": 0,
+        "maps": [
+          "0001:00003810       _S_2697_Chain2ByteFill_Copy 00404810 f   SEVID019.obj",
+          "0001:00003830       _S_2698_Chain2ByteMove_Copy_Fwd 00404830 f   SEVID019.obj",
+          "0001:00003870       _S_2700_Chain2WordFill_Copy 00404870 f   SEVID019.obj",
+          "0001:000038b0       _S_2702_Chain2DwordWrite_Copy 004048b0 f   SEVID019.obj",
+          "0001:000038d0       _S_2703_Chain2DwordFill_Copy 004048d0 f   SEVID019.obj",
+          "0001:00008600       _S_2729_Chain2ByteMove_Copy_Bwd 00409600 f   SEVID020.obj"
+        ]
+      }
+    },
+    "dpmi": {
+      "test486old": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          0,
+          "DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1\nDPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2\nDPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2\nDPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK\nDPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full\nDPMI_IP_LIMIT_OK\nDPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full\n",
+          ""
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          0,
+          "DPMI_PM_VECTOR14_FRAME_OK\n",
+          ""
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "test486vm": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          0,
+          "DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1\nDPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2\nDPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2\nDPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK\nDPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full\nDPMI_IP_LIMIT_OK\nDPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full\n",
+          ""
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          0,
+          "DPMI_PM_VECTOR14_FRAME_OK\n",
+          ""
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "test486none": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          1,
+          "",
+          "line 239: !DpmiSwIntHandler(0x31)\n"
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          1,
+          "",
+          "line 219: !DpmiFaultHandler(14, 2)\n"
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "worker486old": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      },
+      "worker486vm": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      },
+      "worker486none": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      },
+      "test386old": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          0,
+          "DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1\nDPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2\nDPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2\nDPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK\nDPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full\nDPMI_IP_LIMIT_OK\nDPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full\n",
+          ""
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          0,
+          "DPMI_PM_VECTOR14_FRAME_OK\n",
+          ""
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "test386vm": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          0,
+          "DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1\nDPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2\nDPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2\nDPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK\nDPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full\nDPMI_IP_LIMIT_OK\nDPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full\n",
+          ""
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          0,
+          "DPMI_PM_VECTOR14_FRAME_OK\n",
+          ""
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "test386none": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ],
+        "": [
+          1,
+          "",
+          "line 241: !DpmiSwIntHandler(0x31)\n"
+        ],
+        "--wow-signature-mode": [
+          0,
+          "DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined\n",
+          ""
+        ],
+        "--pm-fault-failure": [
+          0,
+          "DPMI_PM_FAULT_REJECT depth=0 flags=3302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=3302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_REJECT depth=0 flags=23302 ss=27 sp=200 count=0\nDPMI_PM_FAULT_REJECT depth=1 flags=23302 ss=17 sp=21 count=1\nDPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1\n",
+          ""
+        ],
+        "--pm-fault-vector14": [
+          1,
+          "",
+          "line 221: !DpmiFaultHandler(14, 2)\n"
+        ],
+        "--hardware-owner": [
+          0,
+          "DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1 unbound=1\n",
+          ""
+        ],
+        "--monitor-tib-layout": [
+          0,
+          "DPMI_MONITOR_TIB_LAYOUT_OK\n",
+          ""
+        ]
+      },
+      "worker386old": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      },
+      "worker386vm": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      },
+      "worker386none": {
+        "regs": [
+          "_getMSW",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS",
+          "_getEFLAGS",
+          "_getMSW",
+          "_getEFLAGS"
+        ]
+      }
+    }
+  },
+  "input95": {
+    "source": "O:\\W95C\\WINDOWS",
+    "count": 1086,
+    "override": {
+      "USER.DAT": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+      "SYSTEM.DAT": "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf",
+      "SYSTEM.INI": "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+    },
+    "tree": "a75f3d6fe130441cc0771f54f0085d5bc7159ede9cf7037bb5668302cbd38e56"
+  },
+  "full": [
+    {
+      "run": "full",
+      "elapsedMs": 545884,
+      "stages": {
+        "control": "48A3EC5F-D53F-4B3B-9C81-5580042D61D5",
+        "product": "36668451-0EE8-44C2-A748-0F8A1CA5D772"
+      },
+      "gates": [
+        {
+          "Gate": "guest-media",
+          "StartMs": 45817,
+          "ElapsedMs": 12845,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-monitor",
+          "StartMs": 51783,
+          "ElapsedMs": 11877,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "StartMs": 51767,
+          "ElapsedMs": 33176,
+          "CleanupMs": 159,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "StartMs": 85102,
+          "ElapsedMs": 697,
+          "CleanupMs": 182,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "StartMs": 63661,
+          "ElapsedMs": 33542,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rpc",
+          "StartMs": 85982,
+          "ElapsedMs": 24062,
+          "CleanupMs": 102,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "StartMs": 51744,
+          "ElapsedMs": 69314,
+          "CleanupMs": 235,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-gui",
+          "StartMs": 110147,
+          "ElapsedMs": 20227,
+          "CleanupMs": 124,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "StartMs": 130499,
+          "ElapsedMs": 1940,
+          "CleanupMs": 117,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "StartMs": 132557,
+          "ElapsedMs": 12264,
+          "CleanupMs": 114,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "StartMs": 97204,
+          "ElapsedMs": 65378,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win30-enhanced",
+          "StartMs": 58668,
+          "ElapsedMs": 105941,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Console-17",
+          "StartMs": 121294,
+          "ElapsedMs": 47688,
+          "CleanupMs": 123,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "StartMs": 58687,
+          "ElapsedMs": 111209,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "StartMs": 144937,
+          "ElapsedMs": 38340,
+          "CleanupMs": 114,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "StartMs": 162583,
+          "ElapsedMs": 37543,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Window-17",
+          "StartMs": 169106,
+          "ElapsedMs": 42796,
+          "CleanupMs": 96,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "StartMs": 183390,
+          "ElapsedMs": 40605,
+          "CleanupMs": 134,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "StartMs": 224131,
+          "ElapsedMs": 5036,
+          "CleanupMs": 226,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "StartMs": 164612,
+          "ElapsedMs": 70568,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "StartMs": 229394,
+          "ElapsedMs": 8387,
+          "CleanupMs": 178,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "StartMs": 200126,
+          "ElapsedMs": 41397,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "StartMs": 237960,
+          "ElapsedMs": 10599,
+          "CleanupMs": 144,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "patch-relocation",
+          "StartMs": 241523,
+          "ElapsedMs": 13774,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "StartMs": 248704,
+          "ElapsedMs": 33136,
+          "CleanupMs": 295,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "StartMs": 169898,
+          "ElapsedMs": 116122,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "StartMs": 282135,
+          "ElapsedMs": 7978,
+          "CleanupMs": 151,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "StartMs": 290264,
+          "ElapsedMs": 8021,
+          "CleanupMs": 119,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "StartMs": 255298,
+          "ElapsedMs": 48467,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "StartMs": 298404,
+          "ElapsedMs": 21508,
+          "CleanupMs": 114,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-version",
+          "StartMs": 235182,
+          "ElapsedMs": 94737,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-native-launch",
+          "StartMs": 303766,
+          "ElapsedMs": 32012,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-xms",
+          "StartMs": 329920,
+          "ElapsedMs": 23258,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "StartMs": 335778,
+          "ElapsedMs": 32295,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "StartMs": 286020,
+          "ElapsedMs": 210419,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "fatcmp95",
+          "StartMs": 353179,
+          "ElapsedMs": 158063,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "StartMs": 511243,
+          "ElapsedMs": 34260,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  ],
+  "cleanedRoots": [
+    "n007",
+    "n17E",
+    "n203",
+    "n351",
+    "n353",
+    "n397",
+    "n424",
+    "n444",
+    "n462",
+    "n46F",
+    "n48D",
+    "n4E7",
+    "n51A",
+    "n5E9",
+    "n623",
+    "n6BB",
+    "n748",
+    "n836",
+    "n843",
+    "n86E",
+    "n91E",
+    "n9D8",
+    "nA36",
+    "nAAB",
+    "nB39",
+    "nCD8",
+    "nD2C",
+    "nD3C",
+    "nD75",
+    "nD7F",
+    "nD99",
+    "nDBD",
+    "nDD2",
+    "nE2E",
+    "nE80",
+    "nEB2",
+    "nEB4",
+    "nF06",
+    "nF3D",
+    "nF56",
+    "nFF2"
+  ]
+}

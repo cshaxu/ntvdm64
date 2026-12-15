@@ -724,3 +724,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P177
 
 [Paired USER restoration and controls](../etc/evidence/t495-s17-p177.md). Effective 1806 / 8435 (-1 point, -1 line). Assets 97902609, 1079 units and 40 WOW controls. Nine files since P167 Full.
+
+## Reopened P178
+
+[C-VID, DPMI and DMA controls](../etc/evidence/t495-s17-p178.md). Effective 1806 / 8429 (-6 lines). Assets B7290304, 1079 units and Full 37/37. Full cadence reset.

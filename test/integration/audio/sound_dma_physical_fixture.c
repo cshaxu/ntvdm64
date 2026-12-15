@@ -135,7 +135,12 @@ int main(void)
         backpressure=1;
         start(0x4000,0);
         if(written!=7 || scheduled || interrupts!=prior)return 24;
+        /* A pending PCM wake cannot advance a paused partial block. */
+        DspWrite(0xd0);
         backpressure=0;
+        host_sigio_event();
+        if(written!=7 || scheduled || bWriteBurstStarted || interrupts!=prior)return 94;
+        DspWrite(0xd4);
         host_sigio_event();
         if(written!=37 || !scheduled || interrupts!=prior)return 25;
         for(i=0;i<37;i++)if(output[i]!=i+1)return 26;
@@ -143,6 +148,14 @@ int main(void)
         if(written!=37 || overflow || interrupts!=prior)return 27;
         complete();
         if(interrupts!=prior+1 || scheduled)return 28;
+        /* Cancel while PCM remains open. A stale wake must not arm an empty block. */
+        backpressure=1;
+        start(0x4000,0);
+        if(written!=7 || scheduled)return 95;
+        ResetDSP();
+        backpressure=0;
+        host_sigio_event();
+        if(!opened || written || scheduled || bWriteBurstStarted || interrupts!=prior+1)return 96;
     }
     /* A 16-bit terminal count of FFFFh on the DSP means 65536 samples. */
     for(i=0;i<65536;i++)sas_PW8(0x80000+i,(BYTE)(i^(i>>8)));
@@ -293,6 +306,8 @@ int main(void)
     backpressure=0;
     host_sigio_event();
     if(!scheduled || written!=37 || output[7]!=0x91)return 56;
+    host_sigio_event();
+    if(!scheduled || overflow || written!=37 || !eoi)return 97;
     DspWrite(0x1c);
     if(!eoi || !scheduled)return 41;
     DspWrite(0x1c);
