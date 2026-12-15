@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S5 FAT](evidence/t498-s5-fat.md) records the virtual disk protocol review.
+
 [T498 S4 core](evidence/t498-s4-core.md) compares the combined VxD to the three active release files.
 
 [T498 S3 startup](evidence/t498-s3-p2.md) covers option lifetime, IOS validation and guest comparisons.

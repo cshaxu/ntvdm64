@@ -186,12 +186,12 @@
   "file" : "FATCMP95.DLL",
   "id" : "fatcmp95-dll",
   "source" : "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
-  "sourceSha256" : "2D13C2ACEA45146DA0E17EF8F524F43D90205B398CDC658E6E20C3FE2B772140",
+  "sourceSha256" : "CA697887634592ACA9433E52535AD5D7CA7D10698341B9F5144DC929F74DE14A",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/fatcmp95-dll/fatcmp95.c",
-      "sha256" : "2d13c2acea45146da0e17ef8f524f43d90205b398cdc658e6e20c3fe2b772140"
+      "sha256" : "ca697887634592aca9433e52535ad5d7ca7d10698341b9f5144dc929f74de14a"
     },
     {
       "path" : "tools/build/addon/fatcmp95-dll/CMakeLists.txt",
@@ -218,7 +218,7 @@
     }
   ]
 ,
-"sha256":"D8AD8DC17400D0FA0D8F2F3FD0F69C966A152DCB970ABE3143094CBCB76821C7"}
+"sha256":"9FCC5E66DD91D7852F920F288EFC23A2E788F3084E08307FBF3FB76FC1F7180D"}
 ,
 {
   "acceptance" : "candidate",
