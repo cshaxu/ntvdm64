@@ -5,6 +5,13 @@ Win95/Win98/Me profile. It is not a complete LFN filesystem or DOS-return implem
 Original guest instructions and shared installations are unchanged. The current
 LFN candidate also requires its matching worker VDD exports.
 
+The image root fixes emission order. startup.inc owns registration and direct entry,
+routing.inc owns provider selection and dispatch.inc owns the shared request path.
+classic.inc handles legacy names and dos-io.inc covers forwarding for writes and
+media queries. request.inc owns the mutex and VDD call. client.inc maps, encodes
+and copies guest data. ioctl.inc, jft.inc and data.inc keep diagnostics, DOS
+lifetime callbacks and descriptor storage separate.
+
 Direct Win16 INT 21h and Exec_PM_Int use the same LFN operation table.
 Install the system VM vector before Win16 starts. The direct vector skips
 32-bit clients and VxD execution. Only an accepted request consumes the

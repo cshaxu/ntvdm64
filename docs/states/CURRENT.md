@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S5** — Virtual FAT disk protocol and volume lifetime.
+**Active: M0 T498 S6** — LFN wire contract and source boundaries.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S5, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S6, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner authorized autonomous T498 execution. Admit FAT pair under existing release names. |
-| Objective | Separate BIOS and DOS request decoding from bounded sector transfer. Preserve isolation, refresh and metadata policy. |
+| Admission And Approval | Owner authorized autonomous T498 execution. Preserve released names and bytes. |
+| Objective | Split LFN assembly by lifetime and verify C layout against executable assembly. |
 | Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S4 delivery. |
-| Files And ABI Surface | fatcmp95-sys, fatcmp95-dll, machine and native tests, branch release and manifest. Keep BOP58 and request packing. |
+| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S5 delivery. |
+| Files And ABI Surface | LFN VxD, request.h, machine fixtures, build and release metadata. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Build FAT pair and contract, native private directory checks, DOS instruction tests, installed guest controls, CFG and documentation checks. |
-| Expected Markers | Bounded packet and sector access, isolated volume identity, reduced dispatch complexity. |
+| Verification | Compare production, LFN and JFT payload bytes. Rebuild and run addon instruction and contract tests. |
+| Expected Markers | Exact image and payload hashes and complete wire checks. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
-| Reporting Requirements | Document ABI, identities, complexity, read/write results and unverified profiles. |
-| Stop Conditions | Unexpected data mutation or loss of isolation. |
+| Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
+| Stop Conditions | Unexpected emitted bytes or omitted inputs. |
 | Exit Criteria | Publish qualified addon changes and identify remaining guest gates. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
-| Similar-Issue Sweep | Volume routing, partition offset, CHS bounds, packet wrap, incomplete transfers and failed refresh. |
+| Similar-Issue Sweep | Include dependencies, test gates, request offsets and classic and LFN opcodes. |
+
+[LFN layout](../etc/evidence/t498-s6-lfn.md) records the identical binaries and wire checks.
+
+## S5 Closure Record
+
+FAT delivery 027e9038ce.
 
 [FAT evidence](../etc/evidence/t498-s5-fat.md) records the private disk and Win95 checks.
 
