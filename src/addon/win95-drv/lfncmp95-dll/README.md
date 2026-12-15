@@ -149,11 +149,15 @@ cursor; FindNext reports EOF and close/PSP cleanup releases the ordinary entry.
 No label state or second search table is allocated. Labels follow the existing
 mapped filesystem's volume-information policy; no private FAT label is invented.
 
-713B/7147 retain original LCDS/CDS/TDB ownership. The worker binding converts a
-Unicode directory to its existing short path before the original OEM setter;
-queries expand the original short cwd to Unicode. A DOS-representable path or
-existing short alias is still required by the original directory state. The
-adapter does not manufacture aliases or maintain another cwd table.
+713B/7147 retain original LCDS/CDS/TDB ownership. Queries expand the original
+short cwd to Unicode. 713B and 7160 short-path modes 1 and 8001 require
+DOS-addressable components. If the host returns a long component unchanged,
+the adapter uses the rename provider's collision-aware generator to assign
+a persistent filesystem alias below the guest drive root. It checks existing
+aliases by handle and queries the complete path again before returning it.
+An assignment failure reports an error. Already assigned aliases persist.
+Full and long path queries, UNC paths and 71A8 spelling generation do not
+assign aliases.
 
 71AA forwards Unicode to original SUBST create/query/remove providers, which
 already use the worker's compat mapping bindings. No native host-wide SUBST is

@@ -759,14 +759,57 @@ static void subst_contract(void (WINAPI *dispatch)(void))
     CHECK(!subst_target[0]);
 }
 
+static void missing_alias_contract(void (WINAPI *dispatch)(void))
+{
+    const WCHAR *dir=L"C:\\Long folder from host", *leaf=L"C:\\Long folder from host\\Long driver file.inf";
+    WCHAR pattern[MAX_PATH],short_dir[MAX_PATH],name[MAX_PATH],alias[14];
+    WIN32_FIND_DATAW data;
+    BY_HANDLE_FILE_INFORMATION before={0},after;
+    HANDLE file,search;
+    DWORD share=FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE;
+    wire=names(2,L"C:\\LONGFO~1",NULL);dispatch();CHECK(!observed_cf);
+    wire=names(2,dir,NULL);dispatch();CHECK(!observed_cf);
+    for(unsigned i=0;i<2;++i) {
+        file=test_open(i?leaf:dir,DELETE|FILE_READ_ATTRIBUTES|FILE_WRITE_ATTRIBUTES,share,NULL,
+            i?CREATE_NEW:OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
+        CHECK(file!=INVALID_HANDLE_VALUE && !original_names(file,name,alias));
+        if(*alias)CHECK(SetFileShortNameW(file,L""));
+        CHECK(!original_names(file,name,alias) && !*alias);
+        if(i)CHECK(GetFileInformationByHandle(file,&before));
+        CHECK(CloseHandle(file));
+    }
+    if(dispatch==LfnDispatch) {
+        fail_alias=TRUE;
+        wire=names(7,dir,L"");wire.mode=1;wire.action=3;dispatch();
+        CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED && !fail_alias);
+    }
+    wire=names(7,leaf,L"");wire.mode=0x8001;wire.action=3;dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\LONGFO~2\\LONGDR~1.INF"));
+    file=test_open((LPCWSTR)wire.second_path,FILE_READ_ATTRIBUTES,share,NULL,OPEN_EXISTING,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE && GetFileInformationByHandle(file,&after) && CloseHandle(file));
+    CHECK(before.dwVolumeSerialNumber==after.dwVolumeSerialNumber &&
+          before.nFileIndexHigh==after.nFileIndexHigh && before.nFileIndexLow==after.nFileIndexLow);
+    wire=names(7,dir,L"");wire.mode=1;wire.action=3;dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\LONGFO~2"));
+    wcscpy_s(short_dir,MAX_PATH,(LPCWSTR)wire.second_path);
+    CHECK(swprintf_s(pattern,MAX_PATH,L"%s\\%s\\*.INF",root,short_dir+3)>0);
+    search=FindFirstFileW(pattern,&data);
+    CHECK(search!=INVALID_HANDLE_VALUE && !wcscmp(data.cFileName,L"Long driver file.inf") && FindClose(search));
+    wire=names(7,short_dir,L"");wire.mode=2;wire.action=3;dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,dir));
+    file=test_open(dir,DELETE|FILE_READ_ATTRIBUTES,share,NULL,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE && SetFileShortNameW(file,L"CUSTOM~7") && CloseHandle(file));
+    wire=names(7,dir,L"");wire.mode=1;wire.action=3;dispatch();
+    CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,L"C:\\CUSTOM~7"));
+    CHECK(compat_fs_DeleteFileW(leaf));
+    wire=names(3,dir,NULL);dispatch();CHECK(!observed_cf);
+    wire=names(3,L"C:\\LONGFO~1",NULL);dispatch();CHECK(!observed_cf);
+}
+
 static void directory_contract(void (WINAPI *dispatch)(void))
 {
     LPCWSTR directory=L"C:\\Current \x4e2d\x6587";
     wire=names(2,directory,NULL);dispatch();CHECK(!observed_cf);
-    { HANDLE native=test_open(directory,DELETE|FILE_WRITE_ATTRIBUTES,
-          FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
-          FILE_FLAG_BACKUP_SEMANTICS,NULL);
-      CHECK(native!=INVALID_HANDLE_VALUE && SetFileShortNameW(native,L"CWDUNI~1") && CloseHandle(native)); }
     wire=names(13,directory,NULL);dispatch();CHECK(!observed_cf && dos_drive==2);
     CHECK(!strchr(dos_directory,' ')); /* Original owner receives the short spelling. */
     wire=names(14,L"",NULL);dispatch();
@@ -941,6 +984,7 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     replacement_contract(dispatch);
     namespace_contract(dispatch);
     rename_alias_contract(dispatch, dispatch == LfnDispatch);
+    missing_alias_contract(dispatch);
 }
 
 int wmain(int argc,WCHAR **argv)

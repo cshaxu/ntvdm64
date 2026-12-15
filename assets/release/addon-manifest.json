@@ -227,10 +227,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "C9E8550AFEC85331AB156973AC0C457D49B6B2F7FEBFD9C1AE0C4105E8BE7E90",
+  "sourceSha256" : "E676E1FE45B9943800ECC6A47C5ED1ED1564739326F751C296BAF88B5C98EA78",
   "validation" : "Win95 protected-mode LFN namespace and Unicode ABI verified with matching worker; see t495-s5-lfn-api-audit.md"
 ,
-"sha256":"C00BD97DF08EA4656BB7AF74F8E149EC79067383195F72EC5BD830F12472F610"}
+"sha256":"616D83E954A08B9A9B04A70E0D15CEC5D3ABFA7F994A0F0DC04E099C156EBBDF"}
 ,
 {
   "acceptance" : "candidate",
@@ -238,12 +238,12 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "50D323A27A05ADF3DA526CE5BA26784B73C3E9510AF065CD4E57387AC8539E84",
+  "sourceSha256" : "02CCBBA9BEF70DC8955DF151134A3267825FACC2470B8ECED5D58F1B7734A762",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "50d323a27a05adf3da526ce5ba26784b73c3e9510af065cd4e57387ac8539e84"
+      "sha256" : "02ccbba9bef70dc8955df151134a3267825facc2470b8eced5d58f1b7734a762"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
@@ -275,7 +275,7 @@
   ],
   "validation" : "Matching-worker Win95 API and desktop regressions passed;603 maintained units; Win98 is not a required gate"
 ,
-"sha256":"1DDB46C655C5793763A26C230A61413D3CB2C7BCC422031FDACD9E7EF843A67E"}
+"sha256":"F7A4DA71CF6E0314C5B66FDF5F75ACDEAB1307CC291043AF55FDC8F26C1A95CC"}
 ,
 {
   "acceptance" : "candidate",

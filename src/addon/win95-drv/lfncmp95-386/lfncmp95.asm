@@ -53,13 +53,19 @@ setup_direct:
  clc
  ret
 direct21:
- cmp word [ebp+1ch],716ch
+ cmp byte [ebp+1dh],71h
  jne .forward
  test dword [ebx],180h           ; VMStat_PM_Use32 | VMStat_VxD_Exec
  jnz .forward
+ call select_lfn
+ jnc .forward
  vmm_call 47h                    ; Simulate_Iret before updating client AX/CX/CF
  mov eax,21h
- jmp exec_pm
+ clc
+ pushfd
+ pushad
+ push dword 1                    ; Keep the entry kind local until the mutex is held.
+ jmp exec_pm.acquire
 .forward:
  push eax
  mov ax,[old21cs]
@@ -191,6 +197,83 @@ initialize:
  popad
  stc
  ret
+; One AL -> request mapping for both entry points and request capture.
+; Zero retains the original provider (including DOS handle/time A6/A7).
+lfn_operations:
+%macro lfn_op 2
+ times %1-($-lfn_operations) db 0
+ db %2
+%endmacro
+ lfn_op 39h,2
+ lfn_op 3ah,3
+ lfn_op 3bh,13
+ lfn_op 41h,12
+ lfn_op 43h,4
+ lfn_op 47h,14
+ lfn_op 4eh,8
+ lfn_op 4fh,9
+ lfn_op 56h,5
+ lfn_op 60h,7
+ lfn_op 6ch,1
+ lfn_op 0a0h,6
+ lfn_op 0a1h,10
+ lfn_op 0a8h,15
+ lfn_op 0aah,16
+ times 256-($-lfn_operations) db 0
+%unmacro lfn_op 2
+
+; CF set only for requests owned by the LFN provider. Decide before
+; consuming a direct Win16 interrupt frame or chaining Exec_PM_Int.
+select_lfn:
+%ifdef LFNCMP95_TEST_GATE
+ cmp dword [test_armed],0
+ je .pass
+%endif
+ cmp byte [ebp+1dh],71h
+ jne .pass
+ push eax
+ movzx eax,byte [ebp+1ch]
+ cmp byte [lfn_operations+eax],0
+ pop eax
+ je .pass
+ cmp word [ebp+1ch],7160h
+ jne .not_path_query
+ cmp byte [ebp+18h],2
+ ja .pass
+ test byte [ebp+19h],7fh
+ jnz .pass
+ jmp .take
+.not_path_query:
+ cmp word [ebp+1ch],7143h
+ jne .not_attributes
+ cmp byte [ebp+10h],8         ; Unknown subfunctions retain the original provider.
+ ja .pass
+ jmp .take
+.not_attributes:
+ cmp word [ebp+1ch],714eh
+ jne .search_next
+ cmp word [ebp+4],1           ; FILETIME or original DOS-packed timestamps.
+ ja .pass
+ jmp .take
+.search_next:
+ cmp word [ebp+1ch],714fh
+ jne .search_close
+ cmp word [ebp+4],1
+ ja .pass
+ jmp .search_handle
+.search_close:
+ cmp word [ebp+1ch],71a1h
+ jne .take
+.search_handle:
+ test word [ebp+10h],4000h      ; Original DEM search-handle namespace.
+ jz .pass
+.take:
+ stc
+ ret
+.pass:
+ clc
+ ret
+
 exec_pm:
  jmp short .body
  jmp [previous_pm]
@@ -207,62 +290,18 @@ exec_pm:
  je media_query
  cmp word [ebp+1ch],7303h
  je .selected
- cmp word [ebp+1ch],71a8h
- je .selected
- cmp word [ebp+1ch],71aah
- je .selected
- cmp word [ebp+1ch],713bh
- je .selected
- cmp word [ebp+1ch],7147h
- je .selected
- cmp word [ebp+1ch],716ch
- je .selected
- cmp word [ebp+1ch],7160h
- jne .not_path_query
- cmp byte [ebp+18h],2
- ja .chain
- test byte [ebp+19h],7fh
- jnz .chain
- jmp .selected
-.not_path_query:
- cmp word [ebp+1ch],7141h
- je .selected
- cmp word [ebp+1ch],7139h
- je .selected
- cmp word [ebp+1ch],713ah
- je .selected
- cmp word [ebp+1ch],7143h
- jne .not_attributes
- cmp byte [ebp+10h],8         ; Unknown subfunctions retain the original provider.
- ja .chain
- jmp .selected
-.not_attributes:
- cmp word [ebp+1ch],7156h
- je .selected
- cmp word [ebp+1ch],71a0h
- je .selected
- cmp word [ebp+1ch],714eh
- jne .search_next
- cmp word [ebp+4],1           ; FILETIME or original DOS-packed timestamps.
- ja .chain
- jmp .selected
-.search_next:
- cmp word [ebp+1ch],714fh
- jne .search_close
- cmp word [ebp+4],1
- ja .chain
- jmp .search_handle
-.search_close:
- cmp word [ebp+1ch],71a1h
- jne .chain
-.search_handle:
- test word [ebp+10h],4000h      ; Original DEM search-handle namespace.
- jz .chain
+ call select_lfn
+ jnc .chain
 .selected:
+ clc                         ; Selection CF is private. DOS status lives in Client_EFlags.
  pushfd
  pushad
+ push dword 0
+.acquire:
  call acquire_request
+ pop eax
  jc .recursive
+ mov [is_direct],eax
  mov dword [search_created],0
  mov dword [client_binary],0
  mov dword [client_unicode],0
@@ -291,62 +330,37 @@ exec_pm:
  mov [edi+356],eax
 %endif
  ; Capture inputs before any nested transition changes the client frame.
- mov dword [operation],1
- mov esi,[ebp+4]
- cmp word [ebp+1ch],716ch
- je .first_path
- mov dword [operation],15
- cmp word [ebp+1ch],71a8h
- je .first_path
- mov dword [operation],7
- cmp word [ebp+1ch],7160h
- je .first_path
- mov esi,[ebp+14h]
+ mov esi,[ebp+14h]           ; Most first paths use DS:DX.
  cmp word [ebp+1ch],7303h
- jne .not_space
+ jne .lfn
  cmp word [ebp+18h],44
  jb .bad_pointer
  mov dword [operation],17
  jmp .first_path
-.not_space:
- mov dword [operation],16
- cmp word [ebp+1ch],71aah
- jne .not_subst
- cmp byte [ebp+11h],0
- jne .no_path
+.lfn:
+ movzx eax,byte [ebp+1ch]
+ movzx eax,byte [lfn_operations+eax]
+ mov [operation],eax
+ cmp eax,1                     ; Open, path conversion and short-name generation use DS:SI.
+ je .si_path
+ cmp eax,7
+ je .si_path
+ cmp eax,15
+ jne .dx_path
+.si_path:
+ mov esi,[ebp+4]
  jmp .first_path
-.not_subst:
- mov dword [operation],13
- cmp word [ebp+1ch],713bh
- je .first_path
- mov dword [operation],14
- cmp word [ebp+1ch],7147h
+.dx_path:
+ cmp eax,9                     ; Find next, close and getcwd have no input path.
  je .no_path
- mov dword [operation],12
- cmp word [ebp+1ch],7141h
- je .first_path
- mov dword [operation],2
- cmp word [ebp+1ch],7139h
- je .first_path
- mov dword [operation],3
- cmp word [ebp+1ch],713ah
- je .first_path
- mov dword [operation],4
- cmp word [ebp+1ch],7143h
- je .first_path
- mov dword [operation],5
- cmp word [ebp+1ch],7156h
- je .first_path
- mov dword [operation],6
- cmp word [ebp+1ch],71a0h
- je .first_path
- mov dword [operation],8
- cmp word [ebp+1ch],714eh
- je .first_path
- mov dword [operation],9
- cmp word [ebp+1ch],714fh
+ cmp eax,10
  je .no_path
- mov dword [operation],10
+ cmp eax,14
+ je .no_path
+ cmp eax,16
+ jne .first_path
+ cmp byte [ebp+11h],0          ; Only SUBST create takes a path.
+ je .first_path
 .no_path:
  call prepare_request
  jmp .enter_dos
@@ -969,6 +983,7 @@ map_client_path:
  test edx,00400000h
  jnz .wide
  movzx esi,si
+ mov [client_offset],esi     ; Nested 71A7 must reuse the checked DI, not stale EDI high bits.
 .wide:
  push dword 0
  push ebx
@@ -1271,8 +1286,21 @@ convert_find_times:
  mov [ebp],eax               ; ES:DI = caller's checked FILETIME field.
  or dword [ebp+2ch],1
  pushad
+ ; The direct vector has no enclosing Exec_PM_Int call. Give the guest
+ ; its own protected-mode interrupt frame for the original 71A7 service.
+ cmp dword [is_direct],0
+ je .pm
+ vmm_call 83h                 ; Begin_Nest_Exec
+ movzx ecx,word [old21cs]
+ mov edx,[old21ip]
+ vmm_call 4ch                 ; Build_Int_Stack_Frame for the saved Win16 vector.
+ vmm_call 85h                 ; Resume_Exec without re-entering direct21.
+ vmm_call 86h                 ; End_Nest_Exec
+ jmp .converted
+.pm:
  mov eax,21h
  call [previous_pm]
+.converted:
  popad
  test dword [ebp+2ch],1
  jz .advance
@@ -1730,6 +1758,7 @@ last_ax dd 0
 last_cf dd 0
 dos_entry dd 0
 operation dd 0
+is_direct dd 0
 path_index dd 0
 client_offset dd 0
 client_extent dd 260

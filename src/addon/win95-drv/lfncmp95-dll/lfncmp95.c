@@ -570,6 +570,49 @@ done:
 
 
 
+/* GetShortPathName may succeed with unchanged long components on volumes
+ * without automatic 8.3 creation. Only DOS short-path consumers need a
+ * persistent alias. Work below the guest drive root, never on host prefixes. */
+static DWORD dos_path(LPCWSTR input,LPWSTR output,WORD mode)
+{
+    WCHAR path[LFN_PATH_CHARS],leaf[LFN_PATH_CHARS],alias[14];
+    DWORD status=query_path(input,output,LFN_PATH_CHARS,mode);
+    if(status)return native_error((NTSTATUS)status);
+    if(output[0]==L'\\' && output[1]==L'\\')return 0; /* UNC provider owns its names. */
+    for(unsigned pass=0;pass<2;++pass) {
+        BOOL missing=FALSE;
+        if(!output[0] || output[1]!=L':' || output[2]!=L'\\')return ERROR_INVALID_NAME;
+        wcscpy_s(path,LFN_PATH_CHARS,output);
+        for(WCHAR *part=path+3;*part;) {
+            WCHAR *end=wcschr(part,L'\\');
+            BOOL spaces,legal;
+            if(end)*end=0;
+            if(!CheckNameLegalDOS8Dot3W(part,NULL,0,&spaces,&legal))return GetLastError();
+            if(!legal || spaces) {
+                HANDLE file;
+                DWORD error;
+                if(pass)return ERROR_INVALID_NAME;
+                file=open_guest(path,DELETE|FILE_READ_ATTRIBUTES,
+                    FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,
+                    FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,NULL);
+                if(file==INVALID_HANDLE_VALUE)return GetLastError();
+                error=original_names(file,leaf,alias);
+                if(!error && !*alias)error=generated_alias(file,leaf);
+                CloseHandle(file);
+                if(error)return error;
+                missing=TRUE;
+            }
+            if(!end)break;
+            *end=L'\\';
+            part=end+1;
+        }
+        if(!missing)return 0;
+        status=query_path(input,output,LFN_PATH_CHARS,mode);
+        if(status)return native_error((NTSTATUS)status);
+    }
+    return ERROR_INVALID_NAME;
+}
+
 /* DOS supplies the selected drive and its current directory through the SYS
  * callback. Normalize a fully qualified guest string (no host cwd lookup),
  * then call original DEM Unicode path providers, including their SUBST policy. */
@@ -608,8 +651,13 @@ static DWORD path_request(LFN_REQUEST *r)
         if(used+count>=LFN_PATH_CHARS)return ERROR_FILENAME_EXCED_RANGE;
         memcpy(joined+used,tail,(count+1)*sizeof(WCHAR));
     }
-    status=query_path(joined,(LPWSTR)r->second_path,LFN_PATH_CHARS,r->mode);
-    if(status)return native_error((NTSTATUS)status);
+    if((r->mode&0xff)==1) {
+        status=dos_path(joined,(LPWSTR)r->second_path,r->mode);
+        if(status)return status;
+    } else {
+        status=query_path(joined,(LPWSTR)r->second_path,LFN_PATH_CHARS,r->mode);
+        if(status)return native_error((NTSTATUS)status);
+    }
     r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
     r->handle=0;r->taken=0;
     return 0;
@@ -649,8 +697,11 @@ static DWORD directory_request(LFN_REQUEST *r)
     if(!valid_request(r))return ERROR_INVALID_PARAMETER;
     r->handle=0;r->taken=0;
     if(r->operation==13) {
+        WCHAR short_path[LFN_PATH_CHARS];
         if(!valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
-        status=directory_guest(0,(LPCWSTR)r->path,NULL,0);
+        status=dos_path((LPCWSTR)r->path,short_path,0x8001);
+        if(status)return status;
+        status=directory_guest(0,short_path,NULL,0);
     } else {
         if(r->mode>26)return ERROR_INVALID_DRIVE;
         status=directory_guest(r->mode,NULL,(LPWSTR)r->second_path,LFN_PATH_CHARS);

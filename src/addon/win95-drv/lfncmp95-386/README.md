@@ -5,9 +5,41 @@ Win95/Win98/Me profile. It is not a complete LFN filesystem or DOS-return implem
 Original guest instructions and shared installations are unchanged. The current
 LFN candidate also requires its matching worker VDD exports.
 
-Direct Win16 INT 21h AX=716Ch opens and creates use the same file provider
-as Exec_PM_Int. Install the system VM vector before Win16 starts. Chain
-32-bit clients, VxD execution and all other functions to the saved vector.
+Direct Win16 INT 21h and Exec_PM_Int use the same LFN operation table.
+Install the system VM vector before Win16 starts. The direct vector skips
+32-bit clients and VxD execution. Only an accepted request consumes the
+Win16 interrupt frame. Both routes retain the original provider for unknown
+functions, unsupported path/attribute modes and foreign search handles.
+
+| AX | Service |
+| --- | --- |
+| 7139, 713A, 713B, 7147 | Create, remove, change and query directories |
+| 7141, 7143, 7156, 716C | Delete, attributes and timestamps, rename, open/create |
+| 714E, 714F, 71A1 | Find first, next and close using the same DEM search handle |
+| 7160, 71A0, 71A8, 71AA | Path conversion, volume information, short-name generation and SUBST |
+| 71A6, 71A7 | Original DOS handle information and time conversion |
+
+Real-mode DOS remains with NTDOS. The instruction test checks all 256
+AL values through both protected-mode routes and checks the request numbers
+independently of the driver's table.
+
+For SI=0 searches the original guest 71A7 converts all three DOS timestamps.
+The Win16 vector has already simulated the interrupt return, so it starts a
+nested protected-mode frame at the saved INT 21h vector for each nonzero
+timestamp. Calling the saved Exec_PM_Int service directly from that
+vector caused WinMe fault 0E when
+closing Display Properties. Only the Exec_PM_Int route calls that saved
+service directly. SI=1 keeps the original packed DOS fields on both routes.
+
+WinMe 4.90 repeat-boot check (isolated installed copies, paired driver and
+VDD): launch the Win16 probe from WIN.INI and cancel the display adapter
+prompt and Display Properties. Three of four Win16 runs returned results.
+Both long directories (missing and existing alias), the existing alias
+itself and a plain 8.3 directory passed 7160, classic 4E on the converted
+path, and 714E/714F/71A1 on the original path. A single match ended with
+error 18 on 714F as expected. One repeat hit 0E at 0028:C003C2C2 before
+the report was written. The separate time and Win32 API runs passed.
+The cause of the intermittent startup fault remains open.
 
 Protected-mode AX=7303h takes the caller's drive path through the existing
 character conversion and operation 17. CX must allow the 44-byte version-zero

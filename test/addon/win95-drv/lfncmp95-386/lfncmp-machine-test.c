@@ -1,6 +1,6 @@
 #include "machine.h"
 
-enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, SYMBOLS };
+enum { PREPARE, PATH_BUFFER, OPERATION, VOLUME_CAPACITY, EXEC_PM, PREVIOUS_PM, LAST_AX, LAST_CF, CONVERT_TIMES, ATTRIBUTE_OUTPUT, COPY_PATH, CLIENT_UNICODE, CLIENT_WRITE, CLIENT_BINARY, ENCODE_PATH, CONTROL, DIRECT21, LFN_MAP, IS_DIRECT, CLIENT_OFFSET, CLIENT_SELECTOR, SYMBOLS };
 enum { CLIENT = 0x40000, BUFFER = 0x41000, REQUEST = BUFFER + 1024, REQUEST_SIZE = 1156,
        PRIOR_HANDLER = 0x42000, OWNER_THREAD = 0x43000 };
 
@@ -57,6 +57,58 @@ static void direct_services(uc_engine *cpu, uint32_t vector, void *context)
     machine_set(cpu, UC_X86_REG_EIP, ip + 4);
 }
 
+typedef struct {
+    uint16_t interrupt, function, handle, cx, si;
+    int selected;
+} route;
+static const route variants[] = {
+    {0x20, 0x716c, 0, 0, 0, 0}, {0x21, 0x7100, 0, 0, 0, 0},
+    {0x21, 0x716c, 0, 0, 0, 1}, {0x21, 0x7160, 0, 3, 0, 0},
+    {0x21, 0x7160, 0, 0x8002, 0, 1}, {0x21, 0x714e, 0, 0x16, 1, 1}, {0x21, 0x714e, 0, 0x16, 2, 0},
+    {0x21, 0x714e, 0, 0x06, 0, 1}, {0x21, 0x714e, 0, 0x0808, 0, 1}, {0x21, 0x714e, 0, 0x16, 0, 1},
+    {0x21, 0x714f, 0x4001, 0, 1, 1}, {0x21, 0x714f, 0x4001, 0, 2, 0}, {0x21, 0x714f, 1, 0, 0, 0},
+    {0x21, 0x714f, 0x4001, 0, 0, 1}, {0x21, 0x71a1, 1, 0, 0, 0},
+    {0x21, 0x71a1, 0x4001, 0, 0, 1},
+    {0x21, 0x7143, 0, 0, 0, 1}, {0x21, 0x7143, 1, 0, 0, 1},
+    {0x21, 0x7143, 2, 0, 0, 1}, {0x21, 0x7143, 3, 0, 0, 1},
+    {0x21, 0x7143, 4, 0, 0, 1}, {0x21, 0x7143, 5, 0, 0, 1},
+    {0x21, 0x7143, 6, 0, 0, 1}, {0x21, 0x7143, 7, 0, 0, 1},
+    {0x21, 0x7143, 8, 0, 0, 1}, {0x21, 0x7143, 0xffff, 0, 0, 0},
+    {0x21, 0x71a8, 0, 0, 0, 1}, {0x21, 0x71aa, 0, 0, 0, 1},
+    {0x21, 0x713b, 0, 0, 0, 1}, {0x21, 0x7147, 0, 0, 0, 1},
+    {0x21, 0x7141, 0, 0, 0, 1}, {0x21, 0x7141, 0, 0, 1, 1},
+    {0x21, 0x7141, 0, 0, 0xffff, 1},
+    {0x21, 0x7139, 0, 0, 0, 1}, {0x21, 0x713a, 0, 0, 0, 1},
+    {0x21, 0x7156, 0, 0, 0, 1}, {0x21, 0x71a0, 0, 0, 0, 1},
+    {0x21, 0x7160, 0, 1, 0, 1}, {0x21, 0x7160, 0, 0x0101, 0, 0},
+    {0x21, 0x7160, 0, 0x8000, 0, 1}, {0x21, 0x7160, 0, 0x8001, 0, 1},
+    {0x21, 0x7160, 0, 2, 0, 1}, {0x21, 0x714f, 0x4001, 0, 2, 0},
+    {0x21, 0x7160, 0, 0x8003, 0, 0}, {0x21, 0x7143, 9, 0, 0, 0},
+    {0x21, 0x6900, 3, 0, 0, 1}, {0x21, 0x6901, 3, 0, 0, 0}
+};
+
+static route routes[sizeof(variants)/sizeof(route)+256];
+static void verify_lfn_map(uc_engine *cpu, uint32_t table)
+{
+    static const uint8_t functions[] = {
+        0x6c,0x39,0x3a,0x43,0x56,0xa0,0x60,0x4e,0x4f,0xa1,
+        0, /* Internal drive/cwd callback. */
+        0x41,0x3b,0x47,0xa8,0xaa
+    };
+    uint8_t expected[256]={0};
+    memcpy(routes,variants,sizeof(variants));
+    for(unsigned i=0;i<sizeof(functions);++i)
+        if(functions[i])expected[functions[i]]=(uint8_t)(i+1);
+    machine_equal(cpu,table,expected,sizeof(expected));
+    for(unsigned i=0;i<256;++i) {
+        route *r=&routes[sizeof(variants)/sizeof(route)+i];
+        r->interrupt=0x21;
+        r->function=(uint16_t)(0x7100+i);
+        r->handle=(i==0x4f || i==0xa1)?0x4001:0;
+        r->selected=expected[i]!=0;
+    }
+}
+
 static void verify_direct(uc_engine *cpu, const uint32_t *offsets)
 {
     static const struct { uint16_t flags, ax, action, selected; } cases[] = {
@@ -71,71 +123,60 @@ static void verify_direct(uc_engine *cpu, const uint32_t *offsets)
         machine_call32(cpu, offsets[CONTROL]);
     }
     CHECK(f.setup == 3);
-    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    const unsigned extra = sizeof(cases) / sizeof(cases[0]);
+    for (unsigned i = 0; i < extra + sizeof(routes) / sizeof(routes[0]); ++i) {
+        const unsigned r = i < extra ? 0 : i - extra;
+        if (i >= extra && routes[r].interrupt != 0x21) continue;
+        const uint16_t ax = i < extra ? cases[i].ax : routes[r].function;
+        const unsigned selected = i < extra ? cases[i].selected :
+            ((ax >> 8) == 0x71 && routes[r].selected);
+        machine_put_word(cpu, CLIENT + 4, routes[r].si);
+        machine_put_word(cpu, CLIENT + 0x10, routes[r].handle);
+        machine_put_word(cpu, CLIENT + 0x18, routes[r].cx);
         f.returns = f.owner = 0;
         machine_set(cpu, UC_X86_REG_EBP, CLIENT);
         machine_set(cpu, UC_X86_REG_EBX, BUFFER);
-        machine_put(cpu, BUFFER, cases[i].flags);
-        machine_put_word(cpu, CLIENT + 0x14, cases[i].action);
-        machine_put_word(cpu, CLIENT + 0x1c, cases[i].ax);
+        machine_put(cpu, BUFFER, i < extra ? cases[i].flags : 0x1062);
+        machine_put_word(cpu, CLIENT + 0x14, i < extra ? cases[i].action : 0);
+        machine_put_word(cpu, CLIENT + 0x1c, ax);
         machine_put(cpu, CLIENT + 0x24, 0x3a2);
         machine_put_word(cpu, CLIENT + 0x28, 0x3b);
         machine_put(cpu, CLIENT + 0x2c, 0x246);
         machine_call32(cpu, offsets[DIRECT21]);
-        CHECK(f.returns == cases[i].selected && f.owner == 3u * cases[i].selected);
-        CHECK(machine_get(cpu, CLIENT + 0x24) == (cases[i].selected ? 0x3a2u : 0x3a6u));
+        CHECK(f.returns == selected && f.owner == 3u * selected);
+        if(selected)CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1));
+        CHECK(machine_get(cpu, CLIENT + 0x24) == (selected ? 0x3a2u : 0x3a6u));
         CHECK(machine_word(cpu, CLIENT + 0x28) == 0x3b);
-        CHECK(machine_word(cpu, CLIENT + 0x1c) == (cases[i].selected ? 5 : cases[i].ax));
-        CHECK(machine_get(cpu, CLIENT + 0x2c) == (cases[i].selected ? 0x203u : 0x246u));
+        CHECK(machine_word(cpu, CLIENT + 0x1c) == (selected ? 5 : ax));
+        CHECK(machine_get(cpu, CLIENT + 0x2c) == (selected ? 0x203u : 0x246u));
     }
     UC(uc_hook_del(cpu, hook));
 }
 
 static void verify_routes(uc_engine *cpu, const uint32_t *offsets)
 {
-    static const struct {
-        uint16_t interrupt, function, handle, cx, si;
-        int selected;
-    } cases[] = {
-        {0x20, 0x716c, 0, 0, 0, 0}, {0x21, 0x7100, 0, 0, 0, 0},
-        {0x21, 0x716c, 0, 0, 0, 1}, {0x21, 0x7160, 0, 3, 0, 0},
-        {0x21, 0x7160, 0, 0x8002, 0, 1}, {0x21, 0x714e, 0, 0x16, 1, 1}, {0x21, 0x714e, 0, 0x16, 2, 0},
-        {0x21, 0x714e, 0, 0x06, 0, 1}, {0x21, 0x714e, 0, 0x0808, 0, 1}, {0x21, 0x714e, 0, 0x16, 0, 1},
-        {0x21, 0x714f, 0x4001, 0, 1, 1}, {0x21, 0x714f, 0x4001, 0, 2, 0}, {0x21, 0x714f, 1, 0, 0, 0},
-        {0x21, 0x714f, 0x4001, 0, 0, 1}, {0x21, 0x71a1, 1, 0, 0, 0},
-        {0x21, 0x71a1, 0x4001, 0, 0, 1},
-        {0x21, 0x7143, 0, 0, 0, 1}, {0x21, 0x7143, 1, 0, 0, 1},
-        {0x21, 0x7143, 2, 0, 0, 1}, {0x21, 0x7143, 3, 0, 0, 1},
-        {0x21, 0x7143, 4, 0, 0, 1}, {0x21, 0x7143, 5, 0, 0, 1},
-        {0x21, 0x7143, 6, 0, 0, 1}, {0x21, 0x7143, 7, 0, 0, 1},
-        {0x21, 0x7143, 8, 0, 0, 1}, {0x21, 0x7143, 0xffff, 0, 0, 0},
-        {0x21, 0x71a8, 0, 0, 0, 1}, {0x21, 0x71aa, 0, 0, 0, 1},
-        {0x21, 0x713b, 0, 0, 0, 1}, {0x21, 0x7147, 0, 0, 0, 1},
-        {0x21, 0x7141, 0, 0, 0, 1}, {0x21, 0x7141, 0, 0, 1, 1},
-        {0x21, 0x7141, 0, 0, 0xffff, 1},
-        {0x21, 0x6900, 3, 0, 0, 1}, {0x21, 0x6901, 3, 0, 0, 0}
-    };
     static const uint8_t prior[] = { 0xb8, 0x7b, 0, 0, 0, 0xc3 }; /* mov eax,123; ret */
     unsigned calls = 0;
     uc_hook hook;
     machine_put(cpu, offsets[PREVIOUS_PM], PRIOR_HANDLER);
     UC(uc_mem_write(cpu, PRIOR_HANDLER, prior, sizeof(prior)));
     UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)owner_services, &calls, 1, 0));
-    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+    for (unsigned i = 0; i < sizeof(routes) / sizeof(routes[0]); ++i) {
         calls = 0;
-        machine_set(cpu, UC_X86_REG_EAX, cases[i].interrupt);
-        machine_put_word(cpu, CLIENT + 4, cases[i].si);
-        machine_put_word(cpu, CLIENT + 0x10, cases[i].handle);
-        machine_put_word(cpu, CLIENT + 0x18, cases[i].cx);
-        machine_put_word(cpu, CLIENT + 0x1c, cases[i].function);
+        machine_set(cpu, UC_X86_REG_EAX, routes[i].interrupt);
+        machine_put_word(cpu, CLIENT + 4, routes[i].si);
+        machine_put_word(cpu, CLIENT + 0x10, routes[i].handle);
+        machine_put_word(cpu, CLIENT + 0x18, routes[i].cx);
+        machine_put_word(cpu, CLIENT + 0x1c, routes[i].function);
         machine_put(cpu, CLIENT + 0x2c, 0x202);
         machine_put_word(cpu, OWNER_THREAD + 0x34, 0x9876);
         machine_call32(cpu, offsets[EXEC_PM]);
-        CHECK(calls == (cases[i].selected ? 3u : 0u));
-        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == (cases[i].selected ? 0x21u : 123u));
-        CHECK(machine_word(cpu, CLIENT + 0x1c) == (cases[i].selected ? 5 : cases[i].function));
-        CHECK(machine_get(cpu, CLIENT + 0x2c) == (cases[i].selected ? 0x203u : 0x202u));
-        CHECK(machine_word(cpu, OWNER_THREAD + 0x34) == (cases[i].selected ? 5 : 0x9876));
+        CHECK(calls == (routes[i].selected ? 3u : 0u));
+        if(routes[i].selected)CHECK(!(machine_reg(cpu,UC_X86_REG_EFLAGS)&1));
+        CHECK(machine_reg(cpu, UC_X86_REG_EAX) == (routes[i].selected ? 0x21u : 123u));
+        CHECK(machine_word(cpu, CLIENT + 0x1c) == (routes[i].selected ? 5 : routes[i].function));
+        CHECK(machine_get(cpu, CLIENT + 0x2c) == (routes[i].selected ? 0x203u : 0x202u));
+        CHECK(machine_word(cpu, OWNER_THREAD + 0x34) == (routes[i].selected ? 5 : 0x9876));
     }
     UC(uc_hook_del(cpu, hook));
 }
@@ -236,6 +277,7 @@ static void verify_media(uc_engine *cpu, const uint32_t *offsets)
         machine_put(cpu, CLIENT + 0x2c, 0x202);
         machine_call32(cpu, offsets[EXEC_PM]);
         CHECK(f.calls == calls && f.acquired == 1 && f.released == 1 && f.locks == f.unlocks);
+        CHECK(machine_get(cpu,offsets[CLIENT_OFFSET])==address);
         CHECK(machine_word(cpu, CLIENT + 0x1c) == (success ? 0 : scenario == 1 ? 15 : 87));
         CHECK(machine_get(cpu, CLIENT + 0x2c) == (success ? 0x202u : 0x203u));
         CHECK(machine_word(cpu, offsets[LAST_AX]) == machine_word(cpu, CLIENT + 0x1c));
@@ -381,6 +423,80 @@ static void verify_write_pages(uc_engine *cpu, const uint32_t *offsets)
 
 /* SI=1 must retain the original DEM packed dates byte for byte and must
  * not enter the guest FILETIME conversion service. */
+typedef struct {
+    unsigned phase, conversions, fail;
+    uint8_t frame[108];
+} time_fixture;
+
+static void time_services(uc_engine *cpu, uint32_t vector, void *context)
+{
+    time_fixture *f=context;
+    const uint32_t ip=machine_reg(cpu,UC_X86_REG_EIP);
+    CHECK(vector==0x20);
+    switch(machine_get(cpu,ip)) {
+    case 0x1008d:
+        CHECK(!f->phase);
+        UC(uc_mem_write(cpu,machine_reg(cpu,UC_X86_REG_EDI),f->frame,sizeof(f->frame)));
+        f->phase=1;
+        break;
+    case 0x10083:
+        CHECK(f->phase==1);
+        f->phase=2;
+        break;
+    case 0x1004c:
+        CHECK(f->phase==2 && machine_reg(cpu,UC_X86_REG_ECX)==0x3b);
+        CHECK(machine_reg(cpu,UC_X86_REG_EDX)==0x3a6);
+        f->phase=3;
+        break;
+    case 0x10085:
+        CHECK(f->phase==3);
+        CHECK(machine_word(cpu,CLIENT+0x1c)==0x71a7 && machine_word(cpu,CLIENT+0x10)==1);
+        CHECK(machine_word(cpu,CLIENT+0x38)==0x47 && machine_get(cpu,CLIENT)==0x204+8*f->conversions);
+        CHECK(machine_word(cpu,CLIENT+0x14)==0x5821 && machine_word(cpu,CLIENT+0x18)==0x1234+f->conversions);
+        ++f->conversions;
+        machine_put(cpu,CLIENT+0x2c,f->fail==f->conversions);
+        machine_put_word(cpu,CLIENT+0x1c,87);
+        f->phase=4;
+        break;
+    case 0x10086:
+        CHECK(f->phase==4);
+        f->phase=1;
+        break;
+    case 0x1008e:
+        CHECK(f->phase==1);
+        machine_equal(cpu,machine_reg(cpu,UC_X86_REG_ESI),f->frame,sizeof(f->frame));
+        UC(uc_mem_write(cpu,CLIENT,f->frame,sizeof(f->frame)));
+        f->phase=5;
+        break;
+    default: CHECK(0);
+    }
+    machine_set(cpu,UC_X86_REG_EIP,ip+4);
+}
+
+static void verify_direct_find_times(uc_engine *cpu, const uint32_t *offsets)
+{
+    time_fixture f={0};
+    uc_hook hook;
+    UC(uc_hook_add(cpu,&hook,UC_HOOK_INTR,(void *)(uintptr_t)time_services,&f,1,0));
+    machine_set(cpu,UC_X86_REG_EBP,CLIENT);
+    machine_put(cpu,offsets[IS_DIRECT],1);
+    machine_put(cpu,offsets[CLIENT_OFFSET],0x200);
+    machine_put_word(cpu,offsets[CLIENT_SELECTOR],0x47);
+    for(unsigned i=0;i<3;++i)machine_put(cpu,BUFFER+4+8*i,0x58211234+i);
+    machine_put_word(cpu,CLIENT+4,0);
+    UC(uc_mem_read(cpu,CLIENT,f.frame,sizeof(f.frame)));
+    for(f.fail=0;f.fail<=3;++f.fail) {
+        f.phase=f.conversions=0;
+        machine_call32(cpu,offsets[CONVERT_TIMES]);
+        CHECK(f.phase==5 && f.conversions==(f.fail?f.fail:3));
+        CHECK((machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==(f.fail?1u:0u));
+        CHECK(machine_reg(cpu,UC_X86_REG_EAX)==(f.fail?87u:0u));
+        machine_equal(cpu,CLIENT,f.frame,sizeof(f.frame));
+    }
+    machine_put(cpu,offsets[IS_DIRECT],0);
+    UC(uc_hook_del(cpu,hook));
+}
+
 static void verify_packed_find_times(uc_engine *cpu, const uint32_t *offsets)
 {
     uint8_t frame[108], data[318];
@@ -515,12 +631,14 @@ void run_lfncmp(machine_bytes payload)
         machine_equal(cpu, REQUEST, expected, sizeof(expected));
     }
     verify_media(cpu, offsets);
+    verify_lfn_map(cpu, offsets[LFN_MAP]);
     verify_routes(cpu, offsets);
     verify_write_pages(cpu, offsets);
     verify_packed_find_times(cpu, offsets);
     verify_attribute_output(cpu, offsets);
     verify_unicode_short_input(cpu, offsets);
     verify_direct(cpu, offsets);
+    verify_direct_find_times(cpu, offsets);
     UC(uc_close(cpu));
     puts("PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages");
 }
