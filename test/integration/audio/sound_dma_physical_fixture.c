@@ -58,10 +58,16 @@ lib_status SoundPcmClear(void)
 { written=0; epoch++; return LIB_STATUS_OK; }
 lib_status SoundPcmGain(lib_u16 gain)
 { observed_gain= gain; return LIB_STATUS_OK; }
+static int fail_write;
 lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
 {
     unsigned n=count>7?7:count; /* Exercise partial acceptance. */
     if(!opened || written+n>sizeof(output)) { overflow=1; return LIB_STATUS_IO_ERROR; }
+    if (fail_write && written) {
+        fail_write=0;
+        *accepted=0;
+        return LIB_STATUS_IO_ERROR;
+    }
     if (backpressure && written) {
         *accepted=0;
         return LIB_STATUS_LIMIT_EXCEEDED;
@@ -118,6 +124,12 @@ int main(void)
     {
         unsigned prior=interrupts;
         for(i=0;i<37;i++)sas_PW8(0x84000+i,(BYTE)(i+1));
+        fail_write=1;
+        start(0x4000,0);
+        if(fail_write || written!=7 || scheduled || interrupts!=prior)return 87;
+        host_sigio_event();
+        if(written!=7 || scheduled || interrupts!=prior)return 88;
+        StopDspTransfer(TRUE);
         backpressure=1;
         start(0x4000,0);
         if(written!=7 || scheduled || interrupts!=prior)return 24;

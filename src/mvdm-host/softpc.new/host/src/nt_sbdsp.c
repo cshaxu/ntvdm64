@@ -678,8 +678,11 @@ static void DspCompleteBlock(long unused)
     DspCancelTransfer();
 }
 
-static lib_status DspSubmitBlock(void)
+void DspServiceTransfer(void)
 {
+    if (DspTransferStatus != LIB_STATUS_OK) return;
+    if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
+        return;
     while (DspTransferQueued < DspTransferSize) {
         IU32 count = DspTransferSize - DspTransferQueued;
         lib_u32 accepted = 0;
@@ -687,25 +690,17 @@ static lib_status DspSubmitBlock(void)
         if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
             count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
         status = softpc_sb_pcm_write(DspTransferBuffer + DspTransferQueued, count, &accepted);
-            DspTransferQueued += accepted;
-        if (status == LIB_STATUS_LIMIT_EXCEEDED) return LIB_STATUS_OK;
-        if (status != LIB_STATUS_OK) return status;
+        DspTransferQueued += accepted;
+        if (status == LIB_STATUS_LIMIT_EXCEEDED) return;
+        if (status != LIB_STATUS_OK) {
+            DspTransferStatus = status;
+            return;
+        }
     }
     bWriteBurstStarted = TRUE;
-    return LIB_STATUS_OK;
-}
-
-void DspServiceTransfer(void)
-{
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (bDspPaused || !bDspActive || DspTransferSize == 0 || DspCompletionEvent != 0)
-        return;
-    DspTransferStatus = DspSubmitBlock();
-    if (DspTransferStatus == LIB_STATUS_OK && bWriteBurstStarted) {
-        DspTransferStatus = DspArmCompletion();
-        if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
-            ExitAutoMode();
-    }
+    DspTransferStatus = DspArmCompletion();
+    if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
+        ExitAutoMode();
 }
 
 static void StartDspTransfer(DSP_MODE mode)

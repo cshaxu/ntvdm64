@@ -1,0 +1,513 @@
+{
+  "base": "0a4bf0ece",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 16
+  },
+  "effective": [
+    1808,
+    8447
+  ],
+  "physical": [
+    3086,
+    33085
+  ],
+  "withTemplates": [
+    3344,
+    34374
+  ],
+  "controls": {
+    "host/result.json": {
+      "xp": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "delta": -5,
+      "runs": [
+        {
+          "profile": "msvc-x86-release",
+          "case": "base",
+          "rc": 0,
+          "output": "",
+          "links": [
+            " 0001:00005a60       _DspServiceTransfer        00406a60 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-release",
+          "case": "fold",
+          "rc": 0,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-release",
+          "case": "early",
+          "rc": 25,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-release",
+          "case": "nostart",
+          "rc": 58,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "base",
+          "rc": 0,
+          "output": "",
+          "links": [
+            " 0001:00005a60       _DspServiceTransfer        00406a60 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "fold",
+          "rc": 0,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "early",
+          "rc": 25,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "nostart",
+          "rc": 58,
+          "output": "",
+          "links": [
+            " 0001:00005a40       _DspServiceTransfer        00406a40 f   prod.obj"
+          ]
+        }
+      ]
+    },
+    "host/write-result.json": {
+      "xp": "d8cb182911ae9d0cee4923f9a6571c74070d67672693e9e1ca7fc842d2c81e07",
+      "delta": -5,
+      "runs": [
+        {
+          "profile": "msvc-x86-release",
+          "case": "base",
+          "rc": 0,
+          "output": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup",
+          "links": [
+            " 0001:00005a00       _DspServiceTransfer        00406a00 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-release",
+          "case": "fold",
+          "rc": 0,
+          "output": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup",
+          "links": [
+            " 0001:000059e0       _DspServiceTransfer        004069e0 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-release",
+          "case": "lost",
+          "rc": 88,
+          "output": "",
+          "links": [
+            " 0001:000059d0       _DspServiceTransfer        004069d0 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "base",
+          "rc": 0,
+          "output": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup",
+          "links": [
+            " 0001:00005a00       _DspServiceTransfer        00406a00 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "fold",
+          "rc": 0,
+          "output": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup",
+          "links": [
+            " 0001:000059e0       _DspServiceTransfer        004069e0 f   prod.obj"
+          ]
+        },
+        {
+          "profile": "msvc-x86-spc386-release",
+          "case": "lost",
+          "rc": 88,
+          "output": "",
+          "links": [
+            " 0001:000059d0       _DspServiceTransfer        004069d0 f   prod.obj"
+          ]
+        }
+      ]
+    },
+    "user/state.json": {
+      "ref": "86fb21e4d53dce90b32301fb3d209df5e912f291",
+      "msvc-x86-release": {
+        "old": [
+          0,
+          154
+        ],
+        "new": [
+          0,
+          154
+        ],
+        "projection": [
+          0,
+          154
+        ],
+        "probe": [
+          0,
+          "N=4096 zero_init_mismatch=0 zero_refresh_mismatch=0 nonzero_init_mismatch=4096 nonzero_refresh_mismatch=4096 actual_refresh_mismatch=0"
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "old": [
+          0,
+          154
+        ],
+        "new": [
+          0,
+          154
+        ],
+        "projection": [
+          0,
+          154
+        ],
+        "probe": [
+          0,
+          "N=4096 zero_init_mismatch=0 zero_refresh_mismatch=0 nonzero_init_mismatch=4096 nonzero_refresh_mismatch=4096 actual_refresh_mismatch=0"
+        ]
+      }
+    },
+    "user/aliases/aliases.json": [
+      "typedef struct wow_class_lookup_entry {",
+      "} wow_class_lookup_entry;",
+      "typedef struct wow_cleanup_window {",
+      "} wow_cleanup_window;",
+      "typedef struct tagCLS *PCLS;",
+      "typedef struct tagWND *PWND;",
+      "typedef LRESULT (__stdcall *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);",
+      "typedef struct _HANDLEENTRY *PHE;",
+      "typedef struct tagWND *PWND;",
+      "typedef struct tagCLS *PCLS;",
+      "typedef LRESULT (__stdcall *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);",
+      "typedef BOOL (__stdcall *WNDENUMPROC_PWND)(PWND, LPARAM);",
+      "typedef struct tagWND * PWND;",
+      "typedef struct _HANDLEENTRY * PHE;",
+      "typedef struct tagCLS * PCLS;",
+      "typedef LRESULT (__stdcall * WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);",
+      "typedef LRESULT (__stdcall * WNDPROC_PWNDEX)(PWND, UINT, WPARAM, LPARAM, ULONG_PTR);",
+      "typedef BOOL (__stdcall * WNDENUMPROC_PWND)(PWND, LPARAM);",
+      "typedef void (__stdcall * TIMERPROC_PWND)(PWND, UINT, UINT_PTR, LPARAM);",
+      "} PROCOBJHEAD, *PPROCOBJHEAD;",
+      "} CLS, **PPCLS;",
+      "typedef struct wow_task_order_entry {",
+      "} wow_task_order_entry;",
+      "typedef struct wow_task_order_process {",
+      "} wow_task_order_process;",
+      "typedef struct wow_cleanup_handle {",
+      "} wow_cleanup_handle;",
+      "typedef struct wow_cleanup_process_object {",
+      "} wow_cleanup_process_object;",
+      "typedef wow_task_order_process *PPROCESSINFO;",
+      "typedef wow_task_order_entry *PTDB;",
+      "typedef LRESULT (__stdcall *SFNSCSENDMESSAGE)(PWND, UINT, WPARAM, LPARAM,"
+    ],
+    "wow/result.json": {
+      "original": {
+        "lines": 55,
+        "rc": 0,
+        "output": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+        "counts": [
+          "n=1 visits=2 calls=1",
+          "n=4 visits=8 calls=4",
+          "n=16 visits=32 calls=16",
+          "n=64 visits=128 calls=64",
+          "n=256 visits=512 calls=256"
+        ]
+      },
+      "no_phase": {
+        "lines": 47,
+        "rc": 0,
+        "output": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+        "counts": [
+          "n=1 visits=1 calls=1",
+          "n=4 visits=10 calls=4",
+          "n=16 visits=136 calls=16",
+          "n=64 visits=2080 calls=64",
+          "n=256 visits=32896 calls=256"
+        ]
+      },
+      "only_selected": {
+        "lines": 47,
+        "rc": 1,
+        "output": "WOW_WINSOCK_RUNDOWN checks=383 failures=2"
+      }
+    }
+  },
+  "checks": {
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c": "e937ef094919d9ef3c3df97a11197538857575d3e70b5a250bd73b9d52ec7380",
+    "test/integration/audio/sound_dma_physical_fixture.c": "44dbc924fe1b15bb8e31198734e18eb99c912456937299cbb8efc07e5f2a7c73",
+    "src/non-mvdm/windows/core/ntuser/kernel/getset.c": "432e1da4839ec61f3ec1780e92ff3e9a5052343fcf72acc02b6556ab3ca5b24c"
+  },
+  "packageId": "74EAC484-CE42-4BE3-AD5A-41812D2BF3E5",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "C297CFF5FA4B2A58187DBB5A7E3BA6E8FF382A9CD83A67E01BAD47A3DE7D9589"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "75167EB64FDB25AA264A273E2990BEBB620AF1115DD21EB092BD85D0E18B23DE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "837D381DB27F9E2DC03A9FDE472AB7B4AE517177818261AD915760C8CA0F14A0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "E3109D08044FBE53FEDB73FB1853A2A8F93B9574F230539B3889D7A9DD4D4E19"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "A0A4D4C6DCD4BB020D3126962A629F9FD75C4678E4F8A328DBB854C92A13DD81"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "04BC85FF75A01DB818E9AAB4FBE95B0C2405CD9202356CB1590E11AF01F7D158"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "6EDB48D9A521393EDE8B690DD0B02B42FAF975045B4D4BE48AB14DB9079F9AE8"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "38790A01A9C5CFD7BAF4A1E5B35E96D617B63C239CB5512A956B3F5C68111488"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "C70E456CA995C72914172495CA5C4B7C85ADE79F411ADD91D4A2299B298D8BB7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "6D119A1B261231A46E044FB27D25FA316E9E5822314821092205F594B11BEF64"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "463CB5E14ED66DAD861F8BB206D8243083584D2F17A60D5A60089716DE632E72"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "6203FDE7445E195E604D0EECB95B427D16E6877F04C57CE4E8E05BC5DAA10E04"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "A410F551AA0C972A18B13F2B933BB5BC17132E2B757BE9251FE3FDBB7CC02654"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "EECDB3170910B1390B8EEA59DB275B2330D0595B439532227B6C5241D78096BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "EECDB3170910B1390B8EEA59DB275B2330D0595B439532227B6C5241D78096BB"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 6,
+      "executionMs": 3060,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 3237
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 11795,
+      "preparationMs": 612,
+      "executionMs": 8332,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 20934
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 31186,
+      "preparationMs": 3,
+      "executionMs": 29928,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 61272
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 52253,
+      "preparationMs": 197,
+      "executionMs": 20408,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 73017
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 46705,
+      "preparationMs": 42,
+      "executionMs": 26073,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 72994
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 11326,
+      "preparationMs": 484,
+      "executionMs": 8375,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 20377
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 63099,
+      "preparationMs": 50,
+      "executionMs": 7729,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 71067
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 19125,
+      "preparationMs": 13,
+      "executionMs": 6958,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 26271
+    }
+  ],
+  "boundaries": {
+    "X08235": "Fold the sole submit caller into DspServiceTransfer. Partial audio acceptance, backpressure and sticky failure remain separate. No legacy DSP thread in worker map.",
+    "X07968": "Only the creation caller uses freshly zeroed memory. Keep explicit Unicode reset for existing windows.",
+    "X07930": "Preprocessed pointer aliases for XP window classes differ from the cleanup projections. Keep typed pointers.",
+    "X07160": "Marking just one node loses synchronous sibling retirement. A complete rescan after each successful cancellation costs 32896 visits for 256 instead of 512."
+  },
+  "input95": {
+    "source": "O:\\W95C\\WINDOWS",
+    "count": 1086,
+    "override": {
+      "USER.DAT": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+      "SYSTEM.DAT": "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf",
+      "SYSTEM.INI": "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+    },
+    "tree": "a75f3d6fe130441cc0771f54f0085d5bc7159ede9cf7037bb5668302cbd38e56"
+  },
+  "selected": [
+    {
+      "run": "selected",
+      "elapsedMs": 124271,
+      "stages": {
+        "control": "3C08280A-E0BA-4283-BB3A-06611BCBF414",
+        "product": "FBC4131A-DC86-482B-B6C7-A12504A59D75"
+      },
+      "gates": [
+        {
+          "Gate": "wow-frontiers",
+          "StartMs": 46340,
+          "ElapsedMs": 66925,
+          "CleanupMs": 103,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "StartMs": 46376,
+          "ElapsedMs": 71348,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "StartMs": 46360,
+          "ElapsedMs": 77603,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  ],
+  "cleanedRoots": [
+    "n37D"
+  ]
+}

@@ -550,7 +550,6 @@ VOID WINAPI wow_original_initialize_window_state(struct tagWND *state,
     state->strName.Buffer = input->name;
     state->strName.Length = input->name_length;
     state->strName.MaximumLength = input->name_capacity;
-    state->strName.bAnsi = FALSE;
     state->head.h = input->window;
     state->head.pSelf = (PBYTE)state;
     state->cbwndExtra = input->class_extra_bytes;

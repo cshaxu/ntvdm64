@@ -3607,3 +3607,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P165](evidence/t495-s17-p165.md) scopes the SIGIO service declaration.
 - [T495 S17 P166](evidence/t495-s17-p166.md) checks host mouse position requests.
 - [T495 S17 P167](evidence/t495-s17-p167.md) checks printer and control finalization.
+- [T495 S17 P168](evidence/t495-s17-p168.md) checks DSP submission and USER creation.
