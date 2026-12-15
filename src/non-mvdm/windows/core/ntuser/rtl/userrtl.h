@@ -26,7 +26,6 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
 
 
 #else
-    #include "user.h"
     #define REBASEALWAYS(p, elem) ((p)->elem)
     #define REBASEPTR(obj, p) (p)
     #define REBASE(p, elem) ((p)->elem)

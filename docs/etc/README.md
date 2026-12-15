@@ -3609,3 +3609,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P167](evidence/t495-s17-p167.md) checks printer and control finalization.
 - [T495 S17 P168](evidence/t495-s17-p168.md) checks DSP submission and USER creation.
 - [T495 S17 P169](evidence/t495-s17-p169.md) restores XP x86 memory assembly.
+- [T495 S17 P170](evidence/t495-s17-p170.md) checks USER header and callback ownership.

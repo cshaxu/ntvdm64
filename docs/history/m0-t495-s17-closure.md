@@ -692,3 +692,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P169
 
 [Assembly and DSP](../etc/evidence/t495-s17-p169.md) restore one XP file and simplify transfer guards. Effective 1807 / 8446. Assets DA48BEF7, 1079 units and guest audio, three files since P167 Full.
+
+## Reopened P170
+
+[USER controls](../etc/evidence/t495-s17-p170.md) remove a redundant include. Effective 1807 / 8445. Assets 3AED9AB4, 1079 units, four files since P167 Full.

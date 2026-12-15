@@ -1,0 +1,710 @@
+{
+  "base": "a415c302d1",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 15
+  },
+  "effective": [
+    1807,
+    8445
+  ],
+  "physical": [
+    3085,
+    33083
+  ],
+  "withTemplates": [
+    3343,
+    34372
+  ],
+  "controls": {
+    "dem/result.json": {
+      "486": {
+        "demdasd": {
+          "current": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          },
+          "consistent": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          }
+        },
+        "demlfn": {
+          "current": {
+            "disasm": "aac988d07d4ffe52f3775f9c6367b0e017745fd62a7e3a0337002aaaf45e89be",
+            "relocations": "25f8e5bf8e22b703273e95dd7cd0aab31cd5b66c208f8eb73a3037de9fabae56",
+            "symbols": [
+              "00C 00000004 UNDEF  notype       External     | _DosWowDoDirectHDPopup",
+              "21A 00000000 SECT53 notype ()    External     | _demWOWLFNInit"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "aac988d07d4ffe52f3775f9c6367b0e017745fd62a7e3a0337002aaaf45e89be",
+            "relocations": "25f8e5bf8e22b703273e95dd7cd0aab31cd5b66c208f8eb73a3037de9fabae56",
+            "symbols": [
+              "00C 00000004 UNDEF  notype       External     | _DosWowDoDirectHDPopup",
+              "21A 00000000 SECT53 notype ()    External     | _demWOWLFNInit"
+            ],
+            "warnings": []
+          }
+        },
+        "wkman": {
+          "current": {
+            "disasm": "d3003fd69268f4de8f6e221903964e4ac48f71bd2176c205a809d9bdd05ae9dc",
+            "relocations": "29433eea7b3ff5a5a27b0e3006b456e1fb2b1f03ad1f6212c4fe6de9b82bb585",
+            "symbols": [
+              "2AC 00000000 UNDEF  notype ()    External     | _demWOWLFNInit",
+              "2AF 00000000 UNDEF  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "d3003fd69268f4de8f6e221903964e4ac48f71bd2176c205a809d9bdd05ae9dc",
+            "relocations": "29433eea7b3ff5a5a27b0e3006b456e1fb2b1f03ad1f6212c4fe6de9b82bb585",
+            "symbols": [
+              "2AC 00000000 UNDEF  notype ()    External     | _demWOWLFNInit",
+              "2AF 00000000 UNDEF  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "cdecl": {
+            "error": [
+              "wkman.c(4518): error C2440: '=': cannot convert from 'BOOL (__cdecl *)(void)' to 'PDOSWOWDODIRECTHDPOPUP'"
+            ]
+          }
+        },
+        "wdos": {
+          "current": {
+            "disasm": "5c32cfcb9c1e73d58525ba4aaca9d34be8c2f8f9451b20a6af624745c04a90d9",
+            "relocations": "931fc7dfc73dcc660161c3be987e8efef7f341d5bc21f74bb8dd0bb8f09d4189",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "5c32cfcb9c1e73d58525ba4aaca9d34be8c2f8f9451b20a6af624745c04a90d9",
+            "relocations": "931fc7dfc73dcc660161c3be987e8efef7f341d5bc21f74bb8dd0bb8f09d4189",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "cdecl": {
+            "disasm": "ad3c72290eed6895538322f28537938363b9ea8fa4d21203098b06972aa197ab",
+            "relocations": "f7b1803b96f353374d7a1679737a0ceba7653300ba82b730ca058fbe31c68fdb",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          }
+        }
+      },
+      "386": {
+        "demdasd": {
+          "current": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          },
+          "consistent": {
+            "disasm": "dfbdbe0135d184d4a6a732f8dafbb277dd7e6b5859e4147feb675fe5852238fb",
+            "relocations": "cdd893b3c2a4688b0b182bf7d4f986ec57ab60148f7f9c3d80a5b8bd7eda47a8",
+            "symbols": [
+              "0CE 00000000 UNDEF  notype       External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          }
+        },
+        "demlfn": {
+          "current": {
+            "disasm": "aac988d07d4ffe52f3775f9c6367b0e017745fd62a7e3a0337002aaaf45e89be",
+            "relocations": "25f8e5bf8e22b703273e95dd7cd0aab31cd5b66c208f8eb73a3037de9fabae56",
+            "symbols": [
+              "00C 00000004 UNDEF  notype       External     | _DosWowDoDirectHDPopup",
+              "21A 00000000 SECT53 notype ()    External     | _demWOWLFNInit"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "aac988d07d4ffe52f3775f9c6367b0e017745fd62a7e3a0337002aaaf45e89be",
+            "relocations": "25f8e5bf8e22b703273e95dd7cd0aab31cd5b66c208f8eb73a3037de9fabae56",
+            "symbols": [
+              "00C 00000004 UNDEF  notype       External     | _DosWowDoDirectHDPopup",
+              "21A 00000000 SECT53 notype ()    External     | _demWOWLFNInit"
+            ],
+            "warnings": []
+          }
+        },
+        "wkman": {
+          "current": {
+            "disasm": "d3003fd69268f4de8f6e221903964e4ac48f71bd2176c205a809d9bdd05ae9dc",
+            "relocations": "29433eea7b3ff5a5a27b0e3006b456e1fb2b1f03ad1f6212c4fe6de9b82bb585",
+            "symbols": [
+              "2AC 00000000 UNDEF  notype ()    External     | _demWOWLFNInit",
+              "2AF 00000000 UNDEF  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "d3003fd69268f4de8f6e221903964e4ac48f71bd2176c205a809d9bdd05ae9dc",
+            "relocations": "29433eea7b3ff5a5a27b0e3006b456e1fb2b1f03ad1f6212c4fe6de9b82bb585",
+            "symbols": [
+              "2AC 00000000 UNDEF  notype ()    External     | _demWOWLFNInit",
+              "2AF 00000000 UNDEF  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "cdecl": {
+            "error": [
+              "wkman.c(4518): error C2440: '=': cannot convert from 'BOOL (__cdecl *)(void)' to 'PDOSWOWDODIRECTHDPOPUP'"
+            ]
+          }
+        },
+        "wdos": {
+          "current": {
+            "disasm": "5c32cfcb9c1e73d58525ba4aaca9d34be8c2f8f9451b20a6af624745c04a90d9",
+            "relocations": "931fc7dfc73dcc660161c3be987e8efef7f341d5bc21f74bb8dd0bb8f09d4189",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "xp3": {
+            "disasm": "5c32cfcb9c1e73d58525ba4aaca9d34be8c2f8f9451b20a6af624745c04a90d9",
+            "relocations": "931fc7dfc73dcc660161c3be987e8efef7f341d5bc21f74bb8dd0bb8f09d4189",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup@0"
+            ],
+            "warnings": []
+          },
+          "cdecl": {
+            "disasm": "ad3c72290eed6895538322f28537938363b9ea8fa4d21203098b06972aa197ab",
+            "relocations": "f7b1803b96f353374d7a1679737a0ceba7653300ba82b730ca058fbe31c68fdb",
+            "symbols": [
+              "093 00000000 SECTA  notype ()    External     | _DosWowDoDirectHDPopup"
+            ],
+            "warnings": []
+          }
+        }
+      }
+    },
+    "dem/contract.json": {
+      "current": [
+        2,
+        [
+          "contract.c(837): error C2373: 'DosWowDoDirectHDPopup': redefinition; different type modifiers",
+          "contract.c(138): note: see declaration of 'DosWowDoDirectHDPopup'"
+        ]
+      ],
+      "xp3": [
+        0,
+        []
+      ],
+      "consistent": [
+        0,
+        []
+      ],
+      "xp3_with_wow_type": [
+        2,
+        [
+          "contract.c(837): error C2373: 'DosWowDoDirectHDPopup': redefinition; different type modifiers",
+          "contract.c(138): note: see declaration of 'DosWowDoDirectHDPopup'"
+        ]
+      ],
+      "current_with_wow_type": [
+        0,
+        []
+      ]
+    },
+    "user/boundary.json": {
+      "base": "a415c302d1138b290c36e89014503758b3b2bc82",
+      "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "wow32": {
+        "old": {
+          "status": 0,
+          "errors": [],
+          "warnings": 95,
+          "hashSkipTime": "bb27a61d748fdeed2a99fd8d6830d747d7f7d8ef1ab0bbeca15498d21aab1215",
+          "symbols": [
+            "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+          ]
+        },
+        "close": {
+          "status": 2,
+          "errors": [
+            "draw.c(784): fatal error C1020: unexpected #endif"
+          ],
+          "warnings": 95
+        },
+        "pair": {
+          "status": 0,
+          "errors": [],
+          "warnings": 95,
+          "hashSkipTime": "bb27a61d748fdeed2a99fd8d6830d747d7f7d8ef1ab0bbeca15498d21aab1215",
+          "symbols": [
+            "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+          ]
+        },
+        "pair_kernel": {
+          "status": 2,
+          "errors": [
+            "draw.c(787): error C2371: 'rc': redefinition; different basic types",
+            "draw.c(787): error C2065: 'lprc': undeclared identifier",
+            "draw.c(787): error C2100: you cannot dereference an operand of type 'int'",
+            "draw.c(793): error C2059: syntax error: 'if'"
+          ],
+          "warnings": 102
+        },
+        "full": {
+          "status": 2,
+          "errors": [
+            "draw.c(732): error C2122: 'BOOL': prototype parameter in name list illegal",
+            "draw.c(735): error C2122: 'HDC': prototype parameter in name list illegal",
+            "draw.c(737): error C2122: 'LPRECT': prototype parameter in name list illegal",
+            "draw.c(739): error C2122: 'UINT': prototype parameter in name list illegal"
+          ],
+          "warnings": 97
+        },
+        "sign": {
+          "status": 2,
+          "errors": [
+            "draw.c(763): error C2146: syntax error: missing ';' before identifier 'bRet'",
+            "draw.c(763): error C2037: left of 'pfnDrawFrameControl' specifies undefined struct/union 'tagUSERAPIHOOK'",
+            "draw.c(766): error C2143: syntax error: missing ';' before 'return'"
+          ],
+          "warnings": 98
+        },
+        "sign_kernel": {
+          "status": 0,
+          "errors": [],
+          "warnings": 96,
+          "hashSkipTime": "a6ff31b50c7c3d680a5f983d93302f27db9e6254be232af46e4af71cd846c72c",
+          "symbols": [
+            "074 00000000 SECT14 notype ()    External     | _DrawFrameControl@16"
+          ]
+        }
+      },
+      "call-boundaries-native": {
+        "old": {
+          "status": 0,
+          "errors": [],
+          "warnings": 104,
+          "hashSkipTime": "f0a8908b6219e83f25a67f8fe7c03785d05a60fa78ec551fe981651976fc1a88",
+          "symbols": [
+            "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+          ]
+        },
+        "close": {
+          "status": 2,
+          "errors": [
+            "draw.c(784): fatal error C1020: unexpected #endif"
+          ],
+          "warnings": 98
+        },
+        "pair": {
+          "status": 0,
+          "errors": [],
+          "warnings": 104,
+          "hashSkipTime": "f0a8908b6219e83f25a67f8fe7c03785d05a60fa78ec551fe981651976fc1a88",
+          "symbols": [
+            "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+          ]
+        },
+        "pair_kernel": {
+          "status": 2,
+          "errors": [
+            "draw.c(787): error C2371: 'rc': redefinition; different basic types",
+            "draw.c(787): error C2065: 'lprc': undeclared identifier",
+            "draw.c(787): error C2100: you cannot dereference an operand of type 'int'",
+            "draw.c(793): error C2059: syntax error: 'if'"
+          ],
+          "warnings": 124
+        },
+        "full": {
+          "status": 2,
+          "errors": [
+            "draw.c(732): error C2122: 'BOOL': prototype parameter in name list illegal",
+            "draw.c(735): error C2122: 'HDC': prototype parameter in name list illegal",
+            "draw.c(737): error C2122: 'LPRECT': prototype parameter in name list illegal",
+            "draw.c(739): error C2122: 'UINT': prototype parameter in name list illegal"
+          ],
+          "warnings": 105
+        },
+        "sign": {
+          "status": 2,
+          "errors": [
+            "draw.c(763): error C2146: syntax error: missing ';' before identifier 'bRet'",
+            "draw.c(763): error C2037: left of 'pfnDrawFrameControl' specifies undefined struct/union 'tagUSERAPIHOOK'",
+            "draw.c(766): error C2143: syntax error: missing ';' before 'return'"
+          ],
+          "warnings": 104
+        },
+        "sign_kernel": {
+          "status": 0,
+          "errors": [],
+          "warnings": 105,
+          "hashSkipTime": "fa2e892ea0756ee0ce769c41af2f7f0dc9ef618f637ea05bb43389a078961538",
+          "symbols": [
+            "072 00000000 SECT14 notype ()    External     | _DrawFrameControl@16"
+          ]
+        }
+      },
+      "msvc-x86-release": {
+        "import": [
+          "D4 DrawFrameControl"
+        ],
+        "map": [
+          " 0001:00002290       _WU32DrawFrameControl@4    10003290 f   win95.c.obj",
+          " 0001:0005ae70       _DrawPushButton@16         1005be70 f   draw.c.obj",
+          " 0001:00087957       _DrawFrameControl@16       10088957 f   user32:USER32.dll",
+          " 0003:00000d54       __imp__DrawFrameControl@16 100a2d54     user32:USER32.dll"
+        ],
+        "refs": {
+          "client/btnctl.c.obj": [
+            "09D 00000000 UNDEF  notype       External     | __imp__DrawFrameControl@16"
+          ],
+          "client/combo.c.obj": [
+            "078 00000000 UNDEF  notype       External     | __imp__DrawFrameControl@16"
+          ]
+        }
+      },
+      "msvc-x86-spc386-release": {
+        "import": [
+          "D4 DrawFrameControl"
+        ],
+        "map": [
+          " 0001:00002290       _WU32DrawFrameControl@4    10003290 f   win95.c.obj",
+          " 0001:0005ae80       _DrawPushButton@16         1005be80 f   draw.c.obj",
+          " 0001:00087957       _DrawFrameControl@16       10088957 f   user32:USER32.dll",
+          " 0003:00000d54       __imp__DrawFrameControl@16 100a2d54     user32:USER32.dll"
+        ],
+        "refs": {
+          "client/btnctl.c.obj": [
+            "09D 00000000 UNDEF  notype       External     | __imp__DrawFrameControl@16"
+          ],
+          "client/combo.c.obj": [
+            "078 00000000 UNDEF  notype       External     | __imp__DrawFrameControl@16"
+          ]
+        }
+      }
+    },
+    "headers": {
+      "obj_opennt-user_default-client_obj": {
+        "shaSkipTime": "5bdfdccbde70f91dda80a228a5f69dce96b8726146549232c7d8e5a130729b90",
+        "xp34": 0,
+        "firstError": [],
+        "pairWarnings": 0,
+        "macroRemoval": {
+          "REBASEALWAYS": "same",
+          "REBASEPTR": "different",
+          "REBASE": "different",
+          "REBASEPWND": "same",
+          "ALL": "different"
+        }
+      },
+      "obj_adapter-win32_help_obj": {
+        "shaSkipTime": "96e2dd3261a38bbe8321ee203070a8b4eca2ad892278e419fb80309396250cea",
+        "xp34": 2,
+        "firstError": [
+          "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+        ],
+        "pairWarnings": 6,
+        "macroRemoval": {
+          "REBASEALWAYS": "error",
+          "REBASEPTR": "same",
+          "REBASE": "error",
+          "REBASEPWND": "error",
+          "ALL": "error"
+        }
+      },
+      "lifecycle_class-lifetime": {
+        "shaSkipTime": "aa223c5a7b80b71043252bdd1f74afe6b8dcbaa6a1bf20d3df91a569c451282f",
+        "xp34": 2,
+        "firstError": [
+          "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+        ],
+        "pairWarnings": 6,
+        "macroRemoval": {
+          "REBASEALWAYS": "error",
+          "REBASEPTR": "different",
+          "REBASE": "error",
+          "REBASEPWND": "error",
+          "ALL": "error"
+        }
+      },
+      "control_navigation_help": {
+        "shaSkipTime": "7948604d91f2002f53aeb8f7859a0cbec907d6b12f218ea2348b54480cb08462",
+        "xp34": 2,
+        "firstError": [
+          "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\ntuser.h(77): error C2146: syntax error: missing ')' before identifier 'dwCmd'"
+        ],
+        "pairWarnings": 6,
+        "macroRemoval": {
+          "REBASEALWAYS": "error",
+          "REBASEPTR": "same",
+          "REBASE": "error",
+          "REBASEPWND": "error",
+          "ALL": "error"
+        }
+      },
+      "control_original_default": {
+        "shaSkipTime": "4a12946092280de5e497699a3da3811554e5db7fb88576d15d0c8748daf160ba",
+        "xp34": 0,
+        "firstError": [],
+        "pairWarnings": 0,
+        "macroRemoval": {
+          "REBASEALWAYS": "same",
+          "REBASEPTR": "different",
+          "REBASE": "different",
+          "REBASEPWND": "same",
+          "ALL": "different"
+        }
+      },
+      "control_default_original_fixture": {
+        "shaSkipTime": "440b7af846fd1e3d78e02f01f281b041e5a402af08f030246d42e9b4df6e0106",
+        "xp34": 0,
+        "firstError": [],
+        "pairWarnings": 0,
+        "macroRemoval": {
+          "REBASEALWAYS": "same",
+          "REBASEPTR": "same",
+          "REBASE": "same",
+          "REBASEPWND": "same",
+          "ALL": "same"
+        }
+      },
+      "control_keyboard_message_table": {
+        "shaSkipTime": "8b3472e598da0536dae357cb4b96a9f2ead5cd0e6c7901668d53c886368fb410",
+        "xp34": 0,
+        "firstError": [],
+        "pairWarnings": 0,
+        "macroRemoval": {
+          "REBASEALWAYS": "same",
+          "REBASEPTR": "same",
+          "REBASE": "same",
+          "REBASEPWND": "same",
+          "ALL": "same"
+        }
+      }
+    }
+  },
+  "checks": {
+    "src/non-mvdm/windows/core/ntuser/rtl/userrtl.h": "1adba5eb2aa10a0868e6dbc8bb8e26fa1b9ba0c01a458613279369ededa6b939"
+  },
+  "packageId": "3AED9AB4-FDA5-40A7-AF5A-8903099295AF",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "06E067DC45833462778EE0B445594149DA617B5CCC4F44C98DBA03B426606FC3"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "1DC7363ACDA4727E6DF21A90B1DB1AEB5EBD3EAE31E5F66A6F199D409F83777C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "0FA72B5F0DABDD077FBCDFF1A2ACAFA419ADDD1A3EA71CCCE36C425E40882FD6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "1454470BC7AA3F64EFB0C078769F264D7639D30A2ADC786688CA4DE055E17672"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "804CF22101A781CF5B913280E49E583F19A14CDB75EDA7A76F2021312D2257CA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8DFA37D88A72B7124477741C01168F58753AFC10F5CBF5FFC620A40DEA8B09BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "91025AA362C2986BBAB828459B0019952F6DA247B70010F1FF6A1BA324981FE6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "B784BBA53F4F9690C429AF4E5EB5E4FA10009197A7D9ACFB2382F6D43E0E6DCA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "A5E75E0C5F1B82C00EE427E94B2DC9EBEFFDAEB6D9F1553A4E2480C6B5A00474"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "A746F24DD67AFC2DB5224CA882C71506CCB2350CBEA0A82DE32B0B7F3F5610F5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "6DF1B4A0C1B878157830E4CFE95BFCF966429B2F4199FB73C5124DA216E004B0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "267F1914FD3E4374D61D64635C794B5DBB28C6DAA4835BA4872A967A65377DFE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "A588AC3DC72AD6EB8B25603E19A3A386FCD092E4C32743676104326195E8D71C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "D8DA90D26333F68463BDEAEE94E5D004E23676C57DD7FB467BD27C557709CFD5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "D8DA90D26333F68463BDEAEE94E5D004E23676C57DD7FB467BD27C557709CFD5"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1790,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1941
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9341,
+      "preparationMs": 497,
+      "executionMs": 6991,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 16981
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 30534,
+      "preparationMs": 3,
+      "executionMs": 30229,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 60921
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 52350,
+      "preparationMs": 151,
+      "executionMs": 17843,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 70490
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 46621,
+      "preparationMs": 55,
+      "executionMs": 26757,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 73601
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 11104,
+      "preparationMs": 633,
+      "executionMs": 8912,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 20817
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 19660,
+      "preparationMs": 53,
+      "executionMs": 6490,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 26376
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 14573,
+      "preparationMs": 14,
+      "executionMs": 6908,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 21665
+    }
+  ],
+  "boundaries": {
+    "X08183": "All seven entries load the layout first. Remove the repeated include. Keep same-address macros used by help and clmsg.",
+    "X08184": "The XP w32p.h precompiled environment is not present in the selected user-mode profiles.",
+    "X08185": "Restoring ntuser.h alone loses types in three targets. Pairing winuserk.h adds six conflicting DLL declarations to each.",
+    "X00302": "WOW and DEM defaults differ. The zero-argument XP restoration has identical machine code but changes provider type. Separate demdasd extern remains a mismatch.",
+    "X08329": "XP close alone is unmatched. Restoring the opener hides the signature in the kernel arm. The full wrapper conflicts with USER32 ownership.",
+    "X03004": "Ordinary BDA mode and length reads share a page and the dirty callback does not run a guest. Repeated SAS access is still observable. No natural mid-paint switch established.",
+    "X03005": "Ordinary BDA mode and length reads share a page and the dirty callback does not run a guest. Repeated SAS access is still observable. No natural mid-paint switch established.",
+    "X03009": "Offscreen and black-hole skips require the paired exit outside the XP drawing block.",
+    "X03010": "Offscreen and black-hole skips require the paired exit outside the XP drawing block.",
+    "X08203": "Sound IRQ5 uses mask 0x20 on the master. The combined controller input is still fixture-only.",
+    "X00956": "Clearing pending is independently proved. The restored-context reset followed before fetch by a second FE is still controlled only.",
+    "X05026": "Guest FLDCW sets host rounding and uses NpxControl for guest masks. No ordinary incoming unmask found. P87 forced unmask remains a controlled boundary."
+  }
+}
