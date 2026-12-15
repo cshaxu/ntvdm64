@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S7** — LFN request execution and completion.
+**Active: M0 T498 S8** — LFN namespace and handle ownership.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,29 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S7, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Identifier Mode | M0 T498 S8, Ordinary Mode, independent codex/win9x-drivers worktree. |
 | Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
 | Admission And Approval | Owner authorized autonomous T498 execution. Keep the release interface. |
-| Objective | Reduce dispatch complexity, unify result mapping and release, and keep search rollback local. |
+| Objective | LFN namespace and handle ownership. |
 | Non-goals | No setup package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | [S2 measurements](../etc/evidence/t498-s2-baseline.md) and S6 delivery. |
-| Files And ABI Surface | LFN VxD, request.h, machine fixtures, build and release metadata. |
+| Reference Baseline | Previous delivery d29a27e8bc. |
+| Files And ABI Surface | LFN VDD, contract tests and release metadata. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Build and run instruction tests and isolated guest API probes. Check publication and CFG. |
-| Expected Markers | Correct status, recursion, output mapping and handle cleanup. |
+| Verification | Run native contract, addon suite and guest file operations. |
+| Expected Markers | Preserve published interfaces and observable behavior. |
 | Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
 | Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
-| Stop Conditions | Unbalanced stack, lock or handle ownership. |
+| Stop Conditions | Unexpected behavior or lost resources. |
 | Exit Criteria | Publish qualified addon changes and identify remaining guest gates. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
-| Similar-Issue Sweep | Include dependencies, test gates, request offsets and classic and LFN opcodes. |
+| Similar-Issue Sweep | Inspect related acquisition and failure paths and matching fixtures. |
+
+[LFN namespace](../etc/evidence/t498-s8-namespace.md) records results and limits.
+
+## S7 Closure Record
+
+Delivered at d29a27e8bc.
 
 [LFN execution](../etc/evidence/t498-s7-execution.md) records results and limits.
 
