@@ -11,10 +11,10 @@ extern "C" {
 /* Session admission for bounded access to the current CPU40 SAS address space.
  * Addresses are Intel linear values, never native backing pointers. */
 /* C-owned SAS coordination. F may use an explicitly admitted resource owner. */
-int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
+int ccpu_guest_memory_acquire(const compat_host_context *owner,
     uint32_t address, uint32_t byte_count, uint32_t access,
     guest_memory_lease **lease_out, uint8_t **bytes_out);
-int ccpu_guest_memory_release(guest_memory_lease_context *context,
+int ccpu_guest_memory_release(const compat_host_context *owner,
     guest_memory_lease *lease, int commit);
 
 int mvdm_softpc_guest_memory_begin(session *owner);

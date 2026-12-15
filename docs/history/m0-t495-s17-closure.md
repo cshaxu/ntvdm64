@@ -744,3 +744,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P182
 
 [C-VID terminal calls](../etc/evidence/t495-s17-p182.md). Effective 1801 / 8410 (-4 points, -16 lines). Dual 4A2F27D7, 1079 units and Full 37/37.
+
+## Reopened P183
+
+[Lease and VGA setup](../etc/evidence/t495-s17-p183.md). Effective 1800 / 8385 (-1 point, -25 lines). Dual 97852670, 1079 units and Full 37/37 cumulatively.

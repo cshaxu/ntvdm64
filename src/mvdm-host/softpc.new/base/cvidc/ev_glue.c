@@ -52,8 +52,6 @@ IHP Gdp;
 #endif
 
 #ifdef C_VID
-#include <mvdm_cvidc_vector_binding.h>
-#line 55
 IHPE modeLookup;	/* CEvid extern */
 IHPE EvidPortFuncs;	/* CEvid extern */
 IHPE AdapCOutb;		/* CEvid extern */
@@ -749,6 +747,25 @@ SetBiosWrites IFN1(IUH, markset)
 
 #define SUBRRINGBUFFERSIZE 25
 GLOBAL IUH SubrRingBuffer[SUBRRINGBUFFERSIZE];
+#include "cpu4.h"
+#include "sas.h"
+IMPORT VOID setFLAGS IPT1(IU32, flags);
+IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
+extern ULONG qevJumpRestart;
+extern IUH c_cpu_q_ev_get_calibration(void);
+
+static IUH mvdm_cvidc_get_jump_restart(void)
+{
+    return (IUH)qevJumpRestart;
+}
+
+static void mvdm_cvidc_set_status(IU16 flags)
+{
+    setFLAGS(flags);
+    c_setIF((flags >> 9) & 1);
+    c_setIOPL((flags >> 12) & 3);
+}
+#line 750
 /*(
 =========================== setup_vga_globals =======================
 
@@ -764,7 +781,16 @@ OUTPUT: None.
 GLOBAL void
 setup_vga_globals IFN0()
 {
-	mvdm_cvidc_bind_vectors();
+#include "cvidc_cpu_binding.inc"
+    static struct CpuPrivateVector CvidCpuPrivate;
+    CvidCpuPrivate.SetCPL = c_setCPL;
+    Cpu.Private = &CvidCpuPrivate;
+
+    Sas.Sas_overwrite_memory = c_sas_overwrite_memory;
+#define MVDM_BIND_PUBLIC(field, provider) Cpu.field = provider;
+    MVDM_CVIDC_CPU_PUBLIC_SLOTS(MVDM_BIND_PUBLIC)
+#undef MVDM_BIND_PUBLIC
+    Video = C_Video;
 #line 765
 	EGA_CPU.globals = &(GLOBAL_VGAGlobals);
         GLOBAL_SubrRingLowIncl = &SubrRingBuffer[0];
@@ -805,36 +831,3 @@ setup_global_data_ptr IFN0()
 }
 #endif	/* CCPU */
 #endif	/* C_VID */
-
-#include "cpu4.h"
-#include "sas.h"
-IMPORT VOID setFLAGS IPT1(IU32, flags);
-IMPORT void c_sas_overwrite_memory IPT2(PHY_ADDR, addr, PHY_ADDR, length);
-extern ULONG qevJumpRestart;
-extern IUH c_cpu_q_ev_get_calibration(void);
-
-static IUH mvdm_cvidc_get_jump_restart(void)
-{
-    return (IUH)qevJumpRestart;
-}
-
-static void mvdm_cvidc_set_status(IU16 flags)
-{
-    setFLAGS(flags);
-    c_setIF((flags >> 9) & 1);
-    c_setIOPL((flags >> 12) & 3);
-}
-
-void mvdm_cvidc_bind_vectors(void)
-{
-#include "cvidc_cpu_binding.inc"
-    static struct CpuPrivateVector CvidCpuPrivate;
-    CvidCpuPrivate.SetCPL = c_setCPL;
-    Cpu.Private = &CvidCpuPrivate;
-
-    Sas.Sas_overwrite_memory = c_sas_overwrite_memory;
-#define MVDM_BIND_PUBLIC(field, provider) Cpu.field = provider;
-    MVDM_CVIDC_CPU_PUBLIC_SLOTS(MVDM_BIND_PUBLIC)
-#undef MVDM_BIND_PUBLIC
-    Video = C_Video;
-}

@@ -48,7 +48,7 @@ int compat_host_thread_register(compat_host_context *context,
     compat_host_thread_hook_fn bind, compat_host_thread_hook_fn unbind, void *argument)
 {
     uint32_t index;
-    if (!compat_host_context_valid(context) || context->state != COMPAT_HOST_CONTEXT_ACTIVE ||
+    if (!compat_host_context_active(context) ||
         context->threads.hook_count > COMPAT_HOST_THREAD_HOOK_LIMIT ||
         !bind || !unbind) return 0;
     for (index = 0; index < context->threads.hook_count; ++index) {
@@ -173,8 +173,7 @@ void compat_host_escape_disarm(compat_host_context *context)
 int compat_host_escape_terminate_current(uint32_t result)
 {
     compat_host_context *context = current_context;
-    if (!context || context != escape_context || !compat_host_context_valid(context) ||
-        context->state != COMPAT_HOST_CONTEXT_ACTIVE || !context->escape_stack)
+    if (!context || context != escape_context || !compat_host_context_active(context) || !context->escape_stack)
         return 0;
     *context->escape_result = result;
     context->state = COMPAT_HOST_CONTEXT_COMPLETED;
@@ -185,7 +184,7 @@ int compat_host_context_register(compat_host_context *context,
     compat_host_cleanup_fn function, void *argument)
 {
     uint32_t index;
-    if (!compat_host_context_valid(context) || context->state != COMPAT_HOST_CONTEXT_ACTIVE || function == NULL)
+    if (!compat_host_context_active(context) || function == NULL)
         return 0;
     for (index = 0u; index < context->cleanup_count; ++index) {
         if (context->cleanups[index].function == function &&
@@ -222,7 +221,7 @@ int compat_host_text_acquire_writable(compat_host_context *instance,
     uint8_t *replacement;
 
     if (bytes_out != NULL) *bytes_out = NULL;
-    if (!compat_host_context_valid(instance) || instance->state != COMPAT_HOST_CONTEXT_ACTIVE ||
+    if (!compat_host_context_active(instance) ||
         bytes_out == NULL || columns == 0u || rows == 0u ||
         (cell_bytes != 2u && cell_bytes != 4u)) return 0;
     required = (uint64_t)columns * (uint64_t)rows * cell_bytes;

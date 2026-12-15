@@ -3885,8 +3885,7 @@ switch ( id )
 	*((IUH	*)(r1+0))	=	(IS32)(83)	;	
 	*((IU32	*)(LocalIUH+0)	+	REGLONG)	=	*((IU32	*)&(r2)	+	REGLONG)	;	
 	*((IU8	*)(LocalIUH+1)	+	REGBYTE)	=	*((IU8	*)&(r3)	+	REGBYTE)	;	
-	*((IUH *)&(r21)) = (IS32)(1356);
-	((IUH (*)())(IHP)(*(IHPE *)(r1 + r21)))(0u, 0u, 0u, 0u);
+	((IUH (*)())(IHP)(*(IHPE *)(r1 + 1356)))(0u, 0u, 0u, 0u);
 	*((IUH	*)(r1+0))	=	(IS32)(16296)	;	
 	*((IUH	*)(r1+0))	=	(IS32)(16297)	;	
 	*((IUH	*)&(r20))	=	*((IU8	*)(LocalIUH+1)	+	REGBYTE);	

@@ -62,7 +62,8 @@ static const wow_standard_class_provider class_provider = {
 #endif
 
 #include "ntvdm-exe/session/session.h"
-#include "compat/include/mvdm_cvidc_vector_binding.h"
+extern void *setup_global_data_ptr(void);
+extern void setup_vga_globals(void);
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
@@ -6003,7 +6004,8 @@ static int run_fixture(void)
     stage = "guest-memory";
     if (!mvdm_softpc_guest_memory_begin(&owner)) goto done;
     guest_memory_started = 1;
-    mvdm_cvidc_bind_vectors();
+    if (!setup_global_data_ptr()) goto done;
+    setup_vga_globals();
     /* sas_init owns the native arena; sas_term retires it once. */
     stage = "real-mode-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||

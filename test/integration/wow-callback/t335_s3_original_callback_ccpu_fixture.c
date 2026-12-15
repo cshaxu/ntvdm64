@@ -23,7 +23,8 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
-#include "compat/include/mvdm_cvidc_vector_binding.h"
+extern void *setup_global_data_ptr(void);
+extern void setup_vga_globals(void);
 
 extern BOOL WINAPI wow_original_CallBack16(INT, PPARM16, VPPROC, PVPVOID);
 
@@ -106,7 +107,8 @@ int main(void)
     if (!session_select_machine_backend(&owner, SESSION_MACHINE_BACKEND_SOFTPC) ||
         !session_activate(&owner) || !session_thread_bind(&owner)) return 1;
     sas_init(UINT32_C(0x00200000));
-    mvdm_cvidc_bind_vectors();
+    if (!setup_global_data_ptr()) return 1;
+    setup_vga_globals();
     c_cpu_init();
     if (!mvdm_softpc_guest_memory_begin(&owner)) {
         fputs("unable to bind source-shaped callback session\n", stderr);

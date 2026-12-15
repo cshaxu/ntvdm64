@@ -539,6 +539,7 @@ static int fixture_high_linear_page(session *owner)
     {
         guest_memory_lease *held[GUEST_MEMORY_LEASE_MAXIMUM];
         guest_memory_lease_context other = {0};
+        compat_host_context foreign = {0};
         unsigned i;
         phy_w32(pte, first | 7u);
         c_setCR3(directory);
@@ -546,7 +547,9 @@ static int fixture_high_linear_page(session *owner)
             GUEST_MEMORY_ACCESS_WRITE, &lease, &lease_bytes) ||
             memcmp(lease_bytes, updated_tick, 4u) != 0) goto done;
         if (!guest_memory_lease_begin(&other)) goto done;
-        if (ccpu_guest_memory_release(&other, lease, 1)) {
+        foreign.guest_memory = &other;
+        foreign.state = COMPAT_HOST_CONTEXT_ACTIVE;
+        if (ccpu_guest_memory_release(&foreign, lease, 1)) {
             guest_memory_lease_end(&other);
             goto done;
         }
@@ -699,7 +702,7 @@ static int fixture_sim32_flush_contract(void)
     IU8 *scratch;
     int passed = 0;
     if (ScratchVideoBuffer) return 0;
-    /* Same selected provider installed by mvdm_cvidc_bind_vectors. */
+    /* Same selected provider installed by setup_vga_globals. */
     Sas.Sas_overwrite_memory = c_sas_overwrite_memory;
     if (!Sim32FlushVDMPointer(0x70000000u, 1, NULL, FALSE) ||
         Sim32FlushVDMPointer(0xa0000000u, 1, NULL, FALSE)) goto done;

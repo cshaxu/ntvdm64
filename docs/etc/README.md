@@ -3622,3 +3622,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P180](evidence/t495-s17-p180.md) shares the user address ceiling across CSR and WOW.
 - [T495 S17 P181](evidence/t495-s17-p181.md) records OEM, async and WOW controls.
 - [T495 S17 P182](evidence/t495-s17-p182.md) restores seven XP terminal calls.
+- [T495 S17 P183](evidence/t495-s17-p183.md) simplifies leases and VGA setup.

@@ -1,5 +1,5 @@
 #include "../../../../support/guest_memory_provider.h"
-#include "compat/include/guest_memory_lease.h"
+#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/guest_memory_access.h"
 #include "compat/include/host_context.h"
 #include <stdio.h>
@@ -51,44 +51,46 @@ int main(void)
     uint8_t *bytes, *saved;
     unsigned checks = 0, i;
 
+    ca.guest_memory = &a; cb.guest_memory = &b;
+    ca.state = cb.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
     CHECK(fixture_lease_memory_begin(&b, &mb, read_bytes, write_bytes));
     CHECK(a.epoch == b.epoch);
-    CHECK(ccpu_guest_memory_acquire(&b, 8u, 2u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&cb, 8u, 2u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     bytes[0] = 0x42u;
     saved = bytes;
     /* This must fail before accessing or releasing another session's resource. */
-    CHECK(!ccpu_guest_memory_release(&a, lease, 1));
+    CHECK(!ccpu_guest_memory_release(&ca, lease, 1));
     CHECK(ma.writes == 0u && mb.writes == 0u && ma.bytes[8] == 0u && mb.bytes[8] == 0u);
     CHECK(lease->active && lease->bounce == saved && bytes[0] == 0x42u);
-    CHECK(ccpu_guest_memory_release(&b, lease, 1));
+    CHECK(ccpu_guest_memory_release(&cb, lease, 1));
     CHECK(mb.bytes[8] == 0x42u && mb.writes == 1u);
     fixture_memory_bind(&ma, read_bytes, write_bytes);
-    CHECK(!ccpu_guest_memory_acquire(&a, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
+    CHECK(!ccpu_guest_memory_acquire(&ca, UINT32_MAX, 1, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(!lease && !bytes);
-    CHECK(ccpu_guest_memory_acquire(&a, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&ca, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     CHECK(lease->active && bytes && bytes == lease->bounce);
-    CHECK(ccpu_guest_memory_release(&a, lease, 1));
+    CHECK(ccpu_guest_memory_release(&ca, lease, 1));
     ma.fail_read = 1;
-    CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
+    CHECK(!ccpu_guest_memory_acquire(&ca, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(a.leases[0].active == 0u && a.leases[0].bounce == NULL);
     CHECK(lease == NULL && bytes == NULL);
     ma.fail_read = 0;
-    CHECK(ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&ca, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     bytes[0] = 0x99u;
     ma.fail_write = 1;
-    CHECK(!ccpu_guest_memory_release(&a, lease, 1));
+    CHECK(!ccpu_guest_memory_release(&ca, lease, 1));
     CHECK(ma.bytes[0] == 0u && lease->active == 0u && lease->bounce == NULL);
     ma.fail_write = 0;
-    CHECK(ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&ca, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     bytes[0] = 0x99u;
-    CHECK(ccpu_guest_memory_release(&a, lease, 1));
+    CHECK(ccpu_guest_memory_release(&ca, lease, 1));
     CHECK(ma.writes == 1u && ma.bytes[0] == 0u);
-    CHECK(ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&ca, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     guest_memory_lease_end(&a);
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
         CHECK(a.leases[i].active == 0u && a.leases[i].bounce == NULL && ma.bytes[i] == 0u);
-    CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&a, lease, 1));
+    CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&ca, lease, 1));
     CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
     copied[0] = 0x51;
     {
@@ -108,8 +110,6 @@ int main(void)
     ma.fail_read = 1;
     CHECK(!ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 0));
     ma.fail_read = 0;
-    ca.guest_memory = &a; cb.guest_memory = &b;
-    ca.state = cb.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&ca));
     for (i = 0; i < sizeof(ma.bytes); ++i) ma.bytes[i] = (uint8_t)(i * 13u);
     memcpy(reference, ma.bytes, sizeof(reference));
@@ -151,7 +151,20 @@ int main(void)
     CHECK(!mvdm_softpc_guest_memory_release(lease, 0));
     CHECK(!mvdm_softpc_guest_memory_copy_from(0, copied, 1));
     CHECK(mvdm_softpc_guest_memory_copy_from(UINT32_MAX, NULL, 0));
+    guest_memory_lease *failed = lease;
+    uint8_t *sentinel = copied;
+    CHECK(!mvdm_softpc_guest_memory_acquire(0, 1, GUEST_MEMORY_ACCESS_READ, &failed, &sentinel));
+    CHECK(failed == lease && sentinel == copied);
     ca.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    ca.cleanup_count = COMPAT_HOST_CLEANUP_LIMIT + 1;
+    CHECK(!mvdm_softpc_guest_memory_acquire(0, 1, GUEST_MEMORY_ACCESS_READ, &failed, &sentinel));
+    CHECK(failed == lease && sentinel == copied);
+    ca.cleanup_count = 0;
+    ca.guest_memory = NULL;
+    CHECK(!mvdm_softpc_guest_memory_acquire(0, 1, GUEST_MEMORY_ACCESS_READ, &failed, &sentinel));
+    CHECK(!failed && !sentinel);
+    ca.guest_memory = &a;
+
     CHECK(mvdm_softpc_guest_memory_release(lease, 0));
     CHECK(!mvdm_softpc_guest_memory_copy_to(UINT32_MAX, copied, 1));
     CHECK(compat_host_context_unbind(&ca));

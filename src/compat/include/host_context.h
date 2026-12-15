@@ -81,6 +81,10 @@ typedef struct compat_host_context {
 
 compat_host_context *__cdecl compat_host_context_current(void);
 int compat_host_context_valid(const compat_host_context *context);
+static __inline int compat_host_context_active(const compat_host_context *context)
+{
+    return compat_host_context_valid(context) && context->state == COMPAT_HOST_CONTEXT_ACTIVE;
+}
 int compat_host_context_bind(compat_host_context *context);
 int compat_host_context_unbind(compat_host_context *context);
 uint32_t compat_host_thread_count(const compat_host_context *context);

@@ -1975,11 +1975,14 @@ static int ccpu_guest_memory_transfer(uint32_t address, uint8_t *bytes,
 }
 
 /* Explicit C SAS access over B-owned lease storage. */
-int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
+int ccpu_guest_memory_acquire(const compat_host_context *owner,
     uint32_t address, uint32_t byte_count, uint32_t access,
     guest_memory_lease **lease_out, uint8_t **bytes_out)
 {
+    guest_memory_lease_context *context;
     guest_memory_lease *lease;
+    if (!compat_host_context_active(owner)) return 0;
+    context = owner->guest_memory;
     *lease_out = NULL;
     *bytes_out = NULL;
     lease = guest_memory_lease_prepare(context, address, byte_count, access);
@@ -1993,11 +1996,12 @@ int ccpu_guest_memory_acquire(guest_memory_lease_context *context,
     *bytes_out = lease->bounce;
     return 1;
 }
-int ccpu_guest_memory_release(guest_memory_lease_context *context,
+int ccpu_guest_memory_release(const compat_host_context *owner,
     guest_memory_lease *lease, int commit)
 {
     int result;
-    if (!guest_memory_lease_validate(context, lease)) return 0;
+    if (!compat_host_context_active(owner) ||
+        !guest_memory_lease_validate(owner->guest_memory, lease)) return 0;
     result = commit == 0 || (lease->access & GUEST_MEMORY_ACCESS_WRITE) == 0u ||
         lease->byte_count == 0u || ccpu_guest_memory_transfer(lease->address,
             lease->bounce, lease->byte_count, 1);
@@ -2016,32 +2020,16 @@ int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
 
 #define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK 4096u
 
-static int acquire(compat_host_context *owner, uint32_t address,
-    uint32_t byte_count, uint32_t access, guest_memory_lease **lease_out,
-    uint8_t **bytes_out)
-{
-    if (!compat_host_context_valid(owner) || owner->state != COMPAT_HOST_CONTEXT_ACTIVE) return 0;
-    return ccpu_guest_memory_acquire(owner->guest_memory, address, byte_count,
-        access, lease_out, bytes_out);
-}
-
-static int release(compat_host_context *owner, guest_memory_lease *lease,
-    int commit)
-{
-    if (!compat_host_context_valid(owner) || owner->state != COMPAT_HOST_CONTEXT_ACTIVE) return 0;
-    return ccpu_guest_memory_release(owner->guest_memory, lease, commit);
-}
-
 int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,
     uint32_t access, guest_memory_lease **lease_out, uint8_t **bytes_out)
 {
-    return acquire(compat_host_context_current(), address, byte_count,
+    return ccpu_guest_memory_acquire(compat_host_context_current(), address, byte_count,
         access, lease_out, bytes_out);
 }
 
 int mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
 {
-    return release(compat_host_context_current(), lease, commit);
+    return ccpu_guest_memory_release(compat_host_context_current(), lease, commit);
 }
 
 static int copy_guest_memory(uint32_t address, uint8_t *destination,
@@ -2060,12 +2048,12 @@ static int copy_guest_memory(uint32_t address, uint8_t *destination,
 
         if (chunk > MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK)
             chunk = MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK;
-        if (!acquire(owner, address + offset, chunk,
+        if (!ccpu_guest_memory_acquire(owner, address + offset, chunk,
             write ? GUEST_MEMORY_ACCESS_WRITE : GUEST_MEMORY_ACCESS_READ,
             &lease, &guest_bytes)) return 0;
         if (write) memcpy(guest_bytes, source + offset, chunk);
         else memcpy(destination + offset, guest_bytes, chunk);
-        if (!release(owner, lease, write)) return 0;
+        if (!ccpu_guest_memory_release(owner, lease, write)) return 0;
         offset += chunk;
     }
     return 1;
@@ -2122,7 +2110,7 @@ int mvdm_guest_location_release(mvdm_guest_location_lease *lease,
     int result;
 
     if (instance == NULL) return 0;
-    result = release(instance, lease->lease, commit);
+    result = ccpu_guest_memory_release(instance, lease->lease, commit);
     memset(lease, 0, sizeof(*lease));
     return result;
 }
