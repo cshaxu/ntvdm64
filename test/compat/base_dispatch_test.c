@@ -39,8 +39,9 @@ static NTSTATUS get(PBASE_GET_NEXT_VDM_COMMAND_MSG p,HANDLE *wait,ULONGLONG *dir
 { CHECK(p && wait && direct); *wait=supplied_wait; *direct=supplied_direct;
   p->VDMState=get_flags; p->CmdLen=get_length; hit(2); return get_result; }
 static NTSTATUS update(PBASE_UPDATE_VDM_ENTRY_MSG p) { CHECK(p); return hit(3); }
+static BOOL expected_notify, expected_wow;static ULONG expected_task;
 static NTSTATUS exit_vdm(BOOL wow,BOOL notify,ULONG task,ULONG *release)
-{ CHECK(!wow && !notify && !task && release); *release=release_wait; return hit(4); }
+{ CHECK(wow==expected_wow && notify==expected_notify && task==expected_task && release); *release=release_wait; return hit(4); }
 static NTSTATUS code(HANDLE parent,ULONG *value)
 { CHECK(parent==(HANDLE)17 && value); *value=37; return hit(5); }
 static NTSTATUS reenter(ULONG value)
@@ -59,6 +60,22 @@ int main(void)
     caller=GetCurrentThreadId();
     CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,0,0)));
     ntvdm_base_bind_transport(&transport);
+
+    {
+        static const ULONG values[]={0,1,0x7fff,0xffff,0x10000,0x80000000u,0xffffffffu};
+        int h; unsigned k;
+        for(h=-2;h<=1;h++)for(k=0;k<sizeof(values)/sizeof(values[0]);k++){
+            expected_notify=h==-2;
+            expected_wow=expected_notify || values[k]!=0;
+            expected_task=values[k];
+            ZeroMemory(&m,sizeof(m));
+            m.u.ExitVDM.ConsoleHandle=(HANDLE)(LONG_PTR)h;
+            m.u.ExitVDM.iWowTask=values[k];
+            CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepExitVDM),sizeof(m.u.ExitVDM))==STATUS_SUCCESS);
+            CHECK(m.u.ExitVDM.iWowTask==values[k] && !m.u.ExitVDM.WaitObjectForVDM);
+        }
+        expected_notify=expected_wow=0;expected_task=0;
+    }
     for(i=0;i<8;++i) {
         CSR_API_NUMBER api=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,operations[i]);
         ZeroMemory(&m,sizeof(m)); selected=calls=0;

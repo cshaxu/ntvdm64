@@ -385,8 +385,8 @@ void BaseDecodeVdmRequest(void *message, ULONG number, ULONG length, ntvdm_base_
         r->wait = &m->u.GetNextVDMCommand.WaitObjectForVDM; break;
     case ntvdm_base_exit:
         r->notify_started = m->u.ExitVDM.ConsoleHandle == OPENNT_WOW_STARTUP_NOOP_CONSOLE;
-        r->wow = r->notify_started || m->u.ExitVDM.iWowTask != 0;
-        r->value = r->wow ? m->u.ExitVDM.iWowTask : 0;
+        r->value = m->u.ExitVDM.iWowTask;
+        r->wow = r->notify_started || r->value != 0;
         r->wait = &m->u.ExitVDM.WaitObjectForVDM; break;
     case ntvdm_base_code:
         r->parent = m->u.GetVDMExitCode.hParent; r->exit_code = &m->u.GetVDMExitCode.ExitCode; break;

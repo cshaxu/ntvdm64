@@ -1,0 +1,803 @@
+{
+  "extension": [
+    "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11",
+    "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1",
+    "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11",
+    "PASS wow-extension-contracts"
+  ],
+  "base": "99b94c28f",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 18
+  },
+  "effective": [
+    1810,
+    8464
+  ],
+  "physical": [
+    3088,
+    33103
+  ],
+  "withTemplates": [
+    3346,
+    34392
+  ],
+  "controls": {
+    "wow/conservative/extension": {
+      "486-extension": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=227 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=229 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=9 inline_pairs=21 callbacks=39 ready_entries=24 resource_entries=17 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "legacy_assertions": {
+          "rc": 1,
+          "output": "FAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=219 resource_entries == before + ARRAYSIZE(helpers)\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=3 inline_pairs=21 callbacks=10 ready_entries=4 resource_entries=8 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "486-mm-body": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=227 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=229 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=9 inline_pairs=27 callbacks=39 ready_entries=24 resource_entries=17 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "legacy_assertions": {
+          "rc": 1,
+          "output": "FAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=219 resource_entries == before + ARRAYSIZE(helpers)\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=3 inline_pairs=27 callbacks=10 ready_entries=4 resource_entries=8 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "386-extension": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=227 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=229 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=9 inline_pairs=21 callbacks=39 ready_entries=24 resource_entries=17 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=21 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "legacy_assertions": {
+          "rc": 1,
+          "output": "FAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=219 resource_entries == before + ARRAYSIZE(helpers)\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=3 inline_pairs=21 callbacks=10 ready_entries=4 resource_entries=8 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      },
+      "386-mm-body": {
+        "original": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=12 ready_entries=4 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "negative": {
+          "rc": 1,
+          "output": "FAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=226 !CallBack16(denied[i],&parameters,expected_procedure,&output)\r\nFAIL line=227 callbacks == before && GetLastError() == ERROR_INVALID_STATE\r\nFAIL line=229 !CallBack16(RET_LOCALFREE,&parameters,expected_procedure,&output) && callbacks == before\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=9 inline_pairs=27 callbacks=39 ready_entries=24 resource_entries=17 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "candidate": {
+          "rc": 0,
+          "output": "WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=0 inline_pairs=27 callbacks=32 ready_entries=24 resource_entries=10 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        },
+        "legacy_assertions": {
+          "rc": 1,
+          "output": "FAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=218 CallBack16(helpers[i],&parameters,expected_procedure,&output)\r\nFAIL line=219 resource_entries == before + ARRAYSIZE(helpers)\r\nWOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\r\nWOW_NATIVE_EXTENSION_BOUNDARY errors=3 inline_pairs=27 callbacks=10 ready_entries=4 resource_entries=8 unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11"
+        }
+      }
+    },
+    "wow/exports": {
+      "text_sha256": "b2714ee5f9abb6c1a66fb269aa1f1e2bc84741b43134739e77445d0605370d81",
+      "sha256": "87d91403af6656e864026149b389b2038853640bafb09bf8c66116435a4f311c",
+      "exports": {
+        "CopyDropFilesFrom16": "CopyDropFilesFrom16",
+        "CopyDropFilesFrom32": "CopyDropFilesFrom32",
+        "GetCommHandle": "GetCommHandle",
+        "GetCommShadowMSR": "GetCommShadowMSR",
+        "W32Dispatch": "W32Dispatch",
+        "W32HungAppNotifyThread": "W32HungAppNotifyThread",
+        "W32Init": "W32Init",
+        "W32TerminateTaskTicket": "W32TerminateTaskTicket",
+        "WOW32DriverCallback": "WOW32DriverCallback",
+        "WOW32ResolveHandle": "WOW32ResolveHandle",
+        "WOW32ResolveMemory": "WOW32ResolveMemory",
+        "WOWCallback16": "WOWCallback16",
+        "WOWCallback16Ex": "WOWCallback16Ex",
+        "WOWDirectedYield16": "WOWDirectedYield16",
+        "WOWFreeMetafile": "WOWFreeMetafile",
+        "WOWGetVDMPointer": "WOWGetVDMPointer",
+        "WOWGetVDMPointerFix": "WOWGetVDMPointer",
+        "WOWGetVDMPointerUnfix": "WOWGetVDMPointerUnfix",
+        "WOWGlobalAlloc16": "WOWGlobalAlloc16",
+        "WOWGlobalAllocLock16": "WOWGlobalAllocLock16",
+        "WOWGlobalFree16": "WOWGlobalFree16",
+        "WOWGlobalLock16": "WOWGlobalLock16",
+        "WOWGlobalLockSize16": "WOWGlobalLockSize16",
+        "WOWGlobalUnlock16": "WOWGlobalUnlock16",
+        "WOWGlobalUnlockFree16": "WOWGlobalUnlockFree16",
+        "WOWHandle16": "WOWHandle16",
+        "WOWHandle32": "WOWHandle32",
+        "WOWUseMciavi16": "WOWUseMciavi16",
+        "WOWYield16": "WOWYield16"
+      },
+      "direct_paths": {
+        "Get_RLE_Compression_Size": null,
+        "W32HandleDibDrv": null,
+        "GetModuleFileName16": null,
+        "ChangeSelector16": null,
+        "LocalAlloc16": [
+          "WOWHandle16",
+          "GetPrn16",
+          "LocalAlloc16"
+        ],
+        "LocalReAlloc16": null,
+        "LocalSize16": null,
+        "SizeofResource16": null
+      },
+      "callers": {
+        "WOWHandle16": [],
+        "ChangeSelector16": [
+          "  1002E68E: call        100064D0"
+        ],
+        "GetModuleFileName16": [
+          "  10009229: call        10006600",
+          "  1001B66C: call        10006600",
+          "  1001E096: call        10006600"
+        ],
+        "LocalAlloc16": [
+          "  100072EC: call        10006670",
+          "  100353ED: call        10006670",
+          "  10035764: call        10006670"
+        ],
+        "LocalReAlloc16": [
+          "  10007384: call        100067C0"
+        ],
+        "LocalSize16": [
+          "  100073C5: call        10006830"
+        ],
+        "SizeofResource16": [
+          "  1000A562: jmp         1000A360"
+        ],
+        "Get_RLE_Compression_Size": [
+          "  10010FBD: call        10010600",
+          "  10013754: call        10010600",
+          "  10013824: call        10010600",
+          "  10013AA4: call        10010600"
+        ],
+        "GetPrn16": [
+          "  10002C5F: call        100353E0",
+          "  10004680: call        100353E0",
+          "  10029606: call        100353E0"
+        ],
+        "W32HandleDibDrv": [
+          "  10010E4E: call        10036390"
+        ]
+      },
+      "addresses": {
+        "WOWHandle16": "10004660",
+        "ChangeSelector16": "100064D0",
+        "GetModuleFileName16": "10006600",
+        "LocalAlloc16": "10006670",
+        "LocalReAlloc16": "100067C0",
+        "LocalSize16": "10006830",
+        "SizeofResource16": "1000A360",
+        "Get_RLE_Compression_Size": "10010600",
+        "GetPrn16": "100353E0",
+        "W32HandleDibDrv": "10036390"
+      },
+      "limitation": "Static x86 immediate call/jmp edges only. Function labels approximated by closest preceding map symbol. Does not model thunk tables or indirect callbacks."
+    },
+    "dpmi/result": {
+      "baseline": "a6633acbfbb3bda31d46f7956a073068fed14d75f3d35059e36f375705f25f33",
+      "candidate": "beb2c264c7aafe57e17878fb4bdc02cca115d799c50936c4a6c0adf79cce7ebd",
+      "probe": "fef6c8afa2feb45a9165f84c29f5d9da8f6752f5a635e2f9b81649bd14f90f5a",
+      "runs": [
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "small",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "large",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=ffef di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "short",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "185",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "186",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "PASS InitLDT via DOSX alias",
+            "PASS WOW DOSX CLI dispatch"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "187",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "486",
+          "tag": "base",
+          "case": "188",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "small",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "large",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=ffef di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "short",
+          "exit": 1,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=ff base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=13 base=50000 limit=1234"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "185",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "186",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "PASS InitLDT via DOSX alias",
+            "PASS WOW DOSX CLI dispatch"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "187",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "486",
+          "tag": "omit",
+          "case": "188",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "small",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "large",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=ffef di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "short",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "185",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "186",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": [
+            "PASS InitLDT via DOSX alias",
+            "PASS WOW DOSX CLI dispatch"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "187",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "base",
+          "case": "188",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003de0       _DpmiResetLDTUserBase      00404de0 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "small",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "large",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=ffef di=170 user=178 head=178 ldtr=4 limit=fff7 base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=0 base=23450 limit=123"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "short",
+          "exit": 1,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "REINIT cx=5fff di=170 user=178 head=178 ldtr=4 limit=ff base=11fff8",
+            "PASS D7 LSL reset user and repeat free list",
+            "REUSE DS=017F fault=13 base=50000 limit=1234"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "185",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "186",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": [
+            "PASS InitLDT via DOSX alias",
+            "PASS WOW DOSX CLI dispatch"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "187",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        },
+        {
+          "cpu": "386",
+          "tag": "omit",
+          "case": "188",
+          "exit": 0,
+          "owners": [
+            "0001:00003ba0       _DpmiCpu40BindDescriptorTables 00404ba0 f   proof.obj",
+            "0001:00003c60       _DpmiInitLDT               00404c60 f   proof.obj",
+            "0001:00003d20       _DpmiResetLDTUserBase      00404d20 f   proof.obj"
+          ],
+          "trace": []
+        }
+      ]
+    },
+    "x86": {
+      "directbasestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directcandidatestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directbaseextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions",
+      "directcandidateextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions"
+    },
+    "x86-spc386": {
+      "directbasestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directcandidatestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directbaseextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions",
+      "directcandidateextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions"
+    },
+    "x64": {
+      "directbasestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directcandidatestock": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 140 assertions",
+      "directbaseextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions",
+      "directcandidateextended": "PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked\r\nPASS 280 assertions"
+    }
+  },
+  "packageId": "45809043-9EDD-4F4E-B25D-D05AD066AEF3",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "5847594BA83E561C0D9BC17DD7DF2FE0DF0A25D3330191A22201B80153756C2D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "44F9ECE5E74E8E48B60F9298356636CBE2C6F26282EE8E950C11BA803BF9B39B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "303933BE8097BFD206C5BB5930A116E964E0F694CC47F1CB3F4A24242FE213BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "47123208E4C2653943CB993857CE9E15B06F2C4C63EE151297412D1A8E7A70AA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "B7AA6945C5441FEC916BC1ACD316ADBF5B9E56D4EEF278E3451E0C78028E7E17"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "5006A035C28A200512DC932D6D86F0F6B06EC297267E9A6820D43C2271C0D505"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "972ABDEDE53E2DDC494F1AD9590A3F12F94F69D9D836BE6B6974A888DE280BCD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "A11C127A63D21CDAA06661BE3EB0A6A910CAA228F3FF4FF72A6D6B7A8734CB78"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "8D106E2B3CA0304A59E988AAE37B11F247BACE45F9B8004CF2200EEA997B25D2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "BE327B86BD5CCE69D11372D169A4518817C6FC95E29FFB5321D7CD90A1CDF744"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "67F885028419D9C2863D9ACF56ADE835AD23E8FF44E486BDA9B58C69F36C3575"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "C97F8341400D7AE8E14D15FCB2480E62E3362A4FC6660456010816E219C7329A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "34EBCA3FB8B22E0E1F9D2957C5642B2C81752E6D81504A26F875FEBD8DCB90EF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "9B8E99AC74EA4300A816D4A1EF38A562286A950E69AC4D8419E178C99D3147F4"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "9B8E99AC74EA4300A816D4A1EF38A562286A950E69AC4D8419E178C99D3147F4"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 7,
+      "executionMs": 1999,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2156
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 10241,
+      "preparationMs": 9067,
+      "executionMs": 9439,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 28897
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 29693,
+      "preparationMs": 2,
+      "executionMs": 31131,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 60973
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 51411,
+      "preparationMs": 133,
+      "executionMs": 23556,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 75239
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 39928,
+      "preparationMs": 36,
+      "executionMs": 23787,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 63897
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 45851,
+      "preparationMs": 420,
+      "executionMs": 7788,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 54232
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 31914,
+      "preparationMs": 40,
+      "executionMs": 7464,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 39577
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16612,
+      "preparationMs": 14,
+      "executionMs": 7300,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 24117
+    }
+  ],
+  "boundaries": {
+    "X00173": "DOSX reentry sequence alone does not exercise the WOW exception boundary.",
+    "X00229": "Two real LSL table sizes pass repeated init without second bind. An injected FF limit still passes LSL but fails DS 017F with exception 13 on both CPUs after removal. Natural writer unresolved.",
+    "X00230": "Two real LSL table sizes pass repeated init without second bind. An injected FF limit still passes LSL but fails DS 017F with exception 13 on both CPUs after removal. Natural writer unresolved.",
+    "X06480": "Keep LocalAlloc via exported WOWHandle16 to GetPrn16. Seven normal-only operations removed from cleanup list. DDE and graphics releases can reenter through guest FreeResource and GlobalFree.",
+    "X07336": "Independent stack request consumes full task ID. Decode once. Zero task cannot imply WOW absent when console is startup sentinel."
+  }
+}

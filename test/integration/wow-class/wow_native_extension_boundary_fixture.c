@@ -161,10 +161,12 @@ int __cdecl main(void)
     unsigned before, i, private_index;
     const INT helpers[] = {RET_LOCALFREE,RET_GLOBALUNLOCKFREE,RET_LOCKRESOURCE,
         RET_FORCESEGMENTFAULT,RET_GETEXPWINVER,RET_WOWDDEFREEHANDLE,RET_FREEDIBSEL,
-        RET_LOCALALLOC,RET_LOCALREALLOC,RET_LOCALSIZE};
+        RET_LOCALALLOC,RET_UNLOCKRESOURCE,RET_FREERESOURCE};
     const INT denied[] = {RET_WOWCALLBACK16,RET_WNDPROC,RET_HOOKPROC,RET_WINEXEC,RET_FOREGROUNDIDLE,
         RET_LOCALLOCK,RET_LOCALUNLOCK,RET_GETCURDIR,RET_SETCURDIR,
-        RET_LOCKSEGMENT,RET_UNLOCKSEGMENT,RET_GETDOSPDB,RET_GETDOSSFT};
+        RET_LOCKSEGMENT,RET_UNLOCKSEGMENT,RET_GETDOSPDB,RET_GETDOSSFT,
+        RET_LOCALREALLOC,RET_LOCALSIZE,RET_GETDIBSIZE,RET_GETDIBFLAGS,
+        RET_CHANGESELECTOR,RET_GETMODULEFILENAME,RET_SIZEOFRESOURCE};
     ZeroMemory(&parameters,sizeof(parameters));ZeroMemory(&frame_storage,sizeof(frame_storage));
 #ifdef WOW_EXTENSION_ORIGINAL_MM
     mm->fSetCurrentDirectory=1;mm->lpProcAddress=(DWORD)(ULONG_PTR)native_mm_target;
@@ -213,6 +215,9 @@ int __cdecl main(void)
     __except(GetExceptionCode()==0xe4470079u?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH) {}
     throw_callback = FALSE;
     CHECK(callbacks == before + 1 && !ready_depth);
+    before = callbacks;
+    for(i=0;i<ARRAYSIZE(denied);++i) CHECK(CallBack16(denied[i],&parameters,expected_procedure,&output));
+    CHECK(callbacks == before + ARRAYSIZE(denied));
     thread.TIF_flags = WOW_TASK_TIF_INCLEANUP;binding.resource_cleanup_live = TRUE;
     before = resource_entries;
     for(i=0;i<ARRAYSIZE(helpers);++i) CHECK(CallBack16(helpers[i],&parameters,expected_procedure,&output));
