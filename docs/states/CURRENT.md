@@ -2,18 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T495 S17 P189 delivered.** T495 and T496 remain open.
+**Active: M0 T495 S17 P190 delivered.** T495 and T496 remain open.
 
 ## Active Packet
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | Ordinary T495 S17 P189 |
+| Identifier Mode | Ordinary T495 S17 P190 |
 | Admission And Approval | Owner directed ongoing XP minimization following coordinated P139 handback |
-| Objective | Restore unused USER queue code and original private resource include boundary |
+| Objective | Restore the unreachable XP word fill and complete OLE declaration, retire the test-only dialog wrapper, verify all residual owners |
 | Non-goals | No original guest changes, new scheduler, global USER state or changed accounting |
-| Reference Baseline | Fixed XP a2f6d7c93, NT 468a3b4e25 and read-only SoftPC |
-| Files And ABI Surface | USER queue, resource input, private build header and S17 ledgers. No public ABI growth |
+| Reference Baseline | Fixed XP a2f6d7c93, NT a4d74659c0 and read-only SoftPC |
+| Files And ABI Surface | Video copy, OLE, USER, CPU and dialog fixtures and S17 ledgers. No public ABI growth |
 | Applicable Rules | Execution, coding, document, source and mirror rules |
 | Verification | XP controls, production linkage and targeted tests. Cached build, publication, all units and Full |
 | Expected Markers | Behavioral controls and full census |
@@ -24,7 +24,7 @@
 | Original Owner Request | Investigate paired restoration and minimal retained differences |
 | Similar-Issue Sweep | Original owners, production consumers and shared declarations |
 
-[S17 history](../history/m0-t495-s17-closure.md) through [P188](../etc/evidence/t495-s17-p188.md). [P189](../etc/evidence/t495-s17-p189.md) effective 1604 / 7377. Dual 64B8FE72, 1079 units and Full 37/37. S17 open.
+[S17 history](../history/m0-t495-s17-closure.md) through [P189](../etc/evidence/t495-s17-p189.md). [P190](../etc/evidence/t495-s17-p190.md) effective 1601 / 7342. Assets 869BF6A2, 1079 units and Full 37/37. S17 open.
 
 **M0 T496 [S11 closed; S12 P1 open](../proposals/proposal-win95-setup-installation-001.md).** Investigate Windows 3.0 windowed host EDIT.EXE latency and pointer shadow on isolated copies. [P8](../etc/evidence/t496-s11-p8.md) retains the P7 host fix and restores INSIGNIA. Fresh installation moves to S13. T495 keeps its packet.
 

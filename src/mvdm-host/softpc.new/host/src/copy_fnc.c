@@ -116,7 +116,7 @@ fwd_word_fill(
 #error Excluded unsupported original constant-false fill branch
 
 #else
-                count = (unsigned char *)h_addr4 - (unsigned char *)l_addr4;
+                count = h_addr4 - l_addr4;
                 RtlFillMemoryUlong(l_addr4, count, data4);
                 l_addr = (unsigned char *)l_addr4;
                 l_addr += count;

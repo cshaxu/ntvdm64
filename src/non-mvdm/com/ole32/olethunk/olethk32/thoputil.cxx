@@ -2864,6 +2864,94 @@ SCODE ConvertObjDesc3216(THUNKINFO *pti,
     goto EH_Unlock;
 }
 
+//+---------------------------------------------------------------------------
+//
+//  Class:      CSm32ReleaseHandler (srh)
+//
+//  Purpose:    Provides punkForRelease for 16->32 STGMEDIUM conversion
+//
+//  Interface:  IUnknown
+//
+//  History:    24-Apr-94       DrewB   Created
+//
+//----------------------------------------------------------------------------
+
+class CSm32ReleaseHandler : public IUnknown
+{
+public:
+    CSm32ReleaseHandler(void)
+    {
+        _vpvForRelease = NULL;
+    }
+    ~CSm32ReleaseHandler(void)
+    {
+    }
+
+    void Init(CThkMgr *pThkMgr,
+              STGMEDIUM UNALIGNED *psm16,
+              STGMEDIUM *psm32,
+              VPVOID vpvForRelease,
+              CLIPFORMAT cfFormat)
+    {
+        // Unfortunately, the MIPS compiler is not smart enough
+        // to do the right thing if we just declare psm16 as UNALIGNED -- it
+        // doesn't recognize that each member of the structure is also
+        // unaligned when it does the structure copy.  So...to make
+        // sure we don't generate an alignment fault, we just copy each
+        // member of the structure directly.
+
+        _sm16.tymed          = psm16->tymed;
+        switch(_sm16.tymed) {
+        case TYMED_HGLOBAL:
+            _sm16.hGlobal = psm16->hGlobal;
+        case TYMED_FILE:
+            _sm16.lpszFileName = psm16->lpszFileName;
+        case TYMED_ISTREAM:
+            _sm16.pstm = psm16->pstm;
+        case TYMED_ISTORAGE:
+            _sm16.pstg = psm16->pstg;
+        }
+        _sm16.pUnkForRelease = psm16->pUnkForRelease;
+        _sm32 = *psm32;
+        _vpvForRelease = vpvForRelease;
+        _cReferences = 1;
+        _cfFormat = cfFormat;
+        _pThkMgr = pThkMgr;
+    }
+
+    STDMETHOD(QueryInterface)(REFIID riid, void **ppv)
+    {
+        if ( IsEqualIID(riid,IID_IUnknown) )
+        {
+            *ppv = this;
+            AddRef();
+            return NOERROR;
+        }
+        else
+        {
+            thkDebugOut((DEB_WARN, "Not a QI for IUnknown\n"));
+            *ppv = NULL;
+            return E_NOINTERFACE;
+        }
+    }
+    STDMETHOD_(ULONG, AddRef)(void)
+    {
+        return InterlockedIncrement(&_cReferences);
+    }
+    STDMETHOD_(ULONG, Release)(void);
+
+    void CallFailed() {
+        _vpvForRelease = NULL;
+    }
+
+private:
+    STGMEDIUM _sm16;
+    STGMEDIUM _sm32;
+    VPVOID _vpvForRelease;
+    CLIPFORMAT _cfFormat;
+    CThkMgr *_pThkMgr;
+    LONG _cReferences;
+};
 #line 4242
 
 //+---------------------------------------------------------------------------

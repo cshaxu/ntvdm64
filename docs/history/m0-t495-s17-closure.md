@@ -772,3 +772,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P189
 
 [USER queue and resource ownership](../etc/evidence/t495-s17-p189.md). Effective 1604 / 7377 (-2 points, -3 lines). Dual 64B8FE72, 1079 units and Full 37/37.
+
+## Reopened P190
+
+[disconnected consumers](../etc/evidence/t495-s17-p190.md). Effective 1601 / 7342 (-3 points, -35 lines). Assets 869BF6A2, 1079 units and Full 37/37.

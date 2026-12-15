@@ -106,27 +106,7 @@ BOOL IsWindowUnicode(
     return !TestWF(pwnd, WFANSIPROC);
 }
 
-#line 682
-/***************************************************************************\
-* _AdjustWindowRectEx (API)
-*
-*
-*
-* History:
-* 10-24-90 darrinm      Ported from Win 3.0.
-\***************************************************************************/
-
-BOOL _AdjustWindowRectEx(
-    LPRECT lprc,
-    DWORD style,
-    BOOL fMenu,
-    DWORD dwExStyle)
-{
-    return RealAdjustWindowRectEx(lprc, style, fMenu, dwExStyle);
-#line 704
-}
-
-
+#line 707
 BOOL RealAdjustWindowRectEx(
     LPRECT lprc,
     DWORD style,

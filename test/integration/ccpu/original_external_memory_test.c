@@ -6,6 +6,9 @@
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/include/nt_memory_win32.h"
+#include "insignia.h"
+#include "gmi.h"
+#include "gfx_upd.h"
 
 /* Link the formal CCPU40/nt_mem libraries, never replacement memory bodies. */
 extern void sas_init(uint32_t);
@@ -31,7 +34,7 @@ extern LONG DpmiReallocateVirtualMemory(PVOID, ULONG, PVOID *, PULONG);
 #pragma comment(linker, "/EXPORT:VdmReallocateVirtualMemory=_VdmReallocateVirtualMemory,@271")
 extern int host_copy_con_to_con(int, unsigned short, unsigned short,
     unsigned short, unsigned short);
-extern void fwd_word_fill(unsigned short, unsigned char *, int);
+extern VIDEOFUNCS nt_video_funcs;
 extern PBYTE get_aligned_disk_buffer(void);
 extern DWORD disk_buffer_pool, max_align_factor, cur_align_factor;
 
@@ -85,27 +88,9 @@ int main(void)
         disk_buffer_pool = max_align_factor = cur_align_factor = 0;
         report("original disk-buffer alignment PASS (no disk I/O)\n");
     }
-    {
-        uint8_t buffer[96];
-        uint32_t digest = 2166136261u;
-        unsigned offset, words, i;
-        char message[80];
-        for (offset = 4; offset < 8; ++offset) {
-            for (words = 0; words <= 32; ++words) {
-                for (i = 0; i < sizeof(buffer); ++i) buffer[i] = 0xcc;
-                fwd_word_fill(0x1234, buffer + offset, words);
-                for (i = 0; i < sizeof(buffer); ++i) {
-                    if (i < offset || i >= offset + words * 2)
-                        CHECK(buffer[i] == 0xcc);
-                    digest = (digest ^ buffer[i]) * 16777619u;
-                }
-            }
-        }
-        wsprintfA(message, "word-fill 132 alignment/length cases digest=%08lx\n",
-            (ULONG)digest);
-        report(message);
-        CHECK(digest == 0x91153575u);
-    }
+    /* Successful host scrolling would re-enable the XP video-copy fill path. */
+    CHECK(!nt_video_funcs.scroll_up(0, 0, 639, 399, 16, 7));
+    CHECK(!nt_video_funcs.scroll_down(0, 0, 639, 399, 16, 7));
     session_initialize(&owner, 406);
     CHECK(external && session_activate(&owner) && session_thread_bind(&owner));
     gdp = setup_global_data_ptr();

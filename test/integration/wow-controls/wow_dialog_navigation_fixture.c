@@ -12,7 +12,7 @@ HWND WINAPI wow_original_GetNextDlgGroupItem(HWND, HWND, BOOL);
 PWND _GetDlgItem(PWND, int);
 PWND _FindDlgItem(PWND, DWORD);
 VOID xxxCheckDefPushButton(PWND, HWND, HWND);
-BOOL _AdjustWindowRectEx(LPRECT, LONG, BOOL, DWORD);
+BOOL RealAdjustWindowRectEx(LPRECT, DWORD, BOOL, DWORD);
 BOOL NeedsWindowEdge(DWORD, DWORD, BOOL);
 __declspec(thread) wow_default_context *wow_default_current;
 DWORD WINAPI GetAppCompatFlags(PWOW_CLIENT_THREADINFO);
@@ -262,16 +262,16 @@ static void verify_dialog_geometry(void)
     CHECK(NeedsWindowEdge(0, WS_EX_DLGMODALFRAME | WS_EX_STATICEDGE, FALSE));
     client.dwExpWinVer = 0x030a;
     SetRect(&rect, 10, 20, 110, 120);
-    CHECK(_AdjustWindowRectEx(&rect, WS_CAPTION, TRUE, 0));
+    CHECK(RealAdjustWindowRectEx(&rect, WS_CAPTION, TRUE, 0));
     CHECK(rect.left == 10 - bx && rect.right == 110 + bx &&
         rect.top == 20 - caption - menu - by && rect.bottom == 120 + by);
     client.dwExpWinVer = 0x0400;
     SetRect(&rect, 10, 20, 110, 120);
-    CHECK(_AdjustWindowRectEx(&rect, WS_CAPTION | WS_THICKFRAME, FALSE, WS_EX_CLIENTEDGE));
+    CHECK(RealAdjustWindowRectEx(&rect, WS_CAPTION | WS_THICKFRAME, FALSE, WS_EX_CLIENTEDGE));
     CHECK(rect.left == 10 - 8 * bx && rect.right == 110 + 8 * bx &&
         rect.top == 20 - caption - 8 * by && rect.bottom == 120 + 8 * by);
     SetRect(&rect, 10, 20, 110, 120);
-    CHECK(_AdjustWindowRectEx(&rect, WS_CAPTION, FALSE, WS_EX_TOOLWINDOW));
+    CHECK(RealAdjustWindowRectEx(&rect, WS_CAPTION, FALSE, WS_EX_TOOLWINDOW));
     CHECK(rect.top == 20 - GetSystemMetrics(SM_CYSMCAPTION) - 3 * by);
     wow_default_current = NULL;
 }
