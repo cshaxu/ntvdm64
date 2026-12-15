@@ -63,6 +63,16 @@ static ULONG NTAPI cp932_size(PCUNICODE_STRING src)
 
 static ULONG NTAPI fixed_current(ULONG bytes, PWSTR output)
 {
+    if (path_mode == 10 || path_mode == 11) {
+        /* 259 or 260 OEM bytes plus NUL in WOW's MAX_PATH destination. */
+        unsigned n = path_mode == 10 ? 131 : 132;
+        if (bytes < (n + 1) * sizeof(WCHAR)) return (n + 1) * sizeof(WCHAR);
+        memcpy(output, L"C:\\", 3 * sizeof(WCHAR));
+        for (unsigned i = 3; i < 131; ++i) output[i] = 0x8868;
+        if (n == 132) output[131] = L'A';
+        output[n] = 0;
+        return n * sizeof(WCHAR);
+    }
     return fixed_path(L"", bytes, output, NULL);
 }
 
@@ -252,12 +262,15 @@ int main(void)
     }
     puts("S37_DBCS_VOLUME_BOTH_CAPACITIES_OPTIONAL_FAILURE_CLEANUP_OK");
     {
-        static const DWORD capacities[] = {0, 1, 10, 11, 12, 65536};
+        static const DWORD capacities[][6] = {
+            {0, 1, 10, 11, 12, MAX_PATH}, /* WOW32 DIR_NT_TO_DOS */
+            {0, 1, 10, 11, 12, 65536}
+        };
         static const char *names[] = {"current", "search"};
         unsigned i, api, mismatches = 0;
         for (api = 0; api < 2; ++api) {
-            for (i = 0; i < sizeof(capacities)/sizeof(capacities[0]); ++i) {
-                DWORD cap = capacities[i], wanted = cap < 12 ? 12 : 11;
+            for (i = 0; i < sizeof(capacities[api])/sizeof(capacities[api][0]); ++i) {
+                DWORD cap = capacities[api][i], wanted = cap < 12 ? 12 : 11;
                 int valid;
                 memset(output, 0x5a, sizeof(output));
                 SetLastError(0);
@@ -273,6 +286,14 @@ int main(void)
             }
         }
         if (mismatches) return 22;
+        path_mode = 10;
+        memset(output, 0x5a, sizeof(output));
+        if (GetCurrentDirectoryOem(MAX_PATH, output) != MAX_PATH - 1 ||
+            output[MAX_PATH - 1] || output[MAX_PATH] != 0x5a) return 50;
+        path_mode = 11;
+        memset(output, 0x5a, sizeof(output));
+        if (GetCurrentDirectoryOem(MAX_PATH, output) != MAX_PATH + 1 ||
+            output[0] != 0x5a || output[MAX_PATH] != 0x5a) return 51;
         puts("S37_SIZE_MATRIX_ALL_12_PASS");
         for (path_mode = 4; path_mode <= 7; ++path_mode) {
             DWORD error = path_mode == 5 ? ERROR_NOT_READY :

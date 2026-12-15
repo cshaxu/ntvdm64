@@ -155,7 +155,7 @@ int main(int argc, char **argv){
       Ldt=mode==0 ? NULL : descriptors;
       Idt=mode==1 ? NULL : descriptors;
       active_gdt=mode==2 ? 0x3000 : 0x1000;
-      active_ldt=mode==3 ? 0x4000 : TestDosxLdt;
+      active_ldt=mode==0 ? 0 : mode==3 ? 0x4000 : TestDosxLdt;
       if(mode==4) {
         Cpu40GdtShadowAddress=active_gdt=0;
         active_ldt=0;

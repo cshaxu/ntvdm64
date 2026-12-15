@@ -3,6 +3,7 @@ if(NOT NTVDM_ARCH STREQUAL "x86")
 endif()
 set(owner "${NTVDM_REPO}/src/mvdm-host/wow32")
 foreach(spec IN ITEMS "file_attributes_cleanup|wkfileio.c|WK32WOWFileSetAttributes"
+    "current_directory|wdos.c|UpdateDosCurrentDirectory"
     "known_dll|wkman.c|WK32InitWowIsKnownDLL"
     "profile_selection|wkernel.c|W32PrivateProfileFileName"
     "module_filename_boundary|wkernel.c|WK32GetModuleFileName")
@@ -17,4 +18,4 @@ foreach(spec IN ITEMS "file_attributes_cleanup|wkfileio.c|WK32WOWFileSetAttribut
   target_compile_definitions(wow-file-${name}_objects PRIVATE "THUNK_SOURCE=\"wow-${name}.inc\"")
   target_include_directories(wow-file-${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endforeach()
-add_custom_target(wow-file-contracts DEPENDS wow-file-file_attributes_cleanup wow-file-known_dll wow-file-profile_selection wow-file-module_filename_boundary)
+add_custom_target(wow-file-contracts DEPENDS wow-file-file_attributes_cleanup wow-file-current_directory wow-file-known_dll wow-file-profile_selection wow-file-module_filename_boundary)

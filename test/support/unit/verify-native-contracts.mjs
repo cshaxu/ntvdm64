@@ -454,6 +454,7 @@ const profiles = {
         component: 'mvdm-host', testKind: 'unit',
         cases: [
             { image: 'wow-file-file_attributes_cleanup' },
+            { image: 'wow-file-current_directory', marker: /WOW_CURRENT_DIRECTORY error=0 exact=259 short=261 stale=0/ },
             { image: 'wow-file-known_dll' },
             { image: 'wow-file-profile_selection', marker: /WOW_PROFILE_SELECTION null=1 qualified=1 fallback=1 shadow=1/ },
             { image: 'wow-file-module_filename_boundary', marker: /overlap allocated=2 flushed=2/ }

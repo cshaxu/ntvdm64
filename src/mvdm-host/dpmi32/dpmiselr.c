@@ -488,8 +488,6 @@ Return Value:
 
     NEXT_FREE_SEL(Sel) = 0xffff;
 
-    DpmiCpu40BindDescriptorTables();
-#line 482
 }
 
 VOID DpmiCpu40BindDescriptorTables(VOID)

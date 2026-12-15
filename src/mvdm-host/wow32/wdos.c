@@ -959,8 +959,8 @@ BOOL UpdateDosCurrentDirectory(UDCDFUNC fDir)
         case DIR_NT_TO_DOS: {
 
             UCHAR szPath[MAX_PATH];
-
-            if (!GetCurrentDirectoryOem(MAX_PATH, szPath)) {
+            DWORD length = GetCurrentDirectoryOem(MAX_PATH, szPath);
+            if (!length || length >= MAX_PATH) {
 
                 LOGDEBUG(LOG_ERROR, ("DowWowSetCurrentDirectory failed\n"));
 

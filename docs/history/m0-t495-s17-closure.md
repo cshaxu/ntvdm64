@@ -760,3 +760,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P186
 
 [C-VID and OEM restoration](../etc/evidence/t495-s17-p186.md). Effective 1633 / 7427 (-165 points, -937 lines). Assets 78A5F774, 1078 units and cumulative Full 37/37.
+
+## Reopened P187
+
+[C-VID, DOSX and WOW synchronization](../etc/evidence/t495-s17-p187.md). Effective 1611 / 7389 (-22 points, -38 lines). Assets 6C20D0C7, 1079 units and cumulative Full 37/37.

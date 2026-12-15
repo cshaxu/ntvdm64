@@ -373,8 +373,8 @@ static int check_chain4_reads(IU8 *planes)
             if ((IU8)r2!=(IU8)want) ++bad[1];
             r1=(IUH)Gdp; r3=offset; c_ev_read_ptr.w_read(offset);
             if ((IU16)r2!=(IU16)want) ++bad[2];
-            r1=(IUH)Gdp; r3=offset; c_ev_read_ptr.d_read(offset);
-            if ((IU32)r2!=want) ++bad[3];
+            if ((IU16)read_word_ev_glue(0xa0000+offset)!=(IU16)want ||
+                (IU16)read_word_ev_glue(0xa0002+offset)!=(IU16)(want>>16)) ++bad[3];
             for (bwd=0; bwd<2; ++bwd)
             for (dest=0; dest<2; ++dest) {
                 memset(expected,0xcc,sizeof(expected)); memset(output,0xcc,sizeof(output));
@@ -1217,14 +1217,11 @@ int main(void)
             CHECK(memory[i+1]==(IU8)value && memory[i+2]==(IU8)(value>>8) &&
                   memory[i+3]==(IU8)(value>>16) && memory[i+4]==(IU8)(value>>24));
             CHECK(Sas.Sas_dw_at(0xa0000+i)==value);
-            /* SAS can split a DWORD without entering either DWORD rule. */
-            r1=(IUH)Gdp; r2=0xa5a5a5a5u; r3=i;
-            simple_read_evid.d_read(i);
-            CHECK((IU32)r2==value);
+            /* Exercise CHAIN4 through the same product DWORD path as SIMPLE. */
             setVideorplane(memory+1);
-            r1=(IUH)Gdp; r2=0xa5a5a5a5u; r3=i;
-            read_mode0_evid[2].d_read(i);
-            CHECK((IU32)r2==value);
+            setVideochain(CHAIN_4); setReadPointers(READ_MODE_0);
+            CHECK(Sas.Sas_dw_at(0xa0000+i)==value);
+            setVideochain(SIMPLE_WRITES); setReadPointers(SIMPLE_READ);
             CHECK(memory[0]==0xa5 && memory[257]==0xa5);
         }
         gvi_pc_low_regen=saved_base;

@@ -813,7 +813,8 @@ static int dpmi_ownership_rejection(void)
         dpmi_scalar_setup(FALSE,0xffff);
         *c_GetPhyAdd(0xf1000)=0xec;
         LockedPMStackCount=0;
-        if(state==0)Ldt=NULL;
+        /* Before DOSX publishes the tables the CPU has no bound LDTR. */
+        if(state==0){Ldt=NULL;c_setLDT_SELECTOR(0);c_setLDT_BASE_LIMIT(0,0);}
         if(state==1)Idt=NULL;
         if(state==2)c_setGDT_BASE_LIMIT(0x2008,0xff);
         if(state==3)c_setLDT_BASE_LIMIT(0x3000,39);
@@ -1274,6 +1275,12 @@ static int dosx_bios_selector(void)
         DpmiInitDosxRM();
         if(!Cpu40GdtShadowAddress || c_getLDT_SELECTOR()!=4 || Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000) || LdtMaxSel!=0xf8 ||
            c_getBX() || c_getDX() || c_getES())return 0;
+        /* Reenter with another conventional table, then restore the first view. */
+        firstGdt=Cpu40GdtShadowAddress;
+        info[25]=0x700; DpmiInitDosxRM();
+        if(Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x7000) || Cpu40GdtShadowAddress!=firstGdt)return 0;
+        info[25]=0x500; DpmiInitDosxRM();
+        if(Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000) || Cpu40GdtShadowAddress!=firstGdt)return 0;
         c_setPE(1);
     }
     firstGdt=Cpu40GdtShadowAddress; firstLdt=c_getLDT_BASE();
@@ -1343,20 +1350,29 @@ static int dosx_bios_selector(void)
         if (DpmiCpu40GetDosxIdtDescriptor(&base) != 0x7ff ||
             base != 0x9000) return 0;
         idt->BaseLow = 0xa000;
-        /* InitLDT maps the DOSX LDT alias before entering the binder. */
+        /* InitLDT maps the DOSX LDT alias through the already bound LDTR. */
         Ldt[0xd0>>3]=Ldt[0x90>>3];
         SetShadowDescriptorEntries(0xd0,1);
         {
             extern void DpmiInitLDT(void), c_setECX(ULONG), c_setEDI(ULONG);
-            c_setEAX(0xd7); c_setECX(0xf8); c_setEDI(0xe0);
+            extern void LSL(ULONG *,ULONG);
+            ULONG limit=0;
+            LSL(&limit,0xd7);
+            if(limit!=0x123)return 0;
+            c_setEAX(0xd7); c_setECX(limit); c_setEDI(0xe0);
             DpmiInitLDT();
-            if(Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000))return 0;
+            if(Ldt!=(LDT_ENTRY *)c_GetPhyAdd(0x5000) || c_getLDT_BASE()!=firstLdt)return 0;
         }
         if(c_getLDT_SELECTOR()!=4 || c_getLDT_LIMIT()!=firstLdt-firstGdt-1)return 0;
         report("PASS InitLDT via DOSX alias\n");
         c_setLDT_SELECTOR(0);
         c_setLDT_BASE_LIMIT(0,0);
-        DpmiCpu40BindDescriptorTables();
+        {
+            extern void DpmiInitDosxRM(void);
+            c_setPE(0);c_setDS(0x600);c_setSI(0);
+            DpmiInitDosxRM();
+            c_setPE(1);
+        }
         if(c_getLDT_SELECTOR()!=4 || c_getLDT_LIMIT()!=firstLdt-firstGdt-1)return 0;
         if(Cpu40GdtShadowAddress!=firstGdt ||
             c_getLDT_BASE()!=firstLdt)return 0;

@@ -2598,9 +2598,7 @@ ULONG FASTCALL WU32SetWindowText(PVDMFRAME pFrame)
     // if we used param map successfully - then nuke there
 
     } __finally {
-        DWORD error = GetLastError();
         if (mapped) DeleteParamMap(text16, PARAM_16, NULL);
-        SetLastError(error);
 #line 2571
     }
 

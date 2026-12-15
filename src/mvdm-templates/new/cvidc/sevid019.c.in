@@ -2076,7 +2076,7 @@ if(*((IU16	*)&(r22)	+	REGWORD	)>=16)
 	if(*((IU16	*)&(r22)	+	REGWORD	)!=0)
 		*((IU16	*)&(r20)	+	REGWORD	)	=	(*((IU16	*)(LocalIUH+1)	+	REGWORD)	<<	((16)	-	*((IU16	*)&(r22)	+	REGWORD	))	)	|	(*((IU16	*)&(r20)	+	REGWORD	)	>>	*((IU16	*)&(r22)	+	REGWORD	));
 	*((IU16	*)&(r21)	+	REGWORD)	=	*((IU16	*)&(r20)	+	REGWORD)	;	
-	LocalIUH[4] = (IU16)((IU32)LocalIUH[1] >> 8);
+	*((IU16	*)(LocalIUH+4)	+	REGWORD)	=	*((IU16	*)&(r21)	+	REGWORD	)	;	
 	*((IUH	*)&(r20))	=	(IS32)(16)	;	
 	*((IUH	*)&(r22))	=	(IS32)(16)	;	
 	if	(*((IU32	*)&(r22)	+	REGLONG)	+	*((IU32	*)&(r20)	+	REGLONG)	>	32	||	*((IU32	*)&(r22)	+	REGLONG)	==	0)
@@ -2089,8 +2089,8 @@ if(*((IU32	*)&(r22)	+	REGLONG)>=32)
 	else
 	if(*((IU32	*)&(r22)	+	REGLONG)!=0)
 		*((IU32	*)&(r21)	+	REGLONG)	=	(*((IU32	*)&(r21)	+	REGLONG)	<<	((32)	-	*((IU32	*)&(r22)	+	REGLONG))	)	|	(*((IU32	*)&(r21)	+	REGLONG)	>>	*((IU32	*)&(r22)	+	REGLONG));
-	LocalIUH[5] = (IU16)(((IU32)LocalIUH[1] << 8) | ((IU32)LocalIUH[1] >> 24));
-	*((IUH	*)&(r20))	=	(IS32)(7)	;	
+	*((IU16	*)(LocalIUH+5)	+	REGWORD)	=	*((IU16	*)&(r21)	+	REGWORD	)	;	
+	*((IUH	*)&(r20))	=	(IS32)(3)	;	
 	*((IUH	*)&(r21))	=	*((IUH	*)(LocalIUH+3))	+	*((IUH	*)&(r20))	;		
 	*((IUH	*)(LocalIUH+3))	=	*((IUH	*)&(r21))	;	
 	{	extern	IUH	L21_163if_d()	;	
