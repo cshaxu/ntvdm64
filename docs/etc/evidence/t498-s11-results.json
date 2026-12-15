@@ -1,0 +1,684 @@
+{
+  "cutover": "ab1031af1",
+  "separate": "9f893ec91d",
+  "boxFields": [
+    "phase",
+    "launchA",
+    "launchB",
+    "wait",
+    "exitA",
+    "exitB"
+  ],
+  "markerOrder": [
+    "RUN",
+    "PRG",
+    "END"
+  ],
+  "timerFrequency": 1193180,
+  "records": [
+    {
+      "name": "api895",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "17DB00DD-CDC5-40B0-8080-5BB877D52602",
+      "driverCount": 8,
+      "guest": "W95C",
+      "witness": "8F8F23BA83BFACD05F07E34B52F3EF202A98207A56395DB1517669411B2AF2ED",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 0
+        },
+        "requests": 16,
+        "successes": 13,
+        "receiptSha256": "802B1415BEE59E2273E395060458DBD00C729CCB8F1A55B8EDDD15A2FD25CFF8",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    {
+      "name": "api898",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "729CC267-66BF-405D-8C1A-FABB91F91C0E",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "8F8F23BA83BFACD05F07E34B52F3EF202A98207A56395DB1517669411B2AF2ED",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 10
+        },
+        "requests": 21,
+        "successes": 18,
+        "receiptSha256": "0BD77FC0F70BACD280B613F0CBB04960CCFF81AF8F429D38972C609BB7A5DEE8",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    {
+      "name": "api8MEb",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "4BFB9CE6-240D-4374-A96E-133B52159817",
+      "driverCount": 8,
+      "guest": "WMEC",
+      "witness": "8F8F23BA83BFACD05F07E34B52F3EF202A98207A56395DB1517669411B2AF2ED",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 90
+        },
+        "requests": 31,
+        "successes": 28,
+        "receiptSha256": "FB4E2A36EDE16A08C9EE49BC778B72D15BB96B817E29FECF829A1DC1FC26E562",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    {
+      "name": "control98b",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "BEEDE1D2-1C47-43AB-A918-77AD3478DA8F",
+      "driverCount": 10,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        258,
+        259,
+        259
+      ],
+      "markers": [
+        "A",
+        "-",
+        "-"
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 34356,
+        "failures": 0,
+        "samples": 40,
+        "min": 298,
+        "median": 375,
+        "max": 222000
+      }
+    },
+    {
+      "name": "control98c",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "CFF1696B-9768-47DE-924D-3BAD1AB9A2CE",
+      "driverCount": 10,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3360,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 27764,
+        "failures": 0,
+        "samples": 40,
+        "min": 298,
+        "median": 404,
+        "max": 104908
+      }
+    },
+    {
+      "name": "down1098",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "EC4F24E6-83E4-4A9F-BC2A-C882ADE808EB",
+      "driverCount": 10,
+      "guest": "W98C",
+      "witness": "9F496D3C8B2F660FE1F6DCED19A77D729FBB490887A2F4DB6DE58F525DC19C59",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "exit": [
+        "result=timeout",
+        "exit=0x53504354"
+      ],
+      "shutdownFrame": "7BCF9272D24A9C02A443152E6E678B7401C1D7E6AEB38AFDDD3905B5D1DF56FF"
+    },
+    {
+      "name": "down10ME",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "ACE02C58-00D9-4483-91D8-620800C2712F",
+      "driverCount": 10,
+      "guest": "WMEC",
+      "witness": "9F496D3C8B2F660FE1F6DCED19A77D729FBB490887A2F4DB6DE58F525DC19C59",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "exit": [
+        "result=timeout",
+        "exit=0x53504354"
+      ],
+      "shutdownFrame": "7BCF9272D24A9C02A443152E6E678B7401C1D7E6AEB38AFDDD3905B5D1DF56FF"
+    },
+    {
+      "name": "down895",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "B4895FF7-5011-48A5-BDA3-FC7755DFF3B5",
+      "driverCount": 8,
+      "guest": "W95C",
+      "witness": "9F496D3C8B2F660FE1F6DCED19A77D729FBB490887A2F4DB6DE58F525DC19C59",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "exit": [
+        "result=exited",
+        "exit=0x00000001"
+      ]
+    },
+    {
+      "name": "down898",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "540B74D7-7220-4919-8FB6-8D4E0FE4EE9B",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "9F496D3C8B2F660FE1F6DCED19A77D729FBB490887A2F4DB6DE58F525DC19C59",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "exit": [
+        "result=timeout",
+        "exit=0x53504354"
+      ],
+      "shutdownFrame": "7BCF9272D24A9C02A443152E6E678B7401C1D7E6AEB38AFDDD3905B5D1DF56FF"
+    },
+    {
+      "name": "down8ME",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "F830E9F8-2DF9-4F13-B492-BFE32D3130B8",
+      "driverCount": 8,
+      "guest": "WMEC",
+      "witness": "9F496D3C8B2F660FE1F6DCED19A77D729FBB490887A2F4DB6DE58F525DC19C59",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "exit": [
+        "result=timeout",
+        "exit=0x53504354"
+      ],
+      "shutdownFrame": "7BCF9272D24A9C02A443152E6E678B7401C1D7E6AEB38AFDDD3905B5D1DF56FF"
+    },
+    {
+      "name": "final95",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "5C470472-73E9-42C9-81E2-B8D8F6C1EC36",
+      "driverCount": 8,
+      "guest": "W95C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3354,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 19814,
+        "failures": 0,
+        "samples": 40,
+        "min": 300,
+        "median": 421.5,
+        "max": 138494
+      }
+    },
+    {
+      "name": "final98",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "803409EA-A7E9-4C72-BB7B-13F3D5ECAF73",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        258,
+        259,
+        259
+      ],
+      "markers": [
+        "A",
+        "-",
+        "-"
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 25522,
+        "failures": 0,
+        "samples": 40,
+        "min": 304,
+        "median": 622,
+        "max": 235809
+      }
+    },
+    {
+      "name": "final98b",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "49C96AA5-9860-44BB-B00A-0D9B27D71F2C",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3359,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 42938,
+        "failures": 0,
+        "samples": 40,
+        "min": 298,
+        "median": 517,
+        "max": 215866
+      }
+    },
+    {
+      "name": "final98c",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "69CEE9CC-B780-4594-A956-4E6C6183A99C",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        258,
+        259,
+        259
+      ],
+      "markers": [
+        "A",
+        "-",
+        "-"
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 28299,
+        "failures": 0,
+        "samples": 40,
+        "min": 302,
+        "median": 501,
+        "max": 210126
+      }
+    },
+    {
+      "name": "finalME",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "03798735-F356-4B01-AE7F-408EEF54AD9F",
+      "driverCount": 8,
+      "guest": "WMEC",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3318,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 5766,
+        "failures": 0,
+        "samples": 40,
+        "min": 300,
+        "median": 311.5,
+        "max": 398591
+      }
+    },
+    {
+      "name": "jft895",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "AA29C6F4-CE0A-4230-8B55-2C707A4B4CD9",
+      "driverCount": 8,
+      "guest": "W95C",
+      "witness": "808EEB3DD1242BC42401FB62E197726197AF8AE032C54A656BDB40E590F7A440",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "children": 80,
+        "opens": 2240,
+        "normalExit": 37,
+        "forcedExit": 42,
+        "childFailures": 0,
+        "exitFailures": 0,
+        "exactFileData": true,
+        "receiptSha256": "7A47F6B3BDAF547C2B3E06AAF0873D7B26E98780FCC4A8B2138DD7FF58F21A88",
+        "scope": "Public file/process API lifecycle on isolated installed profile; not Setup or Windows shutdown acceptance"
+      }
+    },
+    {
+      "name": "jft898",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "75F10281-406F-44A4-9949-FBD60D5EEBFB",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "808EEB3DD1242BC42401FB62E197726197AF8AE032C54A656BDB40E590F7A440",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "children": 80,
+        "opens": 2240,
+        "normalExit": 37,
+        "forcedExit": 42,
+        "childFailures": 0,
+        "exitFailures": 0,
+        "exactFileData": true,
+        "receiptSha256": "960C1C5F7770B9245DFED9E7F90BAACF79E6607AA37BABCB6D0D5498EB432943",
+        "scope": "Public file/process API lifecycle on isolated installed profile; not Setup or Windows shutdown acceptance"
+      }
+    },
+    {
+      "name": "jft8ME",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "13361FFC-91CC-457F-9260-88CE028FD0A7",
+      "driverCount": 8,
+      "guest": "WMEC",
+      "witness": "808EEB3DD1242BC42401FB62E197726197AF8AE032C54A656BDB40E590F7A440",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "result": {
+        "passed": true,
+        "children": 80,
+        "opens": 2240,
+        "normalExit": 37,
+        "forcedExit": 42,
+        "childFailures": 0,
+        "exitFailures": 0,
+        "exactFileData": true,
+        "receiptSha256": "7B156DBE1177C0C64B28E787FAE0DC473FEEB05FFF89CE09F698EF68A2A7F168",
+        "scope": "Public file/process API lifecycle on isolated installed profile; not Setup or Windows shutdown acceptance"
+      }
+    },
+    {
+      "name": "mix95",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "F5107333-4CF5-42C7-ABF7-7B74B6ED3091",
+      "driverCount": 8,
+      "guest": "W95C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3354,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 21064,
+        "failures": 0,
+        "samples": 40,
+        "min": 309,
+        "median": 385,
+        "max": 241458
+      }
+    },
+    {
+      "name": "mix98",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "835F910F-2473-48E7-BDA6-F06B459F85C9",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3359,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 27738,
+        "failures": 0,
+        "samples": 40,
+        "min": 309,
+        "median": 1294,
+        "max": 228685
+      }
+    },
+    {
+      "name": "mixME",
+      "sourcePackage": "941D68F4-B17E-4B60-9F0B-92CA5DE22E29",
+      "privatePackage": "4393ED4A-B6C6-4484-960A-22B5FC17276C",
+      "driverCount": 8,
+      "guest": "WMEC",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3318,
+        3606
+      ],
+      "classic": true,
+      "timer": {
+        "calls": 5204,
+        "failures": 0,
+        "samples": 40,
+        "min": 310,
+        "median": 364.5,
+        "max": 301205
+      }
+    },
+    {
+      "name": "pair10",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "35857232-7AC4-4EF9-B710-FE95951FD223",
+      "driverCount": 10,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3359,
+        3606
+      ]
+    },
+    {
+      "name": "pair8",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "ED59AB2D-6FC5-466B-B189-E038E7938A48",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        258,
+        259,
+        259
+      ],
+      "markers": [
+        "A",
+        "-",
+        "-"
+      ]
+    },
+    {
+      "name": "pair10b",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "19D392F3-9E04-4325-8CB3-A522E57FEB08",
+      "driverCount": 10,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3359,
+        3606
+      ]
+    },
+    {
+      "name": "pair8b",
+      "sourcePackage": "5CED035E-6A21-4705-B215-B0A0949AFB78",
+      "privatePackage": "E4ABEF2A-70F3-4494-9582-3A1EC7B44EBB",
+      "driverCount": 8,
+      "guest": "W98C",
+      "witness": "16A66CDA4D919AC9C02E35A93978B26B37A4AD28739A835E23F01A98D457E4C9",
+      "stageRemoved": true,
+      "protectedInputsUnchanged": true,
+      "box": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "markers": [
+        "AB",
+        "AB",
+        "AB"
+      ],
+      "vmParents": [
+        3359,
+        3606
+      ]
+    }
+  ]
+}
