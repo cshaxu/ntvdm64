@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 /* ADAPTER-WOW-079: original bodies retain all callback/thunk algorithms.
  * This file pairs only the existing native-stack execution boundaries. */
@@ -10,17 +11,7 @@
 static const wow_native_extension_provider *provider;
 BOOL WINAPI wow_native_extension_bind(const wow_native_extension_provider *value)
 {
-    const wow_native_extension_provider *previous;
-    if (!value || !value->kernel_resource || !value->callback ||
-            !value->call_proc || !value->call_mm || !value->yield || !value->directed_yield) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 static const wow_native_extension_provider *current_provider(void)
 {

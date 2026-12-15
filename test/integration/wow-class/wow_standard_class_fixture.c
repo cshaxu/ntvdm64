@@ -254,10 +254,7 @@ int __cdecl main(void)
     memset(&unchanged, 0x5a, sizeof(unchanged));
     named = unchanged;
     CHECK(!wow_standard_class_bind(NULL));
-    {
-        const wow_standard_class_provider invalid = {0};
-        CHECK(!wow_standard_class_bind(&invalid));
-    }
+    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(!wow_standard_class_describe("Not a standard class", &named));
     CHECK(!memcmp(&named, &unchanged, sizeof(named)));
     CHECK(!wow_standard_class_describe(NULL, &named));

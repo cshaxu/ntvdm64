@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_user_borrow_scope.h"
 #include "wow_user_thunk_scope.h"
@@ -10,13 +11,7 @@
 static const wow_thunk_provider *provider;
 BOOL WINAPI wow_thunk_bind(const wow_thunk_provider *value)
 {
-    const wow_thunk_provider *previous;
-    if (!value || !value->capture || !value->restore || !value->frame) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider, (PVOID)value, NULL);
-    if (previous && previous != value) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 static const wow_thunk_provider *current_provider(void)
 {

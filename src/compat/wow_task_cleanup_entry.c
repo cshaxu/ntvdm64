@@ -1,20 +1,12 @@
 #include "wow_task_cleanup_entry.h"
+#include "immutable_binding.h"
 #include "compat/include/wow_user_runtime.h"
 #include "wow_task_order_bindings.h"
 
 static const wow_task_cleanup_provider *provider;
 BOOL WINAPI wow_task_cleanup_bind(const wow_task_cleanup_provider *value)
 {
-    const wow_task_cleanup_provider *previous;
-    if (!value || !value->uninitialized || !value->retire_async || !value->free_task) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 static const wow_task_cleanup_provider *current_provider(void)
 {

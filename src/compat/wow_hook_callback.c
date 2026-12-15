@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_hook_callback.h"
 #include "wow_task_order_bindings.h"
@@ -15,19 +16,7 @@ static const wow_hook_callbacks *callbacks;
 
 BOOL WINAPI wow_hook_bind(const wow_hook_callbacks *provider)
 {
-    const wow_hook_callbacks *previous;
-    if (!provider || !provider->capture || !provider->restore ||
-            !provider->type || !provider->invoke) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&callbacks,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&callbacks, provider);
 }
 
 /* wowhooks.c owns conversion. These are only the native HWND operands that

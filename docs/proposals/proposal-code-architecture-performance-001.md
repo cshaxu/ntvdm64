@@ -96,6 +96,10 @@ Treat guest inputs and generation as inputs to their consumers.
   Recheck shared code at the layer and whole-system passes. Use the project
   delivery gates and retain measured regressions and unresolved limitations.
 
+Use the [T497 checkpoint cadence](../rules/EXECUTION.md#t497-checkpoint-cadence)
+for candidate checks, grouped component tests and deliveries. Trigger Full
+at 30 distinct production files and at every S closure.
+
 ## Self-review and reporting
 
 Before delivery, review the final code against its baseline, real callers

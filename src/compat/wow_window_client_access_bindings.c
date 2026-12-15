@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_window_access_provider.h"
 #include "wow_window_client_state_bindings.h"
@@ -11,31 +12,7 @@ static const wow_window_access_provider *provider;
 
 BOOL WINAPI wow_window_access_bind(const wow_window_access_provider *value)
 {
-    PVOID previous;
-    if (!value || !value->set_long || !value->get_long ||
-            !value->set_client_long || !value->load_menu || !value->window_handle ||
-            !value->restore_words ||
-            !value->layout ||
-            !value->capture_words ||
-            !value->initialize_state ||
-            !value->state_extent ||
-            !value->promote_state ||
-            !value->initialize_resource ||
-            !value->refresh_state ||
-            !value->publish_links ||
-            !value->state_name ||
-            !value->name_equal ||
-            !value->state_fnid ||
-            !value->mark_destroyed ||
-            !value->creation_class_name) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 
 const wow_window_access_provider *WINAPI wow_window_access_current(void)

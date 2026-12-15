@@ -1,4 +1,5 @@
 #include "wow_idle_hook_binding.h"
+#include "immutable_binding.h"
 #include "wow_startup_report.h"
 #include "compat/include/wow_user_runtime.h"
 #include "wow_task_order_bindings.h"
@@ -13,19 +14,7 @@ static const wow_task_state_callbacks *callbacks;
 
 BOOL WINAPI wow_task_state_bind(const wow_task_state_callbacks *provider)
 {
-    const wow_task_state_callbacks *previous;
-    if (!provider || !provider->idle_registered || !provider->separate_launch ||
-            !provider->idle) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&callbacks,
-        (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&callbacks, provider);
 }
 
 BOOL WINAPI wow_user_idle_hook_registered(void)

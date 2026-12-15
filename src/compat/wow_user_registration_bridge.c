@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_registration_provider.h"
 #include "compat/include/wow_user_registration_state.h"
@@ -17,18 +18,7 @@ const wow_registration_provider *WINAPI wow_registration_provider_current(void)
 
 BOOL WINAPI wow_registration_bind(const wow_registration_provider *value)
 {
-    PVOID previous;
-    if (!value || !value->free_dde_data || !value->class_words || !value->exchange ||
-            !value->callbacks || !value->set_callbacks || !value->edit_callbacks_ready ||
-            !value->capture_lifecycle || !value->window_callback) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 
 /* ADAPTER-WOW-056: one copied XP input table supplies registered callbacks.

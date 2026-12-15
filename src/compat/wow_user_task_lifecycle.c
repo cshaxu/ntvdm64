@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_task_lifecycle_provider.h"
 #include "wow_user_task_lifecycle.h"
@@ -29,17 +30,7 @@ static const wow_task_lifecycle_provider *task_provider;
 
 BOOL WINAPI wow_task_lifecycle_bind(const wow_task_lifecycle_provider *value)
 {
-    PVOID previous;
-    if (!value || !value->sleep || !value->directed_yield || !value->initialize ||
-            !value->register_hung_handlers || !value->yield || !value->destroy) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&task_provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&task_provider, value);
 }
 
 static void list_initialize(LIST_ENTRY *head)

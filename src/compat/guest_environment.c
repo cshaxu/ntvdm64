@@ -10,15 +10,13 @@ static DWORD project_root(PCSTR input,DWORD bytes,PCSTR root,
     DWORD offset=0;
     size_t kept=0,entry,root_bytes,total;
     PSTR copy,destination;
-    PCSTR end;
     if(!output || !output_bytes)return ERROR_INVALID_PARAMETER;
     *output=NULL;*output_bytes=0;
     if(!input || bytes<2 || input[bytes-1] || input[bytes-2] ||
         !root || !*root)return ERROR_INVALID_PARAMETER;
-    while(offset<bytes && input[offset]) {
-        end=memchr(input+offset,0,bytes-offset);
-        if(!end)return ERROR_INVALID_PARAMETER;
-        entry=(size_t)(end-(input+offset))+1u;
+    /* The final pair of NULs bounds each entry and the next start. */
+    while(input[offset]) {
+        entry=strlen(input+offset)+1u;
         if(_strnicmp(input+offset,prefix,sizeof(prefix)-1u))kept+=entry;
         offset+=(DWORD)entry;
     }

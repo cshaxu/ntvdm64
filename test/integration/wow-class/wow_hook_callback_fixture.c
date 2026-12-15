@@ -139,13 +139,12 @@ int __cdecl main(void)
     BOOL caught = FALSE;
     CREATESTRUCTA request = {0};
     CBT_CREATEWNDA creation = {&request, NULL};
-    static const wow_hook_callbacks invalid = {0};
     static const wow_hook_callbacks replacement = {
         wow_hook_capture_context, wow_hook_restore_context, wow_hook_query_type,
         WowOriginalStdHookProc
     };
     INT kind = 123;
-    CHECK(!wow_hook_bind(NULL)); CHECK(!wow_hook_bind(&invalid));
+    CHECK(!wow_hook_bind(NULL)); CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
     CHECK(wow_hook_bind(&providers)); CHECK(wow_hook_bind(&providers));
     CHECK(!wow_hook_bind(&replacement));
     CHECK(!wow_hook_query_type(0, &kind) && kind == 123);

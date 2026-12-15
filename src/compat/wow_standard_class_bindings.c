@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_standard_class_bindings.h"
 #include "wow_dialog_state_bindings.h"
@@ -11,19 +12,7 @@ static const wow_standard_class_provider *provider;
 
 BOOL WINAPI wow_standard_class_bind(const wow_standard_class_provider *value)
 {
-    const wow_standard_class_provider *previous;
-    if (!value || !value->classify || !value->name || !value->atom || !value->capture_name) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    for (unsigned i = 2; i < ARRAYSIZE(value->fnids); ++i) {
-        if (!value->fnids[i]) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&provider,
-        (PVOID)value, NULL);
-    if (previous && previous != value) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&provider, value);
 }
 
 /* Original WALIAS.H order to XP user.h ICLS order. */

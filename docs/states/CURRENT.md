@@ -13,7 +13,7 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S2, Ordinary Mode. P11 delivered. Next review WOW class, hook and task bindings. |
+| Identifier Mode | M0 T497 S2, Ordinary Mode. P12 delivered. Next review dead private adapters. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit Compat bindings and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
@@ -21,7 +21,7 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 | Reference Baseline | S1 P6 published 45240E7F, effective XP 1582 groups / 7274 lines unchanged. |
 | Files And ABI Surface | src/compat, test/compat, adapter and integration fixtures for base services, drives, DOS and WOW. Preserve external ABI, error codes and ownership. |
 | Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
-| Verification | Reconcile build consumers, paired measurements and negative cases. Cached build, publication and unit checkpoint. Targeted service, DOS, WOW and drive cases, Full at each ten-file checkpoint and closure. |
+| Verification | Reconcile build consumers, paired measurements and negative cases. Cached build, publication and unit checkpoint. Targeted service, DOS, WOW and drive cases, Full at 30 distinct production files and every S closure. |
 | Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
 | Asset Needs | Cached host build and verified publication. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Self-audit each batch and component. Count decoupling, layers, per-function complexity, redundant checks, line changes, file splits and consolidation. Report measured effects and unresolved issues. No speed claim from complexity or a microbenchmark alone. |
@@ -80,10 +80,10 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host package is
-5CED035E-6A21-4705-B215-B0A0949AFB78 ([T497 S2 P11](../etc/evidence/t497-s2-p11.md),
-1079 units, Full 37/37, 0/10 since Full).
-[P10](../etc/evidence/t497-s2-p10.md) Full F54300E1. [P9](../etc/evidence/t497-s2-p9.md) assets 4E20C5F6. [P8](../etc/evidence/t497-s2-p8.md) assets 495BC1D9. [P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Earlier Full
+VCDEX.DLL and VJOY.DLL. Current assets/release package is
+F5AC602A-032A-4B71-9A19-70D7574D4EA9 ([T497 S2 P12](../etc/evidence/t497-s2-p12.md),
+1079 units, Full 37/37, 0/30 since Full).
+[P11](../etc/evidence/t497-s2-p11.md) dual 5CED035E. [P10](../etc/evidence/t497-s2-p10.md) Full F54300E1. [P9](../etc/evidence/t497-s2-p9.md) assets 4E20C5F6. [P8](../etc/evidence/t497-s2-p8.md) assets 495BC1D9. [P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Earlier Full
 [P6](../etc/evidence/t497-s2-p6.md) 7F226662, cumulative 37/37.
 Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through

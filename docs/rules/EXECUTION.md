@@ -128,6 +128,23 @@ do not increment that count. Ordinary batches that change only tests or
 tools run only the targeted checks for the affected code. Record the
 production-file count, last Full checkpoint and exact published package.
 
+### T497 checkpoint cadence
+
+Owner update 2026-12-15, T497 only, from S2 P12 onward. Replace ten
+with **30 distinct production code files** since the last successful
+Full. Keep the counting and exclusion rules above. Every S closure
+still requires Large delivery even below 30. A qualifying Full at closure
+satisfies both obligations for the same final package.
+
+- Check each candidate with targeted compilation, relevant unit cases,
+  positive and negative controls and a baseline comparison.
+- Group related changes for an isolated cached build and complete
+  component tests. Candidates do not require individual publication.
+- At main-tree delivery use Small or Medium according to the affected
+  behavior, upgrading to Large at the threshold or S closure. Keep the
+  complete unit suite for each delivery. Record the six review areas at
+  closure and preserve each batch's evidence.
+
 ## XP guest migration delivery and test inputs
 
 Owner clarification 2026-11-28: migrating an XP-provided guest binary is not

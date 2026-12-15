@@ -11,6 +11,7 @@ int main(void)
         "WIN16DIR=O:\\package\0systemroot=incorrect\0";
     static const char expected[]="PATH=C:\\Windows\0WIN16DIR=O:\\package\0"
         "SYSTEMROOT=O:\\package\0";
+    static const char empty_root[]="SYSTEMROOT=Z:\0";
     static const char missing[]="PATH=C:\\Windows\0";
     static const char trailing[]="A=B\0\0HIDDEN=X\0";
     static const char host_root[]="C:\\fixture-host";
@@ -26,6 +27,10 @@ int main(void)
     CHECK(!memcmp(input,preserved,sizeof(input)));
     CHECK(GetEnvironmentVariableA("SYSTEMROOT",host_after,sizeof(host_after))==sizeof(host_root)-1u);
     CHECK(!strcmp(host_root,host_after));
+    HeapFree(GetProcessHeap(),0,projected);
+    CHECK(common_guest_environment_root("\0",2,"Z:\\",
+        &projected,&bytes)==0);
+    CHECK(bytes==sizeof(empty_root) && !memcmp(projected,empty_root,bytes));
     HeapFree(GetProcessHeap(),0,projected);
     CHECK(common_guest_environment_root(missing,sizeof(missing),"Z:\\",
         &projected,&bytes)==0);

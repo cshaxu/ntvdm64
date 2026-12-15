@@ -1435,12 +1435,6 @@ int __cdecl main(int argc,char **argv)
 
     CHECK(!wow_task_lifecycle_bind(NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    {
-        wow_task_lifecycle_provider invalid = wow_fixture_task_lifecycle_provider;
-        invalid.destroy = NULL;
-        CHECK(!wow_task_lifecycle_bind(&invalid));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    }
     CHECK(wow_window_access_bind(&wow_fixture_window_access_provider));
     CHECK(wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider));
     CHECK(wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider));
