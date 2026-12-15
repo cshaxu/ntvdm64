@@ -25,14 +25,7 @@ typedef HANDLE (WINAPI *compat_guest_open_provider)(LPCWSTR,DWORD,DWORD,
  * device dispatch and the OEM access retry use the same selected path. */
 HANDLE compat_guest_file_open(compat_guest_drives *,compat_guest_open_provider,
     PCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE,BOOL);
-HANDLE compat_guest_file_create(compat_guest_drives *,PCWSTR,DWORD,DWORD,
-    LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
 BOOL compat_guest_file_delete(compat_guest_drives *,PCWSTR);
-/* Create an inheritable scratch file in an existing guest directory. The
- * returned name stays in the guest namespace; the handle addresses its mapped
- * backing file. Caller closes the handle, deletes through this instance and
- * releases the name with compat_guest_drives_free. No host-temp fallback. */
-DWORD compat_guest_temp_create(compat_guest_drives *,PCWSTR,PWSTR *,HANDLE *);
 UINT compat_guest_temp_name(compat_guest_drives *,PCWSTR,PCWSTR,UINT,PWSTR);
 /* Guest DOS cross-drive/same-name rules remain with its original caller. */
 BOOL compat_guest_file_move(compat_guest_drives *,PCWSTR,PCWSTR,DWORD);

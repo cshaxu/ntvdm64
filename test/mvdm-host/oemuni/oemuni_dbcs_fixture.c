@@ -163,7 +163,7 @@ static int mapped_search_case(void)
     if(!CreateDirectoryW(backing,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",backing,ini))goto done;
     if(compat_guest_drives_open(ini,&context))goto done;
     if(!compat_guest_directory_create(context,L"C:\\\x8868",NULL))goto done;
-    file=compat_guest_file_create(context,full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    file=compat_guest_file_open(context,NULL,full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL,FALSE);
     if(file==INVALID_HANDLE_VALUE)goto done;
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
     if(compat_guest_drives_set_directory(context,L"C:\\\x8868"))goto done;

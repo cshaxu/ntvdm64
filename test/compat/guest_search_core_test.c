@@ -5,12 +5,12 @@
 #include "compat/include/guest_files.h"
 #define CHECK(x) do{if(!(x)){printf("FAIL line=%u error=%lu\n",__LINE__,GetLastError());goto done;}}while(0)
 static BOOL put(compat_guest_drives *d,PCWSTR path,char value){
-    DWORD n;BOOL ok;HANDLE f=compat_guest_file_create(d,path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    DWORD n;BOOL ok;HANDLE f=compat_guest_file_open(d,NULL,path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL,FALSE);
     if(f==INVALID_HANDLE_VALUE)return FALSE;
     ok=WriteFile(f,&value,1,&n,NULL)&&n==1;CloseHandle(f);return ok;
 }
 static BOOL get(compat_guest_drives *d,PCWSTR path,char expected){
-    DWORD n;char v;BOOL ok;HANDLE f=compat_guest_file_create(d,path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    DWORD n;char v;BOOL ok;HANDLE f=compat_guest_file_open(d,NULL,path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL,FALSE);
     if(f==INVALID_HANDLE_VALUE)return FALSE;
     ok=ReadFile(f,&v,1,&n,NULL)&&n==1&&v==expected;CloseHandle(f);return ok;
 }

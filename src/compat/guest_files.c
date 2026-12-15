@@ -17,16 +17,6 @@ PWSTR compat_guest_file_name_to_wide(LPCSTR input,UINT page)
     return output;
 }
 
-BOOL compat_guest_binary_type(compat_guest_drives *context,PCWSTR input,LPDWORD type)
-{
-    PWSTR guest=NULL,host=NULL;
-    DWORD error=compat_guest_drives_resolve(context,input,&guest,&host);
-    BOOL result=FALSE;
-    if(!error){result=GetBinaryTypeW(host,type);error=GetLastError();}
-    compat_guest_drives_free(guest);compat_guest_drives_free(host);
-    SetLastError(error);return result;
-}
-
 /* Keep the native prefix/unique-number and create-versus-name-only contract.
  * Only the directory is resolved. The returned name uses the saved guest
  * directory, never a reverse search through potentially aliased drive roots.
@@ -61,50 +51,6 @@ UINT compat_guest_temp_name(compat_guest_drives *drives,PCWSTR directory,
 done:
     compat_guest_drives_free(guest);compat_guest_drives_free(host);
     SetLastError(error);return result;
-}
-
-DWORD compat_guest_temp_create(compat_guest_drives *drives,PCWSTR directory,
-    PWSTR *guest_name,HANDLE *file)
-{
-    static volatile LONG sequence;
-    PWSTR guest=NULL,host=NULL,name=NULL,backing=NULL;
-    DWORD error,attributes,attempt;
-    size_t guest_length,host_length;
-    SECURITY_ATTRIBUTES security={sizeof(security),NULL,TRUE};
-    if(!guest_name || !file)return ERROR_INVALID_PARAMETER;
-    *guest_name=NULL;*file=INVALID_HANDLE_VALUE;
-    error=compat_guest_drives_resolve(drives,directory,&guest,&host);
-    if(error)return error;
-    attributes=GetFileAttributesW(host);
-    if(attributes==INVALID_FILE_ATTRIBUTES){error=GetLastError();goto done;}
-    if(!(attributes&FILE_ATTRIBUTE_DIRECTORY)){error=ERROR_DIRECTORY;goto done;}
-    guest_length=wcslen(guest);host_length=wcslen(host);
-    /* One optional separator, an 8.3 name, and its terminator. */
-    if(guest_length+14>32768 || host_length+14>32768){
-        error=ERROR_FILENAME_EXCED_RANGE;goto done;
-    }
-    name=HeapAlloc(GetProcessHeap(),0,(guest_length+14)*sizeof(WCHAR));
-    backing=HeapAlloc(GetProcessHeap(),0,(host_length+14)*sizeof(WCHAR));
-    if(!name || !backing){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-    error=ERROR_FILE_EXISTS;
-    for(attempt=0;attempt<256;++attempt){
-        DWORD number=((DWORD)InterlockedIncrement(&sequence)^GetCurrentProcessId()^
-            GetTickCount())&0x0fffffffu;
-        swprintf_s(name,guest_length+14,L"%ls%lsT%07lX.TMP",guest,
-            guest[guest_length-1]==L'\\'?L"":L"\\",number);
-        swprintf_s(backing,host_length+14,L"%ls%lsT%07lX.TMP",host,
-            host[host_length-1]==L'\\'?L"":L"\\",number);
-        *file=CreateFileW(backing,GENERIC_READ|GENERIC_WRITE,
-            FILE_SHARE_READ|FILE_SHARE_WRITE,&security,CREATE_NEW,
-            FILE_ATTRIBUTE_TEMPORARY,NULL);
-        if(*file!=INVALID_HANDLE_VALUE){*guest_name=name;name=NULL;error=0;break;}
-        error=GetLastError();
-        if(error!=ERROR_FILE_EXISTS && error!=ERROR_ALREADY_EXISTS)break;
-    }
-done:
-    compat_guest_drives_free(name);compat_guest_drives_free(backing);
-    compat_guest_drives_free(guest);compat_guest_drives_free(host);
-    return error;
 }
 
 /* One output convention for all guest path-returning APIs. Do not expose the
@@ -246,13 +192,22 @@ static void release_path(PWSTR host,DWORD error)
     SetLastError(error);
 }
 
+BOOL compat_guest_binary_type(compat_guest_drives *context,PCWSTR input,LPDWORD type)
+{
+    PWSTR host=host_path(context,input);
+    BOOL result;
+    if(!host)return FALSE;
+    result=GetBinaryTypeW(host,type);
+    release_path(host,GetLastError());return result;
+}
+
 HANDLE compat_guest_file_open(compat_guest_drives *context,
     compat_guest_open_provider provider,LPCWSTR name,DWORD access,DWORD sharing,
     LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file,
     BOOL dos_read_attributes)
 {
-    PWSTR guest=NULL,host=NULL;PCWSTR actual=name;
-    HANDLE result;DWORD error;
+    PWSTR host=NULL;PCWSTR actual=name;
+    HANDLE result;DWORD requested=access;
     if(!name){SetLastError(ERROR_INVALID_PARAMETER);return INVALID_HANDLE_VALUE;}
     if(context){
         typedef ULONG (NTAPI *device_name_fn)(PCWSTR);
@@ -261,36 +216,27 @@ HANDLE compat_guest_file_open(compat_guest_drives *context,
         BOOL endpoint=!_wcsicmp(name,L"CONIN$") || !_wcsicmp(name,L"CONOUT$");
         if(!device_name){SetLastError(ERROR_PROC_NOT_FOUND);return INVALID_HANDLE_VALUE;}
         if(!endpoint && ((name[0]==L'\\' && name[1]==L'\\') || !device_name(name))){
-            error=compat_guest_drives_resolve(context,name,&guest,&host);
-            compat_guest_drives_free(guest);
-            if(error){SetLastError(error);return INVALID_HANDLE_VALUE;}
+            host=host_path(context,name);
+            if(!host)return INVALID_HANDLE_VALUE;
             actual=host;
         }
     }
     /* Resolve exactly once. OEM's optional access retry targets the same file. */
     if(!provider)provider=CreateFileW;
-    result=provider(actual,dos_read_attributes && access==GENERIC_READ?
-        access|FILE_WRITE_ATTRIBUTES:access,sharing,security,disposition,flags,template_file);
-    if(result==INVALID_HANDLE_VALUE && dos_read_attributes && access==GENERIC_READ)
+    if(dos_read_attributes && access==GENERIC_READ)requested|=FILE_WRITE_ATTRIBUTES;
+    result=provider(actual,requested,sharing,security,disposition,flags,template_file);
+    if(result==INVALID_HANDLE_VALUE && requested!=access)
         result=provider(actual,access,sharing,security,disposition,flags,template_file);
-    error=GetLastError();compat_guest_drives_free(host);SetLastError(error);
-    return result;
-}
-
-HANDLE compat_guest_file_create(compat_guest_drives *drives,PCWSTR input,
-    DWORD access,DWORD sharing,LPSECURITY_ATTRIBUTES security,DWORD disposition,
-    DWORD attributes,HANDLE template_file)
-{
-    return compat_guest_file_open(drives,NULL,input,access,sharing,security,
-        disposition,attributes,template_file,FALSE);
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_file_delete(compat_guest_drives *drives,PCWSTR input)
 {
     PWSTR host=host_path(drives,input);
-    BOOL result;DWORD error;
+    BOOL result;
     if(!host)return FALSE;
-    result=DeleteFileW(host);error=GetLastError();release_path(host,error);return result;
+    result=DeleteFileW(host);
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_file_move(compat_guest_drives *drives,PCWSTR source,
@@ -311,44 +257,48 @@ BOOL compat_guest_file_move(compat_guest_drives *drives,PCWSTR source,
 BOOL compat_guest_file_attributes_set(compat_guest_drives *drives,PCWSTR input,DWORD attributes)
 {
     PWSTR host=host_path(drives,input);
-    BOOL result;DWORD error;
+    BOOL result;
     if(!host)return FALSE;
-    result=SetFileAttributesW(host,attributes);error=GetLastError();
-    release_path(host,error);return result;
+    result=SetFileAttributesW(host,attributes);
+    release_path(host,GetLastError());return result;
 }
 
 DWORD compat_guest_file_attributes_get(compat_guest_drives *drives,PCWSTR input)
 {
     PWSTR host=host_path(drives,input);
-    DWORD result,error;
+    DWORD result;
     if(!host)return INVALID_FILE_ATTRIBUTES;
-    result=GetFileAttributesW(host);error=GetLastError();release_path(host,error);return result;
+    result=GetFileAttributesW(host);
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_directory_create(compat_guest_drives *drives,PCWSTR input,
     LPSECURITY_ATTRIBUTES security)
 {
     PWSTR host=host_path(drives,input);
-    BOOL result;DWORD error;
+    BOOL result;
     if(!host)return FALSE;
-    result=CreateDirectoryW(host,security);error=GetLastError();release_path(host,error);return result;
+    result=CreateDirectoryW(host,security);
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_directory_remove(compat_guest_drives *drives,PCWSTR input)
 {
     PWSTR host=host_path(drives,input);
-    BOOL result;DWORD error;
+    BOOL result;
     if(!host)return FALSE;
-    result=RemoveDirectoryW(host);error=GetLastError();release_path(host,error);return result;
+    result=RemoveDirectoryW(host);
+    release_path(host,GetLastError());return result;
 }
 
 HANDLE compat_guest_file_find_first(compat_guest_drives *drives,PCWSTR input,
     LPWIN32_FIND_DATAW data)
 {
     PWSTR host=host_path(drives,input);
-    HANDLE result;DWORD error;
+    HANDLE result;
     if(!host)return INVALID_HANDLE_VALUE;
-    result=FindFirstFileW(host,data);error=GetLastError();release_path(host,error);return result;
+    result=FindFirstFileW(host,data);
+    release_path(host,GetLastError());return result;
 }
 
 static PWSTR directory_path(compat_guest_drives *drives,PCWSTR input)
@@ -367,19 +317,20 @@ static PWSTR directory_path(compat_guest_drives *drives,PCWSTR input)
 UINT compat_guest_drive_type(compat_guest_drives *drives,PCWSTR input)
 {
     PWSTR host=directory_path(drives,input);
-    UINT result;DWORD error;
+    UINT result;
     if(!host)return DRIVE_NO_ROOT_DIR;
-    result=GetDriveTypeW(host);error=GetLastError();release_path(host,error);return result;
+    result=GetDriveTypeW(host);
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_drive_space(compat_guest_drives *drives,PCWSTR input,
     LPDWORD sectors,LPDWORD bytes,LPDWORD available,LPDWORD total)
 {
     PWSTR host=directory_path(drives,input);
-    BOOL result;DWORD error;
+    BOOL result;
     if(!host)return FALSE;
     result=GetDiskFreeSpaceW(host,sectors,bytes,available,total);
-    error=GetLastError();release_path(host,error);return result;
+    release_path(host,GetLastError());return result;
 }
 
 BOOL compat_guest_volume_information(compat_guest_drives *drives,PCWSTR input,

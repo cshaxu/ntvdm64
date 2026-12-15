@@ -58,7 +58,8 @@ done:
 static BOOL temp_name_contract(compat_guest_drives *drives)
 {
     WCHAR first[MAX_PATH]={0},second[MAX_PATH]={0},named[MAX_PATH],short_name[MAX_PATH];
-    CHAR narrow[MAX_PATH]={0},contents[4];DWORD count;
+    CHAR narrow[MAX_PATH]={0},contents[4];DWORD count,flags;
+    SECURITY_ATTRIBUTES security={sizeof(security),NULL,TRUE};
     HANDLE writer=INVALID_HANDLE_VALUE,reader=INVALID_HANDLE_VALUE;
     BOOL result=FALSE;
     compat_guest_fs_bind(drives);
@@ -69,8 +70,9 @@ static BOOL temp_name_contract(compat_guest_drives *drives)
     CHECK(!wcscmp(named,L"C:\\sub\\scs1234.tmp"));
     CHECK(compat_fs_GetFileAttributesW(named)==INVALID_FILE_ATTRIBUTES);
     writer=compat_fs_CreateFileW(first,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
-        NULL,OPEN_EXISTING,FILE_ATTRIBUTE_TEMPORARY,NULL);
+        &security,OPEN_EXISTING,FILE_ATTRIBUTE_TEMPORARY,NULL);
     CHECK(writer!=INVALID_HANDLE_VALUE);
+    CHECK(GetHandleInformation(writer,&flags) && (flags&HANDLE_FLAG_INHERIT));
     CHECK(WriteFile(writer,"CONF",4,&count,NULL) && count==4);
     CHECK(compat_fs_GetShortPathNameW(first,short_name,MAX_PATH));
     reader=compat_fs_CreateFileW(short_name,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
@@ -87,6 +89,10 @@ static BOOL temp_name_contract(compat_guest_drives *drives)
     wcscpy_s(named,MAX_PATH,L"untouched");
     CHECK(!compat_fs_GetTempFileNameW(L"C:\\absent-temp-dir",L"scs",0,named));
     CHECK(!wcscmp(named,L"untouched"));
+    CHECK(!compat_fs_GetTempFileNameW(L"C:\\Windows",L"scs",0,named));
+    CHECK(!wcscmp(named,L"untouched"));
+    puts("scratch-host-producer-guest-name-reader-short-path-delete=PASS");
+    puts("scratch-missing-directory-no-host-fallback=PASS");
     puts("temp-name-ABI-create-name-only-short-reopen-and-missing-directory=PASS");
     result=TRUE;
 done:
@@ -96,42 +102,6 @@ done:
     if(second[0])compat_fs_DeleteFileW(second);
     if(narrow[0])compat_fs_DeleteFileA(narrow);
     compat_guest_fs_bind(NULL);
-    return result;
-}
-
-static BOOL temp_contract(compat_guest_drives *drives)
-{
-    PWSTR first=NULL,second=NULL,short_name=NULL,failed=NULL;
-    HANDLE producer=INVALID_HANDLE_VALUE,other=INVALID_HANDLE_VALUE;
-    HANDLE reader=INVALID_HANDLE_VALUE,rejected=INVALID_HANDLE_VALUE;
-    DWORD count,flags;char contents[5]={0};BOOL result=FALSE;
-    CHECK(compat_guest_temp_create(drives,L"C:\\sub",&first,&producer)==0);
-    CHECK(compat_guest_temp_create(drives,L"C:\\sub",&second,&other)==0);
-    CHECK(wcscmp(first,second) && wcsncmp(first,L"C:\\sub\\",7)==0);
-    CHECK(GetHandleInformation(producer,&flags) && (flags&HANDLE_FLAG_INHERIT));
-    CHECK(WriteFile(producer,"CONF",4,&count,NULL) && count==4);
-    CHECK(compat_guest_drives_short_path(drives,first,&short_name)==0);
-    reader=compat_guest_file_create(drives,short_name,GENERIC_READ,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-    CHECK(reader!=INVALID_HANDLE_VALUE);
-    CHECK(ReadFile(reader,contents,4,&count,NULL) && count==4 && !memcmp(contents,"CONF",4));
-    CloseHandle(reader);reader=INVALID_HANDLE_VALUE;
-    CloseHandle(producer);producer=INVALID_HANDLE_VALUE;
-    CloseHandle(other);other=INVALID_HANDLE_VALUE;
-    CHECK(compat_guest_file_delete(drives,first));
-    CHECK(compat_guest_file_delete(drives,second));
-    CHECK(compat_guest_temp_create(drives,L"C:\\Windows",&failed,&rejected)!=0);
-    CHECK(!failed && rejected==INVALID_HANDLE_VALUE);
-    puts("scratch-host-producer-guest-name-reader-short-path-delete=PASS");
-    puts("scratch-missing-directory-no-host-fallback=PASS");
-    result=TRUE;
-done:
-    if(reader!=INVALID_HANDLE_VALUE)CloseHandle(reader);
-    if(producer!=INVALID_HANDLE_VALUE)CloseHandle(producer);
-    if(other!=INVALID_HANDLE_VALUE)CloseHandle(other);
-    if(rejected!=INVALID_HANDLE_VALUE)CloseHandle(rejected);
-    compat_guest_drives_free(first);compat_guest_drives_free(second);
-    compat_guest_drives_free(short_name);compat_guest_drives_free(failed);
     return result;
 }
 
@@ -486,7 +456,6 @@ int wmain(int argc, WCHAR **argv)
         CHECK(narrow_path_contract(drives));
     } else if (!wcscmp(argv[2], L"temp")) {
         CHECK(temp_name_contract(drives));
-        CHECK(temp_contract(drives));
     } else if (!wcscmp(argv[2], L"files")) {
         CHECK(ansi_fs_contract(drives));
         CHECK(bound_fs_contract(drives));
