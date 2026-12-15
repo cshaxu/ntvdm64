@@ -1,0 +1,923 @@
+{
+  "base": "86fb21e4d",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1582,
+    "held": 210,
+    "verify": 16
+  },
+  "effective": [
+    1808,
+    8453
+  ],
+  "physical": [
+    3086,
+    33091
+  ],
+  "withTemplates": [
+    3344,
+    34380
+  ],
+  "controls": {
+    "dpmi/result.json": [
+      {
+        "profile": "msvc-x86-release",
+        "case": "base",
+        "rc": 0,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK\r\nreal TIB three adapters PASS"
+      },
+      {
+        "profile": "msvc-x86-release",
+        "case": "drop",
+        "rc": 0,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK\r\nreal TIB three adapters PASS"
+      },
+      {
+        "profile": "msvc-x86-release",
+        "case": "bad",
+        "rc": 61,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK"
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "base",
+        "rc": 0,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK\r\nreal TIB three adapters PASS"
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "drop",
+        "rc": 0,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK\r\nreal TIB three adapters PASS"
+      },
+      {
+        "profile": "msvc-x86-spc386-release",
+        "case": "bad",
+        "rc": 61,
+        "stdout": "DPMI_MONITOR_TIB_LAYOUT_OK"
+      }
+    ],
+    "user/cleanup.json": {
+      "ref": "f9fa7787856974a683bb576f497a43da0cc4cede",
+      "msvc-x86-release": {
+        "warnings": 116,
+        "identicalWarningTextAndMultiplicity": true,
+        "objectExcludingTimestamp": [
+          "baccec0d3fe749de7e590abc368911db1ad3bc100ad92b5aba8e0e4f932593ea",
+          "baccec0d3fe749de7e590abc368911db1ad3bc100ad92b5aba8e0e4f932593ea"
+        ]
+      },
+      "msvc-x86-spc386-release": {
+        "warnings": 116,
+        "identicalWarningTextAndMultiplicity": true,
+        "objectExcludingTimestamp": [
+          "0c1ac47be3fdd783e7156a8fdcd9df02330242d34e913c023476de6b0250d406",
+          "0c1ac47be3fdd783e7156a8fdcd9df02330242d34e913c023476de6b0250d406"
+        ]
+      }
+    },
+    "user/finalizer.json": {
+      "ref": "f9fa7787856974a683bb576f497a43da0cc4cede",
+      "scope": "Actual validate_hwnd, prepare_graph, finalize_control and FNID macros. Mocked graph, window state, runtime and four callbacks. No guest or GUI.",
+      "old": [
+        0,
+        "cases=864 failed=0"
+      ],
+      "new": [
+        0,
+        "cases=864 failed=0"
+      ],
+      "noRestore": [
+        1,
+        "cases=864 failed=24"
+      ],
+      "noVerify": [
+        1,
+        "cases=864 failed=16"
+      ]
+    },
+    "wow/result.json": {
+      "original": {
+        "lines": 55,
+        "rc": 0,
+        "output": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+        "sha256": "6ce1910a214af9e054e0f10c84a4be39b90b9537b5632c49e9c58f8887809e19"
+      },
+      "candidate": {
+        "lines": 47,
+        "rc": 0,
+        "output": "WOW_WINSOCK_RUNDOWN checks=386 failures=0",
+        "sha256": "b50ecf15e78cdc4b1ac22edb55cdb770b353e5336322537993a1e6434e45c6d3"
+      },
+      "no_retire": {
+        "lines": 47,
+        "rc": 1,
+        "output": "WOW_WINSOCK_RUNDOWN checks=344 failures=39",
+        "sha256": "e9ba820f0dcb300a48e375047a11be5303130e8b4f831de11756345508dfe62f"
+      },
+      "no_pin": {
+        "lines": 47,
+        "rc": 1,
+        "output": "WOW_WINSOCK_RUNDOWN checks=404 failures=36",
+        "sha256": "f1479200c82c8dbeaa04e5906ddcc6a67c7a336f35c4001961d993c1f4b429bc"
+      }
+    }
+  },
+  "checks": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "fa4dc408b7a3780ed5114149bb455d343686d73a5a8ba555acc103d6a707f3e6",
+    "src/compat/include/monitor_context.h": "93c0f7ce96feedeaa773440aa1a8a8c0e0780e2c0ffa5f0b3947176c9ebac222",
+    "src/compat/mvdm_vdm_tib.c": "381d4fb4d326a22a67ce7bca486a86fc3ddb854d88a4d8ead2ed5349f9314ae8",
+    "src/compat/mvdm_monitor_printer.c": "0a86bb23af9908a5db9aeac9e6c4fa1d64de3319aa6e1aa3fe0b37f3c1061f85",
+    "src/non-mvdm/windows/core/ntuser/client/editec.c": "e0d36dc286752b1dd3da9a34bcb815a4025f2fbe6098451ab2e015889cfa2a25",
+    "test/compat/monitor_printer_test.c": "a72b2affe2fb057ac9433c4aba89274426edcdbfd20ebd1b9c7bae9eb21d4bff",
+    "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c": "9db8953306fd5e8edd25dadba4aaec5a9289d9038fcbc5d065cbf2ff37419ce3"
+  },
+  "packageId": "E3F9648B-C81E-4364-A47A-C9F8AFD51195",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "4A532BE3A4BC7F8BFB65471436971B79963122F13E3C8B78B9E1D84A7CDA1817"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "DBBECE0FFEDE7B892DCBDC278A4D331A43FF2A4C6A4EB4AF59250FD0B77C3DB7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "89C3C149EB3CAEDD36D8F4B3CF9B18F3E2794A706D8AB887CFC74874B6B57AF1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "BB555B541FAA7697854F48358B177E5F04C84C978D451BCAD0AF8DC1DD82C7E0"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "684FB5F690D205C585DD8C3309B66F18EDBEC28D16E746C1CD53D9AB1E87A9D2"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "3F45B27ECD417FC5D3CE87CA6B106CEE3889DE24620FC65E53FE1DA6B5B59704"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "14F49AFE391D394AB5EC8CC9F35F40340ADFE05E953C58A76419995626FB8331"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "0015C9FE5070483EF9DA569A51C19F7CC09C24989A0C8A6C972858CB2AF55D8D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "DAAF6787B985E279C86768090A695884CB7572B55F4979E12DB7A23F2D326ED6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "F9D5B59B66F5AA7956799C488B9BCBAC4ED02082495AA667CB7B72610EC92882"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "D6499711BADC6961914BDA5344C0829E158AC6BA1BFA191416C101305AAB441B"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "C1AB02A2D11EA835FDD41DF667578D0E7CBB431584DA66687E5FCDF8AB8F238A"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "9129252199C5AA7F0D91BFE43C3FB3A7991B636CBE806D3E2CA494A624E12690"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "86F6C95CA69E81C2B00317C1B920F4BAA6C01BD1D5A9E5E11134FF9198F96C45"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "86F6C95CA69E81C2B00317C1B920F4BAA6C01BD1D5A9E5E11134FF9198F96C45"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "4A532BE3A4BC7F8BFB65471436971B79963122F13E3C8B78B9E1D84A7CDA1817"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "DBBECE0FFEDE7B892DCBDC278A4D331A43FF2A4C6A4EB4AF59250FD0B77C3DB7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "89C3C149EB3CAEDD36D8F4B3CF9B18F3E2794A706D8AB887CFC74874B6B57AF1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "BB555B541FAA7697854F48358B177E5F04C84C978D451BCAD0AF8DC1DD82C7E0"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "684FB5F690D205C585DD8C3309B66F18EDBEC28D16E746C1CD53D9AB1E87A9D2"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "3F45B27ECD417FC5D3CE87CA6B106CEE3889DE24620FC65E53FE1DA6B5B59704"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "14F49AFE391D394AB5EC8CC9F35F40340ADFE05E953C58A76419995626FB8331"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "0015C9FE5070483EF9DA569A51C19F7CC09C24989A0C8A6C972858CB2AF55D8D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "DAAF6787B985E279C86768090A695884CB7572B55F4979E12DB7A23F2D326ED6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "F9D5B59B66F5AA7956799C488B9BCBAC4ED02082495AA667CB7B72610EC92882"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "D6499711BADC6961914BDA5344C0829E158AC6BA1BFA191416C101305AAB441B"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "C1AB02A2D11EA835FDD41DF667578D0E7CBB431584DA66687E5FCDF8AB8F238A"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "9129252199C5AA7F0D91BFE43C3FB3A7991B636CBE806D3E2CA494A624E12690"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "86F6C95CA69E81C2B00317C1B920F4BAA6C01BD1D5A9E5E11134FF9198F96C45"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "86F6C95CA69E81C2B00317C1B920F4BAA6C01BD1D5A9E5E11134FF9198F96C45"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 5,
+      "executionMs": 1899,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2054
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9541,
+      "preparationMs": 519,
+      "executionMs": 7103,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 17321
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 26853,
+      "preparationMs": 2,
+      "executionMs": 28748,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 55754
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 50482,
+      "preparationMs": 108,
+      "executionMs": 19727,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 70461
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 44368,
+      "preparationMs": 37,
+      "executionMs": 19232,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 63852
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9028,
+      "preparationMs": 309,
+      "executionMs": 6453,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 15971
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 52566,
+      "preparationMs": 41,
+      "executionMs": 7013,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 59775
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 17291,
+      "preparationMs": 10,
+      "executionMs": 5903,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 23402
+    }
+  ],
+  "boundaries": {
+    "X00167": "Drop unused printer close forwarding. Native printer direct open is disabled. VdmPrinterDirectIoClose has no effect. Keep TIB and printer view.",
+    "X00207": "General protection and undefined instruction handling run before I/O. INT31 AL and delayed STI remain distinct.",
+    "X07760": "Two successful state operations preserve last error. Retain post-callback restore and destroyed-state validation.",
+    "X07930": "Preserve typed pointers. A pointer macro changes comma-declaration binding. COFF equality only covers current uses.",
+    "X07160": "Mark all retiring before any release. Sharing loops still needs two passes and an additional phase flag.",
+    "X06547": "Rollback is per numeric pair. XP cleanup walks all aliases and defers execute release."
+  },
+  "input95": {
+    "source": "O:\\W95C\\WINDOWS",
+    "count": 1086,
+    "override": {
+      "USER.DAT": "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037",
+      "SYSTEM.DAT": "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf",
+      "SYSTEM.INI": "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+    },
+    "tree": "a75f3d6fe130441cc0771f54f0085d5bc7159ede9cf7037bb5668302cbd38e56"
+  },
+  "full": [
+    {
+      "run": "full",
+      "elapsedMs": 471339,
+      "stages": {
+        "control": "8AC798BE-BD5C-4737-8637-D89299A2DA0E",
+        "product": "9B6FB3AD-FF3C-43F4-89CB-35ECF6F56AA4"
+      },
+      "gates": [
+        {
+          "Gate": "guest-media",
+          "StartMs": 39670,
+          "ElapsedMs": 10562,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-monitor",
+          "StartMs": 44556,
+          "ElapsedMs": 9898,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "StartMs": 44539,
+          "ElapsedMs": 26433,
+          "CleanupMs": 95,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "StartMs": 71068,
+          "ElapsedMs": 489,
+          "CleanupMs": 150,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdmd-live",
+          "StartMs": 54455,
+          "ElapsedMs": 21398,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rpc",
+          "StartMs": 71708,
+          "ElapsedMs": 22151,
+          "CleanupMs": 94,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "StartMs": 44522,
+          "ElapsedMs": 67875,
+          "CleanupMs": 92,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-gui",
+          "StartMs": 93953,
+          "ElapsedMs": 18872,
+          "CleanupMs": 94,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "StartMs": 112921,
+          "ElapsedMs": 1755,
+          "CleanupMs": 242,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "StartMs": 114918,
+          "ElapsedMs": 12163,
+          "CleanupMs": 92,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win30-enhanced",
+          "StartMs": 50239,
+          "ElapsedMs": 88578,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "StartMs": 50275,
+          "ElapsedMs": 97042,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Console-17",
+          "StartMs": 112489,
+          "ElapsedMs": 48075,
+          "CleanupMs": 90,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-install-drivers",
+          "StartMs": 75854,
+          "ElapsedMs": 87485,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "StartMs": 127174,
+          "ElapsedMs": 36928,
+          "CleanupMs": 92,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-redirector-netapi",
+          "StartMs": 163340,
+          "ElapsedMs": 36794,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "StartMs": 138821,
+          "ElapsedMs": 65696,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "StartMs": 164195,
+          "ElapsedMs": 41206,
+          "CleanupMs": 98,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Window-17",
+          "StartMs": 160655,
+          "ElapsedMs": 45489,
+          "CleanupMs": 148,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "StartMs": 205500,
+          "ElapsedMs": 4915,
+          "CleanupMs": 99,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "StartMs": 210514,
+          "ElapsedMs": 8531,
+          "CleanupMs": 90,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "StartMs": 219137,
+          "ElapsedMs": 10080,
+          "CleanupMs": 87,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos-vdd-devices",
+          "StartMs": 200135,
+          "ElapsedMs": 41687,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "patch-relocation",
+          "StartMs": 241823,
+          "ElapsedMs": 11850,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "StartMs": 229304,
+          "ElapsedMs": 32385,
+          "CleanupMs": 530,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-desktop-audio",
+          "StartMs": 147318,
+          "ElapsedMs": 118228,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "StartMs": 262220,
+          "ElapsedMs": 7381,
+          "CleanupMs": 119,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "StartMs": 269721,
+          "ElapsedMs": 8059,
+          "CleanupMs": 95,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-version",
+          "StartMs": 204518,
+          "ElapsedMs": 86095,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "mixed-batch-hooks",
+          "StartMs": 253674,
+          "ElapsedMs": 42894,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "StartMs": 277876,
+          "ElapsedMs": 20828,
+          "CleanupMs": 91,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-xms",
+          "StartMs": 290614,
+          "ElapsedMs": 20161,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-native-launch",
+          "StartMs": 296569,
+          "ElapsedMs": 29688,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "StartMs": 326258,
+          "ElapsedMs": 31778,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "fatcmp95",
+          "StartMs": 310775,
+          "ElapsedMs": 131373,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-desktop-audio",
+          "StartMs": 265547,
+          "ElapsedMs": 197918,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "StartMs": 442149,
+          "ElapsedMs": 28886,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  ],
+  "cleanedRoots": [
+    "n01E",
+    "n026",
+    "n0AE",
+    "n0AF",
+    "n117",
+    "n188",
+    "n1D1",
+    "n239",
+    "n2BA",
+    "n43F",
+    "n49D",
+    "n4E2",
+    "n7D8",
+    "n8B5",
+    "n8CA",
+    "n91F",
+    "n942",
+    "nA5D",
+    "nA66",
+    "nBE1",
+    "nBE5",
+    "nBE6",
+    "nCB2",
+    "nCE7",
+    "nD60",
+    "nD80",
+    "nE50",
+    "nE84",
+    "nFDD",
+    "q06",
+    "q89"
+  ]
+}

@@ -68,12 +68,8 @@ static void monitor_printer_view(mvdm_monitor_printer_view *view)
     view->direct = PRT_MODE_DIRECT_IO;
     view->vdd = PRT_MODE_VDD_CONNECTED;
 }
-static void monitor_printer_close(WORD adapter)
-{
-    NtVdmControl(VdmPrinterDirectIoClose, &adapter);
-}
 const mvdm_monitor_provider mvdm_original_monitor_provider = {
-    &VdmTib, monitor_printer_view, monitor_printer_close
+    &VdmTib, monitor_printer_view
 };
 #line 42
 

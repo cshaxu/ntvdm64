@@ -80,7 +80,6 @@ BOOLEAN MonitorEnablePrinterDirectAccess(WORD adapter, HANDLE handle, BOOLEAN En
     else {
 	// disabling direct i/o. reset it back to status port simulation
 	if (view.handles[adapter] == handle) {
-	    mvdm_monitor_close_printer(adapter);
 	    view.modes[adapter] = view.simulate;
 	    view.handles[adapter] = NULL;
 	    view.counts[adapter] = 0;

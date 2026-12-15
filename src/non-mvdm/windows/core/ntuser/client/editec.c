@@ -4266,16 +4266,12 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
-    if (state->fnid & FNID_CLEANEDUP_BIT) {
-        SetLastError(error);
-        return TRUE;
-    }
+    if (state->fnid & FNID_CLEANEDUP_BIT) return TRUE;
     if (state->fnid & FNID_DELETED_BIT) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
     if (!wow_window_client_prepare_graph(window)) return FALSE;
-    SetLastError(error);
     provider = wow_control_original_provider();
     if (fnid == FNID_EDIT) (void)provider->edit_w(window, 0x0070, 0, 0);
     else if (fnid == FNID_COMBOBOX) (void)provider->combo_w(window, 0x0070, 0, 0);

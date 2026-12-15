@@ -680,3 +680,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P166
 
 [Mouse requests](../etc/evidence/t495-s17-p166.md) use one active-route query. Effective 1808 / 8461. Assets 62F65094, 1079 units and eight files since P157 Full.
+
+## Reopened P167
+
+[Printer and USER](../etc/evidence/t495-s17-p167.md) drop redundant dispatch and error restores. Effective 1808 / 8453. Dual E3F9648B, 1079 units and Full 37/37.

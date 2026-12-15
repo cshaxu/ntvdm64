@@ -11,8 +11,6 @@ static BYTE modes[port_count], buffers[port_count][stride];
 static WORD ports[port_count], counts[port_count];
 static HANDLE handles[port_count];
 static PUCHAR state, control, status, host_state;
-static unsigned close_calls;
-static WORD closed_adapter;
 static int tib_token, other_token;
 
 static void printer_view(mvdm_monitor_printer_view *view)
@@ -21,12 +19,6 @@ static void printer_view(mvdm_monitor_printer_view *view)
         &state, &control, &status, &host_state, ports, counts, handles, modes,
         &buffers[0][0], stride, no_simulation, simulated, direct, vdd
     };
-}
-
-static void close_printer(WORD adapter)
-{
-    ++close_calls;
-    closed_adapter = adapter;
 }
 
 static DWORD WINAPI verify_thread_binding(void *parent)
@@ -40,8 +32,8 @@ static DWORD WINAPI verify_thread_binding(void *parent)
 
 int main(void)
 {
-    static const mvdm_monitor_provider provider = {&tib_token, printer_view, close_printer};
-    static const mvdm_monitor_provider other = {&other_token, printer_view, close_printer};
+    static const mvdm_monitor_provider provider = {&tib_token, printer_view};
+    static const mvdm_monitor_provider other = {&other_token, printer_view};
     WORD inputs[port_count] = {0x378, 0x278, 0x3bc};
     BYTE state_data[port_count] = {0}, control_data[port_count] = {0};
     BYTE status_data[port_count] = {0}, host_data[port_count] = {0};
@@ -69,10 +61,12 @@ int main(void)
     CHECK(MonitorEnablePrinterDirectAccess(1, handle, TRUE));
     CHECK(modes[1] == direct && handles[1] == handle);
     CHECK(MonitorPrinterWriteData(1, 0x5a) && buffers[1][0] == 0x5a && counts[1] == 1);
-    CHECK(!MonitorEnablePrinterDirectAccess(1, NULL, FALSE) && close_calls == 0);
+    SetLastError(0x44aa);
+    CHECK(!MonitorEnablePrinterDirectAccess(1, NULL, FALSE));
+    CHECK(GetLastError() == 0x44aa && handles[1] == handle && modes[1] == direct && counts[1] == 1);
     CHECK(MonitorEnablePrinterDirectAccess(1, handle, FALSE));
-    CHECK(close_calls == 1 && closed_adapter == 1 && !handles[1] &&
-        !counts[1] && modes[1] == simulated);
+    CHECK(GetLastError() == 0x44aa && !handles[1] && !counts[1] && modes[1] == simulated);
+    CHECK(buffers[1][0] == 0x5a);
 
     thread = CreateThread(NULL, 0, verify_thread_binding, teb, 0, NULL);
     CHECK(thread);

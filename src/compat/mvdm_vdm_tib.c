@@ -8,7 +8,7 @@ static const mvdm_monitor_provider *monitor;
 BOOL mvdm_monitor_bind_provider(const mvdm_monitor_provider *provider)
 {
     if (!provider || !provider->tib || !provider->printer_view ||
-            !provider->printer_close || (monitor && monitor != provider)) {
+            (monitor && monitor != provider)) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
@@ -24,11 +24,6 @@ BOOL mvdm_monitor_get_printer(mvdm_monitor_printer_view *view)
     }
     monitor->printer_view(view);
     return TRUE;
-}
-
-void mvdm_monitor_close_printer(WORD adapter)
-{
-    monitor->printer_close(adapter);
 }
 
 int mvdm_monitor_bind_current_thread(void)
