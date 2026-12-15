@@ -48,7 +48,7 @@ const results = await withShortSetupStage(async stage => {
     const installedPatch = path.join(target, 'PATCH');
     assert.equal(fs.readFileSync(path.join(installedPatch, 'ROOT.DOS'), 'utf8').trim().toLowerCase(), guest.toLowerCase());
     assert.match(fs.readFileSync(systemIni, 'utf8'), /^mouse\.drv=mouse\.drv\s*$/im);
-    for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL', 'WIN.CMD', 'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'tmrcmp98.386', 'TMRCMP98.DLL']) {
+    for (const name of ['W9XFAT.SYS', 'W9XFAT.DLL', 'WIN.CMD', 'w9xcore.sys', 'w9xcore.386', 'w9xlfn.386', 'W9XLFN.DLL', 'w9xtimer.386', 'W9XTIMER.DLL']) {
         assert.equal(hashFile(path.join(installedPatch, name)), hashFile(path.join(patch, name)), 'Target payload differs: ' + name);
     }
     assert(!fs.existsSync(path.join(patch, 'TEMP/setup-before-C.txt')), 'Obsolete automatic drive scan ran');

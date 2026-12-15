@@ -4,6 +4,10 @@
 tools/win30-setup/*.CMD text eol=crlf
 tools/win31-setup/*.CMD text eol=crlf
 tools/win95-setup/*.CMD text eol=crlf
+tools/common/drvcfg.cmd text eol=crlf
+# Keep Windows driver build script bytes stable across worktrees and receipts.
+tools/build/addon/w9x*/build.cmd text eol=crlf
+src/addon/win9x-drv/*/build.cmd text eol=crlf
 tools/win101-setup/APPLY.CMD text eol=crlf
 tools/reapply-win95-test-launch.cmd text eol=crlf
 

@@ -40,7 +40,7 @@ try {
         DriverImage: path.join(release, 'MLTITASK.386'), InstanceDriver: path.join(release, 'INSIGNIA.386') });
     for (const file of [...logs, 'INSPECT.TAG', 'APPS.TAG']) fs.rmSync(path.join(patch, file), { force: true });
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, task,
-        path.join(release, 'compat95.sys'), 'compat95.sys', probe, 'MENU95.EXE'], out, 'stage-inputs.txt');
+        path.join(release, 'w9xcore.sys'), 'w9xcore.sys', probe, 'MENU95.EXE'], out, 'stage-inputs.txt');
     await runGuestCommand('select-guest-launch', [destination, task, '95', '0', '0', 'install'], out, 'select.txt');
     const system = path.join(destination, 'SYSTEM.INI');
     const win = path.join(destination, 'WIN.INI');

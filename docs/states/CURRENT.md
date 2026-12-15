@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S10** — Check merged diagnostics after the Me directory repair.
+**Active: M0 T498 S11** — Review the released set on all three operating systems.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,13 +15,13 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S10, Ordinary Mode, independent codex/win9x-drivers-s10 worktree. |
+| Identifier Mode | M0 T498 S11, Ordinary Mode, independent codex/win9x-drivers-s10 worktree. |
 | Parallel Task Reservation | M0 T497 S2 active on main at 5624e1b5ba, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
 | Admission And Approval | Owner directed T498 to keep the ten released drivers and fix Me before the eight-file switch. |
-| Objective | P2 verify Win16 diagnostics against the repaired ten-file baseline before cutover. |
+| Objective | Compare the eight released images with the separate baseline and complete six quality reviews. |
 | Non-goals | No unqualified package switch, shared host publication, physical disk access or changes to user files. |
-| Reference Baseline | Previous delivery c4ecbcd086. |
+| Reference Baseline | Previous delivery 9f893ec91d. |
 | Files And ABI Surface | Driver and Setup consumers, protected-mode diagnostics, CCPU guest observation and DOS exit fixtures. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
 | Verification | Compare merged and separate drivers on private copies, verify active host and addon inputs. |
@@ -29,11 +29,15 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 | Asset Needs | Isolated copies, verified host with matching worker MAP, original guest inputs. |
 | Reporting Requirements | Document ABI, identities, complexity, operation tables and unverified profiles. |
 | Stop Conditions | Unverified host identity, loss of isolation or proposed change outside the identified owner. |
-| Exit Criteria | Prove the core obligations before the switch. Preserve the separate release and document blockers if they fail. |
+| Exit Criteria | Verify deployment and guest evidence, record limits and retire temporary copies. |
 | Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
 | Similar-Issue Sweep | Inspect related acquisition and failure paths and matching fixtures. |
 
 The rebase preserves [T497 S1](../history/m0-t497-s1-closure.md) and the [S4 withdrawal](../etc/evidence/t497-s4-withdrawal.md) on main. Earlier evidence refers to commits on codex/win9x-drivers.
+
+## S10 Closure Record
+
+[Eight-file cutover](../etc/evidence/t498-s10-cutover.md) records P3 publication and deployment tests.
 
 [Me directory tables](../etc/evidence/t498-s10-me-cds.md) records the P2 investigation.
 

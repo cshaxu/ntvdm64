@@ -16,8 +16,8 @@ export function bootLogoSampler(executable, at) {
     const addresses = new Map([...map.matchAll(/^[ \t]*[0-9a-f]+:[0-9a-f]+[ \t]+(\S+)[ \t]+([0-9a-f]+)[ \t]/gmi)]
         .map(([, name, address]) => [name, parseInt(address, 16)]));
     const layout = JSON.parse(fs.readFileSync(at('layout.json'), 'utf8'));
-    const listing = fs.readFileSync(at('compat95.lst'), 'utf8');
-    const driver = fs.readFileSync(at('compat95.sys'));
+    const listing = fs.readFileSync(at('w9xcore-sys.lst'), 'utf8');
+    const driver = fs.readFileSync(at('w9xcore.sys'));
     const offsets = driverFields.map((label, index) => {
         const match = listing.match(new RegExp('^[ \\t]*\\d+[ \\t]+([0-9a-fA-F]{8})[ \\t]+\\S+[ \\t]+.*?\\b' +
             label + '\\s+' + (index < 2 ? 'db' : 'dw') + '\\b', 'm'));

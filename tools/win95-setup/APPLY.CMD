@@ -8,7 +8,7 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 set "PAYLOAD=%~dp0..\..\assets\release"
 for %%I in ("%PAYLOAD%") do set "PAYLOAD=%%~fI"
 for %%F in (SETUP.EXE) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
-set "FILES=HASH.EXE PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM KRNLEXEC.SYS compat95.sys INSIGNIA.386 MLTITASK.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL tmrcmp98.386 TMRCMP98.DLL FATCMP95.SYS FATCMP95.DLL"
+set "FILES=HASH.EXE PIF.EXE INI.EXE LOCALE.EXE NLSSET.COM KRNLEXEC.SYS w9xcore.sys INSIGNIA.386 MLTITASK.386 w9xcore.386 w9xlfn.386 W9XLFN.DLL w9xtimer.386 W9XTIMER.DLL W9XFAT.SYS W9XFAT.DLL"
 for %%F in (winlogo.exe CAB.EXE COMMAND.COM MOUSE.DRV %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
 for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
 for %%F in ("%~dp0WIN.CMD" "%~dp0..\common\DRVCFG.CMD") do if not exist "%%~F" exit /b 2
@@ -29,6 +29,7 @@ for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
 for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail
 copy /b "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b "%~dp0..\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || goto fail
+for %%F in (w9xcore.sys w9xcore.386 W9XFAT.SYS W9XFAT.DLL w9xlfn.386 W9XLFN.DLL w9xtimer.386 W9XTIMER.DLL) do call :seal %%F || goto fail
 >"%PATCH%\CABORIG.TXT" type nul
 >"%PATCH%\CABNEW.TXT" type nul
 for /d %%G in ("%WORK%\sets\*") do for %%F in ("%%~fG\*.CAB") do call :record "%%~fF" || goto fail
@@ -46,6 +47,10 @@ for /f "usebackq tokens=2 delims=|" %%F in ("%PATCH%\CABNEW.TXT") do (
 echo Cabinet media prepared. Original cabinets are preserved beside each file as .BAK.
 echo Run PATCH\SETUP.CMD without a media-path argument; it prepares the installed PATCH after file copying.
 exit /b 0
+:seal
+call :hash "%PATCH%\%1" || exit /b 1
+>>"%PATCH%\W9XSET.TXT" echo %1 %DIGEST%
+exit /b %errorlevel%
 :record
 call :hash "%TARGET%\%~nx1" || exit /b 1
 set "ORIGINAL=%DIGEST%"

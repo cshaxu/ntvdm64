@@ -42,9 +42,9 @@ try {
             const selection = dosonly === 0 && multitask === 0 ? ['install'] : ['select', '', name];
             await runGuestCommand('select-guest-launch', [install, out, '95', String(dosonly), String(multitask), ...selection],
                 out, name + '-select.log');
-            const adapter = guest('PATCH/rmmcmp95.386');
+            const adapter = guest('PATCH/w9xcore.386');
             const adapterHash = hashFile(adapter);
-            assert.equal(adapterHash, hashFile(path.join(release, 'rmmcmp95.386')));
+            assert.equal(adapterHash, hashFile(path.join(release, 'w9xcore.386')));
             const runtime = log(name);
             const matrix = await runPreparedWindowsDesktop({ PackageRoot, InstallRoot: install, Observer: observer, OutputRoot: runtime,
                 Case: '386-dosonly' + dosonly, Windows95: true, WindowsProbeImage: image, TimeoutMs: 90000 });

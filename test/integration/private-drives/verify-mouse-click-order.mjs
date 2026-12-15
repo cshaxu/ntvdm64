@@ -24,7 +24,7 @@ writeJson(out('inputs.json'), [probe, hook, surface, witness].map(digest));
 const controller = new AbortController();
 let completed = false;
 const observation = runSetupStage2({
-    InstalledRoot, PackageRoot, CompatDriver: path.join(repo, 'assets/release/compat95.sys'),
+    InstalledRoot, PackageRoot, CompatDriver: path.join(repo, 'assets/release/w9xcore.sys'),
     WitnessExe: witness, PackageProfile: true, SourcePackage: true, IgnoreSerialWarnings: true,
     ManualWitness: true, Relaunch: true, DosMode, OutputRoot: runRoot, TimeoutMs: '420000'
 }, { signal: controller.signal }).then(value => ({ value }), error => ({ error })).finally(() => { completed = true; });
