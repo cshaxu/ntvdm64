@@ -8,8 +8,8 @@ import { requirePrivateDesktop, saveRuntimeManifest } from '../observation/runti
 const started = performance.now();
 const { PackageRoot, Driver, OutputRoot } = fixtureOptions(['PackageRoot', 'Driver', 'OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
-const probe = path.join(repo, 'build/.ninja/addon/compat95-tests/DOSVER.COM');
-const exec = path.join(repo, 'build/.ninja/addon/compat95-exec-test/DOSEXEC.COM');
+const probe = path.join(repo, 'build/.ninja/addon/w9xcore-sys-tests/DOSVER.COM');
+const exec = path.join(repo, 'build/.ninja/addon/w9xcore-sys-exec-test/DOSEXEC.COM');
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const rows = [];
 const baseline = new Map();
@@ -35,7 +35,7 @@ for (const mode of modes) {
             fs.copyFileSync(probe, path.join(stage, 'tests', name));
         }
         if (mode !== 'native') {
-            const driver = path.join(binary, 'compat95.sys');
+            const driver = path.join(binary, 'w9xcore.sys');
             fs.copyFileSync(Driver, driver);
             if (mode === 'duplicate') {
                 const setver = path.join(binary, 'SETVER.EXE');

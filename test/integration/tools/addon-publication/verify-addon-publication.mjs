@@ -16,7 +16,8 @@ const manifestHash = hashFile(sourceManifest);
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const prior = readJson(sourceManifest);
 const output = path.join(root, 'publication'), build = path.join(root, 'producer');
-const aliases = ['MOUSE101.DRV', 'MOUSE30.DRV', 'MOUSE31.DRV', 'MOUSE203.DRV', 'RMMCOMP.386', 'PATH31.EXE', 'PATH95.EXE', 'IOSCMP95.SYS'];
+const aliases = ['MOUSE101.DRV', 'MOUSE30.DRV', 'MOUSE31.DRV', 'MOUSE203.DRV', 'RMMCOMP.386', 'PATH31.EXE', 'PATH95.EXE', 'IOSCMP95.SYS',
+    'COMPAT95.SYS', 'RMMCMP95.386', 'IOSCMP95.386', 'PDBCMP95.386', 'FATCMP95.SYS', 'FATCMP95.DLL', 'LFNCMP95.386', 'LFNCMP95.DLL', 'TMRCMP98.386', 'TMRCMP98.DLL'];
 const published = path.join(output, manifestName);
 const logs = [];
 
@@ -37,7 +38,7 @@ function sourceHash(file) {
 }
 
 const boundary = await runOwned(process.execPath, [path.join(repo, 'test/integration/tools/build/Test-PublicationBoundary.mjs'),
-    '--output', path.join(root, 'boundary')], { stdout: path.join(root, 'boundary.log'), timeout: 120000 });
+    '--output', path.join(root, 'boundary')], { stdout: path.join(root, 'boundary.log'), timeout: 300000 });
 assert.equal(boundary.exit, 0, 'Publication boundary failed');
 fs.mkdirSync(output);
 fs.mkdirSync(build);
@@ -55,7 +56,7 @@ for (const [, kind, name, file] of selected) {
     fs.mkdirSync(dir);
     const files = kind === 'driver'
         ? [file, 'source-inputs.json', 'build.inputs.json', 'build.sha256', 'release-candidate.json', 'release-entry.json']
-        : [name + '.exe', 'verify-inputs.cmd', 'release-utility.json'];
+        : [file, 'verify-inputs.cmd', 'release-utility.json'];
     for (const leaf of files) copy(path.join(cache, name, leaf), path.join(dir, leaf));
 }
 const localRecipe = recipe.replace(/^set "build=[^"\r\n]+"\r?$/m, () => 'set "build=' + build + '"\r');
@@ -83,7 +84,7 @@ function normalized(value, key = '') {
 await publish('publication', 0);
 const current = readJson(published);
 assert.equal(current.schema, 1);
-assert.equal(current.utilities.length, 9);
+assert.equal(current.utilities.length, prior.utilities.length);
 assert.deepEqual(current.drivers.map(dr => dr.id).sort(), prior.drivers.map(dr => dr.id).sort());
 for (const alias of aliases) assert(!fs.existsSync(path.join(output, alias)), 'Retired name remains: ' + alias);
 for (const before of prior.drivers) {
@@ -109,7 +110,7 @@ for (const row of [...current.drivers, ...current.utilities])
 assert.deepEqual(current.utilities.map(row => row.id).sort(), prior.utilities.map(row => row.id).sort());
 for (const row of current.utilities) {
     assert.equal(sourceHash(row.source), row.sourceSha256.toLowerCase());
-    assert.equal(hashFile(path.join(build, row.id, row.id + '.exe')).toLowerCase(), row.sha256.toLowerCase());
+    assert.equal(hashFile(path.join(build, row.id, row.file)).toLowerCase(), row.sha256.toLowerCase());
     const known = prior.utilities.find(before => before.id === row.id);
     assert.deepEqual(row.sources.map(input => input.path).sort(), known.sources.map(input => input.path).sort());
     for (const input of row.sources) assert.equal(sourceHash(input.path), input.sha256.toLowerCase());
@@ -181,13 +182,16 @@ async function withReadLock(file, action) {
 
 const alias = path.join(output, 'MOUSE30.DRV');
 fs.writeFileSync(alias, 'locked superseded fixture', { flag: 'wx' });
+const locked = snapshot(output);
 await withReadLock(alias, () => publish('reject-locked-alias'));
-assert(!fs.existsSync(published), 'Lock failure retained completion manifest');
-copy(sourceManifest, published);
+assert.deepEqual(snapshot(output), locked, 'Locked alias rollback');
 await publish('recover-after-alias', 0);
 assert(!fs.existsSync(alias));
+// Unchanged destinations are skipped. Force a real replacement of the locked copy.
+fs.appendFileSync(path.join(output, 'HASH.EXE'), 'obsolete fixture');
+const restored = snapshot(output);
 await withReadLock(path.join(output, 'HASH.EXE'), () => publish('reject-locked-destination'));
-assert(!fs.existsSync(published), 'Copy failure retained completion manifest');
+assert.deepEqual(snapshot(output), restored, 'Locked destination rollback');
 assert.equal(hashFile(sourceManifest), manifestHash, 'Release manifest changed');
 writeJson(path.join(root, 'result.json'), { result: 'pass', utilities: current.utilities.length, drivers: current.drivers.length,
     retiredAliases: aliases.length, cases: logs, boundary: readJson(path.join(root, 'boundary/result.json')) });

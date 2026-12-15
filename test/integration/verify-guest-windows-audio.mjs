@@ -105,9 +105,9 @@ function verifyWin95Drivers() {
     assert(dword(28) && dword(32), 'IOS caller or previous table missing');
     assert.deepEqual([dword(40), dword(44), dword(48)], [0x50424450, 63, 0], 'PDB initialization incomplete or faulted');
     assert(dword(52) > 0, 'PDB PSP service calls not witnessed');
-    const images = ['rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL', 'insignia.386'].map(name => {
+    const images = ['w9xcore.386', 'w9xlfn.386', 'W9XLFN.DLL', 'insignia.386'].map(name => {
         const sha256 = hashFile(path.join(patch, name));
-        const expectedRoot = LfnAddonRoot && ['lfncmp95.386', 'LFNCMP95.DLL'].includes(name) ? LfnAddonRoot : release;
+        const expectedRoot = LfnAddonRoot && ['w9xlfn.386', 'W9XLFN.DLL'].includes(name) ? LfnAddonRoot : release;
         assert.equal(sha256, hashFile(path.join(expectedRoot, name)), 'Wrong staged driver: ' + name);
         return { name, sha256 };
     });
@@ -162,7 +162,7 @@ try {
     if (LfnAddonRoot) {
         assert(windows95, 'LFN candidate input is only valid for the Windows 95 gate');
         const lfnRoot = fs.realpathSync(LfnAddonRoot);
-        const files = ['lfncmp95.386', 'LFNCMP95.DLL'];
+        const files = ['w9xlfn.386', 'W9XLFN.DLL'];
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, copy.Task,
             ...files.flatMap(name => [path.join(lfnRoot, name), name])], out, 'lfn-candidate-staging.txt');
         writeJson(path.join(out, 'lfn-candidate-inputs.json'), files.map(name => {

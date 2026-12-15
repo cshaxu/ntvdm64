@@ -136,7 +136,7 @@ that put the return address exactly on a page boundary. The site guard
 rejects such a caller correctly. Rebuilt the instruction fixtures.
 RMM and core passed directly. node test/addon/verify-units.mjs
 with a fresh output root passed all 34 groups in 84486 ms.
-See [RMM tests](../../../test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c).
+See [RMM tests](../../../test/addon/win9x-drv/w9xcore/386/rmm-machine-test.c).
 
 ## Parallel DOS regression, first revision
 
@@ -204,4 +204,18 @@ Published the separate image under the original ten-file contract through
 PublishTransaction.cmake. Only RMMCMP95.386 and the addon manifest changed.
 Verified all published hashes and ran verify-baseline.mjs. Seven identical
 images, three VDDs differing only at both PE timestamp fields. The merged
-prototype is outside the release. Further diagnostic comparisons required.
+prototype is outside the release. Diagnostic comparison follows.
+
+## Paired diagnostic check
+
+Used the same isolated host and S4 Win16 queries with the two reduced
+images verified by digest. RMMC 1/1, TSRA 1 with one publication and
+PDBP 63 with zero faults in each run. PSP counts follow.
+
+| Guest | Separate | Core |
+| --- | ---: | ---: |
+| 95 | 1983 | 2074 |
+| 98 | 4240 | 4236 |
+| ME | 7633 | 8086 |
+
+Both Win95 cases used the S2 responses. Removed all six stages and verified protected input hashes.

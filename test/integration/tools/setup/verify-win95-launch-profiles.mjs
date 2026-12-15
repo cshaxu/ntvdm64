@@ -101,10 +101,10 @@ await withShortSetupStage(async stage => {
         const nt = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(!/SETVER\.EXE/i.test(nt), 'Obsolete SETVER configuration');
         assert.equal(/^dosonly\s*$/im.test(nt), dosOnly === 1, 'Wrong DOSONLY value');
-        for (const name of ['PDBCMP95.386', 'KRNLEXEC.SYS', 'ioscmp95.386']) {
+        for (const name of ['W9XCORE.SYS', 'KRNLEXEC.SYS', 'W9XLFN.DLL']) {
             assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)), 'Released payload differs: ' + name);
         }
-        for (const driver of ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386']) {
+        for (const driver of ['INSIGNIA.386', 'MLTITASK.386', 'w9xcore.386']) {
             const installed = path.join(patch, driver);
             assert.equal(hashFile(installed), hashFile(path.join(release, driver)), 'Released driver differs: ' + driver);
             assert(line(system(), 'device=C:\\WINDOWS\\PATCH\\' + driver), 'Wrong selected driver state: ' + driver);

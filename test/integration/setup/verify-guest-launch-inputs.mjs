@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const drivers = ['rmmcmp95.386', 'compat95.sys', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL'];
+const drivers = ['w9xcore.386', 'w9xcore.sys', 'w9xtimer.386', 'W9XTIMER.DLL', 'w9xlfn.386', 'W9XLFN.DLL'];
 const enhanced = ['INSIGNIA.386', 'MLTITASK.386'];
 const helper = path.join(repo, 'build/.ninja/build-tools/prepare-test-inputs.cmd');
 assert(fs.statSync(helper).isFile(), 'Existing prepare-test-inputs helper is required');
@@ -20,7 +20,7 @@ fs.writeFileSync(at('tools/common/drvcfg.cmd'), 'fixture driver config\r\n');
 // The copied launcher ends at the preparation boundary.
 fs.writeFileSync(at('tools/win95-setup/WIN.CMD'), '@echo off\r\nexit /b 0\r\n');
 const published = name => fs.writeFileSync(path.join(release, name), 'published:' + name);
-for (const name of [...drivers, 'PIF.EXE', 'INI.EXE', 'KRNLEXEC.SYS']) published(name);
+for (const name of [...drivers, 'PIF.EXE', 'INI.EXE', 'KRNLEXEC.SYS', 'LOCALE.EXE', 'NLSSET.COM']) published(name);
 
 const rows = [];
 for (const name of ['success', ...drivers, 'wrong-owner']) {

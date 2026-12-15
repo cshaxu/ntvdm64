@@ -4,7 +4,7 @@
 
 1. Copy the supplied flat Windows 95, 98 or Me installation media into an isolated
    directory. Like win101/203/30/31-setup, this package uses host paths directly;
-   host file operations and the explicitly supplied guest Windows path remain separate. FATCMP95 still
+   host file operations and the explicitly supplied guest Windows path remain separate. W9XFAT still
    uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD` and enter the media-copy directory.
    Built payloads come from assets/release. When no CAB supplies VMD.VXD,
@@ -23,7 +23,7 @@
 
 Setup always supplies `/IS`, at the owner's request, to skip ScanDisk.
 Installed WIN.CMD requests 48 MiB of XMS for all three systems.
-COMPAT95.SYS reads the installed VMM32.VXD version before WININIT and
+W9XCORE.SYS reads the installed VMM32.VXD version before WININIT and
 uses Windows' startup notification for later console agents. The DOS
 versions are 7.00 for Windows 4.00, 7.10 for 4.10 and 8.00 for 4.90. This lets IE4's
 first-login console helper start without adding a version-selection prompt or
@@ -81,7 +81,7 @@ WIN.CMD (the installed-launcher template), DRVCFG.CMD and recovery metadata
 remain alongside it. UNAPPLY.CMD is the media recovery entry, not an installation
 step. Setup removes its temporary CONFIG.NT, AUTOEXEC.NT and SETUP.PIF
 only after the installed PATCH is ready. An incomplete handoff leaves the
-launch profile available for diagnosis. Logs and unrelated TEMP files are preserved. SETUP loads FATCMP95 and launches original FORCEDOS with `run16 --wait`.
+launch profile available for diagnosis. Logs and unrelated TEMP files are preserved. SETUP loads W9XFAT and launches original FORCEDOS with `run16 --wait`.
 APPLY.CMD, SETUP.CMD, WIN.CMD and UNAPPLY.CMD take no arguments.
 Unsupported arguments are rejected before file operations. Tests supply
 interactive input and an owned fake launcher; there is no preparation-only mode.
@@ -91,7 +91,7 @@ on the host, then explicitly asks for its guest DOS path. The launcher code rema
 original Setup may disconnect it during restart. The explicit target must
 contain WININIT.EXE, WININIT.INI, WIN.COM, COMMAND.COM and SYSTEM.INI before deployment.
 An empty or incomplete target is rejected. The same configuration routine
-writes PATCH there, including the FATCMP95 pair. No host-volume log scan,
+writes PATCH there, including the W9XFAT pair. No host-volume log scan,
 mapping-table duplication, InstallDir inference or Run16 query is used.
 The user supplies the guest path; no registry reader or WINPATH tool is used.
 For example, host O:\drivec98\WINDOWS may be guest C:\WINDOWS.
@@ -106,7 +106,7 @@ Missing, commented, ambiguous and custom bindings are left alone. The CAB replac
 therefore stays at SYSTEM\MOUSE.DRV with mouse.drv=mouse.drv; no second mouse
 copy or redirection is installed in PATCH.
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts
-WIN.COM. It does not need a setup-specific option. COMPAT95 supplies the
+WIN.COM. It does not need a setup-specific option. W9XCORE.SYS supplies the
 bounded DOS-version compatibility; SETVER and INIT95 are not required.
 
 ## Delivery and evidence
@@ -128,7 +128,7 @@ entry. Final guest qualification must exercise source SETUP.CMD and target
 WIN.CMD with the same recorded package.
 
 BIOS boot, full writable FAT metadata and VFAT long-name sector entries remain
-outside FATCMP95's supported scope. Its SYS rejects sector requests when its
+outside W9XFAT's supported scope. Its SYS rejects sector requests when its
 backend cannot initialize; it offers no protection if it was never loaded.
 
 ## Existing installations
@@ -142,11 +142,11 @@ its cabinets; it does not remove an installed Windows PATCH.
 
 ## Long filenames
 
-The package carries COMPAT95.SYS, LFNCMP95.386 and LFNCMP95.DLL together.
-APPLY places them in the media PATCH; SETUP's installed-directory step copies the trio and registers LFNCMP95.386 in [386Enh].
+W9XCORE.SYS registers W9XLFN.DLL for W9XLFN.386.
+APPLY places them in the media PATCH; SETUP's installed-directory step copies the whole set and registers W9XLFN.386 in [386Enh].
 Reapplying leaves one registration, before the other package VxDs, preserving the qualified S17 loading order. Both DOSONLY settings retain
 LFN support. WIN.CMD prepends the installed host PATCH to its child PATH so
-the existing VDD loader can find LFNCMP95.DLL, even without FATCMP95. It rejects
+the existing VDD loader can find W9XLFN.DLL, even without W9XFAT. It rejects
 missing members before changing the launch profile. No additional user choice,
 configuration file or Run16 option is introduced.
 
@@ -155,7 +155,7 @@ installation media only, including the originally replaced cabinets.
 Original Windows core binaries are not replaced by these LFN adapters.
 No LFN files are inserted into the original cabinets, O:/WINNT or winnt.zip.
 
-The installed PATCH includes TMRCMP98.386 and TMRCMP98.DLL for both Win95 and
+The installed PATCH includes W9XTIMER.386 and W9XTIMER.DLL for both Win95 and
 Win98. WIN.CMD enables the VTD high-resolution clock adapter; its DLL stays in
 PATCH and uses the existing VDD loader. Host PIT/IRQ0 scheduling is unchanged.
 
@@ -190,8 +190,23 @@ failures stop staging.
 If WINBOOT.SYS supplies no usable image, preparation continues without
 creating LOGO.SYS. Otherwise APPLY stages the original bytes in PATCH and
 SETUP copies them to the installed Windows/PATCH directory. WIN enables
-COMPAT95 display and handoff with /LOGO only when that file exists.
+W9XCORE.SYS display and handoff with /LOGO only when that file exists.
 The driver uses the same 320x400 indexed BMP contract for all three media,
 including the two trailing padding bytes on the Windows 98 sample.
 No artwork is shipped in assets/release and installed IO.SYS is untouched.
 UNAPPLY removes generated media artwork with the other owned payloads.
+
+## Windows 9x package identity
+
+The four pairs are W9XCORE.SYS / W9XCORE.386, W9XFAT.SYS / W9XFAT.DLL,
+W9XLFN.386 / W9XLFN.DLL and W9XTIMER.386 / W9XTIMER.DLL. W9XCORE.386
+runs the RMM, IOS and CurrentPDB handlers in that order. Keep the original
+device names inside the drivers. The host still loads the VDDs from PATCH.
+
+APPLY records the eight media hashes in W9XSET.TXT. SETUP checks them before
+starting DOS. During installed configuration, PREPARE holds staged files and
+previous owned entries until the final SYSTEM.INI move. A failed move rolls
+the replacement back. The launcher refuses incomplete and mixed directories.
+After a hard interruption, inspect PREPARE and its old subdirectory before
+retrying. Unknown same-name files require review. Preserve unrelated files
+and guest settings. UNAPPLY operates on prepared media only.

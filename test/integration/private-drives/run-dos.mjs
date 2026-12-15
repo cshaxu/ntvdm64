@@ -212,17 +212,17 @@ export async function runPrivateDos(input) {
                         .map(row => ({ relative: row.path, sha256: hashFile(row.full), bytes: row.bytes })));
                 }
                 if (SetupVdd) {
-                    fs.copyFileSync(SetupVdd, path.join(binary, 'FATCMP95.DLL'));
-                    fs.copyFileSync(SetupVdd, out('FATCMP95.DLL'));
+                    fs.copyFileSync(SetupVdd, path.join(binary, 'W9XFAT.DLL'));
+                    fs.copyFileSync(SetupVdd, out('W9XFAT.DLL'));
                 }
                 if (SetupAddon) {
-                    assert.equal(path.extname(SetupAddon).toLowerCase(), '.sys', 'Setup addon must be FATCMP95.SYS');
-                    fs.copyFileSync(SetupAddon, driveFile('FATCMP95.SYS'));
-                    copy('FATCMP95.SYS');
+                    assert.equal(path.extname(SetupAddon).toLowerCase(), '.sys', 'Setup addon must be W9XFAT.SYS');
+                    fs.copyFileSync(SetupAddon, driveFile('W9XFAT.SYS'));
+                    copy('W9XFAT.SYS');
                     for (const dir of [binary, path.join(otherRoot, 'system32')]) {
-                        fs.appendFileSync(path.join(dir, 'CONFIG.NT'), '\r\ndevice=C:\\FATCMP95.SYS\r\n', 'ascii');
+                        fs.appendFileSync(path.join(dir, 'CONFIG.NT'), '\r\ndevice=C:\\W9XFAT.SYS\r\n', 'ascii');
                     }
-                    record('addon-input.json', digest(out('FATCMP95.SYS')));
+                    record('addon-input.json', digest(out('W9XFAT.SYS')));
                 }
                 if (SetupMedia) {
                     fs.copyFileSync(probeFile, out(probe));

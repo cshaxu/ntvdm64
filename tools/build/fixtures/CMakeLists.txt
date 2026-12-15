@@ -390,7 +390,7 @@ include(base-contracts.cmake)
 include(blocked-video.cmake)
 include(console-contracts.cmake)
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(fatcmp95-provider-unit CL test/addon/win95-drv/fatcmp95-dll/fat-addon-contract.c)
+  fixture(w9xfat-provider-unit CL test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c)
 endif()
 include(dpmi-buffer.cmake)
 

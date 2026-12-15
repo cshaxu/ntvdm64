@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S10 cutover](evidence/t498-s10-cutover.md) records the eight-file release.
+
 [T498 S10 Me directory tables](evidence/t498-s10-me-cds.md) records the fault and repair.
 
 [T498 S10 Core exit gate](evidence/t498-s10-core-exit.md) records the delivery.
