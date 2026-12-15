@@ -4,6 +4,36 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
+static int snapshot_order(OPENNT_BASE_SERVICE *service)
+{
+    static const DWORD starts[]={0,30,10,10,20};
+    static const DWORD order[]={2,3,4,1,0};
+    OPENNT_BASE_WORKER_WATCH watches[ARRAYSIZE(starts)]={0};
+    OPENNT_BASE_WORKER_INFO *tree=NULL;
+    uint32_t count;
+    uint64_t epoch;
+    DWORD error;
+    EnterCriticalSection(&service->lock);
+    for(unsigned i=0;i<ARRAYSIZE(starts);++i) {
+        watches[i].service=service;
+        watches[i].kind=OPENNT_BASE_WORKER_NATIVE;
+        watches[i].process.ProcessHandle=GetCurrentProcess();
+        watches[i].process.SequenceNumber=100+i;
+        watches[i].started.dwLowDateTime=starts[i];
+        InitializeListHead(&watches[i].management_labels);
+        InsertTailList(&service->worker_watches,&watches[i].link);
+    }
+    LeaveCriticalSection(&service->lock);
+    error=OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count);
+    EnterCriticalSection(&service->lock);
+    for(unsigned i=0;i<ARRAYSIZE(starts);++i)RemoveEntryList(&watches[i].link);
+    LeaveCriticalSection(&service->lock);
+    CHECK(!error && count==ARRAYSIZE(order) && epoch==service->management_epoch);
+    for(unsigned i=0;i<count;++i)
+        CHECK(tree[i].sequence==100+order[i] && tree[i].started_filetime==starts[order[i]]);
+    HeapFree(GetProcessHeap(),0,tree);
+    return 0;
+}
 int main(int argc,char **argv)
 {
     OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();OPENNT_BASE_CONNECTION *worker=NULL;
@@ -14,6 +44,7 @@ int main(int argc,char **argv)
     const BOOL worker_exit=argc==2 && !strcmp(argv[1],"--worker-exit");
     if(argc!=1 && !worker_exit)return 2;
     CHECK(service && self && !OpenNtBaseServiceConnect(service,self,&worker,&generation));
+    CHECK(!snapshot_order(service));
     watch.service=service;watch.kind=OPENNT_BASE_WORKER_DOS;watch.process=worker->process;
     InitializeListHead(&watch.management_labels);
     EnterCriticalSection(&service->lock);

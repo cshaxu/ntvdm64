@@ -23,9 +23,6 @@ static void service_copy_vdm_management_record(OPENNT_BASE_WORKER_WATCH *watch,
 static void service_copy_win32record(OPENNT_BASE_CONNECTION *native,
     OPENNT_BASE_WORKER_INFO *item);
 static void service_copy_worker(OPENNT_BASE_WORKER_WATCH *,OPENNT_BASE_WORKER_INFO *);
-static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *,
-    OPENNT_BASE_WORKER_INFO **,uint32_t *,uint32_t *);
-
 static DWORD service_win32record_depth(const OPENNT_BASE_CONNECTION *connection)
 {
     const LIST_ENTRY *link;
@@ -534,9 +531,10 @@ static DWORD service_append_vm_group(OPENNT_BASE_SERVICE *service,
 }
 
 static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
-    OPENNT_BASE_WORKER_INFO **rows,uint32_t *count,uint32_t *capacity)
+    OPENNT_BASE_WORKER_INFO **rows,uint32_t *count)
 {
     LIST_ENTRY *link,*child;
+    uint32_t capacity=0;
     DWORD error=0;
     /* Registered roots followed immediately by their authenticated workers. */
     for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
@@ -555,18 +553,18 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
         if(GetProcessTimes(root->process.ProcessHandle,&started,&ignored,&ignored,&ignored))
             item.started_filetime=((uint64_t)started.dwHighDateTime<<32)|started.dwLowDateTime;
         lstrcpynW(item.image,L"NTCON",OPENNT_BASE_WORKER_IMAGE_CHARS);
-        error=service_append_management(rows,count,capacity,&item);if(error)return error;
+        error=service_append_management(rows,count,&capacity,&item);if(error)return error;
         for(child=service->worker_watches.Flink;child!=&service->worker_watches;child=child->Flink) {
             OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(child,OPENNT_BASE_WORKER_WATCH,link);
             if(watch->frontend_root_generation!=root->process.SequenceNumber || watch->wow ||
                 watch->native_gui_launcher)continue;
-            error=service_append_worker(watch,rows,count,capacity);if(error)return error;
+            error=service_append_worker(watch,rows,count,&capacity);if(error)return error;
         }
     }
     for(link=service->frontend_instances.Flink;link!=&service->frontend_instances;link=link->Flink) {
         OPENNT_FRONTEND_INSTANCE *root=CONTAINING_RECORD(link,OPENNT_FRONTEND_INSTANCE,instance_link);
         if(!root->embedded)continue;
-        error=service_append_vm_group(service,root->association,root,rows,count,capacity);
+        error=service_append_vm_group(service,root->association,root,rows,count,&capacity);
         if(error)return error;
     }
     for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
@@ -581,7 +579,7 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
                 {first=FALSE;break;}
         }
         if(first) {
-            error=service_append_vm_group(service,association,NULL,rows,count,capacity);
+            error=service_append_vm_group(service,association,NULL,rows,count,&capacity);
             if(error)return error;
         }
     }
@@ -594,7 +592,7 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
         if(watch->wow || watch->native_gui_launcher ||
             (watch->frontend_association && watch->frontend_association->embedded))continue;
         if(!watch->frontend_root_generation) {
-            error=service_append_worker(watch,rows,count,capacity);if(error)return error;
+            error=service_append_worker(watch,rows,count,&capacity);if(error)return error;
             continue;
         }
         if(service_management_root(service,watch->frontend_root_generation))continue;
@@ -607,20 +605,20 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
         missing.key=service_management_key(service,MANAGEMENT_FRONTEND,watch->frontend_root_generation,0);
         missing.process_id=watch->frontend_root_pid;missing.display_state=MANAGEMENT_MISSING;
         lstrcpynW(missing.image,L"NTCON <MISSING>",OPENNT_BASE_WORKER_IMAGE_CHARS);
-        error=service_append_management(rows,count,capacity,&missing);if(error)return error;
+        error=service_append_management(rows,count,&capacity,&missing);if(error)return error;
         for(child=link;child!=&service->worker_watches;child=child->Flink) {
             OPENNT_BASE_WORKER_WATCH *member=CONTAINING_RECORD(child,OPENNT_BASE_WORKER_WATCH,link);
             if(member->frontend_root_generation!=watch->frontend_root_generation || member->wow)continue;
-            error=service_append_worker(member,rows,count,capacity);if(error)return error;
+            error=service_append_worker(member,rows,count,&capacity);if(error)return error;
         }
     }
     for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
         OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
         if(watch->wow) {
-            error=service_append_worker(watch,rows,count,capacity);if(error)return error;
+            error=service_append_worker(watch,rows,count,&capacity);if(error)return error;
         }
     }
-    error=service_observation_native_tree(service,rows,count,capacity);if(error)return error;
+    error=service_observation_native_tree(service,rows,count,&capacity);if(error)return error;
     for(link=service->gui_records.Flink;link!=&service->gui_records;link=link->Flink) {
         OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(link,OPENNT_BASE_WIN32RECORD,link);
         OPENNT_BASE_WORKER_INFO item={0};
@@ -639,7 +637,7 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
         if(GetProcessTimes(record->gui_process,&started,&ignored,&ignored,&ignored))
             item.started_filetime=((uint64_t)started.dwHighDateTime<<32)|started.dwLowDateTime;
         lstrcpynW(item.image,record->image,OPENNT_BASE_WORKER_IMAGE_CHARS);
-        error=service_append_management(rows,count,capacity,&item);if(error)return error;
+        error=service_append_management(rows,count,&capacity,&item);if(error)return error;
     }
     return ERROR_SUCCESS;
 }
@@ -661,7 +659,7 @@ static BOOL management_block_after(const OPENNT_BASE_WORKER_INFO *left,const OPE
 }
 static void management_reverse(OPENNT_BASE_WORKER_INFO *rows,uint32_t begin,uint32_t end)
 {
-    while(begin<end) {
+    while(end-begin>1) {
         OPENNT_BASE_WORKER_INFO temporary=rows[begin];rows[begin++]=rows[--end];rows[end]=temporary;
     }
 }
@@ -673,15 +671,16 @@ static void management_order_blocks(OPENNT_BASE_WORKER_INFO *rows,uint32_t count
     while(start<count) {
         uint32_t end=start+1,insert=start;
         while(end<count && rows[end].depth)++end;
-        const uint32_t size=end-start;
         while(insert) {
             uint32_t previous=insert-1;
             while(previous && rows[previous].depth)--previous;
-            if(!management_block_after(&rows[previous],&rows[insert]))break;
-            management_reverse(rows,previous,insert);
-            management_reverse(rows,insert,insert+size);
-            management_reverse(rows,previous,insert+size);
+            if(!management_block_after(&rows[previous],&rows[start]))break;
             insert=previous;
+        }
+        if(insert!=start) {
+            management_reverse(rows,insert,start);
+            management_reverse(rows,start,end);
+            management_reverse(rows,insert,end);
         }
         start=end;
     }
@@ -691,7 +690,7 @@ DWORD OpenNtBaseServiceSnapshotCopy(OPENNT_BASE_SERVICE *service,uint64_t *epoch
     OPENNT_BASE_WORKER_INFO **entries,uint32_t *count)
 {
     OPENNT_BASE_WORKER_INFO *copy=NULL;
-    uint32_t needed=0,capacity=0;
+    uint32_t needed=0;
     DWORD error;
     if (!epoch || !entries || !count) return ERROR_INVALID_PARAMETER;
     *epoch=0; *entries=NULL; *count=0;
@@ -700,15 +699,17 @@ DWORD OpenNtBaseServiceSnapshotCopy(OPENNT_BASE_SERVICE *service,uint64_t *epoch
      * Metadata allocation failure returns no partial, misleading tree. */
     EnterCriticalSection(&service->lock);
     service_observation_prune(service);
-    error=service_copy_management_tree(service,&copy,&needed,&capacity);
-    if(error)goto done;
-    management_order_blocks(copy,needed);
-    *epoch=service->management_epoch; *entries=copy; *count=needed;
-    copy=NULL; error=ERROR_SUCCESS;
-done:
+    error=service_copy_management_tree(service,&copy,&needed);
+    if(!error)*epoch=service->management_epoch;
     LeaveCriticalSection(&service->lock);
-    if (copy) HeapFree(GetProcessHeap(),0,copy);
-    return error;
+    if(error) {
+        if(copy)HeapFree(GetProcessHeap(),0,copy);
+        return error;
+    }
+    /* The snapshot owns its rows, including all image strings. */
+    management_order_blocks(copy,needed);
+    *entries=copy; *count=needed;
+    return ERROR_SUCCESS;
 }
 
 /* Projection of existing Direct records only. The bounded allocation is not
