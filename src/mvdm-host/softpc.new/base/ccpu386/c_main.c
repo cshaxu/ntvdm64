@@ -4309,9 +4309,9 @@ NEXT_INST:
    CCPU_save_EIP = GET_EIP();   /* to reflect IP change */
 
    if (debug_context_resume_check) {
+      debug_context_resume_check = FALSE;
       if (c_cpu_take_event(CPU_RESET_EXCEPTION_MASK))
          goto CPU_RESTORED_RESET;
-      debug_context_resume_check = FALSE;
       if (debug_exception_pending)
          Int1_t();
       if (nr_inst_break && GET_RF() == 0) {
@@ -4592,7 +4592,6 @@ LOCAL VOID
       SET_DR(DR_DAR3, 0);   /* Really Undefined */
       SET_DR(DR_DSR, 0);    /* Really Undefined */
       debug_exception_pending = FALSE;
-      debug_context_resume_check = FALSE;
 #line 4783
       MOV_DR((IU32) DR_DCR, (IU32) 0);   /* Disable Breakpoints */
 

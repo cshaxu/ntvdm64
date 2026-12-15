@@ -563,11 +563,12 @@ static int check_chain2_rules(IU8 *planes)
     }
     /* Exercise both destination directions and all unchained read maps. */
     {
-        unsigned map, dest, chain, count, failures=0,cases=0;
+        unsigned mask, k, map, dest, chain, count, failures=0,cases=0;
         IU32 saved_plane=getVideoread_mapped_plane();
         IU32 orig_comp=getVideocolour_comp(), orig_care=getVideodont_care();
         for (chain=0; chain<3; ++chain)
         for (mode=0; mode<2; ++mode)
+        for (mask=0; mask<(!chain && mode ? 256u:1u); ++mask)
         for (parity=0; parity<4; ++parity)
         for (map=0; map<(chain==0 && mode ? 4u:1u); ++map)
         for (dest=0; dest<2; ++dest)
@@ -578,13 +579,22 @@ static int check_chain2_rules(IU8 *planes)
             setVideoread_mapped_plane(map);
             setVideocolour_comp(chain==2 ? 0xffffffffu : 0x00ff00ffu);
             setVideodont_care(chain==2 ? 0 : 0xff000000u);
+            if (!chain && mode) {
+                IU32 cc=0,dc=0;
+                for(k=0;k<4;++k) {
+                    if(mask & (1u<<k)) cc|=0xffu<<(8*k);
+                    if(mask & (16u<<k)) dc|=0xffu<<(8*k);
+                }
+                setVideocolour_comp(cc);
+                setVideodont_care(dc);
+            }
             for(i=0;i<0x800;++i) planes[i]=(IU8)(i*23+(i>>1));
             offset=0x100+parity+(flag?5:0);
             for(i=0;i<count;++i) {
                 IU32 a=flag?offset-i:offset+i;
                 r1=(IUH)Gdp; r3=a; reader.b_read(a); first[i]=(IU8)r2;
                 if (!chain && mode) {
-                    IU8 want=(IU8)(~planes[4*a] & planes[4*a+1] & ~planes[4*a+2]);
+                    IU8 want=255; for(k=0;k<4;++k) if(!(mask & (16u<<k))) want &= planes[4*a+k] ^ ((mask & (1u<<k)) ? 255:0);
                     CHECK(first[i]==want);
                 }
             }

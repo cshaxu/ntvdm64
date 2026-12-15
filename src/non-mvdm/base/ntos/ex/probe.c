@@ -22,9 +22,7 @@ Revision History:
 
 --*/
 
-#define WOW_ORIGINAL_USER_PROBE
-#include "compat/include/wow_user_probe_bindings.h"
-#line 26
+#include "exp.h"
 #if defined(_WIN64)
 #include <wow64t.h>
 #endif

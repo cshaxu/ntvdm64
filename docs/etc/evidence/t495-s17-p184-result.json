@@ -1,0 +1,1851 @@
+{
+  "base": "abf709e7ee541e8a7da181b959afa3da236faace",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1595,
+    "held": 203
+  },
+  "effective": [
+    1798,
+    8372
+  ],
+  "physical": [
+    3081,
+    33043
+  ],
+  "withTemplates": [
+    3335,
+    34296
+  ],
+  "checks": {
+    "src/mvdm-templates/new/cvidc/sevid000.c.in": "993603d42a1d182807199982537fb2949772222ca2330f8f404f5d7b97d3a882",
+    "src/mvdm-templates/new/cvidc/sevid001.c.in": "f06ce566b19bcb14228a58e6d8be0b8decd13da3f12575dee536d27279653d22",
+    "test/support/cvid-templates.test.mjs": "e4995f9e91a96cf36d3d1c0fe75b9f9b701349d5ad59d2f90789b1b45aa3789a",
+    "tools/build/wow-controls/units.cmake": "37242056367576e616c5559e00aa7c7f8efb5e5d73d85f68d5483e8bfc8d1b46",
+    "test/non-mvdm/base/ntos/ex/exp.h": "476f2df8bc3049f09358e3db6e4ccd7b202c0394add98200062d84a7d77a9df6",
+    "src/non-mvdm/base/ntos/ex/probe.c": "b0a14e870a0fce4fd0ac02cb8bb70154b4316e8d150a1d83a323dc5751a4f1ba",
+    "src/compat/include/wow_user_probe_bindings.h": "7e0309a0fdadbb6136968d11130bf077ccb9af64d76f0ea3a15ba4865f9e775a",
+    "src/mvdm-host/wow32/wuwind.c": "64cb22fec7ed079d4f5e3d39de57b0f8f857add7b6a1e293309fbcf4836a8392",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "0fdc13096c3b47c87411c2832e468a099ff70eee6b715c68efbcb98b34ea1c79",
+    "test/integration/ccpu/ccpu_halt_reset_test.c": "5febfe307f02cdf2c6546aa3292a621a354376e5e7a16a0069e99c30ae708854",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "1c451ffda89156baff061bb3e024a186f11e61a6da0557b884f97016686c0091"
+  },
+  "packageId": "BA1996BF-BD64-4D23-816F-C917FD9C08DD",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "7399F4B28AC9F7B44848E43623951B08EAA160C41F9936347B6933F62C1D8027"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "70AFBB242D6D43C75E6EDA3AF295FD17159AFF0D01A99B4C7FD8F6960C25BFB1"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "046066E97CB28A347DFAA91BDCA443AC435E167AD70CD53D2904DB88D8A8C4C6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "CBB5B389E07B0401CF454FF189600A287E4A0C65B395A18AA88437186DF2B9C7"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "91E7D81D90779D08F29E3D7F59D8B2CEB4D8037EADAD23D3063DE5DCB9CDACDF"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "8F87AFE6A28D4E0136A6C9BA05FAF10CE3E2DD4DE453C08111C675886C19F699"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "47C42C97DC50E75B59E3D6B99D08C1E5BB9077058E2249F42D49F017C2833DCA"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "90C8BBEDA7D3A28FB135A887B7F837BFB1E30BACA60D2D28BD36929367B67338"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "3AAC2726817A6ACBB64C15DF3C1DF1A3607F1E1B2B04A17FDC4157B64C26369D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "BBFF520AAAE5EE05755A8D48279FBA3F2D9BB95DB2DF5A9AB2723DC50E0ED705"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "B1A970CB93F42164A4ABDD831C0D720E91E8185C1A5C55AB73A9A79E03267D53"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "E23DED12166F7263CDCA40280A0755463B07113AA85CB975C62B4CF4261D1907"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "D8860841BD719207126B27B74AEDFA791A29E834A3203B018232200ECDF7B241"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "457CD77F2C7A867F182249DE2DAA5999755C607F2D1A7163FF5C5DDA97315BB9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "457CD77F2C7A867F182249DE2DAA5999755C607F2D1A7163FF5C5DDA97315BB9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "NTVDMD.DLL",
+      "7399F4B28AC9F7B44848E43623951B08EAA160C41F9936347B6933F62C1D8027"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VJOY.DLL",
+      "70AFBB242D6D43C75E6EDA3AF295FD17159AFF0D01A99B4C7FD8F6960C25BFB1"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VCDEX.DLL",
+      "046066E97CB28A347DFAA91BDCA443AC435E167AD70CD53D2904DB88D8A8C4C6"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "run16.exe",
+      "CBB5B389E07B0401CF454FF189600A287E4A0C65B395A18AA88437186DF2B9C7"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntsrv.exe",
+      "91E7D81D90779D08F29E3D7F59D8B2CEB4D8037EADAD23D3063DE5DCB9CDACDF"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntcon.exe",
+      "8F87AFE6A28D4E0136A6C9BA05FAF10CE3E2DD4DE453C08111C675886C19F699"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvdm.exe",
+      "47C42C97DC50E75B59E3D6B99D08C1E5BB9077058E2249F42D49F017C2833DCA"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntvwm.exe",
+      "90C8BBEDA7D3A28FB135A887B7F837BFB1E30BACA60D2D28BD36929367B67338"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "ntmon.exe",
+      "3AAC2726817A6ACBB64C15DF3C1DF1A3607F1E1B2B04A17FDC4157B64C26369D"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "WOW32.DLL",
+      "BBFF520AAAE5EE05755A8D48279FBA3F2D9BB95DB2DF5A9AB2723DC50E0ED705"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "VDMREDIR.DLL",
+      "B1A970CB93F42164A4ABDD831C0D720E91E8185C1A5C55AB73A9A79E03267D53"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook32.dll",
+      "E23DED12166F7263CDCA40280A0755463B07113AA85CB975C62B4CF4261D1907"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "nthook64.dll",
+      "D8860841BD719207126B27B74AEDFA791A29E834A3203B018232200ECDF7B241"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "product-system32-manifest.json",
+      "457CD77F2C7A867F182249DE2DAA5999755C607F2D1A7163FF5C5DDA97315BB9"
+    ],
+    [
+      "O:\\WINNT\\system32",
+      "release-manifest.json",
+      "457CD77F2C7A867F182249DE2DAA5999755C607F2D1A7163FF5C5DDA97315BB9"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 6,
+      "executionMs": 1850,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 1991
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 9320,
+      "preparationMs": 559,
+      "executionMs": 7770,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 17794
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 28350,
+      "preparationMs": 2,
+      "executionMs": 36874,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 65374
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 61159,
+      "preparationMs": 123,
+      "executionMs": 19885,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 81315
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 47026,
+      "preparationMs": 41,
+      "executionMs": 24120,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 71362
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9860,
+      "preparationMs": 432,
+      "executionMs": 7361,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 17820
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 54374,
+      "preparationMs": 44,
+      "executionMs": 7032,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 61589
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16195,
+      "preparationMs": 12,
+      "executionMs": 6965,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 23352
+    }
+  ],
+  "boundaries": {
+    "X07302": "Capture the 16-bit key at the first valid argument and retain a separate success bit. Without either the alias or nested reference test fails.",
+    "X07304": "Keep last error local to finally. The alias and successful map controls do not independently establish every error path.",
+    "X00938": "Consume the restored task marker before taking reset. Testing only pending tasks executes an unwanted first instruction on both profiles.",
+    "X00956": "Only the pending exception needs clearing at reset. The marker is consumed on entry and no second reset producer can interleave synchronous keyboard OUT with this reset.",
+    "X12371": "One unchained expression. XOR the plane data with comparison and apply dont-care directly. r22 is overwritten before its next use. Direct coverage only.",
+    "X12372": "One unchained expression. XOR the plane data with comparison and apply dont-care directly. r22 is overwritten before its next use. Direct coverage only.",
+    "X12374": "One unchained expression. XOR the plane data with comparison and apply dont-care directly. r22 is overwritten before its next use. Direct coverage only.",
+    "X12375": "One unchained expression. XOR the plane data with comparison and apply dont-care directly. r22 is overwritten before its next use. Direct coverage only."
+  },
+  "controls": {
+    "reset": {
+      "msvc-x86-release/base/d": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/base/p": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/base/empty": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/base/": [
+        0,
+        "TALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+      ],
+      "msvc-x86-release/early/d": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/early/p": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/early/empty": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-release/early/": [
+        0,
+        "TALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+      ],
+      "msvc-x86-release/stale/p": [
+        6,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+      ],
+      "msvc-x86-release/late/empty": [
+        88,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=1 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/base/d": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/base/p": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/base/empty": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/base/": [
+        0,
+        "TALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+      ],
+      "msvc-x86-spc386-release/early/d": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/early/p": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/early/empty": [
+        0,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=0 pending=0\n"
+      ],
+      "msvc-x86-spc386-release/early/": [
+        0,
+        "TALE_PIC_SENTINEL_OK\nCCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n"
+      ],
+      "msvc-x86-spc386-release/stale/p": [
+        6,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\n"
+      ],
+      "msvc-x86-spc386-release/late/empty": [
+        88,
+        "ntvdm-exe/session/gdp\nsas-init\nvga/cpu-init\nguest-program\nax=beef before=1 pending=0\n"
+      ]
+    },
+    "wow": {
+      "orderprod": [
+        0,
+        ""
+      ],
+      "orderfixture": [
+        0,
+        ""
+      ],
+      "ordertest": [
+        0,
+        "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      ],
+      "nokeyprod": [
+        0,
+        ""
+      ],
+      "nokeyfixture": [
+        0,
+        ""
+      ],
+      "nokeytest": [
+        1,
+        "FAIL API cleanup survives expired native alias\r\nPARAMETER_MAP failures=1 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      ],
+      "nopairprod": [
+        0,
+        ""
+      ],
+      "nopairfixture": [
+        0,
+        ""
+      ],
+      "nopairtest": [
+        1,
+        "FAIL failed nested map update leaves original reference\r\nPARAMETER_MAP failures=1 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      ],
+      "basetest": [
+        0,
+        "PARAMETER_MAP failures=0 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      ],
+      "xptest": [
+        1,
+        "map update leaves original reference\r\nFAIL API_ABORT\r\nFAIL API cleanup survives expired native alias\r\nFAIL API abort preserves outer reference after argument mutation\r\nPARAMETER_MAP failures=5 scenarios=67 reverse=148 buffer=84 forward=72\r\n"
+      ]
+    },
+    "probe": "WOW_ORIGINAL_PROBE errors=0 alignment=5 range=3 no_page_touch=1 access_fault_caught=1\n",
+    "excluded": "O:\\repos.hobby\\ntvdm64\\build\\s17p316e\\excluded\\src\\non-mvdm\\base\\ntos\\ex\\probe.c(31): fatal error C1189: #error:  DIVERGENCE OPENNT-HOST-144: kernel allocation pragma profile is not selected",
+    "missing": "O:\\repos.hobby\\ntvdm64\\build\\s17p316e\\missing\\src\\non-mvdm\\base\\ntos\\ex\\probe.c(25): fatal error C1083: Cannot open include file: 'exp.h': No such file or directory",
+    "strings": {
+      "msvc-x86-release/base": [
+        0,
+        "strings=20624 failures=0"
+      ],
+      "msvc-x86-release/direct": [
+        0,
+        "strings=20624 failures=0"
+      ],
+      "msvc-x86-release/xp": [
+        1,
+        "strings=20624 failures=16288"
+      ],
+      "msvc-x86-spc386-release/base": [
+        0,
+        "strings=20624 failures=0"
+      ],
+      "msvc-x86-spc386-release/direct": [
+        0,
+        "strings=20624 failures=0"
+      ],
+      "msvc-x86-spc386-release/xp": [
+        1,
+        "strings=20624 failures=16288"
+      ]
+    },
+    "moves": {
+      "msvc-x86-release/0": [
+        0,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/-1": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=2 count=1",
+          "MARK mode=0 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=2",
+          "MARK mode=0 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=3"
+        ]
+      ],
+      "msvc-x86-release/12409": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=4 count=1",
+          "VRAM mode=0 offset=101 slot=4 count=3",
+          "MARK mode=0 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=0 offset=101 slot=4 count=4",
+          "MARK mode=0 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-release/12203": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=4 count=2",
+          "VRAM mode=0 offset=101 slot=4 count=3",
+          "VRAM mode=0 offset=101 slot=4 count=4",
+          "VRAM mode=0 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12204": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=4 count=2",
+          "MARK mode=0 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=3",
+          "MARK mode=0 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=0 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-release/12205": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12209": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=2 count=1",
+          "MARK mode=0 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=5 count=1",
+          "MARK mode=0 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-release/12412": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=1",
+          "MARK mode=0 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "MARK mode=0 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=0 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12215": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=1",
+          "VRAM mode=0 offset=101 slot=5 count=2",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "VRAM mode=0 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12216": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=2",
+          "MARK mode=0 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "MARK mode=0 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=0 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12217": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=5 count=2",
+          "MARK mode=0 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=0 offset=100 slot=5 count=3",
+          "MARK mode=0 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=0 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12219": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=3 count=2",
+          "MARK mode=1 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=1 offset=101 slot=3 count=3",
+          "MARK mode=1 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=1 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-release/12220": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=3 count=3",
+          "MARK mode=1 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=1 offset=100 slot=3 count=4",
+          "MARK mode=1 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-release/12221": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12414": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=4 count=1",
+          "VRAM mode=1 offset=101 slot=4 count=3",
+          "MARK mode=1 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=1 offset=101 slot=4 count=4",
+          "MARK mode=1 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-release/12229": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=4 count=2",
+          "VRAM mode=1 offset=101 slot=4 count=3",
+          "VRAM mode=1 offset=101 slot=4 count=4",
+          "VRAM mode=1 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12230": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=4 count=2",
+          "MARK mode=1 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=4 count=3",
+          "MARK mode=1 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=1 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-release/12231": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12235": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=2 count=1",
+          "MARK mode=1 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=5 count=1",
+          "MARK mode=1 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-release/12415": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=1",
+          "MARK mode=1 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "MARK mode=1 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=1 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12241": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=1",
+          "VRAM mode=1 offset=101 slot=5 count=2",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "VRAM mode=1 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12242": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=2",
+          "MARK mode=1 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "MARK mode=1 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=1 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12243": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=5 count=2",
+          "MARK mode=1 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=1 offset=100 slot=5 count=3",
+          "MARK mode=1 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=1 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12245": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=3 count=2",
+          "MARK mode=2 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=2 offset=101 slot=3 count=3",
+          "MARK mode=2 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=2 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-release/12246": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=3 count=3",
+          "MARK mode=2 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=2 offset=100 slot=3 count=4",
+          "MARK mode=2 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-release/12247": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12418": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=4 count=1",
+          "VRAM mode=2 offset=101 slot=4 count=3",
+          "MARK mode=2 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=2 offset=101 slot=4 count=4",
+          "MARK mode=2 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-release/12255": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=4 count=2",
+          "VRAM mode=2 offset=101 slot=4 count=3",
+          "VRAM mode=2 offset=101 slot=4 count=4",
+          "VRAM mode=2 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12256": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=4 count=2",
+          "MARK mode=2 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=4 count=3",
+          "MARK mode=2 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=2 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-release/12257": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12261": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=2 count=1",
+          "MARK mode=2 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=5 count=1",
+          "MARK mode=2 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-release/12421": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=1",
+          "MARK mode=2 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "MARK mode=2 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=2 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12267": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=1",
+          "VRAM mode=2 offset=101 slot=5 count=2",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "VRAM mode=2 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12268": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=2",
+          "MARK mode=2 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "MARK mode=2 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=2 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12269": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=5 count=2",
+          "MARK mode=2 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=2 offset=100 slot=5 count=3",
+          "MARK mode=2 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=2 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12271": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=3 count=2",
+          "MARK mode=3 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=3 offset=101 slot=3 count=3",
+          "MARK mode=3 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=3 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-release/12272": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=3 count=3",
+          "MARK mode=3 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=3 offset=100 slot=3 count=4",
+          "MARK mode=3 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-release/12273": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12425": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=4 count=1",
+          "VRAM mode=3 offset=101 slot=4 count=3",
+          "MARK mode=3 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=3 offset=101 slot=4 count=4",
+          "MARK mode=3 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-release/12281": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=4 count=2",
+          "VRAM mode=3 offset=101 slot=4 count=3",
+          "VRAM mode=3 offset=101 slot=4 count=4",
+          "VRAM mode=3 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12282": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=4 count=2",
+          "MARK mode=3 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=4 count=3",
+          "MARK mode=3 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=3 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-release/12283": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-release/12287": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=2 count=1",
+          "MARK mode=3 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=5 count=1",
+          "MARK mode=3 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-release/12428": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=1",
+          "MARK mode=3 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "MARK mode=3 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=3 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12293": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=1",
+          "VRAM mode=3 offset=101 slot=5 count=2",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "VRAM mode=3 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-release/12294": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=2",
+          "MARK mode=3 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "MARK mode=3 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=3 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-release/12295": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=5 count=2",
+          "MARK mode=3 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=3 offset=100 slot=5 count=3",
+          "MARK mode=3 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=3 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/0": [
+        0,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/-1": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=2 count=1",
+          "MARK mode=0 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=2",
+          "MARK mode=0 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=3"
+        ]
+      ],
+      "msvc-x86-spc386-release/12409": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=4 count=1",
+          "VRAM mode=0 offset=101 slot=4 count=3",
+          "MARK mode=0 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=0 offset=101 slot=4 count=4",
+          "MARK mode=0 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-spc386-release/12203": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=4 count=2",
+          "VRAM mode=0 offset=101 slot=4 count=3",
+          "VRAM mode=0 offset=101 slot=4 count=4",
+          "VRAM mode=0 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12204": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=4 count=2",
+          "MARK mode=0 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=4 count=3",
+          "MARK mode=0 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=0 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12205": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12209": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=2 count=1",
+          "MARK mode=0 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=5 count=1",
+          "MARK mode=0 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=0 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-spc386-release/12412": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=1",
+          "MARK mode=0 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "MARK mode=0 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=0 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12215": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=1",
+          "VRAM mode=0 offset=101 slot=5 count=2",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "VRAM mode=0 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12216": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=101 slot=5 count=2",
+          "MARK mode=0 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=0 offset=101 slot=5 count=3",
+          "MARK mode=0 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=0 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12217": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=0 offset=100 slot=5 count=2",
+          "MARK mode=0 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=0 offset=100 slot=5 count=3",
+          "MARK mode=0 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=0 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12219": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=3 count=2",
+          "MARK mode=1 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=1 offset=101 slot=3 count=3",
+          "MARK mode=1 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=1 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12220": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=3 count=3",
+          "MARK mode=1 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=1 offset=100 slot=3 count=4",
+          "MARK mode=1 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-spc386-release/12221": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12414": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=4 count=1",
+          "VRAM mode=1 offset=101 slot=4 count=3",
+          "MARK mode=1 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=1 offset=101 slot=4 count=4",
+          "MARK mode=1 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-spc386-release/12229": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=4 count=2",
+          "VRAM mode=1 offset=101 slot=4 count=3",
+          "VRAM mode=1 offset=101 slot=4 count=4",
+          "VRAM mode=1 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12230": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=4 count=2",
+          "MARK mode=1 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=4 count=3",
+          "MARK mode=1 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=1 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12231": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12235": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=2 count=1",
+          "MARK mode=1 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=5 count=1",
+          "MARK mode=1 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=1 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-spc386-release/12415": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=1",
+          "MARK mode=1 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "MARK mode=1 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=1 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12241": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=1",
+          "VRAM mode=1 offset=101 slot=5 count=2",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "VRAM mode=1 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12242": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=101 slot=5 count=2",
+          "MARK mode=1 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=1 offset=101 slot=5 count=3",
+          "MARK mode=1 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=1 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12243": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=1 offset=100 slot=5 count=2",
+          "MARK mode=1 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=1 offset=100 slot=5 count=3",
+          "MARK mode=1 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=1 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12245": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=3 count=2",
+          "MARK mode=2 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=2 offset=101 slot=3 count=3",
+          "MARK mode=2 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=2 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12246": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=3 count=3",
+          "MARK mode=2 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=2 offset=100 slot=3 count=4",
+          "MARK mode=2 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-spc386-release/12247": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12418": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=4 count=1",
+          "VRAM mode=2 offset=101 slot=4 count=3",
+          "MARK mode=2 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=2 offset=101 slot=4 count=4",
+          "MARK mode=2 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-spc386-release/12255": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=4 count=2",
+          "VRAM mode=2 offset=101 slot=4 count=3",
+          "VRAM mode=2 offset=101 slot=4 count=4",
+          "VRAM mode=2 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12256": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=4 count=2",
+          "MARK mode=2 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=4 count=3",
+          "MARK mode=2 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=2 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12257": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12261": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=2 count=1",
+          "MARK mode=2 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=5 count=1",
+          "MARK mode=2 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=2 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-spc386-release/12421": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=1",
+          "MARK mode=2 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "MARK mode=2 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=2 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12267": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=1",
+          "VRAM mode=2 offset=101 slot=5 count=2",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "VRAM mode=2 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12268": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=101 slot=5 count=2",
+          "MARK mode=2 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=2 offset=101 slot=5 count=3",
+          "MARK mode=2 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=2 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12269": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=2 offset=100 slot=5 count=2",
+          "MARK mode=2 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=2 offset=100 slot=5 count=3",
+          "MARK mode=2 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=2 offset=100 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12271": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=3 count=2",
+          "MARK mode=3 offset=101 slot=3 count=2 lo=40 hi=41 total=2",
+          "VRAM mode=3 offset=101 slot=3 count=3",
+          "MARK mode=3 offset=101 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=3 offset=101 slot=3 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12272": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=3 count=3",
+          "MARK mode=3 offset=100 slot=3 count=3 lo=40 hi=41 total=3",
+          "VRAM mode=3 offset=100 slot=3 count=4",
+          "MARK mode=3 offset=100 slot=3 count=4 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=3 count=5"
+        ]
+      ],
+      "msvc-x86-spc386-release/12273": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=32",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12425": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=4 count=1",
+          "VRAM mode=3 offset=101 slot=4 count=3",
+          "MARK mode=3 offset=101 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=3 offset=101 slot=4 count=4",
+          "MARK mode=3 offset=101 slot=4 count=4 lo=40 hi=43 total=8"
+        ]
+      ],
+      "msvc-x86-spc386-release/12281": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=4 count=2",
+          "VRAM mode=3 offset=101 slot=4 count=3",
+          "VRAM mode=3 offset=101 slot=4 count=4",
+          "VRAM mode=3 offset=101 slot=4 count=5",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12282": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=4 count=2",
+          "MARK mode=3 offset=100 slot=4 count=2 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=4 count=3",
+          "MARK mode=3 offset=100 slot=4 count=3 lo=40 hi=42 total=6",
+          "VRAM mode=3 offset=100 slot=4 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12283": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "MOVES cases=768 failed=64",
+          "FAIL line 884: total == 768 && failed == 0",
+          "FAIL line 1229: check_chain2_rules(planes)==0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12287": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=2 count=1",
+          "MARK mode=3 offset=100 slot=2 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=5 count=1",
+          "MARK mode=3 offset=100 slot=5 count=1 lo=40 hi=41 total=4",
+          "VRAM mode=3 offset=100 slot=5 count=2"
+        ]
+      ],
+      "msvc-x86-spc386-release/12428": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=1",
+          "MARK mode=3 offset=101 slot=5 count=1 lo=40 hi=40 total=4",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "MARK mode=3 offset=101 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=3 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12293": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=1",
+          "VRAM mode=3 offset=101 slot=5 count=2",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "VRAM mode=3 offset=101 slot=5 count=4",
+          "MOVES cases=768 failed=0"
+        ]
+      ],
+      "msvc-x86-spc386-release/12294": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=101 slot=5 count=2",
+          "MARK mode=3 offset=101 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=3 offset=101 slot=5 count=3",
+          "MARK mode=3 offset=101 slot=5 count=3 lo=40 hi=43 total=12",
+          "VRAM mode=3 offset=101 slot=5 count=4"
+        ]
+      ],
+      "msvc-x86-spc386-release/12295": [
+        1,
+        [
+          "NONCONTIG 0 100 0 3 100 101"
+        ],
+        352,
+        [
+          "VRAM mode=3 offset=100 slot=5 count=2",
+          "MARK mode=3 offset=100 slot=5 count=2 lo=40 hi=42 total=8",
+          "VRAM mode=3 offset=100 slot=5 count=3",
+          "MARK mode=3 offset=100 slot=5 count=3 lo=40 hi=44 total=12",
+          "VRAM mode=3 offset=100 slot=5 count=4"
+        ]
+      ]
+    },
+    "oem": {
+      "current/259": [
+        "cwd=148 bytes=259 active=0",
+        "after=0 result=1 returned=258 drive=14 stale=0",
+        "after=1 result=1 returned=258 drive=14 stale=0",
+        "cap=260 n=258 first=79 tail=90"
+      ],
+      "current/260": [
+        "cwd=149 bytes=260 active=0",
+        "after=0 result=1 returned=259 drive=14 stale=0",
+        "after=1 result=1 returned=259 drive=14 stale=0",
+        "cap=260 n=259 first=79 tail=90"
+      ],
+      "current/261": [
+        "cwd=149 bytes=261 active=0",
+        "after=0 result=1 returned=261 drive=25 stale=1",
+        "after=1 result=0 returned=261 drive=100 stale=0",
+        "cap=260 n=261 first=90 tail=90"
+      ],
+      "current/262": [
+        "cwd=150 bytes=262 active=0",
+        "after=0 result=1 returned=262 drive=25 stale=1",
+        "after=1 result=0 returned=262 drive=100 stale=0",
+        "cap=260 n=262 first=90 tail=90"
+      ],
+      "490/259": [
+        "cwd=148 bytes=259 active=0",
+        "after=0 result=1 returned=258 drive=14 stale=0",
+        "after=1 result=1 returned=258 drive=14 stale=0",
+        "cap=260 n=258 first=79 tail=90"
+      ],
+      "490/260": [
+        "cwd=149 bytes=260 active=0",
+        "after=0 result=1 returned=259 drive=14 stale=0",
+        "after=1 result=1 returned=259 drive=14 stale=0",
+        "cap=260 n=259 first=79 tail=90"
+      ],
+      "490/261": [
+        "cwd=149 bytes=261 active=0",
+        "after=0 result=1 returned=150 drive=25 stale=1",
+        "after=1 result=1 returned=150 drive=25 stale=1",
+        "cap=260 n=150 first=90 tail=90"
+      ],
+      "490/262": [
+        "cwd=150 bytes=262 active=0",
+        "after=0 result=1 returned=151 drive=25 stale=1",
+        "after=1 result=1 returned=151 drive=25 stale=1",
+        "cap=260 n=151 first=90 tail=90"
+      ]
+    },
+    "msvc-x86-release/resetFixture": [
+      "ntvdm-exe/session/gdp",
+      "sas-init",
+      "vga/cpu-init",
+      "guest-program",
+      "simulate",
+      "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "S38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK",
+      "S38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK",
+      "S38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK",
+      "S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK",
+      "T430_CCPU_STALE_PIC_SENTINEL_OK",
+      "CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1"
+    ],
+    "msvc-x86-spc386-release/resetFixture": [
+      "ntvdm-exe/session/gdp",
+      "sas-init",
+      "vga/cpu-init",
+      "guest-program",
+      "simulate",
+      "original-CCPU HALT RESET: AX=beef producer=0 quick=0",
+      "S38_CCPU_DIV_FAULT_CANCELS_PENDING_DEBUG_OK",
+      "S38_CCPU_RF_SUPPRESS_ONCE_THEN_BREAK_OK",
+      "S38_CCPU_REAL_DESCRIPTOR_PAGING_REFUSAL_OK",
+      "S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK",
+      "T430_CCPU_STALE_PIC_SENTINEL_OK",
+      "CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1"
+    ]
+  },
+  "targeted": [
+    {
+      "run": "full",
+      "elapsedMs": 112067,
+      "stages": {
+        "source": "BA1996BF-BD64-4D23-816F-C917FD9C08DD",
+        "control": "B20857DB-13E8-46C2-B10A-E2D110CBF037",
+        "product": "BF82E489-7220-441B-BF18-46B2584D2767"
+      },
+      "gates": [
+        {
+          "Gate": "wow-sol-options",
+          "StartMs": 44940,
+          "ElapsedMs": 30422,
+          "CleanupMs": 0,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "StartMs": 44922,
+          "ElapsedMs": 66461,
+          "CleanupMs": 108,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  ],
+  "cleanedRoots": [
+    "n105",
+    "nB35"
+  ]
+}

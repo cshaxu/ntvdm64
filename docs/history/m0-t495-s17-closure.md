@@ -748,3 +748,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P183
 
 [Lease and VGA setup](../etc/evidence/t495-s17-p183.md). Effective 1800 / 8385 (-1 point, -25 lines). Dual 97852670, 1079 units and Full 37/37 cumulatively.
+
+## Reopened P184
+
+[Resume, strings, WOW and probe setup](../etc/evidence/t495-s17-p184.md). Effective 1798 / 8372 (-2 points, -13 lines). Dual BA1996BF, 1079 units and two WOW integrations.

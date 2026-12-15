@@ -340,6 +340,19 @@ int main(void)
     InitializeIcaLock();
     InitPerfCounter();
     q_event_init();
+    /* Reset must win before the restored instruction writes 0200h,
+     * even when the restored task has no pending debug exception. */
+    {
+        extern void ccpu_restore_debug_context(const uint32_t *, int);
+        const uint32_t regs[6] = {0};
+        for (int pending = 0; pending <= 1; ++pending) {
+            c_setIP(0x1000);
+            ccpu_restore_debug_context(regs, pending);
+            c_cpu_interrupt(CPU_HW_RESET, 0);
+            c_cpu_simulate();
+            if (*c_GetPhyAdd(0x200) || c_getAX() != 0xbeef || debug_exception_pending) return 18;
+        }
+    }
     add_q_event_t(halt_quick, 1000, 42);
     if (c_cpu_q_ev_get_count() <= 3) return 15;
     producer = CreateThread(NULL, 0, raise_reset, c_GetPhyAdd(0x200), 0, NULL);

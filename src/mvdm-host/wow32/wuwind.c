@@ -2573,12 +2573,10 @@ ULONG FASTCALL WU32SetWindowText(PVDMFRAME pFrame)
     PSZ psz2;
     register PSETWINDOWTEXT16 parg16;
     HANDLE handle;
-    DWORD text16, error;
-    BOOL mapped = FALSE;
-#line 2549
 
     GETARGPTR(pFrame, sizeof(SETWINDOWTEXT16), parg16);
-    text16 = FETCHDWORD(parg16->f2);
+    BOOL mapped = FALSE;
+    DWORD text16 = FETCHDWORD(parg16->f2);
     __try {
 #line 2551
     GETPSZPTR(parg16->f2, psz2);
@@ -2600,7 +2598,7 @@ ULONG FASTCALL WU32SetWindowText(PVDMFRAME pFrame)
     // if we used param map successfully - then nuke there
 
     } __finally {
-        error = GetLastError();
+        DWORD error = GetLastError();
         if (mapped) DeleteParamMap(text16, PARAM_16, NULL);
         SetLastError(error);
 #line 2571
