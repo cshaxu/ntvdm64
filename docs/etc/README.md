@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S2 baseline](evidence/t498-s2-baseline.md) covers binary identity, decision counts and guest probes.
+
 [T498 S1](evidence/t498-s1-admission.md) records the parallel reservation and Windows 9x driver survey.
 
 [T496 S11 P2 through P4](evidence/t496-s11-p234.md) covers DOS command reentry, palette selection and startup PATH.

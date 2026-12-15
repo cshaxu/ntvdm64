@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S1** — Windows 9x driver decomposition and baseline review.
+**Active: M0 T498 S2** — Windows 9x driver baseline and regression controls.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,23 +15,31 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S1, Ordinary Mode, independent codex/win9x-drivers worktree. |
-| Parallel Task Reservation | M0 T497; active on main at f031dc7d47, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Identifier Mode | M0 T498 S2, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Parallel Task Reservation | M0 T497; active on main at 40a633e0d7, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner confirmed T498 here and T497 on main. Admit S1 only. |
-| Objective | Map ten products to four components, identify complexity and ownership risks, sequence the work. |
-| Non-goals | No binary, guest, release, main branch or mirror changes in S1. |
-| Reference Baseline | Survey at 74b0655812, rebased onto f031dc7d47. |
-| Files And ABI Surface | Current, Queue, proposal, evidence and index. Review DOS, VxD and VDD interfaces read-only. |
+| Admission And Approval | Owner directed autonomous execution of the approved T498 sequence. S2 is the local baseline stage. |
+| Objective | Freeze all ten inputs, profile control flow and reproduce ABI and guest behavior before restructuring. |
+| Non-goals | No production edits, shared publication, guest installation changes or T497 work. |
+| Reference Baseline | S1 at 819ec713f4 and its tracked addon manifest. |
+| Files And ABI Surface | test/addon, evidence and status. DOS, VxD diagnostics, VDD requests, timing and JFT lifecycle. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | node tools/governance/Verify-DocumentationGovernance.mjs and node tools/governance/Test-DocumentationRelativeLinks.mjs, git diff --check, inspect worktrees and scope. |
-| Expected Markers | One local packet, no duplicate candidate, ten inputs covered, testable stages with stop criteria. |
-| Asset Needs | Tracked sources and documentation only. |
-| Reporting Requirements | Show plan, branch, baseline and unverified runtime assumptions. |
-| Stop Conditions | Conflicting task ownership, impossible ABI preservation or unreviewed scope growth. |
-| Exit Criteria | Review the S sequence, measurements, links and diff. No runtime claim. |
-| Original Owner Request | Plan internal splits, merges, deletion, direct calls and complexity reduction in the proposal. Rebase periodically on main. |
-| Similar-Issue Sweep | Include all four pairs, build, Setup, uninstall, diagnostics and integration consumers. |
+| Verification | node test/addon/verify-units.mjs --output-root build/t498-baseline3, driver comparisons, targeted guest tests, documentation governance, relative links and git diff --check. |
+| Expected Markers | Ten identities, stable byte comparisons, explicit CFG assumptions, positive and negative results by profile. |
+| Asset Needs | Cached toolchains, pinned Unicorn, tracked release and isolated guest copies. |
+| Reporting Requirements | Record commands, identities, missing coverage, limitations and baseline failures. |
+| Stop Conditions | Unexplained drift, unavailable guest inputs for the affected case, or unowned state. |
+| Exit Criteria | Reproducible S2 matrix and controls from the proposal before changing production logic. |
+| Original Owner Request | Execute the plan autonomously, reduce cyclomatic complexity and redundant layers while retaining behavior. |
+| Similar-Issue Sweep | Inspect all product pairs, diagnostic and Setup callers, private drives and lifecycle coverage. |
+
+[S2 baseline](../etc/evidence/t498-s2-baseline.md) covers three systems. 98 SE remains unverified.
+
+## S1 Closure Record
+
+[Admission and survey](../etc/evidence/t498-s1-admission.md) and the eleven-stage proposal
+were reviewed and pushed at 819ec713f4. Both documentation checks and diff
+checks passed. Planning only, no affected binary or runtime acceptance.
 
 ## T494 S3 Closure Record
 
