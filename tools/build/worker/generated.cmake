@@ -59,6 +59,8 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/softpc-embedded-roms.rc" CO
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
 ntvdm_source_projection(obj/basesrv/command-child-abort.inc "${NTVDM_REPO}/src/common/native-hook/installer.c"
   "DWORD nthook_abort_child(" "DWORD nthook_launcher_target(" "" TRUE)
+ntvdm_source_projection(obj/basesrv/console-push-control.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_event.c"
+  "if (CntrlHandlerState & CNTRL_PUSHEXIT)" "if ( (CntrlHandlerState & CNTRL_PIFALLOWCLOSE)" "" FALSE)
 ntvdm_source_projection(obj/basesrv/console-group-exit.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_event.c"
   "void cmdPushExitInConsoleBuffer (void)" "/*:::::: Calculate no." "" FALSE)
 ntvdm_source_projection(command-directory-owner.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demgset.c"

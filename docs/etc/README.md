@@ -3630,3 +3630,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P188](evidence/t495-s17-p188.md) reviews USER and OEM ownership.
 - [T495 S17 P189](evidence/t495-s17-p189.md) reviews USER queue and resource ownership.
 - [T495 S17 P190](evidence/t495-s17-p190.md) reviews disconnected consumers.
+- [T495 S17 P191](evidence/t495-s17-p191.md) reviews DOS completion ordering.

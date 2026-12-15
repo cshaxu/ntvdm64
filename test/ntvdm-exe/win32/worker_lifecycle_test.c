@@ -18,6 +18,24 @@ static void ExitVDM(BOOL wow, ULONG task)
 }
 #include "console-group-exit.inc"
 
+static BOOL push_exit_callback(DWORD *closed, DWORD *status)
+{
+#define host_applClose() (++*closed)
+#define ExitProcess(code) (*status=(code))
+#include "console-push-control.inc"
+#undef ExitProcess
+#undef host_applClose
+    return TRUE;
+}
+
+static void check_push_exit_callback(void)
+{
+    DWORD closed=0, status=STILL_ACTIVE;
+    LONG before=completions;
+    CHECK(!push_exit_callback(&closed,&status));
+    CHECK(closed==1 && status==0 && completions==before);
+}
+
 static DWORD WINAPI request_console_group_exit(void *context)
 {
     (void)context;
@@ -70,12 +88,16 @@ int main(int argc,char **argv)
         cmdPushExitInConsoleBuffer();
         CHECK(!CntrlHandlerState && !completions && !console_requests);
         VDMForWOW=FALSE;
+        CntrlHandlerState=CNTRL_PUSHEXIT;
+        check_push_exit_callback(); /* Console close before DOS completion. */
+        CntrlHandlerState=0;
         thread=CreateThread(NULL,0,request_console_group_exit,NULL,0,NULL);
         CHECK(thread && WaitForSingleObject(console_intent,5000)==WAIT_OBJECT_0);
         CHECK(completions==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
         CHECK(!ntvdm_worker_lifecycle_input_terminal() && !vm_frontend_closes);
         CHECK(SetEvent(console_reply) && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&result) && result==ERROR_NOT_READY);
+        check_push_exit_callback(); /* DOS completion already ran. */
         CHECK(mvdm_softpc_request_console_exit()==ERROR_NOT_READY && console_requests==1);
         CloseHandle(thread);
         ntvdm_worker_lifecycle_end();

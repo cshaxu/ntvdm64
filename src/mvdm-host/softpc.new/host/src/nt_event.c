@@ -1745,7 +1745,6 @@ BOOL CntrlHandler(ULONG CtrlType)
 #endif
             if (CntrlHandlerState & CNTRL_PUSHEXIT) {
                 host_applClose();
-                ExitVDM(FALSE,0);
 #line 1711
                 ExitProcess(0);
                 return FALSE;

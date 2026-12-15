@@ -2581,6 +2581,10 @@ int main(int argc,char **argv)
             if (workerExit) {
                 BOOL closeWait=FALSE;
                 CHECK(!OpenNtBaseServiceExit(worker,child.dwProcessId,workerGeneration,FALSE,0,&closeWait));
+                /* A late Console callback may submit the same completion again.
+                 * It must not overwrite the saved nonzero parent result. */
+                CHECK(laterParentReceipt && OpenNtBaseServiceExit(worker,child.dwProcessId,
+                    workerGeneration,FALSE,0,&closeWait)==ERROR_INVALID_PARAMETER && !closeWait);
             }
             CHECK(TerminateProcess(child.hProcess,91));
             CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);

@@ -776,3 +776,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P190
 
 [disconnected consumers](../etc/evidence/t495-s17-p190.md). Effective 1601 / 7342 (-3 points, -35 lines). Assets 869BF6A2, 1079 units and Full 37/37.
+
+## Reopened P191
+
+[DOS completion ordering](../etc/evidence/t495-s17-p191.md). Effective 1601 / 7341 (unchanged points, -1 line). Dual 8CBEC4A5, 1079 units and Full 37/37.
