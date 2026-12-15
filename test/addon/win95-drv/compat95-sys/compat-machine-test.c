@@ -3,7 +3,8 @@
 enum {
     REQUEST, IOS_PREPARE, K_COUNTER, K_RETURN, MULTIPLEX, READ_VECTOR, SWAP_VECTOR,
     INT19, LPT_STRATEGY, LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD,
-    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, LOGO_VALIDATE, LOGO_HEADER, XMS, XMS_ENTRY, ROOT_DISPATCH, SYMBOLS
+    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, VERSION_ENTRY, OLD21, STARTUP_ENTRY, OLD2F, AGENT_VERSION, LOGO_VALIDATE, LOGO_HEADER, XMS, XMS_ENTRY, ROOT_DISPATCH,
+    PARSE_ROOT, PARSE_LOGO, ROOT_PATH, LOGO_PATH, LOGO_ENABLED, SYMBOLS
 };
 enum {
     GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
@@ -298,6 +299,27 @@ static void verify_xms_handoff(uc_engine *cpu, const uint32_t *offset)
     CHECK(machine_reg(cpu, UC_X86_REG_AX) == 0x5678);
 }
 
+static void verify_options(machine_bytes payload, const uint32_t *offset)
+{
+    const char command[] = "/Logo=D:\\OS.BMP /RoOt=C:\\WIN\\ /root=Y:\\SECOND\r";
+    const char root[] = "C:\\WIN\\SYSTEM.DAT";
+    const char logo[] = "D:\\OS.BMP";
+    uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+    UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+    machine_put(cpu, DRIVER + offset[REQUEST], 0x30000100);
+    machine_put(cpu, REQUEST_HEADER + 18, 0x30000400);
+    UC(uc_mem_write(cpu, 0x30400, command, sizeof(command)));
+    machine_set(cpu, UC_X86_REG_SS, 0x5000);
+    machine_set(cpu, UC_X86_REG_DS, 0x2000);
+    invoke(cpu, offset[PARSE_ROOT], DRIVER + 0xff0, 0);
+    CHECK(!(machine_reg(cpu, UC_X86_REG_EFLAGS) & 1));
+    machine_equal(cpu, DRIVER + offset[ROOT_PATH], root, sizeof(root));
+    invoke(cpu, offset[PARSE_LOGO], DRIVER + 0xff0, 0);
+    machine_equal(cpu, DRIVER + offset[LOGO_PATH], logo, sizeof(logo));
+    CHECK((machine_word(cpu, DRIVER + offset[LOGO_ENABLED]) & 255) == 1);
+    UC(uc_close(cpu));
+}
+
 static void verify_cache_query(machine_bytes payload, const uint32_t *offset)
 {
     static const uint8_t unchanged[] = {0xcf};
@@ -466,6 +488,8 @@ static void verify_installed(uc_engine *cpu, compat_fixture *f, machine_bytes pa
     const uint32_t vector = 0x20000000 + offset[INT13];
     size_t i, j;
     CHECK(offset[IOS_PREPARE] >= end);
+    CHECK(offset[PARSE_ROOT] >= end && offset[PARSE_LOGO] >= end);
+    CHECK(offset[ROOT_PATH] < end && offset[LOGO_PATH] < end);
     return_hook[4] = (uint8_t)offset[K_COUNTER];
     return_hook[5] = (uint8_t)(offset[K_COUNTER] >> 8);
     CHECK(!memcmp(machine_slice(payload, offset[K_RETURN], sizeof(return_hook)), return_hook, sizeof(return_hook)));
@@ -552,6 +576,7 @@ void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio
     memcpy(offset, offsets.data, sizeof(offset));
     verify_version(payload, offset);
     verify_xms(payload, offset);
+    verify_options(payload, offset);
     verify_cache_query(payload, offset);
     verify_startup_version(payload, offset);
     verify_logo(payload, offset);
