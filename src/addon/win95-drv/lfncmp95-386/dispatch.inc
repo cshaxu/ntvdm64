@@ -4,10 +4,10 @@ exec_pm:
 .body:
 %ifdef LFNCMP95_TEST_GATE
  cmp dword [test_armed],0
- je .chain
+ je chain_pm
 %endif
  cmp eax,21h
- jne .chain
+ jne chain_pm
  cmp byte [ebp+1dh],40h
  je write_source_pages
  cmp word [ebp+1ch],6900h
@@ -15,7 +15,7 @@ exec_pm:
  cmp word [ebp+1ch],7303h
  je .selected
  call select_lfn
- jnc .chain
+ jnc chain_pm
 .selected:
  clc                         ; Selection CF is private. DOS status lives in Client_EFlags.
  pushfd
@@ -24,10 +24,9 @@ exec_pm:
 .acquire:
  call acquire_request
  pop eax
- jc .recursive
+ jc recursive_request
  mov [is_direct],eax
  mov dword [classic_ax],0
- mov dword [search_created],0
  mov dword [client_binary],0
  mov dword [client_unicode],0
  mov dword [force_oem],0
@@ -54,6 +53,9 @@ exec_pm:
  mov eax,[ebx+4]
  mov [edi+356],eax
 %endif
+
+; From here to unlock_lfn all continuations own the transfer mutex.
+capture_input:
  ; Capture inputs before any nested transition changes the client frame.
  mov esi,[ebp+14h]           ; Most first paths use DS:DX.
  cmp dword [is_direct],2
@@ -65,14 +67,14 @@ exec_pm:
  je .si_path
  cmp al,6ch
  je .si_path
- jmp .first_path
+ jmp capture_path
 .modern:
  cmp word [ebp+1ch],7303h
  jne .lfn
  cmp word [ebp+18h],44
- jb .bad_pointer
+ jb bad_pointer
  mov dword [operation],17
- jmp .first_path
+ jmp capture_path
 .lfn:
  movzx eax,byte [ebp+1ch]
  movzx eax,byte [lfn_operations+eax]
@@ -85,7 +87,7 @@ exec_pm:
  jne .dx_path
 .si_path:
  mov esi,[ebp+4]
- jmp .first_path
+ jmp capture_path
 .dx_path:
  cmp eax,9                     ; Find next, close and getcwd have no input path.
  je .no_path
@@ -94,13 +96,13 @@ exec_pm:
  cmp eax,14
  je .no_path
  cmp eax,16
- jne .first_path
+ jne capture_path
  cmp byte [ebp+11h],0          ; Only SUBST create takes a path.
- je .first_path
+ je capture_path
 .no_path:
  call prepare_request
- jmp .enter_dos
-.first_path:
+ jmp invoke_lfn
+capture_path:
  mov [client_offset],esi
  mov ax,[ebp+3ch]
  mov [client_selector],ax
@@ -112,11 +114,11 @@ exec_pm:
  and eax,0fh
  shr edx,4
  cmp eax,2
- ja .bad_pointer
+ ja bad_pointer
  cmp edx,2
- ja .bad_pointer
+ ja bad_pointer
  cmp byte [ebp+15h],1
- ja .bad_pointer
+ ja bad_pointer
  cmp eax,2
  jne .input_extent_ready
  mov dword [client_unicode],1
@@ -126,7 +128,7 @@ exec_pm:
  mov dword [path_index],0
  ; Descriptor lookup must name the guest VM, not use the VxD's LDTR.
  call map_client_path
- jc .bad_pointer
+ jc bad_pointer
 %ifdef LFNCMP95_TEST_GATE
  mov edi,[trace_current]
  mov [edi+360],esi
@@ -134,12 +136,12 @@ exec_pm:
  ; Page validation uses VMM address services; no nested mode transition.
  mov edi,[path_buffer]
  call copy_path
- jc .error
- jmp .invoke
-.bad_pointer:
+ jc request_error
+ jmp encode_request
+bad_pointer:
  mov eax,87
- jmp .error
-.invoke:
+ jmp request_error
+encode_request:
 %ifdef LFNCMP95_TEST_GATE
  mov edi,[trace_current]
  add edi,80
@@ -149,36 +151,36 @@ exec_pm:
 %endif
  call prepare_request
  call encode_path
- jc .error
+ jc request_error
  cmp dword [operation],5
- jne .captured
+ jne select_classic
  mov ax,[ebp+38h]
  mov [client_selector],ax
  mov eax,[ebp]
  mov [client_offset],eax
  call map_client_path
- jc .bad_pointer
+ jc bad_pointer
  mov edi,[path_buffer]
  add edi,260
  call copy_path
- jc .error
+ jc request_error
  mov dword [path_index],1
  call encode_path
- jc .error
-.captured:
+ jc request_error
+select_classic:
  cmp dword [is_direct],2
- jne .enter_dos
+ jne resolve_cwd
  mov esi,[path_buffer]
  add esi,1048
  call needs_lfn
- jc .classic
+ jc accept_classic
  cmp dword [operation],5
- jne .forward_classic
+ jne unlock_lfn
  mov esi,[path_buffer]
  add esi,1572
  call needs_lfn
- jnc .forward_classic
-.classic:
+ jnc unlock_lfn
+accept_classic:
  vmm_call 47h
  mov dword [is_direct],1
  movzx eax,word [ebp+1ch]
@@ -204,18 +206,18 @@ exec_pm:
  dec eax
 .temp_extent:
  cmp eax,260
- ja .bad_pointer
+ ja bad_pointer
  mov [client_extent],eax
  mov dword [client_write],1
  call map_client_path
- jc .bad_pointer
+ jc bad_pointer
  cmp ecx,[client_extent]
- jne .bad_pointer
+ jne bad_pointer
  add esi,ecx
- jc .bad_pointer
+ jc bad_pointer
  dec esi
  call readable_page
- jc .bad_pointer
+ jc bad_pointer
  mov dword [client_write],0
  ; Keep the caller's original spelling when DOS appends its temp name.
  mov esi,[path_buffer]
@@ -225,72 +227,59 @@ exec_pm:
  rep movsb
 .prepare:
  call prepare_classic
- jc .error
+ jc request_error
  cmp dword [operation],18
- je .path_output
- jmp .dispatch
-.forward_classic:
- call release_request
- popad
- popfd
- jmp direct21.forward
-.enter_dos:
+ je path_output
+ jmp invoke_lfn
+resolve_cwd:
  cmp dword [operation],7
- jne .dispatch
+ jne invoke_lfn
  call path_cwd
- jc .error
+ jc request_error
  mov edi,[path_buffer]
  mov word [edi+1028],7
-.dispatch:
+invoke_lfn:
  call dispatch_request
  test eax,eax
- jnz .failed
- cmp dword [operation],16
+ jnz provider_failure
+ mov eax,[operation]
+ cmp eax,16
  jne .not_subst_output
  cmp byte [ebp+11h],2
- je .path_output
- jmp .success
+ je path_output
+ jmp request_success
 .not_subst_output:
- cmp dword [operation],4
- je .attribute_output
- cmp dword [operation],7
- je .path_output
- cmp dword [operation],14
- je .path_output
- cmp dword [operation],15
- je .path_output
- cmp dword [operation],8
- jne .not_first_search
- mov dword [search_created],1
-.not_first_search:
- cmp dword [operation],8
- je .search_output
- cmp dword [operation],9
- je .search_output
- cmp dword [operation],17
- je .space_output
- cmp dword [operation],6
- jne .success
- ; Output selector and pages are independently checked for write access.
- mov ax,[ebp+38h]
- mov [client_selector],ax
- mov eax,[ebp]
- mov [client_offset],eax
+ cmp eax,4
+ je return_attributes
+ cmp eax,7
+ je path_output
+ cmp eax,14
+ je path_output
+ cmp eax,15
+ je path_output
+ cmp eax,8
+ je search_output
+ cmp eax,9
+ je search_output
+ cmp eax,17
+ je space_output
+ cmp eax,6
+ jne request_success
+
+volume_output:
  mov eax,[volume_capacity]
  cmp eax,32
  jbe .capacity
  mov eax,32
 .capacity:
  test eax,eax
- jz .bad_pointer
- mov [client_extent],eax
- mov dword [client_write],1
- call map_client_path
- jc .bad_pointer
+ jz bad_pointer
+ call map_es_result
+ jc bad_pointer
  mov edi,[path_buffer]
  add edi,2104                 ; request.filesystem at 1024+1080.
  call copy_path
- jc .error
+ jc request_error
  mov edi,[path_buffer]
  mov ax,[edi+2092]            ; flags, component and path lengths.
  mov [ebp+10h],ax
@@ -298,29 +287,21 @@ exec_pm:
  mov [ebp+18h],ax
  mov ax,[edi+2100]
  mov [ebp+14h],ax
- jmp .success
-.space_output:
- mov ax,[ebp+38h]
- mov [client_selector],ax
- mov eax,[ebp]
- mov [client_offset],eax
- mov dword [client_extent],44
- mov dword [client_write],1
- mov dword [client_binary],1
- call map_client_path
- jc .bad_pointer
- cmp ecx,44
- jne .bad_pointer
+ jmp request_success
+space_output:
+ mov eax,44
+ call map_binary_result
+ jc bad_pointer
  mov edi,[path_buffer]
  add edi,2136                 ; request.space, shared with find_metadata.
  call copy_path
- jc .error
+ jc request_error
  mov word [ebp+1ch],0
- jmp .success
-.attribute_output:
+ jmp request_success
+return_attributes:
  call attribute_output
- jmp .success
-.path_output:
+ jmp request_success
+path_output:
  mov dword [output_extent],260
  mov dword [client_unicode],0
  cmp dword [operation],15
@@ -340,7 +321,7 @@ exec_pm:
  cld
  rep movsw
  mov dword [client_binary],1
- jmp .result_destination
+ jmp copy_result
 .thread_charset:
  vmm_call 108h
  mov eax,[edi]
@@ -348,7 +329,7 @@ exec_pm:
  and eax,3
 .output_charset_ready:
  cmp eax,1
- ja .bad_pointer
+ ja bad_pointer
  mov [output_charset],eax
  mov esi,[path_buffer]
  movzx ecx,word [esi+1568]
@@ -357,22 +338,22 @@ exec_pm:
  mov edi,[path_buffer]
  mov edx,260
  call unicode_output
- jc .error
+ jc request_error
  test edx,1
- jnz .bad_pointer
+ jnz bad_pointer
  cmp dword [operation],18
- jne .result_destination
+ jne copy_result
  cmp byte [classic_ax+1],60h
  jne .classic_dos
  cmp eax,128
- jae .bad_pointer
+ jae bad_pointer
  mov dword [output_extent],128
- jmp .result_destination
+ jmp copy_result
 .classic_dos:
  call classic_dos
- jc .error
- jmp .success
-.result_destination:
+ jc request_error
+ jmp request_success
+copy_result:
  mov ax,[ebp+38h]
  mov edx,[ebp]
  cmp dword [operation],16
@@ -392,46 +373,31 @@ exec_pm:
  mov [client_extent],eax
  mov dword [client_write],1
  call map_client_path
- jc .bad_pointer
+ jc bad_pointer
  mov edi,[path_buffer]
  call copy_path
- jc .error
- jmp .success
-.search_output:
+ jc request_error
+ jmp request_success
+search_output:
  call format_find_data
- jc .error
- mov ax,[ebp+38h]
- mov [client_selector],ax
- mov eax,[ebp]
- mov [client_offset],eax
- mov dword [client_extent],318
- mov dword [client_write],1
- mov dword [client_binary],1
- call map_client_path
- jc .bad_pointer
- cmp ecx,318
- jne .bad_pointer
+ jc .search_failed
+ mov eax,318
+ call map_binary_result
+ jc .search_pointer
  mov edi,[path_buffer]
  call copy_path
- jc .error
+ jc .search_failed
  call convert_find_times
- jc .error
+ jc .search_failed
  mov ax,[conversion_flags]
  mov [ebp+18h],ax
- mov dword [search_created],0
-.success:
- inc dword [successes]
- jmp .done
-.error:
- cmp dword [is_direct],2
- jne .cleanup
- ; Do not retry an unreadable or lossy name through DOS truncation.
- push eax
- vmm_call 47h
- pop eax
-.cleanup:
- cmp dword [search_created],0
- je .publish
+ jmp request_success
+.search_pointer:
+ mov eax,87
+.search_failed:
+ ; Only FindFirst transfers a new search. Never close a caller's FindNext.
+ cmp dword [operation],8
+ jne request_error
  push eax
  mov edi,[path_buffer]
  mov word [edi+1028],10
@@ -439,16 +405,27 @@ exec_pm:
  mov [edi+1030],ax
  call dispatch_request
  pop eax
- mov dword [search_created],0
+ jmp request_error
+request_success:
+ inc dword [successes]
+ jmp complete_lfn
+request_error:
+ cmp dword [is_direct],2
+ jne .publish
+ ; Do not retry an unreadable or lossy name through DOS truncation.
+ push eax
+ vmm_call 47h
+ mov dword [is_direct],1
+ pop eax
 .publish:
  mov [ebp+1ch],ax
  mov [last_ax],ax
  or dword [ebp+2ch],1
  mov dword [last_cf],1
-.failed:
+provider_failure:
  call publish_error
  inc dword [failures]
-.done:
+complete_lfn:
  cmp dword [classic_ax],0
  je .record
  cmp byte [classic_ax+1],6ch
@@ -465,24 +442,32 @@ exec_pm:
  mov eax,[last_cf]
  mov [edi+348],eax
 %endif
+unlock_lfn:
+ ; The intact classic interrupt frame is the sole forwarding case.
+ ; Capture the decision while the transfer area is still exclusively ours.
+ cmp dword [is_direct],2
+ pushfd
  call release_request
+ popfd
+ je restore_classic
  popad
  popfd
  ret
-.recursive:
+recursive_request:
  cmp eax,2
- jne .report_recursive
+ jne recursive_error
+restore_classic:
  popad
  popfd
  jmp direct21.forward
-.report_recursive:
+recursive_error:
  mov word [ebp+1ch],5
  or dword [ebp+2ch],1
  call publish_error
  popad
  popfd
  ret
-.chain:
+chain_pm:
 %ifdef LFNCMP95_TEST_GATE
  cmp dword [test_armed],0
  je .plain_chain
@@ -516,3 +501,21 @@ exec_pm:
 .plain_chain:
 %endif
  jmp [previous_pm]
+
+; Binary results require the entire writable range. Strings may be shorter.
+map_binary_result:
+ mov dword [client_binary],1
+ call map_es_result
+ jc .return
+ cmp ecx,[client_extent]       ; mapping always caps ECX at the requested size
+.return:
+ ret
+
+map_es_result:
+ mov [client_extent],eax
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ mov dword [client_write],1
+ jmp map_client_path

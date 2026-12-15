@@ -5,3 +5,4 @@ segment _LDATA
     dd copy_path, client_unicode, client_write, client_binary, encode_path, control, direct21
     dd lfn_operations, is_direct, client_offset, client_selector
     dd classic_operations, needs_lfn
+    dd search_output.search_failed, request_error, unlock_lfn
