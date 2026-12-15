@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S6 LFN](evidence/t498-s6-lfn.md) verifies the mechanical split and request layout.
+
 [T498 S5 FAT](evidence/t498-s5-fat.md) records the virtual disk protocol review.
 
 [T498 S4 core](evidence/t498-s4-core.md) compares the combined VxD to the three active release files.
