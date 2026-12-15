@@ -578,6 +578,53 @@ static int registry_finish(void)
     return 0;
 }
 
+static int check_update_envelopes(void)
+{
+    BASE_API_MSG input={0},target={0},saved;
+    STARTUPINFOA startup={0};
+    unsigned char check[256],update[48];
+    uint32_t size,id,cut,index;
+    broker_vdm_check_values checkValues;
+    broker_vdm_update_values updateValues;
+    input.u.CheckVDM.CmdLine="X.COM"; input.u.CheckVDM.CmdLen=6;
+    input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
+    CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,NULL,0,&size));
+    CHECK(size<=sizeof(check));
+    CHECK(!OpenNtBaseEncodeCheckCommand(&input,1,1,check,size-1,&size));
+    CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,check,sizeof(check),&size));
+    memcpy(&checkValues,check+32,sizeof(checkValues));
+    CHECK(!checkValues.task && !checkValues.state);
+    CHECK(OpenNtBaseDecodeCheckCommand(check,size,1,&target,&startup,&id));
+    CHECK(!target.u.CheckVDM.iTask && !target.u.CheckVDM.VDMState);
+    for(index=UPDATE_VDM_UNDO_CREATION;index<=UPDATE_VDM_HOOKED_CTRLC;++index) {
+        memset(&input,0,sizeof(input)); memset(&target,0,sizeof(target));
+        input.u.UpdateVDMEntry.EntryIndex=(WORD)index;
+        input.u.UpdateVDMEntry.iTask=42;
+        input.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
+        input.u.UpdateVDMEntry.VDMCreationState=VDM_PARTIALLY_CREATED;
+        target.u.UpdateVDMEntry.VDMProcessHandle=(HANDLE)0x1234;
+        target.u.UpdateVDMEntry.WaitObjectForParent=(HANDLE)0x5678;
+        saved=target;
+        memset(update,0xa5,sizeof(update));
+        CHECK(!OpenNtBaseEncodeUpdateCommand(&input,8,9,update,sizeof(update)-1,&size) && size==sizeof(update));
+        for (cut=0;cut<sizeof(update);++cut) CHECK(update[cut]==0xa5);
+        CHECK(OpenNtBaseEncodeUpdateCommand(&input,8,9,update,sizeof(update),&size) && size==sizeof(update));
+        memcpy(&updateValues,update+32,sizeof(updateValues));
+        CHECK(updateValues.task==42 && updateValues.entry==index &&
+            updateValues.creation_state==(index==UPDATE_VDM_UNDO_CREATION?VDM_PARTIALLY_CREATED:0));
+        for(cut=0;cut<size;++cut) {
+            id=99;
+            CHECK(!OpenNtBaseDecodeUpdateCommand(update,cut,9,&target,&id));
+            CHECK(id==99 && !memcmp(&target,&saved,sizeof(saved)));
+        }
+        CHECK(OpenNtBaseDecodeUpdateCommand(update,size,9,&target,&id) && id==8);
+        CHECK(target.u.UpdateVDMEntry.VDMProcessHandle==(HANDLE)0x1234 &&
+            target.u.UpdateVDMEntry.WaitObjectForParent==(HANDLE)0x5678);
+    }
+    puts("PASS: Check output-only fields omitted; Update original scalar inputs composed without resource values");
+    return 0;
+}
+
 static int get_request_envelope(void)
 {
     BASE_API_MSG input={0},decodedInput={0},untouched={0};
@@ -705,47 +752,7 @@ int main(int argc, char **argv)
     CHECK(WideCharToMultiByte(CP_ACP,0,kernelExe,-1,kernelBase,sizeof(kernelBase),NULL,NULL)>0);
     kernelBase[strlen(kernelBase)-4]=0;
     BaseSrvHeap = GetProcessHeap();
-    {
-        BASE_API_MSG input={0},target={0},saved;
-        STARTUPINFOA startup={0};
-        unsigned char check[256],update[48];
-        uint32_t size,id,cut,index;
-        broker_vdm_check_values checkValues;
-        broker_vdm_update_values updateValues;
-        input.u.CheckVDM.CmdLine="X.COM"; input.u.CheckVDM.CmdLen=6;
-        input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
-        CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,NULL,0,&size));
-        CHECK(size<=sizeof(check));
-        CHECK(!OpenNtBaseEncodeCheckCommand(&input,1,1,check,size-1,&size));
-        CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,check,sizeof(check),&size));
-        memcpy(&checkValues,check+32,sizeof(checkValues));
-        CHECK(!checkValues.task && !checkValues.state);
-        CHECK(OpenNtBaseDecodeCheckCommand(check,size,1,&target,&startup,&id));
-        CHECK(!target.u.CheckVDM.iTask && !target.u.CheckVDM.VDMState);
-        for(index=UPDATE_VDM_UNDO_CREATION;index<=UPDATE_VDM_HOOKED_CTRLC;++index) {
-            memset(&input,0,sizeof(input)); memset(&target,0,sizeof(target));
-            input.u.UpdateVDMEntry.EntryIndex=(WORD)index;
-            input.u.UpdateVDMEntry.iTask=42;
-            input.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
-            input.u.UpdateVDMEntry.VDMCreationState=VDM_PARTIALLY_CREATED;
-            target.u.UpdateVDMEntry.VDMProcessHandle=(HANDLE)0x1234;
-            target.u.UpdateVDMEntry.WaitObjectForParent=(HANDLE)0x5678;
-            saved=target;
-            CHECK(OpenNtBaseEncodeUpdateCommand(&input,8,9,update,sizeof(update),&size));
-            memcpy(&updateValues,update+32,sizeof(updateValues));
-            CHECK(updateValues.task==42 && updateValues.entry==index &&
-                updateValues.creation_state==(index==UPDATE_VDM_UNDO_CREATION?VDM_PARTIALLY_CREATED:0));
-            for(cut=0;cut<size;++cut) {
-                id=99;
-                CHECK(!OpenNtBaseDecodeUpdateCommand(update,cut,9,&target,&id));
-                CHECK(id==99 && !memcmp(&target,&saved,sizeof(saved)));
-            }
-            CHECK(OpenNtBaseDecodeUpdateCommand(update,size,9,&target,&id) && id==8);
-            CHECK(target.u.UpdateVDMEntry.VDMProcessHandle==(HANDLE)0x1234 &&
-                target.u.UpdateVDMEntry.WaitObjectForParent==(HANDLE)0x5678);
-        }
-        puts("PASS: Check output-only fields omitted; Update original scalar inputs composed without resource values");
-    }
+    CHECK(!check_update_envelopes());
     CHECK(!get_request_envelope());
     {
         OPENNT_BASE_VDM_CONFIG config;

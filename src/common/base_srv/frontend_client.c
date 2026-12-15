@@ -8,16 +8,14 @@
 
 DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    common_rpc_connection state=client;
+    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
     return OpenNtBaseClientFailure(common_rpc_frontend_io_disconnected(&state,key));
 }
 
 DWORD OpenNtBaseClientFrontendConsoleRestored(const common_frontend_key *key)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    common_rpc_connection state=client;
+    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
     return OpenNtBaseClientFailure(common_rpc_frontend_console_restored(&state,key));
 }
@@ -44,24 +42,21 @@ DWORD OpenNtBaseClientFrontendCloseQuiesced(const common_frontend_key *key)
 
 DWORD OpenNtBaseClientFrontendStartupResult(HANDLE capability,DWORD status)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    common_rpc_connection state=client;
+    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
     return OpenNtBaseClientFailure(common_rpc_frontend_startup_result(&state,capability,status));
 }
 
 DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *retired)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    common_rpc_connection state=client;
+    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
     return OpenNtBaseClientFailure(common_rpc_retire_workerless_frontend(&state,key,retired));
 }
 
 DWORD OpenNtBaseClientFrontendStateChanged(const common_frontend_key *key,HANDLE *state_changed)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    common_rpc_connection state=client;
+    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     if(!state_changed)return ERROR_INVALID_PARAMETER;
     *state_changed=NULL;

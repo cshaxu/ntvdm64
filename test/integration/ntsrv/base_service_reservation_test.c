@@ -511,7 +511,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
         HANDLE selected=NULL;
         OPENNT_BASE_CONNECTION *worker_connection=NULL;
         DWORD worker_generation=0;
-        void *update_wire,*update_reply;
+        unsigned char update_wire[48];void *update_reply;
         uint32_t update_bytes=0,reply_bytes=0;
         CHECK(GetModuleFileNameA(NULL,child_command,MAX_PATH));
         strcat_s(child_command,sizeof(child_command)," --reservation-child");
@@ -522,7 +522,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
         update.u.UpdateVDMEntry.BinaryType=binary;
         update.u.UpdateVDMEntry.iTask=reply.u.CheckVDM.iTask;
         CHECK(OpenNtBaseEncodeUpdateCommand(&update,2,generation,NULL,0,&update_bytes));
-        update_wire=malloc(update_bytes);CHECK(update_wire);
+        CHECK(update_bytes==sizeof(update_wire));
         CHECK(OpenNtBaseEncodeUpdateCommand(&update,2,generation,update_wire,update_bytes,&update_bytes));
         CHECK(OpenNtBaseServiceUpdate(connection,GetCurrentProcessId(),generation,update_wire,update_bytes,
             NULL,0,&reply_bytes,&event,&receipt)==ERROR_INSUFFICIENT_BUFFER);
@@ -600,7 +600,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
         /* The registered wait may already have reclaimed the reservation. */
         CHECK((error==ERROR_PROCESS_ABORTED || error==ERROR_NOT_FOUND || error==ERROR_NOT_READY) && !selected);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);
-        free(update_reply);free(update_wire);
+        free(update_reply);
         puts("PASS new-Console original process completion authorizes only the registered live worker");
     }
     CHECK(OpenNtBaseServiceDisconnect(connection)==ERROR_SUCCESS);
@@ -1095,8 +1095,8 @@ int main(int argc,char **argv)
     HWND wowExecWindow;
     char cmd[]="MEM.EXE\r\n",app[]="MEM.EXE",directory[]="C:\\",environment[]="X=Y\0\0";
     char getCmd[128]={0},getApp[128]={0},getEnv[128]={0},getPif[MAX_PATH]={0},getDirectory[MAX_PATH]={0};
-    void *wire=NULL,*answer=NULL,*updateWire=NULL,*updateAnswer=NULL,*getAnswer=NULL;
-    unsigned char getWire[OPENNT_GET_REQUEST_BYTES];
+    void *wire=NULL,*answer=NULL,*updateAnswer=NULL,*getAnswer=NULL;
+    unsigned char getWire[OPENNT_GET_REQUEST_BYTES],updateWire[48];
     uint32_t wireBytes=0,answerBytes=0,updateWireBytes=0,updateAnswerBytes=0,getWireBytes=0;
     HANDLE parentEvent=NULL,laterParentEvent=NULL,getWait=NULL,standard[3]={NULL,NULL,NULL};
     HANDLE stdinRead=NULL,stdinWrite=NULL,stdoutRead=NULL,stdoutWrite=NULL;
@@ -1862,9 +1862,8 @@ int main(int argc,char **argv)
     update.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
     update.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
     update.u.UpdateVDMEntry.iTask=task;
-    CHECK(OpenNtBaseEncodeUpdateCommand(&update,2,launcherGeneration,NULL,0,&updateWireBytes));
-    updateWire=malloc(updateWireBytes);CHECK(updateWire && OpenNtBaseEncodeUpdateCommand(
-        &update,2,launcherGeneration,updateWire,updateWireBytes,&updateWireBytes));
+    CHECK(OpenNtBaseEncodeUpdateCommand(
+        &update,2,launcherGeneration,updateWire,sizeof(updateWire),&updateWireBytes));
     CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
         updateWire,updateWireBytes,NULL,0,&updateAnswerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && updateAnswerBytes);
     updateAnswer=malloc(updateAnswerBytes);CHECK(updateAnswer && OpenNtBaseServiceUpdate(
@@ -1928,7 +1927,7 @@ int main(int argc,char **argv)
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
         HeapFree(GetProcessHeap(),0,tree);
-        free(updateAnswer);free(updateWire);free(answer);free(wire);
+        free(updateAnswer);free(answer);free(wire);
         puts("PASS late reservation claim joins Console-close quiescence barrier");
         return 0;
     }
@@ -1964,7 +1963,7 @@ int main(int argc,char **argv)
         fprintf(stdout,"unclaimed frontend stop: handles before=%lu after=%lu\n",beforeStop,afterStop);
         CloseHandle(capability);CloseHandle(child.hThread);CloseHandle(child.hProcess);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
-        CloseHandle(self);free(updateAnswer);free(updateWire);free(answer);free(wire);
+        CloseHandle(self);free(updateAnswer);free(answer);free(wire);
         /* Stop always closes the service's frontend_lifetime_changed event.
          * Only the no-reconnect path still owns the cancelled route's worker
          * reference: reconnect already proved release of that extra handle. */
@@ -2532,7 +2531,7 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceDisconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(updateAnswer);free(updateWire);free(answer);free(wire);
+        free(updateAnswer);free(answer);free(wire);
         /* Process signalling precedes completion of its registered rundown. */
         { ULONGLONG deadline=GetTickCount64()+5000;
           while (!OpenNtBaseServiceIsEmpty(service) && GetTickCount64()<deadline) Sleep(1); }
@@ -2631,7 +2630,7 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceDisconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(updateAnswer);free(updateWire);free(answer);free(wire);
+        free(updateAnswer);free(answer);free(wire);
         { ULONGLONG deadline=GetTickCount64()+5000;
           while (!OpenNtBaseServiceIsEmpty(service) && GetTickCount64()<deadline) Sleep(1); }
         CHECK(OpenNtBaseServiceIsEmpty(service));
@@ -2744,7 +2743,7 @@ int main(int argc,char **argv)
         TerminateProcess(laterChild.hProcess,0);WaitForSingleObject(laterChild.hProcess,5000);
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(updateAnswer);free(updateWire);free(answer);free(wire);
+        free(updateAnswer);free(answer);free(wire);
         /* Task completion now precedes fixture-induced worker termination.
          * Process signalling alone does not join the broker exit callback. */
         { ULONGLONG deadline=GetTickCount64()+5000;
@@ -2830,9 +2829,8 @@ int main(int argc,char **argv)
     update.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
     update.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_WIN16;
     update.u.UpdateVDMEntry.iTask=wowTask;
-    CHECK(OpenNtBaseEncodeUpdateCommand(&update,9,launcherGeneration,NULL,0,&updateWireBytes));
-    free(updateWire);updateWire=malloc(updateWireBytes);CHECK(updateWire && OpenNtBaseEncodeUpdateCommand(
-        &update,9,launcherGeneration,updateWire,updateWireBytes,&updateWireBytes));
+    CHECK(OpenNtBaseEncodeUpdateCommand(
+        &update,9,launcherGeneration,updateWire,sizeof(updateWire),&updateWireBytes));
     CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
         updateWire,updateWireBytes,NULL,0,&updateAnswerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && updateAnswerBytes);
     free(updateAnswer);updateAnswer=malloc(updateAnswerBytes);CHECK(updateAnswer && OpenNtBaseServiceUpdate(
@@ -3144,7 +3142,7 @@ int main(int argc,char **argv)
     CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
     if (laterChild.hThread) CloseHandle(laterChild.hThread);
     if (laterChild.hProcess) CloseHandle(laterChild.hProcess);
-    free(updateAnswer);free(updateWire);free(answer);free(wire);
+    free(updateAnswer);free(answer);free(wire);
     puts("PASS: original Check/Update/Get/ExitVDM lifecycle completes through authenticated worker binding");
     return 0;
 }

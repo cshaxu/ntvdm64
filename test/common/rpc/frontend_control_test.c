@@ -191,6 +191,13 @@ int main(void)
         CHECK(common_rpc_frontend_startup_result(&expected,expected.process,ERROR_WRITE_FAULT)==want);
         CHECK(common_rpc_frontend_io_disconnected(&expected,&frontend_key)==want);
         CHECK(calls==initial+7U);
+        CHECK(OpenNtBaseClientFrontendIoDisconnected(&frontend_key)==want);
+        CHECK(OpenNtBaseClientFrontendConsoleRestored(&frontend_key)==want);
+        CHECK(OpenNtBaseClientFrontendStartupResult(expected.process,ERROR_WRITE_FAULT)==want);
+        CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,&retired)==want);CHECK(retired==77);
+        CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,&event)==want);CHECK(!event);
+        closed(1);
+        CHECK(calls==initial+12U);
     }
     facade_keys();
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);

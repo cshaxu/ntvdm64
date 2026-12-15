@@ -334,7 +334,7 @@ static NTSTATUS update_command(PBASE_UPDATE_VDM_ENTRY_MSG command)
     BASE_API_MSG decoded={0};
     PBASE_API_MSG base=&decoded;
     unsigned char reply[32];
-    void *wire=NULL;
+    unsigned char wire[sizeof(broker_vdm_message_header)+sizeof(broker_vdm_update_values)];
     HANDLE parent_event=NULL,*parent_events=NULL;
     uint32_t request=(uint32_t)InterlockedIncrement(&request_id),wire_bytes=0;
     ULONG parent_event_count=0,reply_bytes=0,receipt=0;
@@ -342,10 +342,8 @@ static NTSTATUS update_command(PBASE_UPDATE_VDM_ENTRY_MSG command)
     BOOL applied=FALSE;
     if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
     decoded.u.UpdateVDMEntry=*command;
-    if (!OpenNtBaseEncodeUpdateCommand(base,request,client.generation,NULL,0,&wire_bytes) ||
-        !(wire=HeapAlloc(GetProcessHeap(),0,wire_bytes)) ||
-        !OpenNtBaseEncodeUpdateCommand(base,request,client.generation,wire,wire_bytes,&wire_bytes))
-        goto done;
+    if (!OpenNtBaseEncodeUpdateCommand(base,request,client.generation,wire,sizeof(wire),&wire_bytes))
+        return rpc_failure(ERROR_INVALID_DATA);
     {
         RPC_ASYNC_STATE async;
         error=OpenNtBaseClientFailure(0);
@@ -372,10 +370,8 @@ static NTSTATUS update_command(PBASE_UPDATE_VDM_ENTRY_MSG command)
         parent_receipt=receipt;
         parent_event=NULL;
     }
-done:
     release_handle_array(parent_events,parent_event_count);
     if (parent_event) CloseHandle(parent_event);
-    if (wire) HeapFree(GetProcessHeap(),0,wire);
     if (error || !applied) {
         return rpc_failure(error ? error : ERROR_INVALID_DATA);
     }
