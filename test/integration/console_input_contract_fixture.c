@@ -115,6 +115,9 @@ static int verify_text_plane(session *owner, HANDLE output)
     }
     if (InvalidateConsoleDIBits(output, &bad_rect) ||
         GetLastError() != ERROR_INVALID_PARAMETER) return 35;
+    bad_rect = (SMALL_RECT){1, 1, 0, 1};
+    if (InvalidateConsoleDIBits(output, &bad_rect) ||
+        GetLastError() != ERROR_INVALID_PARAMETER) return 35;
     if (!RegisterConsoleVDM(CONSOLE_UNREGISTER_VDM, NULL, NULL, NULL, 0u,
             &state_length, &state, NULL, 0u, size, &repeated) ||
         !RegisterConsoleVDM(CONSOLE_REGISTER_VDM, NULL, NULL, NULL, 0u,

@@ -45,8 +45,8 @@ BOOL NtvdmConsoleUpdateText(HPALETTE palette)
     console_video_description description={0};
     console_text_style *style;
     PALETTEENTRY colours[16];
-    uint32_t columns,rows,bytes,stride,index;
-    BYTE *text=NULL,*payload=NULL;
+    uint32_t columns,rows,bytes,stride,index,row;
+    BYTE *text,*payload;
     DWORD error;
     BOOL result=FALSE;
     if (!owner || !owner->console_endpoint) return TRUE;
@@ -56,7 +56,7 @@ BOOL NtvdmConsoleUpdateText(HPALETTE palette)
     if (!mvdm_softpc_text_video_copy(&video)) return TRUE;
     if (!columns || !rows || columns>160 || rows>96 || !video.columns || !video.rows ||
         video.columns>columns || video.rows>rows || bytes%(columns*rows) ||
-        bytes/(columns*rows)<2) { SetLastError(ERROR_INVALID_DATA);return FALSE; }
+        bytes/(columns*rows)<2 || bytes>SIZE_MAX-sizeof(*style)) { SetLastError(ERROR_INVALID_DATA);return FALSE; }
     if (!read_text_palette(colours)) {
         if (GetLastError()!=ERROR_NO_DATA) return FALSE;
         /* Only before the original VGA owner has published resolved colours. */
@@ -68,13 +68,14 @@ BOOL NtvdmConsoleUpdateText(HPALETTE palette)
     description.width=video.columns;description.height=video.rows;
     description.stride=video.columns*2;
     description.bytes=sizeof(*style)+description.stride*video.rows;
-    payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,description.bytes);
-    text=HeapAlloc(GetProcessHeap(),0,bytes);
-    if (!payload || !text) { SetLastError(ERROR_NOT_ENOUGH_MEMORY);goto done; }
+    payload=HeapAlloc(GetProcessHeap(),0,sizeof(*style)+bytes);
+    if (!payload) { SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE; }
+    text=payload+sizeof(*style);
     if (!compat_host_text_snapshot(owner,text,bytes,NULL,NULL,NULL)) {
         SetLastError(ERROR_INVALID_DATA);goto done;
     }
     style=(console_text_style *)payload;
+    ZeroMemory(style,sizeof(*style));
     style->font_height=video.font_height;style->attribute_font_select=video.attribute_font_select!=0;
     style->cursor_column=video.cursor_column;style->cursor_row=video.cursor_row;
     style->cursor_start=video.cursor_start;style->cursor_height=video.cursor_height;
@@ -85,16 +86,20 @@ BOOL NtvdmConsoleUpdateText(HPALETTE palette)
         description.palette[index]=((uint32_t)colours[index].peRed<<16) |
             ((uint32_t)colours[index].peGreen<<8) | colours[index].peBlue;
     stride=bytes/(columns*rows);
-    for (index=0;index<video.columns*video.rows;++index) {
-        uint32_t offset=((index/video.columns)*columns+index%video.columns)*stride;
-        payload[sizeof(*style)+index*2]=text[offset];
-        payload[sizeof(*style)+index*2+1]=text[offset+1];
+    /* Pack forward in the snapshot. The visible width never exceeds the
+     * backing width and each source cell contains at least two bytes. */
+    for (row=0;row<video.rows;++row) {
+        BYTE *source=text+row*columns*stride;
+        BYTE *dest=text+row*description.stride;
+        for (index=0;index<video.columns;++index) {
+            dest[2*index]=source[stride*index];
+            dest[2*index+1]=source[stride*index+1];
+        }
     }
     result=ntvdm_console_publish_video(&description,payload,description.bytes);
 done:
     error=GetLastError();
-    if (text) HeapFree(GetProcessHeap(),0,text);
-    if (payload) HeapFree(GetProcessHeap(),0,payload);
+    HeapFree(GetProcessHeap(),0,payload);
     SetLastError(error);return result;
 }
 

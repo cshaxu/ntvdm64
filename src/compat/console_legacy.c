@@ -40,9 +40,7 @@ static int present_text_invalidation(HANDLE output, const SMALL_RECT *rect)
     if (output != GetStdHandle(STD_OUTPUT_HANDLE)) {
         return 0;
     }
-    if (owner == NULL || rect == NULL ||
-        !compat_host_text_describe(owner, &columns, &rows,
-                                            &text_bytes)) return 0;
+    if (!compat_host_text_describe(owner, &columns, &rows, &text_bytes)) return 0;
     if (rect->Left < 0 || rect->Top < 0 || rect->Right < rect->Left ||
         rect->Bottom < rect->Top || (uint32_t)rect->Right >= columns ||
         (uint32_t)rect->Bottom >= rows) {
@@ -51,14 +49,13 @@ static int present_text_invalidation(HANDLE output, const SMALL_RECT *rect)
     }
     width = rect->Right - rect->Left + 1;
     height = rect->Bottom - rect->Top + 1;
-    if (width <= 0 || height <= 0 || width > SHRT_MAX || height > SHRT_MAX ||
-        text_bytes == 0u || columns == 0u || rows == 0u ||
-        text_bytes / columns / rows < 2u || (size_t)width > SIZE_MAX / (size_t)height ||
-        (size_t)width * (size_t)height > SIZE_MAX / sizeof(*cells)) {
+    /* The validated rectangle guarantees nonzero dimensions. Two positive
+     * SHORT extents of CHAR_INFO fit even the 32-bit worker. */
+    cell_bytes = text_bytes / columns / rows;
+    if (width > SHRT_MAX || height > SHRT_MAX || cell_bytes < 2u) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return -1;
     }
-    cell_bytes = text_bytes / columns / rows;
     text = (uint8_t *)malloc(text_bytes);
     cells = (CHAR_INFO *)calloc((size_t)width * (size_t)height, sizeof(*cells));
     if (text == NULL || cells == NULL ||

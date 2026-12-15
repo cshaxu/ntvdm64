@@ -5,7 +5,7 @@ static const compat_command_services *binding;
 
 typedef struct opennt_command_standard_handles {
     unsigned int initialized;
-    unsigned int overridden[3];
+    unsigned int overridden;
     HANDLE values[3];
 } opennt_command_standard_handles;
 
@@ -68,7 +68,7 @@ BOOL __cdecl opennt_command_set_std_handle(DWORD standard_handle, HANDLE handle)
     }
     opennt_command_initialize_standard_handles();
     current_handles.values[index] = handle;
-    current_handles.overridden[index] = 1u;
+    current_handles.overridden = 1u;
     return TRUE;
 }
 
@@ -76,9 +76,7 @@ LPSTARTUPINFOA __cdecl opennt_command_child_startup(LPSTARTUPINFOA startup,
     LPSTARTUPINFOA child)
 {
     opennt_command_initialize_standard_handles();
-    if (!current_handles.overridden[0] && !current_handles.overridden[1] &&
-        !current_handles.overridden[2])
-        return startup;
+    if (!current_handles.overridden) return startup;
 
     *child = *startup;
     child->dwFlags |= STARTF_USESTDHANDLES;

@@ -99,7 +99,14 @@ int main(void)
     query_result=0;query_error=ERROR_NOT_READY;CHECK(NtvdmConsoleTextRequested(&requested) && !requested);
     query_error=ERROR_BROKEN_PIPE;CHECK(!NtvdmConsoleTextRequested(&requested) && GetLastError()==ERROR_BROKEN_PIPE);
     CHECK(!NtvdmConsoleTextRequested(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
-    palette_error=0;snapshot_ok=FALSE;
+    palette_error=0;
+    storage_bytes=80*50*2;
+    CHECK(NtvdmConsoleUpdateText(NULL));
+    for(i=0;i<video.rows;++i)
+        CHECK(!memcmp(sent+sizeof(*style)+2*i*video.columns,storage+2*i*columns,2*video.columns));
+    video.columns=columns;video.rows=rows;
+    CHECK(NtvdmConsoleUpdateText(NULL) && !memcmp(sent+sizeof(*style),storage,storage_bytes));
+    snapshot_ok=FALSE;
     CHECK(NtvdmConsoleUpdateTextConfiguration(NULL));
     CHECK(description.kind==CONSOLE_VIDEO_TEXT_CONFIGURATION &&
         !description.width && !description.height && !description.stride &&

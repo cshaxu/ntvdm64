@@ -1,5 +1,6 @@
 #include "include/console_grid.h"
 #include <stdlib.h>
+#include <string.h>
 
 /* DIVERGENCE(ADAPTER-WIN32-052): OpenNT ntcon/server/output.c's
  * ResizeScreenBuffer copies rows; it never reflows paragraphs. ConPTY also
@@ -23,6 +24,31 @@ static BOOL console_grid_transfer(BOOL write, HANDLE output, CHAR_INFO *cells,
     return ok;
 }
 
+/* Preserve the cursor row. Wider rows extend their last attribute. */
+static void resize_rows(const CHAR_INFO *saved, const CONSOLE_SCREEN_BUFFER_INFO *before,
+    CHAR_INFO *resized, COORD size)
+{
+    int top = max(0, before->dwCursorPosition.Y - size.Y + 1);
+    int rows = min(before->dwSize.Y - top, size.Y);
+    int columns = min(before->dwSize.X, size.X);
+    int x, y;
+
+    for (y = 0; y < size.Y; ++y) {
+        CHAR_INFO *target = resized + y * size.X;
+        CHAR_INFO blank;
+        blank.Char.UnicodeChar = L' ';
+        blank.Attributes = before->wAttributes;
+        x = 0;
+        if (y < rows) {
+            const CHAR_INFO *source = saved + (y + top) * before->dwSize.X;
+            memcpy(target, source, columns * sizeof(*target));
+            blank.Attributes = source[columns - 1].Attributes;
+            x = columns;
+        }
+        for (; x < size.X; ++x) target[x] = blank;
+    }
+}
+
 BOOL opennt_console_resize_grid(HANDLE output, const COORD *size,
     BOOL absolute, const SMALL_RECT *window)
 {
@@ -30,7 +56,6 @@ BOOL opennt_console_resize_grid(HANDLE output, const COORD *size,
     CHAR_INFO *saved, *resized = NULL;
     SMALL_RECT rect;
     COORD cursor;
-    int top, rows, columns, x, y;
     BOOL ok;
     DWORD error;
 
@@ -50,31 +75,10 @@ BOOL opennt_console_resize_grid(HANDLE output, const COORD *size,
     if (ok) ok = GetConsoleScreenBufferInfo(output, &after);
     if (ok && (before.dwSize.X != after.dwSize.X ||
                before.dwSize.Y != after.dwSize.Y)) {
-        resized = (CHAR_INFO *)calloc((size_t)after.dwSize.X * after.dwSize.Y,
-            sizeof(*resized));
+        resized = (CHAR_INFO *)malloc((size_t)after.dwSize.X * after.dwSize.Y * sizeof(*resized));
         if (!resized) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); ok = FALSE; }
         if (ok) {
-            /* Original ResizeScreenBuffer: retain the cursor-containing rows,
-             * clip columns, extend each row's final attribute, blank new rows. */
-            top = before.dwCursorPosition.Y >= after.dwSize.Y
-                ? before.dwCursorPosition.Y - after.dwSize.Y + 1 : 0;
-            rows = before.dwSize.Y - top;
-            if (rows > after.dwSize.Y) rows = after.dwSize.Y;
-            columns = before.dwSize.X < after.dwSize.X
-                ? before.dwSize.X : after.dwSize.X;
-            for (y = 0; y < after.dwSize.Y; ++y) {
-                for (x = 0; x < after.dwSize.X; ++x) {
-                    CHAR_INFO *cell = &resized[y * after.dwSize.X + x];
-                    if (y < rows && x < columns)
-                        *cell = saved[(y + top) * before.dwSize.X + x];
-                    else {
-                        cell->Char.UnicodeChar = L' ';
-                        cell->Attributes = y < rows
-                            ? saved[(y + top + 1) * before.dwSize.X - 1].Attributes
-                            : before.wAttributes;
-                    }
-                }
-            }
+            resize_rows(saved, &before, resized, after.dwSize);
             rect.Right = after.dwSize.X - 1; rect.Bottom = after.dwSize.Y - 1;
             ok = console_grid_transfer(TRUE, output, resized, after.dwSize, rect);
             cursor = before.dwCursorPosition;

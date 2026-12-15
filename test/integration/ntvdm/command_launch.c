@@ -97,7 +97,7 @@ int main(int argc,char **argv)
     parent_streams[2]=GetStdHandle(STD_ERROR_HANDLE);
     {
         STARTUPINFOA startup = {sizeof(startup)}, child_startup;
-        HANDLE original = GetStdHandle(STD_OUTPUT_HANDLE);
+        HANDLE original = parent_streams[1];
         CHECK(opennt_command_child_startup(&startup, &child_startup) == &startup);
         CHECK(!opennt_command_set_std_handle(0, NULL) &&
             GetLastError() == ERROR_INVALID_PARAMETER);
@@ -107,6 +107,11 @@ int main(int argc,char **argv)
             child_startup.hStdOutput == INVALID_HANDLE_VALUE &&
             GetStdHandle(STD_OUTPUT_HANDLE) == original);
         CHECK(opennt_command_set_std_handle(STD_OUTPUT_HANDLE, original));
+        CHECK(opennt_command_set_std_handle(STD_ERROR_HANDLE, NULL));
+        CHECK(opennt_command_child_startup(&startup, &child_startup) == &child_startup);
+        CHECK(child_startup.hStdInput == parent_streams[0] &&
+            child_startup.hStdOutput == original && !child_startup.hStdError);
+        CHECK(opennt_command_set_std_handle(STD_ERROR_HANDLE, parent_streams[2]));
     }
     {
         STARTUPINFOA startup={sizeof(startup)};

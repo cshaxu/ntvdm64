@@ -22,7 +22,7 @@ int main(int argc, char **argv)
     CHECK(SetConsoleScreenBufferSize(output,size));
     for(y=0;y<25;++y)for(x=0;x<80;++x) {
         cells[y*80+x].Char.UnicodeChar=(WCHAR)(L'A'+y);
-        cells[y*80+x].Attributes=(WORD)(x==79?0x1e:7);
+        cells[y*80+x].Attributes=(WORD)(x==39?0x1e:7);
     }
     CHECK(WriteConsoleOutputW(output,cells,size,zero,&rect));
     CHECK(SetConsoleCursorPosition(output,cursor));
@@ -44,8 +44,10 @@ int main(int argc, char **argv)
     CHECK(opennt_console_resize_grid(output,&size,FALSE,NULL));
     rect.Right=79;rect.Bottom=24;
     CHECK(ReadConsoleOutputW(output,readback,size,zero,&rect));
-    for(y=0;y<25;++y)for(x=0;x<80;++x)
+    for(y=0;y<25;++y)for(x=0;x<80;++x) {
         CHECK(readback[y*80+x].Char.UnicodeChar==(WCHAR)(y<12&&x<40?L'A'+y+9:L' '));
+        CHECK(readback[y*80+x].Attributes==(y>=12?info.wAttributes:x>=39?0x1e:7));
+    }
     readonly=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     CHECK(readonly!=INVALID_HANDLE_VALUE);
