@@ -11,8 +11,8 @@ const scripts = fs.realpathSync(options.Scripts ?? path.join(repo, 'tools/win95-
 const payload = fs.realpathSync(options.Payload ?? path.join(repo, 'assets/release'));
 const setup = path.join(scripts, 'SETUP.CMD');
 const out = freshEvidence('Output', ['--output', options.Output]);
-const lfn = ['compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL'];
-const fat = ['FATCMP95.SYS', 'FATCMP95.DLL'];
+const lfn = ['w9xcore.sys', 'w9xlfn.386', 'W9XLFN.DLL'];
+const fat = ['W9XFAT.SYS', 'W9XFAT.DLL'];
 
 const results = await withShortSetupStage(async stage => {
     const target = path.join(stage, 'WINDOWS');
@@ -61,12 +61,12 @@ const results = await withShortSetupStage(async stage => {
         const incomplete = path.join(out, 'incomplete');
         fs.mkdirSync(incomplete);
         for (const entry of fs.readdirSync(payload, { withFileTypes: true })) {
-            if (entry.isFile() && entry.name.toUpperCase() !== 'LFNCMP95.DLL') {
+            if (entry.isFile() && entry.name.toUpperCase() !== 'W9XLFN.DLL') {
                 fs.copyFileSync(path.join(payload, entry.name), path.join(incomplete, entry.name));
             }
         }
         for (const name of ['WININIT.EXE', 'WININIT.INI']) fs.writeFileSync(path.join(target, name), 'fixture');
-        await install('missing-member', incomplete, 4);
+        await install('missing-member', incomplete, 2);
         assert(!fs.existsSync(patch) && hashFile(ini) === originalIni, 'Partial install on missing payload');
         const pair = '*vmouse, msmouse.vxd';
         for (const [name, boot, input, expected = input] of [
@@ -106,11 +106,11 @@ const results = await withShortSetupStage(async stage => {
         await install('reinstall');
         verifyPayload(lfn);
         const text = () => fs.readFileSync(ini, 'utf8');
-        const activeLfn = /^device=.*\\lfncmp95\.386\s*$/gim;
+        const activeLfn = /^device=.*\\w9xlfn\.386\s*$/gim;
         const after = text();
         assert.equal([...after.matchAll(activeLfn)].length, 1, 'Duplicate LFN registration');
         const rows = after.toLowerCase();
-        assert(rows.includes('\\insignia.386') && rows.indexOf('\\lfncmp95.386') < rows.indexOf('\\insignia.386'),
+        assert(rows.includes('\\insignia.386') && rows.indexOf('\\w9xlfn.386') < rows.indexOf('\\insignia.386'),
             'Qualified driver order changed');
         verifyPayload(fat);
 
@@ -122,13 +122,13 @@ const results = await withShortSetupStage(async stage => {
             const first = /^PATH=([^;\r\n]+)/im.exec(transcript)?.[1].replace(/[\\/]+$/, '');
             assert.equal(first?.toLowerCase(), patch.toLowerCase(), 'Missing DLL search directory');
             const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
-            assert(config.includes('device=' + path.join(patch, 'compat95.sys') + ' /ROOT=' + target), 'Missing COMPAT95');
+            assert(config.includes('device=' + path.join(patch, 'w9xcore.sys') + ' /ROOT=' + target), 'Missing COMPAT95');
             assert.equal(/^dosonly\s*$/im.test(config), dos === 1, 'Wrong DOSONLY profile');
             assert.equal(/^device=.*\\MLTITASK\.386\s*$/im.test(text()), true, 'MLTITASK.386 should always load');
         }
         const profile = path.join(patch, 'WIN.PIF');
         const before = hashFile(profile);
-        fs.unlinkSync(path.join(patch, 'LFNCMP95.DLL'));
+        fs.unlinkSync(path.join(patch, 'W9XLFN.DLL'));
         await launch('missing-launch', undefined, 2);
         assert.equal(hashFile(profile), before, 'Missing payload changed the last profile');
         assert.equal(hashFile(mouse), originalMouse, 'Original mouse changed');
@@ -151,7 +151,7 @@ const results = await withShortSetupStage(async stage => {
         assert.equal(fs.readFileSync(path.join(patch, 'ROOT.DOS'), 'utf8').trim().toLowerCase(), target.toLowerCase());
         await launch('pending-initializer', '0\r\n');
         const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
-        assert(config.includes('device=' + path.join(patch, 'FATCMP95.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
+        assert(config.includes('device=' + path.join(patch, 'W9XFAT.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
         const startup = () => fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii');
         assert(startup().includes(target + '\\WININIT.EXE\r\nif errorlevel 1 goto end\r\n' + target + '\\WIN.COM\r\n'), 'Original initializer was not scheduled');
         for (const [name, digest] of identities) {

@@ -729,12 +729,12 @@ Object.assign(profiles, {
         })],
         after: ['src/vdmredir-dll/source/mvdm_redirector_dll_entry.c']
     },
-    'fatcmp95-provider-unit': {
+    'w9xfat-provider-unit': {
         unitComponent: 'addon',
-        cases: [one('fatcmp95-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
-            args: () => ['--unit'], source: 'test/addon/win95-drv/fatcmp95-dll/fat-addon-contract.c'
+        cases: [one('w9xfat-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
+            args: () => ['--unit'], source: 'test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c'
         })],
-        after: ['src/addon/win95-drv/fatcmp95-dll/fatcmp95.c']
+        after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
     },
     'softpc-pcm-stream': {
         worker: true, unitComponent: 'lib-nxvm', target: 'softpc-pcm-stream-test.exe',

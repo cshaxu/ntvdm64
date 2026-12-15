@@ -18,8 +18,8 @@ const preparationMs = Math.round(performance.now() - start);
 const buildStart = performance.now();
 for (const [script, target] of [
     ['tools/build-addon.cmd', 'all'],
-    ['tools/build/addon/lfncmp95/build.cmd', 'lfncmp95-contract'],
-    ['tools/build/addon/tmrcmp98/build.cmd', 'tmrcmp98-contract']
+    ['tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
+    ['tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-contract']
 ]) {
     const build = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), [target])],
@@ -29,26 +29,26 @@ for (const [script, target] of [
 }
 let buildMs = Math.round(performance.now() - buildStart);
 
-const lfn = path.join(repo, 'build/.ninja/addon-lfncmp95-x86/lfncmp95-contract.exe');
+const lfn = path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe');
 const lfnStart = performance.now();
-const lfnRoot = path.join(output, 'lfncmp95-vdd-files');
+const lfnRoot = path.join(output, 'w9xlfn-vdd-files');
 fs.mkdirSync(lfnRoot);
 const lfnRun = await runOwned(lfn, ['--unit', lfnRoot], {
-    stdout: path.join(output, 'lfncmp95-vdd.log'), stderr: path.join(output, 'lfncmp95-vdd.err'), timeout: 30000
+    stdout: path.join(output, 'w9xlfn-vdd.log'), stderr: path.join(output, 'w9xlfn-vdd.err'), timeout: 30000
 });
 assert.equal(lfnRun.exit, 0, 'LFNCMP95 request unit failed: ' + output);
-cases.push({ name: 'lfncmp95-vdd-request', component: 'addon', architecture: 'x86', passed: true,
-    images: ['LFNCMP95.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
-    inputs: [{ id: 'lfncmp95-contract', sha256: hashFile(lfn) }] });
+cases.push({ name: 'w9xlfn-vdd-request', component: 'addon', architecture: 'x86', passed: true,
+    images: ['W9XLFN.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
+    inputs: [{ id: 'w9xlfn-contract', sha256: hashFile(lfn) }] });
 
-const timer = path.join(repo, 'build/.ninja/addon-tmrcmp98-x86/tmrcmp98-contract.exe');
+const timer = path.join(repo, 'build/.ninja/addon-w9xtimer-x86/w9xtimer-contract.exe');
 const timerStarted = performance.now();
-const timerRun = await runOwned(timer, [path.join(repo, 'build/.ninja/addon/tmrcmp98-vdd/TMRCMP98.DLL')], {
-    stdout: path.join(output, 'tmrcmp98-vdd.log'), stderr: path.join(output, 'tmrcmp98-vdd.err'), timeout: 30000
+const timerRun = await runOwned(timer, [path.join(repo, 'build/.ninja/addon/w9xtimer-vdd/W9XTIMER.DLL')], {
+    stdout: path.join(output, 'w9xtimer-vdd.log'), stderr: path.join(output, 'w9xtimer-vdd.err'), timeout: 30000
 });
 assert.equal(timerRun.exit, 0, 'TMRCMP98 unit failed');
-cases.push({ name: 'tmrcmp98-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
-    images: ['TMRCMP98.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'tmrcmp98-contract', sha256: hashFile(timer) }] });
+cases.push({ name: 'w9xtimer-vdd-clock', component: 'addon', architecture: 'x86', passed: true,
+    images: ['W9XTIMER.DLL'], elapsedMs: Math.round(performance.now() - timerStarted), inputs: [{ id: 'w9xtimer-contract', sha256: hashFile(timer) }] });
 
 async function verify(name, providers, script, args, outputOption) {
     const reportRoot = path.join(output, name);
@@ -83,10 +83,10 @@ for (const suite of ['pif-hash', 'szdd']) {
 await verify('winpath', ['winpath'], 'test/addon/tools-exe/winpath/verify-win95-relocation.mjs',
     ['--tool', exe('winpath')], '--output-root');
 
-const compatBuild = path.join(repo, 'build/.ninja/addon/compat95');
+const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
 for (const [name, image, extra] of [
-    ['compat', 'compat95.sys', ['--driver', path.join(compatBuild, 'compat95.sys'), '--listing', path.join(compatBuild, 'compat95.lst')]],
-    ['ios', 'ioscmp95.386', []]
+    ['compat', 'w9xcore.sys', ['--driver', path.join(compatBuild, 'w9xcore.sys'), '--listing', path.join(compatBuild, 'w9xcore-sys.lst')]],
+    ['ios', 'w9xcore.386', []]
 ]) {
     const reportRoot = path.join(output, name + '-instructions');
     const started = performance.now();
@@ -115,7 +115,7 @@ for (const [name, marker] of [
 ]) {
     await verifyMachinePayload(name, 'mouse', 'MOUSE.DRV', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
 }
-for (const [id, target] of [['fatcmp95', 'fatcmp95-sys'], ['sftcon', 'sftcon']]) {
+for (const [id, target] of [['w9xfat', 'w9xfat-sys'], ['sftcon', 'sftcon']]) {
     const name = id.toUpperCase();
     const payload = path.join(repo, 'build/.ninja/addon', target, name + '.SYS');
     await verifyMachinePayload(id + '-device-request', id, name + '.SYS', payload,
@@ -125,13 +125,13 @@ for (const [id, mode, image, marker] of [
     ['pehook', 'pehook', 'pehook16.exe', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
     ['insignia', 'insignia', 'insignia.386', 'PASS INSIGNIA mouse query and VM registration lifetime'],
     ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation, waits and notification status'],
-    ['tmrcmp', 'tmrcmp', 'tmrcmp98.386', 'PASS TMRCMP98 initialization, rollback, epoch and register preservation'],
-    ['lfncmp', 'lfncmp', 'lfncmp95.386', 'PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages'],
-    ['jft', 'jft', 'compat95.sys', 'PASS COMPAT95 JFT allocation, DOS migration, rollback, lifecycle tokens and dispatch'],
-    ['lfnjft', 'lfnjft', 'lfncmp95.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration'],
-    ['rmm', 'rmm-unit', 'rmmcmp95.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
+    ['tmrcmp', 'tmrcmp', 'w9xtimer.386', 'PASS TMRCMP98 initialization, rollback, epoch and register preservation'],
+    ['lfncmp', 'lfncmp', 'w9xlfn.386', 'PASS LFNCMP95 request ABI, INT 21 routing, volume buffer and write source pages'],
+    ['jft', 'jft', 'w9xcore.sys', 'PASS COMPAT95 JFT allocation, DOS migration, rollback, lifecycle tokens and dispatch'],
+    ['lfnjft', 'lfnjft', 'w9xlfn.386', 'PASS LFNCMP95 JFT exit token, VM identity, predecessor and client restoration'],
+    ['rmm', 'rmm-unit', 'w9xcore.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
     ['core', 'core-unit', 'w9xcore.386', 'PASS W9XCORE reservation, hook order, partial initialization and diagnostics'],
-    ['pdb', 'pdb-unit', 'pdbcmp95.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
+    ['pdb', 'pdb-unit', 'w9xcore.386', 'PASS PDBCMP95 PSP chain, cache layouts, rejection and flag preservation'],
     ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
 ]) {
     await verifyMachinePayload(id + '-instructions', mode, image, path.join(machineBuild, id + '.bin'), marker);

@@ -5,7 +5,7 @@ import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../
 import { createSetupMedia, withShortSetupStage } from './win95-setup-fixture.mjs';
 import { assertAbsent, normalizeIni, profileFixture, profileIni, readText } from './setup-profile-fixture.mjs';
 
-const { BuildRoot, AddonRoot, GuestRoot } = fixtureOptions(['BuildRoot'], ['AddonRoot', 'GuestRoot']);
+const { BuildRoot, AddonRoot, PreviousRoot, GuestRoot } = fixtureOptions(['BuildRoot'], ['AddonRoot', 'PreviousRoot', 'GuestRoot']);
 const evidence = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 await withShortSetupStage(async root => {
 const output = root;
@@ -54,13 +54,62 @@ assertAbsent(mediaTemp, [...profile, 'SETUPCFG']);
 assert.equal(readText(path.join(mediaTemp, 'KEEP.TXT')), 'owner');
 assertAbsent(install, [...profile, 'WIN.PIF']);
 assert.equal(hashFile(path.join(patch, 'LOGO.SYS')), hashFile(path.join(fixture.patch, 'LOGO.SYS')), 'Original artwork not deployed');
-for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) fs.unlinkSync(path.join(patch, name));
+for (const name of ['W9XFAT.SYS', 'W9XFAT.DLL']) fs.unlinkSync(path.join(patch, name));
 assertAbsent(patch, ['MOUSE.REF', 'MOUSE.DRV']);
 assert.equal(readText(path.join(patch, 'ROOT.DOS')).trim(), guest);
 assertAbsent(patch, ['WIN.PIF']);
 
-const drivers = ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'tmrcmp98.386'];
-for (const name of [...drivers, 'KRNLEXEC.SYS', 'compat95.sys', 'LFNCMP95.DLL', 'TMRCMP98.DLL']) {
+// A failed upgrade must not consume unrelated names or a previous driver.
+const answers = install + '\r\n' + guest + '\r\n';
+const collision = path.join(patch, 'RMMCMP95.386');
+fs.writeFileSync(collision, 'unowned');
+const unchanged = hashFile(systemIni);
+await run('refuse-foreign', setup, [], answers, 4);
+assert.equal(readText(collision), 'unowned');
+assert.equal(hashFile(systemIni), unchanged);
+await run('mixed-launch', path.join(patch, 'WIN.CMD'), [], '0\r\n', 2);
+fs.unlinkSync(collision);
+const pair = path.join(fixture.patch, 'W9XLFN.DLL');
+const bytes = fs.readFileSync(pair);
+fs.appendFileSync(pair, 'changed');
+await run('mismatch', setup, [], answers, 2);
+fs.writeFileSync(pair, bytes);
+assert.equal(hashFile(systemIni), unchanged);
+fs.chmodSync(systemIni, 0o444);
+try {
+    await run('rollback', setup, [], answers, 4);
+    assertAbsent(patch, ['PREPARE', 'W9XFAT.SYS', 'W9XFAT.DLL']);
+    assert.equal(hashFile(systemIni), unchanged);
+} finally {
+    fs.chmodSync(systemIni, 0o666);
+}
+if (PreviousRoot) {
+    const old = fs.realpathSync(PreviousRoot);
+    const ten = ['compat95.sys', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'fatcmp95.sys',
+        'fatcmp95.dll', 'lfncmp95.386', 'lfncmp95.dll', 'tmrcmp98.386', 'tmrcmp98.dll'];
+    for (const name of fs.readdirSync(patch).filter(n => /^w9x/i.test(n))) fs.unlinkSync(path.join(patch, name));
+    for (const name of [...ten, 'DRVCFG.CMD', 'WIN.CMD']) fs.copyFileSync(path.join(old, name), path.join(patch, name));
+    fs.writeFileSync(path.join(patch, 'KEEP.TXT'), 'owner');
+    const devices = ten.filter(n => n.endsWith('.386')).map(n => 'device=' + guest + '\\PATCH\\' + n);
+    fs.writeFileSync(systemIni, profileIni.replace('[386Enh]', '[386Enh]\r\n' + devices.join('\r\n')));
+    const oldIni = hashFile(systemIni);
+    fs.chmodSync(systemIni, 0o444);
+    try {
+        await run('upgrade-rollback', setup, [], answers, 4);
+        for (const name of ten) assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(old, name)));
+        assert.equal(hashFile(systemIni), oldIni);
+        assertAbsent(patch, ['PREPARE', 'w9xcore.386']);
+    } finally {
+        fs.chmodSync(systemIni, 0o666);
+    }
+    await run('upgrade', setup, [], answers);
+    assertAbsent(patch, ten);
+    assert.equal(readText(path.join(patch, 'KEEP.TXT')), 'owner');
+    assert.doesNotMatch(readText(systemIni), /cmp95\.386|tmrcmp98\.386/i);
+    for (const name of ['W9XFAT.SYS', 'W9XFAT.DLL']) fs.unlinkSync(path.join(patch, name));
+}
+const drivers = ['INSIGNIA.386', 'MLTITASK.386', 'w9xcore.386', 'w9xlfn.386', 'w9xtimer.386'];
+for (const name of [...drivers, 'KRNLEXEC.SYS', 'w9xcore.sys', 'W9XLFN.DLL', 'W9XTIMER.DLL']) {
     assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)));
 }
 const win = path.join(patch, 'WIN.CMD');
@@ -85,7 +134,7 @@ for (const [index, dos] of profiles.entries()) {
     const config = readText(configPath).split(/\r?\n/);
     assert.equal(config.includes('dosonly'), dos === 1);
     const krnl = config.indexOf('device=' + dosPatch + 'KRNLEXEC.SYS');
-    assert(krnl >= 0 && krnl < config.indexOf('device=' + dosPatch + 'compat95.sys /ROOT=' + guest + ' /LOGO=' + dosPatch + 'LOGO.SYS'),
+    assert(krnl >= 0 && krnl < config.indexOf('device=' + dosPatch + 'w9xcore.sys /ROOT=' + guest + ' /LOGO=' + dosPatch + 'LOGO.SYS'),
         'Missing or misordered drivers');
     assert.doesNotMatch(config.join('\n'), /setver|ioscmp95\.sys/i);
     assert.doesNotMatch(readText(path.join(patch, 'AUTOEXEC.NT')), /^SET PROMPT=/im);
@@ -93,7 +142,7 @@ for (const [index, dos] of profiles.entries()) {
     for (const name of drivers) {
         assert.deepEqual(actual.split('\n').filter(line => line.includes(name)), ['device=' + dosPatch + name]);
     }
-    assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|MLTITASK|ioscmp95|rmmcmp95|pdbcmp95|lfncmp95|tmrcmp98)\.386\n/gim, ''),
+    assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|MLTITASK|w9xcore|w9xlfn|w9xtimer)\.386\n/gim, ''),
         normalizeIni(mouseIni));
     assertAbsent(patch, ['WINCFG']);
 }
@@ -104,7 +153,7 @@ await run('install-no-logo', setup, [], install + '\r\n' + guest + '\r\n');
 assertAbsent(patch, ['LOGO.SYS']);
 await run('launch-no-logo', win, [], '0\r\n');
 assert.doesNotMatch(readText(configPath), /\/LOGO=/i);
-for (const name of ['FATCMP95.SYS', 'FATCMP95.DLL']) fs.unlinkSync(path.join(patch, name));
+for (const name of ['W9XFAT.SYS', 'W9XFAT.DLL']) fs.unlinkSync(path.join(patch, name));
 const cb = path.join(install, 'SYSTEM.CB');
 const originalCb = fs.readFileSync(cb);
 const launchCount = count(), savedPif = hashFile(path.join(patch, 'WIN.PIF'));
@@ -124,16 +173,16 @@ fs.unlinkSync(cb);
 await run('nls-missing-file', win, [], '', 2);
 fs.writeFileSync(cb, originalCb);
 let launched = count();
-fs.copyFileSync(path.join(release, 'FATCMP95.SYS'), path.join(patch, 'FATCMP95.SYS'));
-await run('fatcmp95-incomplete', win, [], '1\r\n', 5);
+fs.copyFileSync(path.join(release, 'W9XFAT.SYS'), path.join(patch, 'W9XFAT.SYS'));
+await run('w9xfat-incomplete', win, [], '1\r\n', 5);
 assert.equal(count(), launched);
-fs.copyFileSync(path.join(release, 'FATCMP95.DLL'), path.join(patch, 'FATCMP95.DLL'));
-await run('fatcmp95-complete', win, [], '1\r\n');
+fs.copyFileSync(path.join(release, 'W9XFAT.DLL'), path.join(patch, 'W9XFAT.DLL'));
+await run('w9xfat-complete', win, [], '1\r\n');
 assert.equal(count(), launched + 1);
 assertAbsent(patch, ['FATCMP95.INI']);
 const lastPath = readText(path.join(bin, 'path.txt')).split(/\r?\n/).filter(line => /^path=/i.test(line)).at(-1);
 assert(lastPath.toLowerCase().startsWith(('PATH=' + patch + '\\;').toLowerCase()), 'Child PATH omits FATCMP95 DLL directory');
-assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'FATCMP95.SYS'));
+assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'W9XFAT.SYS'));
 shim(37);
 await run('child-error', win, [], '1\r\n', 37);
 shim(0);

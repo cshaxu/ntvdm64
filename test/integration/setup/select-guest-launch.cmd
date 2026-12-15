@@ -34,13 +34,13 @@ if "%~3"=="30" set "LAUNCHER=win30-setup"
 if "%~3"=="95" set "LAUNCHER=win95-setup"
 if "%~6"=="install" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\tools\%LAUNCHER%\WIN.CMD" WIN.CMD "%~dp0..\..\..\tools\common\drvcfg.cmd" DRVCFG.CMD "%~dp0..\..\..\assets\release\PIF.EXE" PIF.EXE "%~dp0..\..\..\assets\release\INI.EXE" INI.EXE "%~dp0..\..\..\assets\release\KRNLEXEC.SYS" KRNLEXEC.SYS
 if errorlevel 1 exit /b 1
-if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\rmmcmp95.386" rmmcmp95.386 "%~dp0..\..\..\assets\release\compat95.sys" compat95.sys "%~dp0..\..\..\assets\release\ioscmp95.386" ioscmp95.386 "%~dp0..\..\..\assets\release\pdbcmp95.386" pdbcmp95.386 "%~dp0..\..\..\assets\release\lfncmp95.386" lfncmp95.386 "%~dp0..\..\..\assets\release\LFNCMP95.DLL" LFNCMP95.DLL "%~dp0..\..\..\assets\release\tmrcmp98.386" tmrcmp98.386 "%~dp0..\..\..\assets\release\TMRCMP98.DLL" TMRCMP98.DLL "%~dp0..\..\..\assets\release\LOCALE.EXE" LOCALE.EXE "%~dp0..\..\..\assets\release\NLSSET.COM" NLSSET.COM
+if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\w9xcore.386" w9xcore.386 "%~dp0..\..\..\assets\release\w9xcore.sys" w9xcore.sys "%~dp0..\..\..\assets\release\w9xlfn.386" w9xlfn.386 "%~dp0..\..\..\assets\release\W9XLFN.DLL" W9XLFN.DLL "%~dp0..\..\..\assets\release\w9xtimer.386" w9xtimer.386 "%~dp0..\..\..\assets\release\W9XTIMER.DLL" W9XTIMER.DLL "%~dp0..\..\..\assets\release\LOCALE.EXE" LOCALE.EXE "%~dp0..\..\..\assets\release\NLSSET.COM" NLSSET.COM
 if errorlevel 1 exit /b 1
 if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\..\assets\release\SFTCON.SYS" SFTCON.SYS
 if errorlevel 1 exit /b 1
 set "INSTALL_DRIVERS=on=INSIGNIA.386;on=MLTITASK.386"
 set "INSTALL_GUEST=%DEST%"
-if "%~3"=="95" set "INSTALL_DRIVERS=on=lfncmp95.386;on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386;on=tmrcmp98.386"
+if "%~3"=="95" set "INSTALL_DRIVERS=on=w9xlfn.386;on=INSIGNIA.386;on=MLTITASK.386;on=w9xcore.386;on=w9xtimer.386"
 if "%~3"=="95" if exist "%DEST%\PATCH\ROOT.DOS" set /p "INSTALL_GUEST="<"%DEST%\PATCH\ROOT.DOS"
 if "%~6"=="install" (
   call "%DEST%\PATCH\DRVCFG.CMD" "%DEST%\SYSTEM.INI" "%TASK%\install-system.ini" "%DEST%\PATCH\INI.EXE" install "%INSTALL_GUEST%" "%INSTALL_DRIVERS%" || exit /b 1

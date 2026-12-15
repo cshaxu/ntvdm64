@@ -7,13 +7,13 @@ import {saveRuntimeManifest} from '../observation/runtime-package.mjs';
 
 const {PackageRoot,Driver,OutputRoot}=fixtureOptions(['PackageRoot','Driver','OutputRoot']);
 const out=freshEvidence('OutputRoot',['--output-root',OutputRoot]);
-const probe=path.join(repo,'build/.ninja/addon/compat95-jft-tests/JFTMIG.COM');
+const probe=path.join(repo,'build/.ninja/addon/w9xcore-sys-jft-tests/JFTMIG.COM');
 let stageUsed;
 await stageDos(PackageRoot,[probe],async(stage,binary)=>{
  stageUsed=stage;
  const drive=path.join(stage,'drivec');fs.mkdirSync(drive);
  fs.writeFileSync(path.join(stage,'ntvdm64.ini'),'[Drives]\r\nC='+drive+'\r\n');
- const driver=path.join(binary,'compat95.sys');fs.copyFileSync(Driver,driver);
+ const driver=path.join(binary,'w9xcore.sys');fs.copyFileSync(Driver,driver);
  fs.appendFileSync(path.join(binary,'CONFIG.NT'),'\r\ndevice='+driver+' /ROOT='+stage+'\r\ndosonly\r\n');
  saveRuntimeManifest(stage,path.join(out,'components.json'));
  await observeDos(stage,binary,out,'JFTMIG.COM');
