@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T498 S1](evidence/t498-s1-admission.md) records the parallel reservation and Windows 9x driver survey.
+
 [T497 S2 P11](evidence/t497-s2-p11.md) covers WOW control and dialog bindings. [Results](evidence/t497-s2-p11-result.json).
 
 [T497 S2 P10](evidence/t497-s2-p10.md) covers immutable process bindings. [Results](evidence/t497-s2-p10-result.json).
