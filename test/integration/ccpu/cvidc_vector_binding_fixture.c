@@ -669,7 +669,7 @@ static int check_chain2_rules(IU8 *planes)
         for (flag=0; flag<2; ++flag)
         for (parity=0; parity<2; ++parity)
         for (slot=0; slot<2; ++slot)
-        for (unsigned lane=0; lane<=(flag ? 0u : 2u); ++lane)
+        for (unsigned lane=0; lane<=2u; ++lane)
         for (unsigned count=0; count<=8; ++count) {
             pass=count<<lane;
             IU32 source=0x700u+slot;
@@ -686,7 +686,13 @@ static int check_chain2_rules(IU8 *planes)
             memset(copy_marks,0,sizeof(copy_marks));
             setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
             r1=(IUH)Gdp; r2=offset; r3=source; r4=count; r5=0;
-            if (flag) c_ev_write_ptr.b_bwd_move(offset,source,pass,FALSE);
+            if (flag && lane==1) {
+                /* The backward word wrapper advances both addresses to the high byte. */
+                r2=offset-1; r3=source-1;
+                c_ev_write_ptr.w_bwd_move(offset-1,source-1,count,FALSE);
+            }
+            else if (flag && lane==2) c_ev_write_ptr.d_bwd_move(offset,source,count,FALSE);
+            else if (flag) c_ev_write_ptr.b_bwd_move(offset,source,count,FALSE);
             else if (lane==0) c_ev_write_ptr.b_fwd_move(offset,source,count,FALSE);
             else if (lane==1) c_ev_write_ptr.w_fwd_move(offset,source,count,FALSE);
             else c_ev_write_ptr.d_fwd_move(offset,source,count,FALSE);
@@ -839,7 +845,7 @@ static int check_chain2_rules(IU8 *planes)
             for (backward = 0; backward < 2; ++backward)
             for (mode = 0; mode < 4; ++mode)
             for (parity = 0; parity < 4; ++parity)
-            for (slot = 0; slot < 2; ++slot)
+            for (slot = 0; slot < 3; ++slot)
             for (count = 1; count <= 8; ++count) {
                 offset = 0x100 + parity;
                 bytes = count << slot;
@@ -850,7 +856,9 @@ static int check_chain2_rules(IU8 *planes)
                 memset(planes,0x5a,sizeof(image));
                 setVideodirty_total(0); setVideodirty_low(0x80001); setVideodirty_high(-1);
                 r1=(IUH)Gdp; r2=offset; r3=(IHPE)(input+32); r4=count; r5=1;
-                if (backward && slot) c_ev_write_ptr.w_bwd_move(offset,(IHPE)(input+32),count,TRUE);
+                if (backward && slot == 2) c_ev_write_ptr.d_bwd_move(offset,(IHPE)(input+32),count,TRUE);
+                else if (slot == 2) c_ev_write_ptr.d_fwd_move(offset,(IHPE)(input+32),count,TRUE);
+                else if (backward && slot) c_ev_write_ptr.w_bwd_move(offset,(IHPE)(input+32),count,TRUE);
                 else if (backward) c_ev_write_ptr.b_bwd_move(offset,(IHPE)(input+32),count,TRUE);
                 else if (slot) c_ev_write_ptr.w_fwd_move(offset,(IHPE)(input+32),count,TRUE);
                 else c_ev_write_ptr.b_fwd_move(offset,(IHPE)(input+32),count,TRUE);
@@ -863,7 +871,7 @@ static int check_chain2_rules(IU8 *planes)
                 }
             }
             fprintf(stderr,"MOVES cases=%u failed=%u\n",total,failed);
-            CHECK(total == 512 && failed == 0);
+            CHECK(total == 768 && failed == 0);
         }
         setVideosr_masked_val(0);
         setVideov7_bank_vid_copy_off(0);

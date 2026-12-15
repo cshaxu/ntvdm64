@@ -3611,3 +3611,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P169](evidence/t495-s17-p169.md) restores XP x86 memory assembly.
 - [T495 S17 P170](evidence/t495-s17-p170.md) checks USER header and callback ownership.
 - [T495 S17 P171](evidence/t495-s17-p171.md) checks boundary records and production bindings.
+- [T495 S17 P172](evidence/t495-s17-p172.md) distinguishes C-VID rule and branch hits and tests CHAIN2 move widths.

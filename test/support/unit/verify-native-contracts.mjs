@@ -497,7 +497,7 @@ const profiles = {
             ...fs.readdirSync(path.join(repo, 'src/mvdm-templates/new/cvidc'))
                 .map(file => 'src/mvdm-templates/new/cvidc/' + file)],
         cases: [{ image: 'cvidc-vector-binding-fixture', markerOnStderr: true, markers: [
-            /MOVES cases=512 failed=0/, /CHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000/,
+            /MOVES cases=768 failed=0/, /CHAIN4_MODE2 cases=5120 sites=fff failures=0 failed_sites=000/,
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/,
             /BIOS_CHAIN2 cases=68 failures=0/, /BIOS_PIXEL cases=128 failures=0/,
             /CURSOR cases=33792 errors=0/, /VGA_SCANOUT errors=0/, /V7_POINTER cases=16 failures=0/,

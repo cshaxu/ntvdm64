@@ -700,3 +700,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P171
 
 [Boundary controls](../etc/evidence/t495-s17-p171.md) confirm original lines and WOW macro scope. Effective 1807 / 8445. Audit only, four files since P167 Full.
+
+## Reopened P172
+
+[CHAIN2 width controls](../etc/evidence/t495-s17-p172.md) pass both CPU profiles. Effective 1807 / 8445 unchanged. Test only, four files since P167 Full.
