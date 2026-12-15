@@ -1,4 +1,5 @@
 #include "compat/include/command_services.h"
+#include "immutable_binding.h"
 #include "include/command_process.h"
 
 static const compat_command_services *binding;
@@ -13,24 +14,7 @@ static __declspec(thread) opennt_command_standard_handles current_handles;
 
 BOOL compat_command_install(const compat_command_services *services)
 {
-    const compat_command_services *previous;
-    if (!services || !services->capture_guest || !services->capture_host_command ||
-            !services->std_handles || !services->command || !services->environment ||
-            !services->replace_command || !services->select_service || !services->finish ||
-            !services->clear_doswow || !services->register_doswow ||
-            !services->transform_environment || !services->acquire_vm ||
-            !services->release_location || !services->directory_instance ||
-            !services->status_to_dos_error || !services->prepare_launch) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&binding,
-        (PVOID)services, NULL);
-    if (previous && previous != services) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&binding, services);
 }
 
 const compat_command_services *compat_command_current_services(void)

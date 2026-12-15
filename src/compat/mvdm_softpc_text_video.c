@@ -1,4 +1,5 @@
 #include "include/mvdm_softpc_text_video.h"
+#include "immutable_binding.h"
 #include <windows.h>
 
 /* Immutable provider lives for the worker image; bind before original entry.
@@ -7,17 +8,7 @@ static const mvdm_text_video_provider *binding;
 
 int mvdm_softpc_text_video_bind(const mvdm_text_video_provider *provider)
 {
-    const mvdm_text_video_provider *previous;
-    if (!provider || !provider->copy || !provider->refresh_palette ||
-            !provider->local) {
-        SetLastError(ERROR_INVALID_PARAMETER); return 0;
-    }
-    previous=InterlockedCompareExchangePointer((PVOID volatile *)&binding,
-        (PVOID)provider,NULL);
-    if (previous && previous!=provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return 0;
-    }
-    return 1;
+    return compat_bind_once((PVOID volatile *)&binding, provider);
 }
 
 static const mvdm_text_video_provider *current_provider(void)

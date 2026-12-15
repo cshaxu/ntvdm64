@@ -168,14 +168,12 @@ extern BOOL DpmiSetX86Descriptor(USHORT, USHORT);
 int main(void)
 {
     ULONG debug[7] = {0, 0, 0, 0, 0, 0, 0xfeed};
-    compat_dpmi_services other = {0};
-    mvdm_cpu_access other_cpu = {0};
+    compat_dpmi_services other;
+    mvdm_cpu_access other_cpu;
     const mvdm_cpu_access *cpu;
     const compat_dpmi_services *dpmi;
     CHECK(!mvdm_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(!mvdm_cpu_access_install(&other_cpu) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(!compat_dpmi_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(!compat_dpmi_install(&other) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(ntvdm_dpmi_initialize());
     CHECK(ntvdm_dpmi_initialize());
 
@@ -186,6 +184,7 @@ int main(void)
     CHECK(cpu->apply_debug == ccpu_apply_debug_context);
     CHECK(cpu->descriptor_fields == ccpu_read_descriptor_fields);
     CHECK(cpu->copy_memory_from == mvdm_softpc_guest_memory_copy_from);
+    CHECK(cpu->fatal_mapping_error && cpu->copy_memory_to == mvdm_softpc_guest_memory_copy_to);
     CHECK(cpu->ds == c_getDS && cpu->es == c_getES);
     CHECK(dpmi->set_debug_context == ThreadSetDebugContext);
     CHECK(dpmi->read_debug_registers == mvdm_debugger_read_debug_registers);
@@ -195,6 +194,7 @@ int main(void)
     CHECK(!mvdm_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
     other = *compat_dpmi_current_services();
     CHECK(!compat_dpmi_install(&other) && GetLastError() == ERROR_ALREADY_INITIALIZED);
+    CHECK(cpu == mvdm_cpu_access_current() && dpmi == compat_dpmi_current_services());
     CHECK(!dpmi->reenter_protected());
     dpmi->leave_protected();
     CHECK(dpmi->reenter_protected() == 1 && mode_calls == 3);

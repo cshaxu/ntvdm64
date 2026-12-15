@@ -184,15 +184,12 @@ int main(int argc, char **argv)
     CHECK(compat_command_current_services()->release_location == mvdm_guest_location_release);
     CHECK(compat_command_current_services()->directory_instance == dem_command_directory_instance);
     {
-        compat_command_services incomplete = *compat_command_current_services();
-        incomplete.acquire_vm = NULL;
-        CHECK(!compat_command_install(&incomplete) && GetLastError() == ERROR_INVALID_PARAMETER);
-        incomplete = *compat_command_current_services();
-        incomplete.release_location = NULL;
-        CHECK(!compat_command_install(&incomplete) && GetLastError() == ERROR_INVALID_PARAMETER);
-        incomplete = *compat_command_current_services();
-        incomplete.status_to_dos_error = NULL;
-        CHECK(!compat_command_install(&incomplete) && GetLastError() == ERROR_INVALID_PARAMETER);
+        const compat_command_services *bound = compat_command_current_services();
+        compat_command_services replacement = *bound;
+        CHECK(bound->status_to_dos_error((LONG)0xC0000022) == ERROR_ACCESS_DENIED);
+        CHECK(bound->prepare_launch == mvdm_command_native_child_prepare_launch);
+        CHECK(!compat_command_install(&replacement) && GetLastError() == ERROR_ALREADY_INITIALIZED);
+        CHECK(compat_command_current_services() == bound);
     }
     mvdm_command_guest_state_clear_doswow();
     CHECK(directory_clears == 1);

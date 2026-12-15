@@ -29,11 +29,8 @@ int main(void)
     mvdm_softpc_text_video copy={0};
 
     CHECK(!mvdm_softpc_text_video_bind(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
-    replacement.local=NULL;
-    CHECK(!mvdm_softpc_text_video_bind(&replacement) && GetLastError()==ERROR_INVALID_PARAMETER);
     CHECK(mvdm_softpc_text_video_bind(&provider));
     CHECK(mvdm_softpc_text_video_bind(&provider));
-    replacement=provider;
     CHECK(!mvdm_softpc_text_video_bind(&replacement) && GetLastError()==ERROR_ALREADY_INITIALIZED);
 
     CHECK(!mvdm_softpc_text_video_copy(NULL));
