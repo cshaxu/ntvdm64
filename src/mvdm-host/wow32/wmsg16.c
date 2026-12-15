@@ -41,7 +41,6 @@ static BOOL W16FinishDDEPack(LPMSGPARAMEX message, PDDECONVERSION conversion,
     if (message->ddePostConversion) message->ddePostPacked = TRUE;
     return TRUE;
 }
-
 #line 23
 MODNAME(wmsg16.c);
 

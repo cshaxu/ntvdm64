@@ -109,7 +109,6 @@ BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR name, HANDLE module,
     if (menu) *menu = result;
     return TRUE;
 }
-
 #line 98
 /***************************************************************************\
 * _RegisterClass (API)

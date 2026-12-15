@@ -969,7 +969,6 @@ GLOBAL unsigned PendingKeyboardHistory(void)
         buff_6805_in_ptr,BUFF_6805_PMAX,scanning_discontinued ? held_event_count : 0,
         output_full && !kbd_output_data_read,waiting_for_upcode);
 }
-
 #line 1222
 void Reset6805and8042(void)
 {

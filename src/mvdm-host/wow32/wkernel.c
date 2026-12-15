@@ -22,7 +22,6 @@ static PSZ W32PrivateProfileFileName(PSZ filename, CHAR path[MAX_PATH])
     return filename && !_stricmp(filename, "system.ini") &&
         mvdm_softpc_profile_shadow_system_ini(path, MAX_PATH) ? path : filename;
 }
-
 #line 20
 
 ULONG FASTCALL WK32WritePrivateProfileString(PVDMFRAME pFrame)

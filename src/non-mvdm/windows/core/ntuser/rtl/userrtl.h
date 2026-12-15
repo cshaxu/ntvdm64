@@ -34,8 +34,7 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
 #endif
 
 
-
-
+#line 35
 
 /*
  * REBASE macros take kernel desktop addresses and convert them into

@@ -2743,7 +2743,6 @@ LOCAL word mouse_callback_pop IFN0()
     setSP(getSP() + 2);
     return value;
 }
-
 #line 2728
 void mouse_int2()
 {
@@ -5569,7 +5568,6 @@ LOCAL void cursor_undisplay IFN0()
 #endif /* !NTVDM */
 #endif   //NEC_98
 }
-
 
 
 

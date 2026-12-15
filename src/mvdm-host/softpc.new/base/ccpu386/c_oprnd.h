@@ -205,7 +205,6 @@ operand)
          (VOID)usr_chk_byte(m_la[ARG] + (SIZE) - 1, PAGE);	\
          m_pa[ARG] = NO_PHYSICAL_MAPPING;			\
       }
-
 #line 202
 #define D_E08(ARG, TYPE, PAGE)					\
       m_isreg[ARG] = FALSE;					\

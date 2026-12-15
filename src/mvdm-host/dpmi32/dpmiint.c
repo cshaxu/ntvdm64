@@ -513,7 +513,6 @@ DpmiOwnsContext(VOID)
             mvdm_softpc_wow_page_domain_owns_gdt(Cpu40GdtShadowAddress)) &&
         c_getLDT_BASE() == Cpu40GdtShadowAddress + Cpu40TableBytes;
 }
-
 #line 475
 BOOL
 DpmiSwIntHandler(

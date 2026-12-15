@@ -38,7 +38,6 @@ static BOOL WU32NativeClipboardWindow(HWND hwnd16, HWND *native)
     *native = wow_user_window_public_handle(hwnd16);
     return !hwnd16 || *native != NULL;
 }
-
 #line 33
 /*++
     BOOL ChangeClipboardChain(<hwnd>, <hwndNext>)

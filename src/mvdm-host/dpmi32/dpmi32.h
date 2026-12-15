@@ -662,7 +662,6 @@ BuildStackFrame(
 
 BOOL BuildStackFrameWithWidth(ULONG StackUnits, BOOL WideFrame,
     PUCHAR *pVdmStackPointer, ULONG *pNewSP);
-
 #line 659
 VOID
 EmulateV86Int(

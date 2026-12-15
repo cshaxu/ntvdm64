@@ -1890,7 +1890,6 @@ WWS32FindAndRemoveAsyncContext (
                 free_w( (PVOID)context );
                 return NULL;
             }
-
 #line 1818
 
             //

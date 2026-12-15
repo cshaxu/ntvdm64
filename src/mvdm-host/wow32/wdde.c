@@ -472,7 +472,6 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
         GlobalUnlockFree16(GlobalLock16(h16, NULL));
         return (0);
     }
-
 #line 438
     return (h16);
 }
@@ -755,7 +754,6 @@ BOOL DDETrackhandle(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd
     return (TRUE);
 }
 
-
 VOID DDERollback16(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)
 {
     while (pConversion->Count) {
@@ -767,7 +765,6 @@ VOID DDERollback16(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)
         }
     }
 }
-
 
 VOID DDERollback32(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)
 {
@@ -790,8 +787,6 @@ VOID DDERollback32(PDDECONVERSION pConversion, HAND16 To_hwnd, HAND16 From_hwnd)
         }
     }
 }
-
-
 #line 668
 //  This routine deletes the given h16-h32 pair from the list and frees up
 //   the memory.

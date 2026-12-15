@@ -1468,7 +1468,6 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
     DWORD err = NO_ERROR;
 
     mpex.ddePostConversion = &postConversion;
-
 #line 1404
     GETARGPTR(pFrame, sizeof(POSTMESSAGE16), parg16);
 
@@ -1532,7 +1531,6 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
             err = GetLastError();
 
         if (l) mpex.ddePostConversion = NULL; /* Receiver/ACK owns the post. */
-
 #line 1465
         mpex.lReturn = l;
         if (MSG16NEEDSTHUNKING(&mpex)) {

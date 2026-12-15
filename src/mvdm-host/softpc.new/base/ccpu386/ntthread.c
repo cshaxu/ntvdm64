@@ -210,7 +210,6 @@ void ccpu386CompleteInstruction(void)
     if (simstack && simstack->level > 0)
         simstack->completed[simstack->level - 1] = TRUE;
 }
-
 #line 187
 void ccpu386Unsimulate()
 {

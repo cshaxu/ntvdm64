@@ -519,8 +519,6 @@ GLOBAL VOID ccpu_restore_debug_context IFN2(const IU32 *, registers, BOOL, pendi
    debug_context_resume_check = TRUE;
 }
 
-
-
 #line 547
 /* debugging stuff */
 IMPORT int do_condition_checks;
@@ -567,7 +565,6 @@ GLOBAL	PHY_ADDR	SasWrapMask = 0xfffff;
          GET_CS_AR_X() == USE16)                                      \
          SET_EIP(GET_EIP() & WORD_MASK);                              \
    }
-
 #line 585
 /* mark host format IP as inoperative */
 #define CANCEL_HOST_IP()					\
@@ -4219,7 +4216,6 @@ CPU_RESTORED_RESET:
 
    if (c_cpu_take_event(CPU_SIGIO_EXCEPTION_MASK))
       host_sigio_event();
-
 #line 4351
    /* Action Insignia (ie non Intel) Processing. <<<<<<<<<<<<<<< */
 
@@ -4320,7 +4316,6 @@ NEXT_INST:
             Int1_f();
       }
    }
-
 #line 4492
 #if defined(SFELLOW) && !defined(PROD)
 #error "Unsupported SoftPC mirror configuration: excluded conjunction"

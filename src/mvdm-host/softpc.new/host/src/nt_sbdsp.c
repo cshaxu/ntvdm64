@@ -151,7 +151,6 @@ static lib_status DspTransferStatus;
 static IBOOL DspResetOutput;
 static IBOOL DspSpeakerEnabled = TRUE;
 static void DspCompleteBlock(long unused);
-
 #line 139
 //
 //
@@ -609,7 +608,6 @@ void SbApplyMixer(void)
             DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
 }
 
-
 static lib_status DspScheduleCompletion(IU32 samples_minus_one)
 {
     lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
@@ -728,8 +726,6 @@ static void StartDspTransfer(DSP_MODE mode)
     DspMode = mode;
     DmaDataToDsp(mode);
 }
-
-
 #line 523
 VOID
 DspReadStatus(

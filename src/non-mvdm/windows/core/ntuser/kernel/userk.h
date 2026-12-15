@@ -3715,13 +3715,11 @@ typedef struct tagATTACHINFO {
 #define IEV_WOWEXEC 4
 
 
-
 #line 3723
 
 /*
  * Task Data Block structure.
  */
-
 #line 3736
 
 #define TDBF_SETUP 1
@@ -3964,7 +3962,6 @@ typedef struct tagTHREADINFO {
 /*
  * Process Info structure.
  */
-
 #line 3990
 
 typedef struct tagDESKTOPVIEW {
@@ -4325,7 +4322,6 @@ typedef struct tagASYNCSENDMSG {
 /*
  * HkCallHook() structure
  */
-
 #line 4352
 
 #define IsGlobalHooked(pti, fsHook) \
@@ -4899,7 +4895,6 @@ ULONG_PTR MapClientToServerPfn(ULONG_PTR dw);
 
 
 VOID xxxReceiveMessage(PTHREADINFO);
-
 #line 4955
 
 PBWL     BuildHwndList(PWND pwnd, UINT flags, PTHREADINFO ptiOwner);
@@ -7439,7 +7434,6 @@ extern PERESOURCE  gpresDeviceInfoList;
 extern PERESOURCE  gpresMouseEventQueue;
 extern DWORD               gdwUpdateKeyboard;
 extern PFAST_MUTEX gpHandleFlagsMutex;
-
 #line 7489
 /*
  * If you make a change that requires including strid.h when building

@@ -1287,7 +1287,6 @@ DestroyDialogAndFail:
                 dwExpWinVer2);
 
         if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
-
 #line 1265
         if (hwnd2 == NULL) {
 NoCreate:

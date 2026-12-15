@@ -780,3 +780,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P191
 
 [DOS completion ordering](../etc/evidence/t495-s17-p191.md). Effective 1601 / 7341 (unchanged points, -1 line). Dual 8CBEC4A5, 1079 units and Full 37/37.
+
+## P192 closure
+
+[Final mirror review](../etc/evidence/t495-s17-p192.md). Effective 1602 / 7296 (+1 group, -45 lines). Dual 43055BE0, 1079 units and cumulative Full 37/37.

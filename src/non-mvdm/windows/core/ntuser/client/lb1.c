@@ -26,7 +26,6 @@ DWORD WINAPI NtUserGetListBoxInfo(HWND hwnd)
     PLBIV plb = pwnd ? ((PLBWND)pwnd)->pLBIV : NULL;
     return plb ? (DWORD)(plb->fMultiColumn ? plb->itemsPerColumn : plb->cMac) : 0;
 }
-
 #line 16
 LOOKASIDE ListboxLookaside;
 

@@ -1,0 +1,1603 @@
+path,original,current,added,removed,ids,group,review,prior_reviews
+src/mvdm-host/dbgdll/dbgdll.c,33,33,1,1,X00001,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/dbgdll.c,475,475,1,1,X00002,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/dbgdll.c,484,484,1,1,X00003,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,34,34,6,6,X00004,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,41,41,4,4,X00005,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,124,124,2,2,X00006,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,142,142,1,1,X00007,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,145,145,1,1,X00008,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,148,148,1,1,X00009,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,151,151,1,1,X00010,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,154,154,1,1,X00011,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,157,157,1,1,X00012,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,160,160,1,1,X00013,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,163,163,1,1,X00014,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,166,166,1,1,X00015,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,169,169,1,1,X00016,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,213,213,4,4,X00017,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,234,234,2,2,X00018,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,258,258,1,1,X00019,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,263,263,1,1,X00020,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,266,266,1,1,X00021,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,269,269,1,1,X00022,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/excptn.c,293,293,1,1,X00023,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/module.c,147,147,1,1,X00024,other,proven,t495-s17-p127.md
+src/mvdm-host/dbgdll/segment.c,180,180,1,1,X00026,other,proven,t495-s17-p127.md
+src/mvdm-host/dos/command/cmdconf.c,12,12,1,0,X00035,declaration-or-configuration,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdconf.c,15,17,1,0,X08338,declaration-or-configuration,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdconf.c,185,188,1,1,X08339,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdconf.c,195,198,1,1,X08340,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdconf.c,302,305,1,1,X00037,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdconf.c,359,362,1,1,X08341,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdenv.c,22,22,2,0,X08217,declaration-or-configuration,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdenv.c,402,405,7,0,X08218,guard-or-dispatch,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdenv.c,589,600,1,1,X00042,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdenv.c,883,894,1,1,X08378,other,proven,t495-s17-p128.md
+src/mvdm-host/dos/command/cmdexec.c,18,18,10,0,X00043,declaration-or-configuration,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,393,404,1,0,X00050,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,444,457,2,2,X00053,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,456,469,1,0,X00055,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,510,525,8,1,X00056,guard-or-dispatch,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,514,537,1,1,X00057,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,541,564,3,10,X00058,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,552,569,1,1,X00059,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,555,572,2,0,X08204,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,565,585,1,0,X00060,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,570,592,2,1,X00061,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdexec.c,578,602,3,1,X00062,other,proven,t495-s17-p129.md
+src/mvdm-host/dos/command/cmdkeyb.c,20,20,3,0,X00063,declaration-or-configuration,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,20,20,1,0,X00064,declaration-or-configuration,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,43,45,1,1,X00065,other,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,568,570,2,1,X00067,other,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,576,580,2,1,X00068,other,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,600,606,2,1,X00069,guard-or-dispatch,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdmisc.c,605,613,3,1,X00070,guard-or-dispatch,proven,t495-s17-p130.md
+src/mvdm-host/dos/command/cmdredir.c,15,15,1,0,X08342,declaration-or-configuration,proven,t495-s17-p128.md
+src/mvdm-host/dos/dem/dem.c,9,9,1,0,X00072,declaration-or-configuration,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/dem.c,46,48,1,1,X00074,other,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demdasd.c,14,14,1,0,X08343,declaration-or-configuration,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demdasd.c,164,165,2,1,X08344,other,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demgset.c,28,28,4,0,X00106,declaration-or-configuration,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demgset.c,564,569,1,0,X00107,other,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demgset.c,656,663,1,1,X00108,other,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demgset.c,1009,1016,17,0,X00109,guard-or-dispatch,proven,t495-s17-p5.md t495-s17-p131.md
+src/mvdm-host/dos/dem/demhndl.c,24,24,1,0,X00110,declaration-or-configuration,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,125,127,2,0,X00111,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,129,134,7,1,X00112,guard-or-dispatch,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,210,222,1,4,X00113,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,225,235,4,4,X00114,guard-or-dispatch,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,263,273,2,0,X00115,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,265,278,7,1,X00116,guard-or-dispatch,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,298,318,1,2,X00117,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,307,327,1,2,X00118,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,310,329,1,0,X00119,other,proven,t495-s17-p132.md t495-s17-p190.md
+src/mvdm-host/dos/dem/demhndl.c,324,344,1,0,X00120,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,332,354,1,0,X00121,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demhndl.c,337,361,1,0,X00122,other,proven,t495-s17-p132.md
+src/mvdm-host/dos/dem/demioctl.c,17,17,1,0,X08345,declaration-or-configuration,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demioctl.c,237,238,2,1,X08346,guard-or-dispatch,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demioctl.c,409,411,1,1,X08347,other,proven,t495-s17-p131.md
+src/mvdm-host/dos/dem/demlfn.c,20,20,2,0,X08349,declaration-or-configuration,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demlfn.c,2877,2879,3,3,X08220,other,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demlfn.h,173,173,1,1,X00127,other,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demsrch.c,22,22,2,0,X00130,declaration-or-configuration,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demsrch.c,59,62,1,0,X00131,other,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demsrch.c,1249,1254,5,0,X00139,other,proven,t495-s17-p133.md
+src/mvdm-host/dos/dem/demsrch.c,1376,1387,6,0,X00140,guard-or-dispatch,proven,t495-s17-p133.md
+src/mvdm-host/dpmi32/data.c,156,156,27,0,X00147,guard-or-dispatch,proven,t495-s17-p45.md t495-s17-p46.md t495-s17-p134.md
+src/mvdm-host/dpmi32/dpmi32.c,218,218,1,0,X00154,other,proven,t495-s17-p134.md
+src/mvdm-host/dpmi32/dpmi32.c,223,225,1,1,X00155,other,proven,t495-s17-p134.md
+src/mvdm-host/dpmi32/dpmi32.c,304,306,1,1,X00156,declaration-or-configuration,proven,t495-s17-p134.md
+src/mvdm-host/dpmi32/dpmi32.c,380,382,1,1,X00158,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,138,138,1,1,X00159,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,198,198,1,0,X00160,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,222,224,1,0,X00161,other,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,268,272,1,1,X00162,declaration-or-configuration,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/dpmi32.h,313,317,1,1,X00163,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,481,485,1,1,X00164,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmi32.h,659,663,2,0,X00165,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/dpmi32.h,671,678,2,0,X08304,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/dpmi32.h,762,772,1,1,X00166,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmiint.c,42,42,32,0,X00167,declaration-or-configuration,proven,t495-s17-p7.md t495-s17-p60.md t495-s17-p135.md t495-s17-p167.md
+src/mvdm-host/dpmi32/dpmiint.c,116,149,1,1,X00168,declaration-or-configuration,proven,t495-s17-p134.md t495-s17-p135.md
+src/mvdm-host/dpmi32/dpmiint.c,313,346,1,1,X00170,other,proven,t495-s17-p60.md
+src/mvdm-host/dpmi32/dpmiint.c,470,503,1,1,X00171,declaration-or-configuration,proven,t495-s17-p134.md t495-s17-p135.md
+src/mvdm-host/dpmi32/dpmiint.c,475,508,8,0,X00173,declaration-or-configuration,proven,t495-s17-p12.md t495-s17-p45.md t495-s17-p134.md t495-s17-p135.md t495-s17-p178.md t495-s17-p187.md t495-s17-p159.md t495-s17-p161.md
+src/mvdm-host/dpmi32/dpmiint.c,521,563,1,0,X00174,guard-or-dispatch,proven,t495-s17-p12.md
+src/mvdm-host/dpmi32/dpmiint.c,525,570,0,1,X00175,deletion,proven,t495-s17-p52.md
+src/mvdm-host/dpmi32/dpmiint.c,530,574,2,2,X00176,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/dpmiint.c,534,578,2,2,X00177,other,proven,t495-s17-p52.md
+src/mvdm-host/dpmi32/dpmiint.c,541,585,1,1,X00178,other,proven,t495-s17-p52.md
+src/mvdm-host/dpmi32/dpmiint.c,549,593,1,1,X00179,other,proven,t495-s17-p52.md
+src/mvdm-host/dpmi32/dpmiint.c,607,651,1,0,X00183,guard-or-dispatch,proven,t495-s17-p12.md
+src/mvdm-host/dpmi32/dpmiint.c,610,657,0,1,X00184,deletion,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,618,664,2,0,X00185,other,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,682,731,1,1,X00186,declaration-or-configuration,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,791,840,1,1,X00190,declaration-or-configuration,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,851,900,1,1,X00194,declaration-or-configuration,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,903,952,1,0,X00195,guard-or-dispatch,proven,t495-s17-p12.md
+src/mvdm-host/dpmi32/dpmiint.c,909,961,0,2,X00196,deletion,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,941,991,1,0,X00198,other,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,943,995,2,0,X00199,other,proven,t495-s17-p53.md
+src/mvdm-host/dpmi32/dpmiint.c,1159,1214,20,1,X00202,guard-or-dispatch,proven,t495-s17-p7.md t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1162,1237,0,2,X00203,deletion,proven,t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1189,1262,4,1,X00204,other,proven,t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1195,1272,9,6,X00205,guard-or-dispatch,proven,t495-s17-p55.md
+src/mvdm-host/dpmi32/dpmiint.c,1202,1283,0,2,X00206,deletion,proven,t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1205,1284,34,0,X00207,guard-or-dispatch,proven,t495-s17-p7.md t495-s17-p55.md t495-s17-p167.md t495-s17-p176.md
+src/mvdm-host/dpmi32/dpmiint.c,1206,1319,3,1,X00208,guard-or-dispatch,proven,t495-s17-p28.md t495-s17-p55.md
+src/mvdm-host/dpmi32/dpmiint.c,1219,1335,1,1,X00209,other,proven,t495-s17-p28.md t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1229,1346,0,1,X00212,deletion,proven,t495-s17-p54.md
+src/mvdm-host/dpmi32/dpmiint.c,1236,1352,6,0,X00213,other,proven,t495-s17-p55.md
+src/mvdm-host/dpmi32/dpmiint.h,23,23,1,1,X00214,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmiint.h,25,25,1,1,X00215,other,proven,t495-s17-p56.md
+src/mvdm-host/dpmi32/dpmiint.h,27,27,1,1,X00216,other,proven,t495-s17-p56.md
+src/mvdm-host/dpmi32/dpmimscr.c,48,48,1,1,X00221,declaration-or-configuration,proven,t495-s17-p56.md
+src/mvdm-host/dpmi32/dpmiselr.c,36,36,3,1,X00222,declaration-or-configuration,proven,t495-s17-p7.md t495-s17-p42.md t495-s17-p45.md
+src/mvdm-host/dpmi32/dpmiselr.c,209,212,1,1,X00223,declaration-or-configuration,proven,t495-s17-p47.md
+src/mvdm-host/dpmi32/dpmiselr.c,220,223,4,0,X00224,other,proven,t495-s17-p44.md t495-s17-p45.md
+src/mvdm-host/dpmi32/dpmiselr.c,226,234,1,1,X00225,declaration-or-configuration,proven,t495-s17-p56.md
+src/mvdm-host/dpmi32/dpmiselr.c,234,242,1,1,X00227,declaration-or-configuration,proven,t495-s17-p42.md
+src/mvdm-host/dpmi32/dpmiselr.c,298,306,1,1,X00228,declaration-or-configuration,proven,t495-s17-p42.md
+src/mvdm-host/dpmi32/dpmiselr.c,484,492,17,0,X00230,guard-or-dispatch,proven,t495-s17-p42.md t495-s17-p43.md t495-s17-p44.md t495-s17-p45.md t495-s17-p56.md t495-s17-p171.md t495-s17-p187.md t495-s17-p159.md t495-s17-p161.md
+src/mvdm-host/dpmi32/i386/dpmi386.c,31,31,2,0,X00231,declaration-or-configuration,proven,t495-s17-p57.md
+src/mvdm-host/dpmi32/i386/dpmi386.c,110,114,0,4,X08219,deletion,proven,t495-s17-p5.md t495-s17-p57.md
+src/mvdm-host/dpmi32/i386/dpmi386.c,123,123,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/mvdm-host/dpmi32/i386/dpmi386.c,305,189,3,1,X00233,other,proven,t495-s17-p57.md
+src/mvdm-host/dpmi32/int21map.c,127,127,1,1,X00234,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,201,201,1,0,X00237,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,203,205,1,0,X00238,other,proven,t495-s17-p11.md t495-s17-p58.md t495-s17-p171.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/dpmi32/int21map.c,209,213,3,1,X00240,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,211,217,2,0,X00241,other,proven,t495-s17-p11.md t495-s17-p58.md
+src/mvdm-host/dpmi32/int21map.c,217,226,1,0,X00242,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,1057,1068,1,0,X00244,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,1063,1076,2,1,X00246,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,1559,1574,1,0,X00248,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,1608,1625,1,0,X00249,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,1671,1690,1,0,X00250,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,2503,2524,1,0,X00257,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,2546,2569,1,1,X00258,other,proven,t495-s17-p11.md t495-s17-p58.md
+src/mvdm-host/dpmi32/int21map.c,2548,2571,1,1,X00259,other,proven,t495-s17-p11.md t495-s17-p58.md
+src/mvdm-host/dpmi32/int21map.c,2572,2595,6,0,X00261,other,proven,t495-s17-p11.md t495-s17-p58.md
+src/mvdm-host/dpmi32/int21map.c,2579,2609,4,0,X00262,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int21map.c,2705,2740,1,1,X00263,other,proven,t495-s17-p11.md
+src/mvdm-host/dpmi32/int31.c,100,100,2,1,X08305,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/int31.c,1186,1188,1,0,X08303,other,proven,t495-s17-p59.md
+src/mvdm-host/dpmi32/modesw.c,24,24,4,0,X00264,declaration-or-configuration,proven,t495-s17-p49.md
+src/mvdm-host/dpmi32/modesw.c,101,106,1,0,X00265,other,proven,t495-s17-p49.md
+src/mvdm-host/dpmi32/modesw.c,103,110,1,1,X00266,declaration-or-configuration,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,107,114,6,1,X00267,other,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,165,179,2,1,X00272,declaration-or-configuration,proven,t495-s17-p48.md t495-s17-p59.md
+src/mvdm-host/dpmi32/modesw.c,231,247,8,0,X00277,guard-or-dispatch,proven,t495-s17-p12.md t495-s17-p46.md
+src/mvdm-host/dpmi32/modesw.c,245,271,0,1,X00278,deletion,proven,t495-s17-p49.md t495-s17-p59.md
+src/mvdm-host/dpmi32/modesw.c,282,307,1,0,X00279,other,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,287,315,0,1,X00280,deletion,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,324,351,1,0,X00281,other,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,325,355,0,1,X00282,deletion,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,357,387,2,0,X00283,other,proven,t495-s17-p48.md
+src/mvdm-host/dpmi32/modesw.c,360,394,0,1,X00284,deletion,proven,t495-s17-p48.md t495-s17-p49.md t495-s17-p59.md
+src/mvdm-host/dpmi32/precomp.h,27,27,8,0,X00286,declaration-or-configuration,proven,t495-s17-p45.md t495-s17-p46.md t495-s17-p47.md
+src/mvdm-host/dpmi32/stack.c,168,168,6,0,X00288,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/stack.c,229,236,1,1,X00289,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/stack.c,247,254,1,0,X00290,guard-or-dispatch,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/stack.c,381,390,5,0,X08306,other,proven,t495-s17-p51.md
+src/mvdm-host/dpmi32/stack.c,425,440,1,1,X08307,other,proven,t495-s17-p51.md
+src/mvdm-host/inc/dbgexp.h,17,17,3,3,X00298,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/demexp.h,1,1,2,0,X00299,declaration-or-configuration,proven,t495-s17-p10.md t495-s17-p136.md
+src/mvdm-host/inc/demexp.h,18,21,4,4,X00300,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/demexp.h,23,26,1,1,X00301,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/doswow.h,99,99,3,3,X00302,other,proven,t495-s17-p10.md t495-s17-p136.md t495-s17-p187.md t495-s17-p159.md t495-s17-p169.md t495-s17-p170.md
+src/mvdm-host/inc/memapi.h,27,27,1,1,X00303,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/memapi.h,34,34,1,1,X00304,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/memapi.h,64,64,1,1,X00305,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/memapi.h,71,71,1,1,X00306,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/memapi.h,77,77,1,1,X00307,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,120,120,1,1,X00309,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,130,130,1,1,X00310,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,200,200,1,1,X00311,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,214,214,1,0,X00312,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,215,216,1,1,X00313,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,226,228,3,3,X00314,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,233,235,1,1,X00315,other,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,579,581,2,2,X00316,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,583,585,1,1,X00317,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,587,589,1,1,X00318,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,591,593,1,1,X00319,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,595,597,1,1,X00320,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,597,599,1,1,X00321,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,599,601,1,1,X00322,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,601,603,1,1,X00323,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,603,605,1,1,X00324,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,608,610,1,1,X00325,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,621,623,1,1,X00326,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,693,695,1,1,X00327,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,717,719,9,9,X00328,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,727,729,12,9,X00329,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,757,763,4,4,X00331,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,764,770,4,4,X00332,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/softpc.h,784,790,1,1,X00333,declaration-or-configuration,proven,t495-s17-p10.md
+src/mvdm-host/inc/vdmredir.h,95,95,1,1,X00338,declaration-or-configuration,proven,t495-s17-p136.md
+src/mvdm-host/inc/vrnmpipe.h,270,270,1,0,X00341,other,proven,t495-s17-p136.md t495-s17-p181.md t495-s17-p159.md t495-s17-p169.md
+src/mvdm-host/oemuni/file.c,13,13,1,0,X08350,declaration-or-configuration,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,84,85,2,0,X08351,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,525,528,2,0,X08352,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,560,565,6,0,X00484,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,581,593,2,1,X00485,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,625,639,2,0,X08353,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,636,652,1,1,X00487,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,639,655,1,1,X00489,other,proven,t495-s17-p188.md t495-s17-p137.md t495-s17-p159.md t495-s17-p169.md t495-s17-p181.md t495-s17-p187.md
+src/mvdm-host/oemuni/file.c,651,667,1,1,X00490,other,proven,t495-s17-p137.md t495-s17-p181.md t495-s17-p187.md t495-s17-p159.md t495-s17-p169.md
+src/mvdm-host/oemuni/file.c,681,697,2,0,X08354,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,927,945,1,1,X00491,other,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/file.c,929,947,1,1,X00492,other,proven,t495-s17-p137.md t495-s17-p181.md t495-s17-p159.md t495-s17-p169.md
+src/mvdm-host/oemuni/file.c,1093,1111,1,0,X00493,other,proven,t495-s17-p137.md t495-s17-p181.md t495-s17-p186.md t495-s17-p159.md t495-s17-p169.md
+src/mvdm-host/oemuni/file.c,1126,1146,7,1,X00498,guard-or-dispatch,proven,t495-s17-p137.md
+src/mvdm-host/oemuni/process.c,14,14,1,0,X08355,declaration-or-configuration,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,140,141,1,1,X00500,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,191,192,4,1,X00501,guard-or-dispatch,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,200,205,1,1,X00502,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,211,214,1,1,X00503,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,215,219,4,1,X00504,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,222,230,1,0,X00505,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,226,236,2,1,X00506,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,235,247,4,0,X00507,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,236,252,1,0,X00508,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,606,624,8,1,X00510,guard-or-dispatch,proven,t495-s17-p15.md t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,611,637,1,0,X00511,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,614,642,1,0,X00512,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,618,648,4,0,X00513,guard-or-dispatch,proven,t495-s17-p15.md t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,619,654,1,1,X00514,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,627,662,1,0,X00515,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,630,667,4,1,X00516,other,proven,t495-s17-p15.md t495-s17-p188.md
+src/mvdm-host/oemuni/process.c,636,677,6,0,X00517 X12378,other,proven,t495-s17-p15.md t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,800,849,1,0,X00518,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,802,853,1,0,X00519,other,proven,t495-s17-p15.md
+src/mvdm-host/oemuni/process.c,815,868,3,0,X00520,other,proven,t495-s17-p15.md t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,856,913,1,0,X00521,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,871,930,3,1,X00522,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,873,935,1,1,X00523,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,879,942,0,4,X00524,deletion,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,885,944,1,1,X00525,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,887,946,4,2,X00526,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,890,952,1,3,X00527,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,902,963,1,0,X00528,other,proven,t495-s17-p16.md
+src/mvdm-host/oemuni/process.c,903,966,4,0,X00529,other,proven,t495-s17-p16.md
+src/mvdm-host/softpc.new/base/bios/slave_bs.c,110,106,1,1,X00782,other,proven,t495-s17-p138.md
+src/mvdm-host/softpc.new/base/bios/tape_io.c,96,82,1,1,X00787,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/bios/virtual.c,408,408,1,0,X00807,other,proven,t495-s17-p138.md
+src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c,370,370,10,0,X00814,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_bsic.h,99,99,1,0,X00815,other,proven,t495-s17-p32.md t495-s17-p165.md
+src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,74,74,1,0,X00816,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,271,273,1,0,X00817,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_debug.c,344,348,1,0,X00818,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_debug.h,18,18,1,0,X00819,other,proven,t495-s17-p32.md t495-s17-p165.md
+src/mvdm-host/softpc.new/base/ccpu386/c_intr.c,416,406,1,1,X10552,other,proven,t495-s17-p140.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,38,38,1,0,X00834,declaration-or-configuration,proven,t495-s17-p63.md t495-s17-p188.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,41,43,1,0,X00835,declaration-or-configuration,proven,t495-s17-p63.md t495-s17-p188.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,52,56,7,0,X00836,declaration-or-configuration,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,225,230,0,1,X12380,deletion,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,229,234,1,1,X12379,other,proven,t495-s17-p35.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,252,257,11,0,X00844,other,proven,t495-s17-p34.md t495-s17-p35.md t495-s17-p103.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,468,464,7,0,X08391,other,proven,t495-s17-p36.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,502,486,1,0,X08392,other,proven,t495-s17-p36.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,546,506,15,0,X00851 X00852,other,proven,t495-s17-p33.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,585,561,7,0,X08280,declaration-or-configuration,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,770,742,5,1,X00858,guard-or-dispatch,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1334,1307,1,2,X08281,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1714,1686,1,0,X8381,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1715,1689,0,1,X8382,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1735,1709,1,0,X8383,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1736,1713,0,1,X8384,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1745,1721,1,0,X8385,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,1746,1725,0,1,X8386,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,2316,2296,0,1,X08282,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,2362,2300,1,1,X08283,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3691,3579,0,1,X08284,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3694,3582,1,1,X08285,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3698,3586,1,1,X08286,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3990,3852,2,0,X08287,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3995,3860,1,1,X00917,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3997,3863,0,1,X00918,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4011,3873,3,0,X00920,other,proven,t495-s17-p35.md t495-s17-p36.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4332,4196,1,0,X00923,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4338,4204,1,1,X00924,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4340,4206,1,1,X00925,other,proven,t495-s17-p33.md t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4351,4217,2,0,X08288,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4356,4225,1,1,X00926,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4358,4228,0,1,X00927,deletion,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4382,4251,1,3,X00930,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4393,4261,1,1,X00931,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4403,4271,1,1,X00933,other,proven,t495-s17-p63.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4412,4280,2,0,X00934,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4414,4284,2,1,X00935,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4417,4288,2,1,X12381,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4492,4307,12,0,X00938,guard-or-dispatch,proven,t495-s17-p33.md t495-s17-p63.md t495-s17-p184.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4710,4514,1,1,X00948,other,proven,t495-s17-p34.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4713,4517,1,1,X00949,other,proven,t495-s17-p34.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4716,4520,1,1,X00950,other,proven,t495-s17-p34.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4719,4523,1,1,X00951,other,proven,t495-s17-p34.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4726,4530,1,0,X00953,other,proven,t495-s17-p36.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4783,4589,1,0,X00956,other,proven,t495-s17-p32.md t495-s17-p33.md t495-s17-p64.md t495-s17-p140.md t495-s17-p173.md t495-s17-p176.md t495-s17-p177.md t495-s17-p180.md t495-s17-p184.md t495-s17-p155.md t495-s17-p158.md t495-s17-p164.md t495-s17-p170.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4833,4641,1,0,X00960,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4839,4649,3,1,X00961,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4847,4660,3,0,X00963,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4855,4672,1,0,X00964,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4941,4720,7,0,X00968,other,proven,t495-s17-p33.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,202,202,6,0,X00977,declaration-or-configuration,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,209,216,1,1,X00978,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,224,231,1,1,X00980,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,243,250,1,1,X00982,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,265,272,2,0,X00984,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,266,275,0,2,X00985,deletion,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,270,277,1,1,X00986,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,1085,1092,1,1,X00991,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,1110,1117,1,1,X00992,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c,29,29,1,0,X01031,declaration-or-configuration,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c,501,503,1,0,X12436,other,proven,t495-s17-p96.md t495-s17-p140.md
+src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c,506,510,1,0,X01034,other,proven,t495-s17-p32.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,253,251,1,0,X01038,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,255,255,1,0,X01039,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,313,316,1,0,X01040,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,315,320,1,0,X01041,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,374,382,1,0,X01042,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,376,386,1,0,X01043,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,438,451,1,0,X01044,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,441,456,1,0,X01045,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,584,602,1,0,X01046,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/c_xcptn.c,587,607,1,0,X01047,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/base/ccpu386/call.c,200,197,1,4,X01053,other,proven,t495-s17-p140.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,64,60,5,0,X01062,declaration-or-configuration,proven,t495-s17-p141.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,524,499,1,1,X11990,other,proven,t495-s17-p24.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1313,1286,2,0,X01083,guard-or-dispatch,proven,t495-s17-p141.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1580,1556,1,1,X01089,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1645,1621,1,1,X01090,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1673,1649,1,1,X01091,other,proven,t495-s17-p88.md t495-s17-p141.md t495-s17-p142.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1679,1655,1,1,X01092,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1709,1685,1,1,X01093,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1737,1713,1,1,X01094,other,proven,t495-s17-p88.md t495-s17-p141.md t495-s17-p142.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1743,1719,1,1,X01095,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1774,1750,1,1,X01096,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1838,1814,1,1,X01097,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1902,1878,1,1,X01098,other,proven,t495-s17-p88.md
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1960,1936,181,0,X01101,guard-or-dispatch,proven,t495-s17-p89.md t495-s17-p141.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md t495-s17-p179.md t495-s17-p183.md t495-s17-p155.md t495-s17-p158.md t495-s17-p164.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,778,524,1,1,X12437,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,791,532,1,1,X12438,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,804,540,1,1,X12439,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,817,548,1,1,X12440,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1714,1100,1,1,X12441,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1727,1108,1,1,X12442,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1740,1116,1,1,X12443,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1753,1124,1,1,X12444,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1766,1132,1,1,X12445,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1779,1140,1,1,X12446,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1792,1148,1,1,X12447,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1805,1156,1,1,X12448,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/cpu4gen.h,1818,1164,1,1,X12449,declaration-or-configuration,proven,t495-s17-p96.md
+src/mvdm-host/softpc.new/base/ccpu386/fpu.c,3252,3218,2,1,X01322,other,proven,t495-s17-p61.md t495-s17-p188.md
+src/mvdm-host/softpc.new/base/ccpu386/localfm.c,5,5,2,0,X01339,declaration-or-configuration,proven,t495-s17-p39.md
+src/mvdm-host/softpc.new/base/ccpu386/mov.c,127,127,2,0,X08380,other,proven,t495-s17-p61.md t495-s17-p96.md t495-s17-p140.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,8,8,1,0,X01346,declaration-or-configuration,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,17,19,1,0,X01347,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,184,188,1,0,X01348,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,187,193,20,0,X01349,declaration-or-configuration,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.c,252,279,4,0,X01350,other,proven,t495-s17-p62.md
+src/mvdm-host/softpc.new/base/ccpu386/ntthread.h,10,10,3,0,X01351,declaration-or-configuration,proven,t495-s17-p62.md t495-s17-p165.md
+src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,28,28,1,0,X8387,declaration-or-configuration,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,4866,4868,2,0,X8389,guard-or-dispatch,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,4867,4872,2,1,X8390,other,proven,t495-s17-p61.md
+src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,750,750,18,0,X01750,declaration-or-configuration,proven,t495-s17-p36.md t495-s17-p37.md t495-s17-p38.md t495-s17-p39.md t495-s17-p40.md t495-s17-p42.md t495-s17-p98.md t495-s17-p99.md t495-s17-p143.md t495-s17-p144.md t495-s17-p171.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md t495-s17-p183.md t495-s17-p155.md t495-s17-p158.md t495-s17-p164.md
+src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,765,784,10,0,X01748,other,proven,t495-s17-p37.md t495-s17-p183.md
+src/mvdm-host/softpc.new/base/cvidc/evidgen.h,94,94,1,0,X01751,declaration-or-configuration,proven,t495-s17-p41.md
+src/mvdm-host/softpc.new/base/cvidc/evidgen.h,171,173,1,0,X01753,other,proven,t495-s17-p41.md
+src/mvdm-host/softpc.new/base/disks/diskbios.c,1663,886,2,2,X12003,other,proven,t495-s17-p72.md
+src/mvdm-host/softpc.new/base/disks/gfi_mpty.c,206,202,2,0,X11175,other,proven,t495-s17-p96.md t495-s17-p143.md
+src/mvdm-host/softpc.new/base/dos/emm_mngr.c,1881,1882,1,0,X02055,other,proven,t495-s17-p143.md
+src/mvdm-host/softpc.new/base/inc/gvi.h,491,284,1,0,X02193,declaration-or-configuration,proven,t495-s17-p143.md
+src/mvdm-host/softpc.new/base/inc/ica.h,86,86,1,1,X02213,declaration-or-configuration,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/inc/mouse_io.h,1014,995,2,0,X02240,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/inc/mouse_io.h,1089,1073,2,0,X02241,declaration-or-configuration,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/inc/sas.h,723,551,1,1,X08279,declaration-or-configuration,proven,t495-s17-p143.md
+src/mvdm-host/softpc.new/base/inc/timeval.h,57,48,1,1,X02297,declaration-or-configuration,proven,t495-s17-p143.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,89,85,2,0,X02329,declaration-or-configuration,proven,t495-s17-p25.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,141,140,2,0,X02333,other,proven,t495-s17-p26.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1050,784,1,0,X02382,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1055,791,1,0,X02383,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1074,812,2,0,X02384,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1109,850,1,0,X02387,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1222,966,6,0,X02391,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1270,1018,1,0,X02403,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1536,1233,1,0,X02416,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,1591,1272,1,0,X02421,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2349,2001,1,0,X02463,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2360,2014,1,0,X02464,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2395,2050,1,1,X02467,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2460,2116,0,1,X02471,deletion,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2462,2117,1,0,X02472,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2463,2119,6,3,X02473,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2476,2136,2,0,X02475,other,proven,t495-s17-p26.md t495-s17-p27.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2791,2313,1,0,X02490,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2849,2374,1,2,X02494,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2883,2410,2,0,X02498,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,2928,2452,1,0,X02501,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,3148,2619,7,0,X02516,other,proven,t495-s17-p26.md
+src/mvdm-host/softpc.new/base/keymouse/keybd_io.c,2022,1534,2,1,X02604,other,proven,t495-s17-p25.md
+src/mvdm-host/softpc.new/base/keymouse/keybd_io.c,2025,1539,1,1,X02605,other,proven,t495-s17-p25.md
+src/mvdm-host/softpc.new/base/keymouse/keybd_io.c,2103,1617,2,2,X02609,other,proven,t495-s17-p25.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,109,109,1,0,X02649,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,224,226,1,1,X02658,declaration-or-configuration,proven,t495-s17-p29.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,1247,1249,0,1,X02715,deletion,proven,t495-s17-p29.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,1735,1737,1,0,X02728,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,1817,1822,0,2,X02742,deletion,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,2450,2453,1,0,X02805,other,proven,t495-s17-p30.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,2709,2714,1,1,X02811,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,2728,2733,13,0,X02815,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,2742,2761,9,9,X02819,other,proven,t495-s17-p60.md t495-s17-p155.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,2756,2776,1,1,X02820,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3018,3038,1,1,X02831,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3064,3084,1,1,X02837,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3144,3164,1,1,X02846,guard-or-dispatch,proven,t495-s17-p30.md t495-s17-p155.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3378,3398,1,1,X02852,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3384,3404,1,0,X02855,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,3389,3411,1,0,X02856,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5352,5376,2,1,X02959,guard-or-dispatch,proven,t495-s17-p30.md t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5363,5390,0,3,X02960,deletion,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5376,5400,1,1,X02962,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5378,5402,1,0,X02963,guard-or-dispatch,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5427,5453,1,0,X02969,declaration-or-configuration,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5438,5466,1,0,X02970,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5479,5509,1,1,X02981,declaration-or-configuration,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5498,5529,0,6,X02984,deletion,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5508,5533,5,0,X02985,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5509,5540,1,4,X02986,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5514,5543,1,22,X02987,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5537,5546,1,3,X02988,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5541,5549,1,0,X08222,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5544,5555,0,2,X08223,deletion,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5552,5561,1,0,X08224,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5553,5564,0,1,X08225,deletion,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5556,5568,0,1,X08226,braces,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5563,5574,5,0,X02991,other,proven,t495-s17-p30.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5633,5650,2,0,X02995,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5658,5678,1,2,X02998,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5758,5778,1,0,X03004,other,proven,t495-s17-p29.md t495-s17-p173.md t495-s17-p176.md t495-s17-p177.md t495-s17-p179.md t495-s17-p183.md t495-s17-p155.md t495-s17-p158.md t495-s17-p160.md t495-s17-p164.md t495-s17-p170.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5759,5781,1,1,X03005,other,proven,t495-s17-p29.md t495-s17-p173.md t495-s17-p176.md t495-s17-p177.md t495-s17-p179.md t495-s17-p183.md t495-s17-p155.md t495-s17-p158.md t495-s17-p160.md t495-s17-p164.md t495-s17-p170.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5784,5806,1,0,X03006,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5915,5939,2,1,X03009,other,proven,t495-s17-p29.md t495-s17-p170.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,5920,5947,0,1,X03010,braces,proven,t495-s17-p29.md t495-s17-p170.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,6045,6071,1,0,X03024,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,6184,6212,1,0,X03030,other,proven,t495-s17-p18.md
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,6746,6776,10,0,X03035,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/base/support/main.c,326,326,5,0,X03111,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/base/support/terminat.c,62,62,2,0,X03118,other,proven,t495-s17-p155.md t495-s17-p165.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,72,66,1,1,X12004,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,74,68,2,2,X12005,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,191,185,1,1,X12006,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,220,213,1,1,X12007,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,729,699,1,1,X12009,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,955,894,1,1,X11478,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,966,905,1,1,X12010,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,983,922,2,2,X12011,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,986,925,2,2,X12012,other,proven,t495-s17-p96.md t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,990,930,2,2,X12013,other,proven,t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/at_dma.c,993,933,2,2,X12014,other,proven,t495-s17-p96.md t495-s17-p148.md
+src/mvdm-host/softpc.new/base/system/ica.c,899,819,3,0,X03202,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/system/ica.c,915,839,4,0,X03203,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/system/ica.c,2318,1516,4,0,X03255,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/base/system/rom.c,585,428,1,1,X12016,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/base/video/ega_read.c,382,197,3,3,X12017,declaration-or-configuration,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/ega_read.c,898,642,2,0,X08335,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/ega_read.c,912,655,2,2,X12118,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/ega_vide.c,524,481,1,0,X12450,other,proven,t495-s17-p96.md t495-s17-p102.md
+src/mvdm-host/softpc.new/base/video/ega_vide.c,790,721,12,0,X03660,other,proven,t495-s17-p102.md t495-s17-p188.md
+src/mvdm-host/softpc.new/base/video/ega_writ.c,309,97,1,1,X12018,declaration-or-configuration,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/ega_writ.c,684,406,0,1,X08364,deletion,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/egawrtm0.c,349,290,1,1,X03812,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egawrtm0.c,366,307,1,1,X03813,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egawrtm0.c,372,313,1,1,X03814,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egawrtm0.c,621,562,1,1,X03828,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,353,296,1,1,X03858,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,387,330,1,1,X03860,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,395,338,1,1,X03861,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,401,344,1,1,X03862,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,686,629,1,1,X03870,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,734,677,1,1,X12019,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,757,700,1,1,X03872,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,772,715,1,1,X03873,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,784,727,1,1,X03874,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,822,765,1,1,X03875,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/egwrtm12.c,828,771,1,1,X03876,other,proven,t495-s17-p100.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,571,517,1,1,X12458,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,589,535,1,1,X12459,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,596,542,1,1,X03950,other,proven,t495-s17-p60.md t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,645,591,1,1,X03956,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,650,596,1,1,X03957,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,831,778,1,1,X03967,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,849,796,1,1,X03968,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,859,806,1,1,X03969,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,879,826,0,1,X03970,deletion,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,885,832,1,1,X03971,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,905,852,1,1,X03972,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,929,876,1,1,X03973,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,948,895,1,1,X03974,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,992,939,1,1,X03976,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1007,954,1,1,X03977,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1025,972,1,1,X03978,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1045,992,1,1,X03979,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1084,1031,1,1,X03981,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1089,1036,1,1,X03982,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1143,1090,1,1,X03983,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1158,1105,1,1,X03984,other,proven,t495-s17-p99.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1528,1475,1,1,X03995,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1566,1513,1,1,X03996,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1577,1524,1,1,X03997,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1596,1543,1,1,X03998,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1601,1548,1,1,X03999,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1607,1554,1,1,X04000,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1613,1560,1,1,X04001,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1622,1569,1,1,X04002,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1639,1586,1,1,X04003,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1644,1591,1,1,X04004,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,1650,1597,1,1,X04005,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,3830,3667,1,1,X04119,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5881,4428,1,1,X04157,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5888,4435,1,1,X04158,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5905,4452,1,1,X04159,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5908,4455,1,1,X04160,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5930,4477,1,1,X04161,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5936,4483,1,1,X04162,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/gfx_updt.c,5956,4503,1,1,X04163,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/v7_ports.c,679,675,1,1,X04199,other,proven,t495-s17-p102.md
+src/mvdm-host/softpc.new/base/video/v7_video.c,293,289,1,1,X04210,other,proven,t495-s17-p102.md
+src/mvdm-host/softpc.new/base/video/v7_video.c,464,460,1,0,X04214,other,proven,t495-s17-p102.md
+src/mvdm-host/softpc.new/base/video/vga_mode.c,487,440,2,1,X04278,other,proven,t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/vga_prts.c,577,573,3,1,X12451,other,proven,t495-s17-p96.md t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/vga_prts.c,588,587,1,1,X12452,other,proven,t495-s17-p96.md t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/vga_prts.c,630,629,1,1,X12453,other,proven,t495-s17-p96.md t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/vga_prts.c,1486,1442,1,2,X04327,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/vga_prts.c,2259,2212,1,1,X08366,other,proven,t495-s17-p60.md
+src/mvdm-host/softpc.new/base/video/video.c,177,173,1,0,X04456,declaration-or-configuration,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1223,1144,1,1,X04551,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1476,1397,1,1,X04605,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1554,1475,1,1,X04619,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1556,1477,1,1,X04620,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1722,1643,1,1,X04651,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1741,1662,1,1,X04655,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,1972,1893,1,1,X04704,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2098,2019,1,1,X04723,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2258,2178,1,1,X04744,declaration-or-configuration,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2267,2187,1,1,X04749,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2372,2292,1,1,X04771,declaration-or-configuration,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2381,2301,1,1,X04776,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2539,2459,1,1,X12454,other,proven,t495-s17-p96.md t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/video.c,2559,2479,1,1,X12455,other,proven,t495-s17-p96.md t495-s17-p101.md
+src/mvdm-host/softpc.new/base/video/video.c,2929,2832,1,1,X04838,declaration-or-configuration,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,2938,2841,1,1,X04843,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/base/video/video.c,3107,2994,1,1,X04861,other,proven,t495-s17-p69.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,19,19,2,0,X05012,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,20,24,0,2,X05013,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,25,27,2,0,X05014,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,26,32,0,2,X05015,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,31,35,1,0,X05016,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,32,39,0,1,X05017,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,38,44,1,0,X05018,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,39,48,0,1,X05019,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,44,52,1,0,X05020,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,45,56,0,1,X05021,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,55,65,1,0,X05022,other,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,56,69,0,1,X05023,deletion,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,128,116,3,3,X05025,declaration-or-configuration,proven,t495-s17-p87.md
+src/mvdm-host/softpc.new/host/inc/cfpu_def.h,132,120,1,1,X05026,declaration-or-configuration,proven,t495-s17-p87.md t495-s17-p173.md t495-s17-p176.md t495-s17-p177.md t495-s17-p180.md t495-s17-p183.md t495-s17-p155.md t495-s17-p158.md t495-s17-p164.md t495-s17-p170.md
+src/mvdm-host/softpc.new/host/inc/host_cpu.h,129,37,1,0,X05031,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/inc/host_cpu.h,130,41,0,1,X05032,deletion,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/inc/host_cpu.h,320,209,1,1,X05037,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/inc/host_def.h,39,39,1,1,X05041,declaration-or-configuration,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/inc/host_def.h,89,89,1,1,X12462,declaration-or-configuration,proven,t495-s17-p138.md
+src/mvdm-host/softpc.new/host/inc/host_def.h,149,149,1,1,X05049,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/config.c,26,26,1,0,X05086,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,73,73,1,0,X05126,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,105,107,1,1,X05127,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,173,175,2,2,X05128,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,181,183,4,0,X05129,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,203,210,1,1,X05130,other,proven,t495-s17-p150.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,257,264,1,1,X05131,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,334,341,1,1,X05134,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,337,344,1,0,X05136,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,466,475,1,1,X05138,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,583,592,1,1,X05140,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,607,617,1,1,X05141,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,893,903,1,1,X05146,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_bop.c,912,922,1,1,X05147,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,361,261,1,1,X05168,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,390,290,1,1,X12465,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,409,309,1,1,X12466,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,424,325,0,12,X05169,deletion,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,467,356,5,2,X05173,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,607,501,2,2,X05176,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cga.c,623,517,1,1,X05177,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_cpu.c,281,281,1,1,X05194,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/host/src/nt_cpu.c,299,299,1,1,X05196,other,proven,t495-s17-p64.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,60,60,1,0,X05224,declaration-or-configuration,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,158,160,1,1,X12021,other,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,173,175,2,0,X12022,other,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,174,178,1,0,X08370,braces,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,214,219,1,1,X08371,other,proven,t495-s17-p13.md
+src/mvdm-host/softpc.new/host/src/nt_emm.c,219,224,2,0,X08372,other,proven,t495-s17-p13.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_eoi.c,491,491,2,1,X08203,other,proven,t495-s17-p64.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md t495-s17-p179.md t495-s17-p156.md t495-s17-p158.md t495-s17-p164.md t495-s17-p170.md
+src/mvdm-host/softpc.new/host/src/nt_error.c,1,1,1,0,X05247,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_error.c,685,687,1,1,X05253,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_error.c,697,699,1,1,X05254,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_error.c,1186,1188,1,1,X05255,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,89,89,11,0,X05260,declaration-or-configuration,proven,t495-s17-p25.md t495-s17-p91.md t495-s17-p92.md t495-s17-p152.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,127,139,1,0,X05263,other,proven,t495-s17-p17.md t495-s17-p165.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,321,335,3,2,X05269,other,proven,t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,376,392,1,1,X05270,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,382,398,2,2,X05271,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,403,419,2,2,X05272,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,418,434,1,0,X05273,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,426,444,1,1,X05274,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,449,467,4,0,X05276,diagnostic-or-stop,proven,t495-s17-p91.md t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,478,501,1,0,X05280,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,479,504,1,0,X05281,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,562,589,2,0,X05285,guard-or-dispatch,proven,t495-s17-p90.md t495-s17-p91.md t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,589,619,1,0,X05286,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1435,1467,2,1,X05320,other,proven,t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1520,1554,1,0,X05323,other,proven,t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1711,1747,1,0,X05328,other,proven,t495-s17-p91.md t495-s17-p190.md t495-s17-p191.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1787,1825,1,0,X05332,other,proven,t495-s17-p92.md t495-s17-p93.md t495-s17-p94.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1801,1841,4,4,X05336,other,proven,t495-s17-p92.md t495-s17-p94.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1806,1847,2,0,X05337,diagnostic-or-stop,proven,t495-s17-p92.md t495-s17-p94.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1826,1871,0,4,X05342,deletion,proven,t495-s17-p91.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1929,1970,2,0,X05346,diagnostic-or-stop,proven,t495-s17-p91.md t495-s17-p94.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,1950,1994,2,0,X05349,diagnostic-or-stop,proven,t495-s17-p91.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2102,2149,4,0,X05358,other,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2105,2157,1,0,X05359,braces,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2192,2246,1,0,X05360,other,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2196,2252,1,1,X05361,other,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2225,2281,1,0,X05362,other,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2241,2299,1,1,X05363,other,proven,t495-s17-p90.md t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2244,2302,3,1,X05364,other,proven,t495-s17-p90.md t495-s17-p152.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2246,2307,2,0,X05365,other,proven,t495-s17-p17.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2264,2329,0,14,X05366,deletion,proven,t495-s17-p91.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2279,2330,1,2,X05367,other,proven,t495-s17-p91.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2293,2344,1,0,X05368,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_event.c,2295,2348,2,1,X05369,other,proven,t495-s17-p90.md
+src/mvdm-host/softpc.new/host/src/nt_fdisk.c,39,39,2,0,X08356,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_fdisk.c,285,287,3,0,X08357,guard-or-dispatch,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_fdisk.c,590,595,3,0,X08358,guard-or-dispatch,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,66,66,1,0,X08227,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,350,353,0,1,X05410,deletion,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,363,365,2,1,X08228,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,721,726,0,1,X05415,deletion,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,805,810,0,1,X05426,deletion,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,823,827,7,0,X05429,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,2177,2190,14,0,X05483,declaration-or-configuration,proven,t495-s17-p150.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,2395,2425,5,2,X08368,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,2891,2924,1,1,X05570,other,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,3206,3240,0,1,X05587,deletion,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,3253,3287,0,1,X05598,deletion,proven,t495-s17-p150.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,55,55,6,0,X05627,declaration-or-configuration,proven,t495-s17-p92.md t495-s17-p95.md t495-s17-p154.md t495-s17-p156.md t495-s17-p166.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,97,96,1,0,X05634,other,proven,t495-s17-p93.md t495-s17-p165.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,682,534,1,1,X08367,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,975,790,8,0,X05698,diagnostic-or-stop,proven,t495-s17-p92.md t495-s17-p93.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,984,808,6,0,X05699,guard-or-dispatch,proven,t495-s17-p92.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,985,816,2,0,X12434,other,proven,t495-s17-p92.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1007,841,3,0,X05702,diagnostic-or-stop,proven,t495-s17-p92.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1010,848,2,0,X05703,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1089,926,1,0,X05714,other,proven,t495-s17-p93.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1122,962,2,0,X05721,other,proven,t495-s17-p93.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1129,972,4,1,X05722,other,proven,t495-s17-p93.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1621,1354,1,1,X05734,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,1940,1627,2,0,X05752,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2096,1718,3,3,X05760,other,proven,t495-s17-p95.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2146,1768,1,1,X12435,guard-or-dispatch,proven,t495-s17-p95.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2156,1778,3,3,X05761,other,proven,t495-s17-p95.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2164,1786,1,0,X05762,other,proven,t495-s17-p95.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2582,2146,2,2,X12467,other,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2609,2173,0,2,X05787,deletion,proven,t495-s17-p154.md
+src/mvdm-host/softpc.new/host/src/nt_graph.c,2991,2445,66,0,X05806,other,proven,t495-s17-p92.md t495-s17-p95.md t495-s17-p154.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md t495-s17-p156.md t495-s17-p158.md t495-s17-p160.md t495-s17-p164.md
+src/mvdm-host/softpc.new/host/src/nt_hosts.c,242,242,1,0,X05813,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_keycd.c,788,476,1,1,X05834,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_keycd.c,818,500,1,1,X05835,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,42,42,1,0,X05884,declaration-or-configuration,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,212,214,1,4,X08373,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,228,227,1,4,X08374,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,234,230,1,1,X08375,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,248,244,1,1,X08376,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,288,285,1,1,X08377,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mem.c,884,881,1,1,X08334,other,proven,t495-s17-p153.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,33,33,4,0,X05904,declaration-or-configuration,proven,t495-s17-p29.md t495-s17-p166.md t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,344,349,6,0,X05913,other,proven,t495-s17-p31.md t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,436,448,2,1,X05918,other,proven,t495-s17-p31.md t495-s17-p166.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,570,584,8,0,X05926,guard-or-dispatch,proven,t495-s17-p29.md t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,583,606,3,0,X05929,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,2720,2747,34,0,X05948,other,proven,t495-s17-p29.md t495-s17-p30.md t495-s17-p31.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md t495-s17-p155.md t495-s17-p158.md t495-s17-p160.md t495-s17-p164.md
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,41,41,2,0,X05949,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,201,204,1,1,X05953,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,313,316,1,70,X05954,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,734,669,1,1,X05957,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,739,674,2,1,X05958,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_pif.c,91,91,3,2,X05974,guard-or-dispatch,proven,t495-s17-p156.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_pif.c,103,105,2,1,X05975,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_pif.c,177,181,1,1,X05977,other,proven,t495-s17-p156.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_pif.c,189,193,1,1,X08229,other,proven,t495-s17-p156.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_pif.c,343,347,2,0,X05978,other,proven,t495-s17-p156.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_reset.c,51,51,1,0,X05980,declaration-or-configuration,proven,t495-s17-p7.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_reset.c,378,380,1,0,X05987,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_rez.c,69,69,3,0,X05990,guard-or-dispatch,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,34,34,1,0,X05991,declaration-or-configuration,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,57,59,2,0,X08359,declaration-or-configuration,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,673,677,3,0,X08360,guard-or-dispatch,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,811,818,3,0,X08361,guard-or-dispatch,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,961,971,3,0,X08362,guard-or-dispatch,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,1043,1056,1,1,X06000,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,1045,1058,1,1,X06001,other,proven,t495-s17-p155.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,14,14,1,0,X08230,declaration-or-configuration,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,26,28,3,0,X08231,declaration-or-configuration,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,139,145,9,0,X08232,other,proven,t495-s17-p71.md t495-s17-p72.md t495-s17-p146.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,170,186,2,1,X08233,other,proven,t495-s17-p70.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,523,541,188,0,X08235,guard-or-dispatch,proven,t495-s17-p8.md t495-s17-p71.md t495-s17-p72.md t495-s17-p73.md t495-s17-p146.md t495-s17-p158.md t495-s17-p164.md t495-s17-p168.md t495-s17-p169.md t495-s17-p173.md t495-s17-p176.md t495-s17-p178.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,757,964,1,1,X08237,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,769,976,1,1,X08238,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,789,996,1,1,X08239,other,proven,t495-s17-p145.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,851,1058,4,0,X08240,other,proven,t495-s17-p70.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,927,1139,1,1,X08241,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,943,1155,1,1,X08242,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,955,1167,1,1,X08243,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,962,1174,1,1,X08244,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,998,1210,1,11,X08245 X11977,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1115,1318,1,1,X08248,other,proven,t495-s17-p145.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1120,1323,1,1,X08249,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1135,1338,1,1,X08250,other,proven,t495-s17-p145.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1140,1343,1,1,X08251,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1294,1497,1,1,X08252,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1303,1506,5,18,X08253,guard-or-dispatch,proven,t495-s17-p73.md t495-s17-p147.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1346,1537,2,4,X08255,guard-or-dispatch,proven,t495-s17-p72.md t495-s17-p73.md t495-s17-p146.md t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1367,1558,0,3,X12463,deletion,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1387,1575,6,8,X12464,guard-or-dispatch,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1397,1583,13,2,X08256,guard-or-dispatch,proven,t495-s17-p147.md t495-s17-p158.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1400,1597,3,69,X08258,guard-or-dispatch,proven,t495-s17-p73.md t495-s17-p147.md t495-s17-p158.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1493,1625,2,10,X08260,guard-or-dispatch,proven,t495-s17-p71.md t495-s17-p72.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2029,2154,2,2,X08262,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2149,2274,1,4,X08263,other,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2164,2287,2,0,X08272,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2171,2298,0,1,X08265,deletion,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2173,2299,1,1,X08266,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2188,2314,0,1,X08268,deletion,proven,t495-s17-p147.md
+src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2274,2361,1,1,X08269,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbfm.c,319,283,0,1,X06041,deletion,proven,t495-s17-p149.md
+src/mvdm-host/softpc.new/host/src/nt_sbmid.c,672,672,3,0,X08221,other,proven,t495-s17-p72.md
+src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,20,20,1,0,X08273,other,proven,t495-s17-p149.md
+src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,237,239,1,0,X08274,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,272,276,1,0,X08275,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,330,336,6,0,X08276,other,proven,t495-s17-p73.md
+src/mvdm-host/softpc.new/host/src/nt_unix.c,43,43,1,1,X06087,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_vga.c,108,108,1,1,X12456,other,proven,t495-s17-p96.md t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/nt_vga.c,1350,1350,1,1,X06105,other,proven,t495-s17-p156.md t495-s17-p158.md
+src/mvdm-host/softpc.new/host/src/sim32.c,36,36,4,0,X06124,declaration-or-configuration,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,212,217,1,1,X06132,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,222,227,2,0,X06134,guard-or-dispatch,proven,t495-s17-p22.md t495-s17-p23.md t495-s17-p24.md
+src/mvdm-host/softpc.new/host/src/sim32.c,227,235,3,0,X06135,guard-or-dispatch,proven,t495-s17-p22.md t495-s17-p23.md
+src/mvdm-host/softpc.new/host/src/sim32.c,353,365,1,1,X06139,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,364,376,1,1,X06140,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,378,390,1,1,X06143,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,389,401,1,1,X06144,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,394,406,1,1,X06145,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,405,417,1,1,X06148,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/sim32.c,587,599,2,1,X06153,other,proven,t495-s17-p22.md
+src/mvdm-host/softpc.new/host/src/stubs.c,4,4,1,0,X06155,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/host/src/stubs.c,369,371,2,0,X08278,other,proven,t495-s17-p8.md t495-s17-p165.md
+src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,14,14,1,0,X06164,declaration-or-configuration,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,34,36,1,1,X06170,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,77,79,1,1,X06171,other,proven,t495-s17-p156.md
+src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,249,251,1,1,X06175,other,proven,t495-s17-p156.md
+src/mvdm-host/vdd/mscdex/vdd/vcdex.c,100,100,1,1,X06186,other,proven,t495-s17-p190.md t495-s17-p156.md
+src/mvdm-host/vdmredir/vrica.h,24,24,1,1,X06228,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,87,87,1,0,X06268,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,198,200,1,1,X06271,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,226,228,2,2,X06273,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,229,231,2,1,X06274,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,237,241,3,2,X06275,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,245,251,2,1,X06276,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,247,255,2,1,X06277,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,255,265,3,2,X06278,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,262,274,2,1,X06279,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,264,278,2,1,X06280,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,272,288,3,2,X06281,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,280,298,1,0,X06282,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,351,371,5,1,X06286,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnetapi.c,515,540,3,1,X06293,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,140,140,1,0,X06350,declaration-or-configuration,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,830,832,4,1,X06364,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,1339,1346,0,3,X06376,deletion,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,1512,1516,9,16,X06384,guard-or-dispatch,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,1607,1605,1,0,X06388,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,1711,1711,1,0,X06393,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,2106,2108,1,2,X06407,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,2126,2128,1,1,X06410,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrnmpipe.c,2144,2146,1,0,X06412,other,proven,t495-s17-p150.md
+src/mvdm-host/vdmredir/vrremote.c,676,676,4,2,X06442,other,proven,t495-s17-p150.md t495-s17-p156.md t495-s17-p158.md t495-s17-p163.md
+src/mvdm-host/vdmredir/vrremote.c,679,682,6,0,X06443,guard-or-dispatch,proven,t495-s17-p150.md t495-s17-p156.md t495-s17-p158.md t495-s17-p163.md
+src/mvdm-host/wow32/precomp.h,22,22,5,0,X06453,declaration-or-configuration,proven,t495-s17-p123.md
+src/mvdm-host/wow32/precomp.h,118,124,6,0,X06454,declaration-or-configuration,proven,t495-s17-p123.md t495-s17-p124.md
+src/mvdm-host/wow32/walias.c,739,739,11,0,X06463,guard-or-dispatch,proven,t495-s17-p123.md
+src/mvdm-host/wow32/walias.h,115,115,2,2,X06466,declaration-or-configuration,proven,t495-s17-p123.md
+src/mvdm-host/wow32/walias.h,253,253,2,0,X06467,other,proven,t495-s17-p114.md
+src/mvdm-host/wow32/walias.h,271,274,3,0,X06468,other,proven,t495-s17-p75.md t495-s17-p76.md
+src/mvdm-host/wow32/wcall16.c,563,563,2,1,X06470,guard-or-dispatch,proven,t495-s17-p79.md
+src/mvdm-host/wow32/wcall16.c,623,625,1,3,X06473,other,proven,t495-s17-p79.md
+src/mvdm-host/wow32/wcall16.c,629,630,1,1,X06474,other,proven,t495-s17-p79.md
+src/mvdm-host/wow32/wcall16.c,938,941,42,0,X06480,declaration-or-configuration,proven,t495-s17-p79.md t495-s17-p124.md t495-s17-p159.md t495-s17-p161.md t495-s17-p174.md t495-s17-p181.md t495-s17-p187.md
+src/mvdm-host/wow32/wcntl32.c,17,17,1,0,X06481,declaration-or-configuration,proven,t495-s17-p123.md
+src/mvdm-host/wow32/wcntl32.c,107,109,1,1,X06482,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,113,115,1,1,X06483,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,131,133,1,1,X06484,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,137,139,1,1,X06485,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,186,188,1,1,X06486,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,200,202,1,1,X06487,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,238,240,1,1,X06488,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,252,254,1,1,X06489,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,307,309,1,1,X06490,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,314,316,1,1,X06491,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,396,398,1,1,X06492,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,406,408,1,1,X06493,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,443,445,1,0,X06494,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wcntl32.c,451,455,1,0,X06495,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wcntl32.c,454,460,3,4,X06496,guard-or-dispatch,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wcntl32.c,541,547,1,1,X06498,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,562,568,1,1,X06499,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,580,586,1,1,X06500,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,586,592,1,1,X06501,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,720,726,1,1,X06502,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,753,759,1,1,X06503,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,817,823,1,1,X06504,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,828,834,1,1,X06505,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,848,854,1,1,X06506,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,856,862,1,1,X06507,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,873,879,1,1,X06508,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,880,886,1,1,X06509,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,895,901,1,1,X06510,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,901,907,1,1,X06511,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,955,961,1,1,X06512,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcntl32.c,965,971,1,1,X06513,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcommdlg.c,24,24,1,0,X06514,declaration-or-configuration,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,431,433,1,1,X06517,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcommdlg.c,438,440,1,1,X06518,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wcommdlg.c,490,492,1,1,X06519,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,524,526,1,1,X06520,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,570,572,1,1,X06521,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,676,678,1,1,X06522,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,678,680,3,0,X06523,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wcommdlg.c,830,836,1,0,X06526,other,proven,t495-s17-p112.md t495-s17-p181.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wcommdlg.c,841,849,3,0,X06527,other,proven,t495-s17-p112.md
+src/mvdm-host/wow32/wdde.c,31,31,1,1,X06528,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wdde.c,64,64,1,0,X06529,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wdde.c,243,245,2,0,X06531,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,328,333,5,1,X06532,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,384,394,5,1,X06533,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,408,423,5,1,X06534,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,413,433,5,1,X06535,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,421,446,4,0,X06536,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,438,468,7,0,X06537,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wdde.c,449,487,1,1,X06538,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,456,494,1,0,X06539,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,535,575,5,1,X06540,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,589,634,7,1,X06541,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,596,648,6,1,X06543,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,602,660,4,0,X12461,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,616,679,5,0,X06545,other,proven,t495-s17-p106.md
+src/mvdm-host/wow32/wdde.c,653,722,4,1,X06546,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wdde.c,668,741,49,0,X06547,guard-or-dispatch,proven,t495-s17-p107.md t495-s17-p167.md
+src/mvdm-host/wow32/wdde.c,818,941,1,1,X06549,other,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wdde.c,825,948,1,1,X06550,other,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wdde.h,46,46,10,0,X06553,other,proven,t495-s17-p107.md
+src/mvdm-host/wow32/wdde.h,94,105,1,1,X06555,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wdde.h,101,112,3,0,X06556,other,proven,t495-s17-p105.md t495-s17-p107.md
+src/mvdm-host/wow32/wdde.h,102,117,2,2,X12460,other,proven,t495-s17-p105.md t495-s17-p107.md
+src/mvdm-host/wow32/wdib.c,376,376,1,1,X06559,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wdos.c,15,15,1,1,X06562,declaration-or-configuration,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wdos.c,775,775,1,1,X06566,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wdos.c,962,962,2,2,X12472,guard-or-dispatch,proven,t495-s17-p187.md
+src/mvdm-host/wow32/wgdi31.c,290,290,3,1,X06572,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/winsockp.h,72,72,4,0,X06580,declaration-or-configuration,proven,t495-s17-p109.md
+src/mvdm-host/wow32/winsockp.h,76,81,2,0,X06581,other,proven,t495-s17-p109.md
+src/mvdm-host/wow32/winsockp.h,164,172,4,0,X06582,other,proven,t495-s17-p109.md
+src/mvdm-host/wow32/wkernel.c,20,20,5,0,X06584,guard-or-dispatch,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,61,67,1,1,X06585,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,312,318,1,0,X06586,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,387,395,1,1,X06588,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,648,656,1,0,X06591,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,661,671,1,1,X06592,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,696,706,1,0,X06593,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,698,710,2,0,X06595,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,714,729,1,1,X06596,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkernel.c,803,818,1,1,X06597,other,proven,t495-s17-p118.md
+src/mvdm-host/wow32/wkfileio.c,763,763,1,1,X06603,other,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wkfileio.c,2156,2156,1,1,X06607,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkfileio.c,2303,2303,1,1,X06608,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkfileio.c,2447,2447,3,3,X06609,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkgthunk.c,21,21,1,1,X06610,declaration-or-configuration,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wkgthunk.c,415,415,1,1,X06615,declaration-or-configuration,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wkman.c,28,28,1,0,X06617,declaration-or-configuration,proven,t495-s17-p115.md t495-s17-p171.md
+src/mvdm-host/wow32/wkman.c,29,31,1,1,X06618,declaration-or-configuration,proven,t495-s17-p115.md t495-s17-p171.md t495-s17-p159.md
+src/mvdm-host/wow32/wkman.c,36,38,8,0,X06619,declaration-or-configuration,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,277,288,2,2,X06624,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkman.c,363,374,1,1,X06625,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,1218,1229,1,4,X06628,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,1944,1955,1,1,X06670,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkman.c,1960,1971,1,1,X06671,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,2025,2036,0,1,X06672,deletion,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,4116,4127,1,1,X06683,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,4183,4194,1,1,X06684,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,4188,4199,1,2,X06685,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,4450,4461,1,1,X06688,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wkman.c,5409,5420,1,2,X06689,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,5443,5454,1,2,X06690,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wkman.c,6545,6556,48,0,X06693,guard-or-dispatch,proven,t495-s17-p115.md t495-s17-p185.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wkman.h,88,88,2,2,X06694,other,proven,t495-s17-p10.md
+src/mvdm-host/wow32/wmdisp32.c,20,20,1,0,X06699,declaration-or-configuration,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,24,26,1,0,X06700,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,25,29,0,1,X06701,deletion,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,29,33,1,1,X06702,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,44,48,2,1,X06705,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,51,57,2,0,X06706,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,161,170,1,0,X06707,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,169,180,3,0,X06708,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,185,200,4,1,X06711,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,305,324,1,0,X06714,other,proven,t495-s17-p19.md t495-s17-p79.md
+src/mvdm-host/wow32/wmdisp32.c,414,435,1,0,X06727,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,420,443,3,0,X06728,other,proven,t495-s17-p19.md
+src/mvdm-host/wow32/wmdisp32.c,603,630,1,0,X06733,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,621,650,1,0,X06735,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,629,660,1,0,X06736,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,642,675,1,1,X06737,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,651,684,1,1,X06738,guard-or-dispatch,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,653,686,1,0,X06739,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,654,689,1,0,X06740,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,691,728,1,2,X06741,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,710,747,1,35,X06742,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,842,846,1,0,X06745,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,859,865,1,0,X06746,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,864,872,2,1,X06747,guard-or-dispatch,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,913,923,2,1,X06748,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,915,927,1,0,X06749,guard-or-dispatch,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,1002,1016,1,1,X06751,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,1170,1184,1,1,X06752,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,1182,1196,1,1,X06753,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,1767,1781,1,0,X06755,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1779,1795,1,0,X06756,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1796,1814,1,0,X06757,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1808,1828,1,1,X06758,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,1825,1845,1,1,X06759,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1829,1849,2,2,X06760,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1836,1856,1,7,X06761,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1847,1862,1,1,X06763,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1852,1867,1,1,X06764,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,1856,1871,3,0,X06765,other,proven,t495-s17-p78.md
+src/mvdm-host/wow32/wmdisp32.c,1995,2014,1,0,X06766,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,1997,2018,1,0,X06767,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2003,2026,1,1,X06768,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2011,2034,1,0,X06769,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2022,2047,1,1,X06770,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2041,2066,1,1,X06771,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,2051,2076,1,1,X06772,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,2088,2113,1,1,X06773,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wmdisp32.c,2090,2115,1,1,X06774,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wmdisp32.c,2366,2391,1,1,X06775,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,2370,2395,4,1,X06776,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,2380,2409,1,0,X06777,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,2444,2475,0,7,X06781,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wmdisp32.c,2537,2562,0,7,X06787,other,proven,t495-s17-p105.md
+src/mvdm-host/wow32/wmdisp32.c,2606,2625,1,1,X06790,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,2610,2629,4,1,X06791,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.c,2786,2809,1,1,X06793,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,2805,2828,1,1,X06794,other,proven,t495-s17-p77.md
+src/mvdm-host/wow32/wmdisp32.c,2868,2891,2,1,X06795,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2878,2903,2,0,X06797,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2879,2907,3,0,X06798,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2881,2913,0,1,X06799,deletion,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2888,2920,2,0,X06800,guard-or-dispatch,proven,t495-s17-p80.md t495-s17-p114.md
+src/mvdm-host/wow32/wmdisp32.c,2891,2926,0,1,X06801,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2905,2940,2,1,X06802,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2909,2946,6,11,X06803,other,proven,t495-s17-p80.md t495-s17-p114.md
+src/mvdm-host/wow32/wmdisp32.c,2923,2956,4,0,X06804,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmdisp32.c,2939,2977,1,1,X06805,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2945,2983,1,1,X06806,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,2958,2996,1,1,X06807,other,proven,t495-s17-p104.md
+src/mvdm-host/wow32/wmdisp32.c,3517,3555,107,0,X06808,guard-or-dispatch,proven,t495-s17-p7.md t495-s17-p19.md t495-s17-p77.md t495-s17-p80.md t495-s17-p104.md t495-s17-p114.md t495-s17-p181.md t495-s17-p185.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wmdisp32.h,45,45,1,1,X06809,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmdisp32.h,59,59,1,1,X06812,declaration-or-configuration,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wmsg16.c,22,22,1,0,X06827,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,23,25,19,0,X06828,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,163,185,1,0,X06831,other,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wmsg16.c,233,257,4,0,X06834,other,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsg16.c,742,771,1,1,X06841,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wmsg16.c,765,794,2,0,X06842,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,788,820,2,0,X06843,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,799,834,1,1,X06844,other,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,803,838,2,1,X06845,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,805,842,1,0,X06846,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,826,865,2,0,X06847,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,855,897,2,1,X06848,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,857,901,1,0,X06849,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,876,922,2,0,X06850,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,892,941,1,1,X06851,other,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,896,945,2,1,X06852,guard-or-dispatch,proven,t495-s17-p85.md
+src/mvdm-host/wow32/wmsg16.c,900,951,1,0,X06853,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,925,978,2,0,X06854,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,971,1027,5,1,X06855,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,975,1036,2,0,X06856,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,982,1046,5,1,X06857,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,985,1054,1,1,X06858,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,988,1057,0,1,X06859,deletion,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wmsg16.c,1013,1082,5,1,X06862,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1015,1089,1,0,X06863,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1016,1092,2,0,X06864,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1019,1098,1,0,X06865,guard-or-dispatch,proven,t495-s17-p80.md t495-s17-p114.md
+src/mvdm-host/wow32/wmsg16.c,1020,1101,1,0,X12432,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1022,1105,0,1,X06866,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1026,1109,1,0,X06867,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1032,1117,1,0,X06868,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1034,1121,2,8,X06869,guard-or-dispatch,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1045,1127,4,0,X06870,other,proven,t495-s17-p80.md
+src/mvdm-host/wow32/wmsg16.c,1461,1548,4,1,X06871,other,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsg16.c,1597,1688,1,0,X06872,other,proven,t495-s17-p86.md
+src/mvdm-host/wow32/wmsg16.c,1609,1702,1,1,X06873,other,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsg16.c,1614,1707,7,12,X06874,other,proven,t495-s17-p80.md t495-s17-p114.md
+src/mvdm-host/wow32/wmsgcb.c,17,17,1,0,X06879,declaration-or-configuration,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsgcb.c,140,142,2,1,X06885,other,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsgcb.c,155,159,2,1,X06886,guard-or-dispatch,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsgcb.c,185,191,3,2,X06887,deletion,proven,t495-s17-p114.md
+src/mvdm-host/wow32/wmsgem.c,143,143,1,0,X06890,other,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wmsgem.c,163,165,1,0,X06891,guard-or-dispatch,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wmsgem.c,237,241,1,1,X06892,other,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wmsglb.c,158,158,1,0,X06895,guard-or-dispatch,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wmsglb.c,178,180,1,0,X06896,guard-or-dispatch,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wmsglb.c,240,244,1,1,X06897,other,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wole2.c,309,309,1,0,X06907,other,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wole2.c,375,377,6,16,X06908,other,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wole2.c,397,390,1,1,X06909,other,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wole2.c,406,399,2,1,X06910,other,proven,t495-s17-p119.md
+src/mvdm-host/wow32/wow32.c,22,22,2,0,X06911,declaration-or-configuration,proven,t495-s17-p116.md t495-s17-p117.md t495-s17-p166.md
+src/mvdm-host/wow32/wow32.c,37,40,1,0,X06913,declaration-or-configuration,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,287,292,0,1,X06928,deletion,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,590,595,3,1,X06932,guard-or-dispatch,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,596,604,1,1,X06933,other,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,675,683,1,1,X06934,other,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,680,688,1,1,X06935,other,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,682,690,1,1,X06936,guard-or-dispatch,proven,t495-s17-p116.md
+src/mvdm-host/wow32/wow32.c,1162,1171,1,0,X06956,other,proven,t495-s17-p117.md
+src/mvdm-host/wow32/wow32.c,1196,1207,1,0,X06961,other,proven,t495-s17-p117.md
+src/mvdm-host/wow32/wow32.c,1244,1257,1,1,X06966,other,proven,t495-s17-p117.md
+src/mvdm-host/wow32/wow32.c,1288,1301,6,2,X06971,other,proven,t495-s17-p117.md
+src/mvdm-host/wow32/wow32.c,2655,2673,1,2,X06999,other,proven,t495-s17-p115.md
+src/mvdm-host/wow32/wow32.c,2947,2965,30,0,X07002,guard-or-dispatch,proven,t495-s17-p117.md t495-s17-p174.md t495-s17-p185.md t495-s17-p159.md
+src/mvdm-host/wow32/wow32fax.c,163,163,1,1,X07056,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wow32fax.c,207,207,1,0,X07057,other,proven,t495-s17-p5.md t495-s17-p121.md
+src/mvdm-host/wow32/wow32fax.c,1189,1191,6,2,X07059,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wow32fax.c,1194,1201,2,1,X07060,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wow32fax.c,1349,1358,1,8,X07061,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wowhooks.c,13,13,1,0,X07063,declaration-or-configuration,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,78,80,1,1,X07064,other,proven,t495-s17-p82.md
+src/mvdm-host/wow32/wowhooks.c,80,82,1,1,X07065,other,proven,t495-s17-p82.md
+src/mvdm-host/wow32/wowhooks.c,458,460,1,1,X07066,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,573,575,5,1,X07067,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,606,613,1,0,X07068,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,626,635,1,1,X07069,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,653,662,1,0,X07072,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,655,666,3,0,X07074,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,678,693,5,1,X07075,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,817,837,1,1,X07077,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,869,889,1,0,X07078,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,870,892,3,0,X07079,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,916,942,1,1,X07080,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,919,945,3,1,X07081,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,923,952,1,1,X07083,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wowhooks.c,925,954,8,3,X07084,other,proven,t495-s17-p81.md t495-s17-p82.md
+src/mvdm-host/wow32/wowhooks.c,958,993,1,0,X07085,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1041,1078,1,1,X07086,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1095,1132,2,1,X07087,other,proven,t495-s17-p75.md t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1129,1168,1,1,X07088,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1134,1173,1,0,X07089,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1135,1176,14,0,X07090,other,proven,t495-s17-p81.md t495-s17-p82.md
+src/mvdm-host/wow32/wowhooks.c,1155,1211,3,0,X07091,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1184,1244,1,1,X07093,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1233,1293,1,0,X07096,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1282,1344,3,0,X07097,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1296,1362,1,1,X07098,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1304,1370,1,0,X07099,other,proven,t495-s17-p81.md
+src/mvdm-host/wow32/wowhooks.c,1494,1562,2,1,X07100,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wowhooks.c,1507,1577,1,0,X07102,guard-or-dispatch,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wowhooks.c,1523,1595,3,0,X07104,other,proven,t495-s17-p82.md
+src/mvdm-host/wow32/wowhooks.c,1791,1867,2,1,X07108,other,proven,t495-s17-p74.md t495-s17-p82.md t495-s17-p83.md
+src/mvdm-host/wow32/wowhooks.c,1813,1891,1,0,X07110,guard-or-dispatch,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wowhooks.c,1848,1928,3,0,X07112,other,proven,t495-s17-p82.md t495-s17-p83.md
+src/mvdm-host/wow32/wowhooks.c,2065,2149,24,0,X07113,guard-or-dispatch,proven,t495-s17-p82.md t495-s17-p84.md
+src/mvdm-host/wow32/wparam.c,207,207,1,0,X07120,guard-or-dispatch,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wparam.c,214,216,10,1,X07121,other,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wparam.c,305,317,1,0,X07128,guard-or-dispatch,proven,t495-s17-p122.md
+src/mvdm-host/wow32/wsdata.c,323,323,1,1,X07142,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,335,335,2,0,X07143,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,427,430,1,1,X07144,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,439,442,2,0,X07145,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,510,516,3,1,X07146,guard-or-dispatch,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,884,893,1,1,X07147,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,896,905,2,0,X07148,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,985,997,1,1,X07149,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,997,1009,2,0,X07150,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1067,1082,3,1,X07151,guard-or-dispatch,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1379,1397,1,1,X07152,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1391,1409,2,0,X07153,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1485,1506,1,1,X07154,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1497,1518,2,0,X07155,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1570,1594,3,1,X07156,guard-or-dispatch,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1771,1798,5,0,X07157,other,proven,t495-s17-p108.md t495-s17-p109.md
+src/mvdm-host/wow32/wsdata.c,1781,1814,30,0,X07158,other,proven,t495-s17-p108.md t495-s17-p109.md
+src/mvdm-host/wow32/wsdata.c,1818,1882,11,0,X07159,other,proven,t495-s17-p108.md
+src/mvdm-host/wow32/wsdata.c,1870,1946,56,0,X07160,guard-or-dispatch,proven,t495-s17-p108.md t495-s17-p109.md t495-s17-p167.md t495-s17-p168.md
+src/mvdm-host/wow32/wsext.c,614,614,1,0,X07161,other,proven,t495-s17-p109.md
+src/mvdm-host/wow32/wsext.c,803,805,2,0,X07162,other,proven,t495-s17-p109.md
+src/mvdm-host/wow32/wsext.c,809,814,3,0,X07163,other,proven,t495-s17-p109.md
+src/mvdm-host/wow32/wshell.c,989,989,2,2,X07164,declaration-or-configuration,proven,t495-s17-p190.md
+src/mvdm-host/wow32/wshimdb.c,115,115,1,1,X07166,other,proven,t495-s17-p125.md
+src/mvdm-host/wow32/wshimdb.c,451,451,3,6,X07167,other,proven,t495-s17-p125.md
+src/mvdm-host/wow32/wshimdb.c,471,469,1,1,X07169,other,proven,t495-s17-p125.md
+src/mvdm-host/wow32/wspool.c,122,122,3,0,X07172,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wspool.c,125,129,1,0,X07173,other,proven,t495-s17-p121.md
+src/mvdm-host/wow32/wstruc.c,779,779,1,0,X07179,other,proven,t495-s17-p126.md
+src/mvdm-host/wow32/wstruc.c,807,809,1,1,X07180,other,proven,t495-s17-p126.md
+src/mvdm-host/wow32/wuclass.c,262,262,1,0,X07187,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,263,265,1,1,X07188,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,266,268,1,1,X07189,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,642,644,1,0,X07190,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,652,656,1,1,X07191,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,664,668,1,1,X07192,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclass.c,668,672,1,1,X07193,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuclip.c,17,17,2,0,X07194,declaration-or-configuration,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,22,25,1,1,X07216,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,33,36,5,0,X07195,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,60,69,1,0,X07196,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,64,75,3,4,X07197,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,465,476,1,1,X07199,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,489,500,1,1,X07201,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,631,642,1,0,X07203,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,635,648,3,3,X07204,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,836,850,2,1,X07206,guard-or-dispatch,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,866,882,2,2,X07207,guard-or-dispatch,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,877,893,2,1,X07208,guard-or-dispatch,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,920,938,1,1,X07209,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,922,940,1,0,X07210,guard-or-dispatch,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,927,947,4,1,X07211,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,963,987,1,0,X07212,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wuclip.c,967,993,2,1,X07213,other,proven,t495-s17-p110.md
+src/mvdm-host/wow32/wudlg.c,16,16,2,0,X07220,declaration-or-configuration,proven,t495-s17-p126.md
+src/mvdm-host/wow32/wudlg.c,151,154,3,0,X07221,other,proven,t495-s17-p126.md
+src/mvdm-host/wow32/wudlg.c,962,969,2,1,X07222,other,proven,t495-s17-p74.md t495-s17-p126.md
+src/mvdm-host/wow32/wudlg.c,975,984,1,0,X07223,other,proven,t495-s17-p75.md t495-s17-p126.md
+src/mvdm-host/wow32/wudlg.c,1001,1012,3,0,X07225,other,proven,t495-s17-p126.md
+src/mvdm-host/wow32/wuman.c,16,16,1,0,X07226,declaration-or-configuration,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wuman.c,139,141,1,1,X07229,other,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wuman.c,146,148,1,2,X07230,other,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wuman.c,150,152,2,9,X07231,other,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wumsg.c,16,16,1,0,X07233,declaration-or-configuration,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wumsg.c,27,29,1,1,X07234,other,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wumsg.c,75,77,2,1,X07235,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,83,87,1,0,X07237,other,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wumsg.c,115,121,3,0,X07239,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,196,206,2,1,X07240,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,240,252,3,0,X07242,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,322,338,2,1,X07244,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,351,369,3,0,X07245,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,430,452,2,1,X07246,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,490,514,3,0,X07247,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,572,600,2,1,X07248,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,601,631,3,0,X07250,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,645,679,2,1,X07251,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,673,709,3,0,X07253,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,712,752,2,1,X07254,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,719,761,1,0,X07256,other,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wumsg.c,740,784,3,0,X07258,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,850,898,2,0,X07260,other,proven,t495-s17-p83.md
+src/mvdm-host/wow32/wumsg.c,851,902,1,0,X12433,other,proven,t495-s17-p83.md t495-s17-p113.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wumsg.c,1157,1210,1,0,X07263,other,proven,t495-s17-p83.md t495-s17-p113.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wumsg.c,1166,1221,1,1,X07264,other,proven,t495-s17-p83.md t495-s17-p113.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wumsg.c,1303,1358,2,1,X07265,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,1322,1379,1,0,X07267,other,proven,t495-s17-p75.md
+src/mvdm-host/wow32/wumsg.c,1330,1389,3,0,X07268,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,1401,1464,3,1,X07269,other,proven,t495-s17-p74.md t495-s17-p76.md
+src/mvdm-host/wow32/wumsg.c,1404,1470,1,0,X07270,other,proven,t495-s17-p76.md
+src/mvdm-host/wow32/wumsg.c,1465,1533,1,0,X07271,other,proven,t495-s17-p76.md t495-s17-p176.md
+src/mvdm-host/wow32/wumsg.c,1501,1571,15,0,X07272,other,proven,t495-s17-p76.md t495-s17-p84.md t495-s17-p85.md t495-s17-p113.md t495-s17-p176.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/wow32/wumsg.c,1700,1786,2,1,X07273,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,1775,1863,3,0,X07275,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.c,1821,1913,2,1,X07276,other,proven,t495-s17-p74.md
+src/mvdm-host/wow32/wumsg.c,1948,2042,3,0,X07277,other,proven,t495-s17-p84.md
+src/mvdm-host/wow32/wumsg.h,16,16,1,1,X07278,declaration-or-configuration,proven,t495-s17-p113.md
+src/mvdm-host/wow32/wuser.c,19,19,1,0,X07279,declaration-or-configuration,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wuser.c,2047,2049,8,0,X07283,other,proven,t495-s17-p120.md
+src/mvdm-host/wow32/wuwind.c,16,16,2,0,X07290,declaration-or-configuration,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,1479,1482,1,0,X07293,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,1483,1488,5,1,X07294,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,1486,1496,1,1,X07295,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2199,2209,1,0,X07296,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2212,2224,5,1,X07297,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2238,2255,10,1,X07298,guard-or-dispatch,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2248,2275,1,1,X07299,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2551,2578,3,0,X07302,other,proven,t495-s17-p111.md t495-s17-p184.md
+src/mvdm-host/wow32/wuwind.c,2555,2586,1,1,X07303,other,proven,t495-s17-p111.md
+src/mvdm-host/wow32/wuwind.c,2569,2600,2,2,X07304,other,proven,t495-s17-p111.md t495-s17-p171.md t495-s17-p181.md t495-s17-p184.md t495-s17-p187.md t495-s17-p159.md
+src/mvdm-host/xms.486/xmsblock.c,15,15,4,0,X07314,declaration-or-configuration,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-host/xms.486/xmsblock.c,60,65,1,1,X07315,other,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-host/xms.486/xmsblock.c,187,192,2,0,X07316,other,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-host/xms.486/xmsblock.c,188,196,6,1,X07317,guard-or-dispatch,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-host/xms.486/xmsblock.c,203,217,4,10,X07318,guard-or-dispatch,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-host/xms.486/xmsblock.c,217,226,4,0,X07320,other,proven,t495-s17-p190.md t495-s17-p155.md
+src/mvdm-templates/new/cvidc/enter.tpl,2,2,1,1,X12037,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/frame.tpl,1,1,1,0,X12038,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/leave.tpl,2,2,0,1,X12039,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,733,733,1,1,X12040,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,787,787,1,1,X12041,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,803,803,1,1,X12042,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,818,818,1,1,X12043,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1514,1514,1,1,X12051,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1535,1535,1,1,X12052,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1539,1539,1,1,X12386,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1548,1548,1,1,X12054,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1550,1550,1,1,X12387,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1589,1589,1,1,X12056,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1605,1605,1,1,X12057,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1619,1619,1,1,X12058,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1622,1622,1,1,X12388,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1638,1638,1,1,X12060,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1640,1640,1,1,X12061,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1643,1643,1,1,X12389,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1648,1648,1,1,X12063,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1650,1650,1,1,X12064,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1653,1653,1,1,X12390,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1664,1664,1,1,X12067,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1668,1668,1,1,X12391,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1675,1675,1,1,X12069,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1678,1678,1,1,X12392,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1686,1686,1,1,X12071,template,proven,t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid000.c.in,1689,1689,1,1,X12393,template,proven,t495-s17-p65.md t495-s17-p67.md
+src/mvdm-templates/new/cvidc/sevid004.c.in,3649,3649,1,1,X12084,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid004.c.in,4196,4196,1,1,X12085,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid004.c.in,4206,4206,1,1,X12086,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid016.c.in,3888,3888,1,25,X12192,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid016.c.in,3953,3929,1,1,X12087,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid016.c.in,3978,3954,1,1,X12089,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,795,795,1,1,X12470,template,proven,t495-s17-p182.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,821,821,0,1,X12407,template,proven,t495-s17-p65.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,868,867,1,1,X12199,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,1707,1706,1,25,X12218,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,1756,1731,1,1,X12091,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,1781,1756,1,1,X12093,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,2270,2245,1,1,X12225,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,3109,3084,1,25,X12244,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,3186,3137,1,1,X12095,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid017.c.in,3211,3162,1,1,X12097,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,855,855,1,1,X12471,template,proven,t495-s17-p182.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,1283,1283,0,1,X12416,template,proven,t495-s17-p65.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,1330,1329,1,1,X12251,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,2169,2168,1,25,X12270,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,2231,2206,1,1,X12099,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,2256,2231,1,1,X12101,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,2698,2673,0,1,X12423,template,proven,t495-s17-p65.md
+src/mvdm-templates/new/cvidc/sevid018.c.in,2745,2719,1,1,X12277,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1248,1248,1,25,X12296,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1290,1266,1,1,X12103,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1659,1635,1,3,X12314,template,proven,t495-s17-p68.md t495-s17-p183.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1669,1643,0,26,X12315,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1697,1645,1,1,X12104,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid019.c.in,1715,1663,1,1,X12105,template,proven,t495-s17-p68.md
+src/mvdm-templates/new/cvidc/sevid024.c.in,2240,2240,1,1,X12106,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid024.c.in,2302,2302,1,1,X12107,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid024.c.in,2378,2378,1,1,X12108,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid024.c.in,2445,2445,1,1,X12109,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1764,1764,1,1,X12110,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1783,1783,1,1,X12111,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1869,1869,1,1,X12112,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1873,1873,1,1,X12113,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1978,1978,1,1,X12114,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,1997,1997,1,1,X12115,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,2093,2093,1,1,X12116,template,proven,t495-s17-p66.md
+src/mvdm-templates/new/cvidc/sevid025.c.in,2097,2097,1,1,X12117,template,proven,t495-s17-p66.md
+src/non-mvdm/base/ntdll/csrutil.c,22,22,6,1,X07322,declaration-or-configuration,proven,t495-s17-p180.md t495-s17-p154.md
+src/non-mvdm/base/ntdll/csrutil.c,299,84,1,1,X07323,other,proven,t495-s17-p154.md
+src/non-mvdm/base/ntdll/csrutil.c,435,220,1,1,X07324,other,proven,t495-s17-p154.md
+src/non-mvdm/base/ntdll/csrutil.c,814,599,1,1,X07326,other,proven,t495-s17-p173.md t495-s17-p176.md t495-s17-p180.md t495-s17-p187.md t495-s17-p154.md t495-s17-p156.md t495-s17-p158.md t495-s17-p163.md t495-s17-p169.md
+src/non-mvdm/base/ntos/rtl/generr.c,23,23,1,3,X07331,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/base/win32/client/vdm.c,21,21,3,2,X07333,declaration-or-configuration,proven,t495-s17-p150.md t495-s17-p156.md
+src/non-mvdm/base/win32/client/vdm.c,25,27,13,0,X07334,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,327,343,69,0,X07336,guard-or-dispatch,proven,t495-s17-p150.md t495-s17-p161.md t495-s17-p156.md
+src/non-mvdm/base/win32/client/vdm.c,793,879,2,1,X07338,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2252,2340,1,1,X07341,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2340,2428,3,0,X07342,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2403,2495,3,0,X07343,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2465,2561,1,1,X08290,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2468,2564,1,1,X08291,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2505,2601,1,1,X07344,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,2695,2791,3,0,X07345,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,3067,3167,3,0,X07346,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,3376,3480,3,0,X07347,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/client/vdm.c,4008,4116,2,0,X07348,other,proven,t495-s17-p150.md
+src/non-mvdm/base/win32/server/basesrv.h,30,30,0,1,X07349,deletion,proven,t495-s17-p156.md
+src/non-mvdm/base/win32/server/basesrv.h,38,37,1,0,X07350,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/base/win32/server/srvvdm.c,59,59,1,0,X07351,other,proven,t495-s17-p154.md
+src/non-mvdm/base/win32/server/srvvdm.c,124,126,1,1,X07352,other,proven,t495-s17-p154.md
+src/non-mvdm/base/win32/server/srvvdm.c,978,980,2,1,X07356,other,proven,t495-s17-p154.md
+src/non-mvdm/base/win32/server/srvvdm.c,980,984,1,0,X07357,other,proven,t495-s17-p154.md
+src/non-mvdm/base/win32/server/srvvdm.c,3562,3568,1,0,X07360,other,proven,t495-s17-p154.md
+src/non-mvdm/base/win32/server/srvvdm.c,4015,4023,66,0,X07363,other,proven,t495-s17-p154.md t495-s17-p156.md t495-s17-p158.md t495-s17-p160.md
+src/non-mvdm/base/win32/server/srvvdm.h,106,106,1,0,X07364,other,proven,t495-s17-p156.md
+src/non-mvdm/base/win32/server/srvvdm.h,202,204,2,0,X07365,other,proven,t495-s17-p156.md
+src/non-mvdm/com/ole32/olethunk/olethk32/alias.cxx,14,14,2,1,X08336,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/com/ole32/olethunk/olethk32/iidtothi.cxx,15,15,4,1,X08337,declaration-or-configuration,proven,t495-s17-p156.md t495-s17-p158.md
+src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,14,14,10,1,X07367,declaration-or-configuration,proven,t495-s17-p156.md t495-s17-p158.md
+src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,130,140,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,662,637,1,1,X07374,other,proven,t495-s17-p156.md
+src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,730,705,1,15,X07377,other,proven,t495-s17-p156.md
+src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx,1938,1891,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/public/internal/base/inc/vdm.h,46,46,1,1,X07443,other,proven,t495-s17-p156.md
+src/non-mvdm/public/internal/base/inc/vdm.h,287,287,1,1,X07447,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/public/internal/termsrv/inc/tsappcmp.h,129,129,7,1,X07475,other,proven,t495-s17-p156.md
+src/non-mvdm/public/internal/windows/inc/shimdb.h,1803,1803,1,0,X07476,other,proven,t495-s17-p156.md
+src/non-mvdm/public/internal/windows/inc/shimdb.h,1824,1826,3,2,X07477,other,proven,t495-s17-p156.md
+src/non-mvdm/public/sdk/inc/nt.h,27,27,3,2,X07483,declaration-or-configuration,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,62,65,0,1,X07485,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,65,68,0,1,X07486,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,79,82,0,4,X07488,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,84,84,0,1,X07489,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,88,88,0,1,X07490,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,90,90,0,1,X07491,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,92,92,0,2,X07492,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,98,96,6,0,X07493,declaration-or-configuration,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt.h,100,106,0,1,X07494,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nt_vdd.h,261,261,1,1,X07497,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/nt_vdd.h,267,267,1,1,X07498,declaration-or-configuration,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,704,705,0,1,X07501,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,719,720,0,1,X07502,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,969,970,0,68,X07503,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1085,1018,0,9,X07504,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1095,1020,0,13,X07505,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1117,1030,0,8,X07506,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1185,1090,0,76,X07507,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1262,1092,0,35,X07508,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1304,1100,0,13,X07509,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1360,1144,0,6,X07510,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1373,1152,0,5,X07511,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1581,1356,0,8,X07512,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1600,1368,0,11,X07513,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntexapi.h,1659,1417,0,1,X07514,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,111,112,0,5,X07522,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,126,123,0,9,X07523,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,174,163,0,4,X07524,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,200,185,1,1,X07525,other,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,227,213,0,12,X07526,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,244,218,0,12,X07527,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,257,220,0,12,X07528,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,307,259,0,1,X07529,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,332,284,0,4,X07530,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,435,384,0,36,X07532,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,476,390,0,22,X07533,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,543,436,0,8,X07534,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,628,514,0,8,X07535,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,646,525,0,8,X07536,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,882,754,0,1,X07539,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,887,759,0,1,X07540,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1001,873,0,1,X07541,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1013,885,0,1,X07542,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1149,1020,0,10,X07543,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1160,1021,0,11,X07544,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1172,1022,0,8,X07545,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1181,1023,0,5,X07546,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1187,1024,0,3,X07547,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1191,1025,0,7,X07548,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1199,1026,0,3,X07549,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1203,1027,0,4,X07550,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1208,1028,0,4,X07551,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1213,1030,0,3,X07552,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntpsapi.h,1298,1113,0,13,X07553,deletion,proven,t495-s17-p20.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,255,256,0,4,X07554,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,294,292,0,6,X07555,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,417,410,0,1,X07556,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,484,477,0,1,X07557,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,505,498,0,1,X07558,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntregapi.h,590,583,0,1,X07559,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,164,164,1,0,X07560,other,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,3717,3720,0,35,X07565,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,4017,3985,2,2,X07566,other,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,4039,4007,2,2,X07567,other,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,4048,4016,2,2,X07568,other,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,4057,4025,2,2,X07569,other,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,6553,6508,0,5,X07573,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,6561,6511,0,5,X07574,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,6567,6513,0,4,X07575,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,7135,7077,0,8,X07576,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,7144,7079,0,8,X07577,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/ntrtl.h,7162,7090,0,26,X07578,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,59,60,0,9,X07581,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,72,65,0,14,X07582,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,1113,1093,0,5,X07583,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,2471,2447,0,13,X07584,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,2496,2460,0,4,X07585,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,2556,2517,0,8,X07586,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,2575,2529,0,24,X07587,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/nturtl.h,2602,2533,0,14,X07588,deletion,proven,t495-s17-p21.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,236,236,2,2,X07593,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,240,240,1,1,X07594,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,244,244,1,1,X07595,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,248,248,1,1,X07596,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,252,252,1,1,X07597,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,254,254,1,1,X07598,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,256,256,1,1,X07599,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,258,258,1,1,X07600,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,260,260,1,1,X07601,other,proven,t495-s17-p22.md
+src/non-mvdm/public/sdk/inc/vddsvc.h,265,265,1,1,X07602,other,proven,t495-s17-p22.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,15,15,41,0,X07607,guard-or-dispatch,proven,t495-s17-p9.md t495-s17-p155.md t495-s17-p158.md t495-s17-p160.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,264,306,1,0,X07608,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,272,316,1,0,X07609,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,294,340,1,1,X07610,other,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,301,347,1,1,X07611,other,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,643,690,1,0,X07613,other,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,680,729,1,0,X07615,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,690,741,1,0,X07616,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,701,754,1,0,X07617,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,753,808,1,0,X07618,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/btnctl.c,1234,1291,1,0,X07619,guard-or-dispatch,proven,t495-s17-p9.md
+src/non-mvdm/windows/core/ntuser/client/classc.c,344,296,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clglobal.c,251,197,115,0,X07631,guard-or-dispatch,proven,t495-s17-p155.md t495-s17-p160.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,278,102,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,1072,157,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,1092,176,0,2,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,1464,360,1,0,X07643,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,1788,687,0,256,X07645,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/clmsg.c,2063,707,0,65,X08296,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/clres.c,358,272,0,2,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,498,372,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,1543,822,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,1654,862,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,1677,884,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,2727,1324,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/clres.c,3753,1886,1,0,X07667,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/clres.c,3754,1890,0,1,X07668,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/csenda.c,17,17,1,6,X08379,declaration-or-configuration,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,853,853,1,0,X07686,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1003,1005,6,0,X07687,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1004,1013,1,0,X07688,braces,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1041,1052,5,1,X07689,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1081,1097,1,0,X07690,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1186,1204,6,1,X07691,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1265,1289,1,0,X07694,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1287,1313,1,0,X07695,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1292,1320,3,1,X07696,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgbegin.c,1372,1403,1,0,X07697,other,proven,t495-s17-p14.md
+src/non-mvdm/windows/core/ntuser/client/dlgend.c,76,76,2,0,X07700,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,221,221,2,0,X07705,guard-or-dispatch,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,497,500,4,1,X07706,guard-or-dispatch,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,505,512,1,1,X07707,other,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,511,518,1,3,X08308,other,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,773,779,2,1,X07708,other,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,937,946,0,3,X07709,deletion,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,991,997,1,1,X07710,other,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,1091,1098,1,0,X07711,other,proven,t495-s17-p154.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr.c,1451,1460,137,0,X07714,guard-or-dispatch,proven,t495-s17-p154.md t495-s17-p160.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,638,638,1,0,X07721,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,647,649,3,0,X07722,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,652,658,5,2,X07723,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c,672,682,1,0,X07724,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dmmnem.c,348,348,1,0,X07735,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dmmnem.c,350,352,2,0,X07736,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/dmmnem.c,358,363,9,3,X07737,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/editec.c,3482,3483,0,4,X07753,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/editec.c,3600,3598,0,10,X07755,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/editec.c,3825,3813,1,1,X07756,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/editec.c,4267,4255,32,0,X07760,guard-or-dispatch,proven,t495-s17-p167.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/getsetc.c,131,131,4,0,X07777,declaration-or-configuration,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/getsetc.c,166,171,1,0,X07780,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/hdata.c,13,13,2,1,X07788,declaration-or-configuration,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/lb1.c,16,16,13,0,X07790,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/lboxctl2.c,1336,1337,0,5,X07793,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/mngrayc.c,76,76,1,0,X07800,declaration-or-configuration,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/mngrayc.c,313,315,4,0,X07804,guard-or-dispatch,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/mngrayc.c,617,624,2,0,X07808,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,641,190,2,0,X07817,other,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,642,194,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/ntcftxt.h,1046,388,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,12,12,1,0,X07823,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,13,15,6,0,X07824,declaration-or-configuration,proven,t495-s17-p150.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,21,31,0,1,X07825,deletion,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,68,63,1,0,X07830,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,169,94,1,0,X07831,other,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,624,253,1,0,X07833,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,939,286,3,0,X07834,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,1006,357,1,0,X07835,other,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,1067,420,1,1,X07842,other,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,1358,543,1,0,X07846,declaration-or-configuration,proven,t495-s17-p150.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,1519,570,1,0,X07847,declaration-or-configuration,proven,t495-s17-p150.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/ntstubs.c,2162,627,1,1,X07848,other,proven,t495-s17-p150.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/res.rc,29,30,0,1,X07854,deletion,proven,t495-s17-p189.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/res.rc,70,70,0,7,X07855,deletion,proven,t495-s17-p189.md t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/rtlinit.c,16,16,2,1,X07857,declaration-or-configuration,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/rtlinit.c,18,21,0,1,X07858,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/client/usercli.h,34,35,0,3,X07866,deletion,proven,t495-s17-p155.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,15,16,0,1,X07917,deletion,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,17,17,1,1,X07918,declaration-or-configuration,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,98,98,14,0,X07919,guard-or-dispatch,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,115,130,1,1,X07921,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,167,183,2,0,X07922,declaration-or-configuration,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,575,211,1,1,X07923,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,626,263,1,1,X07924,guard-or-dispatch,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,632,269,3,0,X07925,declaration-or-configuration,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/class.c,1102,359,1,0,X07926,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,13,13,44,1,X07930,declaration-or-configuration,proven,t495-s17-p97.md t495-s17-p152.md t495-s17-p156.md t495-s17-p158.md t495-s17-p167.md t495-s17-p168.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,42,86,1,1,X07931,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,71,116,1,1,X07932,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,80,126,1,1,X07933,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,99,146,1,1,X07934,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,122,170,3,3,X07935,other,proven,t495-s17-p152.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,144,193,4,1,X07936,guard-or-dispatch,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,154,207,1,1,X07937,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,180,234,1,1,X07938,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,185,240,1,1,X07939,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,220,276,1,1,X07941,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/cleanup.c,273,330,4,1,X07943,guard-or-dispatch,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,10,10,2,1,X07944,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,28,30,5,0,X07945,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/exitwin.c,576,58,1,1,X07948,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/getset.c,298,194,3,0,X07952,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/getset.c,301,201,1,0,X07953,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/getset.c,852,299,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/kernel/getset.c,1025,385,192,0,X07968,guard-or-dispatch,proven,t495-s17-p156.md t495-s17-p160.md t495-s17-p168.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/kernel/profile.c,11,11,3,1,X07969,declaration-or-configuration,proven,t495-s17-p156.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,13,13,8,1,X07980,declaration-or-configuration,proven,t495-s17-p97.md t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,121,129,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,1082,339,0,5,X07990,deletion,proven,t495-s17-p153.md t495-s17-p189.md
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,1321,573,1,1,X07995,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,1347,599,1,1,X07996,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/queue.c,5453,757,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/kernel/server.c,11,11,5,1,X08003,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/server.c,13,18,15,3,X08004,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/server.c,36,54,1,1,X08005,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/server.c,1759,1050,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,15,15,9,1,X08020,declaration-or-configuration,proven,t495-s17-p97.md t495-s17-p153.md t495-s17-p188.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,148,157,3,3,X08021,other,proven,t495-s17-p153.md t495-s17-p189.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,168,177,1,1,X08023,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,250,259,2,1,X08024,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,260,271,1,1,X08327,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,270,281,1,1,X08025,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,343,354,1,0,X08027,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,567,580,1,1,X08029,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,575,588,1,1,X08030,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,602,615,1,1,X08328,other,proven,t495-s17-p153.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,702,715,1,1,X12457,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/taskman.c,729,742,1,1,X08035,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,47,47,2,1,X08037,declaration-or-configuration,proven,t495-s17-p152.md t495-s17-p156.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,3716,3718,0,7,X08071,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,3727,3723,0,9,X08072,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,3859,3847,1,1,X08073,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,3977,3965,0,13,X08074,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,4238,4215,0,2,X08076,deletion,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,4350,4325,0,2,X08078,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,4946,4891,1,1,X08087,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,4953,4898,0,2,X08088,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,5999,5936,1,1,X08101,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,6018,5955,1,0,X08103,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,6035,5974,1,0,X08104,other,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,6857,6793,1,1,X08115,other,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,7088,7025,0,1,X08117,deletion,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,7429,7366,0,1,X08120,deletion,proven,t495-s17-p97.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,7487,7423,14,2,X08121,declaration-or-configuration,proven,t495-s17-p152.md t495-s17-p156.md t495-s17-p158.md
+src/non-mvdm/windows/core/ntuser/kernel/userk.h,7500,7450,0,1,X08122,deletion,proven,t495-s17-p152.md
+src/non-mvdm/windows/core/ntuser/rtl/chartran.c,16,16,10,0,X08142,other,proven,t495-s17-p176.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/draw.c,539,539,1,1,X08158,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/draw.c,770,728,0,1,,boundary,held,t495-s17-p184-alignment.csv
+src/non-mvdm/windows/core/ntuser/rtl/draw.c,1202,1159,1,1,X08160,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/draw.c,1259,1216,1,1,X08161,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/drawtext.c,1194,1194,0,1,X08174,other,proven,t495-s17-p176.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/help.c,33,33,1,2,X08180,other,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,29,29,4,1,X08183,declaration-or-configuration,proven,t495-s17-p170.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,32,36,0,1,X08184,deletion,proven,t495-s17-p170.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/userrtl.h,34,37,0,1,X08185,other,proven,t495-s17-p170.md t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/rtl/winmgr.c,19,19,2,0,X08189,declaration-or-configuration,proven,t495-s17-p156.md
+src/non-mvdm/windows/core/ntuser/server/exports.c,12,12,1,1,X08201,declaration-or-configuration,proven,t495-s17-p156.md

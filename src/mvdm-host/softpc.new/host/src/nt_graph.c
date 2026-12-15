@@ -795,7 +795,6 @@ static void publish_text_update(void)
             DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(),__FILE__,__LINE__);
     }
 }
-
 #line 975
 void nt_flush_screen(void)
 {

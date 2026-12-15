@@ -35,7 +35,6 @@ Revision History:
 
 extern VOID setLDT_SELECTOR(USHORT val);
 extern VOID c_setLDT_BASE_LIMIT(ULONG base, ULONG limit);
-
 #line 36
 #if !defined(_X86_) || defined(CCPU)
 PDESC_MAPPING pDescMappingHead = NULL;
@@ -507,7 +506,6 @@ VOID DpmiCpu40BindDescriptorTables(VOID)
     setLDT_SELECTOR(4);
     c_setLDT_BASE_LIMIT(Cpu40GdtShadowAddress + Cpu40TableBytes, Cpu40TableBytes - 1);
 }
-
 #line 484
 VOID
 DpmiResetLDTUserBase(

@@ -53,7 +53,6 @@ typedef struct _DDECONVERSION {
     DDECONVERSIONPAIR Pair[3];
     WORD Count;
 } DDECONVERSION, *PDDECONVERSION;
-
 #line 46
 
 typedef struct _CPDATA {

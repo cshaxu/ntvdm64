@@ -173,7 +173,6 @@ VOID
 WWS32CancelAsyncRequestsForTask(
     IN DWORD ThreadSerialNumber
     );
-
 #line 164
 HAND16
 WWS32GetAsyncTaskHandle16 (
