@@ -179,3 +179,139 @@ bootstrap_version:
 vmm_suffix db '\SYSTEM\VMM32.VXD',0
 vmm_suffix_size equ $-vmm_suffix
 vmm_buffer times 128 db 0
+
+; Both options have four-letter keys. Search independently so the first
+; occurrence wins and a missing or malformed logo never invalidates ROOT.
+; EDX=folded key, DS:SI=value on match, ZF=1 absent, CF=1 scan exhausted.
+find_option:
+ les bx,[cs:request]
+ lds si,[es:bx+18]
+ mov cx,255
+.scan:
+ lodsb
+ test al,al
+ jz .end
+ cmp al,13
+ je .end
+ cmp al,'/'
+ jne .next
+ cmp cx,6
+ jb .bad
+ mov eax,[si]
+ or eax,20202020h
+ cmp eax,edx
+ jne .next
+ cmp byte [si+4],'='
+ jne .next
+ add si,5
+ push cs
+ pop es
+ or cx,cx
+ ret
+.next:
+ loop .scan
+.bad:
+ stc
+.end:
+ ret
+
+root_suffix db '\SYSTEM.DAT',0
+; Invalid /ROOT fails before any vectors change; absent option keeps default.
+root_parse_options:
+ pushad
+ push ds
+ push es
+ mov edx,'root'
+ call find_option
+ jc .bad
+ jz .ok
+ mov di,root_path
+ mov cx,110
+.copy:
+ lodsb
+ cmp al,13
+ je .end
+ test al,al
+ jz .end
+ cmp al,' '
+ je .end
+ cmp al,9
+ je .end
+ cmp al,21h
+ jb .bad
+ cmp al,7fh
+ jae .bad
+ cmp al,'"'
+ je .bad
+ stosb
+ loop .copy
+ jmp .bad
+.end:
+ cmp di,root_path+3
+ jbe .bad
+ cmp byte [es:root_path+1],':'
+ jne .bad
+ cmp byte [es:root_path+2],'\'
+ jne .bad
+ cmp byte [es:di-1],'\'
+ jne .suffix
+ dec di
+.suffix:
+ push cs
+ pop ds
+ mov si,root_suffix
+ mov cx,12
+ rep movsb
+ sub di,root_path
+ mov [es:root_length],di
+ jmp .ok
+.bad:
+ pop es
+ pop ds
+ popad
+ stc
+ ret
+.ok:
+ pop es
+ pop ds
+ popad
+ clc
+ ret
+
+%ifndef COMPAT95_NO_LOGO
+logo_parse_options:
+ ; DOS INIT request +18 holds the complete CONFIG device command line.
+ ; Only a bounded /LOGO=<DOS-path> token opts into the extra vector hook.
+ pushad
+ push ds
+ push es
+ mov edx,'logo'
+ call find_option
+ jbe .done
+ mov di,logo_path
+ mov cx,127
+.copy:
+ lodsb
+ cmp al,13
+ je .end
+ cmp al,0
+ je .end
+ cmp al,' '
+ je .end
+ cmp al,9
+ je .end
+ stosb
+ loop .copy
+ jmp .done                   ; reject truncated path
+.end:
+ cmp di,logo_path
+ je .done
+ mov byte [es:di],0
+ mov byte [cs:logo_enabled],1
+ jmp .done
+.done:
+ pop es
+ pop ds
+ popad
+ ret
+%endif
