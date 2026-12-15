@@ -1031,6 +1031,18 @@ PDOSSFT GetFreeSftEntry(PDOSSF pSfHead, PWORD usSFN)
 }
 
 
+/* DIVERGENCE: MVDM-HOST-DIV-007. The PSP is paragraph aligned. Map
+ * +32h..+37h together at their guest address even when the PSP spans pages. */
+#include "compat/include/dos_jft.h"
+
+static PBYTE DemJftFields(ULONG pPDB)
+{
+    if (!pPDB)
+        pPDB = (ULONG)*pusCurrentPDB << 16;
+    return Sim32GetVDMPointer(pPDB + FIELD_OFFSET(DOSPDB, PDB_JFN_Length), 0, 0);
+}
+
+#line 1034
 /** VDDAllocateDosHandle - Allocates an unused DOS file handle.
  *
  *  ENTRY -
@@ -1069,59 +1081,27 @@ ULONG       pPDB;
 PDOSSFT*    ppSFT;
 PBYTE*      ppJFT;
 {
-PDOSPDB pPDBFlat;
 PBYTE   pJFT;
 PDOSSFT pSFT;
 USHORT  usSFN;
-WORD    JFTLength;
+DEM_JFT jft;
 SHORT   hDosHandle;
 
-    if (!pPDB) {
-        pPDB = (ULONG) (*pusCurrentPDB) << 16;
-    }
+    if (!DemOpenJft(&jft, DemJftFields(pPDB), ppJFT != NULL))
+        return -ERROR_INVALID_HANDLE;
+    hDosHandle = DemFreeJftSlot(&jft, &pJFT);
+    if (hDosHandle < 0)
+        return hDosHandle;
 
-    //
-    // Get the JFT.
-    //
-
-    pPDBFlat = (PDOSPDB) Sim32GetVDMPointer (pPDB, 0, 0);
-    
-    if ( NULL == pPDBFlat ) {
-      return (- ERROR_INVALID_HANDLE);
-    }
-
-    pJFT     = (PBYTE)   Sim32GetVDMPointer (pPDBFlat->PDB_JFN_Pointer, 0, 0);
-
-    if ( NULL == pJFT ) {
-      return (- ERROR_INVALID_HANDLE);
-    }
-    
-    //
-    // Check to see if there's a free entry in the JFT.
-    //
-
-    JFTLength = pPDBFlat->PDB_JFN_Length;
-    for (hDosHandle = 0; hDosHandle < JFTLength; hDosHandle++) {
-        if (pJFT[hDosHandle] == 0xFF) {
-            break;
-        }
-    }
-
-    // If no room in the JFT then return ERROR_TOO_MANY_OPEN_FILES
-
-    if (hDosHandle == JFTLength) {
-        return (- ERROR_TOO_MANY_OPEN_FILES);
-    }
-
-    //
-    // Check the SF for a free SFT.
+#line 1117
+    // Check the SF for a free SFT.    // Check the SF for a free SFT.
     //
 
     if (!(pSFT = GetFreeSftEntry(pSFTHead, &usSFN))) {
         return (- ERROR_TOO_MANY_OPEN_FILES);
     }
 
-    pJFT[hDosHandle] = (BYTE)usSFN;
+    *pJFT = (BYTE)usSFN;
     RtlZeroMemory((PVOID)pSFT, sizeof(DOSSFT));
     pSFT->SFT_Ref_Count = 1;
 
@@ -1130,7 +1110,7 @@ SHORT   hDosHandle;
     }
 
     if (ppJFT) {
-        *ppJFT = pJFT;
+        *ppJFT = jft.flat;
     }
 
     return(hDosHandle);
@@ -1178,6 +1158,9 @@ WORD        wAccess;
 }
 
 
+static HANDLE DemLookupDosHandle(ULONG, SHORT *, PDOSSFT *, PBYTE *, PBYTE *);
+
+#line 1181
 /** VDDReleaseDosHandle - Release the given DOS file handle.
  *
  * ENTRY -
@@ -1208,12 +1191,8 @@ PBYTE   pJFT;
 PDOSSFT pSFT;
 HANDLE  ntHandle;
 
-
-    if (!pPDB) {
-        pPDB = (ULONG) (*pusCurrentPDB) << 16;
-    }
-
-    ntHandle = VDDRetrieveNtHandle(pPDB,hFile,(PVOID *)&pSFT,&pJFT);
+    ntHandle = DemLookupDosHandle(pPDB, &hFile, &pSFT, NULL, &pJFT);
+#line 1217
     if (!ntHandle) {
         return(FALSE);
     }
@@ -1271,31 +1250,25 @@ SHORT       hFile;
 PDOSSFT*    ppSFT;
 PBYTE*      ppJFT;
 {
-PDOSPDB pPDBFlat;
+    PBYTE page;
+    return DemLookupDosHandle(pPDB, &hFile, ppSFT, ppJFT, &page);
+}
+
+static HANDLE DemLookupDosHandle(ULONG pPDB, SHORT *index, PDOSSFT *ppSFT,
+                                 PBYTE *ppJFT, PBYTE *page)
+{
 PDOSSF  pSfFlat;
 PDOSSFT pSftFlat;
-PBYTE   pJFT;
+DEM_JFT jft;
 USHORT  usSFN;
 USHORT  usSFTCount;
 ULONG   ulSFLink;
 
-    if (!pPDB) {
-        pPDB = (ULONG) (*pusCurrentPDB) << 16;
-    }
-
-    // Get flat pointer to PDB
-    pPDBFlat = (PDOSPDB) Sim32GetVDMPointer(pPDB, 0, 0);
-
-    // Check that handle is within JFT
-    if (hFile >= pPDBFlat->PDB_JFN_Length) {
+    if (!DemOpenJft(&jft, DemJftFields(pPDB), ppJFT != NULL) || (ULONG)*index >= jft.length)
         return 0;
-    }
-
-    // Get the pointer to JFT
-    pJFT = (PBYTE) Sim32GetVDMPointer (pPDBFlat->PDB_JFN_Pointer, 0, 0);
-
-    // Get the SFN, remember -1 indicates unused JFT
-    usSFN = (USHORT) pJFT[hFile];
+    *page = DemJftSlot(&jft, index);
+    usSFN = (*page)[*index];
+#line 1299
     if (usSFN == 0xff) {
         return 0;
     }
@@ -1326,7 +1299,7 @@ ULONG   ulSFLink;
     }
 
     if (ppJFT) {
-        *ppJFT = pJFT;
+        *ppJFT = jft.flat;
     }
 
     return (HANDLE) pSftFlat[usSFN].SFT_NTHandle;
