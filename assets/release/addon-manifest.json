@@ -308,12 +308,12 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-  "sourceSha256" : "F1ADB12FF151EF144DA01C958F68426D8E4B7588A14D7EF559761094AA4E960D",
+  "sourceSha256" : "8B409549BB844F3A724C20BAFB4D617A4B35974C61400A3756C157B567235DC9",
   "sources" :
   [
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/lfncmp95.c",
-      "sha256" : "f1adb12ff151ef144da01c958f68426d8e4b7588a14d7ef559761094aa4e960d"
+      "sha256" : "8b409549bb844f3a724c20bafb4d617a4b35974c61400a3756c157b567235dc9"
     },
     {
       "path" : "src/addon/win95-drv/lfncmp95-dll/request.h",
@@ -345,7 +345,7 @@
   ],
   "validation" : "Matching-worker Win95 API and desktop regressions passed;603 maintained units; Win98 is not a required gate"
 ,
-"sha256":"B0800EFFCFCCFC600104164F688F47DED2201216F6D11AB96B67D251F489DB29"}
+"sha256":"7B58D88313D011DD67B4234387227F6F6376030CDD73C191B80E23E27308535D"}
 ,
 {
   "acceptance" : "candidate",

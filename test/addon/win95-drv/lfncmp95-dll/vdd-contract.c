@@ -980,6 +980,9 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     dispatch();CHECK(observed_cf==1 && observed_ax==ERROR_INVALID_PARAMETER && wire.error==observed_ax);
     wire=request();wire.version++;
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
+    wire=request();wire.operation=0xffff;wire.handle=3;wire.taken=4;
+    dispatch();CHECK(observed_cf==1 && observed_ax==ERROR_INVALID_FUNCTION && wire.error==observed_ax);
+    CHECK(!wire.handle && !wire.taken);
     wildcard_delete_contract(dispatch);
     attribute_contract(dispatch);
     filtered_search_contract(dispatch);
