@@ -12,7 +12,7 @@ in order. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S1, Ordinary Mode. P2 component order and test ownership. |
+| Identifier Mode | M0 T497 S1, Ordinary Mode. P3 shared library scope correction. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit and optimize common mechanisms and tests. Start with the base_srv payload, codec and RPC request paths. Check application search, native process, console, memory, hook, redirector, thread and WOW contracts before S1 closure. |
@@ -25,9 +25,14 @@ in order. Windows 9x driver consolidation belongs to the separate worktree.
 | Asset Needs | No assets for scheduling. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Record baseline, candidate, tradeoffs, direct-call opportunities, required isolation, affected tests and unresolved questions. No speed claim from complexity or a microbenchmark alone. |
 | Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | P2 fixes the ordered schedule. S1 stays active until common, its units and integration tests have been optimized or justified with evidence and applicable gates passed. |
+| Exit Criteria | P3 excludes shared NXVM code and retains lib-win32. S1 stays active until common, its units and integration tests have been optimized or justified with evidence and applicable gates passed. |
 | Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize whole layers bottom-up and finally the integrated system. |
 | Similar-Issue Sweep | Trace shared consumers on both endpoints. Recheck duplicate serialization, conversions, waits and cleanup across test fixtures. |
+
+## S4 Closure Record
+
+[Withdrawn before admission](../etc/evidence/t497-s4-withdrawal.md) by owner
+direction. No S4 execution or acceptance. S5 remains lib-win32.
 
 ## Previous closures
 

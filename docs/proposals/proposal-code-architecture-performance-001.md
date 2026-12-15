@@ -13,9 +13,13 @@ Keep the Windows 9x addon project separate throughout.
 ### Group 1 - one source component at a time
 
 Use the sorted top-level directory names in Git-tracked src paths, excluding
-addon. At f031dc7d47 this yields 21 components. The empty local src/tools/common
+addon and lib-nxvm. This gives 20 component reviews and 30 stages overall. The empty local src/tools/common
 directory contributes no tracked files. Reconcile any new owner before moving
 to group 2. Do not count generated C-VID files as additional components.
+
+[S4 was withdrawn](../etc/evidence/t497-s4-withdrawal.md) before admission.
+Continue from S3 to S5 without renumbering. S5 retains lib-win32, including
+its shared primitives. S1 common is unchanged.
 
 Each row includes implementation **and optimization of the corresponding
 unit and integration test code**. The test columns give starting points
@@ -28,7 +32,6 @@ A test folder name alone does not prove coverage.
 | S1 | common | Protocol, codecs, RPC, memory views, handoff and ownership | common, application and worker consumers | base_client_rpc_first_test.c, verify-s7-rpc-fixtures.mjs, verify-application-search.mjs |
 | S2 | compat | Binding ownership, unnecessary conversions and error translation | compat, adapter-basesrv | ntsrv, private-drives, DOS and WOW service boundaries |
 | S3 | frontend-base | Transport, channel retirement and service callbacks | frontend-base | verify-frontend-lifetime.mjs, verify-frontend-relaunch.mjs |
-| S4 | lib-nxvm | Frame exchange, input, clock and PCM costs within import rules | lib-nxvm | lib-nxvm, audio-output, verify-video-frame-delivery.mjs |
 | S5 | lib-win32 | Handles, synchronization, thread entry and RPC lifetime | lib-win32 | monitor_rpc_test.c, thread_start_module_fixture.c, thread_start_session_fixture.c |
 | S6 | mvdm-guest | Immutable guest inputs and host-side consumption only | external-guest classification and host fixture tests | observation/verify-guest-media.mjs, verify-dos-guest-state.mjs |
 | S7 | mvdm-host | Split P batches by directory and consumer. Include CPU, devices, DOS, DPMI, VDD, redirector and WOW providers | mvdm-host, mvdm | ccpu, dpmi, dos, vdd, verify-dos4gw-nesticle.mjs |
@@ -64,7 +67,7 @@ Treat guest inputs and generation as inputs to their consumers.
 
 | Stage | Layer | Joint optimization and test scope |
 |---|---|---|
-| S22 | A | lib-nxvm and lib-win32. Compare primitive and platform responsibilities, imported ownership, lifetimes and library boundary tests. |
+| S22 | A | lib-win32 only. Review primitive ownership, lifetimes and boundary tests across consumers. Treat lib-nxvm as an external dependency. |
 | S23 | B | compat. Audit callback ownership and conversions across bindings. Prove failure contracts and absence of upper-layer imports. |
 | S24 | C1 | non-mvdm. Review provider families together, duplicate state and their consumer and projection fixtures. |
 | S25 | C2 | mvdm-host with generated units and guest contracts. Match original C1 calls, CPU and device dispatch, DOS and WOW provider tests. |
@@ -128,6 +131,12 @@ Treat guest inputs and generation as inputs to their consumers.
    simplification and measured speedups distinct.
 
 ## Boundaries
+
+All three groups exclude the shared NXVM sources and their upstream tests
+from audit and refactoring. Project-owned callers, bindings and their local
+tests stay with the consuming component. Measure end-to-end behavior across
+that boundary without auditing library internals. Required regression runs
+and import identity checks remain in force.
 
 No driver rename, Setup migration or driver release is part of this task.
 Do not shift work across a process boundary or into Compat merely to lower

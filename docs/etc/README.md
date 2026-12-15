@@ -3632,3 +3632,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P190](evidence/t495-s17-p190.md) reviews disconnected consumers.
 - [T495 S17 P191](evidence/t495-s17-p191.md) reviews DOS completion ordering.
 - [T495 S17 P192](evidence/t495-s17-p192.md) closes the effective mirror review.
+- [T497 shared library scope](evidence/t497-s4-withdrawal.md) records the S4 withdrawal and S5 retention.
