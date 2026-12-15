@@ -1,0 +1,774 @@
+{
+  "currentWow": {
+    "msvc-x86-release": {
+      "sha256": "8e7c31a3553ffd2e2c8d27e69a55d30ccdca7558f0eba4e2ce6128a98a03a1d6",
+      "callee": "0x10081590",
+      "sites": 77,
+      "ids": {
+        "36": 1,
+        "27": 3,
+        "52": 1,
+        "42": 1,
+        "53": 1,
+        "6": 1,
+        "11": 1,
+        "7": 1,
+        "10": 1,
+        "19": 2,
+        "56": 2,
+        "12": 2,
+        "14": 2,
+        "13": 3,
+        "15": 2,
+        "37": 1,
+        "54": 1,
+        "45": 1,
+        "51": 7,
+        "20": 2,
+        "16": 1,
+        "18": 3,
+        "17": 1,
+        "21": 1,
+        "3": 5,
+        "57": 2,
+        "34": 1,
+        "32": 1,
+        "28": 1,
+        "4": 1,
+        "24": 1,
+        "49": 1,
+        "55": 1,
+        "35": 1,
+        "29": 1,
+        "5": 1,
+        "26": 7,
+        "33": 4,
+        "50": 1,
+        "59": 4,
+        "60": 1,
+        "58": 1
+      },
+      "filter16": true,
+      "absolute_pointer_occurrences": 0
+    },
+    "msvc-x86-spc386-release": {
+      "sha256": "33396d0afe86a413c40dc43fb4ed9ff4344e14d1ede4bc4850371fe6f09c9c8a",
+      "callee": "0x10081590",
+      "sites": 77,
+      "ids": {
+        "36": 1,
+        "27": 3,
+        "52": 1,
+        "42": 1,
+        "53": 1,
+        "6": 1,
+        "11": 1,
+        "7": 1,
+        "10": 1,
+        "19": 2,
+        "56": 2,
+        "12": 2,
+        "14": 2,
+        "13": 3,
+        "15": 2,
+        "37": 1,
+        "54": 1,
+        "45": 1,
+        "51": 7,
+        "20": 2,
+        "16": 1,
+        "18": 3,
+        "17": 1,
+        "21": 1,
+        "3": 5,
+        "57": 2,
+        "34": 1,
+        "32": 1,
+        "28": 1,
+        "4": 1,
+        "24": 1,
+        "49": 1,
+        "55": 1,
+        "35": 1,
+        "29": 1,
+        "5": 1,
+        "26": 7,
+        "33": 4,
+        "50": 1,
+        "59": 4,
+        "60": 1,
+        "58": 1
+      },
+      "filter16": true,
+      "absolute_pointer_occurrences": 0
+    }
+  },
+  "currentCpu": {
+    "msvc-x86-release": {
+      "base": 8736064,
+      "sha": "4ac60853b9a3c890da50a26d6d47b9999769a64b8985de17c582665a43a8a73d",
+      "direct": [
+        "SetAL",
+        "SetAH",
+        "SetAX",
+        "SetEAX",
+        "SetBL",
+        "SetBH",
+        "SetBX",
+        "SetEBX",
+        "SetCL",
+        "SetCH",
+        "SetCX",
+        "SetECX",
+        "SetDL",
+        "SetDH",
+        "SetDX",
+        "SetEDX",
+        "SetSI",
+        "SetESI",
+        "SetDI",
+        "SetEDI",
+        "SetSP",
+        "SetESP",
+        "SetBP",
+        "SetEBP",
+        "SetIP",
+        "SetEIP",
+        "SetCS",
+        "SetSS",
+        "SetDS",
+        "SetES",
+        "SetFS",
+        "SetGS",
+        "SetEFLAGS",
+        "SetSTATUS",
+        "SetMSW",
+        "SetCR0",
+        "SetCF",
+        "SetPF",
+        "SetAF",
+        "SetZF",
+        "SetSF",
+        "SetIF",
+        "SetDF",
+        "SetOF",
+        "SetLDT_SELECTOR",
+        "GetAL",
+        "GetAH",
+        "GetAX",
+        "GetEAX",
+        "GetBL",
+        "GetBH",
+        "GetBX",
+        "GetEBX",
+        "GetCL",
+        "GetCH",
+        "GetCX",
+        "GetECX",
+        "GetDL",
+        "GetDH",
+        "GetDX",
+        "GetEDX",
+        "GetSI",
+        "GetESI",
+        "GetDI",
+        "GetEDI",
+        "GetSP",
+        "GetESP",
+        "GetBP",
+        "GetEBP",
+        "GetIP",
+        "GetEIP",
+        "GetCS",
+        "GetSS",
+        "GetDS",
+        "GetES",
+        "GetFS",
+        "GetGS",
+        "GetEFLAGS",
+        "GetSTATUS",
+        "GetMSW",
+        "GetCR0",
+        "GetCF",
+        "GetPF",
+        "GetAF",
+        "GetZF",
+        "GetSF",
+        "GetIF",
+        "GetDF",
+        "GetOF",
+        "GetJumpCalibrateVal",
+        "GetJumpInitialVal",
+        "SetEOIEnable",
+        "SetAddProfileData",
+        "SetMaxProfileData",
+        "GetAddProfileDataAddr",
+        "PurgeLostIretHookLine"
+      ],
+      "empty": [
+        "ClearHwInt",
+        "InitIOS",
+        "DefineInb",
+        "DefineInw",
+        "DefineInd",
+        "DefineOutb",
+        "DefineOutw",
+        "DefineOutd",
+        "SetAC",
+        "GetAC",
+        "GetET",
+        "GetNE",
+        "GetWP",
+        "SetJumpInitialVal"
+      ],
+      "remaining": [
+        "Simulate",
+        "Interrupt",
+        "EndOfApplication",
+        "Terminate",
+        "Initialise",
+        "SetQuickEventCount",
+        "GetQuickEventCount",
+        "CalcQuickEventInstTime",
+        "SetIOPL",
+        "SetCR2",
+        "SetCR3",
+        "SetTF",
+        "SetNT",
+        "SetRF",
+        "SetVM",
+        "SetPE",
+        "SetMP",
+        "SetEM",
+        "SetTS",
+        "SetPG",
+        "SetTR_SELECTOR",
+        "GetIOPL",
+        "GetCR2",
+        "GetCR3",
+        "GetTF",
+        "GetNT",
+        "GetRF",
+        "GetVM",
+        "GetPE",
+        "GetMP",
+        "GetEM",
+        "GetTS",
+        "GetPG",
+        "GetGDT_BASE",
+        "GetGDT_LIMIT",
+        "GetIDT_BASE",
+        "GetIDT_LIMIT",
+        "GetLDT_SELECTOR",
+        "GetLDT_BASE",
+        "GetLDT_LIMIT",
+        "GetTR_SELECTOR",
+        "GetTR_BASE",
+        "GetTR_LIMIT",
+        "GetTR_AR"
+      ]
+    },
+    "msvc-x86-spc386-release": {
+      "base": 8731904,
+      "sha": "2c0927ecc64cabfd123f012315c3c2a3e9102f198230ec95c26736b4566a867f",
+      "direct": [
+        "SetAL",
+        "SetAH",
+        "SetAX",
+        "SetEAX",
+        "SetBL",
+        "SetBH",
+        "SetBX",
+        "SetEBX",
+        "SetCL",
+        "SetCH",
+        "SetCX",
+        "SetECX",
+        "SetDL",
+        "SetDH",
+        "SetDX",
+        "SetEDX",
+        "SetSI",
+        "SetESI",
+        "SetDI",
+        "SetEDI",
+        "SetSP",
+        "SetESP",
+        "SetBP",
+        "SetEBP",
+        "SetIP",
+        "SetEIP",
+        "SetCS",
+        "SetSS",
+        "SetDS",
+        "SetES",
+        "SetFS",
+        "SetGS",
+        "SetEFLAGS",
+        "SetSTATUS",
+        "SetMSW",
+        "SetCR0",
+        "SetCF",
+        "SetPF",
+        "SetAF",
+        "SetZF",
+        "SetSF",
+        "SetIF",
+        "SetDF",
+        "SetOF",
+        "SetLDT_SELECTOR",
+        "GetAL",
+        "GetAH",
+        "GetAX",
+        "GetEAX",
+        "GetBL",
+        "GetBH",
+        "GetBX",
+        "GetEBX",
+        "GetCL",
+        "GetCH",
+        "GetCX",
+        "GetECX",
+        "GetDL",
+        "GetDH",
+        "GetDX",
+        "GetEDX",
+        "GetSI",
+        "GetESI",
+        "GetDI",
+        "GetEDI",
+        "GetSP",
+        "GetESP",
+        "GetBP",
+        "GetEBP",
+        "GetIP",
+        "GetEIP",
+        "GetCS",
+        "GetSS",
+        "GetDS",
+        "GetES",
+        "GetFS",
+        "GetGS",
+        "GetEFLAGS",
+        "GetSTATUS",
+        "GetMSW",
+        "GetCR0",
+        "GetCF",
+        "GetPF",
+        "GetAF",
+        "GetZF",
+        "GetSF",
+        "GetIF",
+        "GetDF",
+        "GetOF",
+        "GetJumpCalibrateVal",
+        "GetJumpInitialVal",
+        "SetEOIEnable",
+        "SetAddProfileData",
+        "SetMaxProfileData",
+        "GetAddProfileDataAddr",
+        "PurgeLostIretHookLine"
+      ],
+      "empty": [
+        "ClearHwInt",
+        "InitIOS",
+        "DefineInb",
+        "DefineInw",
+        "DefineInd",
+        "DefineOutb",
+        "DefineOutw",
+        "DefineOutd",
+        "SetAC",
+        "GetAC",
+        "GetET",
+        "GetNE",
+        "GetWP",
+        "SetJumpInitialVal"
+      ],
+      "remaining": [
+        "Simulate",
+        "Interrupt",
+        "EndOfApplication",
+        "Terminate",
+        "Initialise",
+        "SetQuickEventCount",
+        "GetQuickEventCount",
+        "CalcQuickEventInstTime",
+        "SetIOPL",
+        "SetCR2",
+        "SetCR3",
+        "SetTF",
+        "SetNT",
+        "SetRF",
+        "SetVM",
+        "SetPE",
+        "SetMP",
+        "SetEM",
+        "SetTS",
+        "SetPG",
+        "SetTR_SELECTOR",
+        "GetIOPL",
+        "GetCR2",
+        "GetCR3",
+        "GetTF",
+        "GetNT",
+        "GetRF",
+        "GetVM",
+        "GetPE",
+        "GetMP",
+        "GetEM",
+        "GetTS",
+        "GetPG",
+        "GetGDT_BASE",
+        "GetGDT_LIMIT",
+        "GetIDT_BASE",
+        "GetIDT_LIMIT",
+        "GetLDT_SELECTOR",
+        "GetLDT_BASE",
+        "GetLDT_LIMIT",
+        "GetTR_SELECTOR",
+        "GetTR_BASE",
+        "GetTR_LIMIT",
+        "GetTR_AR"
+      ]
+    }
+  },
+  "base": "c4df87bf2",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1583,
+    "held": 210,
+    "verify": 16
+  },
+  "effective": [
+    1809,
+    8461
+  ],
+  "physical": [
+    3087,
+    33099
+  ],
+  "withTemplates": [
+    3345,
+    34388
+  ],
+  "controls": {
+    "base": "11c1c4f11",
+    "xp": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "variants": {
+      "xp": {
+        "sha256": "4fbdb473938bd4ee6a449257bea5ba160cacbf1c9d3d137f5763fbd627f36b2d"
+      },
+      "current": {
+        "sha256": "ac588e03eb7dfc6a0ac9d8e18c5dc1b553e3f602a1a257e9ab5b06eb336898ac",
+        "hunks": 47,
+        "plus": 243,
+        "minus": 237,
+        "region": [
+          "@@ -366,0 +369,2 @@ GLOBAL void sas_loadw IFN2(sys_addr, addr, word *, val)",
+          "@@ -368,0 +373,2 @@ GLOBAL void host_sigio_event IPT0()"
+        ]
+      },
+      "candidate": {
+        "sha256": "2fa9611a71a0ae087e002a5cefa143911b2ae3312e87ec3286ae11400f0aaf5d",
+        "hunks": 46,
+        "plus": 242,
+        "minus": 237,
+        "region": [
+          "@@ -368,0 +371,3 @@ GLOBAL void host_sigio_event IPT0()"
+        ]
+      }
+    },
+    "tests": {
+      "current486": {
+        "status": 0,
+        "out": "",
+        "err": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",
+        "profile": "msvc-x86-release"
+      },
+      "candidate486": {
+        "status": 0,
+        "out": "",
+        "err": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",
+        "profile": "msvc-x86-release"
+      },
+      "current386": {
+        "status": 0,
+        "out": "",
+        "err": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",
+        "profile": "msvc-x86-spc386-release"
+      },
+      "candidate386": {
+        "status": 0,
+        "out": "",
+        "err": "PASS 12 real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",
+        "profile": "msvc-x86-spc386-release"
+      }
+    },
+    "checks": {
+      "486": {
+        "numbers": {
+          "original": [
+            367,
+            368,
+            369,
+            370
+          ],
+          "current": [
+            367,
+            368,
+            369,
+            370
+          ],
+          "candidate": [
+            367,
+            368,
+            369,
+            370
+          ]
+        },
+        "bits": {
+          "current": {
+            "coff_without_timestamp": "73616746c077cd347e9299b20f5be5c1e0332eaffeef605a69a42f2351bf8d39",
+            "text_sections": "9d6068cb2b42eb17646697d8d8fd5bf785efb1270490feb3121d68dd18c401a5",
+            "disasm": "330a36204754b458d17200b905dc053ac18e3c998b0fbd827a95f36f55de37ab",
+            "relocations": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4",
+            "relocations_named": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4"
+          },
+          "candidate": {
+            "coff_without_timestamp": "105c3b522159957e9efcc1883d5cfa48196290810803f472e885432b05738513",
+            "text_sections": "9d6068cb2b42eb17646697d8d8fd5bf785efb1270490feb3121d68dd18c401a5",
+            "disasm": "330a36204754b458d17200b905dc053ac18e3c998b0fbd827a95f36f55de37ab",
+            "relocations": "1a1c2148fe4fa95ba1f8e30e227859f17a7e2f8b7f1a067ee49d8c8a3bff431a",
+            "relocations_named": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4"
+          }
+        }
+      },
+      "386": {
+        "numbers": {
+          "original": [
+            367,
+            368,
+            369,
+            370
+          ],
+          "current": [
+            367,
+            368,
+            369,
+            370
+          ],
+          "candidate": [
+            367,
+            368,
+            369,
+            370
+          ]
+        },
+        "bits": {
+          "current": {
+            "coff_without_timestamp": "7b91e0eec124ecdb18c7ee763bc34b435dbdd6bfb2ab325efe46e55a60e8a8fc",
+            "text_sections": "9d6068cb2b42eb17646697d8d8fd5bf785efb1270490feb3121d68dd18c401a5",
+            "disasm": "330a36204754b458d17200b905dc053ac18e3c998b0fbd827a95f36f55de37ab",
+            "relocations": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4",
+            "relocations_named": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4"
+          },
+          "candidate": {
+            "coff_without_timestamp": "8dd7d9cdc102451325d8f4751792fb5045a425e79970103047a1eb1e5d7202fb",
+            "text_sections": "9d6068cb2b42eb17646697d8d8fd5bf785efb1270490feb3121d68dd18c401a5",
+            "disasm": "330a36204754b458d17200b905dc053ac18e3c998b0fbd827a95f36f55de37ab",
+            "relocations": "1a1c2148fe4fa95ba1f8e30e227859f17a7e2f8b7f1a067ee49d8c8a3bff431a",
+            "relocations_named": "a365fbf51f0a6945464599720b94d98bf9f761c383053e220d678ba6cb36d5c4"
+          }
+        }
+      }
+    }
+  },
+  "checks": [
+    "units/host-objects/sound-dma-physical/sound-dma-physical.stderr.txt",
+    "units/cpu-host-spc386/sound-dma-physical/sound-dma-physical.stderr.txt"
+  ],
+  "packageId": "71F50886-5C4E-4895-8E56-05104AA5553C",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "526DA7A3C764F81D73C6758C49962E49729E932DE1D31BCC07BAEF0668ADD131"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "55E76D2E9C79CC50E3CFDCDEC1B310880C08B2FB7D0EBB779B102C965AC36684"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3081BF4C6239BC2FCDC48DCCA78381F5BB15B930A38A2962CC7B004FFD888323"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "AA092ADA0FE06DFFAF4A2B92BE8F84F1892B0B004FA12647FE1EDC2BC4D2619E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "14B3CE7B1469AED32F89804B8130B0894DF64D055A182C52ED6368BC1712A673"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "995FE3BB280FA01FF5846905EE69D18632C65AF5AE4FA671EBE89820CFF98970"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "60B02E5311A2766914B5470CBFC7E74F4E9780B56715E2D17DB633FF28DB0193"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "D37106BDD91ED8FA4D3BDCCED04B7767F14FA1BD4B610196557B6B2E9AA82573"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "E87A3339B86372A631F01CF4B13CE02DB6955863704BD428E21C370BBB3EA242"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "163F2BC601B78207E5A8563DC219ADE5B4DA076AB4415AACF4FACE297F2AD518"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "298EF43E1F1D53280106ECEDDADC74F3879D658546B88C849D4671AD77FE5E27"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "601C8C1D537DB4C405DD1811ECB5181D19349B2038D51EA8228F8D1D70C88108"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "6349E23DCF046CAC01DA16650712BC6360C6D932BBDB5CC06AAAB38AD6E141B6"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "532825DE2063FD9C516631BFF55BB01CE35650351A995C8FBBE1B836C68CAFA5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "532825DE2063FD9C516631BFF55BB01CE35650351A995C8FBBE1B836C68CAFA5"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 6,
+      "executionMs": 2138,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2295
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 10605,
+      "preparationMs": 666,
+      "executionMs": 11655,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 23109
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 33732,
+      "preparationMs": 3,
+      "executionMs": 30412,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 64500
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 34027,
+      "preparationMs": 234,
+      "executionMs": 19394,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 53864
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 40940,
+      "preparationMs": 45,
+      "executionMs": 20629,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 61782
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9006,
+      "preparationMs": 272,
+      "executionMs": 7547,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 16982
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 48403,
+      "preparationMs": 42,
+      "executionMs": 6411,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 55018
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 13989,
+      "preparationMs": 11,
+      "executionMs": 5773,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 19940
+    }
+  ],
+  "boundaries": {
+    "X08278": "Local declaration precedes the sole SIGIO call. Host CPU dispatch still needs service after backpressure. XP boundaries 367 through 370 preserved.",
+    "X00815": "pushf and c_intr miss the CPU header visible in c_tsksw. getFLAGS loses upper flags. Adding full CpuH twice brought macro redefinitions.",
+    "X00819": "TSS and deferred debug delivery share the pending flag. DR6 is not a delivery queue.",
+    "X01351": "Unwind releases the current top frame without jumping. Unsimulate changes control flow. Preserve ABI checking for completion.",
+    "X03118": "BIOS BOP 19 bypasses TerminateVDM. Authorize before device destruction. host_applClose alone is late and has other callers.",
+    "X05263": "The returned key survives queue reset only after a successful prepend. BIOS join needs scan, VK and enhanced state, not just a history-ring entry.",
+    "X05634": "Text work can remain pending after guest dirt clears. The DIB depth and flush counters cannot represent this state."
+  },
+  "consolidated": {
+    "X08277": "Only host_sigio_event consumes the declaration. Consolidate into X08278, no effective lines removed."
+  }
+}

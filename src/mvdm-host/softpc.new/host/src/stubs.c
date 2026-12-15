@@ -366,10 +366,9 @@ GLOBAL void sas_loadw IFN2(sys_addr, addr, word *, val)
     *val = sas_w_at(addr);
 }
 
-extern void DspServiceTransfer(void);
-#line 367
 GLOBAL void host_sigio_event IPT0()
 {
+    extern void DspServiceTransfer(void);
     DspServiceTransfer();
 #line 369
 }

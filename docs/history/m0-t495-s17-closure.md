@@ -672,3 +672,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P164
 
 [DSP helpers](../etc/evidence/t495-s17-p164.md) precede their callers without forward declarations. Effective 1810 / 8461. Assets 513FB5EB, 1079 units and six files since P157 Full.
+
+## Reopened P165
+
+[SIGIO declaration and call](../etc/evidence/t495-s17-p165.md) share one insertion. Effective 1809 / 8461. Assets 71F50886, 1079 units and seven files since P157 Full.

@@ -3604,3 +3604,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T495 S17 P162](evidence/t495-s17-p162.md) reviews 166 C-VID template differences.
 - [T495 S17 P163](evidence/t495-s17-p163.md) checks redirector name boundaries.
 - [T495 S17 P164](evidence/t495-s17-p164.md) reviews CPU bindings and DSP ordering.
+- [T495 S17 P165](evidence/t495-s17-p165.md) scopes the SIGIO service declaration.
