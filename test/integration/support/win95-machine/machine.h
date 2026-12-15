@@ -45,7 +45,7 @@ void run_jft_vxd(machine_bytes payload);
 void run_nlsset(machine_bytes payload);
 void run_pehook(machine_bytes payload);
 void run_rmm_unit(machine_bytes payload);
-void run_pdb_unit(machine_bytes payload);
+void run_pdb_unit(machine_bytes payload, int merged);
 void run_krnl_unit(machine_bytes payload);
 void run_compat(machine_bytes payload, machine_bytes offsets, machine_bytes ntio);
 void run_krnl(machine_bytes payload, int argc, wchar_t **argv);

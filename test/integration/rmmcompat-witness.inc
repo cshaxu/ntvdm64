@@ -8,13 +8,20 @@ xor ax,ax
 mov es,ax
 xor di,di
 mov ax,1684h
+%ifdef W9XCORE
+mov bx,7fe3h
+%else
 mov bx,7fe1h
+%endif
 int 2fh
 mov ax,es
 or ax,di
 jz .rmm_missing
 mov [ss:bp-4],di
 mov [ss:bp-2],es
+%ifdef W9XCORE
+mov eax,7fe1h
+%endif
 call far [ss:bp-4]
 mov [ss:bp-12],ax
 mov [ss:bp-10],bx
