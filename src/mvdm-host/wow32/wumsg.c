@@ -1531,10 +1531,7 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
         if (!l)
             err = GetLastError();
 
-        if (l) {
-            postConversion.Count = 0; /* Receiver/ACK owns transferred pairs. */
-            mpex.ddePostPacked = FALSE;
-        }
+        if (l) mpex.ddePostConversion = NULL; /* Receiver/ACK owns the post. */
 
 #line 1465
         mpex.lReturn = l;
@@ -1576,7 +1573,7 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
     } __finally {
         DWORD error = GetLastError();
         __try {
-            __try {
+            if (mpex.ddePostConversion) __try {
                 if (mpex.ddePostPacked)
                     FreeDDElParam(mpex.Parm16.WndProc.wMsg, mpex.lParam);
             } __finally {

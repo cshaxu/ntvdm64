@@ -1,0 +1,745 @@
+{
+  "base": "873df28c18d7eb4b64e7e1147dcbf9a9a320d542",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1584,
+    "held": 212,
+    "verify": 11
+  },
+  "effective": [
+    1807,
+    8436
+  ],
+  "physical": [
+    3085,
+    33075
+  ],
+  "withTemplates": [
+    3343,
+    34364
+  ],
+  "controls": {
+    "dpmiint386": {
+      "old": [
+        5942,
+        "58f1bf020045f6361a371dd134b0855c8942c21245ba611c81c1e21626578764",
+        "fa4dc408b7a3780ed5114149bb455d343686d73a5a8ba555acc103d6a707f3e6"
+      ],
+      "candidate": [
+        5946,
+        "fa89385756007b4de15bc2998d2b7cff35f08bbb5d99eb37ac12082a1f41141b",
+        "da3e128b868011c990112c71ff6817f92f7aceb23a60d334c8170d31b6ef1962"
+      ]
+    },
+    "dpmiint486": {
+      "old": [
+        5942,
+        "58f1bf020045f6361a371dd134b0855c8942c21245ba611c81c1e21626578764",
+        "fa4dc408b7a3780ed5114149bb455d343686d73a5a8ba555acc103d6a707f3e6"
+      ],
+      "candidate": [
+        5946,
+        "fa89385756007b4de15bc2998d2b7cff35f08bbb5d99eb37ac12082a1f41141b",
+        "da3e128b868011c990112c71ff6817f92f7aceb23a60d334c8170d31b6ef1962"
+      ]
+    },
+    "wumsg486": {
+      "old": [
+        5642,
+        "04778f2687e89cd21d4a139f142e7833e4c70cdbf1d435b3b0c1768338321444",
+        "5e96ac140e9f96422c31263221cfb302d9473c33e38957c355a36f4071d95185"
+      ],
+      "candidate": [
+        5659,
+        "5fb254997c50689377dc95140cef6af2edaf2f5ec32b9e58ace1572bb6fa1601",
+        "82d39461a3d535eaa437bb402d282e5e437a7372c57910619165ac8b64808381"
+      ]
+    },
+    "drawtext486": {
+      "old": [
+        8358,
+        "4ed71beca4dfa541f87a46dbecfbabe2390e5ab3c6f70cb1f7fc1502b90f0d14",
+        "b24dc0e80f3d31f0787ff6b34b29380ee391f0e6b76caca7d551538bd201002b"
+      ],
+      "candidate": [
+        8358,
+        "4ed71beca4dfa541f87a46dbecfbabe2390e5ab3c6f70cb1f7fc1502b90f0d14",
+        "8115b627f3d00ec3866a675d06af76a646996e76ec1f1c84c658b59c719a583a"
+      ]
+    },
+    "chartran486": {
+      "old": [
+        1698,
+        "35a7ff5c1ff9faafca076f1aa2af1f3658e02ab82c58dae9c2b4130e82137920",
+        "f2144c76c53f51aae06d624288dfc1350581f25842f0aa1cfe700282a0662a55"
+      ],
+      "candidate": [
+        1696,
+        "a2e5581e3038b48ed78142179c0f30494875bbd36165b1b3cadd0131bbddcc6e",
+        "32c1f1cb02d761287461cfe3b6b5cf81e1c6bc191c8a2629fe461cde3d3fb7a5"
+      ]
+    }
+  },
+  "checks": {
+    "src/mvdm-host/dpmi32/dpmiint.c": "da3e128b868011c990112c71ff6817f92f7aceb23a60d334c8170d31b6ef1962",
+    "src/mvdm-host/wow32/wumsg.c": "82d39461a3d535eaa437bb402d282e5e437a7372c57910619165ac8b64808381",
+    "src/non-mvdm/windows/core/ntuser/rtl/drawtext.c": "8115b627f3d00ec3866a675d06af76a646996e76ec1f1c84c658b59c719a583a",
+    "src/non-mvdm/windows/core/ntuser/rtl/chartran.c": "32c1f1cb02d761287461cfe3b6b5cf81e1c6bc191c8a2629fe461cde3d3fb7a5",
+    "test/integration/ccpu/ccpu_monitor_boundary_fixture.c": "8a3b0fdeb80a9cae71f1129f3d1b9ccb3247728c64d950225febe3e7729fd9e9",
+    "test/mvdm-host/wow32/wow_dde_alias_fixture.c": "a4e2b20d647596ef11ca83e1fe15c5d7748b4c257b8725f71e5b412355241de3",
+    "test/support/unit/verify-native-contracts.mjs": "e4c33635070e7aadc241f884e2ec06ab15bfdf3f18531cc6f33f5fce04cbdb24",
+    "test/integration/wow-controls/wow_control_draw_state_fixture.c": "c544dc39f69f2bdb41863afea9d54051cdce6bb0eda99a009eeb2fb24798ef02"
+  },
+  "packageId": "8991D0EE-1DB4-4123-8DFA-7923A2E58ABF",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "054E366057275EA1E3DB9D40FA3D574FB18EA8421A6BF3751C194A9E6188E410"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "91D4B8674DBB12D77F1DF9DD3EA273E948EFA0F12E4179A47FB4F7FCE5B03673"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "49191A3ADD20E9130A91C62DF2D8F9436BA0AEB49EC765249F58E0CD2AB4BB66"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "A2D113DFD9965CDB0651ECFEBD9FF9CC3CFEF7F1280F13FADBC61F1B1158E010"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "CA0A4075DF3E01B702B4C83AC7627F73D8247D5CE4D62C006116625395ECB639"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "6A029A2EEFDD89923C075BD5F5950166C477363CF27ABAB76F14C41B3188931E"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "9B7BB19AC7BE66326E0AFF6C5A1E28E12BC1F79E931AB73DE88B8ECA51150890"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "1ED88294AB55C4A0E5F0421EFFFFC4AA1121CB5FB4CD3846FBBDA5C80DF767CE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "943D826F4914E9CF8B9D7F7C5DF18CB3DAAD9389C50848C38B5FECBFDFF60A05"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "7486A838E640B93801BADC1B05079F5AAAC7F02E2F7C412F55F54C5694C70E76"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "8DB762BEB53CD8CF851A20C691598AB965D77559AA19E9E047ABD521874FA997"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "9077CDBB73598DDE56F96F2AB64F668DA8F6C7B7C05EF430BF94E1E473A4F4E9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "D7E49986B1B7B863FCFF5228DE778D4D1829737A0D55ED6AD8B5DF76CDC87B97"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "E229BB8C8F08D19D42FE2C6FA6F0271995D3C247B25C23BB3BE1B62D6B1BD36D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "E229BB8C8F08D19D42FE2C6FA6F0271995D3C247B25C23BB3BE1B62D6B1BD36D"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 9,
+      "executionMs": 2471,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2652
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 12455,
+      "preparationMs": 15401,
+      "executionMs": 21223,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 49289
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 31280,
+      "preparationMs": 4,
+      "executionMs": 33881,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 65322
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 58462,
+      "preparationMs": 130,
+      "executionMs": 29869,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 88620
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 54860,
+      "preparationMs": 49,
+      "executionMs": 46204,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "32CD376F8C2BC0A2D5AD1AE7CC366245D493487F4497C91580AC1C0385DD31A6"
+      },
+      "elapsedMs": 101279
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9548,
+      "preparationMs": 8170,
+      "executionMs": 14609,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 32485
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 53152,
+      "preparationMs": 50,
+      "executionMs": 7242,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 60612
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 17147,
+      "preparationMs": 11,
+      "executionMs": 12385,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "7E09059F044359E9685EB202F7F415DED6C0EF140BFA88A0F1E9AAF95CE05679"
+      },
+      "elapsedMs": 29736
+    }
+  ],
+  "boundaries": {
+    "X00207": "Dispatch DX only on register opcodes. Immediate IN and OUT consume the code byte and never require DX.",
+    "X07271": "Clear the conversion pointer after native success. Only a still-owned conversion releases a packed packet and rolls back aliases. Private fallback does not transfer them.",
+    "X07272": "Clear the conversion pointer after native success. Only a still-owned conversion releases a packed packet and rolls back aliases. Private fallback does not transfer them.",
+    "X08142": "Copy exactly the 12-byte x86 LARGE_STRING prefix. Preserve independent upper-word clearing for the 16-byte descriptor.",
+    "X08174": "Delete the unused system font charset write. Preserve the edit GDI call and the XP diagnostic position.",
+    "X00956": "experiment. Reset handling must clear pending. Replay reset between restoring the debug context and fetching the first instruction. Drop only the resume latch clear and compare event counts.",
+    "X01101": "experiment. VM memory has real owners. Compare transfer without the explicit context under two owners with active native child, inactive owner and zero-length endpoints.",
+    "X01750": "experiment. Record the live CPU private provider before and after rebind and exercise CPL and overwrite callbacks. Test a reduced binding against both providers.",
+    "X03004": "experiment. Replay original mode predicates with the actual VGA dirty callback and VDD mode transitions. Compare scale and geometry on paint, offscreen and skipped exits without direct mutation.",
+    "X03005": "experiment. Replay original mode predicates with the actual VGA dirty callback and VDD mode transitions. Compare scale and geometry on paint, offscreen and skipped exits without direct mutation.",
+    "X05026": "experiment. XP unmasks exceptions. Compare clear-only with remasking across native callback return and guest FLDCW using observed host control word changes and guest status.",
+    "X08203": "experiment. Keep IRQ5 correction. Trace real delayed releases for a combined producer. Only compare single-line narrowing if the public mask and cascade contract are preserved.",
+    "X05806": "experiment. Compare current versus shared local-mode predicate on fullscreen switch, pending text and mode-change gates. Verify palette and frame order before shrinking provider.",
+    "X05948": "experiment. Exercise INT33 resets under two real instances with different X ranges but identical Y. Omit only the width refresh and compare F4, F7 and reported position.",
+    "X08235": "experiment. Trace DMA service during backpressure, auto-init and pending close. Remove one state guard per replay and compare bytes, IRQs and cancellation.",
+    "X07325": "held. No current runtime caller of the CSR bounds check identified. Reopen on a linked caller or an owner decision to retire the capture entry, not another stand-alone probe.",
+    "X07326": "held. No current runtime caller of the CSR bounds check identified. Reopen on a linked caller or an owner decision to retire the capture entry, not another stand-alone probe.",
+    "X07327": "held. Kernel probe has only fixture ownership. Reopen on a production owner or explicit fixture retirement.",
+    "X07385": "proven. The XP fragment stops inside Init. Restoring the full surrounding block also imports the unselected storage-medium chain and missing clipboard dependencies. Current production links descriptor conversions.",
+    "X08329": "candidate. The standalone closing directive fails. Restoring both XP directives gives identical time-normalized objects in both selected builds. Verify boundary attribution and retained diagnostics before shipping."
+  },
+  "openReview": {
+    "X00956": [
+      "experiment",
+      "Reset handling must clear pending. Replay reset between restoring the debug context and fetching the first instruction. Drop only the resume latch clear and compare event counts."
+    ],
+    "X01101": [
+      "experiment",
+      "VM memory has real owners. Compare transfer without the explicit context under two owners with active native child, inactive owner and zero-length endpoints."
+    ],
+    "X01750": [
+      "experiment",
+      "Record the live CPU private provider before and after rebind and exercise CPL and overwrite callbacks. Test a reduced binding against both providers."
+    ],
+    "X03004": [
+      "experiment",
+      "Replay original mode predicates with the actual VGA dirty callback and VDD mode transitions. Compare scale and geometry on paint, offscreen and skipped exits without direct mutation."
+    ],
+    "X03005": [
+      "experiment",
+      "Replay original mode predicates with the actual VGA dirty callback and VDD mode transitions. Compare scale and geometry on paint, offscreen and skipped exits without direct mutation."
+    ],
+    "X05026": [
+      "experiment",
+      "XP unmasks exceptions. Compare clear-only with remasking across native callback return and guest FLDCW using observed host control word changes and guest status."
+    ],
+    "X08203": [
+      "experiment",
+      "Keep IRQ5 correction. Trace real delayed releases for a combined producer. Only compare single-line narrowing if the public mask and cascade contract are preserved."
+    ],
+    "X05806": [
+      "experiment",
+      "Compare current versus shared local-mode predicate on fullscreen switch, pending text and mode-change gates. Verify palette and frame order before shrinking provider."
+    ],
+    "X05948": [
+      "experiment",
+      "Exercise INT33 resets under two real instances with different X ranges but identical Y. Omit only the width refresh and compare F4, F7 and reported position."
+    ],
+    "X08235": [
+      "experiment",
+      "Trace DMA service during backpressure, auto-init and pending close. Remove one state guard per replay and compare bytes, IRQs and cancellation."
+    ],
+    "X07325": [
+      "held",
+      "No current runtime caller of the CSR bounds check identified. Reopen on a linked caller or an owner decision to retire the capture entry, not another stand-alone probe."
+    ],
+    "X07326": [
+      "held",
+      "No current runtime caller of the CSR bounds check identified. Reopen on a linked caller or an owner decision to retire the capture entry, not another stand-alone probe."
+    ],
+    "X07327": [
+      "held",
+      "Kernel probe has only fixture ownership. Reopen on a production owner or explicit fixture retirement."
+    ],
+    "X07385": [
+      "proven",
+      "The XP fragment stops inside Init. Restoring the full surrounding block also imports the unselected storage-medium chain and missing clipboard dependencies. Current production links descriptor conversions."
+    ],
+    "X08329": [
+      "candidate",
+      "The standalone closing directive fails. Restoring both XP directives gives identical time-normalized objects in both selected builds. Verify boundary attribution and retained diagnostics before shipping."
+    ]
+  },
+  "selection": {
+    "X07385current": [
+      0,
+      [],
+      []
+    ],
+    "X07385fragment": [
+      2,
+      [
+        "thoputil.cxx(4337): error C2143: syntax error: missing ')' before '{'",
+        "thoputil.cxx(4412): error C2059: syntax error: 'string'"
+      ],
+      []
+    ],
+    "X07385whole": [
+      2,
+      [
+        "thoputil.cxx(3061): error C2065: 'g_cfObjectDescriptor': undeclared identifier",
+        "thoputil.cxx(3061): error C2065: 'g_cfLinkSourceDescriptor': undeclared identifier"
+      ],
+      []
+    ],
+    "X08329current": [
+      0,
+      [],
+      [
+        "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+      ]
+    ],
+    "X08329fragment": [
+      2,
+      [
+        "draw.c(784): fatal error C1020: unexpected #endif"
+      ],
+      []
+    ],
+    "X08329paired": [
+      0,
+      [],
+      [
+        "087 00000000 SECT26 notype ()    External     | _RealDrawFrameControl@16"
+      ]
+    ],
+    "X08329wrapper": [
+      2,
+      [
+        "draw.c(763): error C2146: syntax error: missing ';' before identifier 'bRet'",
+        "draw.c(763): error C2037: left of 'pfnDrawFrameControl' specifies undefined struct/union 'tagUSERAPIHOOK'"
+      ],
+      []
+    ]
+  },
+  "paired": {
+    "wow32current": [
+      "961016f3a8695b0784aeaf41d9fce5e34037ed298d16f548f9ba227d94b6d8e2",
+      16501
+    ],
+    "wow32paired": [
+      "961016f3a8695b0784aeaf41d9fce5e34037ed298d16f548f9ba227d94b6d8e2",
+      16501
+    ],
+    "call-boundaries-nativecurrent": [
+      "ccf69deefade54df404514555c3aa02d6f3aabe7c2d0a35f42a8c12e0b736225",
+      16246
+    ],
+    "call-boundaries-nativepaired": [
+      "ccf69deefade54df404514555c3aa02d6f3aabe7c2d0a35f42a8c12e0b736225",
+      16246
+    ],
+    "current": [
+      "@@ -724,46 +724 @@ BOOL DrawScrollArrow(",
+      "@@ -784 +739 @@ BOOL RealDrawFrameControl("
+    ],
+    "paired": [
+      "@@ -724,34 +724 @@ BOOL DrawScrollArrow(",
+      "@@ -759,11 +726 @@ BOOL DrawFrameControl("
+    ]
+  },
+  "dde": {
+    "old": [
+      0,
+      "cases=28 errors=0"
+    ],
+    "candidate": [
+      0,
+      "cases=28 errors=0"
+    ],
+    "noTransfer": [
+      1,
+      "cases=28 errors=6"
+    ],
+    "badFallback": [
+      1,
+      "cases=28 errors=3"
+    ]
+  },
+  "monitor": {
+    "spc386": {
+      "passed": 62,
+      "181": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "189": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "190": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "191": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23"
+    },
+    "spc486": {
+      "passed": 62,
+      "181": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "189": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "190": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23",
+      "191": "37698EA2BD730A12A96C62C8E908C01B1854341533202EE278CB5C5AD6732F23"
+    }
+  },
+  "wow": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 21308,
+        "exit": 0,
+        "started": "2026-12-15T03:25:02.251Z",
+        "sha256": "CD0FA0B7BA178E117A81E4693531C3607B4BA14833FC4CCED3461B0F19495AFD"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 26168,
+        "exit": 0,
+        "started": "2026-12-15T03:25:02.468Z",
+        "sha256": "909686EE2E84101B23B832F1DE0C9861E1C21B0AFC32044C447F582BD83C0E01"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 24004,
+        "exit": 0,
+        "started": "2026-12-15T03:25:03.229Z",
+        "sha256": "9A09A368AA35A3B49BEA41BABBA5FD5CC911A40597EC7CBE138B1CDAB921BA45"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 14712,
+        "exit": 0,
+        "started": "2026-12-15T03:25:03.426Z",
+        "sha256": "6DA959D1B107423F8F09861553A327D194B2FB8090AF1302210F8372D02AECFD"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 9548,
+        "exit": 0,
+        "started": "2026-12-15T03:25:03.611Z",
+        "sha256": "7A3EF1AB02FCEF94055B8A2E4991C0C493A962F0BDDFCAC7B65AAD7D90704A4E"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 30188,
+        "exit": 0,
+        "started": "2026-12-15T03:25:03.842Z",
+        "sha256": "05854D05B053069DAFC90444D0FF2209E7CB5A0BC06017E15B0FA98BADF4F451"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 31500,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.036Z",
+        "sha256": "A07B9D7F8D509C92350FEE081D97FDDE558C67A9DEBE49D96CE3D9EACFC34AD2"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 28260,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.211Z",
+        "sha256": "0E96050B3130C7503472302B90B5638A29752F8C23D628329A49FB0AAD0AE6FB"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 6276,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.357Z",
+        "sha256": "94B2F04CE00B117117FFA4E4FC6F10095FE3671A8589B30F0E93291042B545BA"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 17544,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.550Z",
+        "sha256": "B23A031AAD3306768369D32E4CE60D861F975757EA5333BB63053E8CF5EEE63F"
+      },
+      {
+        "name": "wow_default_native_fixture",
+        "pid": 752,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.719Z",
+        "sha256": "23B8AB4BBCE64FF3DCF95BD6745A925450884C8B8C3D1109FB533475D64C7B17"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 12044,
+        "exit": 0,
+        "started": "2026-12-15T03:25:05.935Z",
+        "sha256": "3D42D54E5829F501C80DCBBB248428C3EAC5B18B517F34D3FE52FE16DED104CB"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 27940,
+        "exit": 0,
+        "started": "2026-12-15T03:25:06.120Z",
+        "sha256": "BD55C9AFF2E6960FE6B40D0792BDD925C02FA5BA108F87206C550064AB6A5592"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 20836,
+        "exit": 0,
+        "started": "2026-12-15T03:25:06.274Z",
+        "sha256": "32523F7A16FC1236B228BAAE3794A4F29A1841BDCAE7CAB86B6334F4E03F4012"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 30812,
+        "exit": 0,
+        "started": "2026-12-15T03:25:06.458Z",
+        "sha256": "00AD82285ABAF5A5DCE5D1213160807257F6BD67EEEEF61163840F7DDE4FAB0B"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 27872,
+        "exit": 0,
+        "started": "2026-12-15T03:25:07.203Z",
+        "sha256": "DDE1ECB298EE12F4461AE409EC70608EA282EBF0DE76018FF914E1620E85D0F7"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 8980,
+        "exit": 0,
+        "started": "2026-12-15T03:25:07.405Z",
+        "sha256": "C1051CC7C8AA75DC64D103BA6EF684ED018F84FA8C0895072AFA3099360BEDFD"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 30212,
+        "exit": 0,
+        "started": "2026-12-15T03:25:07.637Z",
+        "sha256": "91FC21876A1138C0BDE1F5810D9A6E4D70D7EAB19B5B839F0DED9FEABE45732B"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 25824,
+        "exit": 0,
+        "started": "2026-12-15T03:25:07.927Z",
+        "sha256": "EF4CB731200D95FA18D4EBD6A67CC892BB38A9AA0E8214EE840E5449732BD19B"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 30364,
+        "exit": 0,
+        "started": "2026-12-15T03:25:08.685Z",
+        "sha256": "756108B6167E2CFE323D8980E03D01613B6AC884159CFEA60DF077848E1546A9"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 708,
+        "exit": 0,
+        "started": "2026-12-15T03:25:08.864Z",
+        "sha256": "626B50FA5E58642DE571B742A3D89B1A7EFAB2F6465AEC5890293A12FEFC807C"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 5984,
+        "exit": 0,
+        "started": "2026-12-15T03:25:09.187Z",
+        "sha256": "865CC3057FA77324764D4DC87C3AD4D1E4EAF08E096D434114B0333FBB9422A4"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 30112,
+        "exit": 0,
+        "started": "2026-12-15T03:25:09.410Z",
+        "sha256": "A576DF75F391787D14F0A0CD4887FCD73F1CC5E5B2E5FC0824399618CEBBE7DB"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 12064,
+        "exit": 0,
+        "started": "2026-12-15T03:25:09.592Z",
+        "sha256": "9C8A7433742B1272AD07175E59210DD973283DABE26E480A8285F496872B0529"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 25592,
+        "exit": 0,
+        "started": "2026-12-15T03:25:09.998Z",
+        "sha256": "06EB45B384F0C8D0A071B42B95A278228774F79BA7D10119F087C1E6BFCA9875"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 26732,
+        "exit": 0,
+        "started": "2026-12-15T03:25:10.266Z",
+        "sha256": "D3CBEBD06222E11E876B8D0FFEEDD46F20246F65007889A75590AAECA4B151EC"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 14400,
+        "exit": 0,
+        "started": "2026-12-15T03:25:10.459Z",
+        "sha256": "93929C7CB55E56B3F9E81AB691BEAA86293F7803811FD1FA44AE736F65FAEE7E"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 28828,
+        "exit": 0,
+        "started": "2026-12-15T03:25:10.675Z",
+        "sha256": "650B37BCE940652A2441810AEE9CB5F38EA376A218129F79E09B1545D5E7B0F6"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 25728,
+        "exit": 0,
+        "started": "2026-12-15T03:25:11.537Z",
+        "sha256": "F2505109E7D317BBFA446E98BD82D2232E207D8A6C9FC7775555750936D89632"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 4352,
+        "exit": 0,
+        "started": "2026-12-15T03:25:11.797Z",
+        "sha256": "D534D9F0FF5A7B0F0FE29A79B5BC1649574FC3EB335615530A506EF8287437DC"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 30660,
+        "exit": 0,
+        "started": "2026-12-15T03:25:12.738Z",
+        "sha256": "AE1519AE8650E0DDC63B53B5BAC59D0E03675309E473FA298120C1A6FE683E07"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 25704,
+        "exit": 0,
+        "started": "2026-12-15T03:25:12.897Z",
+        "sha256": "644771CC08184EB2E21DA51EC72463C5C3E7841672C91FC31857FF3A5C30A6C8"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 31704,
+        "exit": 0,
+        "started": "2026-12-15T03:25:13.109Z",
+        "sha256": "A907693AA298575A982E71260A7262695D857B9286F0867B36F7E518E3382753"
+      },
+      {
+        "name": "wow_dialog_template_fixture",
+        "pid": 3128,
+        "exit": 0,
+        "started": "2026-12-15T03:25:13.352Z",
+        "sha256": "5C19117D1EDEB8115072444078CC1CE55C301212E5F9934242738678D888A29D"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 12008,
+        "exit": 0,
+        "started": "2026-12-15T03:25:13.496Z",
+        "sha256": "DD4D0C1E3FDA56C4EFBE03231E2BF8920595A46CA2408AD40D85900ECBED9F4C"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 11224,
+        "exit": 0,
+        "started": "2026-12-15T03:25:13.695Z",
+        "sha256": "A5B05A830748BF6FCDBD5A9D76018B9A9369A5FFA5336465618EFFB0241BFF0E"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 31272,
+        "exit": 0,
+        "started": "2026-12-15T03:25:13.880Z",
+        "sha256": "707820BD3F651AFC0B0FFC3BDF5EC072FC3758F6AC17A29343AFEC402438C310"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 8364,
+        "exit": 0,
+        "started": "2026-12-15T03:25:14.060Z",
+        "sha256": "0DA1127EC822CB94B46073681CAA66C3C3912A15785265034A1693CA014D876C"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 1920,
+        "exit": 0,
+        "started": "2026-12-15T03:25:14.222Z",
+        "sha256": "2AC8EC2F2D85A2B78A96CFDF16AF996B9C0B4BE3E708C94F41B0D610454B0E8E"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 4896,
+        "exit": 0,
+        "started": "2026-12-15T03:25:14.372Z",
+        "sha256": "05E64BCF8795DF3ECD359997ED5C3587D02D202193E3AE67F35F810ABEE786F7"
+      }
+    ]
+  }
+}

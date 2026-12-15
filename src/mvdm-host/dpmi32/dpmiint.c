@@ -1297,12 +1297,10 @@ Return Value:
         case 0xe4: case 0xe5: case 0xe6: case 0xe7:
         case 0xec: case 0xed: case 0xee: case 0xef:
         {
-            ULONG Port = getDX(), Value;
-            if (Opcode < 0xe8) {
-                if (!DpmiNextCodeByte(Offset, &Length, pCode))
-                    return FALSE;
-                Port = pCode[0];
-            }
+            ULONG Port, Value;
+            if (Opcode >= 0xe8) Port = getDX();
+            else if (DpmiNextCodeByte(Offset, &Length, pCode)) Port = pCode[0];
+            else return FALSE;
             switch (Opcode & 3) {
             case 0: IN8(&Value, Port); setAL((UCHAR)Value); break;
             case 1:

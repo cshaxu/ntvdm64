@@ -701,6 +701,8 @@ static int dpmi_scalar_matrix(void)
             static const UCHAR extra[]={0x26,0x36,0x3e,0x64,0x65,0xf2,0xf3,0x2e};
             code[n++]=extra[k];
         }
+        /* An immediate port must win over DX. DX opcodes ignore the high word. */
+        CCPU_GR[2]=k<4 ? 0x82 : 0x10080;
         code[n++]=opcodes[k]; if(k<4) code[n++]=0x80;
         dpmi_escape_ip=0x1000+n;
         code[n++]=0xd6;code[n++]=0xfe;
@@ -714,7 +716,7 @@ static int dpmi_scalar_matrix(void)
         mask=width==4 ? 0xffffffffu : width==2 ? 0xffff : 0xff;
         expected=(k&2) ? (0x12345678&mask) :
             (width==4 ? 0xc33ca55a : width==2 ? 0x1234a55a : 0x123456a5);
-        ok=!dpmi_declines && test_fault==1 && !scalar_bad &&
+        ok=!dpmi_declines && test_fault==1 && !scalar_bad && CCPU_GR[2]==(k<4 ? 0x82 : 0x10080) &&
             scalar_calls==expected_calls && scalar_width==(width==1 ? 1 : 2) &&
             ((k&2) ? scalar_value : c_getEAX())==expected &&
             (c_getEFLAGS()&0xed7)==0xed7 && dpmi_completed_traps==1 &&

@@ -45,6 +45,7 @@ typedef struct _MSGPARAMEX {
     PARM16 Parm16;
     LONG lParam;
     BOOL ddePostPacked;
+    PDDECONVERSION ddePostConversion;
     LONG uParam;
     struct { DWORD ownershipFlags; } MsgBuffer[1];
 } MSGPARAMEX, *LPMSGPARAMEX;
@@ -497,6 +498,13 @@ int __cdecl main(void)
             conversion.Count = 0;
             info.Msg = WM_DDE_POKE; info.Flags = DDE_PACKET;
             CHECK("post-cancel-track", DDETrackhandle(&conversion, 1, 2, 33, H(134), &info));
+            /* A successful post transfers both resources even if unthunking unwinds. */
+            SetLastError(ERROR_ACCESS_DENIED);
+            W32CancelDDEPost(&message, &conversion);
+            CHECK("post-transfer-retained", conversion.Count == 1 && marked[33] &&
+                packet_frees == old_packets && native_frees == old_native + 2);
+            CHECK("post-transfer-error", GetLastError() == ERROR_ACCESS_DENIED);
+            message.ddePostConversion = &conversion;
             SetLastError(ERROR_ACCESS_DENIED);
             W32CancelDDEPost(&message, &conversion);
             CHECK("post-cancel-error-preserved", GetLastError() == ERROR_ACCESS_DENIED);

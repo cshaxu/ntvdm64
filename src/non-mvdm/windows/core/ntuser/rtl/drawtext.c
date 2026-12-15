@@ -1191,7 +1191,7 @@ BOOL DT_InitDrawTextInfo(
 #ifdef _USERK_
 #error Unsupported original non-client branch
 #else
-      tm.tmCharSet = gpsi->tmSysFont.tmCharSet; /* DIVERGENCE: captured SYSTEM_FONT metrics. */
+#line 1195
 #endif // _USERK_
   }
 

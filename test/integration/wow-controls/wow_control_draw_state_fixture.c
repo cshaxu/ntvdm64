@@ -121,6 +121,12 @@ static void check_tab_text(HDC dc, wow_edit_context *context)
     CHECK(original_draw_text(dc, text, 3, &local, DT_CALCRECT | DT_EXPANDTABS) ==
           native_draw(dc, text, 3, &system, DT_CALCRECT | DT_EXPANDTABS));
     CHECK(EqualRect(&local, &system));
+    local = system = (RECT){0,0,80,40};
+    CHECK(original_draw_text(dc, text, 3, &local, DT_CALCRECT | DT_INTERNAL) == height);
+    context->tmSysFont.tmCharSet ^= 0xff;
+    CHECK(original_draw_text(dc, text, 3, &system, DT_CALCRECT | DT_INTERNAL) == height);
+    context->tmSysFont.tmCharSet ^= 0xff;
+    CHECK(EqualRect(&local, &system));
 }
 static BOOL CALLBACK paint(HDC dc, LPARAM data, WPARAM parameter, int width, int height)
 {

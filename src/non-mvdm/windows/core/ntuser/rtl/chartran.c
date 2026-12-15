@@ -20,10 +20,7 @@ C_ASSERT(FIELD_OFFSET(LARGE_STRING, Buffer) == 8);
 void WINAPI wow_original_text_capture(wow_native_text_descriptor *target,
     const LARGE_STRING *source)
 {
-    target->length = source->Length;
-    target->maximum_length_and_ansi = source->MaximumLength |
-        (source->bAnsi ? 0x80000000u : 0);
-    target->buffer = (ULONG)(ULONG_PTR)source->Buffer;
+    CopyMemory(target, source, sizeof(*source));
     target->buffer_upper = 0;
 }
 #line 16

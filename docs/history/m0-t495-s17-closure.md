@@ -716,3 +716,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P175
 
 [C-VID parent lifetimes](../etc/evidence/t495-s17-p175.md) and 45 calls. Effective 1807 / 8445 unchanged. Audit only, four files since P167 Full.
+
+## Reopened P176
+
+[Four-file changes and decisions](../etc/evidence/t495-s17-p176.md). Effective 1807 / 8436 (-9 lines). Assets 8991D0EE, 1079 units and 164 targeted cases. Eight files since P167 Full.
