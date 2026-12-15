@@ -973,6 +973,11 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     wire=request();wire.action=1;
     dispatch();CHECK(observed_cf==0 && observed_ax==0 && wire.handle==7 && wire.taken==1);
     close_associated();
+    C_ASSERT(sizeof(LFN_REQUEST)==1156);
+    C_ASSERT(offsetof(LFN_REQUEST,path)==24);
+    C_ASSERT(offsetof(LFN_REQUEST,second_path)==548);
+    wire=request();wire.size--;
+    dispatch();CHECK(observed_cf==1 && observed_ax==ERROR_INVALID_PARAMETER && wire.error==observed_ax);
     wire=request();wire.version++;
     dispatch();CHECK(observed_cf==1 && observed_ax==87 && wire.error==87);
     wildcard_delete_contract(dispatch);
