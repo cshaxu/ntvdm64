@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T498 S2** — Windows 9x driver baseline and regression controls.
+**Active: M0 T498 S3** — DOS core lifetime and JFT ownership.
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -15,25 +15,30 @@ manual acceptance, including the S13 fresh-install and cold-boot scope.
 
 | Field | Scope |
 | --- | --- |
-| Identifier Mode | M0 T498 S2, Ordinary Mode, independent codex/win9x-drivers worktree. |
-| Parallel Task Reservation | M0 T497; active on main at 40a633e0d7, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
+| Identifier Mode | M0 T498 S3, Ordinary Mode, independent codex/win9x-drivers worktree. |
+| Parallel Task Reservation | M0 T497; active on main, [parallel scope](../proposals/proposal-code-architecture-performance-001.md), [admission evidence](../etc/evidence/t498-s1-admission.md). |
 | Candidate Proposal | [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md) |
-| Admission And Approval | Owner directed autonomous execution of the approved T498 sequence. S2 is the local baseline stage. |
-| Objective | Freeze all ten inputs, profile control flow and reproduce ABI and guest behavior before restructuring. |
-| Non-goals | No production edits, shared publication, guest installation changes or T497 work. |
-| Reference Baseline | S1 at 819ec713f4 and its tracked addon manifest. |
-| Files And ABI Surface | test/addon, evidence and status. DOS, VxD diagnostics, VDD requests, timing and JFT lifecycle. |
+| Admission And Approval | Owner directed autonomous execution. Admit DOS core only, starting with JFT resize. |
+| Objective | Simplify owner validation and resize, remove redundant state, retain resident and DOS lifetime guarantees. |
+| Non-goals | No merge, rename, host edits or shared installation changes. |
+| Reference Baseline | [S2 results](../etc/evidence/t498-s2-baseline.md), 4988ef53f7. |
+| Files And ABI Surface | compat95-sys, addon tests, branch release and manifest, evidence. Preserve registers, flags, interrupt chain and JFT tokens. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [architecture](../rules/ARCHITECTURE.md), [documents](../rules/DOCUMENT.md). |
-| Verification | node test/addon/verify-units.mjs --output-root build/t498-baseline3, driver comparisons, targeted guest tests, documentation governance, relative links and git diff --check. |
-| Expected Markers | Ten identities, stable byte comparisons, explicit CFG assumptions, positive and negative results by profile. |
-| Asset Needs | Cached toolchains, pinned Unicorn, tracked release and isolated guest copies. |
-| Reporting Requirements | Record commands, identities, missing coverage, limitations and baseline failures. |
-| Stop Conditions | Unexplained drift, unavailable guest inputs for the affected case, or unowned state. |
-| Exit Criteria | Reproducible S2 matrix and controls from the proposal before changing production logic. |
-| Original Owner Request | Execute the plan autonomously, reduce cyclomatic complexity and redundant layers while retaining behavior. |
-| Similar-Issue Sweep | Inspect all product pairs, diagnostic and Setup callers, private drives and lifecycle coverage. |
+| Verification | tools/build-addon.cmd, node test/addon/verify-units.mjs, verify-jft-migration.mjs, listing comparison, documentation checks and git diff --check. |
+| Expected Markers | Reduced peak complexity and resident state, correct failed migration and teardown, coherent addon identity. |
+| Asset Needs | S2 cached tools, immutable guest archive, isolated test stage. |
+| Reporting Requirements | Record CFG, bytes, stack, test evidence, publication scope and unresolved guest cases. |
+| Stop Conditions | Failed ownership, lifetime or ABI assertions. No unsupported guest certification. |
+| Exit Criteria | Complete S3 scope and targeted acceptance before S4. |
+| Original Owner Request | Simplify the driver internals and reduce unnecessary complexity before consolidating release images. |
+| Similar-Issue Sweep | Pool membership, MCB owner and extent, embedded table, shrink, reuse, rollback and exit. |
 
-[S2 baseline](../etc/evidence/t498-s2-baseline.md) covers three systems. 98 SE remains unverified.
+[JFT review](../etc/evidence/t498-s3-jft.md) records the smaller resident image and the Win98 sharing failure. S3 remains open for follow-up, IOS preflight and option lifetimes.
+
+## S2 Closure Record
+
+[Baseline and controls](../etc/evidence/t498-s2-baseline.md) delivered and
+remote-verified at 4988ef53f7. The owner confirmed the three-system scope of Windows 95, 98 and Me.
 
 ## S1 Closure Record
 

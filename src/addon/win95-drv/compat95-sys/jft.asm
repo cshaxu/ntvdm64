@@ -21,9 +21,144 @@ jft_resize:
  jae .normalized
  mov cx,20
 .normalized:
- mov [jft_want],cx
  mov dx,[es:32h]
- mov [jft_old_len],dx
+ call jft_identify
+ jc .foreign
+ cmp cx,dx
+ je .success
+ ja .grow
+ ; Only an arena table can shrink. Reject any live entry in its tail.
+ mov si,[jft_old_block]
+ lea di,[si+16]
+ add di,cx
+ sub dx,cx
+ xchg cx,dx
+ push es
+ push cs
+ pop es
+ mov al,0ffh
+ cld
+ repe scasb
+ pop es
+ mov cx,dx
+ jne .tail_live
+ cmp cx,20
+ je .embedded
+.resize_in_place:
+ mov [si+8],cx
+ mov [es:32h],cx
+ jmp .success
+.tail_live:
+ mov ax,4
+ jmp .finish
+.embedded:
+ push si
+ add si,16
+ mov di,18h
+ rep movsb
+ pop si
+ mov word [es:34h],18h
+ mov ax,es
+ mov [es:36h],ax
+ mov word [es:32h],20
+ call jft_free_block
+ jmp .success
+.grow:
+ ; Reuse capacity retained by a previous shrink before allocating.
+ mov si,[jft_old_block]
+ test si,si
+ jz .allocate
+ mov ax,[si]
+ sub ax,16
+ cmp ax,cx
+ jb .allocate
+ push cx
+ push es
+ push cs
+ pop es
+ lea di,[si+16]
+ add di,dx
+ sub cx,dx
+ mov al,0ffh
+ cld
+ rep stosb
+ pop es
+ pop cx
+ jmp .resize_in_place
+.allocate:
+ call jft_allocate
+ jc .finish
+ ; BP holds the replacement header across the register-saving DOS call.
+ mov bp,di
+ ; Copy the live entries and initialize only the new tail.
+ push cx
+ push ds
+ push es
+ mov dx,[es:32h]
+ lds si,[es:34h]
+ push cs
+ pop es
+ add di,16
+ mov cx,dx
+ cld
+ rep movsb
+ mov cx,[cs:bp+8]
+ sub cx,dx
+ mov al,0ffh
+ rep stosb
+ pop es
+ pop ds
+ pop cx
+ mov ax,[jft_old_dos]
+ test ax,ax
+ jz .publish
+ ; No PSP change until the old DOS block was successfully released.
+ call jft_release_dos
+ jnc .publish
+ push ax
+ mov si,bp
+ call jft_free_block
+ pop ax
+ jmp .finish
+.publish:
+ add bp,16
+ mov [es:34h],bp
+ mov ax,cs
+ mov [es:36h],ax
+ mov [es:32h],cx
+ mov si,[jft_old_block]
+ test si,si
+ jz .success
+ call jft_free_block
+.success:
+ xor ax,ax
+ jmp .finish
+.invalid:
+ mov ax,1
+ jmp .finish
+.foreign:
+ mov ax,8
+.finish:
+ mov byte [jft_busy],0
+ jmp .return
+.busy:
+ mov ax,5
+.return:
+ pop fs
+ pop es
+ pop ds
+ mov bp,sp
+ mov [ss:bp+28],ax
+ popad
+ popf
+ ; Return CF set exactly when AX contains a nonzero DOS error.
+ cmp ax,1
+ cmc
+ ret
+
+; BX=ES=PSP, CX=requested, DX=current. CF rejects unrecognized tables.
+; Only a verified arena block or DOS segment may be retired.
+jft_identify:
  mov word [jft_old_block],0
  mov word [jft_old_dos],0
  cmp dx,20
@@ -36,17 +171,16 @@ jft_resize:
  jne .foreign
  cmp dx,20
  jne .foreign
- jmp .identified
+ clc
+ ret
 .owned:
  push cs
  pop di
  cmp ax,di
- jne .dos_block
- cmp si,jft_pool+16
- jb .foreign
- cmp si,jft_pool_end
- jae .foreign
+ jne jft_check_dos
+ ; jft_find_block accepts only exact arena block starts.
  sub si,16
+ jc .foreign
  call jft_find_block
  jc .foreign
  cmp [si+2],bx
@@ -54,8 +188,13 @@ jft_resize:
  cmp [si+8],dx
  jne .foreign
  mov [jft_old_block],si
- jmp .identified
-.dos_block:
+ clc
+ ret
+.foreign:
+ stc
+ ret
+
+jft_check_dos:
  ; Original AH67 allocates a paragraph-aligned, PSP-owned MCB block.
  ; Unknown layouts retain their existing provider; never free by offset alone.
  test si,si
@@ -84,147 +223,10 @@ jft_resize:
  add ax,[fs:3]
  jc .foreign
  mov [jft_old_dos],di
-.identified:
- cmp cx,dx
- je .success
- ja .grow
- ; A truncated live entry must fail without changing either table.
- push ds
- lds si,[es:34h]
- add si,cx
- mov di,dx
- sub di,cx
-.tail:
- cmp byte [si],0ffh
- jne .tail_live
- inc si
- dec di
- jnz .tail
- pop ds
- cmp cx,20
- je .embedded
- mov si,[jft_old_block]
- mov [si+8],cx
- mov [es:32h],cx
- jmp .success
-.tail_live:
- pop ds
- mov ax,4
- jmp .finish
-.embedded:
- push ds
- lds si,[es:34h]
- mov di,18h
- mov cx,20
- cld
- rep movsb
- pop ds
- mov word [es:34h],18h
- mov ax,es
- mov [es:36h],ax
- mov word [es:32h],20
- mov si,[jft_old_block]
- call jft_free_block
- jmp .success
-.grow:
- ; Reuse capacity retained by a previous shrink before allocating.
- mov si,[jft_old_block]
- test si,si
- jz .allocate
- mov ax,[si]
- sub ax,16
- cmp ax,cx
- jb .allocate
- push es
- push cs
- pop es
- lea di,[si+16]
- add di,dx
- sub cx,dx
- mov al,0ffh
- cld
- rep stosb
- pop es
- mov cx,[jft_want]
- mov [si+8],cx
- mov [es:32h],cx
- jmp .success
-.allocate:
- call jft_allocate
- jc .finish
- mov [jft_new_block],di
- ; Fill first, then preserve exactly the existing JFT bytes (not SFT refs).
- push es
- push cs
- pop es
- push di
- add di,16
- mov cx,[jft_want]
- mov al,0ffh
- cld
- rep stosb
- pop di
- pop es
- push ds
- push es
- lds si,[es:34h]
- push cs
- pop es
- add di,16
- mov cx,[cs:jft_old_len]
- rep movsb
- pop es
- pop ds
- mov ax,[jft_old_dos]
- test ax,ax
- jz .publish
- ; No PSP change until the old DOS block was successfully released.
- call jft_release_dos
- jnc .publish
- push ax
- mov si,[jft_new_block]
- call jft_free_block
- pop ax
- jmp .finish
-.publish:
- mov di,[jft_new_block]
- add di,16
- mov [es:34h],di
- mov ax,cs
- mov [es:36h],ax
- mov ax,[jft_want]
- mov [es:32h],ax
- mov si,[jft_old_block]
- test si,si
- jz .success
- call jft_free_block
-.success:
- xor ax,ax
- jmp .finish
-.invalid:
- mov ax,1
- jmp .finish
-.foreign:
- mov ax,8
-.finish:
- mov byte [jft_busy],0
- jmp .return
-.busy:
- mov ax,5
-.return:
- pop fs
- pop es
- pop ds
- mov bp,sp
- mov [ss:bp+28],ax
- popad
- popf
- test ax,ax
- jz .ok
- stc
- ret
-.ok:
  clc
+ ret
+.foreign:
+ stc
  ret
 
 ; SI must be an actual block start, not merely a pointer inside the arena.
@@ -374,10 +376,7 @@ jft_busy db 0
 jft_active db 0
 align 2
 jft_old_dos dw 0
-jft_want dw 0
-jft_old_len dw 0
 jft_old_block dw 0
-jft_new_block dw 0
 align 16
 jft_pool:
  dw JFT_POOL_BYTES,0

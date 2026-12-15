@@ -68,7 +68,7 @@
     },
     {
       "name" : "jft.asm",
-      "sha256" : "AA668DECDD2D11676F62D847AD94996AE42FF92A41962FC01791248C6025C8A8"
+      "sha256" : "CD52108C9A4E57D7C66073CA98E4C72457DEE1E1DA48532F8DC3315929D58324"
     },
     {
       "name" : "xms.asm",
@@ -77,7 +77,7 @@
   ],
   "validation" : "Unused offline RMM provider removed; real Win95 default-profile startup and DOS prompt inheritance passed; no original guest instructions changed; known exit 1 retained"
 ,
-"sha256":"7A6A68626B51B718381C6442C00AAFF1C8EFACA57EE529FE7B26C697B5104DF9"}
+"sha256":"B0A7AFCAF488BB5F876307FF4B7510707394095B35C33C0131110DFC105A2FE5"}
 ,
 {
   "acceptance" : "candidate",

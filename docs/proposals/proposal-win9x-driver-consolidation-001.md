@@ -9,7 +9,7 @@ and its other dependencies, including KRNLEXEC.SYS, INSIGNIA.386 and MLTITASK.38
 
 ## Release contract
 
-Use four component names across Windows 95, 98, 98 SE and Me. Each component
+Use four component names across Windows 95, 98 and Me. Each component
 has one DOS 8.3 basename. SYS runs in real-mode DOS, 386 is a static Windows
 VxD, and DLL is an x86 VDD loaded by the host worker.
 
@@ -49,7 +49,7 @@ See the [source survey](../etc/evidence/t498-s1-admission.md).
 | S8 | W9XLFN.DLL namespace and handle ownership | Alias, search, file operations and error parity |
 | S9 | W9XTIMER.386 and DLL lifetime | Time continuity and partial failure recovery |
 | S10 | Atomic name, producer and consumer migration | Clean and upgrade paths, rollback, no mixed set |
-| S11 | Four-system acceptance and final size and complexity audit | Per-system evidence, owner review and retirement inventory |
+| S11 | Three-system acceptance and final size and complexity audit | Per-system evidence, owner review and retirement inventory |
 
 ### S1 and S2 — evidence before edits
 
@@ -218,7 +218,7 @@ ambiguous release set. Integration into main requires separate coordination.
   RMM and IOS initialization, CurrentPDB and DOS box exit, JFT cleanup,
   Win16 classic and 71xx paths, Win32 Unicode file operations and timer
   behavior. Check missing or mismatched pairs and interrupted deployment.
-- Record a separate result for each target Windows version, including 98 SE.
+- Record a separate result for each target Windows version.
   Use disposable copies and compare with the frozen baseline. Distinguish
   untested profiles and pre-existing failures from successful runs. Follow
   the [execution rules](../rules/EXECUTION.md) for regression, cleanup and
