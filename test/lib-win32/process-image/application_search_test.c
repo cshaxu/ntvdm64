@@ -46,6 +46,14 @@ int wmain(int argc,WCHAR **argv)
 {
     WCHAR root[MAX_PATH],cwd[MAX_PATH],first[MAX_PATH],second[MAX_PATH];
     WCHAR paths[MAX_PATH*3],explicit_path[MAX_PATH],drive_relative[40],output[MAX_PATH],tiny[2];
+    static WCHAR boundary[32768];
+    search_scope limit={0};
+    wmemset(boundary,L'x',32762);
+    CHECK(win32_resolve_application_in(boundary,output,ARRAYSIZE(output),scoped_probe,scoped_path,&limit)==ERROR_FILENAME_EXCED_RANGE);
+    CHECK(limit.probes==4 && limit.paths==2 && !*output);
+    boundary[32762]=L'x';limit.probes=limit.paths=0;
+    CHECK(win32_resolve_application_in(boundary,output,ARRAYSIZE(output),scoped_probe,scoped_path,&limit)==ERROR_FILENAME_EXCED_RANGE);
+    CHECK(!limit.probes && !limit.paths && !*output);
     CHECK(argc==2);
     CHECK(GetFullPathNameW(argv[1],ARRAYSIZE(root),root,NULL));
     CHECK(wcsstr(root,L"\\build\\")!=NULL);

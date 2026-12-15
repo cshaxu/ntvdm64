@@ -17,13 +17,12 @@ add_library(shared_win32_test_providers STATIC
   "${ROOT}/src/lib-win32/process-image/file_handle.c"
   "${ROOT}/src/lib-win32/process-image/remote.c"
   "${ROOT}/src/lib-win32/process-observation/observation.c"
-  "${ROOT}/src/lib-win32/process-launch/process.c"
-  "${ROOT}/src/lib-win32/process-launch/command_line.c")
+  "${ROOT}/src/lib-win32/process-launch/process.c")
 target_include_directories(shared_win32_test_providers PUBLIC "${ROOT}/src")
 target_compile_definitions(shared_win32_test_providers PUBLIC _WIN32_WINNT=0x0A00)
 set(component_fixtures file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_transfer_test
     process-image/image process-image/access process-launch/attributes
-    process-launch/command_line process-launch/process
+    process-launch/process
     process-observation/console_members_test process-observation/observation_failure_test
     process-observation/observation_test rpc/local_binding_test rpc/peer_test)
 if(MSVC)

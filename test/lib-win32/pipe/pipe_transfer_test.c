@@ -5,7 +5,8 @@
 #include <stdio.h>
 #include "lib-win32/pipe/pipe_transfer.h"
 static DWORD last_error,remaining,step,wait_result,stop_result,peer_result;
-static BOOL pending,eof,fail_result,peer_first;
+static BOOL pending,eof,peer_first;
+static DWORD fail_result;
 static unsigned checks,failures,cancels,drains,calls;
 #define CHECK(x) do { ++checks; if(!(x)) { ++failures; printf("FAIL line %d: %s\n",__LINE__,#x); } } while(0)
 static DWORD WINAPI fake_error(void) { return last_error; }
@@ -35,7 +36,7 @@ static BOOL WINAPI fake_result(HANDLE pipe,LPOVERLAPPED io,LPDWORD count,BOOL wa
 {
     (void)pipe;(void)io;
     if(wait) { CHECK(cancels==1);++drains;last_error=ERROR_OPERATION_ABORTED;return FALSE; }
-    if(fail_result) { last_error=ERROR_BROKEN_PIPE;return FALSE; }
+    if(fail_result) { last_error=fail_result;return FALSE; }
     *count=eof ? 0 : (remaining<step ? remaining : step);
     remaining-=*count;return TRUE;
 }
@@ -82,9 +83,15 @@ int main(void)
     CHECK(!calls && !cancels && !drains);
     reset_case();eof=TRUE;
     CHECK(frontend_request_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_BROKEN_PIPE);
-    reset_case();pending=TRUE;fail_result=TRUE;
+    reset_case();pending=TRUE;fail_result=ERROR_BROKEN_PIPE;
     CHECK(frontend_request_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_BROKEN_PIPE);
     CHECK(!cancels && !drains);
+    reset_case();pending=TRUE;fail_result=ERROR_IO_INCOMPLETE;
+    CHECK(frontend_request_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_IO_INCOMPLETE);
+    CHECK(calls==1 && cancels==1 && drains==1);
+    reset_case();
+    CHECK(!frontend_request_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,NULL,0));
+    CHECK(!calls);
     reset_case();peer_first=TRUE;pending=TRUE;wait_result=WAIT_OBJECT_0+1;
     CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
         COMMON_PIPE_PEER_DEATH_FIRST,ERROR_PIPE_NOT_CONNECTED,FALSE,bytes,17,sizeof(bytes)));

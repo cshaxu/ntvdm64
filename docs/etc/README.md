@@ -1,5 +1,9 @@
 # Supporting Material
 
+[T497 S6 through S9](evidence/t497-s6-s9-withdrawal.md) were withdrawn before admission.
+
+[T497 S5 P1](evidence/t497-s5-p1.md) covers Win32 primitives. [Results](evidence/t497-s5-p1-result.json).
+
 [T497 S3 P1](evidence/t497-s3-p1.md) covers frontend transport. [Results](evidence/t497-s3-p1-result.json).
 
 [T497 S2 P13](evidence/t497-s2-p13.md) covers private adapters, drive ownership and VM text. [Results](evidence/t497-s2-p13-result.json).

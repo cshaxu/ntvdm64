@@ -31,9 +31,8 @@ family_archive("broker-transport.lib"
   "obj/broker-transport/rpc_security.obj" "obj/broker-transport/vdm_receipt.obj")
 family_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/process.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/lib-win32/process-launch/command_line.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/command_line.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj" "obj/lib-win32/process-launch/command_line.obj")
+  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj")
 family_unit("obj/lib-win32/handle/duplicate.obj" "${NTVDM_REPO}/src/lib-win32/handle/duplicate.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("lib-handle.lib"
   "obj/lib-win32/handle/duplicate.obj")

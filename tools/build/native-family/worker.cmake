@@ -33,9 +33,8 @@ family_archive("common-native-hook-context.lib"
   "obj/common/native-hook/context.obj" "obj/common/native-hook/packet.obj")
 family_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/process.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/lib-win32/process-launch/command_line.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/command_line.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj" "obj/lib-win32/process-launch/command_line.obj")
+  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj")
 family_unit("obj/lib-win32/process-image/image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("lib-process-image.lib"
   "obj/lib-win32/process-image/image.obj")

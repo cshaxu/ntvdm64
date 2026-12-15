@@ -11,20 +11,16 @@ static DWORD WINAPI win32_thread_thunk(LPVOID opaque)
     win32_thread_context *allocated = (win32_thread_context *)opaque;
     win32_thread_context context = *allocated;
     DWORD result = 0;
-    int bound = 0;
     HeapFree(GetProcessHeap(), 0, allocated);
-    if (context.hooks.owner != NULL) {
-        if (!context.hooks.enter(context.hooks.owner, context.hooks.source_name))
-            return ERROR_INVALID_STATE;
-        bound = 1;
-    }
+    if (context.hooks.owner && !context.hooks.enter(context.hooks.owner, context.hooks.source_name))
+        return ERROR_INVALID_STATE;
     __try {
         if (context.entry.cdecl_entry) result = context.entry.cdecl_entry(context.parameter);
         else if (context.entry.winapi_entry) result = context.entry.winapi_entry(context.parameter);
         else if (context.entry.void_entry) context.entry.void_entry();
         else context.entry.void_parameter_entry(context.parameter);
     } __finally {
-        if (bound) context.hooks.finish();
+        if (context.hooks.owner) context.hooks.finish();
     }
     return result;
 }

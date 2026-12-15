@@ -2,9 +2,9 @@
 
 ## Current Work
 
-**Active: M0 T497 S5** — Code architecture and performance optimization
+**Active: M0 T497 S10** — Code architecture and performance optimization
 
-S5 covers src/lib-win32 and its unit and integration test code. Follow the
+S10 covers src/ntcon-exe and its unit and integration test code. Follow the
 [three-group schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order)
 in order. All groups cover project src and test code outside mirrors, NXVM
 and addons. Windows 9x driver consolidation belongs to the separate worktree.
@@ -13,22 +13,42 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S5, Ordinary Mode. Review shared Win32 primitives. |
+| Identifier Mode | M0 T497 S10, Ordinary Mode. Review NTCON presentation and input. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
-| Objective | Audit Win32 library primitives and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
+| Objective | Audit console presentation and input and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
 | Non-goals | Exclude mirrors, addons and NXVM. Keep endpoint policy at the owner. |
-| Reference Baseline | S3 P1 published 74CBEB88, effective XP 1582 groups / 7274 lines unchanged. |
-| Files And ABI Surface | src/lib-win32, test/lib-win32, monitor RPC and thread fixtures. Preserve external ABI, error codes and ownership. |
+| Reference Baseline | S5 P1 published 83182A27, effective XP 1582 groups / 7274 lines unchanged. |
+| Files And ABI Surface | src/ntcon-exe, test/ntcon-exe, presentation, geometry and mouse fixtures. Preserve external ABI, error codes and ownership. |
 | Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
-| Verification | Reconcile build consumers, paired measurements and negative cases. Cached build, publication and unit checkpoint. Targeted pipe, process, thread and RPC cases, Full at 30 distinct production files and every S closure. |
+| Verification | Reconcile build consumers, paired measurements and negative cases. Cached build, publication and unit checkpoint. Targeted Console, Window, text and input cases, Full at 30 distinct production files and every S closure. |
 | Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
 | Asset Needs | Cached host build and verified publication. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Self-audit each batch and component. Count decoupling, layers, per-function complexity, redundant checks, line changes, file splits and consolidation. Report measured effects and unresolved issues. No speed claim from complexity or a microbenchmark alone. |
 | Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | Review all lib-win32 files and selected tests. Record adopted and rejected optimizations, passing applicable gates and reviewed delivery. |
+| Exit Criteria | Review all NTCON files and selected tests. Record adopted and rejected optimizations, passing applicable gates and reviewed delivery. |
 | Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize whole layers bottom-up and finally the integrated system. |
 | Similar-Issue Sweep | Check binding setup, duplicate size passes, conversion, lifetime and cleanup across consumer and fixture variants. |
+
+## S9 Closure Record
+
+[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
+
+## S8 Closure Record
+
+[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
+
+## S7 Closure Record
+
+[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
+
+## S6 Closure Record
+
+[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
+
+## S5 Closure Record
+
+[Win32](../history/m0-t497-s5-closure.md) closed after [P1 Full](../etc/evidence/t497-s5-p1.md).
 
 ## S3 Closure Record
 
@@ -88,10 +108,10 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current assets/release package is
-74CBEB88-8E0A-414C-BA07-A260064F0CAC ([T497 S3 P1](../etc/evidence/t497-s3-p1.md),
-1079 units, Full 37/37, 0/30 since Full).
-[S2 P13](../etc/evidence/t497-s2-p13.md) assets DA7BB86F. [P12](../etc/evidence/t497-s2-p12.md) Full. [P11](../etc/evidence/t497-s2-p11.md) dual 5CED035E. [P10](../etc/evidence/t497-s2-p10.md) Full F54300E1. [P9](../etc/evidence/t497-s2-p9.md) assets 4E20C5F6. [P8](../etc/evidence/t497-s2-p8.md) assets 495BC1D9. [P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Earlier Full
+VCDEX.DLL and VJOY.DLL. Current host package is
+83182A27-6CCB-41C7-9D12-EB99F528A47E ([T497 S5 P1](../etc/evidence/t497-s5-p1.md),
+1075 units, Full 37/37, 0/30 since Full).
+[S3 P1](../etc/evidence/t497-s3-p1.md) assets 74CBEB88. [S2 P13](../etc/evidence/t497-s2-p13.md) assets DA7BB86F. [P12](../etc/evidence/t497-s2-p12.md) Full. [P11](../etc/evidence/t497-s2-p11.md) dual 5CED035E. [P10](../etc/evidence/t497-s2-p10.md) Full F54300E1. [P9](../etc/evidence/t497-s2-p9.md) assets 4E20C5F6. [P8](../etc/evidence/t497-s2-p8.md) assets 495BC1D9. [P7](../etc/evidence/t497-s2-p7.md) dual 86753076. Earlier Full
 [P6](../etc/evidence/t497-s2-p6.md) 7F226662, cumulative 37/37.
 Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
