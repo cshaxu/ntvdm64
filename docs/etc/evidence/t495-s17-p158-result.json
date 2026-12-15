@@ -1,0 +1,1148 @@
+{
+  "base": "5bdc88be3",
+  "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "counts": {
+    "proven": 1577,
+    "held": 210,
+    "verify": 23
+  },
+  "effective": [
+    1810,
+    8477
+  ],
+  "physical": [
+    3088,
+    33116
+  ],
+  "withTemplates": [
+    3346,
+    34405
+  ],
+  "controls": {
+    "core/injected": {
+      "baseline": "b63d8c23049d1ab010ebfc29f91bafc1180d25a5a6eebc1c5be89a9b1b478708",
+      "runs": [
+        {
+          "cpu": "486",
+          "tag": "baseObs",
+          "case": 117,
+          "injected": false,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "baseObs",
+          "case": 117,
+          "injected": true,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS key reset=1",
+            "OBS reset=4 latch=0 pending=0 eip=fff3 ax=beef",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omitObs",
+          "case": 117,
+          "injected": false,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS poll reset=0 pending=0 break=0 eip=fff0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "486",
+          "tag": "omitObs",
+          "case": 117,
+          "injected": true,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS key reset=1",
+            "OBS poll reset=1 pending=0 break=0 eip=fff0",
+            "OBS reset=4 latch=1 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=0 pending=0 break=0 eip=fff0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "baseObs",
+          "case": 117,
+          "injected": false,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "baseObs",
+          "case": 117,
+          "injected": true,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dd0       _c_cpu_simulate            00404dd0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS key reset=1",
+            "OBS reset=4 latch=0 pending=0 eip=fff3 ax=beef",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omitObs",
+          "case": 117,
+          "injected": false,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dc0       _c_cpu_simulate            00404dc0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS poll reset=0 pending=0 break=0 eip=fff0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        },
+        {
+          "cpu": "386",
+          "tag": "omitObs",
+          "case": 117,
+          "injected": true,
+          "owners": [
+            "0001:00003a20       _c_cpu_interrupt           00404a20 f   proof.obj",
+            "0001:00003b10       _c_cpu_reset               00404b10 f   proof.obj",
+            "0001:00003dc0       _c_cpu_simulate            00404dc0 f   proof.obj"
+          ],
+          "trace": [
+            "OBS reset=1 latch=0 pending=0 eip=0 ax=0",
+            "OBS reset=2 latch=0 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=1 pending=0 break=1 eip=1000",
+            "OBS reset=3 latch=1 pending=0 eip=1000 ax=0",
+            "OBS key reset=1",
+            "OBS poll reset=1 pending=0 break=0 eip=fff0",
+            "OBS reset=4 latch=1 pending=0 eip=fff0 ax=0",
+            "OBS poll reset=0 pending=0 break=0 eip=fff0",
+            "RESTORED_DEBUG case=117 fault=0 eip=0 bx=0000"
+          ]
+        }
+      ]
+    },
+    "rap/results": {
+      "fixturelive": [
+        "ACP=1252 OEM=437 CNLEN=15",
+        "case=0 result=120 reached=1 freed=1 name_match=1 ok=1",
+        "case=1 result=120 reached=1 freed=1 name_match=1 ok=1",
+        "case=2 result=13 reached=0 freed=1 name_match=0 ok=1",
+        "case=3 result=5 reached=0 freed=0 name_match=0 ok=1",
+        "case=4 result=120 reached=1 freed=1 name_match=1 ok=1",
+        "case=5 result=13 reached=0 freed=1 name_match=0 ok=1",
+        "case=6 result=120 reached=1 freed=1 name_match=1 ok=1",
+        "cases=7 failures=0; long-name rejection is retained boundary, not fixed"
+      ],
+      "fixturexp": [
+        "ACP=1252 OEM=437 CNLEN=15",
+        "case=0 result=120 reached=1 freed=1 name_match=0 ok=0",
+        "case=1 result=120 reached=1 freed=1 name_match=1 ok=1",
+        "case=2 result=120 reached=1 freed=1 name_match=0 ok=0",
+        "case=3 result=5 reached=0 freed=0 name_match=0 ok=1",
+        "case=4 result=120 reached=1 freed=1 name_match=0 ok=0",
+        "case=5 result=120 reached=1 freed=1 name_match=0 ok=0",
+        "case=6 result=120 reached=1 freed=1 name_match=0 ok=0",
+        "cases=7 failures=5; long-name rejection is retained boundary, not fixed"
+      ],
+      "prodlive": [
+        "ACP=1252 OEM=437 CNLEN=15",
+        "case=0 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=1 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=2 result=13 reached=0 freed=1 name_match=0 ok=1",
+        "case=3 result=5 reached=0 freed=0 name_match=0 ok=1",
+        "case=4 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=5 result=13 reached=0 freed=1 name_match=0 ok=1",
+        "case=6 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "cases=7 failures=0; long-name rejection is retained boundary, not fixed"
+      ],
+      "prodxp": [
+        "ACP=1252 OEM=437 CNLEN=15",
+        "case=0 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=1 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=2 result=120 reached=0 freed=1 name_match=0 ok=0",
+        "case=3 result=5 reached=0 freed=0 name_match=0 ok=1",
+        "case=4 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "case=5 result=120 reached=0 freed=1 name_match=0 ok=0",
+        "case=6 result=120 reached=0 freed=1 name_match=0 ok=1",
+        "cases=7 failures=2; long-name rejection is retained boundary, not fixed"
+      ]
+    },
+    "sound/result": {
+      "486": {
+        "current": 0,
+        "candidate": 0,
+        "no_cancel": 9,
+        "no_finish": 6,
+        "no_latch": 0
+      },
+      "386": {
+        "current": 0,
+        "candidate": 0,
+        "no_cancel": 9,
+        "no_finish": 6,
+        "no_latch": 0
+      }
+    },
+    "sound/checked": {
+      "486": {
+        "current": 0,
+        "candidate": 0,
+        "no_latch": 86,
+        "matched": 1114112
+      },
+      "386": {
+        "current": 0,
+        "candidate": 0,
+        "no_latch": 86,
+        "matched": 1114112
+      }
+    },
+    "user/summary": {
+      "nt": "16aeee837",
+      "xp": "a2f6d7c93",
+      "flags": "isolated direct cl, x86 wow32 build.ninja INCLUDES and FLAGS, no launcher, output in same private directory, original source directory added for quoted headers, cleanup includes private userk.h",
+      "X07385": {
+        "changed_raw_sections": [
+          ".debug$S",
+          ".chks64"
+        ],
+        "class_symbol": false,
+        "warningLogEqual": true
+      },
+      "X07930newWarnings": {
+        "c24": [
+          "warning C4133: '=': incompatible types - from 'wow_cleanup_handle *' to 'PHE'\r",
+          "warning C4133: 'function': incompatible types - from 'PHE' to 'wow_cleanup_handle *'\r"
+        ],
+        "c26": [],
+        "c27": [
+          "warning C4113: 'WNDPROC_PWND' differs in parameter lists from 'WNDPROC'\r"
+        ],
+        "c29": [
+          "warning C4013: 'W32GetCurrentProcess' undefined; assuming extern returning int\r"
+        ],
+        "c33": [
+          "warning C4133: '==': incompatible types - from 'PWOW_CLIENT_THREADINFO' to 'PTHREADINFO'\r"
+        ],
+        "c34": [],
+        "c35": [
+          "warning C4133: '=': incompatible types - from 'PHE' to 'wow_cleanup_phe'\r",
+          "warning C4133: '=': incompatible types - from '_HANDLEENTRY *' to 'wow_cleanup_phe'\r"
+        ],
+        "c40": [],
+        "c42": [
+          "warning C4133: 'function': incompatible types - from 'wow_cleanup_phe' to 'PHE'\r"
+        ],
+        "c44": [
+          "warning C4029: declared formal parameter list different from definition\r",
+          "warning C4113: 'void (__stdcall *)(HANDLE,DWORD)' differs in parameter lists from 'wow_cleanup_operation'\r"
+        ],
+        "c45": [
+          "warning C4029: declared formal parameter list different from definition\r",
+          "warning C4113: 'void (__stdcall *)(HANDLE)' differs in parameter lists from 'wow_module_unload_operation'\r"
+        ]
+      },
+      "X07930silent": {
+        "26": "hTaskWow private offset zero versus after HEAD",
+        "34": "gpsi global instead of context shared",
+        "40": "state flags offset instead of private serverSideProc BOOL"
+      },
+      "targets": {
+        "build\\.ninja\\msvc-x86-release\\worker\\build.ninja": {
+          "movemem": [
+            "image_rtl_x86_fixture_exe:",
+            "rtl-x86-fixture.exe",
+            "obj\\opennt-rtl-x86\\movemem.obj"
+          ],
+          "archive": "build original-opennt-rtl-x86.lib | ${cmake_ninja_workdir}original-opennt-rtl-x86.lib: CUSTOM_COMMAND obj\\opennt-rtl\\environ.obj obj\\opennt-rtl\\error.obj || unit_obj_opennt_rtl_environ_obj unit_obj_opennt_rtl_error_obj",
+          "archive_movemem": false
+        },
+        "build\\.ninja\\msvc-x86-spc386-release\\worker\\build.ninja": {
+          "movemem": [
+            "image_rtl_x86_fixture_exe:",
+            "rtl-x86-fixture.exe",
+            "obj\\opennt-rtl-x86\\movemem.obj"
+          ],
+          "archive": "build original-opennt-rtl-x86.lib | ${cmake_ninja_workdir}original-opennt-rtl-x86.lib: CUSTOM_COMMAND obj\\opennt-rtl\\environ.obj obj\\opennt-rtl\\error.obj || unit_obj_opennt_rtl_environ_obj unit_obj_opennt_rtl_error_obj",
+          "archive_movemem": false
+        },
+        "msvc-x86-release/worker/ntvdm.exe": [
+          "0001:00168480       _CsrAllocateCaptureBuffer@8 00569480 f   opennt-base-client:capture.obj"
+        ],
+        "msvc-x86-release/wow32/wow32.dll": [
+          "0001:00037510       ?ConvertObjDesc1632@@YGJPAUtagTHUNKINFO@@GPAPAX@Z 10038510 f   thoputil.cxx.obj",
+          "0001:00037750       ?ConvertObjDesc3216@@YGJPAUtagTHUNKINFO@@PAXPAG@Z 10038750 f   thoputil.cxx.obj",
+          "0001:00037950       ?GetPtr16Description@@YGJKGKPAU_VPTRDESC@@@Z 10038950 f   thoputil.cxx.obj",
+          "0001:00037a90       ?GetStringPtr16@@YGPADPAUtagTHUNKINFO@@KIPAI@Z 10038a90 f   thoputil.cxx.obj",
+          "0001:00037b20       _ConvertObjDescriptor@8    10038b20 f   thoputil.cxx.obj",
+          "0004:000039f0       ?dwBaseVDMMemory@@3KA      100bb9f0     thoputil.cxx.obj",
+          "0004:00005098       ?gAliases32@@3VCAliases@@A 100bd098     thoputil.cxx.obj",
+          "0001:00000000       ??__EgAliases32@@YAXXZ     10001000 f   thoputil.cxx.obj",
+          "0001:0009fb80       ??__FgAliases32@@YAXXZ     100a0b80 f   thoputil.cxx.obj",
+          "0004:000039f8       ?hmMappings@@3PAUSHrMapping@@A 100bb9f8     thoputil.cxx.obj"
+        ],
+        "msvc-x64-release/launcher/native-capture-test.exe": [
+          "0001:000007f0       CsrAllocateCaptureBuffer   00000001400017f0 f   capture.obj",
+          "0001:00000b00       CsrProbeForRead            0000000140001b00 f   capture.obj",
+          "0001:00000b30       CsrProbeForWrite           0000000140001b30 f   capture.obj"
+        ],
+        "msvc-x64-release/launcher/run16.exe": [
+          "0001:00009fc0       CsrAllocateCaptureBuffer   000000014000afc0 f   opennt-base-client:capture.obj"
+        ],
+        "msvc-x64-release/service/ntsrv.exe": [
+          "0001:000384b0       BaseSrvDOSWorkerWaitPending 00000001400394b0 f   opennt-base-server:srvvdm.obj",
+          "0001:00038e60       BaseSrvFindSharedWowBySequence 0000000140039e60 f   opennt-base-server:srvvdm.obj",
+          "0002:0000e3d0       BaseProcessProvider        000000014004b3d0     opennt-base-server:srvvdm.obj"
+        ]
+      }
+    },
+    "user/owners": {
+      "X07385base": [
+        0,
+        []
+      ],
+      "X07385partial": [
+        2,
+        [
+          "thoputil.cxx(4337): error C2143: syntax error: missing ')' before '{'",
+          "thoputil.cxx(4412): error C2059: syntax error: 'string'"
+        ]
+      ],
+      "X07385class": [
+        0,
+        []
+      ],
+      "X07385full": [
+        2,
+        [
+          "thoputil.cxx(3061): error C2065: 'g_cfObjectDescriptor': undeclared identifier",
+          "thoputil.cxx(3061): error C2065: 'g_cfLinkSourceDescriptor': undeclared identifier"
+        ]
+      ],
+      "X07631base": [
+        0,
+        []
+      ],
+      "X07631197": [
+        2,
+        [
+          "clglobal.c(338): error C2143: syntax error: missing ';' before '*'",
+          "clglobal.c(338): error C2065: 'provider': undeclared identifier"
+        ]
+      ],
+      "X07631198": [
+        2,
+        [
+          "clglobal.c(343): error C2065: 'registered_create_window_ex': undeclared identifier",
+          "clglobal.c(344): error C2065: 'registered_directed_yield': undeclared identifier"
+        ]
+      ],
+      "X07631199": [
+        2,
+        [
+          "clglobal.c(352): error C2065: 'wow_private_user_load_create_cursor_icon': undeclared identifier",
+          "clglobal.c(353): error C2065: 'wow_private_user_load_create_menu': undeclared identifier"
+        ]
+      ],
+      "X07631200": [
+        2,
+        [
+          "clglobal.c(358): error C2065: 'wow_bitmap_load': undeclared identifier"
+        ]
+      ],
+      "X07631201": [
+        2,
+        [
+          "clglobal.c(350): error C2065: 'wow_user_server_create_dialog': undeclared identifier",
+          "clglobal.c(356): error C2065: 'wow_native_FindWindowA': undeclared identifier"
+        ]
+      ],
+      "X07968base": [
+        0,
+        []
+      ],
+      "X07968396": [
+        2,
+        [
+          "getset.c(1039): error C2143: syntax error: missing ')' before '*'",
+          "getset.c(1039): error C2143: syntax error: missing '{' before '*'"
+        ]
+      ],
+      "X07968412": [
+        2,
+        [
+          "getset.c(1055): error C2143: syntax error: missing '{' before '*'",
+          "getset.c(1057): error C2146: syntax error: missing ';' before identifier 'layout'"
+        ]
+      ],
+      "X08329base": [
+        0,
+        []
+      ],
+      "X08329endif": [
+        2,
+        [
+          "draw.c(784): fatal error C1020: unexpected #endif"
+        ]
+      ]
+    },
+    "user/variants": {
+      "c0": [
+        "base",
+        [
+          0,
+          []
+        ]
+      ],
+      "c13": [
+        "#define WOW_ORIGINAL_CLEANUP",
+        [
+          2,
+          [
+            "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\user.h(130): error C2371: 'PTDB': redefinition; different basic types",
+            "O:/repos.hobby/ntvdm64/src/non-mvdm/windows/core/ntuser/inc\\user.h(143): error C2371: 'PQ': redefinition; different basic types"
+          ]
+        ]
+      ],
+      "c14": [
+        "#include \"wow_cleanup_bindings.h\"",
+        [
+          2,
+          [
+            "cleanup.c(15): error C2143: syntax error: missing '{' before '*'",
+            "cleanup.c(16): error C2143: syntax error: missing '{' before '*'"
+          ]
+        ]
+      ],
+      "c15": [
+        "typedef wow_task_order_process *PPROCESSINFO;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(3881): error C2061: syntax error: identifier 'PPROCESSINFO'",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(3963): error C2059: syntax error: '}'"
+          ]
+        ]
+      ],
+      "c16": [
+        "typedef wow_task_order_entry *PTDB;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(3913): error C2061: syntax error: identifier 'PTDB'",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(3915): error C2059: syntax error: '}'"
+          ]
+        ]
+      ],
+      "c18": [
+        "typedef wow_cleanup_window *wow_cleanup_pwnd;",
+        [
+          2,
+          [
+            "cleanup.c(42): error C2146: syntax error: missing ')' before identifier 'pwndParent'",
+            "cleanup.c(42): error C2061: syntax error: identifier 'pwndParent'"
+          ]
+        ]
+      ],
+      "c19": [
+        "#define PWND wow_cleanup_pwnd",
+        [
+          2,
+          [
+            "cleanup.c(58): error C2039: 'thread': is not a member of 'tagWND'",
+            "cleanup.c(70): error C2039: 'serverSideProc': is not a member of 'tagWND'"
+          ]
+        ]
+      ],
+      "c20": [
+        "typedef wow_class_lookup_entry *wow_cleanup_pcls, **wow_cleanup_ppcls;",
+        [
+          2,
+          [
+            "cleanup.c(42): error C2146: syntax error: missing ')' before identifier 'pcls'",
+            "cleanup.c(42): error C2081: 'wow_cleanup_pcls': name in formal parameter list illegal"
+          ]
+        ]
+      ],
+      "c21": [
+        "#define PPCLS wow_cleanup_ppcls",
+        [
+          2,
+          [
+            "cleanup.c(159): error C2039: 'flags': is not a member of 'tagCLS'",
+            "cleanup.c(160): error C2039: 'next': is not a member of 'tagCLS'"
+          ]
+        ]
+      ],
+      "c22": [
+        "#define PCLS wow_cleanup_pcls",
+        [
+          2,
+          [
+            "cleanup.c(167): error C2039: 'flags': is not a member of 'tagCLS'",
+            "cleanup.c(167): error C2039: 'adwWOW': is not a member of 'tagCLS'"
+          ]
+        ]
+      ],
+      "c23": [
+        "typedef wow_cleanup_handle *wow_cleanup_phe;",
+        [
+          2,
+          [
+            "cleanup.c(101): error C2065: 'wow_cleanup_phe': undeclared identifier",
+            "cleanup.c(101): error C2146: syntax error: missing ';' before identifier 'pheT'"
+          ]
+        ]
+      ],
+      "c24": [
+        "#define PHE wow_cleanup_phe",
+        [
+          0,
+          []
+        ]
+      ],
+      "c25": [
+        "typedef wow_cleanup_process_object *wow_cleanup_pprocobjhead;",
+        [
+          2,
+          [
+            "cleanup.c(306): error C2065: 'wow_cleanup_pprocobjhead': undeclared identifier",
+            "cleanup.c(306): error C2146: syntax error: missing ')' before identifier 'pheT'"
+          ]
+        ]
+      ],
+      "c26": [
+        "#define PPROCOBJHEAD wow_cleanup_pprocobjhead",
+        [
+          0,
+          []
+        ]
+      ],
+      "c27": [
+        "#define WNDPROC_PWND WNDPROC",
+        [
+          0,
+          []
+        ]
+      ],
+      "c28": [
+        "#define gptiCurrent (context->thread)",
+        [
+          2,
+          [
+            "cleanup.c(47): error C2065: 'gptiCurrent': undeclared identifier",
+            "cleanup.c(154): error C2065: 'gptiCurrent': undeclared identifier"
+          ]
+        ]
+      ],
+      "c29": [
+        "#define W32GetCurrentProcess() (context->thread->ppi)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c30": [
+        "#define pclsPrivateList classes->pclsPrivateList",
+        [
+          2,
+          [
+            "cleanup.c(134): error C2039: 'pclsPrivateList': is not a member of 'wow_task_order_process'",
+            "cleanup.c(267): error C2039: 'pclsPrivateList': is not a member of 'wow_task_order_process'"
+          ]
+        ]
+      ],
+      "c31": [
+        "#define pclsPublicList classes->pclsPublicList",
+        [
+          2,
+          [
+            "cleanup.c(196): error C2039: 'pclsPublicList': is not a member of 'wow_task_order_process'",
+            "cleanup.c(285): error C2039: 'pclsPublicList': is not a member of 'wow_task_order_process'"
+          ]
+        ]
+      ],
+      "c32": [
+        "#define pclsNext next",
+        [
+          2,
+          [
+            "cleanup.c(160): error C2039: 'pclsNext': is not a member of 'wow_class_lookup_entry'",
+            "cleanup.c(188): error C2039: 'pclsNext': is not a member of 'wow_class_lookup_entry'"
+          ]
+        ]
+      ],
+      "c33": [
+        "#define GETPTI(window) ((window)->thread)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c34": [
+        "#define gpsi (context->shared)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c35": [
+        "#define gSharedInfo (context->handles)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c36": [
+        "#define giheLast (context->last_handle)",
+        [
+          2,
+          [
+            "cleanup.c(112): error C2065: 'giheLast': undeclared identifier",
+            "cleanup.c(239): error C2065: 'giheLast': undeclared identifier"
+          ]
+        ]
+      ],
+      "c37": [
+        "#define gpfnwp (context->shared->restore_procs)",
+        [
+          2,
+          [
+            "cleanup.c(179): error C2065: 'gpfnwp': undeclared identifier",
+            "cleanup.c(179): error C2109: subscript requires array or pointer type"
+          ]
+        ]
+      ],
+      "c38": [
+        "#define CSF_flags flags",
+        [
+          2,
+          [
+            "cleanup.c(159): error C2039: 'CSF_flags': is not a member of 'wow_class_lookup_entry'",
+            "cleanup.c(167): error C2039: 'CSF_flags': is not a member of 'wow_class_lookup_entry'"
+          ]
+        ]
+      ],
+      "c39": [
+        "#define PWCFromPCLS(pcls) ((PWC)(pcls)->adwWOW)",
+        [
+          2,
+          [
+            "cleanup.c(167): error C2039: 'cbclsExtra': is not a member of 'wow_class_lookup_entry'"
+          ]
+        ]
+      ],
+      "c40": [
+        "#define TestWF(window, flag) ((window)->serverSideProc)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c41": [
+        "#define DestroyClass(link) context->destroy_class(context,link)",
+        [
+          2,
+          [
+            "cleanup.c(144): error C2171: operator '!' cannot be applied to an operand of type 'void'",
+            "cleanup.c(144): error C2180: controlling expression has type 'void'"
+          ]
+        ]
+      ],
+      "c42": [
+        "#define HMDestroyUnlockedObject(handle) context->destroy_object(context,handle)",
+        [
+          0,
+          []
+        ]
+      ],
+      "c43": [
+        "#define RIPMSG1(level, message, arg) ((void)0)",
+        [
+          2,
+          [
+            "cleanup.c(67): error C2065: 'RIP_WARNING': undeclared identifier"
+          ]
+        ]
+      ],
+      "c44": [
+        "VOID WINAPI _WOWCleanup(HANDLE, DWORD, wow_cleanup_context *);",
+        [
+          0,
+          []
+        ]
+      ],
+      "c45": [
+        "VOID WINAPI _WOWModuleUnload(HANDLE, wow_cleanup_context *);",
+        [
+          0,
+          []
+        ]
+      ],
+      "p0": [
+        "base",
+        [
+          0,
+          []
+        ]
+      ],
+      "p11": [
+        "#define WOW_ORIGINAL_PROFILE",
+        [
+          2,
+          [
+            "profile.c(54): error C2065: 'PMAP_LAST': undeclared identifier",
+            "profile.c(54): error C2057: expected constant expression"
+          ]
+        ]
+      ],
+      "p12": [
+        "#define MAXPROFILEBUF 256 /* XP userk.h profile-name extent. */",
+        [
+          2,
+          [
+            "profile.c(152): error C2065: 'MAXPROFILEBUF': undeclared identifier",
+            "profile.c(152): error C2057: expected constant expression"
+          ]
+        ]
+      ],
+      "p13": [
+        "#include \"wow_task_profile_bindings.h\"",
+        [
+          2,
+          [
+            "profile.c(54): error C2065: 'PMAP_LAST': undeclared identifier",
+            "profile.c(54): error C2057: expected constant expression"
+          ]
+        ]
+      ]
+    },
+    "user/result": {
+      "0": [
+        "base",
+        [
+          0,
+          []
+        ]
+      ],
+      "47": [
+        "#include <ntddkbd.h>",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(2041): error C2061: syntax error: identifier 'KEYBOARD_ATTRIBUTES'",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(2043): error C2061: syntax error: identifier 'Data'"
+          ]
+        ]
+      ],
+      "48": [
+        "#include <ntddmou.h>",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(2030): error C2061: syntax error: identifier 'MOUSE_ATTRIBUTES'",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(2031): error C2061: syntax error: identifier 'Data'"
+          ]
+        ]
+      ],
+      "7428": [
+        "extern PTHREADINFO     gptiForeground;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7916): error C2065: 'gptiForeground': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7920): error C2065: 'gptiForeground': undeclared identifier"
+          ]
+        ]
+      ],
+      "7429": [
+        "extern FADE gfade;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7595): error C2065: 'gfade': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7595): error C2224: left of '.dwFlags' must have struct/union type"
+          ]
+        ]
+      ],
+      "7430": [
+        "extern LASTINPUT glinp;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7874): error C2065: 'glinp': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7874): error C2224: left of '.timeLastInputMessage' must have struct/union type"
+          ]
+        ]
+      ],
+      "7431": [
+        "extern PPROCESSINFO gppiLockSFW;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7904): error C2065: 'gppiLockSFW': undeclared identifier"
+          ]
+        ]
+      ],
+      "7432": [
+        "extern UINT guSFWLockCount;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7904): error C2065: 'guSFWLockCount': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7931): error C2065: 'guSFWLockCount': undeclared identifier"
+          ]
+        ]
+      ],
+      "7433": [
+        "extern UINT gdtDblClk;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7823): error C2065: 'gdtDblClk': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7824): error C2065: 'gdtDblClk': undeclared identifier"
+          ]
+        ]
+      ],
+      "7434": [
+        "extern DWORD gpdwCPUserPreferencesMask [SPI_BOOLMASKDWORDSIZE];",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8531): error C2065: 'gpdwCPUserPreferencesMask': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8531): error C2100: you cannot dereference an operand of type 'int'"
+          ]
+        ]
+      ],
+      "7435": [
+        "extern PROFILEVALUEINFO gpviCPUserPreferences [1 + SPI_DWORDRANGECOUNT];",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(7832): error C2065: 'gpviCPUserPreferences': undeclared identifier"
+          ]
+        ]
+      ],
+      "7436": [
+        "extern PDISPLAYINFO        gpDispInfo;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8287): error C2065: 'gpDispInfo': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8287): error C2223: left of '->pmdev' must point to struct/union"
+          ]
+        ]
+      ],
+      "7437": [
+        "extern BOOL                gbMDEVDisabled;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8286): error C2065: 'gbMDEVDisabled': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8288): error C2065: 'gbMDEVDisabled': undeclared identifier"
+          ]
+        ]
+      ],
+      "7438": [
+        "extern PERESOURCE  gpresDeviceInfoList;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8145): error C2065: 'gpresDeviceInfoList': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8150): error C2065: 'gpresDeviceInfoList': undeclared identifier"
+          ]
+        ]
+      ],
+      "7439": [
+        "extern PERESOURCE  gpresMouseEventQueue;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8121): error C2065: 'gpresMouseEventQueue': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8128): error C2065: 'gpresMouseEventQueue': undeclared identifier"
+          ]
+        ]
+      ],
+      "7440": [
+        "extern DWORD               gdwUpdateKeyboard;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8180): error C2065: 'gdwUpdateKeyboard': undeclared identifier"
+          ]
+        ]
+      ],
+      "7441": [
+        "extern PFAST_MUTEX gpHandleFlagsMutex;",
+        [
+          2,
+          [
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8241): error C2065: 'gpHandleFlagsMutex': undeclared identifier",
+            "O:\\repos.hobby\\ntvdm64\\build\\s17p290\\user\\userk.h(8247): error C2065: 'gpHandleFlagsMutex': undeclared identifier"
+          ]
+        ]
+      ]
+    }
+  },
+  "checks": [
+    "units/host-objects/sound-dma-physical/sound-dma-physical.stderr.txt",
+    "units/cpu-host-spc386/sound-dma-physical/sound-dma-physical.stderr.txt"
+  ],
+  "packageId": "09C07F94-C0D3-4C4B-BAA9-A5038AB5ADD9",
+  "publication": [
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "NTVDMD.DLL",
+      "957BC40E7E1BFFEE9FCE7E99001BD701867B77E4C556C1A8487ECDDC03848A02"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VJOY.DLL",
+      "4F4DA378C8A93628F6F37789D2EC0F8A14EB41B466EAA5D4C7163590D1CCB65C"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VCDEX.DLL",
+      "3C4C979D49EEAB64BA8AEA7250729572E4EA71B333DC50348D35EEAE47221F14"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "run16.exe",
+      "0A4833F1A233F881ACE67F28305E33C07B1000BF5CB43D73D165A6E415CEF335"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntsrv.exe",
+      "1049717023E0BD1CFBC16325341F4ED8DAAE7B7A0B45224339D750431A1A3175"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntcon.exe",
+      "B645660C9517EE9CC4582A75831C31B4038AC680488EB449654BE252227CC6EB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvdm.exe",
+      "026C85F76D82818A6B8F6BD48E364C70359F4D1B99F8ED359443FB1BCB5CE8BE"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntvwm.exe",
+      "BE1CF0B8248077C8DB9687F4CE4CD6EEA1182F541B1D67E5C52D0B48C69536BB"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "ntmon.exe",
+      "9644F3829FDA3AE2F56A55F3565F068B8ACE7B16348E38A2FDF92398C276D9AC"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "WOW32.DLL",
+      "75E040A60C2694449B5E6BED9029652A45D1BBB3A6BBCC54D141B801B268FF5D"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "VDMREDIR.DLL",
+      "1B92D214CA75E031891ED2A364BCF4F7B19567973D7C1648A16E0D2E0E53E3CD"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook32.dll",
+      "7277874626E28EFBB498317DF67A86A0A4D707684F5C615C3BCA1B9D24DAEBE9"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "nthook64.dll",
+      "5E0E17AFE84FC356F8429EF349CFA2E2448C0590C8F920F4324D3BAA0EC9B737"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "product-system32-manifest.json",
+      "CAF30C5517DC256BAD327E5A6527121FAE5B4BB34BFC7CCAB68ABECC411553A5"
+    ],
+    [
+      "O:\\repos.hobby\\ntvdm64\\assets\\release",
+      "release-manifest.json",
+      "CAF30C5517DC256BAD327E5A6527121FAE5B4BB34BFC7CCAB68ABECC411553A5"
+    ]
+  ],
+  "units": 1079,
+  "profiles": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "buildMs": 0,
+      "preparationMs": 9,
+      "executionMs": 1948,
+      "runs": 44,
+      "cpuProfile": "spc486",
+      "elapsedMs": 2138
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "buildMs": 11714,
+      "preparationMs": 625,
+      "executionMs": 13277,
+      "runs": 170,
+      "cpuProfile": "spc486",
+      "elapsedMs": 25781
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "buildMs": 32964,
+      "preparationMs": 2,
+      "executionMs": 32038,
+      "runs": 33,
+      "cpuProfile": "spc486",
+      "elapsedMs": 65178
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "buildMs": 29110,
+      "preparationMs": 128,
+      "executionMs": 23429,
+      "runs": 199,
+      "cpuProfile": "spc486",
+      "elapsedMs": 52833
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "buildMs": 50242,
+      "preparationMs": 48,
+      "executionMs": 24048,
+      "runs": 278,
+      "cpuProfile": "spc486",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+        "ninjaSha256": "A915AB587BF9440B99B1989716ABC29ED31B7C92B95ED28A0CEC3BA77113A907"
+      },
+      "elapsedMs": 74506
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "buildMs": 9772,
+      "preparationMs": 466,
+      "executionMs": 8599,
+      "runs": 170,
+      "cpuProfile": "spc386",
+      "elapsedMs": 19045
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "buildMs": 60116,
+      "preparationMs": 41,
+      "executionMs": 7120,
+      "runs": 106,
+      "cpuProfile": "spc386",
+      "elapsedMs": 67428
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "buildMs": 16876,
+      "preparationMs": 11,
+      "executionMs": 6471,
+      "runs": 79,
+      "cpuProfile": "spc386",
+      "cpuInputs": {
+        "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+        "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+        "ninjaSha256": "87752537E9DF885D6AFE42F313A067B2602247B1A38D3F8E16DFA792D6138135"
+      },
+      "elapsedMs": 23533
+    }
+  ],
+  "pending": [
+    "X00956",
+    "X01101",
+    "X01750",
+    "X03004",
+    "X03005",
+    "X05026",
+    "X08203",
+    "X05806",
+    "X05948",
+    "X06442",
+    "X06443",
+    "X07325",
+    "X07326",
+    "X07327",
+    "X07332",
+    "X07363",
+    "X07385",
+    "X07607",
+    "X07631",
+    "X07714",
+    "X07968",
+    "X08329",
+    "X08235"
+  ]
+}

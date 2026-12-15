@@ -644,3 +644,7 @@ blocks in five OLE and USER files. Ledger 3460 / 35496, retained scope
 ## Reopened P157
 
 [CHAIN2 templates](../etc/evidence/t495-s17-p157.md) restore XP calls while preserving stride 7. Effective 1810 / 8481. Dual 237D129B, 1079 units and Full 25 + 12 isolated.
+
+## Reopened P158
+
+[PCM transfers](../etc/evidence/t495-s17-p158.md) share cleanup and retain failure state. Effective 1810 / 8477. Assets 09C07F94, 1079 units and one file since P157 Full.

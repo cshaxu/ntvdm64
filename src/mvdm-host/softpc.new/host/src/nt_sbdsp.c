@@ -556,7 +556,13 @@ IU16 MixerGetVoiceGain(void);
 static lib_status DspSubmitBlock(void);
 static lib_status DspPrepareOutput(void);
 static lib_status DspArmCompletion(void);
-static void DspCancelTransfer(void);
+static void DspCancelTransfer(void)
+{
+    if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
+    DspCompletionEvent = 0;
+    DspTransferSize = DspTransferQueued = 0;
+    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+}
 
 void StopDspTransfer(IBOOL reset)
 {
@@ -680,15 +686,6 @@ static lib_status DspArmCompletion(void)
     return DspScheduleCompletion(size);
 }
 
-static void DspCancelTransfer(void)
-{
-    if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
-    DspCompletionEvent = 0;
-    DspTransferSize = DspTransferQueued = 0;
-    DspTransferStatus = LIB_STATUS_OK;
-    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
-}
-
 static void DspCompleteBlock(long unused)
 {
     lib_audio_pcm_progress progress;
@@ -720,8 +717,7 @@ static void DspCompleteBlock(long unused)
     SetDMACountAddr(&DmaInfo);
     if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
     if (!bDspPaused) GenerateInterrupt(0);
-    SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
-    DspTransferSize = DspTransferQueued = 0;
+    DspCancelTransfer();
 }
 
 static lib_status DspSubmitBlock(void)

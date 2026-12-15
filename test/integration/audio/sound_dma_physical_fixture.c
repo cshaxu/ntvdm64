@@ -254,6 +254,7 @@ int main(void)
             if(k%3) {
                 start(0x4000,0);
                 if(scheduled)return 35;
+                if(opened!=(k%3==1))return 86;
                 ResetDSP();
             }
             start(0x4000,0);
