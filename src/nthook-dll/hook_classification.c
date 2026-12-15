@@ -14,8 +14,6 @@ DWORD nthook_legacy_type_flags(PCWSTR application,DWORD flags,DWORD *type)
         return ERROR_NOT_SUPPORTED;
     *type=candidate;return ERROR_SUCCESS;
 }
-DWORD nthook_legacy_type(PCWSTR application,DWORD *type)
-{ return nthook_legacy_type_flags(application,0,type); }
 DWORD nthook_native_subsystem(HANDLE child,DWORD *subsystem)
 {
     DWORD machine;
