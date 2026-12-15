@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P4](evidence/t497-s2-p4.md) covers cell transfer and native readback. [Results](evidence/t497-s2-p4-result.json).
+
 [T497 S2 P3](evidence/t497-s2-p3.md) covers bitmap ownership and video staging. [Results](evidence/t497-s2-p3-result.json).
 
 [T497 S2 P2](evidence/t497-s2-p2.md) covers command handles and console text. [Results](evidence/t497-s2-p2-result.json).

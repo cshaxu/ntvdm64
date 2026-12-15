@@ -679,6 +679,7 @@ static BOOL cells_operation(compat_console_endpoint *client,BOOL write,BOOL wide
             min(height-row,(int)(CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO))/(width-start_column)) : 1;
         for (column=start_column;column<width;column+=tile) {
             console_io_state *s=&client->request.state;
+            BOOL empty;
             tile=min(width-column,(int)(CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO)));
             ZeroMemory(&client->request,offsetof(console_io_request,data));
             client->request.operation=operation;
@@ -686,21 +687,29 @@ static BOOL cells_operation(compat_console_endpoint *client,BOOL write,BOOL wide
             s->left=region->Left+column;s->right=s->left+tile-1;
             s->top=region->Top+row;s->bottom=s->top+rows-1;
             if (write) {
+                CHAR_INFO *source=buffer+(origin.Y+row)*(size_t)size.X+origin.X+column;
                 client->request.bytes=tile*rows*sizeof(CHAR_INFO);
-                client->request.data=client->request_tile;
-                for (r=0;r<rows;r++) memcpy(client->request_tile+r*tile*sizeof(CHAR_INFO),
-                    buffer+(origin.Y+row+r)*(size_t)size.X+origin.X+column,tile*sizeof(CHAR_INFO));
+                /* Exchange drains the transfer before returning. Only strided
+                 * rectangles need packing into the endpoint scratch buffer. */
+                client->request.data=(BYTE *)source;
+                if (rows>1 && tile!=size.X) {
+                    client->request.data=client->request_tile;
+                    for (r=0;r<rows;r++) memcpy(client->request_tile+r*tile*sizeof(CHAR_INFO),
+                        source+r*(size_t)size.X,tile*sizeof(CHAR_INFO));
+                }
             }
             error=ntcon_worker_exchange(&client->channel,&client->request,&reply);
-            if (error) { ok=FALSE;break; }
-            if (!reply.result) { error=reply.error;ok=FALSE;break; }
+            if (error || !reply.result) {
+                if (!error) error=reply.error;
+                ok=FALSE;break;
+            }
+            empty=reply.state.right<reply.state.left || reply.state.bottom<reply.state.top;
             if ((!write && reply.bytes!=tile*rows*sizeof(CHAR_INFO)) ||
-                (reply.state.right>=reply.state.left && reply.state.bottom>=reply.state.top &&
-                 (reply.state.left<s->left || reply.state.right>s->right ||
-                  reply.state.top<s->top || reply.state.bottom>s->bottom))) {
+                (!empty && (reply.state.left<s->left || reply.state.right>s->right ||
+                 reply.state.top<s->top || reply.state.bottom>s->bottom))) {
                 error=ntcon_worker_client_fail(&client->channel,ERROR_INVALID_DATA);ok=FALSE;break;
             }
-            if (reply.state.right<reply.state.left || reply.state.bottom<reply.state.top) continue;
+            if (empty) continue;
             if (first) {
                 actual.Left=(SHORT)reply.state.left;actual.Right=(SHORT)reply.state.right;
                 actual.Top=(SHORT)reply.state.top;actual.Bottom=(SHORT)reply.state.bottom;first=0;

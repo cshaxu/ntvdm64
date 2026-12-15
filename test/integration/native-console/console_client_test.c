@@ -265,6 +265,63 @@ static int variable_video_case(void)
     printf("PASS variable records: 307200B uses BEGIN+one payload; 1310720B uses BEGIN+two payload parts and one final reply\n");
     return 0;
 }
+static void check_cell_transfers(HANDLE local,SHORT screen_width)
+{
+    CHAR_INFO grid[12],readback[12];
+    COORD grid_size={4,3},grid_origin={1,1};
+    SMALL_RECT grid_rect={-1,3,1,4};
+    int i;
+    for (i=0;i<12;i++) {
+        grid[i].Char.UnicodeChar=(WCHAR)(0x2500+i);grid[i].Attributes=(WORD)(0x10+i);
+    }
+    CHECK(WriteConsoleOutputW(local,grid,grid_size,grid_origin,&grid_rect));
+    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
+    memset(readback,0x55,sizeof(readback));
+    grid_rect.Left=-1;
+    CHECK(ReadConsoleOutputW(local,readback,grid_size,grid_origin,&grid_rect));
+    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
+    CHECK(readback[5].Char.UnicodeChar==0x5555 && readback[9].Char.UnicodeChar==0x5555);
+    CHECK(!memcmp(&readback[6],&grid[6],2*sizeof(CHAR_INFO)) &&
+        !memcmp(&readback[10],&grid[10],2*sizeof(CHAR_INFO)));
+    grid[0].Char.UnicodeChar='Z';grid[0].Attributes=0x3f;
+    grid_size.X=1;grid_size.Y=1;grid_origin.X=0;grid_origin.Y=0;
+    grid_rect.Left=0;grid_rect.Right=0;grid_rect.Top=5;grid_rect.Bottom=5;
+    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
+    CHECK(ReadConsoleOutputA(local,readback,grid_size,grid_origin,&grid_rect));
+    CHECK(readback[0].Char.AsciiChar=='Z' && readback[0].Attributes==0x3f);
+    {
+        CHAR_INFO *large=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,5000*sizeof(CHAR_INFO));
+        COORD large_size={5000,1},zero={0,0};
+        SMALL_RECT large_rect={0,6,4999,6};
+        DWORD sequence=frontend.sequence;
+        SMALL_RECT native_rect=large_rect;
+        CHECK(large);
+        for (i=0;i<5000;i++) { large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e; }
+        CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
+        CHECK(WriteConsoleOutputW(local,large,large_size,zero,&large_rect));
+        CHECK(frontend.sequence==sequence+2 && large_rect.Left==0 &&
+            large_rect.Top==6 && large_rect.Right==screen_width-1);
+        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
+        memset(large,0x55,5000*sizeof(CHAR_INFO));large_rect.Right=4999;
+        CHECK(ReadConsoleOutputW(local,large,large_size,zero,&large_rect));
+        CHECK(large[0].Char.UnicodeChar=='T' && large[large_rect.Right].Attributes==0x4e &&
+            large[large_rect.Right+1].Char.UnicodeChar==0x5555);
+        large_rect.Left=4096;large_rect.Right=4999;native_rect=large_rect;
+        CHECK(!native_read_cells(frontend.output,large,large_size,zero,&native_rect) &&
+            GetLastError()==ERROR_INVALID_PARAMETER);
+        CHECK(!ReadConsoleOutputW(local,large,large_size,zero,&large_rect) &&
+            GetLastError()==ERROR_INVALID_PARAMETER);
+        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
+        HeapFree(GetProcessHeap(),0,large);
+    }
+    /* A whole-width tile starting on the second source row is contiguous. */
+    grid_size.X=4;grid_size.Y=3;grid_origin.Y=1;
+    grid_rect.Left=0;grid_rect.Right=3;grid_rect.Top=3;grid_rect.Bottom=4;
+    CHECK(WriteConsoleOutputW(local,grid,grid_size,grid_origin,&grid_rect));
+    CHECK(native_read_cells(frontend.output,readback,grid_size,grid_origin,&grid_rect));
+    CHECK(!memcmp(readback+4,grid+4,8*sizeof(CHAR_INFO)));
+}
+
 int main(int argc,char **argv)
 {
     HANDLE local;
@@ -276,9 +333,6 @@ int main(int argc,char **argv)
     DWORD count;
     char cells[4]={0},untouched;
     WORD attributes[3];
-    CHAR_INFO grid[12],readback[12];
-    COORD grid_size={4,3},grid_origin={1,1};
-    SMALL_RECT grid_rect={-1,3,1,4};
     int i;
     HANDLE stable_wait;
     BOOL broken_video=argc==2 && !strcmp(argv[1],"--broken-video");
@@ -759,49 +813,7 @@ int main(int argc,char **argv)
     CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"###",3));
     CHECK(ReadConsoleOutputAttribute(frontend.output,attributes,3,p,&count) &&
         attributes[0]==0x2e && attributes[1]==0x2e && attributes[2]==0x2e);
-    for (i=0;i<12;i++) {
-        grid[i].Char.UnicodeChar=(WCHAR)(0x2500+i);grid[i].Attributes=(WORD)(0x10+i);
-    }
-    CHECK(WriteConsoleOutputW(local,grid,grid_size,grid_origin,&grid_rect));
-    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
-    memset(readback,0x55,sizeof(readback));
-    grid_rect.Left=-1;
-    CHECK(ReadConsoleOutputW(local,readback,grid_size,grid_origin,&grid_rect));
-    CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
-    CHECK(readback[5].Char.UnicodeChar==0x5555 && readback[9].Char.UnicodeChar==0x5555);
-    CHECK(!memcmp(&readback[6],&grid[6],2*sizeof(CHAR_INFO)) &&
-        !memcmp(&readback[10],&grid[10],2*sizeof(CHAR_INFO)));
-    grid[0].Char.UnicodeChar='Z';grid[0].Attributes=0x3f;
-    grid_size.X=1;grid_size.Y=1;grid_origin.X=0;grid_origin.Y=0;
-    grid_rect.Left=0;grid_rect.Right=0;grid_rect.Top=5;grid_rect.Bottom=5;
-    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
-    CHECK(ReadConsoleOutputA(local,readback,grid_size,grid_origin,&grid_rect));
-    CHECK(readback[0].Char.AsciiChar=='Z' && readback[0].Attributes==0x3f);
-    {
-        CHAR_INFO *large=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,5000*sizeof(CHAR_INFO));
-        COORD large_size={5000,1},zero={0,0};
-        SMALL_RECT large_rect={0,6,4999,6};
-        DWORD sequence=frontend.sequence;
-        SMALL_RECT native_rect=large_rect;
-        CHECK(large);
-        for (i=0;i<5000;i++) { large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e; }
-        CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
-        CHECK(WriteConsoleOutputW(local,large,large_size,zero,&large_rect));
-        CHECK(frontend.sequence==sequence+2 && large_rect.Left==0 &&
-            large_rect.Top==6 && large_rect.Right==info.dwSize.X-1);
-        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        memset(large,0x55,5000*sizeof(CHAR_INFO));large_rect.Right=4999;
-        CHECK(ReadConsoleOutputW(local,large,large_size,zero,&large_rect));
-        CHECK(large[0].Char.UnicodeChar=='T' && large[large_rect.Right].Attributes==0x4e &&
-            large[large_rect.Right+1].Char.UnicodeChar==0x5555);
-        large_rect.Left=4096;large_rect.Right=4999;native_rect=large_rect;
-        CHECK(!native_read_cells(frontend.output,large,large_size,zero,&native_rect) &&
-            GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!ReadConsoleOutputW(local,large,large_size,zero,&large_rect) &&
-            GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
-        HeapFree(GetProcessHeap(),0,large);
-    }
+    check_cell_transfers(local,info.dwSize.X);
     p.X=-1;
     CHECK(!SetConsoleCursorPosition(local,p) && GetLastError()==ERROR_INVALID_PARAMETER);
     p.X=1;

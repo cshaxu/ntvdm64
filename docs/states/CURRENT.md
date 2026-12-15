@@ -13,7 +13,7 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S2, Ordinary Mode. P3 delivered. Next review console services and cell transfers. |
+| Identifier Mode | M0 T497 S2, Ordinary Mode. P4 delivered. Next review console activation and input normalization. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
 | Admission And Approval | Owner directed T497 for architecture and performance on 2026-12-15. |
 | Objective | Audit Compat bindings and tests, remove repeated validation, state and conversions where the owning boundary already enforces them. Measure the affected paths. |
@@ -80,7 +80,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host package is
+VCDEX.DLL and VJOY.DLL. Current assets/release package is
+941D68F4-B17E-4B60-9F0B-92CA5DE22E29 ([T497 S2 P4](../etc/evidence/t497-s2-p4.md),
+1079 unit runs and two targeted gates, 6/10 since Full). Previous package
 37A87A57-B4E6-47CF-834D-CECC968FEFD4 ([T497 S2 P3](../etc/evidence/t497-s2-p3.md),
 1079 unit runs and two targeted gates, 5/10 since Full). Previous Full
 BDFA58F9-2104-498A-9ECA-651D86730A07 ([T497 S2 P2](../etc/evidence/t497-s2-p2.md),
