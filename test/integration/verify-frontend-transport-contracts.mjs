@@ -18,6 +18,8 @@ const cases = [
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },
     { name: 'console-channel-lifetime-test', family: frontend, arg: '--private-desktop-full',
         pattern: /^channel handles before=(\d+) after=\1\r?$[\s\S]*^PASS private Console handoff fixture\r?$/m, timeout: 120000 },
+    { name: 'console-client-test', family: worker, suffix: 'variable', arg: '--variable-video',
+        witness: 'PASS variable records' },
     { name: 'console-client-test', family: worker, suffix: 'normal', exit: '00000049', witness: 'original-shape close callback' },
     { name: 'console-client-test', family: worker, suffix: 'broken', arg: '--broken-pipe',
         witness: 'native error and idle frontend loss' },

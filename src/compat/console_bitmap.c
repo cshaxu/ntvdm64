@@ -21,18 +21,12 @@ static BOOL reject(DWORD error) { SetLastError(error); return FALSE; }
 static BOOL acquire(ntvdm_console_bitmap *buffer, DWORD timeout)
 {
     DWORD result = WaitForSingleObject(buffer->mutex, timeout);
-    if (result == WAIT_OBJECT_0) {
-        if (!buffer->abandoned) return TRUE;
-        ReleaseMutex(buffer->mutex);
-        return reject(ERROR_ABANDONED_WAIT_0);
-    }
     if (result == WAIT_TIMEOUT) return reject(ERROR_BUSY);
-    if (result == WAIT_ABANDONED) {
-        buffer->abandoned = TRUE;
-        ReleaseMutex(buffer->mutex);
-        return reject(ERROR_ABANDONED_WAIT_0);
-    }
-    return FALSE;
+    if (result == WAIT_ABANDONED) buffer->abandoned = TRUE;
+    else if (result != WAIT_OBJECT_0) return FALSE;
+    if (!buffer->abandoned) return TRUE;
+    ReleaseMutex(buffer->mutex);
+    return reject(ERROR_ABANDONED_WAIT_0);
 }
 
 void ntvdm_console_bitmap_destroy(ntvdm_console_bitmap *buffer)
@@ -46,13 +40,19 @@ void ntvdm_console_bitmap_destroy(ntvdm_console_bitmap *buffer)
 DWORD ntvdm_console_bitmap_bytes(const ntvdm_console_bitmap *buffer)
 { return buffer ? buffer->description.bytes : 0; }
 
+COORD ntvdm_console_bitmap_size(const ntvdm_console_bitmap *buffer)
+{
+    COORD size = {(SHORT)buffer->description.width, (SHORT)buffer->description.height};
+    return size;
+}
+
 BOOL ntvdm_console_bitmap_create(const BITMAPINFO *info, DWORD info_bytes,
     DWORD usage, ntvdm_console_bitmap **out, void **pixels, HANDLE *mutex)
 {
     const BITMAPINFOHEADER *h;
     ntvdm_console_bitmap *buffer;
     DWORD height, colors, entry_bytes, i, error;
-    uint64_t stride, bytes;
+    DWORD stride, bytes;
     HANDLE duplicate = NULL;
     if (out) *out = NULL;
     if (pixels) *pixels = NULL;
@@ -74,17 +74,16 @@ BOOL ntvdm_console_bitmap_create(const BITMAPINFO *info, DWORD info_bytes,
     if (colors > (1u << h->biBitCount) ||
         info_bytes - sizeof(*h) < colors * entry_bytes)
         return reject(ERROR_INVALID_PARAMETER);
-    stride = (((uint64_t)h->biWidth * h->biBitCount + 31) / 32) * 4;
+    /* At most 32768 padded bytes per row and SHRT_MAX rows. */
+    stride = ((h->biWidth * h->biBitCount + 31) / 32) * 4;
     bytes = stride * height;
-    if (bytes > UINT32_MAX || bytes > SIZE_MAX)
-        return reject(ERROR_ARITHMETIC_OVERFLOW);
     buffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*buffer));
     if (!buffer) return reject(ERROR_NOT_ENOUGH_MEMORY);
     buffer->description.width = (DWORD)h->biWidth;
     buffer->description.height = height;
     buffer->description.depth = h->biBitCount;
-    buffer->description.stride = (DWORD)stride;
-    buffer->description.bytes = (DWORD)bytes;
+    buffer->description.stride = stride;
+    buffer->description.bytes = bytes;
     buffer->colors = colors;
     buffer->usage = usage;
     buffer->palette_ready = usage == DIB_RGB_COLORS;

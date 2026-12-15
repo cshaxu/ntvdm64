@@ -51,6 +51,8 @@ int main(void)
         for (i = 0; i < 256; ++i) info.indices[i] = (WORD)(255-i);
         REQUIRE(ntvdm_console_bitmap_create((BITMAPINFO *)&info, sizeof(info),
             DIB_PAL_COLORS, &buffer, (void **)&pixels, &mutex));
+        REQUIRE(ntvdm_console_bitmap_size(buffer).X==9 && ntvdm_console_bitmap_size(buffer).Y==2);
+        REQUIRE(ntvdm_console_bitmap_bytes(buffer)==(depth==1?8u:24u));
         memset(copied, 0x5a, sizeof(copied));
         REQUIRE(!ntvdm_console_bitmap_copy(buffer,copied,sizeof(copied),&description,0));
         REQUIRE(GetLastError() == ERROR_NOT_READY && copied[0] == 0x5a);

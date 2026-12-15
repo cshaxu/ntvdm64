@@ -13,7 +13,6 @@ struct ntvdm_console_graphics {
     ntvdm_console_bitmap *bitmap;
     HANDLE identity;
     HPALETTE palette;
-    DWORD bytes,width,height;
     BOOL active,dirty,painted,body_ready;
     unsigned update_depth;
     mvdm_v7_pointer v7_pointer;
@@ -36,7 +35,7 @@ static void close_bitmap(ntvdm_console_graphics *state)
     state->palette=NULL;
     ntvdm_console_bitmap_destroy(state->bitmap);state->bitmap=NULL;
     if (state->identity) CloseHandle(state->identity);
-    state->identity=NULL;state->bytes=0;state->active=FALSE;state->dirty=FALSE;
+    state->identity=NULL;state->active=FALSE;state->dirty=FALSE;
     state->painted=state->body_ready=FALSE;ZeroMemory(&state->v7_pointer,sizeof(state->v7_pointer));
     state->cursor_count=0;
 }
@@ -64,8 +63,10 @@ void ntvdm_console_graphics_destroy(ntvdm_console_graphics *state)
     HeapFree(GetProcessHeap(),0,state);
 }
 
-static DWORD capture(ntvdm_console_graphics *state,void **payload,SIZE_T *payload_bytes)
+static DWORD capture(void *context,void **payload,SIZE_T *payload_bytes)
 {
+    ntvdm_console_graphics *state=context;
+    DWORD pixel_bytes;
     ntvdm_bitmap_description local;
     console_video_description *copied;
     SIZE_T bytes;
@@ -80,15 +81,13 @@ static DWORD capture(ntvdm_console_graphics *state,void **payload,SIZE_T *payloa
     /* Selection and palette installation can dirty a new DIB before its
      * first paint. Keep the previous frame until real damage is ready. */
     if (!state->identity || !state->dirty || !state->painted || state->update_depth) {ReleaseSRWLockExclusive(&state->lock);return ERROR_SUCCESS;}
-    if((SIZE_T)state->bytes>SIZE_MAX-sizeof(*copied)) {
-        ReleaseSRWLockExclusive(&state->lock);return ERROR_ARITHMETIC_OVERFLOW;
-    }
-    bytes=sizeof(*copied)+(SIZE_T)state->bytes;
+    pixel_bytes=ntvdm_console_bitmap_bytes(state->bitmap);
+    bytes=sizeof(*copied)+pixel_bytes;
     copy=HeapAlloc(GetProcessHeap(),0,bytes);
     if(!copy) {ReleaseSRWLockExclusive(&state->lock);return ERROR_NOT_ENOUGH_MEMORY;}
     copied=(console_video_description *)copy;
     ZeroMemory(copied,sizeof(*copied));
-    if (!ntvdm_console_bitmap_copy(state->bitmap,copy+sizeof(*copied),state->bytes,&local,INFINITE)) {
+    if (!ntvdm_console_bitmap_copy(state->bitmap,copy+sizeof(*copied),pixel_bytes,&local,INFINITE)) {
         DWORD error=GetLastError();HeapFree(GetProcessHeap(),0,copy);
         /* A palette-indexed VGA surface becomes active before the guest's
          * palette install.  That is a not-yet-publishable snapshot, not a
@@ -107,11 +106,6 @@ static DWORD capture(ntvdm_console_graphics *state,void **payload,SIZE_T *payloa
     return ERROR_SUCCESS;
 }
 
-static DWORD capture_callback(void *context,void **payload,SIZE_T *payload_bytes)
-{
-    return capture(context,payload,payload_bytes);
-}
-
 DWORD ntvdm_console_graphics_attach_publisher(ntvdm_console_graphics *state,
     worker_base_publication *publisher)
 {
@@ -121,7 +115,7 @@ DWORD ntvdm_console_graphics_attach_publisher(ntvdm_console_graphics *state,
     if(state->publisher) {ReleaseSRWLockExclusive(&state->lock);return ERROR_BUSY;}
     state->publisher=publisher;
     ReleaseSRWLockExclusive(&state->lock);
-    error=worker_base_publication_set_capture(publisher,capture_callback,state);
+    error=worker_base_publication_set_capture(publisher,capture,state);
     if(error) {
         AcquireSRWLockExclusive(&state->lock);state->publisher=NULL;ReleaseSRWLockExclusive(&state->lock);
     }
@@ -178,10 +172,6 @@ HANDLE WINAPI MvdmCreateConsoleScreenBuffer(DWORD access,DWORD share,
     if (state->bitmap) { error=ERROR_ALREADY_EXISTS;goto done; }
     if (!ntvdm_console_bitmap_create(info->lpBitMapInfo,info->dwBitMapInfoLength,
         info->dwUsage,&state->bitmap,&pixels,&mutex)) { error=GetLastError();goto done; }
-    state->bytes=ntvdm_console_bitmap_bytes(state->bitmap);
-    state->width=(DWORD)info->lpBitMapInfo->bmiHeader.biWidth;
-    state->height=(DWORD)(info->lpBitMapInfo->bmiHeader.biHeight<0 ?
-        -info->lpBitMapInfo->bmiHeader.biHeight : info->lpBitMapInfo->bmiHeader.biHeight);
     state->identity=CreateEventW(NULL,TRUE,FALSE,NULL);
     if (!state->identity) {
         error=GetLastError();
@@ -272,13 +262,14 @@ int ntvdm_console_graphics_invalidate(HANDLE output,const SMALL_RECT *rect)
     if (!state) return 0;
     AcquireSRWLockExclusive(&state->lock);
     if (output && output==state->identity) {
+        COORD size=ntvdm_console_bitmap_size(state->bitmap);
         if (!rect || rect->Left<0 || rect->Top<0 || rect->Right<rect->Left || rect->Bottom<rect->Top ||
-            (DWORD)rect->Right>=state->width || (DWORD)rect->Bottom>=state->height) {
+            rect->Right>=size.X || rect->Bottom>=size.Y) {
             SetLastError(ERROR_INVALID_PARAMETER);result=-1;
         } else {
             state->painted=TRUE;
-            if (!rect->Left && !rect->Top && (DWORD)rect->Right==state->width-1 &&
-                (DWORD)rect->Bottom==state->height-1) state->body_ready=TRUE;
+            if (!rect->Left && !rect->Top && rect->Right==size.X-1 &&
+                rect->Bottom==size.Y-1) state->body_ready=TRUE;
             state->dirty=TRUE;result=signal_dirty(state) ? 1 : -1;
         }
     }

@@ -73,6 +73,11 @@ int main(void)
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_GRAPHICS_BUFFER,&info);
     CHECK(surface!=INVALID_HANDLE_VALUE && info.hMutex && info.lpBitMap);
     mutex=info.hMutex;
+    {
+        SMALL_RECT outside={0,0,8,1};
+        CHECK(ntvdm_console_graphics_invalidate(surface,&outside)==-1 &&
+            GetLastError()==ERROR_INVALID_PARAMETER);
+    }
     /* Original painters invalidate the DIB inside begin/end update. The
      * copied frame must contain that completed paint even before physical
      * Console activation; a separate flush notification is unnecessary. */

@@ -77,6 +77,18 @@ int main(void)
     REQUIRE(!frontend_video_stage_data(&video,6,0,&payload.style,1));
     frontend_video_abort_pending(&video); /* EOF/cancel by the owner. */
     REQUIRE(video.configuration_serial==5 && video.pixels==previous && video.serial==6);
+    /* A restored pending transaction keeps its own serial, while a failed
+     * publication advances the replay high-water mark. */
+    REQUIRE(!frontend_video_begin(&video,7,&configuration));
+    video.serial=8;
+    REQUIRE(!frontend_video_data(&video,7,0,&payload.style,sizeof(payload.style)));
+    REQUIRE(video.serial==8 && video.configuration_serial==7 && !video.pending);
+    REQUIRE(frontend_video_begin(&video,8,&configuration)==ERROR_INVALID_DATA);
+    REQUIRE(!frontend_video_begin(&video,9,&configuration));
+    payload.style.cursor_start=-33;
+    REQUIRE(frontend_video_stage_data(&video,9,0,&payload.style,sizeof(payload.style))==ERROR_INVALID_DATA);
+    REQUIRE(!video.pending && frontend_video_commit_pending(&video)==ERROR_INVALID_STATE);
+    REQUIRE(video.configuration_serial==7 && video.pixels==previous);
     REQUIRE(frontend_video_commit_pending(NULL)==ERROR_INVALID_STATE);
     frontend_video_abort_pending(NULL);
     frontend_video_dispose(&video);

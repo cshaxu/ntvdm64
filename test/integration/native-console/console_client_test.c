@@ -227,6 +227,14 @@ static int variable_video_case(void)
     console_video_description description={0};
     BYTE *pixels;
     DWORD before;
+    {
+        console_io_request request={0};
+        console_io_reply reply={0};
+        CHECK(ntcon_worker_exchange(&client,&request,&reply)==ERROR_NOT_READY);
+        request.bytes=CONSOLE_IO_MAX_DATA_BYTES+1;
+        CHECK(ntcon_worker_exchange(&client,&request,&reply)==ERROR_INVALID_PARAMETER);
+        CHECK(!client.failure && !client.sequence);
+    }
     CHECK(!ntcon_worker_client_init(&client,delivery,frontend_process,stop,17));
     description.width=640;description.height=480;description.stride=640;
     description.depth=8;description.bytes=640u*480u;description.palette[1]=0x123456;
@@ -279,7 +287,7 @@ int main(int argc,char **argv)
     hang_close=argc==2 && !strcmp(argv[1],"--close-hang");
     fault_reported=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(fault_reported);
     if (argc==2 && !strcmp(argv[1],"--readiness-peer")) { Sleep(INFINITE);return 0; }
-    if (broken_pipe) {
+    if (broken_pipe || variable_video) {
         /* Keep the authenticated presenter process alive while its channel
          * closes. Channel loss must not kill this client or its presenter. */
         CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
@@ -306,7 +314,12 @@ int main(int argc,char **argv)
     CHECK(SetConsoleActiveScreenBuffer(frontend.output));
     stop=CreateEventW(NULL,TRUE,FALSE,NULL);video_wait=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(stop && video_wait);
     create_transport();
-    if(variable_video)return variable_video_case();
+    if(variable_video) {
+        int result=variable_video_case();
+        CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);
+        CloseHandle(video_wait);CloseHandle(stop);CloseHandle(fault_reported);
+        return result;
+    }
     CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
     CHECK(!ntvdm_worker_lifecycle_activate());
     owner.host_context.state=SESSION_STATE_ACTIVE;

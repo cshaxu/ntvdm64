@@ -88,29 +88,19 @@ static DWORD reserve_reply_payload(ntcon_worker_client *client,console_io_reply 
     reply->data=copy;return ERROR_SUCCESS;
 }
 
-static DWORD send_request(ntcon_worker_client *client,const console_io_request *request)
-{
-    DWORD error;
-    const BYTE *payload=console_io_request_payload(request);
-    if(request->bytes && !payload)return ERROR_INVALID_PARAMETER;
-    error=transfer(client,TRUE,(void *)request,CONSOLE_IO_REQUEST_HEADER_BYTES);
-    if(!error && request->bytes)error=transfer(client,TRUE,(void *)payload,request->bytes);
-    return error;
-}
-
+/* Both callers own a live client and bound the payload before sending. */
 static DWORD ntcon_worker_send(ntcon_worker_client *client,console_io_request *request)
 {
+    const BYTE *payload=console_io_request_payload(request);
     DWORD error;
-    if(!client || !request || request->bytes>CONSOLE_IO_MAX_DATA_BYTES)
-        return ERROR_INVALID_PARAMETER;
-    if(client->failure)return client->failure;
-    if(!client->pipe)return ERROR_NOT_READY;
     if(client->sequence==UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
     request->version=CONSOLE_IO_VERSION;request->generation=client->generation;
     request->reserved=0;
     request->sequence=++client->sequence;
-    error=send_request(client,request);
-    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA || error==ERROR_PIPE_NOT_CONNECTED)
+    if(request->bytes && !payload)return ntcon_worker_client_fail(client,ERROR_INVALID_PARAMETER);
+    error=transfer(client,TRUE,request,CONSOLE_IO_REQUEST_HEADER_BYTES);
+    if(!error && request->bytes)error=transfer(client,TRUE,(void *)payload,request->bytes);
+    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA)
         error=ERROR_PIPE_NOT_CONNECTED;
     return ntcon_worker_client_fail(client,error);
 }
@@ -141,7 +131,7 @@ DWORD ntcon_worker_exchange(ntcon_worker_client *client,console_io_request *requ
         error=ERROR_INVALID_DATA;
     if(!error)error=reserve_reply_payload(client,reply);
     if(!error && reply->bytes)error=transfer(client,FALSE,console_io_reply_payload(reply),reply->bytes);
-    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA || error==ERROR_PIPE_NOT_CONNECTED)
+    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA)
         error=ERROR_PIPE_NOT_CONNECTED;
     return ntcon_worker_client_fail(client,error);
 }

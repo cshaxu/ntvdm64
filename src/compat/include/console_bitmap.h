@@ -17,6 +17,7 @@ BOOL ntvdm_console_bitmap_create(const BITMAPINFO *, DWORD, DWORD,
     ntvdm_console_bitmap **, void **, HANDLE *);
 void ntvdm_console_bitmap_destroy(ntvdm_console_bitmap *);
 DWORD ntvdm_console_bitmap_bytes(const ntvdm_console_bitmap *);
+COORD ntvdm_console_bitmap_size(const ntvdm_console_bitmap *);
 BOOL ntvdm_console_bitmap_palette(ntvdm_console_bitmap *, HPALETTE);
 /* The callback is synchronous and must not call out or retain the pixels.
  * It runs under the same mutex as the original painter and frame capture. */
