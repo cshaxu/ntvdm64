@@ -2,8 +2,7 @@
 
 ## Scope and status
 
-Admitted for independent M0 T498 S1 planning on 2026-12-15. Only [Current](../states/CURRENT.md)
-admits implementation. This proposal covers the ten products originally built
+Admitted on 2026-12-15. [T498 closure](../history/m0-t498-closure.md) records the eight-image delivery and remaining limitations. This proposal covers the ten products originally built
 from `src/addon/win95-drv/`. Keep the existing [Windows Setup package](../../tools/win95-setup/README.md)
 and its other dependencies, including KRNLEXEC.SYS, INSIGNIA.386 and MLTITASK.386.
 
@@ -32,7 +31,7 @@ disk isolation and the original guest media.
 
 ## T498 execution plan
 
-S1 through S9 are recorded in Current. [S10 P1](../etc/evidence/t498-s10-core-exit.md)
+S1 through S9 are indexed in [supporting material](../etc/README.md). [S10 P1](../etc/evidence/t498-s10-core-exit.md)
 found an intermittent Me 0E in both driver configurations. By owner direction,
 keep the ten release files during S10 P2, isolate and repair Me first, then
 require the DOS exit and diagnostic comparisons before migration. [P2](../etc/evidence/t498-s10-me-cds.md) passed both comparisons on all three targets. Prove structural moves separately from
