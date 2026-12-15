@@ -47,6 +47,7 @@ static BOOL native_set_display(HANDLE h,DWORD flags,COORD *size)
 #include <string.h>
 static DWORD activation_caller,activation_seen;
 static int activation_failure=-1;
+static BOOL keep_on_pause;
 static DWORD (*activation_provider)(void *,compat_console_activation_operation);
 static DWORD checked_activation(void *context,compat_console_activation_operation operation)
 {
@@ -143,7 +144,7 @@ DWORD worker_base_io_open(HANDLE *pipe,HANDLE *process,HANDLE *ready,DWORD *gene
 DWORD worker_base_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
 {
     CHECK(reason==WORKER_IO_CHECKPOINT_PAUSE && !request && decision);
-    *decision=WORKER_IO_RELEASE;return ERROR_SUCCESS;
+    *decision=keep_on_pause ? WORKER_IO_KEEP : WORKER_IO_RELEASE;return ERROR_SUCCESS;
 }
 DWORD worker_base_io_close(HANDLE *pipe,HANDLE *process,HANDLE *ready)
 {
@@ -385,6 +386,15 @@ int main(int argc,char **argv)
         CHECK(services && services->lock==host_ica_lock &&
             services->unlock==host_ica_unlock && services->interrupt==DoMouseInterrupt);
         CHECK(mouse && dos_active && mouse->input_ready==input_ready && input_ready);
+        mouse->submitted=mouse->active=TRUE;
+        mouse->queue.count=1;
+        keep_on_pause=TRUE;
+        CHECK(ntvdm_console_set_active(FALSE) && dos_active && mouse->submitted && mouse->queue.count==1);
+        prepare_error=ERROR_NOT_ENOUGH_MEMORY;
+        CHECK(!ntvdm_console_set_active(TRUE) && GetLastError()==prepare_error && dos_active);
+        CHECK(!mouse->submitted && !mouse->active && !mouse->queue.count);
+        CHECK(mouse->input_ready==input_ready && mouse->services==services);
+        keep_on_pause=FALSE;prepare_error=ERROR_SUCCESS;
         mouse->submitted=mouse->active=TRUE;
         mouse->queue.count=1;
         bind_error=ERROR_BUSY;

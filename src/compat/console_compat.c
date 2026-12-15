@@ -55,12 +55,11 @@ static WORD nt_rdp_resolve_scan(WORD virtual_key)
         MAPVK_VK_TO_VSC_EX, GetKeyboardLayout(0u)));
 }
 
-static DWORD nt_rdp_emit_transition(PINPUT_RECORD records, DWORD capacity,
+static DWORD nt_rdp_emit_transition(PINPUT_RECORD records,
     DWORD count, WCHAR character, WORD scan, WORD virtual_key,
     DWORD control_state, BOOL down)
 {
     KEY_EVENT_RECORD *key;
-    if (count >= capacity || scan == 0u || virtual_key == 0u) return 0u;
     records[count].EventType = KEY_EVENT;
     key = &records[count].Event.KeyEvent;
     ZeroMemory(key, sizeof(*key));
@@ -75,7 +74,7 @@ static DWORD nt_rdp_emit_transition(PINPUT_RECORD records, DWORD capacity,
 }
 
 static DWORD nt_rdp_normalize_key(const KEY_EVENT_RECORD *input,
-    PINPUT_RECORD output, DWORD capacity)
+    PINPUT_RECORD output)
 {
     KEY_EVENT_RECORD key;
     WORD scan;
@@ -88,7 +87,6 @@ static DWORD nt_rdp_normalize_key(const KEY_EVENT_RECORD *input,
     DWORD control_state;
     DWORD count = 0u;
 
-    if (input == NULL || output == NULL || capacity == 0u) return 0u;
     key = *input;
     if (key.wVirtualScanCode != 0u) {
         output[0].EventType = KEY_EVENT;
@@ -125,58 +123,51 @@ static DWORD nt_rdp_normalize_key(const KEY_EVENT_RECORD *input,
                 &key.uChar.UnicodeChar, 1, &oem_character, 1, NULL, NULL) != 1)
             return 0u;
         _itoa((unsigned char)oem_character, digit_text, 10);
-        if ((count = nt_rdp_emit_transition(output, capacity, count, 0,
-                0x38u, VK_MENU, LEFT_ALT_PRESSED, TRUE)) == 0u) return 0u;
+        count = nt_rdp_emit_transition(output, count, 0, 0x38u, VK_MENU, LEFT_ALT_PRESSED, TRUE);
         for (digit = digit_text; *digit != '\0'; ++digit) {
             virtual_key = (WORD)(*digit - '0' + VK_NUMPAD0);
             scan = nt_rdp_resolve_scan(virtual_key);
-            if ((count = nt_rdp_emit_transition(output, capacity, count, 0,
-                    scan, virtual_key, LEFT_ALT_PRESSED, TRUE)) == 0u ||
-                (count = nt_rdp_emit_transition(output, capacity, count, 0,
-                    scan, virtual_key, LEFT_ALT_PRESSED, FALSE)) == 0u)
-                return 0u;
+            if (!scan) return 0u;
+            count = nt_rdp_emit_transition(output, count, 0, scan, virtual_key, LEFT_ALT_PRESSED, TRUE);
+            count = nt_rdp_emit_transition(output, count, 0, scan, virtual_key, LEFT_ALT_PRESSED, FALSE);
         }
-        return nt_rdp_emit_transition(output, capacity, count,
+        return nt_rdp_emit_transition(output, count,
             key.uChar.UnicodeChar, 0x38u, VK_MENU, 0u, FALSE);
     }
     virtual_key = (WORD)(mapped & 0xffu);
     scan = nt_rdp_resolve_scan(virtual_key);
-    if (scan == 0u) return 0u;
+    if (!scan || !virtual_key) return 0u;
     key_flags = (BYTE)((mapped >> 8u) & 0xffu);
-    if ((key_flags & 6u) == 6u) {
-        if ((count = nt_rdp_emit_transition(output, capacity, count,
-            0, 0x38u, VK_MENU,
-            ENHANCED_KEY | LEFT_CTRL_PRESSED | RIGHT_ALT_PRESSED, TRUE)) == 0u)
-            return 0u;
-    } else if ((key_flags & 1u) != 0u &&
-        (count = nt_rdp_emit_transition(output, capacity, count,
-            0, 0x2au, VK_SHIFT, SHIFT_PRESSED, TRUE)) == 0u) return 0u;
+    if ((key_flags & 6u) == 6u)
+        count = nt_rdp_emit_transition(output, count, 0, 0x38u, VK_MENU,
+            ENHANCED_KEY | LEFT_CTRL_PRESSED | RIGHT_ALT_PRESSED, TRUE);
+    else if (key_flags & 1u)
+        count = nt_rdp_emit_transition(output, count, 0, 0x2au, VK_SHIFT, SHIFT_PRESSED, TRUE);
     control_state = 0u;
     if ((key_flags & 1u) != 0u) control_state |= SHIFT_PRESSED;
     if ((key_flags & 2u) != 0u) control_state |= LEFT_CTRL_PRESSED;
     if ((key_flags & 4u) != 0u) control_state |= RIGHT_ALT_PRESSED;
-    if ((count = nt_rdp_emit_transition(output, capacity, count,
-            key.uChar.UnicodeChar, scan, virtual_key, control_state, TRUE)) == 0u ||
-        (count = nt_rdp_emit_transition(output, capacity, count,
-            key.uChar.UnicodeChar, scan, virtual_key, control_state, FALSE)) == 0u)
-        return 0u;
+    count = nt_rdp_emit_transition(output, count,
+        key.uChar.UnicodeChar, scan, virtual_key, control_state, TRUE);
+    count = nt_rdp_emit_transition(output, count,
+        key.uChar.UnicodeChar, scan, virtual_key, control_state, FALSE);
     /* Only the character repeats; modifier transitions remain single. */
     output[count - 2u].Event.KeyEvent.wRepeatCount =
         key.wRepeatCount ? key.wRepeatCount : 1u;
     if ((key_flags & 6u) == 6u)
-        return nt_rdp_emit_transition(output, capacity, count,
+        return nt_rdp_emit_transition(output, count,
             0, 0x38u, VK_MENU, ENHANCED_KEY, FALSE);
-    if ((key_flags & 1u) != 0u &&
-        (count = nt_rdp_emit_transition(output, capacity, count,
-            0, 0x2au, VK_SHIFT, 0u, FALSE)) == 0u) return 0u;
+    if (key_flags & 1u)
+        return nt_rdp_emit_transition(output, count, 0, 0x2au, VK_SHIFT, 0u, FALSE);
     return count;
 }
 
 BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
     DWORD capacity, LPDWORD read, USHORT flags)
 {
-    INPUT_RECORD raw[5];
-    uint64_t raw_receipts[5],key_receipts[NTVDM_PC_INPUT_RECORDS];
+    /* Longest output is Alt plus three decimal OEM digits, down and up. */
+    INPUT_RECORD raw[NTVDM_PC_INPUT_RECORDS / 8u];
+    uint64_t raw_receipts[ARRAYSIZE(raw)],key_receipts[NTVDM_PC_INPUT_RECORDS];
     uint64_t live[MVDM_KEY_HISTORY_CAPACITY];
     DWORD available, index, used = 0u, limit,key_count=0;
     /* Validate before consuming: every raw record can expand to eight keys.
@@ -202,12 +193,12 @@ BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
         live,mvdm_keyboard_history_live(&nt_keyboard_history,live)))return FALSE;
     for (index = 0u; index < available; ++index) {
         if (raw[index].EventType == KEY_EVENT) {
-            DWORD first=used,j,produced;
-            produced=nt_rdp_normalize_key(&raw[index].Event.KeyEvent,records+used,capacity-used);
+            DWORD j,produced;
+            produced=nt_rdp_normalize_key(&raw[index].Event.KeyEvent,records+used);
             used+=produced;
             /* A scan-less character may expand into several synthetic PC
              * transitions. It has no single physical held-key receipt. */
-            for(j=first;j<used;++j)if(records[j].EventType==KEY_EVENT) {
+            for(j=0;j<produced;++j) {
                 key_receipts[key_count++]=produced==1 ? raw_receipts[index] : 0;
             }
         } else records[used++] = raw[index];

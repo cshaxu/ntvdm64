@@ -5,39 +5,52 @@
 #include "include/mvdm_softpc_mouse_bridge.h"
 #include <limits.h>
 
-DWORD compat_console_activate(compat_console_activation *activation, BOOL active)
+/* The caller holds the endpoint lock. KEEP preserves input on a normal
+ * pause. A failed conversion has no usable frame, even if the pipe stays. */
+static DWORD pause_locked(compat_console_activation *activation, BOOL rollback)
 {
     compat_console_endpoint *endpoint = activation->endpoint;
-    DWORD error=ERROR_SUCCESS;
-    EnterCriticalSection(&endpoint->lock);
-    if(active && !endpoint->channel.pipe) {
-        error=activation->invoke(activation->context, CONSOLE_ACTIVATION_OPEN);
-        if(!error)error=ntcon_worker_client_init(&endpoint->channel,endpoint->channel.pipe,
-            endpoint->channel.peer,activation->stop,endpoint->channel.generation);
-        if(!error)endpoint->channel.failure_event=activation->failure_event;
-    }
-    if(!active && endpoint->channel.pipe) {
-        console_io_request barrier={0};console_io_reply reply;
-        error=activation->invoke(activation->context, CONSOLE_ACTIVATION_CHECK_PAUSE);
-        if(error || !activation->release_pending) {
-            LeaveCriticalSection(&endpoint->lock);return error;
-        }
-        barrier.operation=CONSOLE_IO_BARRIER;
-        error=ntcon_worker_call(&endpoint->channel,&barrier,&reply);
-        if(!error) {
+    if(endpoint->channel.pipe) {
+        console_io_request barrier={0};
+        console_io_reply reply;
+        DWORD error=activation->invoke(activation->context, CONSOLE_ACTIVATION_CHECK_PAUSE);
+        if(error || (!activation->release_pending && !rollback))return error;
+        if(activation->release_pending) {
+            barrier.operation=CONSOLE_IO_BARRIER;
+            error=ntcon_worker_call(&endpoint->channel,&barrier,&reply);
+            if(error)return error;
             activation->released_pipe=endpoint->channel.pipe;
             activation->released_peer=endpoint->channel.peer;
             error=activation->invoke(activation->context, CONSOLE_ACTIVATION_CLOSE);
-            /* A rejected release leaves the usable transport intact. Only
-             * after physical closure discard its local operation state. */
+            /* A rejected release leaves the usable transport intact. */
             if(!activation->released_pipe) {
                 ntcon_worker_client_dispose(&endpoint->channel);
                 DWORD disabled=activation->invoke(activation->context, CONSOLE_ACTIVATION_UNBIND_INPUT);
                 if(!error)error=disabled;
             }
+            if(error)return error;
         }
     }
-    if(!error && active) {
+    mvdm_softpc_mouse_reset(activation->mouse);
+    return ERROR_SUCCESS;
+}
+
+DWORD compat_console_activate(compat_console_activation *activation, BOOL active)
+{
+    compat_console_endpoint *endpoint = activation->endpoint;
+    DWORD error=ERROR_SUCCESS;
+    EnterCriticalSection(&endpoint->lock);
+    if(!active) {
+        error=pause_locked(activation,FALSE);
+        goto done;
+    }
+    if(!endpoint->channel.pipe) {
+        error=activation->invoke(activation->context, CONSOLE_ACTIVATION_OPEN);
+        if(!error)error=ntcon_worker_client_init(&endpoint->channel,endpoint->channel.pipe,
+            endpoint->channel.peer,activation->stop,endpoint->channel.generation);
+        if(!error)endpoint->channel.failure_event=activation->failure_event;
+    }
+    if(!error) {
         console_io_reply reply;
         int64_t height;
         ZeroMemory(&endpoint->request,sizeof(endpoint->request));
@@ -49,21 +62,12 @@ DWORD compat_console_activate(compat_console_activation *activation, BOOL active
             else error=ntcon_worker_prepare_text(&endpoint->channel,
                 (COORD){80,ntvdm_console_return_height((SHORT)height)});
         }
-        /* Conversion is part of acquisition, before guest producers resume.
-         * A failed conversion must not strand the frontend's active owner. */
         if(error) {
-            DWORD release=compat_console_activate(activation,FALSE);
-            if(!release)mvdm_softpc_mouse_reset(activation->mouse);
-            else (void)ntcon_worker_client_fail(&endpoint->channel,release);
-        }
+            DWORD release=pause_locked(activation,TRUE);
+            if(release)(void)ntcon_worker_client_fail(&endpoint->channel,release);
+        } else error=activation->invoke(activation->context, CONSOLE_ACTIVATION_BIND_INPUT);
     }
-    /* Unlike IRQ cancellation, successful DOS ownership handoff retires the
-     * frontend's DOS mouse route and discards its copied relative records.
-     * Original nt_block_event_thread has quiesced the event/timer producers
-     * before this call. Match that acknowledged retirement locally; the next
-     * DOS activation will receive a fresh ENTER. Never reset on failed RPC. */
-    if(!error && active)error=activation->invoke(activation->context, CONSOLE_ACTIVATION_BIND_INPUT);
-    if(!error && !active)mvdm_softpc_mouse_reset(activation->mouse);
+done:
     LeaveCriticalSection(&endpoint->lock);
     return error;
 }

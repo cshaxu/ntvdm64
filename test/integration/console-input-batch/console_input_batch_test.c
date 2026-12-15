@@ -239,12 +239,22 @@ int main(void)
         HKL prior=GetKeyboardLayout(0),us=LoadKeyboardLayoutW(L"00000409",0);
         const WCHAR chars[]=L":;!?_+Aa";
         CHECK(us && ActivateKeyboardLayout(us,0));
+        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));
+        reset(5);use_receipts=TRUE;
+        memset(out,0x55,sizeof(out));
+        for(i=0;i<5;++i) {
+            queue[i].EventType=KEY_EVENT;
+            queue[i].Event.KeyEvent=(KEY_EVENT_RECORD){TRUE,3,VK_PACKET,0,L'A',0};
+        }
+        CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
+        CHECK(got==20 && nt_keyboard_history.issued==got && out[got].EventType==0x5555);
+        for(i=0;i<got;++i)CHECK(out[i].EventType==KEY_EVENT && !nt_keyboard_history.receipts[i]);
+        memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));use_receipts=FALSE;
         for(i=0;chars[i];++i) {
             SHORT mapping=VkKeyScanExW(chars[i],us);
             DWORD j,character_down=0;
             reset(1);queue[0].EventType=KEY_EVENT;
             queue[0].Event.KeyEvent.bKeyDown=TRUE;
-            queue[0].Event.KeyEvent.wRepeatCount=1;
             queue[0].Event.KeyEvent.wVirtualKeyCode=(WORD)(mapping&255);queue[0].Event.KeyEvent.wRepeatCount=3;
             queue[0].Event.KeyEvent.uChar.UnicodeChar=chars[i];
             CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
@@ -263,7 +273,7 @@ int main(void)
         for(DWORD m=0;m<ARRAYSIZE(modifiers);++m) {
             DWORD modifier=modifiers[m];
             KEY_EVENT_RECORD key={TRUE,1,'X',0,L'x',modifier};
-            CHECK(nt_rdp_normalize_key(&key,out,ARRAYSIZE(out))==1);
+            CHECK(nt_rdp_normalize_key(&key,out)==1);
             CHECK(out[0].Event.KeyEvent.wVirtualKeyCode=='X' &&
                 out[0].Event.KeyEvent.dwControlKeyState==modifier &&
                 out[0].Event.KeyEvent.wVirtualScanCode!=0);

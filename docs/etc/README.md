@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S2 P5](evidence/t497-s2-p5.md) covers input normalization and activation rollback. [Results](evidence/t497-s2-p5-result.json).
+
 [T497 S2 P4](evidence/t497-s2-p4.md) covers cell transfer and native readback. [Results](evidence/t497-s2-p4-result.json).
 
 [T497 S2 P3](evidence/t497-s2-p3.md) covers bitmap ownership and video staging. [Results](evidence/t497-s2-p3-result.json).
