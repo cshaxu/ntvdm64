@@ -521,6 +521,23 @@ static int fixture_high_linear_page(session *owner)
     {
         IU8 sentinel[4] = {0x11, 0x22, 0x33, 0x44};
         phy_w32(pte, first | 7u);
+        phy_w32(pte + 4u, second | 7u);
+        c_setCR3(directory);
+        if (!mvdm_softpc_guest_memory_copy_to(linear + 4094u, sentinel, 4u) ||
+            c_sas_dw_at(first + 4092u) != 0x22112211u ||
+            c_sas_dw_at(second) != 0x88774433u ||
+            !mvdm_softpc_guest_memory_copy_from(linear + 4094u, bytes, 4u) ||
+            memcmp(bytes, sentinel, 4u)) goto done;
+        c_sas_connect_memory(second, second + 4095u, SAS_ROM);
+        sentinel[0] = 0x33;
+        sentinel[1] = 0x44;
+        sentinel[2] = 0x55;
+        sentinel[3] = 0x66;
+        if (!mvdm_softpc_guest_memory_copy_to(linear + 4094u, sentinel, 4u) ||
+            c_sas_dw_at(first + 4092u) != 0x44332211u ||
+            c_sas_dw_at(second) != 0x88774433u) goto done;
+        c_sas_connect_memory(second, second + 4095u, SAS_RAM);
+        phy_w32(second, 0x88776655u);
         phy_w32(pte + 4u, 0u);
         c_setCR3(directory);
         if (mvdm_softpc_guest_memory_copy_to(linear + 4094u, sentinel, 4u) ||

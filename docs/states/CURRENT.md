@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T499 S3** — W9XLFN operation profiling.
+**Active: M0 T499 S5** — Setup and installed consumer acceptance.
 [T498 S13](../history/m0-t498-s13-full-stability.md) is complete. T498 has
 no active work and remains unclosed pending owner disposition.
 
@@ -10,16 +10,16 @@ no active work and remains unclosed pending owner disposition.
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S3, Ordinary Mode, main. |
-| Admission And Approval | Owner directed admission of queue 1 on 2026-12-16. |
+| Identifier Mode | M0 T499 S5, Ordinary Mode, main. |
+| Admission And Approval | Remaining T499 acceptance plan. No new production edits admitted. |
 | Candidate Proposal | [FAT refresh, WinMe read and provider profiling](../proposals/proposal-w9xfat-volume-refresh-001.md) |
-| Objective | Measure W9XLFN operations, conversions, filesystem calls and elapsed time. |
+| Objective | Reconcile private boot writes, Setup and installed consumer evidence. |
 | Non-goals | No SCANREG, registry, boot policy, original installation, physical disk or mirror edits. |
-| Reference Baseline | Published S2 W9XFAT and unchanged main W9XLFN. |
-| Files And ABI Surface | Read-only W9XLFN and worker interfaces. Isolated diagnostic builds only. |
+| Reference Baseline | Published S4 host, S2 W9XFAT and unchanged W9XLFN. |
+| Files And ABI Surface | Private test stages and evidence only. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [source](../etc/operations/policy/source-policy.md). |
-| Verification | x86 controlled contract, positive and negative operations, isolated guest phases and uninstrumented controls. |
-| Expected Markers | Counts by operation, conversion direction, backend API and phase. Record incomplete coverage explicitly. |
+| Verification | Review prior coverage and close missing DOS and Windows 95, 98 and Me Setup and installed consumer cases. |
+| Expected Markers | Verify isolated writes, guest behavior and unchanged inputs. Record incomplete coverage explicitly. |
 | Asset Needs | Local Ninja and ccache, owned workloads, published x86 guest worker and approved private Windows copies. |
 | Reporting Requirements | Separate controlled results from historical trace and later guest verification. |
 | Stop Conditions | Ambiguous ownership, unsafe disk access or host mirror changes outside admission. |
@@ -27,14 +27,15 @@ no active work and remains unclosed pending owner disposition.
 | Original Owner Request | Admit queue item 1 and execute performance repairs. |
 | Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
 
-## S3 measurement checkpoint
+## S4 Closure Record
+
+[Page transfer, DOS comparisons and Full](../etc/evidence/t499-s4-transfer.md).
+
+## S3 Closure Record
 
 [W9XLFN and shared DEM measurements](../etc/evidence/t499-s3-s4-file-services.md)
-include the S4 cost split requested by the owner. S3 remains the single
-active packet. Diagnostic observations only. No production or mirror
-changes. The primary host candidate is guest buffer transfer during DOS
-reads. Review lease semantics and the mirror change budget before any
-production experiment. S5 and full host closure are outstanding.
+include the native first-open control. Retain W9XLFN unchanged.
+[S4](../etc/evidence/t499-s4-transfer.md) addresses guest buffer transfer. S5 Setup coverage remains separate.
 
 ## S2 Closure Record
 

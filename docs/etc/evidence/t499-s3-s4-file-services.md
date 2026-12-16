@@ -169,3 +169,26 @@ indirect opens and is excluded. All retained child times fit the parent
 and all root totals reconcile to exclusive time within rounding.
 This research checkpoint does not claim a production speedup, Full,
 Win95/Me application coverage or S5 Setup acceptance.
+
+## S3 P2 native first-open control
+
+[Raw microseconds](t499-s3-first-open.json) are ordered by copy, pass and
+file ID. In three independent build directories copy contents only from
+the first 120 sorted regular O:/W98C/WINDOWS/SYSTEM DLLs and cycle the 18
+sorted WINDOWS INIs over 60 more files. Name them F000.DLL through
+F119.DLL and F120.INI through F179.INI. Run a native x86 MSVC release
+probe per copy, three passes in order without a cache flush. Time only
+CreateFileW with QPC, GENERIC_READ, FILE_SHARE_READ, non-inheritable
+handle, OPEN_EXISTING and FILE_ATTRIBUTE_NORMAL. Close immediately outside
+the interval. All 1620 opens and closes succeeded.
+
+| Copy | DLL totals ms by pass | First DLL opens over 10 ms | INI totals ms by pass |
+| --- | --- | --- | --- |
+| 0 | 4065.88 / 5.00 / 2.49 | 105 | 150.26 / 1.47 / 1.01 |
+| 1 | 4219.12 / 2.60 / 2.27 | 108 | 124.87 / 1.41 / 1.04 |
+| 2 | 3852.68 / 2.99 / 2.36 | 105 | 110.40 / 1.58 / 1.03 |
+
+No repeat exceeded 10 ms. First-open latency recurs without any guest
+or provider. File contents, sizes and ordering differ across groups.
+This control cannot identify a host subsystem or predict boot savings.
+Retain LFN open, retry and rollback semantics.

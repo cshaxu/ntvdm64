@@ -1933,11 +1933,19 @@ GLOBAL IBOOL c_sas_PigCmpPage IFN3(IU32, src, IU8 *, dest, IU32, len)
 {
 	return(FALSE);
 }
+static uint8_t ccpu_guest_access(int write)
+{
+    uint8_t access = write ? 1u : 0u;
+    if (c_getCPL() == 3u) access |= 2u;
+    if (c_getVM()) access |= 4u;
+    return access;
+}
+
 int mvdm_softpc_guest_memory_range_valid(uint32_t address,
     uint32_t byte_count, int write)
 {
     uint32_t memory_size = c_sas_memory_size();
-    uint8_t access = write ? 1u : 0u;
+    uint8_t access;
 
     if (byte_count && byte_count - 1u > UINT32_MAX - address) return 0;
     if (!c_getPG())
@@ -1948,8 +1956,7 @@ int mvdm_softpc_guest_memory_range_valid(uint32_t address,
      * page before SAS copies: a failed lease must not enter BIOS emulation
      * or partially write its destination. Called synchronously on the CPU
      * thread; no mapping or guest pointer survives this operation. */
-    if (c_getCPL() == 3u) access |= 2u;
-    if (c_getVM()) access |= 4u;
+    access = ccpu_guest_access(write);
     while (byte_count) {
         PHY_ADDR physical;
         uint32_t chunk = 4096u - (address & 4095u);
@@ -1967,9 +1974,23 @@ static int ccpu_guest_memory_transfer(uint32_t address, uint8_t *bytes,
     uint32_t byte_count, int write)
 {
     if (!mvdm_softpc_guest_memory_range_valid(address, byte_count, write)) return 0;
-    if (byte_count) {
-        if (write) c_sas_stores(address, bytes, byte_count);
-        else c_sas_loads(address, bytes, byte_count);
+    while (byte_count) {
+        PHY_ADDR physical = address;
+        uint32_t chunk = 4096u - (address & 4095u);
+        if (chunk > byte_count) chunk = byte_count;
+        if (c_getPG() && !xtrn2phy(address, ccpu_guest_access(write), &physical))
+            return 0;
+        physical &= SasWrapMask;
+        /* Translation, RAM type and physical backing are page granular. */
+        if (c_sas_memory_type(physical) == SAS_RAM) {
+            IU8 *ram = c_GetPhyAdd(physical);
+            if (write) memcpy(ram, bytes, chunk);
+            else memcpy(bytes, ram, chunk);
+        } else if (write) c_sas_stores(address, bytes, chunk);
+        else c_sas_loads(address, bytes, chunk);
+        address += chunk;
+        bytes += chunk;
+        byte_count -= chunk;
     }
     return 1;
 }
