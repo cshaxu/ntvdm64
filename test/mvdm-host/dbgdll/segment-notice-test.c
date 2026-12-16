@@ -32,6 +32,7 @@ BOOL SendVDMEvent(WORD type)
 int main(void)
 {
     char module[] = "MODULE", file[MAX_PATH16 + 12];
+    char full_module[] = "MODULE08";
     memset(file, 'P', sizeof(file) - 1);
     file[sizeof(file) - 1] = 0;
 
@@ -48,10 +49,12 @@ int main(void)
     CHECK(!strcmp(note.Module, module));
     CHECK(!memcmp(note.FileName, file, MAX_PATH16 - 1) && note.FileName[MAX_PATH16 - 1] == 0);
 
-    xxxDbgSegmentNotice(DBG_SEGMOVE, 7, 0x1234, 0x5678, module, file, 321);
+    xxxDbgSegmentNotice(DBG_SEGMOVE, 7, 0x1234, 0x5678, full_module, file, 321);
     CHECK(event == DBG_SEGMOVE && events == 2 && contexts == 2);
     CHECK(note.Segment == 7 && note.Selector1 == 0x1234 && note.Selector2 == 0x5678);
     CHECK(note.Type == SN_V86 && note.Length == 321);
+    CHECK(!memcmp(note.Module, full_module, sizeof(full_module)));
+    CHECK(!memcmp(note.FileName, file, MAX_PATH16 - 1) && note.FileName[MAX_PATH16 - 1] == 0);
 
     xxxDbgSegmentNotice(DBG_MODFREE, 0, 0, 0, "MODULE", "FILE.EXE", 0);
     CHECK(event == DBG_MODFREE && events == 3 && contexts == 3);
