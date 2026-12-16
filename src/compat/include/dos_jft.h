@@ -1,61 +1,36 @@
-/* Private DEM view of a DOS job file table. No mapping survives the VDD call. */
-#ifndef COMPAT_DOS_JFT_H
-#define COMPAT_DOS_JFT_H
-
-typedef struct {
-    ULONG address;
-    WORD length;
-    PBYTE flat;
-} DEM_JFT;
-
-enum { DemPageBytes = 4096 };
-
 static ULONG DemJftSpan(ULONG address)
 {
-    return DemPageBytes - (((HIWORD(address) << 4) + LOWORD(address)) % DemPageBytes);
+    return 4096 - (((HIWORD(address) << 4) + LOWORD(address)) & 4095);
 }
 
-/* Only callers requesting ppJFT require a contiguous native alias. */
-static BOOL DemOpenJft(DEM_JFT *jft, const BYTE *fields, BOOL needFlat)
+/* Map the two JFT fields in the same aligned PSP paragraph. Only legacy
+ * callers asking for the table base require contiguous host backing. */
+static BOOL DemMapJft(const BYTE *fields, WORD *length, ULONG *table, PBYTE *flat)
 {
-    ULONG offset;
-    if (!fields)
-        return FALSE;
-    jft->length = *(const UNALIGNED WORD *)fields;
-    jft->address = *(const UNALIGNED ULONG *)(fields + sizeof(WORD));
-    if (!needFlat)
-        return TRUE;
+    ULONG next;
+    if (!fields) return FALSE;
+    *length = *(const UNALIGNED WORD *)fields;
+    *table = *(const UNALIGNED ULONG *)(fields + sizeof(WORD));
+    if (!flat) return TRUE;
 
-    jft->flat = Sim32GetVDMPointer(jft->address, 0, 0);
-    for (offset = DemJftSpan(jft->address); offset < jft->length; offset += DemPageBytes) {
-        if (Sim32GetVDMPointer(jft->address + offset, 0, 0) != jft->flat + offset)
+    *flat = Sim32GetVDMPointer(*table, 0, 0);
+    if (!*flat) return FALSE;
+    for (next = DemJftSpan(*table); next < *length; next += 4096)
+        if (Sim32GetVDMPointer(*table + next, 0, 0) != *flat + next)
             return FALSE;
-    }
-    return jft->flat != NULL;
+    return TRUE;
 }
 
-static SHORT DemFreeJftSlot(const DEM_JFT *jft, PBYTE *slot)
+static SHORT DemFreeJftSlot(ULONG table, WORD length, PBYTE *slot)
 {
-    ULONG first, count;
-    ULONG limit = min(jft->length, MAXSHORT + 1UL);
+    ULONG first, count, limit = min(length, MAXSHORT + 1UL);
     for (first = 0; first < limit; first += count) {
-        ULONG address = jft->address + first;
-        PBYTE page = Sim32GetVDMPointer(address, 0, 0);
-        ULONG span = DemJftSpan(address);
+        ULONG span = DemJftSpan(table + first);
+        PBYTE page = Sim32GetVDMPointer(table + first, 0, 0);
+        if (!page) return -ERROR_INVALID_HANDLE;
         count = min(span, limit - first);
         *slot = memchr(page, 0xff, count);
-        if (*slot)
-            return (SHORT)(first + (*slot - page));
+        if (*slot) return (SHORT)(first + (*slot - page));
     }
     return -ERROR_TOO_MANY_OPEN_FILES;
 }
-
-/* Return the mapped paragraph and the byte index within it. */
-static PBYTE DemJftSlot(const DEM_JFT *jft, SHORT *index)
-{
-    ULONG slot = jft->address + *index;
-    *index = (SHORT)(slot & 15);
-    return Sim32GetVDMPointer(slot & ~15UL, 0, 0);
-}
-
-#endif

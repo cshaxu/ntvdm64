@@ -1042,6 +1042,8 @@ static PBYTE DemJftFields(ULONG pPDB)
     return Sim32GetVDMPointer(pPDB + FIELD_OFFSET(DOSPDB, PDB_JFN_Length), 0, 0);
 }
 
+static HANDLE DemLookupDosHandle(ULONG, SHORT *, PDOSSFT *, PBYTE *, PBYTE *);
+
 #line 1034
 /** VDDAllocateDosHandle - Allocates an unused DOS file handle.
  *
@@ -1081,27 +1083,29 @@ ULONG       pPDB;
 PDOSSFT*    ppSFT;
 PBYTE*      ppJFT;
 {
+ULONG   table;
+PBYTE   slot;
 PBYTE   pJFT;
 PDOSSFT pSFT;
 USHORT  usSFN;
-DEM_JFT jft;
+WORD    JFTLength;
 SHORT   hDosHandle;
 
-    if (!DemOpenJft(&jft, DemJftFields(pPDB), ppJFT != NULL))
+    if (!DemMapJft(DemJftFields(pPDB), &JFTLength, &table, ppJFT ? &pJFT : NULL))
         return -ERROR_INVALID_HANDLE;
-    hDosHandle = DemFreeJftSlot(&jft, &pJFT);
+    hDosHandle = DemFreeJftSlot(table, JFTLength, &slot);
     if (hDosHandle < 0)
         return hDosHandle;
 
 #line 1117
-    // Check the SF for a free SFT.    // Check the SF for a free SFT.
+    // Check the SF for a free SFT.
     //
 
     if (!(pSFT = GetFreeSftEntry(pSFTHead, &usSFN))) {
         return (- ERROR_TOO_MANY_OPEN_FILES);
     }
 
-    *pJFT = (BYTE)usSFN;
+    *slot = (BYTE)usSFN;
     RtlZeroMemory((PVOID)pSFT, sizeof(DOSSFT));
     pSFT->SFT_Ref_Count = 1;
 
@@ -1110,7 +1114,7 @@ SHORT   hDosHandle;
     }
 
     if (ppJFT) {
-        *ppJFT = jft.flat;
+        *ppJFT = pJFT;
     }
 
     return(hDosHandle);
@@ -1158,9 +1162,6 @@ WORD        wAccess;
 }
 
 
-static HANDLE DemLookupDosHandle(ULONG, SHORT *, PDOSSFT *, PBYTE *, PBYTE *);
-
-#line 1181
 /** VDDReleaseDosHandle - Release the given DOS file handle.
  *
  * ENTRY -
@@ -1257,16 +1258,20 @@ PBYTE*      ppJFT;
 static HANDLE DemLookupDosHandle(ULONG pPDB, SHORT *index, PDOSSFT *ppSFT,
                                  PBYTE *ppJFT, PBYTE *page)
 {
+ULONG   table;
+WORD    length;
 PDOSSF  pSfFlat;
 PDOSSFT pSftFlat;
-DEM_JFT jft;
+PBYTE   pJFT;
 USHORT  usSFN;
 USHORT  usSFTCount;
 ULONG   ulSFLink;
 
-    if (!DemOpenJft(&jft, DemJftFields(pPDB), ppJFT != NULL) || (ULONG)*index >= jft.length)
+    if (!DemMapJft(DemJftFields(pPDB), &length, &table, ppJFT ? &pJFT : NULL) || (ULONG)*index >= length)
         return 0;
-    *page = DemJftSlot(&jft, index);
+    table += *index;
+    *page = Sim32GetVDMPointer(table & ~15UL, 0, 0);
+    *index = table & 15;
     usSFN = (*page)[*index];
 #line 1299
     if (usSFN == 0xff) {
@@ -1299,7 +1304,7 @@ ULONG   ulSFLink;
     }
 
     if (ppJFT) {
-        *ppJFT = jft.flat;
+        *ppJFT = pJFT;
     }
 
     return (HANDLE) pSftFlat[usSFN].SFT_NTHandle;
