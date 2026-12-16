@@ -11,6 +11,7 @@
 #include <egagraph.h>
 #include <egacpu.h>
 #include <egaports.h>
+#include <vgaports.h>
 #include <conapi.h>
 #include <nt_graph.h>
 #include <nt_uis.h>
@@ -21,6 +22,7 @@
 
 DISPLAY_GLOBS PCDisplay;
 struct EGA_GLOBALS EGA_GRAPH;
+struct attribute_controller attribute_controller;
 byte *EGA_planes;
 int now_width,now_height;
 static byte planes[4*65536];
@@ -109,9 +111,11 @@ int main(void)
     EGA_GRAPH.DAC_mask=255;
     EGA_GRAPH.palette_ind[8]=8;
     DAC[0].red=63;DAC[8].green=32;DAC_data_bits=6;
-    sc.ModeType=GRAPHICS;bg_col_mask=0x70;set_intensity(0);
+    sc.ModeType=GRAPHICS;bg_col_mask=0x70;set_intensity(1);
+    attribute_controller.mode_control.as.abyte=0x01;
     set_the_vlt();CHECK(palette[0].peRed==252 && !palette[0].peGreen);
-    bg_col_mask=0xf0;set_intensity(1);
+    bg_col_mask=0xf0;set_intensity(0);
+    attribute_controller.mode_control.as.abyte=0x09;
     set_the_vlt();CHECK(!palette[0].peRed && palette[0].peGreen==128);
     DAC_data_bits=8;DAC[8].green=199;DAC[0].blue=181;
     set_the_vlt();CHECK(palette[0].peGreen==199 && text_updates==1);

@@ -1494,7 +1494,7 @@ Arguments:
 
     IrqLine - the irq line for the EOI command
 
-    CallCout - negative values reject completion
+    CallCount - negative values reject completion
 
 Return Value:
 

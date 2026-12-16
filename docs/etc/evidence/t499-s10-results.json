@@ -1,0 +1,80 @@
+{
+  "baseline": "6b52b4d02",
+  "peer": "21e2c775",
+  "xp": "a2f6d7c93",
+  "inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "5108f521f7786b715cf2c584da9ae538fcd8c0922b686a56cab721c869db4932",
+    "src/mvdm-host/softpc.new/host/src/nt_sbdsp.c": "2638668e6ebf2a7589fbd272e79ad91395155567cbae6e1eafd2a0e622fbbe72",
+    "src/mvdm-host/softpc.new/host/src/nt_vga.c": "30dd64734e8f8513189bb7df1d012c5811e5b0c5ef35dc673b75cfb1f59ecb0f",
+    "test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c": "b2679999224fe6122ce21a5cbd98aaf7696176a8c857e512d54ba57b36acda31",
+    "test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c": "e9253492eb40ccd53c7c5c6a877b2208aaee27fa140aab7ef02d967ce5d3c375"
+  },
+  "hostPackage": "A23757E8-C33A-4E20-9BA6-AB06FDCCF94B",
+  "manifestSha256": "25cc83f1ae5744e119d6837a321a54c408bfd6a7cab3460af4e7176c71369950",
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "baselineControls": {
+    "emptyMode13Damage": "FAIL line 83",
+    "AC10CacheMismatch": "FAIL line 116"
+  },
+  "selectedVgaAndAudioCases": [
+    "video7-packed-painter",
+    "softpc-text-video",
+    "sound-dma-physical"
+  ],
+  "unitRuns": 1076,
+  "outsideSelection": 200,
+  "suites": {
+    "test-support": 43,
+    "ctest": 168,
+    "addon": 34,
+    "native-contracts": 200,
+    "host-objects": 278,
+    "cpu-ctest-spc386": 168,
+    "cpu-native-spc386": 106,
+    "cpu-host-spc386": 79
+  },
+  "fullElapsedMs": 963227,
+  "passedGatesMs": {
+    "unit-tests": 291033,
+    "guest-media": 14876,
+    "console-input-batch": 7854,
+    "ntvdm-export-ordinals": 629,
+    "native-monitor": 12669,
+    "rpc": 23799,
+    "ntvdmd-live": 30594,
+    "native-gui": 10869,
+    "version-negatives": 2136,
+    "strict-dir": 12291,
+    "guest-audio": 56804,
+    "wow-frontiers": 67918,
+    "dos-install-drivers": 56553,
+    "modern-edit-return": 47697,
+    "dos-redirector-netapi": 23212,
+    "Console-17": 55602,
+    "win30-enhanced": 123207,
+    "cooked-return": 42200,
+    "dos-vdd-devices": 28204,
+    "rapid-relaunch": 6080,
+    "interactive-relaunch": 8523,
+    "patch-relocation": 16582,
+    "session-isolation": 11236,
+    "Window-17": 55284,
+    "retirement-wiring": 12431,
+    "keyb-tsr-exit": 10183,
+    "mixed-batch-hooks": 32936,
+    "nested-window-handoff": 10613,
+    "win31-desktop-audio": 147094,
+    "win31-standard": 96241,
+    "wow-native-launch": 25587,
+    "dos4gw-nesticle": 31181,
+    "wow-sol-options": 24018,
+    "w9xcore-sys-version": 137343,
+    "w9xcore-sys-xms": 37015,
+    "win95-desktop-audio": 250966,
+    "w9xfat": 194778,
+    "guest-lfn": 20210
+  }
+}

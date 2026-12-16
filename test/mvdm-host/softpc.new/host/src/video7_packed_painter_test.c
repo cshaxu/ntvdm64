@@ -34,7 +34,7 @@ int main(void)
     src=HeapAlloc(GetProcessHeap(),0,4*EGA_PLANE_SIZE);
     dst=HeapAlloc(GetProcessHeap(),0,width*height+2*guard);
     CHECK(src && dst);
-    EGA_planes=src;PCDisplay.offset_per_line=pitch;
+    EGA_planes=src;set_regen_ptr1(src);PCDisplay.offset_per_line=pitch;
     sc.ScreenBufHandle=(HANDLE)1;sc.PC_W_Width=width;sc.PC_W_Height=height;
     sc.ConsoleBufInfo.hMutex=CreateMutex(NULL,FALSE,NULL);
     CHECK(sc.ConsoleBufInfo.hMutex);
@@ -75,6 +75,27 @@ int main(void)
     PCDisplay.offset_per_line=0;
     nt_v7vga_hi_graph_std(0,0,0,1,1);
     CHECK(invalidations==5);
+    for(x=0;x<guard;++x)CHECK(dst[x]==0xa5 && dst[guard+width*height+x]==0xa5);
+    /* Standard VGA paths use pixels, doubled rows or groups of four bytes. */
+    sc.PC_W_Width=width;sc.PC_W_Height=height;
+    PCDisplay.offset_per_line=pitch;
+    nt_vga_graph_std(0,0,0,0,1);
+    CHECK(invalidations==5);
+    nt_vga_graph_std(0,319,239,2,2);
+    CHECK(invalidations==6 && damage.Right==639 && damage.Bottom==479);
+    CHECK(dst[guard+479*width+639]==src[0]);
+    src[4*EGA_PLANE_SIZE-1]=0x37;
+    nt_vga_med_graph_std(EGA_PLANE_SIZE-1,0,0,2,2);
+    CHECK(invalidations==7 && damage.Right==7 && damage.Bottom==1);
+    CHECK(dst[guard+width+7]==src[4*EGA_PLANE_SIZE-1]);
+    nt_vga_hi_graph_std(EGA_PLANE_SIZE-1,0,0,2,2);
+    CHECK(invalidations==8 && damage.Right==7 && damage.Bottom==0);
+    nt_vga_med_graph_std(0,0,0,1,0);
+    nt_vga_hi_graph_std(0,0,0,1,0);
+    PCDisplay.offset_per_line=0;
+    nt_vga_med_graph_std(0,0,0,1,1);
+    nt_vga_hi_graph_std(0,0,0,1,1);
+    CHECK(invalidations==8);
     for(x=0;x<guard;++x)CHECK(dst[x]==0xa5 && dst[guard+width*height+x]==0xa5);
     CloseHandle(sc.ConsoleBufInfo.hMutex);
     HeapFree(GetProcessHeap(),0,src);HeapFree(GetProcessHeap(),0,dst);

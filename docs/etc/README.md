@@ -1,5 +1,8 @@
 # Supporting Material
 
+[T499 S10 standard VGA and joint review](evidence/t499-s10-vga.md)
+and [receipts](evidence/t499-s10-results.json).
+
 [T499 S9 mirror alignment and Video Seven clipping](evidence/t499-s9-video7.md)
 and [receipts](evidence/t499-s9-results.json).
 

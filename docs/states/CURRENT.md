@@ -2,7 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T499 S9 is closed. T499 remains open.
+**No active M/T/S packet.** T499 S10 is closed. T499 remains open.
+
+## S10 Closure Record
+
+[Standard VGA, AC10 and joint review](../etc/evidence/t499-s10-vga.md)
+and [Large receipts](../etc/evidence/t499-s10-results.json). Cached build,
+dual publication, 1076 selected runs and Full 38/38 passed. The peer
+handoff covers the last medium-mode group, DMA direction and the two
+distinct PCM and WaveOut stores. No guest or peer changes.
 
 ## S9 Closure Record
 
@@ -70,7 +78,8 @@ The owner added three sequential [mirror reviews](../etc/operations/t499-mirror-
 S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
 shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
 and compare the independent NTVDM64 S4 evidence. S9 align shared mirror changes
-and constrain Video Seven damage. S1 through S9 are closed.
+and constrain Video Seven damage. S10 align standard VGA, AC10 and
+review shared CPU and sound code. S1 through S10 are closed.
 
 ## Previous closures
 

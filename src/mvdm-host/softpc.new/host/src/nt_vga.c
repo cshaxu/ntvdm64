@@ -95,6 +95,9 @@ void nt_vga_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
+    if (width <= 0 || height <= 0)
+        return;
+#line 98
     if (screen_x + width > max_width)
         width = max_width - screen_x;
     if (screen_y + height > max_height)
@@ -436,12 +439,17 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
         return;
     }
 
+    width = min(width, EGA_PLANE_SIZE - offset);
+    height = min(height, sc.PC_W_Height / 2 - screen_y);
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0)
+        return;
+#line 439
     /* This mode doubles vertically so, multiply vertical parameters by 2. */
     screen_y <<= 1;
     height <<= 1;
 
     /* If the image is completely outside the display area do nothing. */
-    if (((screen_x << 3) >= sc.PC_W_Width) || (screen_y >= sc.PC_W_Height))
+    if (screen_x >= sc.PC_W_Width / 8)
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_med_graph_std() x=%d y=%d",
@@ -455,8 +463,8 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
      */
     if (((screen_x + width) << 3) > sc.PC_W_Width)
         width = (sc.PC_W_Width >> 3) - screen_x;
-    if (screen_y + height > sc.PC_W_Height)
-        height = sc.PC_W_Height - screen_y;
+    height = min(height, 2 * (1 + (EGA_PLANE_SIZE - offset - width) /
+        get_offset_per_line()));
 
     /* local_height is number of lines in video memory. */
     local_height = height >> 1;
@@ -849,8 +857,15 @@ void nt_vga_hi_graph_std(int offset, int screen_x, int screen_y,
      * If image partially overlaps display area clip it so we don't start
      * overwriting invalid pieces of memory.
      */
+    width = min(width, EGA_PLANE_SIZE - offset);
+    if (width <= 0 || height <= 0 || get_offset_per_line() <= 0)
+        return;
+#line 852
     if (screen_x + width > max_width)
         width = max_width - screen_x;
+    height = min(height, 1 + (EGA_PLANE_SIZE - offset - width) /
+        get_offset_per_line());
+#line 854
     if (screen_y + height > sc.PC_W_Height)
         height = sc.PC_W_Height - screen_y;
 
