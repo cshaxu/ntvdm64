@@ -53,8 +53,8 @@ does not disable the other CPU's mandatory units.
 
 ## Incremental developer builds
 
-Reconfigure the same architecture tree with the ccache preset to opt in;
-ccache is not required for the ordinary preset. Direct cmake --build and
+Use Ninja and the ccache preset for normal product, unit, integration and
+helper builds. Reserve uncached presets for explicit diagnostic comparisons. Direct cmake --build and
 direct Ninja inherit fixed cache locations from the generated commands, not
 the invoking shell's environment. Returning to the ordinary preset clears
 the launcher. MSVC retains its existing /O2 release profile, not GCC's /O3.

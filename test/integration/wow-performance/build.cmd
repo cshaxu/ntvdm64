@@ -3,9 +3,8 @@ setlocal
 if "%~1"=="" exit /b 64
 for %%I in ("%~dp0..\..\..") do set "PERF_REPO=%%~fI"
 for %%I in ("%~1") do set "PERF_BUILD=%%~fI"
-call "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat" -arch=x86 -host_arch=x64 >nul
+call "%PERF_REPO%\tools\build-fixtures.cmd" x86 wow-timeline-probe
 if errorlevel 1 exit /b %errorlevel%
 if not exist "%PERF_BUILD%" mkdir "%PERF_BUILD%"
-if errorlevel 1 exit /b %errorlevel%
-cl.exe /nologo /O2 /MT /W3 /D_CRT_SECURE_NO_WARNINGS /I "%~dp0." /I "%PERF_REPO%\test\integration\observation" /Fo"%PERF_BUILD%\timeline-probe.obj" /Fe"%PERF_BUILD%\timeline-probe.exe" "%~dp0timeline-probe.c" /link user32.lib gdi32.lib psapi.lib dbghelp.lib
+copy /y "%PERF_REPO%\build\.ninja\fixtures-x86\wow-timeline-probe.exe" "%PERF_BUILD%\timeline-probe.exe" >nul
 exit /b %errorlevel%

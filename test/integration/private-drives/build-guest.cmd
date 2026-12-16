@@ -1,7 +1,5 @@
 @echo off
-call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 >nul
-if errorlevel 1 exit /b %errorlevel%
-cl /nologo /MT /W4 /WX test\integration\private-drives\worker_exit.c /Fobuild\private-drives\worker-exit.obj /Febuild\private-drives\worker-exit.exe
+call tools\build-fixtures.cmd x64 drive-guest
 if errorlevel 1 exit /b %errorlevel%
 nasm -f bin test\integration\private-drives\drive_paths.asm -o build\private-drives\DRVTEST.COM
 if errorlevel 1 exit /b %errorlevel%

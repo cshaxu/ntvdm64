@@ -50,9 +50,9 @@ foreach(role SEND RECV)
 endforeach()
 set(peer "${NTVDM_REPO}/test/integration/observation/wow_message_peer.c")
 add_custom_command(OUTPUT "${root}/MSGHOST.DLL" "${root}/MSGHOST.lib"
-  COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT /O2 /W4 /WX
+  COMMAND ${NTVDM_COMPILER_LAUNCHER} "${CMAKE_C_COMPILER}" /nologo /c /D_WINDLL /MT /O2 /W4 /WX
     /D_CRT_SECURE_NO_WARNINGS ${native_flags} "/Fo${root}/peer.obj" "${peer}"
-    /link "/OUT:${root}/MSGHOST.DLL" "/IMPLIB:${root}/MSGHOST.lib"
+  COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT "${root}/peer.obj" /link "/OUT:${root}/MSGHOST.DLL" "/IMPLIB:${root}/MSGHOST.lib"
     /EXPORT:MessagePeer=_MessagePeer@4 /EXPORT:MessageExtension=_MessageExtension@12 user32.lib
   DEPENDS "${peer}" "${NTVDM_REPO}/test/integration/observation/wow_reply_payload_lifetime.h"
     "${CMAKE_C_COMPILER}"

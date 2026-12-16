@@ -30,6 +30,13 @@ const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
 const selected = options.OnlyGates?.split(',').map(name => name.toLowerCase());
 const baselineRoots = options.WowBaselineRoots?.split(';');
+const requirementsByGate = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8')).gates;
+const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.toLowerCase(), name]));
+assert(!selected || selected.length && new Set(selected).size === selected.length &&
+    selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
+const wants = (...names) => !selected || names.some(name => selected.includes(name));
+const needGuest = Suite !== 'Control' && wants('console-17', 'window-17', 'mixed-batch-hooks');
+const needVersions = Suite !== 'Product' && wants('version-negatives');
 const start = performance.now();
 const ms = since => Math.round(performance.now() - since);
 const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
@@ -53,7 +60,6 @@ function whereApplication(file) {
 const nodeExe = whereApplication(Node);
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
-const requirementsByGate = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8')).gates;
 const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
 const timings = [];
 
@@ -107,27 +113,29 @@ async function preflight(requirements, file) {
 
 let guestFixture = options.GuestFixture;
 const fixtureBuilds = [];
-if (Suite !== 'Control' && !guestFixture) {
+if (needGuest && !guestFixture) {
     fixtureBuilds.push(buildTest('x86', 'guest-command'));
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
-if (Suite !== 'Product') fixtureBuilds.push(buildTest('x64', 'version-negatives'));
+if (needVersions) fixtureBuilds.push(buildTest('x64', 'version-negatives'));
 const fixtureFailures = (await Promise.allSettled(fixtureBuilds))
     .filter(result => result.status === 'rejected').map(result => result.reason);
 if (fixtureFailures.length) throw new AggregateError(fixtureFailures, fixtureFailures.map(error => error.message).join('\n'));
 
-if (Suite !== 'Control') assert(guestFixture && WindowObserver,
-    'Product gate requires guest fixture and Window observer');
+if (needGuest) assert(guestFixture, 'Selected gate requires guest fixture');
+if (Suite !== 'Control' && wants('wow-frontiers')) assert(WindowObserver, 'WOW requires Window observer');
 const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
 const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
-if (Suite !== 'Product') {
-    const fixtures = ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe',
-        'monitor-rpc-test.exe', 'native-gui-startup-probe.exe'];
+if (Suite !== 'Product' && wants('rpc', 'native-gui', 'version-negatives', 'session-isolation')) {
+    const fixtures = [];
+    if (wants('rpc')) fixtures.push('frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe');
+    if (wants('rpc', 'native-gui', 'session-isolation')) fixtures.push('monitor-rpc-test.exe');
+    if (wants('native-gui')) fixtures.push('native-gui-startup-probe.exe');
     const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
     const inputPairs = fixtures.flatMap(name => [
         name === 'monitor-rpc-test.exe' && monitorRpc ? monitorRpc : path.join(cache, name), name
     ]);
-    for (const variant of ['old-app', 'wrong-protocol', 'reply-app', 'reply-protocol', 'legacy-interface']) {
+    if (needVersions) for (const variant of ['old-app', 'wrong-protocol', 'reply-app', 'reply-protocol', 'legacy-interface']) {
         inputPairs.push(path.join(versionBuild, 'diagnostics/version-' + variant, 'ntsrv.exe'), 'version-negative-' + variant + '.exe');
     }
     const inputRoot = report('control-inputs');
@@ -362,8 +370,7 @@ function controlledEnvironment(binary) {
 }
 
 async function runIsolatedProductGates(gate) {
-    if (Suite === 'Control' || (selected && !selected.some(name =>
-        ['wow-frontiers', 'console-17', 'window-17'].includes(name)))) return;
+    if (Suite === 'Control' || !wants('wow-frontiers', 'console-17', 'window-17')) return;
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json');
         const stage = {root: runtime, source: sourceRuntime};
@@ -493,9 +500,6 @@ async function runControlGates(gate, runtime, binary, controlled) {
 }
 
 const preparationMs = ms(start);
-const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.toLowerCase(), name]));
-assert(!selected || selected.length && new Set(selected).size === selected.length &&
-    selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
 try {
     const manifest = verifyPackage(sourceRuntime);
     writeJson(report('runtime-manifest.json'), manifest);

@@ -2,7 +2,7 @@
 
 ## Five-step delivery levels
 
-Owner2026-12-11 defines three levels, superseding older small/targeted terminology:
+Select the delivery level once for the final change set. Apply the destination and addon exceptions below.
 
 - Small: full cached build, dual-location publication, complete unit tests, commit, push.
 - Medium: Small plus targeted integration tests before commit/push.
@@ -10,8 +10,7 @@ Owner2026-12-11 defines three levels, superseding older small/targeted terminolo
 
 Every level runs all maintained SoftPC/CCPU CPU units under both SPC386 and
 SPC486. Small does not run integration tests. Existing S-closure requirements
-select Large unless the owner explicitly specifies another level; T495 S12
-is explicitly authorized as Small. Publication precedes acceptance tests;
+select Large unless the owner explicitly specifies another level. Publication precedes acceptance tests;
 failed tests prevent claiming delivery complete.
 
 ## Publication destination boundary
@@ -71,7 +70,7 @@ verification to a later S; previously recorded closures remain historical facts.
 
 ## Addon-only delivery override
 
-Owner clarification2026-12-04: addon-only work, including W9XFAT, does not
+Owner clarification 2026-12-04: addon-only work, including W9XFAT, does not
 require the full five-step host delivery or Full at S closure. Build and
 publish the affected addon and run its related targeted verification, then
 commit/push. If the work changes any of the thirteen host product components,
@@ -84,20 +83,6 @@ source/tool receipts for both in `assets/release/addon-manifest.json`; retire
 FATADD.SYS/FATADD.DLL from that output. Neither belongs to the thirteen host
 components, the shared host installation, or assets/winnt.zip. The win95-setup tools consume the
 paired images from assets/release.
-
-## S26 owner override: targeted batches
-
-Owner update 2026-12-02: S26 uses cached full build, independent dual-location
-publication, relevant targeted tests, commit and push for every remaining batch.
-Run Full only after all 99 initial audit files are complete; no ten-file Full
-checkpoints in S26. The in-progress P6 Full was stopped at owner direction;
-retain completed gates as evidence, not as a completed Full acceptance.
-This scoped override supersedes the checkpoint below for S26.
-
-Owner handoff update: S26 P22 integrates the independent branch into main and
-requires one cached full build, shared dual publication and Full checkpoint
-before commit/push. Subsequent ordinary S26 batches retain targeted tests.
-
 
 ## Production-file Full checkpoint
 
@@ -315,7 +300,7 @@ this exception; it never creates a second local active packet.
 
 ## Owner-authorized parallel S worktrees
 
-Owner direction2026-12-02 explicitly admits S26 in an independent linked
+Owner direction 2026-12-02 explicitly admits S26 in an independent linked
 worktree while S25 remains active in the main worktree. Each worktree retains
 one local active packet. The later packet records a `Parallel S Reservation`
 for the immediately preceding S and links admission evidence. This does not
@@ -382,6 +367,22 @@ record. A failed or unavailable check is evidence with a limitation; it is
 never a passing result.
 
 ### Verification throughput
+
+| Boundary | Required action | Reuse |
+| --- | --- | --- |
+| T admission or handoff | Read the governing rules, active packet, worktree ownership and baseline. | Keep one evidence index. Check for changed instructions, inputs and concurrent writers before continuing. |
+| S admission | Map cases to assertions, architectures, CPU profiles, fixtures, resources and delivery level. | Reference the index and record deltas. Preserve distinct negatives and variants. |
+| P delivery | Select the highest applicable level once. Run the union of required checks against one frozen input set. | A coincident checkpoint and closure share a qualifying Full. A new receipt ID alone requires no rebuild. |
+| Retry or closure | Check identities and coverage, join all writers, review and clean owned outputs. | Carry forward successes only under the retry rules. Re-run invalidated, failed and unreached cases. |
+
+Run the audited unit checkpoint once per delivery. When its complete receipt
+matches the same inputs and both CPU profiles, use --skip-unit-tests 1 with
+Full and reference both receipts together. Missing or partial evidence cannot
+satisfy this condition. Validate gate names before preparing fixtures. Build
+and copy only prerequisites of selected cases. Parallelize independent addon
+and host lanes after support checks. Serialize each mutable graph, publication,
+guest, exclusive device and desktop resource. Join outstanding work on failure
+before cleanup. A timeout or interrupted lane supplies no success evidence.
 
 Record each required group's contract, prerequisite/input hashes, isolation,
 actual elapsed time and coverage before changing its schedule. Reuse validated
@@ -525,40 +526,24 @@ or weaken output assertions as a throughput optimization.
 
 ### Every-P regression and side-test publication gate
 
-Owner correction dated 2026-10-27: the requested ten-component publication
-must be built from the latest committed production source. A historical
-checkpoint or its expected hashes is comparison evidence, not authority to
-restore an older package. Diagnose a mismatch against the active build and
-publication manifest; never automatically downgrade installed or release
-images to make a historical verifier pass. A rollback needs explicit owner
-direction. Preserve the failed check and record the actual selected version.
+#### Current host release and committed assets
 
-#### Current ten-component release and committed assets
-
-Owner clarification dated 2026-10-06: every delivery that updates product code
-must include the latest verified and published complete ten-component package
-in `assets/release/` in the same commit. The ten files are `run16.exe`,
-`ntsrv.exe`, `ntcon.exe`, `ntvdm.exe`, `ntvwm.exe`, `ntmon.exe`, `WOW32.DLL`,
-`VDMREDIR.DLL`, `nthook32.dll` and `nthook64.dll`. This supersedes historical
-six/eight-file counts below; architectures follow the current Status manifest.
-
-After required build/tests and coherent publication, synchronize all ten
-images, including unchanged components, from that exact tested package.
-Verify SHA-256 equality between the tested manifest, the published system32
-files and `assets/release/`; commit its `release-manifest.json` alongside them.
-Do not substitute older owner snapshots, diagnostic/test images or a mixture
-of builds. Preserve a recoverable prior asset set before replacement. A failed
-identity check blocks delivery; do not claim synchronization or publish a
-partial set. Unchanged verified artifacts may be reused under the existing
-dependency/input-identity rule. Documentation-only changes do not require a
-rebuild or redeployment, but must not present stale assets as current releases.
-Guest/setup ZIP archives have separate purposes and are not automatically
-rebuilt by this ten-component synchronization rule.
+Deliver the complete coherent host set from current production inputs.
+The thirteen images are run16.exe, ntsrv.exe, ntcon.exe, ntvdm.exe, ntvwm.exe,
+ntmon.exe, WOW32.DLL, VDMREDIR.DLL, nthook32.dll, nthook64.dll, VCDEX.DLL,
+NTVDMD.DLL and VJOY.DLL. Commit assets/release/release-manifest.json with
+the corresponding release images and production changes. Compare SHA-256
+of every published image at both destinations against the tested manifest,
+including unchanged members. Preserve a recoverable previous package.
+A mismatch blocks delivery. Record and diagnose it against the active
+inputs. Never downgrade to match an old receipt or substitute a diagnostic
+image. Restoring a failed transaction is distinct from an owner-directed
+rollback to an earlier release. Guest archives have separate identities.
 
 Owner clarification for T436 add-on delivery: assets/release also contains the
 compiled independently authored MOUSE101.DRV and MOUSE30.DRV. Their separate
 addon-manifest.json records source/binary hashes and verified versus candidate
-acceptance; never add them to the ten-host-image manifest. A driver-source
+acceptance; never add them to the host manifest. A driver-source
 delivery rebuilds and verifies its affected guest add-on before synchronization.
 Setup preparation consumes these release artifacts, not a disposable driver
 build directory. Authored installer additions stay in media/PATCH, and installed
@@ -570,37 +555,10 @@ changed outputs are candidates. Publication never upgrades acceptance; a
 verified designation requires reviewed, identity-matching runtime evidence.
 
 Independently authored host-side add-on utilities are likewise released beside
-the drivers, but remain outside the ten-host-image manifest. The shared
+the drivers, but remain outside the host manifest. The shared
 `addon-manifest.json` records their source, AMD64 architecture and binary
 SHA-256 alongside the guest-driver entries. Consumers must copy the declared
 release artifact rather than a disposable build output.
-
-Owner clarification dated 2026-10-28: every `src/addon` build product,
-including guest drivers and host-side utilities, is released only under
-`assets/release/` with its add-on manifest. Do not deploy add-on products to
-`O:/winnt` or include them in the ten-component system32 synchronization.
-Setup and other authorized consumers obtain them from `assets/release/` and
-may copy them into their own explicitly selected target or test staging.
-Historical records of deployment to `O:/winnt/system32` are superseded by
-this rule; retain historical test evidence separately from runtime releases.
-
-Owner-admitted T423 S12 will add ntvwm.exe to the seven-file package described
-below. Starting with S12 NTVWM production delivery, require one coherent eight-file set;
-all prior regression, recovery and publication gates remain binding. The new
-src/ntvwm-exe source directory is expressly authorized; build/ remains the
-only location for new intermediate, staging and test-result directories.
-
-T423's S3 ownership-replanning snapshot remains evidence, not a production P.
-The owner subsequently approved the migration report, S4 implementation and
-automatic sequential admission after S4 delivery. This supersedes the earlier
-planning-only pause, never the verification gates. The independent frontend
-runtime package before S12 was the six files below plus ntcon.exe (seven
-total); S12 added ntvwm.exe, making the current package eight files. The
-pre-S9 helper was a private ntcon.exe role, not an extra binary. S9 removes
-that project helper in favor of ntcon-owned ConPTY, without adding a product
-executable. Status distinguishes the candidate from the published set. All regression,
-coherent publication and recovery gates apply to the complete eight-file set.
-Do not publish unverified candidates or claim S3 functional closure.
 
 Owner clarification dated 2026-09-24: before **every P that modifies
 production code**, not only S closure, pass this runtime gate. Pure
@@ -621,9 +579,9 @@ commits containing production changes remain subject to the runtime gate.
    graph, source/header and generated-input identity. Invalidate affected
    dependents when these change; use a clean build when dependency integrity
    is uncertain or a required clean-build milestone applies, not for every
-edit by default. New run evidence IDs may reference a validated cache;
+   edit by default. New run evidence IDs may reference a validated cache;
 never overwrite sealed artifact/evidence snapshots. Incremental compilation
-does not waive runtime tests or publication of the complete ten-file set.
+does not waive runtime tests or publication of the complete host set.
 When fixtures update an inner Ninja tree, explicitly build that tree's selected
 product link targets before staging; an outer build's "no work" result alone
 does not prove inner image freshness. Keep compiler environment initialization
@@ -646,20 +604,17 @@ linked images.
    not merely a numeric depth or a later crash. Existing failures may remain
    explicitly open within the admitted scope, never counted as functional
    passes. Unknown or unexecuted comparisons do not pass this gate.
-5. Update O:/winnt with the verified coherent set: ntmon.exe, run16.exe,
-   ntsrv.exe, ntvdm.exe, ntvwm.exe, ntcon.exe, WOW32.DLL and VDMREDIR.DLL,
-   plus required original guest binaries and approved configuration at proper
-   package-relative paths. Validate all eight, including unchanged hashes, against the tested manifest
-   and verify the published set. Do not test one component combination and
-   deploy another. This is the owner's latest usable side-test package, not
-   a scratch candidate folder or a hard-coded production path.
+5. Apply the publication boundary above to the complete tested set.
+   Preserve original guest files and approved package-relative configuration.
+   Verify the published manifest before acceptance. Never deploy a different
+   combination from the one tested.
 6. Record source/diff identity, build/run evidence, deployed hashes,
    configuration changes and the non-regression verdict. Only then review,
    commit, push and verify a clean synchronized worktree. Further changes to
    tested inputs invalidate their affected evidence before commit.
 
 Preserve a recoverable coherent last-known-good package and configuration
-before replacement. Never leave locked-file mixtures or a partial eight-file
+before replacement. Never leave locked-file mixtures or a partial host
 update. If deployment/validation fails, restore the coherent usable baseline
 and report it; do not publish an unverified or regressed candidate. Respect
 active owner sessions and desktop restrictions. Unavailable GUI access means
@@ -668,7 +623,7 @@ pending verification, not a waived gate; continue safe background work.
 Owner permanent approval dated 2026-10-02 permits ending running project
 processes that block publication/replacement of its EXEs without another
 confirmation. Resolve the exact package paths and targets first, preserve the
-coherent recovery package, and verify the final eight-file set. This does not
+coherent recovery package, and verify the final host set. This does not
 authorize terminating unrelated host applications or changing product task-
 termination semantics.
 
@@ -701,11 +656,7 @@ Guest binaries remain immutable original media: verified copies are allowed,
 rebuilding or patching them is not. Preserve user data and NTVDM.REG state;
 review configuration changes and retain recovery copies rather than blanket
 overwrites. Restore temporary diagnostic profiles before ordinary publication.
-Tests belong below O:/winnt/tests and logs below O:/winnt/logs.
-Owner exception dated 2026-09-27: if O:/winnt/logs is unavailable, the agent
-may create and use O:/winnt/Logs2 for runtime observation and test logs. This
-specific fallback is exempt from the build-only new-directory restriction;
-it does not authorize other runtime directories or permission/ACL changes.
+Follow the output placement and retention rules below.
 
 This forward rule neither retroactively certifies prior commits nor claims
 automation already enforces it. A saved research checkpoint, compile or local
@@ -713,20 +664,15 @@ fixture cannot be called a delivered P until this gate passes.
 
 ### Output placement
 
-Owner clarification dated 2026-09-25: agents may create new directories only
-under the repository-root `build/` directory. Do not create runtime candidate
-directories such as `O:/winnt/P423`. Use the existing `O:/winnt/tests` and
-`O:/winnt/logs` for their established purposes. Backups and new staging trees
-belong under repository `build/`. Every production-code P still publishes its
-verified coherent six-binary package to `O:/winnt` itself; a candidate
-subdirectory is not delivery. Preserve active owner sessions and recoverable
-baseline files during replacement.
+Keep staging, diagnostics, logs and recovery inputs below repository build/.
+The short-path integration exception below applies only to owned runs.
+Never use an installation or a release directory as a scratch tree.
 
 #### Build cache and disposable lifetime
 
 Owner's Td build-hygiene policy supersedes older task-specific build-root and
 build/output retention instructions throughout this document. Use two reusable roots for build output: `build/.ninja/` for stable configuration
-trees, and `build/.ccache/` for the optional compiler cache (temporary files
+trees, and `build/.ccache/` for the compiler cache (temporary files
 in `.ccache/tmp`, maximum 5G). Objects, libraries, generated sources, CMake
 metadata and dependency logs stay within their configuration's Ninja tree.
 Use actual compiler/architecture/profile names, for example
@@ -734,6 +680,13 @@ Use actual compiler/architecture/profile names, for example
 Cache-enabled and ordinary builds of one configuration use the same tree.
 Do not create M/T/S/P copies, move old CMake trees, clear valid caches on a
 commit/task switch, or delete/migrate the user's global ccache.
+
+Use Ninja and repository-local ccache for production, tools, all unit and
+integration test C/C++ compilations and their native helpers. Route custom
+compile steps through the same launcher, with separate compile and link
+actions. Reserve uncached presets for explicit comparison or diagnosis.
+Keep assembler, resource, link and legacy guest-only compiler actions on
+their required toolchains. Never count those actions as compiler cache hits.
 
 The real [CMake configuration](../../tools/build/BuildTree.cmake) owns Ninja
 directory validation and compiler-cache routing, including explicit per-
@@ -801,23 +754,10 @@ deployment exceptions below, or authorize product/guest changes during tooling
 work. Build/governance-only Td deliveries need risk-proportionate build and
 safety verification, not an unrelated runtime rebuild or release refresh.
 
-The only permitted deployment exception is a deliberate copy of the selected
-runtime package to `O:\winnt`: original guest media/configuration, the three
-runtime executables (`run16.exe`, `ntsrv.exe`, `ntvdm.exe`), and the two
-selected runtime DLLs. `O:\winnt` is not a build root: no object, library,
-generated source, intermediate, fixture executable, test manifest, or other
-test/tools/build result may be written at its root. Every executable test harness,
-guest probe, test-only DLL, test manifest, fixture media, or test build result
-must be written below `O:\winnt\tests\`; tests must refer to that location
-explicitly and must not rely on package-root discovery. Every observation,
-diagnostic, stdout/stderr capture, trace, report, and runtime log from that
-execution must be written below `O:\winnt\logs\`, never beside the executable
-or guest media. `O:\winnt\builds\` is reserved exclusively for deliberately
-retained, versioned runtime-package history; it is neither a test-artifact
-location nor a disposable build root. A closed
-diagnosis retains only a concise reviewed excerpt, hash, manifest, or conclusion
-in its admitted evidence record; raw logs stay in `O:\winnt\logs\` until the
-owner's retention decision. Owner-requested reports belong in the relevant
+The host runtime destination accepts only the coherent package and approved
+guest media and configuration. Preserve existing owner tests, logs and
+versioned runtime history there. Record concise reviewed evidence before
+cleaning owned disposable outputs. Owner-requested reports belong in the relevant
 `books/` topic, indexed evidence in `docs/etc/`, and explicitly published runtime
 deliverables and their manifests in `assets/release/`. No configure tree,
 retry root, object cache, probe or raw observation log belongs in those

@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.25)
+set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
+set(NTVDM_USE_CCACHE ON)
+include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
 project(ntvdm_win95_machine_tests LANGUAGES C)
+set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Win95 instruction fixtures require MSVC x64")

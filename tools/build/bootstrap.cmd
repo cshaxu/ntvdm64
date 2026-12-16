@@ -8,7 +8,5 @@ if not exist "%NTVDM_VSDEVCMD%" (
 )
 call "%NTVDM_VSDEVCMD%" -arch=x64 -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
-cmake -S "%~dp0native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools"
+cmake "-DFIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\build-tools" -DFIXTURE_TARGET=all -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%

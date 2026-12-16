@@ -37,9 +37,14 @@ if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microso
 call "%NTVDM_VSDEVCMD%" -arch=%arch% -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0..\..\.." || exit /b 2
+if "%graph%"=="fixtures" (
+  set "targets=%targets:~1%"
+  goto fixtures
+)
 if exist "%cache%\build.ninja" (
+  findstr /r /x /c:"NTVDM_USE_CCACHE:.*=ON" "%cache%\CMakeCache.txt" >nul 2>nul
+  if errorlevel 1 goto configure_graph
   if "%arch%"=="x64" goto build
-  if "%graph%"=="fixtures" goto build
   if "%graph%"=="controls" goto build
   if "%NTVDM_UNIT_CPU_PROFILE%"=="spc386" (set "cpu_option=OFF") else (set "cpu_option=ON")
   goto check_profile
@@ -62,15 +67,18 @@ if "%arch%"=="x86" if "%graph%"=="wow32" (
   if errorlevel 1 exit /b 1
   goto build
 )
-if exist "%cache%\build.ninja" goto build
 call tools\build-fixtures.cmd %arch% %first%
 if errorlevel 1 exit /b 1
 goto build
+:fixtures
+cmake "-DFIXTURE_BUILD=%CD%\%cache%" "-DFIXTURE_TARGET=%targets: =;%" -DNTVDM_ARCH=%arch% -P tools/build/BuildFixtureGraph.cmake
+goto finish
 :configure_product
 cmake --preset %preset%
 if errorlevel 1 exit /b 1
 :build
 cmake --build "%cache%" --target %targets%
+:finish
 set "result=%errorlevel%"
 popd
 exit /b %result%

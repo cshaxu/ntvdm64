@@ -75,6 +75,8 @@ if not "%~1"=="x86" if not "%~1"=="x64" exit /b 2
 set "TARGET=%~2"
 if not defined TARGET set "TARGET=guest-memory"
 set "SELECTED="
+if "%~1"=="x86" for %%T in (drive-device-map-query drive-guest-paths drive-native-launch drive-native-pair drive-niddb-drives drive-niddb-selector drive-ordered-command drive-path-boundary drive-retire drive-search-native wow-timeline-probe) do if "%TARGET%"=="%%T" set "SELECTED=1"
+if "%~1"=="x64" for %%T in (drive-guest drive-setup-stage2 drive-snapshot) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" set "SELECTED=1"
 if "%TARGET%"=="mouse-callback-reentry" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-hook-packet" set "SELECTED=1"
@@ -489,9 +491,7 @@ if not "%result%"=="0" exit /b %result%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
 exit /b %errorlevel%
 :guest_tree_copy
-cmake -S "%NTVDM_ROOT%\tools\build\native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools" --target guest-tree-copy
+cmake "-DFIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\build-tools" -DFIXTURE_TARGET=guest-tree-copy -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%
 :vtverifier
 cmake -S "%NTVDM_ROOT%\tools\build\native-family" -B "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_COMPONENT=frontend -DNTVDM_USE_CCACHE=ON
