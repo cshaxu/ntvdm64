@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S18 P1](evidence/t497-s18-p1.md) covers vdmredir-dll. [Results](evidence/t497-s18-p1-result.json).
+
 [T497 S17 P1](evidence/t497-s17-p1.md) covers run16-exe. [Results](evidence/t497-s17-p1-result.json).
 
 [T497 S16 P1](evidence/t497-s16-p1.md) covers ntvwm-exe. [Results](evidence/t497-s16-p1-result.json).

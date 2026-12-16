@@ -32,15 +32,25 @@ static BOOL release_handle(HANDLE h){
 #include "dlc_worker_exact.h"
 #undef CloseHandle
 int main(void){
+    static const struct {
+        unsigned event_failure, thread_failure, success, threads, released;
+    } cases[] = {
+        {0,0,1,1,0},
+        {1,0,0,0,0},
+        {2,0,0,0,1},
+        {0,1,0,1,2}
+    };
     unsigned mode,i;BOOLEAN result;
-    for(mode=0;mode<4;mode++){
-        event_calls=thread_calls=closes=0;fail_event=mode==1?1:mode==2?2:0;fail_thread=mode==3;
+    for(mode=0;mode<ARRAYSIZE(cases);mode++){
+        event_calls=thread_calls=closes=0;
+        fail_event=cases[mode].event_failure;
+        fail_thread=cases[mode].thread_failure;
         DlcWorkerEvent=DlcWorkerCompletionEvent=DlcWorkerThreadHandle=NULL;
         result=InitializeDlcWorkerThread();
-        check(result==(mode==0),"initialization result");
-        check(thread_calls==(mode==0||mode==3?1u:0u),"no thread after event failure");
-        check(closes==(mode==2?1u:mode==3?2u:0u),"failure event retirement count");
-        if(mode==0){
+        check(result==cases[mode].success,"initialization result");
+        check(thread_calls==cases[mode].threads,"no thread after event failure");
+        check(closes==cases[mode].released,"failure event retirement count");
+        if(cases[mode].success){
             check(WaitForSingleObject(DlcWorkerEvent,0)==WAIT_TIMEOUT,"event initially unsignalled");
             check(SetEvent(DlcWorkerCompletionEvent)&&WaitForSingleObject(DlcWorkerCompletionEvent,0)==WAIT_OBJECT_0&&WaitForSingleObject(DlcWorkerCompletionEvent,0)==WAIT_TIMEOUT,"completion auto-reset behavior");
         }else check(!owned[0]&&!owned[1]&&!owned[2],"no untransferred live handles");

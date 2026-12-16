@@ -43,15 +43,26 @@ NET_API_STATUS RxpTransactSmb(LPTSTR name, LPTSTR transport, LPVOID sp, DWORD sp
 }
 int main(void)
 {
-    static LPCWSTR names[] = {L"AB", L"\x00e9", L"123456789012345", L"AB",
-        L"1234567890123", L"12345678901234"};
+    static const struct {
+        LPCWSTR name;
+        DWORD error;
+        BOOL pack;
+        DWORD status, reached, freed;
+    } cases[] = {
+        {L"AB",0,FALSE,ERROR_CALL_NOT_IMPLEMENTED,1,1},
+        {L"\x00e9",0,FALSE,ERROR_CALL_NOT_IMPLEMENTED,1,1},
+        {L"123456789012345",0,FALSE,ERROR_INVALID_DATA,0,1},
+        {L"AB",ERROR_ACCESS_DENIED,FALSE,ERROR_ACCESS_DENIED,0,0},
+        {L"1234567890123",0,TRUE,ERROR_CALL_NOT_IMPLEMENTED,1,1},
+        {L"12345678901234",0,TRUE,ERROR_INVALID_DATA,0,1}
+    };
     unsigned i, failures = 0;
     printf("ACP=%u OEM=%u CNLEN=%u\n", GetACP(), GetOEMCP(), CNLEN);
-    for (i = 0; i < ARRAYSIZE(names); ++i) {
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
         /* sT supplies a four-byte structure with an external string at offset 2. */
         WORD stack[] = {sizeof(fixed), 1, 0, 0, 0};
-        DWORD zero = 0, result; WCHAR expected[64]; CHAR ansi[64]; int ok;
-        name_value = names[i]; api_error = i == 3 ? ERROR_ACCESS_DENIED : 0;
+        DWORD zero = 0, result; WCHAR expected[64]; CHAR ansi[64]; int ok, name_match;
+        name_value = cases[i].name; api_error = cases[i].error;
         packed = FALSE;
         freed = reached = 0; memset(observed, 0, sizeof(observed));
         wcscpy(expected, L"\\\\");
@@ -59,14 +70,14 @@ int main(void)
                                 ansi, sizeof(ansi), NULL, NULL) ||
             !MultiByteToWideChar(CP_ACP, 0, ansi, -1, expected + 2, 62))
             return 2;
-        result = i < 4 ? VrRemoteApi(0, (LPBYTE)&zero, "", "", "", FALSE) :
+        result = !cases[i].pack ? VrRemoteApi(0, (LPBYTE)&zero, "", "", "", FALSE) :
             VrRemoteApi(0, (LPBYTE)&stack[3], "sT", "z", "", FALSE);
-        ok = i < 2 || i == 4 ? packed == (i == 4) && result == ERROR_CALL_NOT_IMPLEMENTED && reached == 1 && freed == 1 && !wcscmp(observed, expected) :
-             i == 2 || i == 5 ? result == ERROR_INVALID_DATA && reached == 0 && freed == 1 :
-                      result == ERROR_ACCESS_DENIED && reached == 0 && freed == 0;
-        printf("case=%u result=%lu reached=%lu freed=%lu name_match=%d ok=%d\n", i, result, reached, freed, !wcscmp(observed, expected), ok);
+        name_match = !wcscmp(observed, expected);
+        ok = result == cases[i].status && reached == cases[i].reached && freed == cases[i].freed &&
+            (!reached || (packed == cases[i].pack && name_match));
+        printf("case=%u result=%lu reached=%lu freed=%lu name_match=%d ok=%d\n", i, result, reached, freed, name_match, ok);
         if (!ok) ++failures;
     }
-    printf("cases=6 failures=%u; long-name rejection is retained boundary, not fixed\n", failures);
+    printf("cases=%u failures=%u; long-name rejection is retained boundary, not fixed\n", (unsigned)ARRAYSIZE(cases), failures);
     return failures ? 1 : 0;
 }
