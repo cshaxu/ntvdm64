@@ -19,7 +19,7 @@ has 16 source components, five layer reviews and three integrated reviews
 files. Reconcile new owners before group 2.
 
 [S4 was withdrawn](../etc/evidence/t497-s4-withdrawal.md) before admission.
-S6-S9 and S24-S25 are also withdrawn before admission. Preserve numbering.
+S6-S9 are also withdrawn before admission.
 S5 retains lib-win32 including its shared primitives.
 
 Each row includes implementation **and optimization of the corresponding
@@ -50,14 +50,14 @@ A test folder name alone does not prove coverage.
 Respect the [unit ownership map](../../test/support/unit/unit-component-coverage.mjs).
 Track every eligible test file, including shared support, build and observer
 fixtures, even without a same-named source directory. Assign each to its
-consumer or to S31 for shared infrastructure. Record one owner per file.
-Reconcile against git ls-files src test at S31. S15 and S19 cover the
+consumer or to S29 for shared infrastructure. Record one owner per file.
+Reconcile against git ls-files src test at S29. S15 and S19 cover the
 image contracts and project-authored tests only.
 
 ### Group 2 - horizontal review from products inward
 
 Follow the [production layers](../rules/ARCHITECTURE.md#production-component-dependency-layers)
-from F to A under the owner's revised order. S24 and S25 remain withdrawn.
+from F to A under the owner's revised order. Use consecutive numbers for active layers.
 The C mirrors are outside the work. Reconciled 16 eligible owners at
 72d1a72f29. Review siblings together. Within a single component review
 its submodules. Distinguish headers, forced includes, generated inputs,
@@ -77,17 +77,17 @@ independent expected values and report negative or inconclusive results.
 |---|---|---|
 | S22 | F | ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ntvdmd-dll ntvwm-exe run16-exe vdmredir-dll vjoy-dll wow32-dll. Compare launch, session, presentation, worker and image entry paths. Distinguish protocols and loader imports from private implementation dependencies. Test both ends of shared mechanisms. |
 | S23 | E | frontend-base worker-base. Compare channel state, cancellation, waits and publication. Keep endpoint policy independent. Check shared transport candidates against close, loss and restart. |
-| S26 | D | common. Compare protocol, RPC, client, control and stream owners. Check repeated structures, serialization and failure cleanup across actual callers. |
-| S27 | B | compat. Review bindings, adapters, conversions and redundant state across subsystems. Verify typed providers, exceptional returns and absence of outward imports. |
-| S28 | A | lib-win32. Reconcile primitive ownership, lifetime and duplicated OS work across consumers. Check retained boundaries and all prior transfers. Keep NXVM external. |
+| S24 | D | common. Compare protocol, RPC, client, control and stream owners. Check repeated structures, serialization and failure cleanup across actual callers. |
+| S25 | B | compat. Review bindings, adapters, conversions and redundant state across subsystems. Verify typed providers, exceptional returns and absence of outward imports. |
+| S26 | A | lib-win32. Reconcile primitive ownership, lifetime and duplicated OS work across consumers. Check retained boundaries and all prior transfers. Keep NXVM external. |
 
 ### Group 3 - whole-system integration
 
 | Stage | End-to-end review and acceptance |
 |---|---|
-| S29 | Trace launch, registration, task handoff, nested execution, cancellation and shutdown across products. Optimize cross-component ownership and lifecycle tests. |
-| S30 | Trace the console round trip below, then graphics, audio, file I/O and WOW. Separate CPU cost, scheduling, copies and presentation. Optimize workloads, observers and real bottlenecks. |
-| S31 | Reconcile the complete dependency graph, shared test infrastructure and remaining candidates. Compare final behavior and cost with the original and per-stage baselines. Run final Large delivery and record limitations. |
+| S27 | Trace launch, registration, task handoff, nested execution, cancellation and shutdown across products. Optimize cross-component ownership and lifecycle tests. |
+| S28 | Trace the console round trip below, then graphics, audio, file I/O and WOW. Separate CPU cost, scheduling, copies and presentation. Optimize workloads, observers and real bottlenecks. |
+| S29 | Reconcile the complete dependency graph, shared test infrastructure and remaining candidates. Compare final behavior and cost with the original and per-stage baselines. Run final Large delivery and record limitations. |
 
 ### Requirements for every stage
 

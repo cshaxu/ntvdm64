@@ -81,7 +81,8 @@ common_rpc_connection OpenNtBaseClientControlConnection(HANDLE *server)
     if(server)*server=NULL;
     return expected;
 }
-DWORD OpenNtBaseClientFailure(DWORD error) { return error; }
+static DWORD latched;
+DWORD OpenNtBaseClientFailure(DWORD error) { return latched ? latched : error; }
 #define KEY_ARGS PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection, \
     HANDLE process,unsigned long generation,LONGLONG instance,unsigned long frontend_generation
 #define KEY_FAIL() do { peer(binding,connection,process,generation); \
@@ -101,9 +102,9 @@ error_status_t Client_FrontendRequest(KEY_ARGS,unsigned long *request,HANDLE *wo
 error_status_t Client_AttachFrontendRequest(KEY_ARGS,unsigned long request,HANDLE channel,HANDLE ready)
 {(void)request;(void)channel;(void)ready;KEY_FAIL();return 0;}
 
-/* Other facade exports are linked but are not exercised by this fixture. */
 error_status_t Client_CloseFrontendInstance(KEY_ARGS) {KEY_FAIL();return 0;}
 error_status_t Client_UnregisterFrontendInstance(KEY_ARGS) {KEY_FAIL();return 0;}
+/* Other facade exports are linked but are not exercised by this fixture. */
 error_status_t Client_RegisterFrontendRoot(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,unsigned long generation,HANDLE capability,
     LONGLONG *instance,unsigned long *frontend_generation)
@@ -141,7 +142,27 @@ static void facade_keys(void)
         CHECK(OpenNtBaseClientFrontendRequest(keys[i],&a,&worker)==want);CHECK(a==0 && worker==NULL);
         a=91;
         CHECK(OpenNtBaseClientAttachFrontendRequest(keys[i],1,NULL,NULL,&a)==want);CHECK(a==0);
-        CHECK(calls==initial+(i<3 ? 0u : 7u));
+        CHECK(OpenNtBaseClientCloseFrontendInstance(keys[i])==want);
+        CHECK(OpenNtBaseClientUnregisterFrontendInstance(keys[i])==want);
+        CHECK(calls==initial+(i<3 ? 0u : 9u));
+    }
+    {
+        common_rpc_connection saved=expected;
+        initial=calls;
+        latched=ERROR_BROKEN_PIPE;
+        CHECK(OpenNtBaseClientFrontendLeaseReady(NULL)==latched);
+        for(i=0;i<3;++i) {
+            expected=saved;
+            if(!i)expected.binding=NULL;
+            else if(i==1)expected.connection=NULL;
+            else expected.process=NULL;
+            CHECK(OpenNtBaseClientFrontendLeaseReady(NULL)==ERROR_INVALID_STATE);
+            CHECK(OpenNtBaseClientFrontendCloseQuiesced(NULL)==latched);
+            CHECK(OpenNtBaseClientCloseFrontendInstance(NULL)==ERROR_INVALID_PARAMETER);
+            CHECK(OpenNtBaseClientUnregisterFrontendInstance(NULL)==ERROR_INVALID_PARAMETER);
+        }
+        expected=saved;latched=0;
+        CHECK(calls==initial);
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
 }

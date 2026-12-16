@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T497 S24 P1](evidence/t497-s24-p1.md) covers layer D. [Results](evidence/t497-s24-p1-result.json).
+
 [T497 S23 P1](evidence/t497-s23-p1.md) covers layer E. [Results](evidence/t497-s23-p1-result.json).
 
 [T497 S22 P1](evidence/t497-s22-p1.md) covers layer F. [Results](evidence/t497-s22-p1-result.json).

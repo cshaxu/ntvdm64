@@ -593,7 +593,13 @@ static int check_update_envelopes(void)
     input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
     CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,NULL,0,&size));
     CHECK(size<=sizeof(check));
-    CHECK(!OpenNtBaseEncodeCheckCommand(&input,1,1,check,size-1,&size));
+    memset(check,0xa5,sizeof(check));
+    for(cut=0;cut<size;++cut) {
+        uint32_t needed=0;
+        CHECK(!OpenNtBaseEncodeCheckCommand(&input,1,1,check,cut,&needed));
+        CHECK(needed==size);
+    }
+    for(index=0;index<sizeof(check);++index)CHECK(check[index]==0xa5);
     CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,check,sizeof(check),&size));
     memcpy(&checkValues,check+32,sizeof(checkValues));
     CHECK(!checkValues.task && !checkValues.state);
@@ -661,6 +667,12 @@ static int get_request_envelope(void)
         const uint32_t invalid[]={2,0x10000,1,1};
         unsigned char malformed[sizeof(request)+1];
         broker_vdm_message_header header;
+        for (cut=0;cut<sizeof(broker_vdm_startup);++cut) {
+            memcpy(malformed,request,bytes);
+            malformed[sizeof(header)+sizeof(values)+cut]^=1;
+            CHECK(OpenNtBasePrepareGetCommand(malformed,bytes,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
+            CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)) && !state.reply && !state.reply_bytes);
+        }
         for (cut=0;cut<4;++cut) {
             memcpy(malformed,request,bytes);
             memcpy(malformed+112+cut*sizeof(uint32_t),&invalid[cut],sizeof(uint32_t));
@@ -676,7 +688,7 @@ static int get_request_envelope(void)
     CHECK(OpenNtBasePrepareGetCommand(request,bytes,8,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
     CHECK(!OpenNtBasePrepareGetCommand(request,bytes,7,&decodedInput,&state));
     CHECK(decodedInput.u.GetNextVDMCommand.StartupInfo==&state.startup);
-    CHECK(state.startup.dwFlags==0 && state.startup.lpReserved==NULL);
+    CHECK(state.startup.cb==sizeof(state.startup) && state.startup.dwFlags==0 && state.startup.lpReserved==NULL);
     memset(&decodedInput,0,sizeof(decodedInput));
     OpenNtBaseReleaseGetCommand(&state); OpenNtBaseReleaseGetCommand(&state);
     CHECK(!state.reply && !state.reply_bytes);

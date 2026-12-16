@@ -2,9 +2,9 @@
 
 ## Current Work
 
-**Active: M0 T497 S26** — Code architecture and performance optimization
+**Active: M0 T497 S25** — Code architecture and performance optimization
 
-S26 covers common and corresponding tests. Follow the
+S25 covers compat and corresponding tests. Follow the
 [three-group schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order)
 in order. All groups cover project src and test code outside mirrors, NXVM
 and addons. Windows 9x driver consolidation belongs to the separate worktree.
@@ -13,20 +13,20 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 | Field | Scope |
 |---|---|
-| Identifier Mode | M0 T497 S26, Ordinary Mode. Group two, layer D. |
+| Identifier Mode | M0 T497 S25, Ordinary Mode. Group two, layer B. |
 | Candidate Proposal | [Code architecture and performance](../proposals/proposal-code-architecture-performance-001.md) |
-| Admission And Approval | Owner admitted group two on 2026-12-15, products inward. S23 closed. |
-| Objective | Compare protocol, RPC, client, control and stream owners. Check repeated structures, serialization and failure cleanup across actual callers. Reduce code size, coupling, complexity and repeated work. Reorganize by ownership. |
+| Admission And Approval | Owner admitted group two on 2026-12-15, products inward. S24 closed. |
+| Objective | Review bindings, adapters, conversions and redundant state across subsystems. Verify typed providers, exceptional returns and absence of outward imports. Reduce code size, coupling, complexity and repeated work. Reorganize by ownership. |
 | Non-goals | Exclude mirrors, addons and NXVM. Keep endpoint policy at the owner. |
-| Reference Baseline | S23 P1 published 56FC6B9E. See [S23](../history/m0-t497-s23-closure.md). |
-| Files And ABI Surface | common, their tests and matching inner owners for demonstrated reuse. Preserve external ABI, error codes and ownership. |
+| Reference Baseline | S24 P1 published C87F6389. See [S24](../history/m0-t497-s24-closure.md). |
+| Files And ABI Surface | compat, their tests and matching inner owners for demonstrated reuse. Preserve external ABI, error codes and ownership. |
 | Applicable Rules | Execution and coding rules, design and architecture boundaries, source policy and documentation governance. |
 | Verification | Trace headers and providers. Paired behavior, cost, integration fixtures, cached build, publication and complete units. Full at 30 production files and S closure. |
 | Expected Markers | Complete coverage map, complexity and lifetime review, equivalent outcomes and separate product and test cost measurements. |
 | Asset Needs | Cached host build and verified publication. Use isolated identified packages for runtime work. |
 | Reporting Requirements | Self-audit each batch and component. Count decoupling, layers, per-function complexity, redundant checks, line changes, file splits and consolidation. Report measured effects and unresolved issues. No speed claim from complexity or a microbenchmark alone. |
 | Stop Conditions | Recheck scope before product edits, conflicting ownership or ABI changes. Preserve current behavior and avoid speculative state or additional dispatch layers. |
-| Exit Criteria | Review S26 scope and tests. Record transfers, rejected candidates, net effects and Large delivery. |
+| Exit Criteria | Review S25 scope and tests. Record transfers, rejected candidates, net effects and Large delivery. |
 | Original Owner Request | Review non-addon src components in directory order with corresponding unit and integration test code, then optimize horizontal relationships from outer to inner layers and finally the integrated system. |
 | Similar-Issue Sweep | Compare peer protocols, error paths, ownership and repeated conversions before moving code. |
 
@@ -34,17 +34,13 @@ and addons. Windows 9x driver consolidation belongs to the separate worktree.
 
 [Layer F](../history/m0-t497-s22-closure.md) closed after [P1 Full](../etc/evidence/t497-s22-p1.md).
 
-## S24 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s23-p1.md). No S24 execution or acceptance.
-
-## S25 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s23-p1.md). No S25 execution or acceptance.
-
 ## S23 Closure Record
 
 [Layer E](../history/m0-t497-s23-closure.md) closed after [P1 Full](../etc/evidence/t497-s23-p1.md).
+
+## S24 Closure Record
+
+[Layer D](../history/m0-t497-s24-closure.md) closed after [P1 Full](../etc/evidence/t497-s24-p1.md).
 
 ## S9 Closure Record
 
@@ -173,7 +169,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current assets/release package is
-56FC6B9E-2FCA-4FBB-8576-D14CD2515215 ([T497 S23 P1](../etc/evidence/t497-s23-p1.md),
+C87F6389-F282-41A5-831C-34C25A177D1F ([T497 S24 P1](../etc/evidence/t497-s24-p1.md),
 1075 units, Full 37/37, 0/30 since Full).
 Earlier T497 receipts are indexed in [Supporting Material](../etc/README.md).
 Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include

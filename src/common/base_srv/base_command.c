@@ -67,6 +67,8 @@ typedef struct get_prefix {
     common_dos_delivery observation;
 } get_prefix;
 typedef char get_prefix_size[sizeof(get_prefix)==112?1:-1];
+/* GetNext requests reserve an output record. Only its presence is sent. */
+static const broker_vdm_startup get_request_startup={1};
 typedef struct update_request {
     broker_vdm_message_header header;
     broker_vdm_update_values values;
@@ -141,13 +143,20 @@ BOOL OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message, uint32_t request,
     uint32_t generation, void *output, uint32_t capacity, uint32_t *required)
 {
     check_prefix prefix={0};
-    uint32_t payloadBytes,total;
+    uint32_t payloadBytes,room;
+    BOOL encoded;
     if (!required) return FALSE;
     *required=0;
-    if (!message || !request || !generation ||
-        !OpenNtBaseEncodeCheckPayload(&message->u.CheckVDM,NULL,0,&payloadBytes) ||
-        payloadBytes>UINT32_MAX-sizeof(prefix)) return FALSE;
-    total=sizeof(prefix)+payloadBytes;
+    if (!message || !request || !generation) return FALSE;
+    /* A short payload reports its exact size without touching the output.
+     * Never form a pointer past the caller's available prefix. */
+    room=output && capacity>sizeof(prefix) ? capacity-sizeof(prefix) : 0;
+    encoded=OpenNtBaseEncodeCheckPayload(&message->u.CheckVDM,
+        room ? (unsigned char *)output+sizeof(prefix) : NULL,room,&payloadBytes);
+    if (!payloadBytes || payloadBytes>UINT32_MAX-sizeof(prefix)) return FALSE;
+    *required=sizeof(prefix)+payloadBytes;
+    if (!output) return TRUE;
+    if (!room || !encoded) return FALSE;
     /* iTask is output-only; VDMState is initialized to FALSE by BaseCheckVDM.
      * Neither caller scratch value is a command request field. */
     prefix.values.binary_type=message->u.CheckVDM.BinaryType;
@@ -165,14 +174,9 @@ BOOL OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message, uint32_t request,
         prefix.console_mode=1;
     OpenNtBaseEncodeStartup(message->u.CheckVDM.StartupInfo,&prefix.startup);
     prefix.header.version=BROKER_VDM_MESSAGE_VERSION;
-    prefix.header.bytes=total; prefix.header.operation=BROKER_VDM_CHECK;
+    prefix.header.bytes=*required; prefix.header.operation=BROKER_VDM_CHECK;
     prefix.header.request_id=request; prefix.header.generation=generation;
-    prefix.header.payload_bytes=total-sizeof(prefix.header);
-    *required=total;
-    if (!output) return TRUE;
-    if (capacity<total) return FALSE;
-    if (!OpenNtBaseEncodeCheckPayload(&message->u.CheckVDM,
-        (unsigned char *)output+sizeof(prefix),payloadBytes,&payloadBytes)) return FALSE;
+    prefix.header.payload_bytes=*required-sizeof(prefix.header);
     memcpy(output,&prefix,sizeof(prefix));
     return TRUE;
 }
@@ -222,7 +226,7 @@ BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *message,uint32_t request,uin
     prefix.values.state=message->u.GetNextVDMCommand.VDMState;
     prefix.values.exit_code=message->u.GetNextVDMCommand.ExitCode;
     if (prefix.values.state & ASKING_FOR_PIF) prefix.values.task=message->u.GetNextVDMCommand.iTask;
-    prefix.startup.present=1;
+    prefix.startup=get_request_startup;
     prefix.header.version=BROKER_VDM_MESSAGE_VERSION;
     prefix.header.bytes=bytes;
     prefix.header.operation=BROKER_VDM_GET_NEXT;
@@ -246,10 +250,8 @@ DWORD OpenNtBasePrepareGetCommand(const void *input,uint32_t bytes,uint32_t gene
         header.operation!=BROKER_VDM_GET_NEXT) return ERROR_INVALID_PARAMETER;
     memcpy(&prefix,input,sizeof(prefix));
     decoded=*message;
-    if (prefix.observation.direct || prefix.startup.present!=1 || prefix.startup.x || prefix.startup.y || prefix.startup.x_size ||
-        prefix.startup.y_size || prefix.startup.x_chars || prefix.startup.y_chars || prefix.startup.fill ||
-        prefix.startup.flags || prefix.startup.show || prefix.values.code_page || prefix.values.creation_flags ||
-        prefix.values.drive || prefix.values.from_bat ||
+    if (prefix.observation.direct || memcmp(&prefix.startup,&get_request_startup,sizeof(prefix.startup)) ||
+        prefix.values.code_page || prefix.values.creation_flags || prefix.values.drive || prefix.values.from_bat ||
         (!(prefix.values.state & ASKING_FOR_PIF) && prefix.values.task) ||
         !OpenNtBaseDecodeValues(&prefix.values,sizeof(prefix.values),BROKER_VDM_GET_NEXT,&decoded) ||
         !OpenNtBaseDecodeStartup(&prefix.startup,&startup)) return ERROR_INVALID_PARAMETER;

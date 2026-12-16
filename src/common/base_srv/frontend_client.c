@@ -89,17 +89,27 @@ DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE capability,common_frontend_key
     return error;
 }
 
+/* These requests share failure precedence. Close and unregister validate
+ * the key first, and quiescence reports a latched failure first. */
+static DWORD begin_frontend_request(common_rpc_connection *client,HANDLE *server,
+    const common_frontend_key *key,RPC_ASYNC_STATE *async)
+{
+    DWORD error;
+    *client=OpenNtBaseClientControlConnection(server);
+    if(!client->connection || !client->binding || !client->process)return ERROR_INVALID_STATE;
+    error=OpenNtBaseClientFailure(0);if(error)return error;
+    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
+    return common_rpc_begin_async(async);
+}
+
 DWORD OpenNtBaseClientRegisterFrontendLease(const common_frontend_key *key,uint64_t console_window,DWORD creator_pid,
     BOOL borrowed,HANDLE retire,HANDLE restored)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
+    HANDLE server;
+    common_rpc_connection client;
     RPC_ASYNC_STATE async;
-    DWORD error=ERROR_INVALID_STATE;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    DWORD error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_RegisterFrontendLease(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation,(LONGLONG)console_window,creator_pid,borrowed!=FALSE,retire,restored);
@@ -112,15 +122,12 @@ DWORD OpenNtBaseClientRegisterFrontendLease(const common_frontend_key *key,uint6
 
 DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *key,DWORD *nonce,DWORD *candidate_pid)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
-    RPC_ASYNC_STATE async;DWORD error=ERROR_INVALID_STATE;
+    HANDLE server;
+    common_rpc_connection client;
+    RPC_ASYNC_STATE async;DWORD error;
     if(!nonce || !candidate_pid)return ERROR_INVALID_PARAMETER;
     *nonce=*candidate_pid=0;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_FrontendJoinCandidate(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation,nonce,candidate_pid);
@@ -135,13 +142,10 @@ DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *key,DWORD
 
 DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *key,DWORD nonce,BOOL same_console)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
-    RPC_ASYNC_STATE async;DWORD error=ERROR_INVALID_STATE;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    HANDLE server;
+    common_rpc_connection client;
+    RPC_ASYNC_STATE async;DWORD error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_FrontendJoinDecision(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation,nonce,same_console!=FALSE);
@@ -154,13 +158,10 @@ DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *key,DWORD 
 
 DWORD OpenNtBaseClientFrontendLeaseReady(const common_frontend_key *key)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
-    RPC_ASYNC_STATE async;DWORD error=ERROR_INVALID_STATE;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    HANDLE server;
+    common_rpc_connection client;
+    RPC_ASYNC_STATE async;DWORD error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_FrontendLeaseReady(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation);
@@ -173,15 +174,12 @@ DWORD OpenNtBaseClientFrontendLeaseReady(const common_frontend_key *key)
 
 DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *request,HANDLE *worker)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
-    RPC_ASYNC_STATE async;DWORD error=ERROR_INVALID_STATE;
+    HANDLE server;
+    common_rpc_connection client;
+    RPC_ASYNC_STATE async;DWORD error;
     if (!request || !worker) return ERROR_INVALID_PARAMETER;
     *request=0;*worker=NULL;
-    if (!client.connection || !client.binding || !client.process) return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_FrontendRequest(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation,request,worker);
@@ -199,16 +197,13 @@ DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *requ
 
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready,DWORD *generation)
 {
-    HANDLE server=NULL;
-    common_rpc_connection client=OpenNtBaseClientControlConnection(&server);
+    HANDLE server;
+    common_rpc_connection client;
     RPC_ASYNC_STATE async;
-    DWORD error=ERROR_INVALID_STATE;
+    DWORD error;
     if (!generation) return ERROR_INVALID_PARAMETER;
     *generation=0;
-    if (!client.connection || !client.binding || !client.process) return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!key || !key->instance || !key->generation)return ERROR_INVALID_PARAMETER;
-    error=common_rpc_begin_async(&async);if(error)return error;
+    error=begin_frontend_request(&client,&server,key,&async);if(error)return error;
     RpcTryExcept {
         Client_AttachFrontendRequest(&async,client.binding,client.connection,client.process,
             client.generation,(LONGLONG)key->instance,key->generation,request,pipe,ready);
