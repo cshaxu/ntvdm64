@@ -2,8 +2,30 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T498 closed](../history/m0-t498-closure.md) on this independent branch.
-T497 remains with main. No integration or shared deployment is authorized by this closure.
+**Active: M0 T498 S12** — Codex execution efficiency on the independent worktree.
+T497 remains with main. [S11 closure](../history/m0-t498-closure.md) stands.
+No deferred driver delivery is claimed. No shared deployment or integration.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T498 S12, Ordinary Mode, [P1 baseline](../etc/evidence/t498-s12-costs.md) in progress. |
+| Admission And Approval | Owner reopens T498 on 2026-12-15 for workflow investigation and corrective work. |
+| Candidate Proposal | [Execution efficiency](../proposals/proposal-execution-efficiency-001.md) |
+| Objective | Reduce repeated actions, CPU work and elapsed time without reducing detection. |
+| Non-goals | No product, mirror, driver, guest, user installation or main-tree edits. |
+| Reference Baseline | d51b5abb1 on 5049728f1. [Prior acceptance](../etc/evidence/t498-s11-acceptance.md). |
+| Files And ABI Surface | Execution rules, verification drivers, build and test orchestration, evidence. No product ABI. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Documentation governance, action inventory, paired runs, error controls, resource and coverage comparison. |
+| Expected Markers | Per-action counts, critical path, unchanged required case identities, failure propagation, elapsed and CPU cost. |
+| Asset Needs | Tracked receipts, isolated build caches and approved private fixtures only. |
+| Reporting Requirements | Separate measured savings, estimates, mandatory work, unrun cases and owner decisions. |
+| Stop Conditions | Stop a candidate on weaker coverage, stale identity, shared-writer conflict or unexplained outcome. |
+| Exit Criteria | Reproduce waste before implementation. Accept measured improvements against equivalent controls and complete applicable delivery gates before closure. |
+| Original Owner Request | Audit repeated T/S/P work, prune unnecessary gates and tests, then improve parallel and serial scheduling. |
+| Similar-Issue Sweep | Local and CI entrypoints, retry, packaging, unit profiles, guest copies, reporting and cleanup. |
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
 The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
@@ -12,9 +34,9 @@ The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after
 manual acceptance, including the S13 fresh-install and cold-boot scope.
 [S12](../history/m0-t496-s12-closure.md) records the refresh tests.
 
-## T498 S11 Closure Record
+## S11 Closure Record
 
-[Six quality reviews and guest results](../history/m0-t498-closure.md) include intermittent Windows 98 DOS pair timeouts. Eight drivers published in this worktree only.
+[Six quality reviews and guest results](../etc/evidence/t498-s11-acceptance.md) include intermittent Windows 98 DOS pair timeouts. Eight drivers published in this worktree only.
 
 ## S10 Closure Record
 
