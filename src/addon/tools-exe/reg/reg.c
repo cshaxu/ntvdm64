@@ -58,13 +58,64 @@ static void checksum(BYTE *p, DWORD n, DWORD flags, DWORD field)
     for (i = 0; i < n; i += 4) sum += u32(p + i);
     p32(p + field, 0 - sum);
 }
+
+static BOOL write_new(const wchar_t *path, const BYTE *data, DWORD size)
+{
+    DWORD written;
+    BOOL ok;
+    HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) return FALSE;
+    ok = WriteFile(file, data, size, &written, NULL) && written == size && FlushFileBuffers(file);
+    if (!CloseHandle(file)) ok = FALSE;
+    if (!ok) DeleteFileW(path);
+    return ok;
+}
+
 #include "catalog.h"
 #include "list.h"
 #include "batch.h"
 
+static int flags_command(int argc, wchar_t **argv)
+{
+    BYTE *data = NULL;
+    DWORD size;
+    WORD flags, mask = 0;
+    Catalog c = {0};
+    int result = 1;
+    BOOL set = FALSE;
+    if (argc == 6) {
+        const wchar_t *arg = argv[5];
+        size_t digits;
+        set = !wcscmp(argv[4], L"--set");
+        if (!set && wcscmp(argv[4], L"--clear")) return 64;
+        if (_wcsnicmp(arg, L"0x", 2)) return 64;
+        digits = wcsspn(arg + 2, L"0123456789abcdefABCDEF");
+        if (!digits || digits > 4 || arg[2 + digits]) return 64;
+        mask = (WORD)wcstoul(arg + 2, NULL, 16);
+        if (mask & 4) return 64;  /* Never change the header checksum mode. */
+    } else if (argc != 3) return 64;
+
+    if (!read_all(argv[2], &data, &size) || !catalog_read(&c, data, size) || c.shcc) goto done;
+    flags = u16(data + 18);
+    if (argc == 6) {
+        flags = (WORD)(set ? flags | mask : flags & ~mask);
+        p16(data + 18, flags);
+        checksum(data, 32, 18, 12);
+        if (!check(data, 32, 18) || !write_new(argv[3], data, size)) goto done;
+    }
+    printf("CREG flags: 0x%04X\n", (unsigned)flags);
+    result = 0;
+done:
+    catalog_drop(&c);
+    if (data) HeapFree(GetProcessHeap(), 0, data);
+    if (result) fwprintf(stderr, L"REG: flags rejected; input preserved\n");
+    return result;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     registry_codepage = GetACP();
+    if (argc >= 2 && !wcscmp(argv[1], L"flags")) return flags_command(argc, argv);
     if (argc == 7 && !wcscmp(argv[5], L"--codepage")) {
         DWORD codepage;
         if (!unsigned_argument(argv[6], &codepage) || codepage > 65535 ||
@@ -74,6 +125,7 @@ int wmain(int argc, wchar_t **argv)
     if (argc >= 2 && !wcscmp(argv[1], L"list")) return list_command(argc, argv);
     if (argc >= 2 && !wcscmp(argv[1], L"batch")) return batch_command(argc, argv);
     fwprintf(stderr, L"REG.EXE list INPUT CURSOR LIMIT [--codepage N]\n"
-                     L"REG.EXE batch INPUT OUTPUT CHANGES [--codepage N]\n");
+                     L"REG.EXE batch INPUT OUTPUT CHANGES [--codepage N]\n"
+                     L"REG.EXE flags INPUT [OUTPUT (--set|--clear) 0xMASK]\n");
     return 64;
 }

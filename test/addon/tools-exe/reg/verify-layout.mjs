@@ -182,6 +182,7 @@ function sharedStrings() {
     assert.deepEqual(namedValues(cleared), [['b', 'changed']]);
     assert.deepEqual(read(source), before);
 
+    assert.equal(spawnSync(reg, ['flags', source]).status, 1, 'SHCC has no CREG flags');
     const root = at('root.dat'), rootEdited = at('root-edited.dat');
     const rootData = Buffer.from(before);
     rootData.writeUInt16LE(6, 38);
@@ -206,6 +207,44 @@ function sharedStrings() {
     fs.writeFileSync(owner, bad);
     assert.throws(() => list(owner, 1), error => error.status === 1);
     console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
+}
+
+function verifyFlags(data) {
+    const source = at('flags.dat'), output = at('flags-new.dat'), restored = at('restored.dat');
+    const original = Buffer.from(data);
+    original.writeUInt16LE(0x0060, 18);
+    fs.writeFileSync(source, original);
+    assert.equal(run('flags', source).trim(), 'CREG flags: 0x0060');
+    run('flags', source, output, '--clear', '0x40');
+    const expected = Buffer.from(original);
+    expected[18] = 0x20;
+    assert.deepEqual(read(output), expected);
+    run('flags', output, restored, '--set', '0X40');
+    assert.deepEqual(read(restored), original);
+    assert.equal(spawnSync(reg, ['flags', source, output, '--set', '0x80']).status, 1);
+    assert.deepEqual(read(output), expected);
+    assert.deepEqual(read(source), original);
+
+    const refused = at('invalid-flags.dat');
+    for (const mask of ['0x04', '0x44', '0x10000', '-1', '0x', '0x1z', '40']) {
+        assert.equal(spawnSync(reg, ['flags', source, refused, '--clear', mask]).status, 64, mask);
+    }
+    assert.equal(spawnSync(reg, ['flags', source, refused, '--reset', '0x40']).status, 64);
+    assert.equal(spawnSync(reg, ['flags', source, refused, '--set', '0x4']).status, 64);
+    original.writeUInt16LE(0x0064, 18);
+    updateChecksum(original, 0, 32, 12);
+    fs.writeFileSync(source, original);
+    const checked = at('checked.dat');
+    run('flags', source, checked, '--set', '0x8000');
+    expected.writeUInt16LE(0x8064, 18);
+    updateChecksum(expected, 0, 32, 12);
+    assert.deepEqual(read(checked), expected);
+    assert.equal(run('flags', checked).trim(), 'CREG flags: 0x8064');
+    original[12] ^= 1;
+    fs.writeFileSync(source, original);
+    assert.equal(spawnSync(reg, ['flags', source, refused, '--set', '0x10']).status, 1);
+    assert(!fs.existsSync(refused));
+    console.log('PASS CREG header flags, checksum, protected bits and output preservation');
 }
 
 function smallCreg() {
@@ -250,6 +289,7 @@ function smallCreg() {
     data.writeUInt32LE(blockSize - free, block + 16);
     updateChecksum(data, block, blockSize, block + 28);
 
+    verifyFlags(data);
     const source = at('demo.dat'), candidate = at('changed.dat'), refused = at('refused.dat');
     fs.writeFileSync(source, data);
     const rows = list(source, 10);

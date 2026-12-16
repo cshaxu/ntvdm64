@@ -356,24 +356,18 @@ static BOOL batch_shcc(const Catalog *c, const RegBatch *batch, Buffer *out)
 
 static int batch_command(int argc, wchar_t **argv)
 {
-    BYTE *data = NULL, *script = NULL, digest[32]; DWORD size, script_size, written;
+    BYTE *data = NULL, *script = NULL, digest[32]; DWORD size, script_size;
     Catalog c = {0}, checked = {0}; RegBatch batch = {0}; Buffer out = {0};
-    HANDLE file = INVALID_HANDLE_VALUE; BOOL created = FALSE; int result = 1;
+    int result = 1;
     if (argc != 5) return 64;
     if (!read_all(argv[2], &data, &size) || !catalog_read(&c, data, size) ||
         !read_all(argv[4], &script, &script_size) || !image_hash(data, size, digest) ||
         !batch_parse(&batch, &c, script, script_size, digest)) goto done;
     if (!(c.shcc ? batch_shcc(&c, &batch, &out) : batch_creg(&c, &batch, &out)) ||
         !catalog_read(&checked, out.p, out.n)) goto done;
-    file = CreateFileW(argv[3], GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) goto done;
-    created = TRUE;
-    if (!WriteFile(file, out.p, out.n, &written, NULL) || written != out.n ||
-        !FlushFileBuffers(file)) goto done;
+    if (!write_new(argv[3], out.p, out.n)) goto done;
     printf("UPDATED\t%lu\n", (unsigned long)batch.count); result = 0;
 done:
-    if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
-    if (created && result) DeleteFileW(argv[3]);
     drop(&out); batch_drop(&batch); catalog_drop(&checked); catalog_drop(&c);
     if (script) HeapFree(GetProcessHeap(), 0, script);
     if (data) HeapFree(GetProcessHeap(), 0, data);

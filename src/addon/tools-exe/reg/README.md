@@ -9,6 +9,18 @@ Commands:
 
     REG.EXE list INPUT CURSOR LIMIT [--codepage N]
     REG.EXE batch INPUT OUTPUT CHANGES [--codepage N]
+    REG.EXE flags INPUT
+    REG.EXE flags INPUT OUTPUT --set 0xMASK
+    REG.EXE flags INPUT OUTPUT --clear 0xMASK
+
+Flags reads the 16-bit CREG header field at offset 0x12 and prints its value
+after any requested change. Supply one to four hexadecimal digits after 0x.
+For example, REG.EXE flags SYSTEM.DAT SYSTEM.NEW --clear 0x40 clears
+only bit 0x40 in a new offline copy. Keep the original file as a backup.
+Changing flags does not repair a damaged registry.
+
+Masks containing 0x0004 are rejected to preserve the checksum mode. When
+enabled, the header checksum is recomputed. SHCC files are unsupported by flags.
 
 List starts at cursor 0 and emits at most LIMIT values, with LIMIT from 1
 to 256. Lines are tab-separated ASCII. Byte strings are lowercase hexadecimal:
