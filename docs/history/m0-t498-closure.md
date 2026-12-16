@@ -1,5 +1,15 @@
 # M0 T498 closure — Windows 9x drivers
 
+The owner closed T498 on 2026-12-16 after S1 through S13. The main-tree
+delivery below covers eight driver images and the [S12 execution review](../etc/evidence/t498-s12-costs.md).
+[S13](m0-t498-s13-full-stability.md) completed the Full stability work.
+Its [receipts](../etc/evidence/t498-s13-results.json) record 1,076 selected
+unit runs across both CPU profiles and three consecutive first-pass Full
+runs (qC1, qC2, qC3), each with the same 37 passing gates. The acceptance
+limits and earlier failures recorded below and in S13 still apply.
+
+## Independent checkpoint
+
 The owner requested independent completion of the [eleven-stage plan](../proposals/proposal-win9x-driver-consolidation-001.md).
 The [admission](../etc/evidence/t498-s1-admission.md) reserved T497 for
 main. That independent checkpoint did not integrate or deploy to shared installations.

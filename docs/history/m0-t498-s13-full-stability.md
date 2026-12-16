@@ -1,6 +1,6 @@
 # M0 T498 S13 Full regression stability
 
-Closed 2026-12-16 on main. T498 stays open. This records the admitted scope and the final review under the
+S13 closed 2026-12-16 on main. The owner subsequently [closed T498](m0-t498-closure.md). This records the admitted scope and the final review under the
 [execution rules](../rules/EXECUTION.md) and [environment requirements](../../test/environment-requirements.json).
 
 ## Baseline

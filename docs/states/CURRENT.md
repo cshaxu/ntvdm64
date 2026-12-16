@@ -3,8 +3,6 @@
 ## Current Work
 
 **Active: M0 T499 S5** — Setup and installed consumer acceptance.
-[T498 S13](../history/m0-t498-s13-full-stability.md) is complete. T498 has
-no active work and remains unclosed pending owner disposition.
 
 ## Active Packet
 
@@ -151,7 +149,7 @@ is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
 
-- [T498](../history/m0-t498-closure.md) Windows 9x drivers and [execution efficiency](../etc/evidence/t498-s12-costs.md).
+- [T498](../history/m0-t498-closure.md) closed by owner on 2026-12-16 after Windows 9x driver consolidation, [S12 execution efficiency](../etc/evidence/t498-s12-costs.md) and [S13 Full stability](../history/m0-t498-s13-full-stability.md).
 
 - [T497](../history/m0-t497-closure.md) Component and horizontal architecture and performance reviews.
 
