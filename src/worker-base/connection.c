@@ -36,11 +36,6 @@ DWORD worker_base_request_exit(void)
 DWORD worker_base_request_console_exit(void)
 { return OpenNtBaseClientRequestConsoleExit(); }
 
-DWORD worker_base_console_close_event(HANDLE *close)
-{
-    return OpenNtBaseClientWorkerConsoleCloseEvent(close);
-}
-
 DWORD worker_base_io_release_event(HANDLE *release)
 {
     return OpenNtBaseClientWorkerIoReleaseEvent(release);
@@ -57,10 +52,9 @@ DWORD worker_base_io_open(HANDLE *pipe,HANDLE *peer,HANDLE *ready,DWORD *generat
         return ERROR_INVALID_PARAMETER;
     error=OpenNtBaseClientWorkerIoTransition(WORKER_IO_ACQUIRE);
     if(error)return error;
-    error=OpenNtBaseClientWaitFrontend(pipe,peer,generation,ready);
     /* A failed granted connection is an infrastructure failure. Never claim
      * release acknowledgement without both endpoints actually closing. */
-    return error;
+    return OpenNtBaseClientWaitFrontend(pipe,peer,generation,ready);
 }
 DWORD worker_base_io_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
 {
@@ -68,10 +62,9 @@ DWORD worker_base_io_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
     if(!pipe || !peer || !ready || !*pipe)return ERROR_INVALID_PARAMETER;
     error=OpenNtBaseClientWorkerIoTransition(WORKER_IO_RELEASE_BEGIN);
     if(error)return error;
-    if(*pipe)CloseHandle(*pipe);
+    CloseHandle(*pipe);
     if(*peer)CloseHandle(*peer);
     if(*ready)CloseHandle(*ready);
     *pipe=*peer=*ready=NULL;
-    error=OpenNtBaseClientWorkerIoTransition(WORKER_IO_RELEASED);
-    return error;
+    return OpenNtBaseClientWorkerIoTransition(WORKER_IO_RELEASED);
 }

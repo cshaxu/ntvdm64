@@ -21,20 +21,22 @@ static DWORD WINAPI input_thread(void *context)
 {
     worker_base_input_watch *watch=context;
     BOOL pending=FALSE;
+    HANDLE waits[7];
+    DWORD fixed=0;
+    if(watch->console_close)waits[fixed++]=watch->console_close;
+    if(watch->worker_close)waits[fixed++]=watch->worker_close;
+    if(watch->task_close)waits[fixed++]=watch->task_close;
+    waits[fixed++]=watch->stop;waits[fixed++]=watch->local_stop;
+    waits[fixed++]=watch->readiness.rearm;
+    /* Only the borrowed source changes. Append a private duplicate last. */
     for(;;) {
         HANDLE source=NULL;
-        HANDLE waits[7];
-        DWORD count=0,rearm_index,source_index=MAXDWORD,result,error=ERROR_SUCCESS;
-        if(watch->console_close)waits[count++]=watch->console_close;
-        if(watch->worker_close)waits[count++]=watch->worker_close;
-        if(watch->task_close)waits[count++]=watch->task_close;
-        waits[count++]=watch->stop;waits[count++]=watch->local_stop;
-        rearm_index=count;waits[count++]=watch->readiness.rearm;
+        DWORD count=fixed,result,error=ERROR_SUCCESS;
         EnterCriticalSection(&watch->readiness.lock);
         if(!pending && watch->source) {
             if(!DuplicateHandle(GetCurrentProcess(),watch->source,GetCurrentProcess(),
                 &source,SYNCHRONIZE,FALSE,0))error=GetLastError();
-            else {source_index=count;waits[count++]=source;}
+            else waits[count++]=source;
         }
         LeaveCriticalSection(&watch->readiness.lock);
         if(error)return fail_watch(watch,error);
@@ -57,8 +59,8 @@ static DWORD WINAPI input_thread(void *context)
             if(watch->close_task) { error=watch->close_task(watch->context); if(error)return fail_watch(watch,error); }
             continue;
         }
-        if(result==WAIT_OBJECT_0+rearm_index){pending=FALSE;continue;}
-        if(source_index==MAXDWORD || result!=WAIT_OBJECT_0+source_index)
+        if(result==WAIT_OBJECT_0+fixed-1){pending=FALSE;continue;}
+        if(count==fixed || result!=WAIT_OBJECT_0+fixed)
             return fail_watch(watch,result==WAIT_FAILED ? error : ERROR_PIPE_NOT_CONNECTED);
         if(!SetEvent(watch->readiness.wake))return fail_watch(watch,GetLastError());
         pending=TRUE;
@@ -93,17 +95,17 @@ failed:
 }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 {
-    HANDLE owned=NULL,old;DWORD error;
+    HANDLE owned=NULL;DWORD error;
     if(!watch)return ERROR_INVALID_PARAMETER;
     if(source && !DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),
         &owned,SYNCHRONIZE,FALSE,0))return GetLastError();
     EnterCriticalSection(&watch->readiness.lock);error=watch->readiness.error;
     if(!error) {
-        old=watch->source;watch->source=owned;owned=NULL;
+        HANDLE old=watch->source;
+        watch->source=owned;owned=old;
         if(!ResetEvent(watch->readiness.wake) || !SetEvent(watch->readiness.rearm))error=GetLastError();
-    } else old=NULL;
+    }
     LeaveCriticalSection(&watch->readiness.lock);
-    if(old)CloseHandle(old);
     if(owned)CloseHandle(owned);
     return error;
 }

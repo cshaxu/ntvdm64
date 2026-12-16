@@ -2,8 +2,7 @@
 #include <stdio.h>
 #define CHECK(x) do { if(!(x)){printf("FAIL line %d: %s (%lu)\n",__LINE__,#x,GetLastError());return 1;} ++checks; } while(0)
 static unsigned checks;
-static HANDLE task_close_event;
-typedef struct probe { HANDLE seen,source; volatile LONG count; DWORD error; volatile LONG failures; } probe;
+typedef struct probe { HANDLE seen,source; volatile LONG count; DWORD error; volatile LONG failures; HANDLE task; } probe;
 static DWORD ready(void *context)
 {
     probe *p=context;
@@ -13,9 +12,17 @@ static DWORD ready(void *context)
 static void closed(void *context)
 {probe *p=context;InterlockedIncrement(&p->count);SetEvent(p->seen);}
 static DWORD task_closed(void *context)
-{probe *p=context;ResetEvent(task_close_event);InterlockedIncrement(&p->count);SetEvent(p->seen);return ERROR_SUCCESS;}
+{probe *p=context;ResetEvent(p->task);InterlockedIncrement(&p->count);SetEvent(p->seen);return ERROR_SUCCESS;}
 static void failed(void *context,DWORD error)
 {probe *p=context;p->error=error;InterlockedIncrement(&p->failures);SetEvent(p->seen);}
+static void dispose_probe(probe *p,HANDLE stop,HANDLE shutdown)
+{
+    CloseHandle(p->seen);
+    if(p->source)CloseHandle(p->source);
+    CloseHandle(stop);CloseHandle(shutdown);
+}
+static void console_closed(void *context)
+{probe *p=context;InterlockedAdd(&p->count,10);SetEvent(p->seen);}
 int main(void)
 {
     enum { ownership_cycles = 8 };
@@ -54,7 +61,7 @@ int main(void)
         CHECK(SetEvent(shutdown));ResetEvent(p.seen);
         /* Destroy joins the shutdown callback; no sleep guesses completion. */
         worker_base_input_watch_destroy(w);CHECK(p.count==3);
-        CloseHandle(p.seen);CloseHandle(p.source);CloseHandle(stop);CloseHandle(shutdown);
+        dispose_probe(&p,stop,shutdown);
     }
     {
         HANDLE shutdown=CreateEventW(NULL,TRUE,FALSE,NULL),stop=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -63,7 +70,7 @@ int main(void)
         CHECK(w!=NULL);CHECK(!worker_base_input_watch_bind(w,p.source));
         CHECK(SetEvent(p.source));CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);
         worker_base_input_watch_destroy(w);CHECK(p.count==1 && p.error==ERROR_INVALID_DATA && p.failures==1);
-        CloseHandle(p.seen);CloseHandle(p.source);CloseHandle(stop);CloseHandle(shutdown);
+        dispose_probe(&p,stop,shutdown);
     }
     {
         HANDLE shutdown=CreateEventW(NULL,TRUE,FALSE,NULL),stop=CreateEventW(NULL,TRUE,TRUE,NULL);
@@ -71,7 +78,7 @@ int main(void)
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,shutdown,NULL,stop,ready,NULL,closed,NULL,failed,&p);
         CHECK(w!=NULL);CHECK(!worker_base_input_watch_bind(w,p.source));
         worker_base_input_watch_destroy(w);CHECK(p.count==0);
-        CloseHandle(p.seen);CloseHandle(p.source);CloseHandle(stop);CloseHandle(shutdown);
+        dispose_probe(&p,stop,shutdown);
     }
     {
         HANDLE shutdown=CreateEventW(NULL,TRUE,TRUE,NULL),stop=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -79,7 +86,7 @@ int main(void)
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,shutdown,NULL,stop,ready,NULL,closed,NULL,failed,&p);
         CHECK(w!=NULL);CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);
         worker_base_input_watch_destroy(w);CHECK(p.count==1);
-        CloseHandle(p.seen);CloseHandle(p.source);CloseHandle(stop);CloseHandle(shutdown);
+        dispose_probe(&p,stop,shutdown);
     }
     /* Lifecycle-only consumer: no source and no character callbacks. */
     {
@@ -90,7 +97,7 @@ int main(void)
         CHECK(w!=NULL);CHECK(SetEvent(shutdown));
         CHECK(WaitForSingleObject(p.seen,10000)==WAIT_OBJECT_0);
         worker_base_input_watch_destroy(w);CHECK(p.count==1 && !p.failures);
-        CloseHandle(stop);CloseHandle(shutdown);CloseHandle(p.seen);
+        dispose_probe(&p,stop,shutdown);
     }
     /* A task-close instruction is non-terminal: it must not consume the
      * worker-close path or prevent a subsequent input-source rearm. */
@@ -101,12 +108,40 @@ int main(void)
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,NULL,task,stop,
             ready,NULL,NULL,task_closed,failed,&p);
         CHECK(w!=NULL);CHECK(!worker_base_input_watch_bind(w,source));
-        task_close_event=task;
+        p.task=task;
         CHECK(SetEvent(task));CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);
         CHECK(p.count==1);CHECK(ResetEvent(p.seen));
         CHECK(SetEvent(source));CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);
         CHECK(p.count==2);CHECK(SetEvent(stop));worker_base_input_watch_destroy(w);
-        CloseHandle(p.seen);CloseHandle(source);CloseHandle(stop);CloseHandle(task);task_close_event=NULL;
+        dispose_probe(&p,stop,task);
+    }
+    /* No optional controls. Rebinding a pending wake must arm only its replacement. */
+    {
+        HANDLE stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+        HANDLE first=CreateEventW(NULL,TRUE,TRUE,NULL),next=CreateEventW(NULL,TRUE,FALSE,NULL);
+        worker_base_input_watch *w=worker_base_input_watch_create(NULL,NULL,NULL,stop,NULL,NULL,NULL,NULL,NULL,NULL);
+        CHECK(w && !worker_base_input_watch_bind(w,first));
+        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
+        CHECK(!worker_base_input_watch_bind(w,next));
+        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),0)==WAIT_TIMEOUT);
+        CHECK(SetEvent(next));
+        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
+        worker_base_input_watch_destroy(w);
+        CloseHandle(first);CloseHandle(next);CloseHandle(stop);
+    }
+    /* All optional controls present. Console close outranks worker close
+     * and both outrank stop. Stop suppresses task dispatch. */
+    for(i=0;i<3;++i) {
+        HANDLE stop=CreateEventW(NULL,TRUE,TRUE,NULL),task=CreateEventW(NULL,TRUE,TRUE,NULL);
+        HANDLE console=CreateEventW(NULL,TRUE,i==0,NULL),shutdown=CreateEventW(NULL,TRUE,i<2,NULL);
+        probe p={CreateEventW(NULL,TRUE,FALSE,NULL),NULL,0,0,0,task};
+        worker_base_input_watch *w=worker_base_input_watch_create(console,shutdown,task,stop,
+            NULL,console_closed,closed,task_closed,failed,&p);
+        CHECK(w && stop && task && console && shutdown && p.seen);
+        worker_base_input_watch_destroy(w);
+        CHECK(p.count==(i==0 ? 10 : i==1 ? 1 : 0) && !p.failures);
+        CHECK(WaitForSingleObject(task,0)==WAIT_OBJECT_0);
+        CloseHandle(task);CloseHandle(console);dispose_probe(&p,stop,shutdown);
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));CHECK(after==before);
     printf("PASS shared input watcher: %u assertions; event/callback, rearm, source replacement, close priority, %u ownership cycles\n",

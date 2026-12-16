@@ -87,12 +87,6 @@ static DWORD prepare_text(void *context,COORD size)
     }
     return frontend_console_prepare_text(frontend.output,frontend.logical_window,size);
 }
-DWORD worker_base_console_close_event(HANDLE *event)
-{
-    if(!broker_console_close)broker_console_close=CreateEventW(NULL,TRUE,FALSE,NULL);
-    return broker_console_close && DuplicateHandle(GetCurrentProcess(),broker_console_close,
-        GetCurrentProcess(),event,SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-}
 void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate ready,
     struct compat_console_activation *context)
 { (void)ready;(void)context; }

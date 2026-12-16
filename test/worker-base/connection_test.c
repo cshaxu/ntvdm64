@@ -24,7 +24,6 @@ void OpenNtBaseClientStopBrokerWatch(void) { abort(); }
 DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown) { abort(); }
 DWORD OpenNtBaseClientRequestParticipantExit(void) { abort(); }
 DWORD OpenNtBaseClientRequestConsoleExit(void) { abort(); }
-DWORD OpenNtBaseClientWorkerConsoleCloseEvent(HANDLE *close) { abort(); }
 DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release) { abort(); }
 DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision) { abort(); }
 
@@ -39,7 +38,7 @@ DWORD OpenNtBaseClientWorkerIoTransition(DWORD operation)
     CHECK(transitions<ARRAYSIZE(expected) && expected[transitions++]==operation);
     if(operation==WORKER_IO_RELEASE_BEGIN || operation==WORKER_IO_RELEASED) {
         for(unsigned i=0;i<ARRAYSIZE(owned);++i)
-            CHECK(is_open(owned[i])==(operation==WORKER_IO_RELEASE_BEGIN));
+            if(owned[i])CHECK(is_open(owned[i])==(operation==WORKER_IO_RELEASE_BEGIN));
     }
     return operation==phase ? transition_error : ERROR_SUCCESS;
 }
@@ -100,6 +99,17 @@ int main(void)
     CHECK(transitions==2 && !pipe && !peer && !ready);
     CHECK(worker_base_io_close(&pipe,&peer,&ready)==ERROR_INVALID_PARAMETER);
     CHECK(transitions==2);
+    /* The pipe is required. Peer and readiness are independently optional. */
+    transition_error=0;
+    for(unsigned mask=0;mask<4;++mask) {
+        transitions=0;
+        pipe=owned[0]=CreateEventW(NULL,FALSE,FALSE,NULL);
+        peer=owned[1]=(mask&1) ? CreateEventW(NULL,FALSE,FALSE,NULL) : NULL;
+        ready=owned[2]=(mask&2) ? CreateEventW(NULL,FALSE,FALSE,NULL) : NULL;
+        CHECK(pipe && (!(mask&1) || peer) && (!(mask&2) || ready));
+        CHECK(!worker_base_io_close(&pipe,&peer,&ready));
+        CHECK(transitions==2 && !pipe && !peer && !ready);
+    }
     puts("PASS worker I/O acquisition and ordered handle release");
     return 0;
 }
