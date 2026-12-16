@@ -561,19 +561,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         if (result) goto done;
         native_type = OpenNtBaseNativeLaunchTypeFromImage(target.machine, target.subsystem);
         if (!native_type) { result = ERROR_BAD_EXE_FORMAT; goto done; }
-        if (OpenNtBaseNativeLaunchTypeIsText(native_type)) {
-            result=connect_broker();
-            if (!result) result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,FALSE,initial_console_only);
-            if (result) goto done;
-        }
+        BOOL text=OpenNtBaseNativeLaunchTypeIsText(native_type);
+        result=connect_broker();
+        if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,!text,
+            text && initial_console_only);
+        if(!result)result=launch_native(frontend_scope,target.image,launch_command,
+            native_type,text || options.wait);
     }
-    if(frontend_scope) {
-        result=launch_native(frontend_scope,target.image,launch_command,native_type,TRUE);
-        goto done;
-    }
-    result=connect_broker();
-    if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,TRUE,FALSE);
-    if(!result)result=launch_native(frontend_scope,target.image,launch_command,native_type,options.wait);
 done:
     {
         DWORD completion=run16_frontend_scope_finish(frontend_scope);

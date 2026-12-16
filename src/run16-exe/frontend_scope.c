@@ -82,15 +82,14 @@ DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **output,const run1
     char text[32];
     DWORD error=ERROR_SUCCESS,generation;
     HANDLE inherited_frontend=NULL,inherited_execution=NULL,root=NULL;
-    nthook_context seed;BOOL seeded=FALSE;
     if (!output) return ERROR_INVALID_PARAMETER;
     *output=NULL;
     if(!provided)return ERROR_INVALID_PARAMETER;
-    seed=provided->context;seeded=provided->found;
-    if(!error && seeded) {
-        if(seed.mode!=NATIVE_HOOK_LAUNCHER)error=ERROR_INVALID_DATA;
-        else { inherited_frontend=seed.frontend;inherited_execution=seed.execution; }
-    } else if(!error) {
+    if(provided->found) {
+        if(provided->context.mode!=NATIVE_HOOK_LAUNCHER)return ERROR_INVALID_DATA;
+        inherited_frontend=provided->context.frontend;
+        inherited_execution=provided->context.execution;
+    } else {
         error=inherited_capability(FRONTEND_ENV,&inherited_frontend);
         if (!error) error=inherited_capability(EXECUTION_ENV,&inherited_execution);
     }
@@ -124,7 +123,7 @@ DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **output,const run1
         if (!SetEnvironmentVariableA(FRONTEND_ENV,text)) { error=GetLastError();goto fail; }
         scope->owns_environment=TRUE;
     }
-    scope->creation_flags=seeded ? seed.creation_flags : 0;
+    scope->creation_flags=provided->found ? provided->context.creation_flags : 0;
     /* This describes streams, never grants membership. Only an authenticated
      * execution context can supply worker-local endpoints. Do not turn an
      * actual redirected file/pipe into Console I/O, and consume the one-hop

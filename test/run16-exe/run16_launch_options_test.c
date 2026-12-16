@@ -7,6 +7,8 @@ int main(void)
         const wchar_t *input, *target;
         int wait;
     } cases[] = {
+        { L"--win16-style command/c ver", NULL, 0 },
+        { L"--win16-style-all x", NULL, 0 },
         { L"command/c ver", L"command/c ver", 0 },
         { L"  --wait\t\"a b.exe\"  /x \"a\\\"b\"", L"\"a b.exe\"  /x \"a\\\"b\"", 1 },
         { L"cmd.exe /c echo --wait", L"cmd.exe /c echo --wait", 0 },
@@ -32,7 +34,7 @@ int main(void)
         { L"\"--win16-style\" x", L"\"--win16-style\" x", 0 }
     };
     unsigned i, count = (unsigned)(sizeof(cases)/sizeof(cases[0]));
-    for (i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
+    for (i = 0; i < count; ++i) {
         run16_launch_options parsed;
         int ok = run16_parse_launch_options(cases[i].input, &parsed);
         if (ok != (cases[i].target != NULL) || parsed.wait != cases[i].wait ||
@@ -42,15 +44,10 @@ int main(void)
             return 1;
         }
         /* No allocation or re-serialization: preserve the exact target tail. */
-        if (ok && (parsed.command < cases[i].input ||
-            parsed.command > cases[i].input + wcslen(cases[i].input))) return 2;
+        if (ok && parsed.command != cases[i].input +
+            (wcslen(cases[i].input) - wcslen(cases[i].target))) return 2;
     }
     if (run16_parse_launch_options(L"x", NULL)) return 3;
-    {
-        run16_launch_options parsed;
-        if (run16_parse_launch_options(L"--win16-style command/c ver", &parsed) ||
-            run16_parse_launch_options(L"--win16-style-all x", &parsed)) return 4;
-    }
     printf("RUN16-LAUNCH-OPTIONS-PASS cases=%u\n", count);
     return 0;
 }
