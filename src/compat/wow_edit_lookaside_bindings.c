@@ -1,4 +1,5 @@
 #include "wow_edit_lookaside_provider.h"
+#include "immutable_binding.h"
 
 /* OPENNT-HOST-074 finite environment binding. Original rtlinit.c owns the
  * pool, allocation, zeroing and free-list behavior. Keep its process-wide
@@ -7,11 +8,7 @@ static INIT_ONCE lookaside_once = INIT_ONCE_STATIC_INIT;
 static CRITICAL_SECTION *lookaside_lock;
 BOOL WINAPI wow_edit_lookaside_bind(CRITICAL_SECTION *lock)
 {
-    CRITICAL_SECTION *previous;
-    if (!lock) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = InterlockedCompareExchangePointer((PVOID volatile *)&lookaside_lock, lock, NULL);
-    if (previous && previous != lock) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&lookaside_lock, lock);
 }
 
 static BOOL CALLBACK initialize_lookaside_lock(PINIT_ONCE once,

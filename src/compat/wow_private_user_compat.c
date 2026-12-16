@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_private_user_compat.h"
 #include "wow_menu_parser_bindings.h"
@@ -73,12 +74,7 @@ DWORD WINAPI wow_private_user_get_menu_index(HMENU menu, HMENU submenu)
 static wow_menu_parser_provider menu_parser;
 BOOL WINAPI wow_menu_parser_bind(wow_menu_parser_provider provider)
 {
-    wow_menu_parser_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_menu_parser_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&menu_parser, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&menu_parser, (PVOID)provider);
 }
 
 HMENU WINAPI wow_user_load_menu_indirect(const MENUTEMPLATEW *menu_template)

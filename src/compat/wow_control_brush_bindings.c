@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_control_brush_bindings.h"
 #include "wow_window_client_state_bindings.h"
@@ -9,12 +10,7 @@ static wow_control_brush_provider brush_provider;
 
 BOOL WINAPI wow_control_brush_bind(wow_control_brush_provider provider)
 {
-    wow_control_brush_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_control_brush_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&brush_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&brush_provider, (PVOID)provider);
 }
 
 VOID WINAPI wow_control_brush_retain(HWND window, struct tagWND *state)

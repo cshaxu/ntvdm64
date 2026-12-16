@@ -31,12 +31,7 @@ static wow_control_fnid_provider fnid_provider;
 
 BOOL WINAPI wow_control_fnid_bind(wow_control_fnid_provider provider)
 {
-    wow_control_fnid_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_control_fnid_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&fnid_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&fnid_provider, (PVOID)provider);
 }
 
 BOOL WINAPI wow_control_set_fnid(HWND window, WORD fnid)
@@ -79,12 +74,7 @@ static wow_control_extent_provider extent_provider;
 
 BOOL WINAPI wow_control_extent_bind(wow_control_extent_provider provider)
 {
-    wow_control_extent_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_control_extent_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&extent_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&extent_provider, (PVOID)provider);
 }
 
 DWORD WINAPI wow_edit_control_extent(WORD fnid)

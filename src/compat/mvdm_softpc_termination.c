@@ -1,4 +1,5 @@
 #include "include/mvdm_softpc_termination.h"
+#include "immutable_binding.h"
 
 #include "include/host_context.h"
 #include <windows.h>
@@ -9,14 +10,7 @@ static void (*close_original_host)(void);
 
 int mvdm_softpc_termination_bind(void (*close_host)(void))
 {
-    void *previous;
-    if (!close_host) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
-    previous=InterlockedCompareExchangePointer((PVOID volatile *)&close_original_host,
-        (PVOID)close_host,NULL);
-    if (previous && previous != (PVOID)close_host) {
-        SetLastError(ERROR_ALREADY_INITIALIZED); return 0;
-    }
-    return 1;
+    return compat_bind_once((PVOID volatile *)&close_original_host, (PVOID)close_host);
 }
 
 int mvdm_softpc_terminate_current_session(uint32_t vdm_for_wow,

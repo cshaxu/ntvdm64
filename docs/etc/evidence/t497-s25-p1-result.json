@@ -1,0 +1,2600 @@
+{
+ "package": "FE94D73D-D0C6-49AA-841D-30FB67F89D76",
+ "review": {
+  "files": {
+   "src/compat/immutable_binding.h": {
+    "lines": [
+     6,
+     6
+    ],
+    "cf": {},
+    "all": [
+     [
+      1,
+      4,
+      13,
+      1,
+      4
+     ],
+     [
+      1,
+      4,
+      13,
+      1,
+      4
+     ]
+    ]
+   },
+   "src/compat/mvdm_redirector_async.c": {
+    "lines": [
+     25,
+     51
+    ],
+    "cf": {
+     "mvdm_redirector_async_prepare": [
+      [
+       76,
+       3,
+       27
+      ],
+      [
+       65,
+       1,
+       27
+      ]
+     ],
+     "mvdm_redirector_async_release": [
+      [
+       8,
+       0,
+       3
+      ],
+      [
+       5,
+       0,
+       2
+      ]
+     ],
+     "read_u16": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "read_u32": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      47,
+      76,
+      3,
+      27
+     ],
+     [
+      4,
+      44,
+      65,
+      1,
+      27
+     ]
+    ]
+   },
+   "src/compat/mvdm_redirector_guest_copy.c": {
+    "lines": [
+     4,
+     26
+    ],
+    "cf": {
+     "copy_guest": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "mvdm_redirector_cd_name_target": [
+      [
+       11,
+       0,
+       4
+      ],
+      [
+       7,
+       0,
+       4
+      ]
+     ],
+     "mvdm_redirector_copy_ansi_to_guest": [
+      [
+       4,
+       0,
+       3
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "read_guest": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "read_u16": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "all": [
+     [
+      7,
+      28,
+      23,
+      1,
+      11
+     ],
+     [
+      4,
+      23,
+      23,
+      1,
+      11
+     ]
+    ]
+   },
+   "src/compat/mvdm_softpc_termination.c": {
+    "lines": [
+     2,
+     8
+    ],
+    "cf": {
+     "mvdm_softpc_termination_bind": [
+      [
+       10,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      7,
+      10,
+      1,
+      4
+     ],
+     [
+      3,
+      4,
+      7,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_control_brush_bindings.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_control_brush_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      15,
+      21,
+      2,
+      7
+     ],
+     [
+      4,
+      12,
+      21,
+      2,
+      7
+     ]
+    ]
+   },
+   "src/compat/wow_control_draw_state.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_control_draw_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      37,
+      40,
+      2,
+      14
+     ],
+     [
+      6,
+      34,
+      40,
+      2,
+      14
+     ]
+    ]
+   },
+   "src/compat/wow_default_window_bindings.c": {
+    "lines": [
+     2,
+     12
+    ],
+    "cf": {
+     "wow_default_window_bind": [
+      [
+       14,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      35,
+      41,
+      1,
+      18
+     ],
+     [
+      4,
+      32,
+      41,
+      1,
+      18
+     ]
+    ]
+   },
+   "src/compat/wow_edit_call_bindings.c": {
+    "lines": [
+     2,
+     12
+    ],
+    "cf": {
+     "wow_control_extent_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "wow_control_fnid_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      16,
+      54,
+      19,
+      1,
+      8
+     ],
+     [
+      16,
+      48,
+      19,
+      1,
+      8
+     ]
+    ]
+   },
+   "src/compat/wow_edit_lookaside_bindings.c": {
+    "lines": [
+     2,
+     5
+    ],
+    "cf": {
+     "wow_edit_lookaside_bind": [
+      [
+       7,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      8,
+      8,
+      1,
+      4
+     ],
+     [
+      3,
+      5,
+      8,
+      0,
+      3
+     ]
+    ]
+   },
+   "src/compat/wow_hard_error.c": {
+    "lines": [
+     2,
+     7
+    ],
+    "cf": {
+     "wow_hard_error_bind": [
+      [
+       9,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      6,
+      9,
+      1,
+      4
+     ],
+     [
+      2,
+      3,
+      4,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_ole_descriptor_binding.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_ole_descriptor_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      8,
+      8,
+      1,
+      4
+     ],
+     [
+      3,
+      5,
+      7,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_private_user_compat.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_menu_parser_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      27,
+      18,
+      1,
+      7
+     ],
+     [
+      6,
+      24,
+      18,
+      1,
+      7
+     ]
+    ]
+   },
+   "test/compat/redirector_async_publication_test.c": {
+    "lines": [
+     20,
+     1
+    ],
+    "cf": {
+     "main": [
+      [
+       117,
+       2,
+       46
+      ],
+      [
+       136,
+       2,
+       56
+      ]
+     ]
+    },
+    "all": [
+     [
+      13,
+      84,
+      117,
+      2,
+      46
+     ],
+     [
+      13,
+      94,
+      136,
+      2,
+      56
+     ]
+    ]
+   },
+   "test/compat/redirector_guest_copy_fixture.c": {
+    "lines": [
+     7,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       48,
+       1,
+       9
+      ],
+      [
+       55,
+       1,
+       11
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      25,
+      48,
+      1,
+      9
+     ],
+     [
+      5,
+      27,
+      55,
+      1,
+      11
+     ]
+    ]
+   },
+   "test/support/unit/verify-native-contracts.mjs": {
+    "lines": [
+     1,
+     1
+    ]
+   }
+  },
+  "component": {
+   "src/compat/immutable_binding.h": {
+    "lines": [
+     6,
+     6
+    ],
+    "cf": {},
+    "all": [
+     [
+      1,
+      4,
+      13,
+      1,
+      4
+     ],
+     [
+      1,
+      4,
+      13,
+      1,
+      4
+     ]
+    ]
+   },
+   "src/compat/mvdm_redirector_async.c": {
+    "lines": [
+     25,
+     51
+    ],
+    "cf": {
+     "mvdm_redirector_async_prepare": [
+      [
+       76,
+       3,
+       27
+      ],
+      [
+       65,
+       1,
+       27
+      ]
+     ],
+     "mvdm_redirector_async_release": [
+      [
+       8,
+       0,
+       3
+      ],
+      [
+       5,
+       0,
+       2
+      ]
+     ],
+     "read_u16": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "read_u32": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      47,
+      76,
+      3,
+      27
+     ],
+     [
+      4,
+      44,
+      65,
+      1,
+      27
+     ]
+    ]
+   },
+   "src/compat/mvdm_redirector_guest_copy.c": {
+    "lines": [
+     4,
+     26
+    ],
+    "cf": {
+     "copy_guest": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "mvdm_redirector_cd_name_target": [
+      [
+       11,
+       0,
+       4
+      ],
+      [
+       7,
+       0,
+       4
+      ]
+     ],
+     "mvdm_redirector_copy_ansi_to_guest": [
+      [
+       4,
+       0,
+       3
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "read_guest": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "read_u16": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "all": [
+     [
+      7,
+      28,
+      23,
+      1,
+      11
+     ],
+     [
+      4,
+      23,
+      23,
+      1,
+      11
+     ]
+    ]
+   },
+   "src/compat/mvdm_softpc_termination.c": {
+    "lines": [
+     2,
+     8
+    ],
+    "cf": {
+     "mvdm_softpc_termination_bind": [
+      [
+       10,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      7,
+      10,
+      1,
+      4
+     ],
+     [
+      3,
+      4,
+      7,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_control_brush_bindings.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_control_brush_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      15,
+      21,
+      2,
+      7
+     ],
+     [
+      4,
+      12,
+      21,
+      2,
+      7
+     ]
+    ]
+   },
+   "src/compat/wow_control_draw_state.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_control_draw_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      37,
+      40,
+      2,
+      14
+     ],
+     [
+      6,
+      34,
+      40,
+      2,
+      14
+     ]
+    ]
+   },
+   "src/compat/wow_default_window_bindings.c": {
+    "lines": [
+     2,
+     12
+    ],
+    "cf": {
+     "wow_default_window_bind": [
+      [
+       14,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      35,
+      41,
+      1,
+      18
+     ],
+     [
+      4,
+      32,
+      41,
+      1,
+      18
+     ]
+    ]
+   },
+   "src/compat/wow_edit_call_bindings.c": {
+    "lines": [
+     2,
+     12
+    ],
+    "cf": {
+     "wow_control_extent_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "wow_control_fnid_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      16,
+      54,
+      19,
+      1,
+      8
+     ],
+     [
+      16,
+      48,
+      19,
+      1,
+      8
+     ]
+    ]
+   },
+   "src/compat/wow_edit_lookaside_bindings.c": {
+    "lines": [
+     2,
+     5
+    ],
+    "cf": {
+     "wow_edit_lookaside_bind": [
+      [
+       7,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      8,
+      8,
+      1,
+      4
+     ],
+     [
+      3,
+      5,
+      8,
+      0,
+      3
+     ]
+    ]
+   },
+   "src/compat/wow_hard_error.c": {
+    "lines": [
+     2,
+     7
+    ],
+    "cf": {
+     "wow_hard_error_bind": [
+      [
+       9,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      2,
+      6,
+      9,
+      1,
+      4
+     ],
+     [
+      2,
+      3,
+      4,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_ole_descriptor_binding.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_ole_descriptor_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      8,
+      8,
+      1,
+      4
+     ],
+     [
+      3,
+      5,
+      7,
+      0,
+      2
+     ]
+    ]
+   },
+   "src/compat/wow_private_user_compat.c": {
+    "lines": [
+     2,
+     6
+    ],
+    "cf": {
+     "wow_menu_parser_bind": [
+      [
+       8,
+       1,
+       4
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      6,
+      27,
+      18,
+      1,
+      7
+     ],
+     [
+      6,
+      24,
+      18,
+      1,
+      7
+     ]
+    ]
+   },
+   "test/compat/redirector_async_publication_test.c": {
+    "lines": [
+     20,
+     1
+    ],
+    "cf": {
+     "main": [
+      [
+       117,
+       2,
+       46
+      ],
+      [
+       136,
+       2,
+       56
+      ]
+     ]
+    },
+    "all": [
+     [
+      13,
+      84,
+      117,
+      2,
+      46
+     ],
+     [
+      13,
+      94,
+      136,
+      2,
+      56
+     ]
+    ]
+   },
+   "test/compat/redirector_guest_copy_fixture.c": {
+    "lines": [
+     7,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       48,
+       1,
+       9
+      ],
+      [
+       55,
+       1,
+       11
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      25,
+      48,
+      1,
+      9
+     ],
+     [
+      5,
+      27,
+      55,
+      1,
+      11
+     ]
+    ]
+   },
+   "test/support/unit/verify-native-contracts.mjs": {
+    "lines": [
+     1,
+     1
+    ]
+   }
+  },
+  "pe": {
+   "assets/release/ntvdm.exe": [
+    {
+     "file": 2375168,
+     "image": 4825088,
+     ".text": 1727674,
+     ".rdata": 233878,
+     ".data": 2569464
+    },
+    {
+     "file": 2374656,
+     "image": 4825088,
+     ".text": 1727162,
+     ".rdata": 233878,
+     ".data": 2569464
+    }
+   ],
+   "assets/release/VDMREDIR.DLL": [
+    {
+     "file": 276480,
+     "image": 299008,
+     ".text": 100263,
+     ".rdata": 162374,
+     ".data": 15844
+    },
+    {
+     "file": 276480,
+     "image": 299008,
+     ".text": 100231,
+     ".rdata": 162374,
+     ".data": 15844
+    }
+   ]
+  }
+ },
+ "scope": {
+  "compat": {
+   "tracked": 439,
+   "ownTestFiles": 94,
+   "modules": {
+    ".": 184,
+    "include": 254
+   },
+   "betweenModules": {
+    ". -> include": 288
+   },
+   "externalIncludes": {
+    "lib-win32": 8
+   }
+  }
+ },
+ "paired": {
+  "patch": "86bc819b3cf881fed460f7a5515ef297423ad8047022497fc219451120c734fd",
+  "before": {
+   "src/compat/immutable_binding.h": "e4cf2addca0212843de690b41d4c36c6f56a75af37f32e11989cda22a357210a",
+   "src/compat/mvdm_redirector_async.c": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd",
+   "src/compat/mvdm_redirector_guest_copy.c": "a68b7735a07b6f7d899aef8f3731bbc788c5970962f5cac9c9cad9ed9bbe7b1a",
+   "src/compat/mvdm_softpc_termination.c": "125247ca2c4b3e3a16e3daad1553153c00c5ae195409d76ded13ead9089fd764",
+   "src/compat/wow_control_brush_bindings.c": "d18a561d58584b30f7d09e292ca67c3a364350b07d443d57d7cf1384045ecbb0",
+   "src/compat/wow_control_draw_state.c": "793b54555853193b88087fb90a947ae4316b9dd50aab64d3524806f47373d756",
+   "src/compat/wow_default_window_bindings.c": "6921d4d51c7a57535095fc2ce1d74211f96a0dc719fae8bf814d3ad5eb3c49b5",
+   "src/compat/wow_edit_call_bindings.c": "36663a1f857ff51a81b48d3004229917193aab64dfbf0fd829c471d3241274e9",
+   "src/compat/wow_edit_lookaside_bindings.c": "7db36b4450f4d91c615f8b15dc68b7cfd45cd4f947824d8f1d4eb34926ee0f85",
+   "src/compat/wow_hard_error.c": "21e47cf8f5bdb3b9b1d4cd20529db1e4c765f251cd55f208e22be8f311f6bb7e",
+   "src/compat/wow_ole_descriptor_binding.c": "1a769c97dd5286ac78bbdba61acb9365f3f83fb79b22ce025254b14a3b52dbd1",
+   "src/compat/wow_private_user_compat.c": "cf1fc8efde82447b4cc26c483a442dc79ffaa126edfbd66cdcf0b44316e6e295",
+   "test/compat/redirector_async_publication_test.c": "b576e47343fe2dbd7e44a653aa05fb60dcd8bbc9d0cb5f72be625fe4b7cb79e9",
+   "test/compat/redirector_guest_copy_fixture.c": "a92449c18b7977a6577b8804e98e76e0aedc0ebe5acf37696a6b6812bb3bd5af",
+   "test/support/unit/verify-native-contracts.mjs": "3cd40d83944985bd7b43263563a91f8db2f2892ffcd091612ac77c38221ebb43"
+  },
+  "evidence": {
+   "head": "72d1a72f299a1812a96743a29fe90cd0a4d5cb30",
+   "changes": {
+    "src/compat/immutable_binding.h": {
+     "before": "e4cf2addca0212843de690b41d4c36c6f56a75af37f32e11989cda22a357210a",
+     "after": "b7f5800892c9250866d2b22b1df38f8f3f246373540f1bd349e5bdcb413dbd82",
+     "addDelete": [
+      6,
+      6
+     ],
+     "CC": [
+      {
+       "compat_bind_once": 4
+      },
+      {
+       "compat_bind_once": 4
+      }
+     ],
+     "sum": [
+      4,
+      4
+     ]
+    },
+    "src/compat/mvdm_redirector_async.c": {
+     "before": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd",
+     "after": "ce01f57ccc14a6c0a93a779df06d3f8963699e5a236e7566238a362218e48195",
+     "addDelete": [
+      25,
+      51
+     ],
+     "CC": [
+      {
+       "read_u16": 1,
+       "read_u32": 1,
+       "location_from_value": 2,
+       "mvdm_redirector_async_prepare": 27,
+       "mvdm_redirector_async_complete": 13,
+       "mvdm_redirector_async_release": 3
+      },
+      {
+       "location_from_value": 2,
+       "mvdm_redirector_async_prepare": 27,
+       "mvdm_redirector_async_complete": 13,
+       "mvdm_redirector_async_release": 2
+      }
+     ],
+     "sum": [
+      47,
+      44
+     ]
+    },
+    "src/compat/mvdm_redirector_guest_copy.c": {
+     "before": "a68b7735a07b6f7d899aef8f3731bbc788c5970962f5cac9c9cad9ed9bbe7b1a",
+     "after": "281d3e8e46df9668fd475573212aa2f429a9ac9fc261cc6d60957120f0c4dabd",
+     "addDelete": [
+      4,
+      26
+     ],
+     "CC": [
+      {
+       "transfer_guest": 11,
+       "copy_guest": 1,
+       "read_guest": 1,
+       "mvdm_redirector_copy_ansi_to_guest": 3,
+       "mvdm_redirector_copy_wide_to_guest": 7,
+       "read_u16": 1,
+       "mvdm_redirector_cd_name_target": 4
+      },
+      {
+       "transfer_guest": 11,
+       "mvdm_redirector_copy_ansi_to_guest": 1,
+       "mvdm_redirector_copy_wide_to_guest": 7,
+       "mvdm_redirector_cd_name_target": 4
+      }
+     ],
+     "sum": [
+      28,
+      23
+     ]
+    },
+    "src/compat/mvdm_softpc_termination.c": {
+     "before": "125247ca2c4b3e3a16e3daad1553153c00c5ae195409d76ded13ead9089fd764",
+     "after": "55aff6c2ffe1d5aa28360c2bf3690e2b2b11e3947174f05c7a7611f011b78933",
+     "addDelete": [
+      2,
+      8
+     ],
+     "CC": [
+      {
+       "mvdm_softpc_termination_bind": 4,
+       "mvdm_softpc_terminate_current_session": 2,
+       "ClearInstanceDataMarking": 1
+      },
+      {
+       "mvdm_softpc_termination_bind": 1,
+       "mvdm_softpc_terminate_current_session": 2,
+       "ClearInstanceDataMarking": 1
+      }
+     ],
+     "sum": [
+      7,
+      4
+     ]
+    },
+    "src/compat/wow_control_brush_bindings.c": {
+     "before": "d18a561d58584b30f7d09e292ca67c3a364350b07d443d57d7cf1384045ecbb0",
+     "after": "bdb2b7c21d1f25d9681b74c0bc9005f425879b2d26a33369f044646591453f93",
+     "addDelete": [
+      2,
+      6
+     ],
+     "CC": [
+      {
+       "wow_control_brush_bind": 4,
+       "wow_control_brush_retain": 3,
+       "wow_control_brush_color": 1,
+       "wow_control_brush": 7
+      },
+      {
+       "wow_control_brush_bind": 1,
+       "wow_control_brush_retain": 3,
+       "wow_control_brush_color": 1,
+       "wow_control_brush": 7
+      }
+     ],
+     "sum": [
+      15,
+      12
+     ]
+    },
+    "src/compat/wow_control_draw_state.c": {
+     "before": "793b54555853193b88087fb90a947ae4316b9dd50aab64d3524806f47373d756",
+     "after": "8dd59e5b7b1879fa6e9a9e4bd599ee09e149b6ce2a4ee824ef99f278947b20ba",
+     "addDelete": [
+      2,
+      6
+     ],
+     "CC": [
+      {
+       "wow_control_draw_bind": 4,
+       "release_context": 5,
+       "create_context": 14,
+       "wow_control_draw_state": 6,
+       "wow_control_atlas_blit": 2,
+       "wow_control_draw_select": 6
+      },
+      {
+       "wow_control_draw_bind": 1,
+       "release_context": 5,
+       "create_context": 14,
+       "wow_control_draw_state": 6,
+       "wow_control_atlas_blit": 2,
+       "wow_control_draw_select": 6
+      }
+     ],
+     "sum": [
+      37,
+      34
+     ]
+    },
+    "src/compat/wow_default_window_bindings.c": {
+     "before": "6921d4d51c7a57535095fc2ce1d74211f96a0dc719fae8bf814d3ad5eb3c49b5",
+     "after": "600f8b9e1a1f5be921c16ef09ae8156e688f82542e9dc2b1bcb7b38c9895a786",
+     "addDelete": [
+      2,
+      12
+     ],
+     "CC": [
+      {
+       "wow_default_window_bind": 4,
+       "wow_edit_default_control_color": 8,
+       "invoke_default": 18,
+       "wow_default_window_proc": 5
+      },
+      {
+       "wow_default_window_bind": 1,
+       "wow_edit_default_control_color": 8,
+       "invoke_default": 18,
+       "wow_default_window_proc": 5
+      }
+     ],
+     "sum": [
+      35,
+      32
+     ]
+    },
+    "src/compat/wow_edit_call_bindings.c": {
+     "before": "36663a1f857ff51a81b48d3004229917193aab64dfbf0fd829c471d3241274e9",
+     "after": "b6af5b862c2dd87fe1c9c991cd2b920ced682d101f495c0cbe4823ee45e7e97b",
+     "addDelete": [
+      2,
+      12
+     ],
+     "CC": [
+      {
+       "wow_control_state_bind": 1,
+       "wow_control_set_window_state": 2,
+       "wow_control_clear_window_state": 2,
+       "wow_control_fnid_bind": 4,
+       "wow_control_set_fnid": 2,
+       "wow_edit_NtUserDefSetText": 5,
+       "wow_list_reset_double_click": 2,
+       "wow_control_extent_bind": 4,
+       "wow_edit_control_extent": 3,
+       "change_window_state": 8,
+       "wow_edit_set_window_state": 1,
+       "wow_edit_clear_window_state": 1,
+       "wow_edit_alter_window_style": 3,
+       "wow_edit_client_info": 6,
+       "wow_edit_FillWindow": 6,
+       "wow_edit_NtUserGetControlColor": 4
+      },
+      {
+       "wow_control_state_bind": 1,
+       "wow_control_set_window_state": 2,
+       "wow_control_clear_window_state": 2,
+       "wow_control_fnid_bind": 1,
+       "wow_control_set_fnid": 2,
+       "wow_edit_NtUserDefSetText": 5,
+       "wow_list_reset_double_click": 2,
+       "wow_control_extent_bind": 1,
+       "wow_edit_control_extent": 3,
+       "change_window_state": 8,
+       "wow_edit_set_window_state": 1,
+       "wow_edit_clear_window_state": 1,
+       "wow_edit_alter_window_style": 3,
+       "wow_edit_client_info": 6,
+       "wow_edit_FillWindow": 6,
+       "wow_edit_NtUserGetControlColor": 4
+      }
+     ],
+     "sum": [
+      54,
+      48
+     ]
+    },
+    "src/compat/wow_edit_lookaside_bindings.c": {
+     "before": "7db36b4450f4d91c615f8b15dc68b7cfd45cd4f947824d8f1d4eb34926ee0f85",
+     "after": "34cbe7e136503f50ce7190395e6d56f4ec88531eb254129e8f7d00b2be9ed789",
+     "addDelete": [
+      2,
+      5
+     ],
+     "CC": [
+      {
+       "wow_edit_lookaside_bind": 4,
+       "initialize_lookaside_lock": 1,
+       "wow_edit_lookaside_ready": 3
+      },
+      {
+       "wow_edit_lookaside_bind": 1,
+       "initialize_lookaside_lock": 1,
+       "wow_edit_lookaside_ready": 3
+      }
+     ],
+     "sum": [
+      8,
+      5
+     ]
+    },
+    "src/compat/wow_hard_error.c": {
+     "before": "21e47cf8f5bdb3b9b1d4cd20529db1e4c765f251cd55f208e22be8f311f6bb7e",
+     "after": "522bfcd0c8550daeff90e16296e77fa445bad6043b07e8928b12ef22dd4d2840",
+     "addDelete": [
+      2,
+      7
+     ],
+     "CC": [
+      {
+       "wow_hard_error_bind": 4,
+       "wow_raise_hard_error": 2
+      },
+      {
+       "wow_hard_error_bind": 1,
+       "wow_raise_hard_error": 2
+      }
+     ],
+     "sum": [
+      6,
+      3
+     ]
+    },
+    "src/compat/wow_ole_descriptor_binding.c": {
+     "before": "1a769c97dd5286ac78bbdba61acb9365f3f83fb79b22ce025254b14a3b52dbd1",
+     "after": "21ad70c1371eb6d9fe62e23b02b5c3ae80091285050761cc291dfaa41f09bb38",
+     "addDelete": [
+      2,
+      6
+     ],
+     "CC": [
+      {
+       "wow_ole_descriptor_bind": 4,
+       "initialize_lead_table": 2,
+       "wow_ole_convert_descriptor": 2
+      },
+      {
+       "wow_ole_descriptor_bind": 1,
+       "initialize_lead_table": 2,
+       "wow_ole_convert_descriptor": 2
+      }
+     ],
+     "sum": [
+      8,
+      5
+     ]
+    },
+    "src/compat/wow_private_user_compat.c": {
+     "before": "cf1fc8efde82447b4cc26c483a442dc79ffaa126edfbd66cdcf0b44316e6e295",
+     "after": "42601d0d074a3f9826d34cd9aa38b909864456723537037e683558715042709b",
+     "addDelete": [
+      2,
+      6
+     ],
+     "CC": [
+      {
+       "wow_private_user_get_def_window_proc_bits": 3,
+       "wow_private_user_load_create_cursor_icon": 7,
+       "wow_private_user_get_menu_index": 7,
+       "wow_menu_parser_bind": 4,
+       "wow_user_load_menu_indirect": 3,
+       "wow_private_user_load_create_menu": 3
+      },
+      {
+       "wow_private_user_get_def_window_proc_bits": 3,
+       "wow_private_user_load_create_cursor_icon": 7,
+       "wow_private_user_get_menu_index": 7,
+       "wow_menu_parser_bind": 1,
+       "wow_user_load_menu_indirect": 3,
+       "wow_private_user_load_create_menu": 3
+      }
+     ],
+     "sum": [
+      27,
+      24
+     ]
+    },
+    "test/compat/redirector_async_publication_test.c": {
+     "before": "b576e47343fe2dbd7e44a653aa05fb60dcd8bbc9d0cb5f72be625fe4b7cb79e9",
+     "after": "34b173debe67679e2eafd40b18cedafdca216013b3150e953ba2a089bd2946a2",
+     "addDelete": [
+      20,
+      1
+     ],
+     "CC": [
+      {
+       "check": 3,
+       "current_memory": 2,
+       "write_memory": 5,
+       "acquire_location": 7,
+       "release_location": 3,
+       "copy_to_guest": 2,
+       "mvdm_cpu_access_current": 1,
+       "put32": 1,
+       "prepare_request": 1,
+       "prepare": 7,
+       "complete_on_bound_thread": 2,
+       "no_live_leases": 4,
+       "main": 46
+      },
+      {
+       "check": 3,
+       "current_memory": 2,
+       "write_memory": 5,
+       "acquire_location": 7,
+       "release_location": 3,
+       "copy_to_guest": 2,
+       "mvdm_cpu_access_current": 1,
+       "put32": 1,
+       "prepare_request": 1,
+       "prepare": 7,
+       "complete_on_bound_thread": 2,
+       "no_live_leases": 4,
+       "main": 56
+      }
+     ],
+     "sum": [
+      84,
+      94
+     ]
+    },
+    "test/compat/redirector_guest_copy_fixture.c": {
+     "before": "a92449c18b7977a6577b8804e98e76e0aedc0ebe5acf37696a6b6812bb3bd5af",
+     "after": "70944d58f3ae6596e66308af7b936f7a92a17b6d3eba81338e78085615b23e5d",
+     "addDelete": [
+      7,
+      0
+     ],
+     "CC": [
+      {
+       "fixture_oem_conversion": 2,
+       "mvdm_softpc_effective_address": 2,
+       "mvdm_softpc_guest_memory_acquire": 6,
+       "mvdm_softpc_guest_memory_release": 6,
+       "main": 9
+      },
+      {
+       "fixture_oem_conversion": 2,
+       "mvdm_softpc_effective_address": 2,
+       "mvdm_softpc_guest_memory_acquire": 6,
+       "mvdm_softpc_guest_memory_release": 6,
+       "main": 11
+      }
+     ],
+     "sum": [
+      25,
+      27
+     ]
+    },
+    "test/support/unit/verify-native-contracts.mjs": {
+     "before": "3cd40d83944985bd7b43263563a91f8db2f2892ffcd091612ac77c38221ebb43",
+     "after": "7fcd65640c90bb13933ef6e2601176071667109539f643d9e3e6236c3ea68d55",
+     "addDelete": [
+      1,
+      1
+     ],
+     "CC": [
+      {},
+      {}
+     ],
+     "sum": [
+      0,
+      0
+     ]
+    }
+   },
+   "bind": {
+    "old_bind": [
+     "mvdm_softpc_termination_bind",
+     "wow_control_brush_bind",
+     "wow_control_draw_bind",
+     "wow_default_window_bind",
+     "wow_control_fnid_bind",
+     "wow_control_extent_bind",
+     "wow_edit_lookaside_bind",
+     "wow_hard_error_bind",
+     "wow_ole_descriptor_bind",
+     "wow_menu_parser_bind"
+    ],
+    "new_bind": [
+     "mvdm_softpc_termination_bind",
+     "wow_control_brush_bind",
+     "wow_control_draw_bind",
+     "wow_default_window_bind",
+     "wow_control_fnid_bind",
+     "wow_control_extent_bind",
+     "wow_edit_lookaside_bind",
+     "wow_hard_error_bind",
+     "wow_ole_descriptor_bind",
+     "wow_menu_parser_bind"
+    ]
+   },
+   "tests": {
+    "oldx86redirector_guest_copy_test": "COMPAT_REDIRECTOR_GUEST_COPY_PASS",
+    "oldx86redirector_async_publication_test": "PASS zero request needs no staging\r\nPASS oversized source leaves no staging or lease\r\nPASS original request uses its shorter layout and returns its fields\r\nPASS partial read completion succeeds\r\nPASS payload precedes error then count publication\r\nPASS partial read preserves actual bytes and error\r\nPASS release is idempotent and leases are closed\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS Type2 rejects unreadable semaphore extension\r\nPASS oversized read publishes nothing\r\nPASS staged write is independent of guest payload changes\r\nPASS Type2 returns the semaphore field\r\nPASS write completion does not copy staging back\r\nPASS zero read publishes only completion words\r\nPASS bound completion thread can publish\r\nPASS unbound thread cannot publish\r\nPASS stale owner epoch rejected before publication\r\nPASS cancelled owner rejects original completion entry\r\nPASS ended guest memory cannot publish\r\nPASS final lease and thread cleanup succeeds\r\nassertions=28 failures=0",
+    "newx86redirector_guest_copy_test": "COMPAT_REDIRECTOR_GUEST_COPY_PASS",
+    "newx86redirector_async_publication_test": "PASS zero request needs no staging\r\nPASS oversized source leaves no staging or lease\r\nPASS original request uses its shorter layout and returns its fields\r\nPASS partial read completion succeeds\r\nPASS payload precedes error then count publication\r\nPASS partial read preserves actual bytes and error\r\nPASS release is idempotent and leases are closed\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS Type2 rejects unreadable semaphore extension\r\nPASS oversized read publishes nothing\r\nPASS staged write is independent of guest payload changes\r\nPASS Type2 returns the semaphore field\r\nPASS write completion does not copy staging back\r\nPASS zero read publishes only completion words\r\nPASS bound completion thread can publish\r\nPASS unbound thread cannot publish\r\nPASS stale owner epoch rejected before publication\r\nPASS cancelled owner rejects original completion entry\r\nPASS ended guest memory cannot publish\r\nPASS final lease and thread cleanup succeeds\r\nassertions=28 failures=0",
+    "oldx64redirector_guest_copy_test": "COMPAT_REDIRECTOR_GUEST_COPY_PASS",
+    "oldx64redirector_async_publication_test": "PASS zero request needs no staging\r\nPASS oversized source leaves no staging or lease\r\nPASS original request uses its shorter layout and returns its fields\r\nPASS partial read completion succeeds\r\nPASS payload precedes error then count publication\r\nPASS partial read preserves actual bytes and error\r\nPASS release is idempotent and leases are closed\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS Type2 rejects unreadable semaphore extension\r\nPASS oversized read publishes nothing\r\nPASS staged write is independent of guest payload changes\r\nPASS Type2 returns the semaphore field\r\nPASS write completion does not copy staging back\r\nPASS zero read publishes only completion words\r\nPASS bound completion thread can publish\r\nPASS unbound thread cannot publish\r\nPASS stale owner epoch rejected before publication\r\nPASS cancelled owner rejects original completion entry\r\nPASS ended guest memory cannot publish\r\nPASS final lease and thread cleanup succeeds\r\nassertions=28 failures=0",
+    "newx64redirector_guest_copy_test": "COMPAT_REDIRECTOR_GUEST_COPY_PASS",
+    "newx64redirector_async_publication_test": "PASS zero request needs no staging\r\nPASS oversized source leaves no staging or lease\r\nPASS original request uses its shorter layout and returns its fields\r\nPASS partial read completion succeeds\r\nPASS payload precedes error then count publication\r\nPASS partial read preserves actual bytes and error\r\nPASS release is idempotent and leases are closed\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS destination failure rejects completion\r\nPASS failure does not publish later completion words\r\nPASS failed commit closes lease\r\nPASS Type2 rejects unreadable semaphore extension\r\nPASS oversized read publishes nothing\r\nPASS staged write is independent of guest payload changes\r\nPASS Type2 returns the semaphore field\r\nPASS write completion does not copy staging back\r\nPASS zero read publishes only completion words\r\nPASS bound completion thread can publish\r\nPASS unbound thread cannot publish\r\nPASS stale owner epoch rejected before publication\r\nPASS cancelled owner rejects original completion entry\r\nPASS ended guest memory cannot publish\r\nPASS final lease and thread cleanup succeeds\r\nassertions=28 failures=0"
+   },
+   "ms": {
+    "oldx86": [
+     85.507,
+     87.963,
+     88.743,
+     83.389,
+     96.139,
+     90.043,
+     94.021,
+     90.87,
+     86.879,
+     90.354
+    ],
+    "newx86": [
+     66.21,
+     67.422,
+     49.685,
+     66.65,
+     67.011,
+     59.864,
+     70.534,
+     66.84,
+     66.241,
+     64.875
+    ]
+   },
+   "limits": "Lexical include resolution incl. basename fallback, not effective depfiles. x86/x64 contract fixtures, x86 actual translation units and 10 extracted single binders only. 64-byte read prepare-release 200k iterations on x86 production objects, not live workloads.",
+   "samples": {
+    "oldx86": [
+     85.507,
+     87.963,
+     88.743,
+     83.389,
+     96.139,
+     90.043,
+     94.021,
+     90.87,
+     86.879,
+     90.354
+    ],
+    "newx86": [
+     66.21,
+     67.422,
+     49.685,
+     66.65,
+     67.011,
+     59.864,
+     70.534,
+     66.84,
+     66.241,
+     64.875
+    ]
+   }
+  }
+ },
+ "inputs": {
+  "src/compat/immutable_binding.h": "b7f5800892c9250866d2b22b1df38f8f3f246373540f1bd349e5bdcb413dbd82",
+  "src/compat/mvdm_redirector_async.c": "ce01f57ccc14a6c0a93a779df06d3f8963699e5a236e7566238a362218e48195",
+  "src/compat/mvdm_redirector_guest_copy.c": "281d3e8e46df9668fd475573212aa2f429a9ac9fc261cc6d60957120f0c4dabd",
+  "src/compat/mvdm_softpc_termination.c": "55aff6c2ffe1d5aa28360c2bf3690e2b2b11e3947174f05c7a7611f011b78933",
+  "src/compat/wow_control_brush_bindings.c": "bdb2b7c21d1f25d9681b74c0bc9005f425879b2d26a33369f044646591453f93",
+  "src/compat/wow_control_draw_state.c": "8dd59e5b7b1879fa6e9a9e4bd599ee09e149b6ce2a4ee824ef99f278947b20ba",
+  "src/compat/wow_default_window_bindings.c": "600f8b9e1a1f5be921c16ef09ae8156e688f82542e9dc2b1bcb7b38c9895a786",
+  "src/compat/wow_edit_call_bindings.c": "b6af5b862c2dd87fe1c9c991cd2b920ced682d101f495c0cbe4823ee45e7e97b",
+  "src/compat/wow_edit_lookaside_bindings.c": "34cbe7e136503f50ce7190395e6d56f4ec88531eb254129e8f7d00b2be9ed789",
+  "src/compat/wow_hard_error.c": "522bfcd0c8550daeff90e16296e77fa445bad6043b07e8928b12ef22dd4d2840",
+  "src/compat/wow_ole_descriptor_binding.c": "21ad70c1371eb6d9fe62e23b02b5c3ae80091285050761cc291dfaa41f09bb38",
+  "src/compat/wow_private_user_compat.c": "42601d0d074a3f9826d34cd9aa38b909864456723537037e683558715042709b",
+  "test/compat/redirector_async_publication_test.c": "34b173debe67679e2eafd40b18cedafdca216013b3150e953ba2a089bd2946a2",
+  "test/compat/redirector_guest_copy_fixture.c": "70944d58f3ae6596e66308af7b936f7a92a17b6d3eba81338e78085615b23e5d",
+  "test/support/unit/verify-native-contracts.mjs": "7fcd65640c90bb13933ef6e2601176071667109539f643d9e3e6236c3ea68d55"
+ },
+ "unit": {
+  "cpuProfiles": [
+   "spc486",
+   "spc386"
+  ],
+  "passed": true,
+  "suites": [
+   {
+    "name": "test-support",
+    "status": "passed",
+    "buildMs": 0,
+    "preparationMs": 9,
+    "executionMs": 3025,
+    "runs": 43,
+    "cpuProfile": "spc486",
+    "elapsedMs": 3197
+   },
+   {
+    "name": "ctest",
+    "status": "passed",
+    "buildMs": 19528,
+    "preparationMs": 1624,
+    "executionMs": 12991,
+    "runs": 168,
+    "cpuProfile": "spc486",
+    "elapsedMs": 34306
+   },
+   {
+    "name": "addon",
+    "status": "passed",
+    "buildMs": 40384,
+    "preparationMs": 2,
+    "executionMs": 45321,
+    "runs": 33,
+    "cpuProfile": "spc486",
+    "elapsedMs": 85904
+   },
+   {
+    "name": "native-contracts",
+    "status": "passed",
+    "buildMs": 71060,
+    "preparationMs": 112,
+    "executionMs": 25853,
+    "runs": 200,
+    "cpuProfile": "spc486",
+    "elapsedMs": 97214
+   },
+   {
+    "name": "host-objects",
+    "status": "passed",
+    "buildMs": 66608,
+    "preparationMs": 42,
+    "executionMs": 31194,
+    "runs": 278,
+    "cpuProfile": "spc486",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+     "ninjaSha256": "3DF3BAB35186C4728CC9C688973EF7D0B1C67CCE91C627842968BCEF96E07F2E"
+    },
+    "elapsedMs": 98037
+   },
+   {
+    "name": "cpu-ctest-spc386",
+    "status": "passed",
+    "buildMs": 20189,
+    "preparationMs": 1472,
+    "executionMs": 16308,
+    "runs": 168,
+    "cpuProfile": "spc386",
+    "elapsedMs": 38163
+   },
+   {
+    "name": "cpu-native-spc386",
+    "status": "passed",
+    "buildMs": 75662,
+    "preparationMs": 38,
+    "executionMs": 10339,
+    "runs": 106,
+    "cpuProfile": "spc386",
+    "elapsedMs": 86218
+   },
+   {
+    "name": "cpu-host-spc386",
+    "status": "passed",
+    "buildMs": 19746,
+    "preparationMs": 4,
+    "executionMs": 7897,
+    "runs": 79,
+    "cpuProfile": "spc386",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+     "ninjaSha256": "03AEEC1E1929C44D210CD4E00B73FBEA013946EFF71F0BB40B32E54D2BB2AB6B"
+    },
+    "elapsedMs": 27821
+   }
+  ],
+  "preparationMs": 3438,
+  "buildMs": 313177,
+  "executionMs": 152928,
+  "elapsedMs": 385214
+ },
+ "attempts": [
+  {
+   "Suite": "Full",
+   "ElapsedMs": 687724,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [],
+   "UnitsOmitted": true,
+   "PreparationMs": 33596,
+   "Gates": [
+    {
+     "Gate": "guest-media",
+     "StartMs": 44781,
+     "ElapsedMs": 14339,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-monitor",
+     "StartMs": 52712,
+     "ElapsedMs": 12227,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "console-input-batch",
+     "StartMs": 52662,
+     "ElapsedMs": 27519,
+     "CleanupMs": 243,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdm-export-ordinals",
+     "StartMs": 80426,
+     "ElapsedMs": 873,
+     "CleanupMs": 194,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdmd-live",
+     "StartMs": 64940,
+     "ElapsedMs": 30556,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rpc",
+     "StartMs": 81494,
+     "ElapsedMs": 23094,
+     "CleanupMs": 170,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-frontiers",
+     "StartMs": 52614,
+     "ElapsedMs": 68101,
+     "CleanupMs": 196,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-gui",
+     "StartMs": 104759,
+     "ElapsedMs": 23673,
+     "CleanupMs": 151,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "version-negatives",
+     "StartMs": 128584,
+     "ElapsedMs": 2555,
+     "CleanupMs": 299,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "strict-dir",
+     "StartMs": 131439,
+     "ElapsedMs": 12682,
+     "CleanupMs": 199,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Console-17",
+     "StartMs": 120912,
+     "ElapsedMs": 52847,
+     "CleanupMs": 174,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-audio",
+     "StartMs": 59175,
+     "ElapsedMs": 121920,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "modern-edit-return",
+     "StartMs": 144320,
+     "ElapsedMs": 42848,
+     "CleanupMs": 215,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 59125,
+     "ElapsedMs": 132961,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-install-drivers",
+     "StartMs": 95497,
+     "ElapsedMs": 97896,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Window-17",
+     "StartMs": 173933,
+     "ElapsedMs": 50744,
+     "CleanupMs": 256,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "cooked-return",
+     "StartMs": 187384,
+     "ElapsedMs": 40618,
+     "CleanupMs": 189,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rapid-relaunch",
+     "StartMs": 228191,
+     "ElapsedMs": 5517,
+     "CleanupMs": 165,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 181096,
+     "ElapsedMs": 53052,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s25-p1\\gates\\commands\\018-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-redirector-netapi",
+     "StartMs": 193393,
+     "ElapsedMs": 41130,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "interactive-relaunch",
+     "StartMs": 233874,
+     "ElapsedMs": 8278,
+     "CleanupMs": 149,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "session-isolation",
+     "StartMs": 242302,
+     "ElapsedMs": 10740,
+     "CleanupMs": 225,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-vdd-devices",
+     "StartMs": 234524,
+     "ElapsedMs": 53010,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 253268,
+     "ElapsedMs": 36235,
+     "CleanupMs": 147,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "keyb-tsr-exit",
+     "StartMs": 289650,
+     "ElapsedMs": 8612,
+     "CleanupMs": 208,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-standard",
+     "StartMs": 192093,
+     "ElapsedMs": 108547,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "patch-relocation",
+     "StartMs": 287534,
+     "ElapsedMs": 19118,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "nested-window-handoff",
+     "StartMs": 298470,
+     "ElapsedMs": 8877,
+     "CleanupMs": 149,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos4gw-nesticle",
+     "StartMs": 307497,
+     "ElapsedMs": 21651,
+     "CleanupMs": 150,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "mixed-batch-hooks",
+     "StartMs": 306653,
+     "ElapsedMs": 56246,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-native-launch",
+     "StartMs": 362899,
+     "ElapsedMs": 36882,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-version",
+     "StartMs": 300641,
+     "ElapsedMs": 119650,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-sol-options",
+     "StartMs": 399782,
+     "ElapsedMs": 38579,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-xms",
+     "StartMs": 420292,
+     "ElapsedMs": 34465,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 234148,
+     "ElapsedMs": 272979,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "fatcmp95",
+     "StartMs": 454757,
+     "ElapsedMs": 197954,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-lfn",
+     "StartMs": 652712,
+     "ElapsedMs": 34825,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 169878,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "win31-desktop-audio"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 35398,
+   "Gates": [
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 46394,
+     "ElapsedMs": 123089,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  }
+ ],
+ "input95": {
+  "source": "O:/W95C/WINDOWS",
+  "count": 1086,
+  "overridesBeforeAfter": {
+   "SYSTEM.DAT": [
+    "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf"
+   ],
+   "SYSTEM.INI": [
+    "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+   ],
+   "USER.DAT": [
+    "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+    "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037"
+   ]
+  },
+  "liveDifferences": [
+   "ShellIconCache",
+   "SYSTEM.DA0",
+   "SYSTEM.DAT",
+   "SYSTEM.INI",
+   "USER.DA0",
+   "USER.DAT",
+   "WNBOOTNG.STS"
+  ],
+  "snapshotSHA256": "d92a64c540c82b5befd53a305c68ad385c50fa299a633c9bbbf5e23a8089b3a6"
+ },
+ "publication": [
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "NTVDMD.DLL",
+   "F314063A1B865D094A4E7427214D15743DD72578133447C2A6EC43603E1B5B25"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VJOY.DLL",
+   "80C926E292DE4E6AE97183175156DB68C021A2DFBD1FD42252D174C1DDD583BB"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VCDEX.DLL",
+   "E6B91C391992BEB2AC771D0D5C68B4D74A58D2468BFBB0C795569412F9721481"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "run16.exe",
+   "2EEA38E05D7D9D7C978A68A0EC8CAB897E4E2250E53408FD7AB6B040BE1D37F3"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntsrv.exe",
+   "22A51FB64BBB2823468C12C2EC80477C8BECA175F8814AF8D6C1875526D979CB"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntcon.exe",
+   "5BD492CC2049AB0FB26B0083C1C771EC328F2D61AEC10F682299B5755F135711"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvdm.exe",
+   "F5C03E1CC536F949CA4E9DD2B9B55CF26A25BFB09F9BE2AB5FB404D75486C211"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvwm.exe",
+   "E188F22002382C12A7C4DEF26C0018A7A3E77AEA9F47A8C1A624978C63606F0E"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntmon.exe",
+   "D2B2AC9C8307441B8D2ED81CFDA2EDDE8004F9A196B100D31A08C9B8683B281C"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "WOW32.DLL",
+   "692025BF6932793D3B60EE82F1A0D408A5BA4068272638C949FE4445191DBD7E"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VDMREDIR.DLL",
+   "11D111232B51035E423B1388D5C5780C9E693160E785959E0B136AEAEB2B25AD"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook32.dll",
+   "9E8DBE559C57B4F9182042CBC36E5DD0FFF17AA79E1FC34A5DA3716413B59D52"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook64.dll",
+   "73CAF602C3D4628FC740D1A95F6F3B8E746E43F4A712409298226214D81435E6"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "product-system32-manifest.json",
+   "F2BDC08BABA9D2C75B16720EE1FA09BB6679C835235FC31DE372D626CFBB1A9B"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "release-manifest.json",
+   "F2BDC08BABA9D2C75B16720EE1FA09BB6679C835235FC31DE372D626CFBB1A9B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "NTVDMD.DLL",
+   "F314063A1B865D094A4E7427214D15743DD72578133447C2A6EC43603E1B5B25"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VJOY.DLL",
+   "80C926E292DE4E6AE97183175156DB68C021A2DFBD1FD42252D174C1DDD583BB"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VCDEX.DLL",
+   "E6B91C391992BEB2AC771D0D5C68B4D74A58D2468BFBB0C795569412F9721481"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "run16.exe",
+   "2EEA38E05D7D9D7C978A68A0EC8CAB897E4E2250E53408FD7AB6B040BE1D37F3"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntsrv.exe",
+   "22A51FB64BBB2823468C12C2EC80477C8BECA175F8814AF8D6C1875526D979CB"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntcon.exe",
+   "5BD492CC2049AB0FB26B0083C1C771EC328F2D61AEC10F682299B5755F135711"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvdm.exe",
+   "F5C03E1CC536F949CA4E9DD2B9B55CF26A25BFB09F9BE2AB5FB404D75486C211"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvwm.exe",
+   "E188F22002382C12A7C4DEF26C0018A7A3E77AEA9F47A8C1A624978C63606F0E"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntmon.exe",
+   "D2B2AC9C8307441B8D2ED81CFDA2EDDE8004F9A196B100D31A08C9B8683B281C"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "WOW32.DLL",
+   "692025BF6932793D3B60EE82F1A0D408A5BA4068272638C949FE4445191DBD7E"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VDMREDIR.DLL",
+   "11D111232B51035E423B1388D5C5780C9E693160E785959E0B136AEAEB2B25AD"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook32.dll",
+   "9E8DBE559C57B4F9182042CBC36E5DD0FFF17AA79E1FC34A5DA3716413B59D52"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook64.dll",
+   "73CAF602C3D4628FC740D1A95F6F3B8E746E43F4A712409298226214D81435E6"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "product-system32-manifest.json",
+   "F2BDC08BABA9D2C75B16720EE1FA09BB6679C835235FC31DE372D626CFBB1A9B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "release-manifest.json",
+   "F2BDC08BABA9D2C75B16720EE1FA09BB6679C835235FC31DE372D626CFBB1A9B"
+  ]
+ ]
+}

@@ -14,21 +14,9 @@ typedef struct mvdm_redirector_async_state {
     mvdm_guest_location buffer;
     mvdm_guest_location bytes_transferred;
     mvdm_guest_location error_code;
-    uint8_t *staging;
     WORD length;
     int is_read;
 } mvdm_redirector_async_state;
-
-static uint16_t read_u16(uint8_t const *bytes)
-{
-    return (uint16_t)((uint16_t)bytes[0] | ((uint16_t)bytes[1] << 8));
-}
-
-static uint32_t read_u32(uint8_t const *bytes)
-{
-    return (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8) |
-        ((uint32_t)bytes[2] << 16) | ((uint32_t)bytes[3] << 24);
-}
 
 static int location_from_value(mvdm_guest_location *location, uint32_t value)
 {
@@ -45,6 +33,7 @@ int mvdm_redirector_async_prepare(void **state_out,
     mvdm_guest_location_lease buffer_lease;
     mvdm_redirector_async_state *state;
     uint8_t const *bytes;
+    WORD length;
     uint32_t buffer_value, count_value, error_value;
 
     compat_host_context *owner;
@@ -65,55 +54,43 @@ int mvdm_redirector_async_prepare(void **state_out,
     }
 
     bytes = request_lease.bytes;
-    state = (mvdm_redirector_async_state *)calloc(1u, sizeof(*state));
+    /* The staging bytes immediately follow their owner for its full lifetime. */
+    memcpy(&length, bytes + 4u, sizeof(length));
+    state = malloc(sizeof(*state) + length);
     if (state == NULL) {
         (void)mvdm_cpu_access_current()->release_location(&request_lease, 0);
         return 0;
     }
     state->owner = owner;
     state->owner_epoch = owner->epoch;
-    state->length = read_u16(bytes + 4u);
-    buffer_value = read_u32(bytes + 6u);
+    state->length = length;
+    memcpy(&buffer_value, bytes + 6u, sizeof(buffer_value));
     state->is_read = is_read;
-    count_value = read_u32(bytes);
+    memcpy(&count_value, bytes, sizeof(count_value));
     *guest_buffer_out = buffer_value;
-    error_value = read_u32(bytes + 10u);
-    *anr_out = read_u32(bytes + 14u);
+    memcpy(&error_value, bytes + 10u, sizeof(error_value));
+    memcpy(anr_out, bytes + 14u, sizeof(*anr_out));
     *type2_out = type2;
-    *semaphore_out = type2 ? read_u32(bytes + 20u) : 0u;
+    if (type2) memcpy(semaphore_out, bytes + 20u, sizeof(*semaphore_out));
+    else *semaphore_out = 0;
     if (!mvdm_cpu_access_current()->release_location(&request_lease, 0) ||
         (state->length != 0u &&
             !location_from_value(&state->buffer, buffer_value)) ||
         !location_from_value(&state->bytes_transferred, count_value) ||
-        !location_from_value(&state->error_code, error_value)) {
-        free(state);
-        return 0;
-    }
-    if (state->length != 0u) {
-        state->staging = (uint8_t *)malloc(state->length);
-        if (state->staging == NULL) {
-            free(state);
-            return 0;
-        }
-        if (!state->is_read) {
-            if (!mvdm_cpu_access_current()->acquire_location(&state->buffer, state->length,
-                GUEST_MEMORY_ACCESS_READ, &buffer_lease)) {
-                free(state->staging);
-                free(state);
-                return 0;
-            }
-            memcpy(state->staging, buffer_lease.bytes, state->length);
-            if (!mvdm_cpu_access_current()->release_location(&buffer_lease, 0)) {
-                free(state->staging);
-                free(state);
-                return 0;
-            }
-        }
+        !location_from_value(&state->error_code, error_value)) goto failed;
+    if (length && !is_read) {
+        if (!mvdm_cpu_access_current()->acquire_location(&state->buffer, length,
+            GUEST_MEMORY_ACCESS_READ, &buffer_lease)) goto failed;
+        memcpy((uint8_t *)(state + 1), buffer_lease.bytes, length);
+        if (!mvdm_cpu_access_current()->release_location(&buffer_lease, 0)) goto failed;
     }
     *state_out = state;
-    *buffer_out = state->staging;
-    *length_out = state->length;
+    *buffer_out = length ? (uint8_t *)(state + 1) : NULL;
+    *length_out = length;
     return 1;
+failed:
+    free(state);
+    return 0;
 }
 
 int mvdm_redirector_async_complete(void *opaque_state,
@@ -140,7 +117,7 @@ int mvdm_redirector_async_complete(void *opaque_state,
     if (state->is_read && byte_count != 0u) {
         if (byte_count > state->length || !mvdm_cpu_access_current()->acquire_location(
             &state->buffer, byte_count, GUEST_MEMORY_ACCESS_WRITE, &lease)) goto failed;
-        memcpy(lease.bytes, state->staging, byte_count);
+        memcpy(lease.bytes, (uint8_t *)(state + 1), byte_count);
         if (!mvdm_cpu_access_current()->release_location(&lease, 1)) goto failed;
     }
     words[0] = (uint8_t)error_code;
@@ -159,10 +136,7 @@ failed:
 
 void mvdm_redirector_async_release(void **opaque_state)
 {
-    mvdm_redirector_async_state *state;
-    if (opaque_state == NULL || *opaque_state == NULL) return;
-    state = (mvdm_redirector_async_state *)*opaque_state;
-    free(state->staging);
-    free(state);
+    if (!opaque_state) return;
+    free(*opaque_state);
     *opaque_state = NULL;
 }

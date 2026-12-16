@@ -69,6 +69,10 @@ int main(void)
 
     CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 0, "x", 2));
     available = 1;
+    before = acquisitions;
+    CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 1, NULL, 2));
+    CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 1, "x", 0));
+    CHECK(acquisitions == before);
     CHECK(mvdm_redirector_copy_ansi_to_guest(1, 1, "ok", 3) && !memcmp(memory + 17, "ok", 3));
     CHECK(!mvdm_redirector_copy_ansi_to_guest(0, sizeof(memory) - 1, "x", 2));
     before = acquisitions;
@@ -92,6 +96,9 @@ int main(void)
     CHECK(mvdm_redirector_cd_name_target(0, 64, 1, &target) && target == 0x56781234);
     CHECK(!memcmp(memory + 64, fields, sizeof(fields)));
 
+    memcpy(memory + 73, fields, sizeof(fields));
+    CHECK(mvdm_redirector_cd_name_target(0, 73, 1, &target) && target == 0x56781234);
+    CHECK(!mvdm_redirector_cd_name_target(0, 73, 3, &target) && target == 0x56781234);
     memset(payload, 'a', sizeof(payload));
     before = releases;
     CHECK(mvdm_redirector_copy_ansi_to_guest(0, 128, payload, sizeof(payload)));

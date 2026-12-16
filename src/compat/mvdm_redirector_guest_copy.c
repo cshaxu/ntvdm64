@@ -32,23 +32,10 @@ static int transfer_guest(uint16_t segment, uint16_t offset, uint8_t *bytes,
     return 1;
 }
 
-static int copy_guest(uint16_t segment, uint16_t offset, uint8_t const *bytes,
-    uint32_t byte_count)
-{
-    return transfer_guest(segment, offset, (uint8_t *)bytes, byte_count, 1);
-}
-
-static int read_guest(uint16_t segment, uint16_t offset, uint8_t *bytes,
-    uint32_t byte_count)
-{
-    return transfer_guest(segment, offset, bytes, byte_count, 0);
-}
-
 int mvdm_redirector_copy_ansi_to_guest(uint16_t segment, uint16_t offset,
     char const *bytes, uint32_t byte_count)
 {
-    return bytes != 0 && byte_count != 0u && copy_guest(segment, offset,
-        (uint8_t const *)bytes, byte_count);
+    return transfer_guest(segment, offset, (uint8_t *)bytes, byte_count, 1);
 }
 
 uint32_t mvdm_redirector_copy_wide_to_guest(uint16_t segment, uint16_t offset,
@@ -83,21 +70,12 @@ uint32_t mvdm_redirector_copy_wide_to_guest(uint16_t segment, uint16_t offset,
     return NERR_Success;
 }
 
-static uint16_t read_u16(uint8_t const *bytes)
-{
-    return (uint16_t)((uint16_t)bytes[0] | ((uint16_t)bytes[1] << 8));
-}
-
 int mvdm_redirector_cd_name_target(uint16_t segment, uint16_t offset,
     uint32_t index, uint32_t *target)
 {
-    uint8_t fields[12];
-    uint8_t const *field;
-
+    uint32_t fields[3];
     if (target == NULL || index >= 3u ||
-        !read_guest(segment, offset, fields, (index + 1u) * 4u)) return 0;
-    field = fields + index * 4u;
-    *target = (uint32_t)read_u16(field) |
-        ((uint32_t)read_u16(field + 2u) << 16);
+        !transfer_guest(segment, offset, (uint8_t *)fields, (index + 1u) * 4u, 0)) return 0;
+    *target = fields[index];
     return 1;
 }

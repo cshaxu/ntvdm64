@@ -1,17 +1,13 @@
 /* OPENNT-HOST-297: bind original OLE conversions to existing WOW owners.
  * No OLE activation, guest component or second memory owner is introduced. */
 #include "include/wow_ole_descriptor_private.h"
+#include "immutable_binding.h"
 #include "include/wow_ole_descriptor_provider.h"
 BYTE g_abLeadTable[256];
 static wow_ole_descriptor_provider descriptor_provider;
 BOOL WINAPI wow_ole_descriptor_bind(wow_ole_descriptor_provider provider)
 {
-    wow_ole_descriptor_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_ole_descriptor_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&descriptor_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&descriptor_provider, (PVOID)provider);
 }
 static INIT_ONCE lead_once = INIT_ONCE_STATIC_INIT;
 static BOOL CALLBACK initialize_lead_table(PINIT_ONCE once,PVOID parameter,PVOID *context)

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "immutable_binding.h"
 #include "wow_window_access_provider.h"
 #include <winternl.h>
 #include "wow_default_window_bindings.h"
@@ -10,18 +11,7 @@
 static wow_default_window_provider default_provider;
 BOOL WINAPI wow_default_window_bind(wow_default_window_provider provider)
 {
-    wow_default_window_provider previous;
-    if (!provider) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    previous = (wow_default_window_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&default_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) {
-        SetLastError(ERROR_ALREADY_INITIALIZED);
-        return FALSE;
-    }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&default_provider, (PVOID)provider);
 }
 __declspec(thread) wow_default_context *wow_default_current;
 

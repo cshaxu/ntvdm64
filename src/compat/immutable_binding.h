@@ -3,17 +3,17 @@
 
 #include <windows.h>
 
-/* Only for complete, immutable, image-lifetime tables supplied by the
- * composing product. No callback discovery, replacement or teardown. */
-static __inline BOOL compat_bind_once(PVOID volatile *slot, const void *table)
+/* Publish a fixed table, callback or lock address for the image lifetime.
+ * No callback discovery, replacement or teardown. */
+static __inline BOOL compat_bind_once(PVOID volatile *slot, const void *address)
 {
     PVOID previous;
-    if (!table) {
+    if (!address) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
-    previous = InterlockedCompareExchangePointer(slot, (PVOID)table, NULL);
-    if (previous && previous != table) {
+    previous = InterlockedCompareExchangePointer(slot, (PVOID)address, NULL);
+    if (previous && previous != address) {
         SetLastError(ERROR_ALREADY_INITIALIZED);
         return FALSE;
     }

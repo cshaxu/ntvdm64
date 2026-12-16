@@ -146,7 +146,7 @@ static int no_live_leases(void)
 int main(void)
 {
     compat_host_context owner = {0};
-    fixture_request request;
+    fixture_request request = {0};
     unsigned i;
     static uint32_t const destinations[] = {0x140, 0x182, 0x180};
     if (!opennt_thread_initialize()) return 90;
@@ -156,6 +156,25 @@ int main(void)
     if (!guest_memory_lease_begin(&leases) ||
             !compat_host_thread_bind(&owner, COMPAT_HOST_THREAD_UNSPECIFIED, NULL)) return 2;
 
+    {
+        LPBYTE staging;
+        WORD length;
+        memory.request_limit = 18;
+        memory.fail_address = UINT32_MAX;
+        put32(memory.bytes + 0x100, 0x180);
+        put32(memory.bytes + 0x10a, 0x182);
+        check(prepare_request(&request, 1, 0, &staging, &length) &&
+            !length && !staging && !request.guest_buffer, "zero request needs no staging");
+        mvdm_redirector_async_release(&request.state);
+        mvdm_redirector_async_release(&request.state);
+        put32(memory.bytes + 0x106, 0x140);
+        memory.bytes[0x104] = memory.bytes[0x105] = 0xff;
+        if (!prepare_request(&request, 1, 0, &staging, &length) || !staging || length != 65535) return 2;
+        staging[length - 1] = 0x55;
+        mvdm_redirector_async_release(&request.state);
+        check(!prepare_request(&request, 0, 0, &staging, &length) &&
+            !request.state && !staging && !length && no_live_leases(), "oversized source leaves no staging or lease");
+    }
     if (!prepare(&request, 1, 0)) return 2;
     check(!request.type2 && request.guest_buffer == 0x140 &&
         request.anr == 0x150 && request.semaphore == 0,

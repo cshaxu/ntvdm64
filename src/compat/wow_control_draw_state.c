@@ -1,4 +1,5 @@
 #include "wow_control_draw_state.h"
+#include "immutable_binding.h"
 #include "wow_control_resource_abi.h"
 #include "wow_edit_drawing_bindings.h"
 #include "wow_edit_entry_bindings.h"
@@ -8,12 +9,7 @@ static wow_control_draw_provider draw_provider;
 
 BOOL WINAPI wow_control_draw_bind(wow_control_draw_provider provider)
 {
-    wow_control_draw_provider previous;
-    if (!provider) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    previous = (wow_control_draw_provider)InterlockedCompareExchangePointer(
-        (PVOID volatile *)&draw_provider, (PVOID)provider, NULL);
-    if (previous && previous != provider) { SetLastError(ERROR_ALREADY_INITIALIZED); return FALSE; }
-    return TRUE;
+    return compat_bind_once((PVOID volatile *)&draw_provider, (PVOID)provider);
 }
 
 static void release_context(wow_control_draw_context *context)
