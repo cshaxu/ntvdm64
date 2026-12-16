@@ -1,0 +1,2497 @@
+{
+ "package": "78789180-FADC-4EC7-BDA4-6429E94A313F",
+ "review": {
+  "files": {
+   "src/compat/guest_application.c": {
+    "lines": [
+     2,
+     21
+    ],
+    "cf": {
+     "captured_path": [
+      [
+       9,
+       0,
+       5
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "compat_guest_application_resolve": [
+      [
+       6,
+       1,
+       4
+      ],
+      [
+       4,
+       1,
+       4
+      ]
+     ],
+     "image_probe": [
+      [
+       19,
+       1,
+       5
+      ],
+      [
+       18,
+       1,
+       5
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      29,
+      35,
+      2,
+      15
+     ],
+     [
+      3,
+      24,
+      35,
+      2,
+      15
+     ]
+    ]
+   },
+   "src/lib-win32/process-image/application_search.c": {
+    "lines": [
+     51,
+     39
+    ],
+    "cf": {
+     "explicit_path": [
+      [
+       8,
+       0,
+       4
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "resolve": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       33,
+       2,
+       23
+      ]
+     ],
+     "search_directory": [
+      [
+       19,
+       1,
+       11
+      ],
+      [
+       18,
+       1,
+       10
+      ]
+     ],
+     "search_path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       16,
+       2,
+       8
+      ]
+     ],
+     "win32_resolve_application_in": [
+      [
+       40,
+       2,
+       27
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "win32_resolve_application_on_path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       2
+      ]
+     ],
+     "win32_resolve_application_with_path": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      8,
+      57,
+      40,
+      2,
+      27
+     ],
+     [
+      10,
+      59,
+      33,
+      2,
+      23
+     ]
+    ]
+   },
+   "src/lib-win32/process-image/application_search.h": {
+    "lines": [
+     4,
+     0
+    ],
+    "cf": {},
+    "all": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "test/compat/application.c": {
+    "lines": [
+     2,
+     0
+    ],
+    "cf": {
+     "wmain": [
+      [
+       40,
+       1,
+       10
+      ],
+      [
+       42,
+       1,
+       11
+      ]
+     ]
+    },
+    "all": [
+     [
+      1,
+      10,
+      40,
+      1,
+      10
+     ],
+     [
+      1,
+      11,
+      42,
+      1,
+      11
+     ]
+    ]
+   },
+   "test/lib-win32/process-image/application_search_test.c": {
+    "lines": [
+     5,
+     0
+    ],
+    "cf": {
+     "wmain": [
+      [
+       68,
+       2,
+       17
+      ],
+      [
+       73,
+       2,
+       19
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      29,
+      68,
+      2,
+      17
+     ],
+     [
+      5,
+      31,
+      73,
+      2,
+      19
+     ]
+    ]
+   }
+  },
+  "component": {
+   "src/compat/guest_application.c": {
+    "lines": [
+     2,
+     21
+    ],
+    "cf": {
+     "captured_path": [
+      [
+       9,
+       0,
+       5
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "compat_guest_application_resolve": [
+      [
+       6,
+       1,
+       4
+      ],
+      [
+       4,
+       1,
+       4
+      ]
+     ],
+     "image_probe": [
+      [
+       19,
+       1,
+       5
+      ],
+      [
+       18,
+       1,
+       5
+      ]
+     ]
+    },
+    "all": [
+     [
+      4,
+      29,
+      35,
+      2,
+      15
+     ],
+     [
+      3,
+      24,
+      35,
+      2,
+      15
+     ]
+    ]
+   },
+   "src/lib-win32/process-image/application_search.c": {
+    "lines": [
+     51,
+     39
+    ],
+    "cf": {
+     "explicit_path": [
+      [
+       8,
+       0,
+       4
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "resolve": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       33,
+       2,
+       23
+      ]
+     ],
+     "search_directory": [
+      [
+       19,
+       1,
+       11
+      ],
+      [
+       18,
+       1,
+       10
+      ]
+     ],
+     "search_path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       16,
+       2,
+       8
+      ]
+     ],
+     "win32_resolve_application_in": [
+      [
+       40,
+       2,
+       27
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ],
+     "win32_resolve_application_on_path": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       2
+      ]
+     ],
+     "win32_resolve_application_with_path": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       3,
+       0,
+       1
+      ]
+     ]
+    },
+    "all": [
+     [
+      8,
+      57,
+      40,
+      2,
+      27
+     ],
+     [
+      10,
+      59,
+      33,
+      2,
+      23
+     ]
+    ]
+   },
+   "src/lib-win32/process-image/application_search.h": {
+    "lines": [
+     4,
+     0
+    ],
+    "cf": {},
+    "all": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "test/compat/application.c": {
+    "lines": [
+     2,
+     0
+    ],
+    "cf": {
+     "wmain": [
+      [
+       40,
+       1,
+       10
+      ],
+      [
+       42,
+       1,
+       11
+      ]
+     ]
+    },
+    "all": [
+     [
+      1,
+      10,
+      40,
+      1,
+      10
+     ],
+     [
+      1,
+      11,
+      42,
+      1,
+      11
+     ]
+    ]
+   },
+   "test/lib-win32/process-image/application_search_test.c": {
+    "lines": [
+     5,
+     0
+    ],
+    "cf": {
+     "wmain": [
+      [
+       68,
+       2,
+       17
+      ],
+      [
+       73,
+       2,
+       19
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      29,
+      68,
+      2,
+      17
+     ],
+     [
+      5,
+      31,
+      73,
+      2,
+      19
+     ]
+    ]
+   }
+  },
+  "pe": {
+   "assets/release/run16.exe": [
+    {
+     "file": 377856,
+     "image": 397312,
+     ".text": 155488,
+     ".rdata": 205626,
+     ".data": 8056
+    },
+    {
+     "file": 377856,
+     "image": 397312,
+     ".text": 155568,
+     ".rdata": 205634,
+     ".data": 8056
+    }
+   ],
+   "assets/release/ntvdm.exe": [
+    {
+     "file": 2374656,
+     "image": 4825088,
+     ".text": 1727162,
+     ".rdata": 233878,
+     ".data": 2569464
+    },
+    {
+     "file": 2374656,
+     "image": 4825088,
+     ".text": 1727002,
+     ".rdata": 233878,
+     ".data": 2569464
+    }
+   ]
+  }
+ },
+ "scope": {
+  "lib-win32": {
+   "tracked": 72,
+   "ownTestFiles": 36,
+   "modules": {
+    "crt-compat": 1,
+    "file": 4,
+    "handle": 2,
+    "pipe": 4,
+    "process-hook": 29,
+    "process-image": 13,
+    "process-launch": 4,
+    "process-observation": 4,
+    "rpc": 5,
+    "thread": 2
+   },
+   "betweenModules": {},
+   "externalIncludes": {}
+  }
+ },
+ "paired": {
+  "patch": "f99286c76c16ce6c817b8a73f5678eabf95c0544e5f95f0d4f648851dd1d9d82",
+  "before": {
+   "src/lib-win32/process-image/application_search.c": "21a878b680e608c26b79e5c83af2f89140981be31c1340516d546ca111227f1a",
+   "src/lib-win32/process-image/application_search.h": "6f53e2201dc03da8db23c7225825cf7d83e999b7769a51ebf1bcf24e295bbdc8",
+   "src/compat/guest_application.c": "d6791f48734b22fc6e0a93ee570cf7aa9d8bd254408522ec87a52257db920e54",
+   "test/lib-win32/process-image/application_search_test.c": "f7ed722ee24d367cc8a7ec65e7e21540911de6b2d3c8b1caa6a82cb9fc473769",
+   "test/compat/application.c": "478b14c288a0aa6f7888804e5b7125eab10743e7a9f2f305a9b7b365c73ff4e7"
+  },
+  "evidence": {
+   "head": "72d1a72f299a1812a96743a29fe90cd0a4d5cb30",
+   "inputs": {
+    "src/lib-win32/process-image/application_search.c": [
+     "21a878b680e608c26b79e5c83af2f89140981be31c1340516d546ca111227f1a",
+     "1e8af297829da1299d44e6d0f655fdf178674e7789e625b03d539a605a949818"
+    ],
+    "src/lib-win32/process-image/application_search.h": [
+     "6f53e2201dc03da8db23c7225825cf7d83e999b7769a51ebf1bcf24e295bbdc8",
+     "b8c6a1a2c0e5e92fe7da81f6f6f684013f89ac3d071a4fcfcc53c89bc8669fc9"
+    ],
+    "src/compat/guest_application.c": [
+     "d6791f48734b22fc6e0a93ee570cf7aa9d8bd254408522ec87a52257db920e54",
+     "cf0d53f6c183a95663e7a9ea18347497c08a14645558c5a839cd058c260a23d6"
+    ],
+    "test/lib-win32/process-image/application_search_test.c": [
+     "f7ed722ee24d367cc8a7ec65e7e21540911de6b2d3c8b1caa6a82cb9fc473769",
+     "955551a5b13a8623367711d89e6d719c493597c6f38e37c2cd147e14b08ae191"
+    ],
+    "test/compat/application.c": [
+     "478b14c288a0aa6f7888804e5b7125eab10743e7a9f2f305a9b7b365c73ff4e7",
+     "1ecfb6ddd4ff063463b87e6912e173a91646268eadf13922d14f58e0a5468a7e"
+    ]
+   },
+   "runs": {
+    "x86/base": [
+     [
+      0,
+      "APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity"
+     ],
+     [
+      0,
+      "PASS guest application explicit/PATH/extension/missing isolation"
+     ],
+     [
+      0,
+      "PASS unsupported INI BOM rejected without context"
+     ]
+    ],
+    "x86/new": [
+     [
+      0,
+      "APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity"
+     ],
+     [
+      0,
+      "PASS guest application explicit/PATH/extension/missing isolation"
+     ],
+     [
+      0,
+      "PASS unsupported INI BOM rejected without context"
+     ]
+    ],
+    "x64/base": [
+     [
+      0,
+      "APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity"
+     ],
+     [
+      0,
+      "PASS guest application explicit/PATH/extension/missing isolation"
+     ],
+     [
+      0,
+      "PASS unsupported INI BOM rejected without context"
+     ]
+    ],
+    "x64/new": [
+     [
+      0,
+      "APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity"
+     ],
+     [
+      0,
+      "PASS guest application explicit/PATH/extension/missing isolation"
+     ],
+     [
+      0,
+      "PASS unsupported INI BOM rejected without context"
+     ]
+    ]
+   },
+   "numstat": "51\t39\tsrc/lib-win32/process-image/application_search.c\n4\t0\tsrc/lib-win32/process-image/application_search.h\n2\t21\tsrc/compat/guest_application.c\n5\t0\ttest/lib-win32/process-image/application_search_test.c\n2\t0\ttest/compat/application.c\n",
+   "negative": {
+    "x86/lib.exe": [
+     1,
+     "FAIL line 93: !win32_resolve_application_with_path(L\"path-order\",paths,output,ARRAYSIZE(output)) error=123"
+    ],
+    "x86/guest.exe": [
+     1,
+     "FAIL 24: !compat_guest_application_resolve(drives,L\"APP\",L\";\\\"C:\\\\WORK\\\";;\\\"C:\\\\\\\";\",output,ARRAYSIZE(output))"
+    ],
+    "x64/lib.exe": [
+     1,
+     "FAIL line 93: !win32_resolve_application_with_path(L\"path-order\",paths,output,ARRAYSIZE(output)) error=123"
+    ],
+    "x64/guest.exe": [
+     1,
+     "FAIL 24: !compat_guest_application_resolve(drives,L\"APP\",L\";\\\"C:\\\\WORK\\\";;\\\"C:\\\\\\\";\",output,ARRAYSIZE(output))"
+    ]
+   },
+   "patch_sha256": "f99286c76c16ce6c817b8a73f5678eabf95c0544e5f95f0d4f648851dd1d9d82",
+   "evidence": {
+    "bench.c": "0cc13b1ae55c4cbf0e5ce37040c173a936909b961a098f06a2dfc68814dd0c56",
+    "bench.json": "6e0850ad9799c8717b1d1addc6b1d6d7dfd79a9ccfab34c52874b456e26512b8",
+    "negative.json": "5682b3b67bce3e36f1bae019a35057246f1353f0a999f504e4936268cc23180c",
+    "receipt.json": "89ecad17c612e24f74d905f799a0e032ecc4ec19c782999526af5b9508433191",
+    "x86/base/compile.cmd": "5fbf3572ab4f891cd142e1be5a9fb740ce76781a664274cd3b3a8eeb81c6cd18",
+    "x86/base/guest.exe": "6560567d0e47f167eef295e6bc75fea23ffce8c86051cdf7f5aaf4a0117e7d15",
+    "x86/base/lib.exe": "48f45331e66a4836a4f3236ad28595416870ad90bd6106ca7b0ab7d2b2cdae8d",
+    "x86/bench-base/bench.exe": "89ea8d014f59bcf2207ea68dc9f09b8ba986b58c8e32703fd73f321e21555f08",
+    "x86/bench-base/compile.cmd": "933c8539d260b52b5d60864c335f7e0aaff08e891515a72fc80a13ca3573254f",
+    "x86/bench-new/bench.exe": "cac7ec80c8a4a06c0f83ca944e019942af40e7b978028140f1e6d1c4ffb490e3",
+    "x86/bench-new/compile.cmd": "0c63b920bcda6153691be584374049c75e04eb1874b39e69275c61557da81ccb",
+    "x86/mutant/compile.cmd": "1b3302298bc657c754a8618c5fb7cac3e02340cd2c96bc87c311ceec228e0dc4",
+    "x86/mutant/guest.exe": "3ba9a14e5aea6579fe6c1fc047d47be13726427d63ff2c1a3b114e89f460ec9f",
+    "x86/mutant/lib.exe": "c024b14660cd238ebf75247c6d487bafdaa0eba9751a71217faf7474e857d107",
+    "x86/new/compile.cmd": "e5bf509b9d271ee7292222bb1c1ff8057fd84049f46e331b9404397b32d89339",
+    "x86/new/guest.exe": "9c3d17119b663d23efd3472b0ec0aa5b71cb6910d8aa3aca3c2ae54c62327892",
+    "x86/new/lib.exe": "10d3363b41b488dcac65b9b4d652800d9a0ce4fcc56e36951db66d8c82877afd",
+    "x86/new/files0/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/new/files0/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/new/files0/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/new/files0/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/mutant/files/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/mutant/files/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/mutant/files/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/mutant/files/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/base/files0/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/base/files0/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/base/files0/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x86/base/files0/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/base/compile.cmd": "fe817ad5d8f6e7cc689bb039803de5521e0db19166d7d51e2cc9e7422a0a8c82",
+    "x64/base/guest.exe": "20967a7b37672fb811d8f4565680a0ce63072a723f46abe01d3cae999e48b6ef",
+    "x64/base/lib.exe": "ea18bf22e605bd20d37c2cfd9e518cdf41b66dcbe51815d59de521798e4c7e60",
+    "x64/bench-base/bench.exe": "049c78ffc45bcce20e961746596d6cd7e8e030b831ae1ce516a27687eee8a312",
+    "x64/bench-base/compile.cmd": "304da55988355ddaa5273bdee34977b2d0def764dece9d142e5208666a30dd20",
+    "x64/bench-new/bench.exe": "411e917e463e5dfd2de324c28deb90d45c23da2a4d081f941ac513ad5a5891ff",
+    "x64/bench-new/compile.cmd": "91a4350cb97ab06ec00157f4fea1b7b055d17024dd8b595c2de7ae0d55412e50",
+    "x64/mutant/compile.cmd": "07e160fce5066cbf425fdf3483f7d85622bab1437e2046d4255b71a6b9eaaa18",
+    "x64/mutant/guest.exe": "11b9e207d0264c31eaf1cc5e063e2e446654506fe23caac5633fbaf80ef38c79",
+    "x64/mutant/lib.exe": "236162b1e76933f5c6e7a785ea489e4af5c6c0f4fc3394bb3ace5ddf43331726",
+    "x64/new/compile.cmd": "2d30c167b943f116e3ccb64121d9f6f4449160799140b922bba4a88b2a4055c6",
+    "x64/new/guest.exe": "7eb5ef1bc379a55397de735703e6fda879dba519dd356b344e782bb3be1d31b2",
+    "x64/new/lib.exe": "3dff8fceade4f27af4e37596248a5398db03b9c98071ad1fdf6e0cb491a0ba00",
+    "x64/new/files0/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/new/files0/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/new/files0/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/new/files0/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/mutant/files/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/mutant/files/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/mutant/files/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/mutant/files/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/base/files0/cwd/cwd-first.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/base/files0/cwd/suffix.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/base/files0/path first/missing.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "x64/base/files0/path first/path-order.exe": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "timing_ms_min_median_max": {
+    "x86/base": {
+     "0": [
+      9.858,
+      11.7288,
+      15.9838
+     ],
+     "1": [
+      30.134,
+      32.9374,
+      36.4994
+     ],
+     "16": [
+      180.3102,
+      200.2756,
+      236.7702
+     ]
+    },
+    "x86/new": {
+     "0": [
+      10.823,
+      13.2542,
+      14.3263
+     ],
+     "1": [
+      15.1354,
+      20.3688,
+      26.2395
+     ],
+     "16": [
+      127.4435,
+      134.2649,
+      164.918
+     ]
+    },
+    "x64/base": {
+     "0": [
+      7.0607,
+      8.2484,
+      9.9569
+     ],
+     "1": [
+      16.5103,
+      21.3005,
+      24.7037
+     ],
+     "16": [
+      107.2444,
+      119.1623,
+      127.9149
+     ]
+    },
+    "x64/new": {
+     "0": [
+      5.1367,
+      7.7996,
+      8.9165
+     ],
+     "1": [
+      7.7181,
+      10.8246,
+      14.3434
+     ],
+     "16": [
+      69.156,
+      80.2549,
+      95.4068
+     ]
+    }
+   },
+   "matrix": "matrix 11520 57468 13766894943822791840",
+   "cc": {
+    "ntvdm64": {
+     "has_extension": [
+      6,
+      0,
+      6
+     ],
+     "search_directory": [
+      19,
+      1,
+      11
+     ],
+     "win32_resolve_application_in": [
+      40,
+      2,
+      27
+     ],
+     "native_probe": [
+      15,
+      0,
+      6
+     ],
+     "native_path": [
+      4,
+      0,
+      1
+     ],
+     "win32_resolve_application": [
+      4,
+      0,
+      1
+     ],
+     "explicit_path": [
+      8,
+      0,
+      4
+     ],
+     "win32_resolve_application_with_path": [
+      4,
+      0,
+      1
+     ],
+     "image_probe": [
+      19,
+      1,
+      5
+     ],
+     "captured_path": [
+      9,
+      0,
+      5
+     ],
+     "compat_guest_application_resolve": [
+      6,
+      1,
+      4
+     ],
+     "compat_guest_application_command": [
+      35,
+      2,
+      15
+     ]
+    },
+    "candidate": {
+     "has_extension": [
+      6,
+      0,
+      6
+     ],
+     "search_directory": [
+      18,
+      1,
+      10
+     ],
+     "search_path": [
+      16,
+      2,
+      8
+     ],
+     "resolve": [
+      33,
+      2,
+      23
+     ],
+     "native_probe": [
+      15,
+      0,
+      6
+     ],
+     "native_path": [
+      4,
+      0,
+      1
+     ],
+     "win32_resolve_application": [
+      4,
+      0,
+      1
+     ],
+     "win32_resolve_application_in": [
+      3,
+      0,
+      1
+     ],
+     "win32_resolve_application_on_path": [
+      3,
+      0,
+      2
+     ],
+     "win32_resolve_application_with_path": [
+      3,
+      0,
+      1
+     ],
+     "image_probe": [
+      18,
+      1,
+      5
+     ],
+     "compat_guest_application_resolve": [
+      4,
+      1,
+      4
+     ],
+     "compat_guest_application_command": [
+      35,
+      2,
+      15
+     ]
+    }
+   },
+   "samples": {
+    "x86/base": [
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       9.858
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       30.4307
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       236.7702
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       15.9343
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       31.7736
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       207.5709
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       11.7352
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       32.5189
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       204.5499
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       10.9818
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       30.134
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       180.3102
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       11.7224
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       33.3559
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       232.4179
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       9.8719
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       34.9413
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       196.0012
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       13.7151
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       35.239
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       191.3544
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       15.9838
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       36.4994
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       183.1075
+      ]
+     ]
+    ],
+    "x86/new": [
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       10.823
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       20.7113
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       128.3602
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       13.1528
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       24.011
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       131.8792
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       11.5266
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       15.1354
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       127.4435
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       11.4954
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       19.4827
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       139.9821
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       14.3263
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       24.3432
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       154.9604
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       13.3557
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       20.0263
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       164.918
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       14.0007
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       17.6944
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       135.2009
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       14.2758
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       26.2395
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       133.3289
+      ]
+     ]
+    ],
+    "x64/base": [
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       7.2904
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       22.1049
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       127.9149
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       7.4324
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       16.8763
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       107.2444
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       9.1257
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       23.7123
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       120.702
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       8.1905
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       22.0548
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       108.3516
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       9.9569
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       16.5103
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       121.7576
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       7.0607
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       20.5462
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       115.5851
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       8.3063
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       18.541
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       117.6225
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       9.1223
+      ],
+      [
+       1.0,
+       900000.0,
+       100000.0,
+       24.7037
+      ],
+      [
+       2.0,
+       6900000.0,
+       100000.0,
+       125.3771
+      ]
+     ]
+    ],
+    "x64/new": [
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       8.1649
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       9.4693
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       89.0662
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       7.6399
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       8.9478
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       78.922
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       5.1367
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       7.7181
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       69.156
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       6.7289
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       13.6001
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       82.2403
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       6.5811
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       8.6962
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       73.7868
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       7.9593
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       14.0858
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       77.721
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       8.9165
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       14.3434
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       95.4068
+      ]
+     ],
+     [
+      "matrix 11520 57468 13766894943822791840",
+      [
+       0.0,
+       500000.0,
+       0.0,
+       8.1586
+      ],
+      [
+       1.0,
+       900000.0,
+       0.0,
+       12.1798
+      ],
+      [
+       2.0,
+       6900000.0,
+       0.0,
+       81.5878
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "inputs": {
+  "src/compat/guest_application.c": "cf0d53f6c183a95663e7a9ea18347497c08a14645558c5a839cd058c260a23d6",
+  "src/lib-win32/process-image/application_search.c": "1e8af297829da1299d44e6d0f655fdf178674e7789e625b03d539a605a949818",
+  "src/lib-win32/process-image/application_search.h": "b8c6a1a2c0e5e92fe7da81f6f6f684013f89ac3d071a4fcfcc53c89bc8669fc9",
+  "test/compat/application.c": "1ecfb6ddd4ff063463b87e6912e173a91646268eadf13922d14f58e0a5468a7e",
+  "test/lib-win32/process-image/application_search_test.c": "955551a5b13a8623367711d89e6d719c493597c6f38e37c2cd147e14b08ae191"
+ },
+ "unit": {
+  "cpuProfiles": [
+   "spc486",
+   "spc386"
+  ],
+  "passed": true,
+  "suites": [
+   {
+    "name": "test-support",
+    "status": "passed",
+    "buildMs": 0,
+    "preparationMs": 8,
+    "executionMs": 6136,
+    "runs": 43,
+    "cpuProfile": "spc486",
+    "elapsedMs": 6354
+   },
+   {
+    "name": "ctest",
+    "status": "passed",
+    "buildMs": 31398,
+    "preparationMs": 2086,
+    "executionMs": 18631,
+    "runs": 168,
+    "cpuProfile": "spc486",
+    "elapsedMs": 52329
+   },
+   {
+    "name": "addon",
+    "status": "passed",
+    "buildMs": 60761,
+    "preparationMs": 2,
+    "executionMs": 43637,
+    "runs": 33,
+    "cpuProfile": "spc486",
+    "elapsedMs": 104576
+   },
+   {
+    "name": "native-contracts",
+    "status": "passed",
+    "buildMs": 47637,
+    "preparationMs": 157,
+    "executionMs": 30736,
+    "runs": 200,
+    "cpuProfile": "spc486",
+    "elapsedMs": 78737
+   },
+   {
+    "name": "host-objects",
+    "status": "passed",
+    "buildMs": 108980,
+    "preparationMs": 71,
+    "executionMs": 62240,
+    "runs": 278,
+    "cpuProfile": "spc486",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+     "ninjaSha256": "3DF3BAB35186C4728CC9C688973EF7D0B1C67CCE91C627842968BCEF96E07F2E"
+    },
+    "elapsedMs": 171606
+   },
+   {
+    "name": "cpu-ctest-spc386",
+    "status": "passed",
+    "buildMs": 28785,
+    "preparationMs": 2878,
+    "executionMs": 15224,
+    "runs": 168,
+    "cpuProfile": "spc386",
+    "elapsedMs": 47106
+   },
+   {
+    "name": "cpu-native-spc386",
+    "status": "passed",
+    "buildMs": 105040,
+    "preparationMs": 57,
+    "executionMs": 9943,
+    "runs": 106,
+    "cpuProfile": "spc386",
+    "elapsedMs": 115246
+   },
+   {
+    "name": "cpu-host-spc386",
+    "status": "passed",
+    "buildMs": 19675,
+    "preparationMs": 16,
+    "executionMs": 7422,
+    "runs": 79,
+    "cpuProfile": "spc386",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+     "ninjaSha256": "03AEEC1E1929C44D210CD4E00B73FBEA013946EFF71F0BB40B32E54D2BB2AB6B"
+    },
+    "elapsedMs": 27320
+   }
+  ],
+  "preparationMs": 5492,
+  "buildMs": 402276,
+  "executionMs": 193969,
+  "elapsedMs": 499015
+ },
+ "attempts": [
+  {
+   "Suite": "Full",
+   "ElapsedMs": 839900,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [],
+   "UnitsOmitted": true,
+   "PreparationMs": 33606,
+   "Gates": [
+    {
+     "Gate": "guest-media",
+     "StartMs": 44447,
+     "ElapsedMs": 13948,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-monitor",
+     "StartMs": 52310,
+     "ElapsedMs": 12723,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "console-input-batch",
+     "StartMs": 52263,
+     "ElapsedMs": 30285,
+     "CleanupMs": 141,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdm-export-ordinals",
+     "StartMs": 82690,
+     "ElapsedMs": 616,
+     "CleanupMs": 139,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdmd-live",
+     "StartMs": 65034,
+     "ElapsedMs": 29804,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rpc",
+     "StartMs": 83446,
+     "ElapsedMs": 21804,
+     "CleanupMs": 165,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-frontiers",
+     "StartMs": 52218,
+     "ElapsedMs": 67645,
+     "CleanupMs": 230,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-gui",
+     "StartMs": 105416,
+     "ElapsedMs": 24184,
+     "CleanupMs": 220,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "version-negatives",
+     "StartMs": 129821,
+     "ElapsedMs": 4177,
+     "CleanupMs": 182,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "strict-dir",
+     "StartMs": 134181,
+     "ElapsedMs": 12540,
+     "CleanupMs": 206,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "modern-edit-return",
+     "StartMs": 146928,
+     "ElapsedMs": 44572,
+     "CleanupMs": 178,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Console-17",
+     "StartMs": 120094,
+     "ElapsedMs": 73493,
+     "CleanupMs": 159,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-audio",
+     "StartMs": 58451,
+     "ElapsedMs": 147555,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-install-drivers",
+     "StartMs": 94838,
+     "ElapsedMs": 125450,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 58400,
+     "ElapsedMs": 162805,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "cooked-return",
+     "StartMs": 191679,
+     "ElapsedMs": 40557,
+     "CleanupMs": 206,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rapid-relaunch",
+     "StartMs": 232443,
+     "ElapsedMs": 8522,
+     "CleanupMs": 273,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Window-17",
+     "StartMs": 193747,
+     "ElapsedMs": 55567,
+     "CleanupMs": 228,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "interactive-relaunch",
+     "StartMs": 241238,
+     "ElapsedMs": 8705,
+     "CleanupMs": 242,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "session-isolation",
+     "StartMs": 250187,
+     "ElapsedMs": 12215,
+     "CleanupMs": 170,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-redirector-netapi",
+     "StartMs": 220289,
+     "ElapsedMs": 61055,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 262573,
+     "ElapsedMs": 58710,
+     "CleanupMs": 144,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s26-p1\\gates\\commands\\027-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-vdd-devices",
+     "StartMs": 281345,
+     "ElapsedMs": 65559,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-standard",
+     "StartMs": 221208,
+     "ElapsedMs": 136926,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "patch-relocation",
+     "StartMs": 346905,
+     "ElapsedMs": 18874,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "mixed-batch-hooks",
+     "StartMs": 365780,
+     "ElapsedMs": 73138,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 206007,
+     "ElapsedMs": 240704,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s26-p1\\gates\\commands\\019-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-native-launch",
+     "StartMs": 438918,
+     "ElapsedMs": 44902,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-version",
+     "StartMs": 358135,
+     "ElapsedMs": 129230,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-xms",
+     "StartMs": 487366,
+     "ElapsedMs": 38698,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-sol-options",
+     "StartMs": 483821,
+     "ElapsedMs": 48555,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "fatcmp95",
+     "StartMs": 526065,
+     "ElapsedMs": 277438,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 446711,
+     "ElapsedMs": 370744,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-lfn",
+     "StartMs": 803504,
+     "ElapsedMs": 36206,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 173973,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "dos4gw-nesticle",
+    "keyb-tsr-exit",
+    "nested-window-handoff",
+    "retirement-wiring",
+    "win31-desktop-audio"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 37202,
+   "Gates": [
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 51944,
+     "ElapsedMs": 46234,
+     "CleanupMs": 281,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "keyb-tsr-exit",
+     "StartMs": 98460,
+     "ElapsedMs": 9620,
+     "CleanupMs": 163,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "nested-window-handoff",
+     "StartMs": 108244,
+     "ElapsedMs": 8119,
+     "CleanupMs": 123,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos4gw-nesticle",
+     "StartMs": 116486,
+     "ElapsedMs": 21438,
+     "CleanupMs": 124,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 51885,
+     "ElapsedMs": 121834,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s26-p1\\gates2\\commands\\005-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 304629,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "win31-desktop-audio"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 59515,
+   "Gates": [
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 74804,
+     "ElapsedMs": 229212,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  }
+ ],
+ "input95": {
+  "source": "O:/W95C/WINDOWS",
+  "count": 1086,
+  "overridesBeforeAfter": {
+   "SYSTEM.DAT": [
+    "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf"
+   ],
+   "SYSTEM.INI": [
+    "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+   ],
+   "USER.DAT": [
+    "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+    "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037"
+   ]
+  },
+  "liveDifferences": [
+   "ShellIconCache",
+   "SYSTEM.DA0",
+   "SYSTEM.DAT",
+   "SYSTEM.INI",
+   "USER.DA0",
+   "USER.DAT",
+   "WNBOOTNG.STS"
+  ],
+  "snapshotSHA256": "d92a64c540c82b5befd53a305c68ad385c50fa299a633c9bbbf5e23a8089b3a6"
+ },
+ "publication": [
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "NTVDMD.DLL",
+   "E5E9DEF8D78E0213FE58979A42BD8AA41542094A75F2163A2E4D7BF4F9B8F672"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VJOY.DLL",
+   "3FAD0A12C3ABB9C076329F1766D26A35B4E468CD404C390D07F7B1E18DAEA020"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VCDEX.DLL",
+   "4D40C0400D760390751931BE70D1A6D811B4C12FBED57A615F492ACB734047ED"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "run16.exe",
+   "AADD5C6360895D7859AF3E5BAAB024E901B84D046784B9B4041AFA82F90D5ACB"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntsrv.exe",
+   "65DE3F3CD138825E8C5DE30CC5128F5993F623877DB8CACFCA472BCD2748179B"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntcon.exe",
+   "E987121C09EB1716770FECAD0E9F6D5A69FBED378C6C831C29FFEAD49462FB4A"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvdm.exe",
+   "70EBD1BDDF8ABBEC4D1ECE9D6CAC2EE87D549EB60C561671E92710C6089A597F"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvwm.exe",
+   "2858C083DE51F839EF7C3A44FF1E9068B751E353911AC6BDD512DDD04F1EF60E"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntmon.exe",
+   "0333DF92C5BA6CDD799042BA526E73FD272356B57F2157AF7D587B94B627371B"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "WOW32.DLL",
+   "48F103ADEA2E6C93AA5074E237F1D99143E79B4ECA614848DDC227CB1601DED0"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VDMREDIR.DLL",
+   "C58D7A500E28690973651C719FDB3DAE47F34F60681A8C5701671B78F882AAC3"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook32.dll",
+   "B58733B10C915219489053A0EAB0C902460E159495F4B46FF760257FE42D6714"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook64.dll",
+   "F70E0BFD032A133B818A8377D9F05D4ED255D527B7E7AEB65626B569F067000C"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "product-system32-manifest.json",
+   "257FDFDF737C56B4CC089F9DD29AB0FF2E6315C92FEE2AF847760B6B7A5FFEED"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "release-manifest.json",
+   "257FDFDF737C56B4CC089F9DD29AB0FF2E6315C92FEE2AF847760B6B7A5FFEED"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "NTVDMD.DLL",
+   "E5E9DEF8D78E0213FE58979A42BD8AA41542094A75F2163A2E4D7BF4F9B8F672"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VJOY.DLL",
+   "3FAD0A12C3ABB9C076329F1766D26A35B4E468CD404C390D07F7B1E18DAEA020"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VCDEX.DLL",
+   "4D40C0400D760390751931BE70D1A6D811B4C12FBED57A615F492ACB734047ED"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "run16.exe",
+   "AADD5C6360895D7859AF3E5BAAB024E901B84D046784B9B4041AFA82F90D5ACB"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntsrv.exe",
+   "65DE3F3CD138825E8C5DE30CC5128F5993F623877DB8CACFCA472BCD2748179B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntcon.exe",
+   "E987121C09EB1716770FECAD0E9F6D5A69FBED378C6C831C29FFEAD49462FB4A"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvdm.exe",
+   "70EBD1BDDF8ABBEC4D1ECE9D6CAC2EE87D549EB60C561671E92710C6089A597F"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntvwm.exe",
+   "2858C083DE51F839EF7C3A44FF1E9068B751E353911AC6BDD512DDD04F1EF60E"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "ntmon.exe",
+   "0333DF92C5BA6CDD799042BA526E73FD272356B57F2157AF7D587B94B627371B"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "WOW32.DLL",
+   "48F103ADEA2E6C93AA5074E237F1D99143E79B4ECA614848DDC227CB1601DED0"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "VDMREDIR.DLL",
+   "C58D7A500E28690973651C719FDB3DAE47F34F60681A8C5701671B78F882AAC3"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook32.dll",
+   "B58733B10C915219489053A0EAB0C902460E159495F4B46FF760257FE42D6714"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "nthook64.dll",
+   "F70E0BFD032A133B818A8377D9F05D4ED255D527B7E7AEB65626B569F067000C"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "product-system32-manifest.json",
+   "257FDFDF737C56B4CC089F9DD29AB0FF2E6315C92FEE2AF847760B6B7A5FFEED"
+  ],
+  [
+   "O:\\WINNT\\system32",
+   "release-manifest.json",
+   "257FDFDF737C56B4CC089F9DD29AB0FF2E6315C92FEE2AF847760B6B7A5FFEED"
+  ]
+ ]
+}

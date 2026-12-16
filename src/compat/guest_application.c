@@ -3,18 +3,12 @@
 #include <wchar.h>
 #include <string.h>
 
-typedef struct application_scope {
-    compat_guest_drives *drives;
-    PCWSTR paths;
-} application_scope;
-
 static DWORD image_probe(void *opaque,PCWSTR name,PWSTR output,DWORD capacity)
 {
-    application_scope *scope=opaque;
     PWSTR guest=NULL,host=NULL;
     DWORD error,attributes;
     size_t length;
-    error=compat_guest_drives_resolve(scope->drives,name,&guest,&host);
+    error=compat_guest_drives_resolve(opaque,name,&guest,&host);
     if(error)return error;
     attributes=GetFileAttributesW(host);
     if(attributes==INVALID_FILE_ATTRIBUTES)error=GetLastError();
@@ -29,24 +23,11 @@ static DWORD image_probe(void *opaque,PCWSTR name,PWSTR output,DWORD capacity)
     return error;
 }
 
-static DWORD captured_path(void *opaque,PWSTR output,DWORD capacity)
-{
-    application_scope *scope=opaque;
-    size_t length=scope->paths ? wcslen(scope->paths) : 0;
-    if(!length)return 0;
-    if(length>=MAXDWORD-1)return 0;
-    if(capacity<=length)return (DWORD)length+1;
-    memcpy(output,scope->paths,(length+1)*sizeof(WCHAR));
-    return (DWORD)length;
-}
-
 DWORD compat_guest_application_resolve(compat_guest_drives *drives,PCWSTR image,
     PCWSTR paths,PWSTR output,DWORD capacity)
 {
-    application_scope scope={drives,paths};
     if(!drives){if(output && capacity)*output=0;return ERROR_INVALID_PARAMETER;}
-    return win32_resolve_application_in(image,output,capacity,
-        image_probe,captured_path,&scope);
+    return win32_resolve_application_on_path(image,paths,output,capacity,image_probe,drives);
 }
 
 DWORD compat_guest_application_command(compat_guest_drives *drives,PCWSTR command,

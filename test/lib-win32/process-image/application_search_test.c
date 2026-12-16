@@ -90,6 +90,9 @@ int wmain(int argc,WCHAR **argv)
     CHECK(SetEnvironmentVariableW(L"PATH",L""));
     CHECK(win32_resolve_application(L"path-order",output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND && !*output);
     CHECK(swprintf_s(paths,ARRAYSIZE(paths),L";\"%ls\";;%ls;",second,first)>0);
+    CHECK(!win32_resolve_application_with_path(L"path-order",paths,output,ARRAYSIZE(output)));
+    CHECK(swprintf_s(explicit_path,ARRAYSIZE(explicit_path),L"%ls\\path-order.com",second)>0);
+    CHECK(!_wcsicmp(output,explicit_path));
     CHECK(SetEnvironmentVariableW(L"PATH",paths));
     CHECK(selected(L"path-order",second,L"path-order.com"));
     CHECK(win32_resolve_application(NULL,output,ARRAYSIZE(output))==ERROR_INVALID_PARAMETER && !*output);
@@ -108,6 +111,8 @@ int wmain(int argc,WCHAR **argv)
             scoped_probe,scoped_path,&scope)==ERROR_FILE_NOT_FOUND);
         CHECK(!*output && scope.probes==1 && !scope.paths);
     }
+    CHECK(win32_resolve_application_with_path(L"path-order",NULL,output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND && !*output);
+    CHECK(win32_resolve_application_with_path(L"path-order",L"",output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND && !*output);
     puts("APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity");
     return 0;
 }

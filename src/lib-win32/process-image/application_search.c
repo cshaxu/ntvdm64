@@ -12,12 +12,11 @@ static BOOL has_extension(PCWSTR image)
     return dot && (!slash || dot>slash);
 }
 
-static DWORD search_directory(PCWSTR directory,PCWSTR image,BOOL extension,PWSTR output,DWORD capacity,
-    win32_application_probe probe,void *context)
+static DWORD search_directory(PCWSTR directory,size_t dir,PCWSTR image,size_t length,
+    BOOL extension,PWSTR output,DWORD capacity,win32_application_probe probe,void *context)
 {
     static const WCHAR suffixes[][5]={L".com",L".exe",L".bat",L".pif"};
     WCHAR candidate[SEARCH_PATH_CHARS];
-    size_t dir=directory ? wcslen(directory) : 0u,length=wcslen(image);
     unsigned int index,count=extension ? 1u : ARRAYSIZE(suffixes);
     DWORD error;
     if(dir+length+(extension ? 0 : ARRAYSIZE(suffixes[0])-1)+2u>ARRAYSIZE(candidate))
@@ -34,44 +33,56 @@ static DWORD search_directory(PCWSTR directory,PCWSTR image,BOOL extension,PWSTR
     return ERROR_FILE_NOT_FOUND;
 }
 
-DWORD win32_resolve_application_in(PCWSTR image,PWSTR output,DWORD capacity,
-    win32_application_probe probe,win32_application_path get_path,void *context)
+static DWORD search_path(PCWSTR entry,PCWSTR image,size_t image_chars,BOOL extension,
+    PWSTR output,DWORD capacity,win32_application_probe probe,void *context)
+{
+    DWORD error;
+    PCWSTR next;
+    size_t chars;
+    /* Borrowed lists can be read-only. Split without writing terminators. */
+    do {
+        next=wcschr(entry,L';');
+        chars=next ? (size_t)(next-entry) : wcslen(entry);
+        if(chars>=2u && entry[0]==L'"' && entry[chars-1u]==L'"') {
+            chars-=2u;++entry;
+        }
+        error=search_directory(entry,chars,image,image_chars,extension,output,capacity,probe,context);
+        if(error!=ERROR_FILE_NOT_FOUND || !next)return error;
+        entry=next+1;
+    }while(TRUE);
+}
+
+static DWORD resolve(PCWSTR image,PWSTR output,DWORD capacity,
+    win32_application_probe probe,void *context,win32_application_path get_path,PCWSTR entry)
 {
     DWORD error,length,read;
-    PWSTR path,entry,next;
-    size_t chars;
+    PWSTR path=NULL;
+    size_t image_chars;
     BOOL extension;
     if(!output || !capacity)return ERROR_INVALID_PARAMETER;
     output[0]=0;
-    if(!image || !*image || !probe || !get_path)return ERROR_INVALID_PARAMETER;
+    if(!image || !*image || !probe || (!get_path && !entry))return ERROR_INVALID_PARAMETER;
     extension=has_extension(image);
-    error=search_directory(NULL,image,extension,output,capacity,probe,context);
+    image_chars=wcslen(image);
+    error=search_directory(NULL,0,image,image_chars,extension,output,capacity,probe,context);
     if(error!=ERROR_FILE_NOT_FOUND)return error;
     if(wcschr(image,L'\\') || wcschr(image,L'/') || wcschr(image,L':'))
         return extension ? error : probe(context,image,output,capacity);
-    length=get_path(context,NULL,0);
-    if(!length)return extension ? error : probe(context,image,output,capacity);
-    path=HeapAlloc(GetProcessHeap(),0,(size_t)length*sizeof(WCHAR));
-    if(!path)return ERROR_NOT_ENOUGH_MEMORY;
-    read=get_path(context,path,length);
-    if(!read || read>=length) {
-        error=read ? ERROR_INSUFFICIENT_BUFFER : ERROR_FILE_NOT_FOUND;
-        goto done;
-    }
-    entry=path;
-    do {
-        next=wcschr(entry,L';');
-        if(next)*next=0;
-        chars=wcslen(entry);
-        if(chars>=2u && entry[0]==L'"' && entry[chars-1u]==L'"') {
-            entry[chars-1u]=0;++entry;
+    if(get_path) {
+        length=get_path(context,NULL,0);
+        if(!length)goto done;
+        path=HeapAlloc(GetProcessHeap(),0,(size_t)length*sizeof(WCHAR));
+        if(!path)return ERROR_NOT_ENOUGH_MEMORY;
+        read=get_path(context,path,length);
+        if(!read || read>=length) {
+            error=read ? ERROR_INSUFFICIENT_BUFFER : ERROR_FILE_NOT_FOUND;
+            goto done;
         }
-        error=search_directory(entry,image,extension,output,capacity,probe,context);
-        if(error!=ERROR_FILE_NOT_FOUND)break;
-        entry=next ? next+1 : NULL;
-    }while(entry);
+        entry=path;
+    } else if(!*entry)goto done;
+    error=search_path(entry,image,image_chars,extension,output,capacity,probe,context);
 done:
-    HeapFree(GetProcessHeap(),0,path);
+    if(path)HeapFree(GetProcessHeap(),0,path);
     if(error==ERROR_FILE_NOT_FOUND && !extension)
         return probe(context,image,output,capacity);
     return error;
@@ -106,19 +117,20 @@ DWORD win32_resolve_application(PCWSTR image,PWSTR output,DWORD capacity)
         native_probe,native_path,NULL);
 }
 
-static DWORD explicit_path(void *context, PWSTR output, DWORD capacity)
+DWORD win32_resolve_application_in(PCWSTR image,PWSTR output,DWORD capacity,
+    win32_application_probe probe,win32_application_path get_path,void *context)
 {
-    PCWSTR path = context ? context : L"";
-    size_t count = wcslen(path) + 1u;
-    if (count == 1u) return 0;
-    if (count > capacity) return (DWORD)count;
-    memcpy(output, path, count * sizeof(WCHAR));
-    return (DWORD)(count - 1u);
+    return resolve(image,output,capacity,probe,context,get_path,NULL);
+}
+
+DWORD win32_resolve_application_on_path(PCWSTR image,PCWSTR paths,PWSTR output,DWORD capacity,
+    win32_application_probe probe,void *context)
+{
+    return resolve(image,output,capacity,probe,context,NULL,paths ? paths : L"");
 }
 
 DWORD win32_resolve_application_with_path(PCWSTR image, PCWSTR paths,
     PWSTR output, DWORD capacity)
 {
-    return win32_resolve_application_in(image, output, capacity,
-        native_probe, explicit_path, (void *)paths);
+    return win32_resolve_application_on_path(image,paths,output,capacity,native_probe,NULL);
 }

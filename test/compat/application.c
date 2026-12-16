@@ -21,6 +21,8 @@ int wmain(int argc,WCHAR **argv)
     attributes=GetFileAttributesW(output);
     CHECK(attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY));
     CHECK(!compat_guest_application_resolve(drives,L"APP",L"C:\\",output,ARRAYSIZE(output)));
+    CHECK(!compat_guest_application_resolve(drives,L"APP",L";\"C:\\WORK\";;\"C:\\\";",output,ARRAYSIZE(output)));
+    CHECK(compat_guest_application_resolve(drives,L"APP",L"C:\\WORK",output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND && !*output);
     CHECK(compat_guest_application_resolve(drives,L"C:\\MISSING.EXE",L"C:\\",output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND);
     CHECK(!*output);
     CHECK(compat_guest_application_resolve(drives,L"APP",NULL,output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND);
