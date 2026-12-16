@@ -18,11 +18,8 @@
 typedef struct mvdm_wow_hard_error_dialog_data {
     const WCHAR *title;
     const WCHAR *message;
-    const WCHAR *labels[3];
-    UINT result_values[3];
-    UINT button_count;
-    UINT default_result;
-    UINT cancel_result;
+    const WCHAR *labels[MVDM_WOW_HARD_ERROR_MAX_BUTTONS];
+    mvdm_wow_hard_error_buttons buttons;
 } mvdm_wow_hard_error_dialog_data;
 
 static BYTE *mvdm_wow_hard_error_align_dword(BYTE *cursor)
@@ -92,11 +89,11 @@ static INT_PTR CALLBACK mvdm_wow_hard_error_dialog_proc(HWND dialog,
         SetWindowTextW(dialog, data->title);
         SetDlgItemTextW(dialog, MVDM_WOW_HARD_ERROR_MESSAGE_ID,
             data->message);
-        for (index = 0u; index < data->button_count; ++index) {
+        for (index = 0u; index < data->buttons.count; ++index) {
             UINT id = MVDM_WOW_HARD_ERROR_BUTTON_BASE +
-                data->result_values[index];
+                data->buttons.source_slots[index];
             SetDlgItemTextW(dialog, id, data->labels[index]);
-            if (data->result_values[index] == data->default_result) {
+            if (data->buttons.source_slots[index] == data->buttons.default_slot) {
                 SendMessageW(dialog, DM_SETDEFID, id, 0);
                 SetFocus(GetDlgItem(dialog, id));
                 return FALSE;
@@ -119,8 +116,8 @@ static INT_PTR CALLBACK mvdm_wow_hard_error_dialog_proc(HWND dialog,
      * slot for the equivalent standard cancellation messages. */
     if ((message == WM_CLOSE || (message == WM_COMMAND &&
             LOWORD(wparam) == IDCANCEL)) && data != NULL &&
-        data->cancel_result != 0u) {
-        EndDialog(dialog, (INT_PTR)data->cancel_result);
+        data->buttons.cancel_slot != 0u) {
+        EndDialog(dialog, (INT_PTR)data->buttons.cancel_slot);
         return TRUE;
     }
     if (message == WM_CLOSE || (message == WM_COMMAND &&
@@ -143,7 +140,7 @@ static int mvdm_wow_hard_error_build_template(BYTE *storage,
     dialog = (DLGTEMPLATE *)cursor;
     dialog->style = WS_POPUP | WS_CAPTION | DS_MODALFRAME | DS_SETFONT;
     dialog->dwExtendedStyle = 0u;
-    dialog->cdit = (WORD)(data->button_count + 1u);
+    dialog->cdit = (WORD)(data->buttons.count + 1u);
     dialog->x = 10;
     dialog->y = 10;
     dialog->cx = 220;
@@ -172,13 +169,13 @@ static int mvdm_wow_hard_error_build_template(BYTE *storage,
     cursor = mvdm_wow_hard_error_write_word(cursor, 0u);
     cursor = mvdm_wow_hard_error_write_word(cursor, 0u);
 
-    for (index = 0u; index < data->button_count; ++index) {
+    for (index = 0u; index < data->buttons.count; ++index) {
         SIZE_T label_bytes = (lstrlenW(data->labels[index]) + 1u) * sizeof(WCHAR);
         cursor = mvdm_wow_hard_error_align_dword(cursor);
         MVDM_TEMPLATE_REQUIRE(sizeof(*item) + 5u * sizeof(WORD) + label_bytes);
         item = (DLGITEMTEMPLATE *)cursor;
         item->style = WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON;
-        if (data->result_values[index] == data->default_result)
+        if (data->buttons.source_slots[index] == data->buttons.default_slot)
             item->style |= BS_DEFPUSHBUTTON;
         item->dwExtendedStyle = 0u;
         item->x = (short)(12 + index * 68u);
@@ -186,7 +183,7 @@ static int mvdm_wow_hard_error_build_template(BYTE *storage,
         item->cx = 60;
         item->cy = 16;
         item->id = (WORD)(MVDM_WOW_HARD_ERROR_BUTTON_BASE +
-            data->result_values[index]);
+            data->buttons.source_slots[index]);
         cursor += sizeof(*item);
         cursor = mvdm_wow_hard_error_write_word(cursor, 0xffffu);
         cursor = mvdm_wow_hard_error_write_word(cursor, 0x0080u);
@@ -205,7 +202,6 @@ NTSTATUS mvdm_wow_hard_error_present(NTSTATUS error_status,
     const UNICODE_STRING *title;
     const UNICODE_STRING *message;
     WORD descriptors[MVDM_WOW_HARD_ERROR_MAX_BUTTONS];
-    mvdm_wow_hard_error_buttons buttons;
     WCHAR *title_copy = NULL;
     WCHAR *message_copy = NULL;
     mvdm_wow_hard_error_dialog_data data;
@@ -230,19 +226,12 @@ NTSTATUS mvdm_wow_hard_error_present(NTSTATUS error_status,
     title = (const UNICODE_STRING *)(ULONG_PTR)parameters[2];
     message = (const UNICODE_STRING *)(ULONG_PTR)parameters[3];
 
-    if (!mvdm_wow_hard_error_decode_buttons(descriptors, &buttons))
+    if (!mvdm_wow_hard_error_decode_buttons(descriptors, &data.buttons))
         return STATUS_INVALID_PARAMETER;
-    ZeroMemory(&data, sizeof(data));
-    for (index = 0u; index < buttons.count; ++index) {
-        const WCHAR *label;
-        label = mvdm_wow_hard_error_button_text(buttons.descriptors[index]);
-        if (label == NULL) return STATUS_UNSUCCESSFUL;
-        data.labels[data.button_count] = label;
-        data.result_values[data.button_count] = buttons.source_slots[index];
-        ++data.button_count;
+    for (index = 0u; index < data.buttons.count; ++index) {
+        data.labels[index] = mvdm_wow_hard_error_button_text(data.buttons.descriptors[index]);
+        if (data.labels[index] == NULL) return STATUS_UNSUCCESSFUL;
     }
-    data.default_result = buttons.default_slot;
-    data.cancel_result = buttons.cancel_slot;
     if (!mvdm_wow_hard_error_copy_unicode(title, &title_copy) ||
         !mvdm_wow_hard_error_copy_unicode(message, &message_copy)) {
         if (title_copy != NULL) HeapFree(GetProcessHeap(), 0u, title_copy);

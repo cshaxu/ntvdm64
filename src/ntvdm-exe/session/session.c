@@ -59,13 +59,6 @@ int session_register_thread_hook(session *instance, session_thread_bind_fn bind,
         compat_host_thread_register(&instance->host_context, bind, unbind, context);
 }
 
-int session_unregister_thread_hook(session *instance, session_thread_bind_fn bind,
-    session_thread_unbind_fn unbind, void *context)
-{
-    return session_valid(instance) &&
-        compat_host_thread_unregister(&instance->host_context, bind, unbind, context);
-}
-
 static uint32_t session_dispose_reason(const session *instance)
 {
     if (!session_valid(instance)) return SESSION_DISPOSE_REASON_INVALID;
@@ -177,7 +170,7 @@ static int session_set_root(session *instance, char *destination,
 {
     size_t length;
     if (!session_valid(instance) || instance->host_context.state != SESSION_STATE_READY ||
-        destination == NULL || path == NULL || path[0] == '\0') return 0;
+        path == NULL || path[0] == '\0') return 0;
     length = strlen(path);
     if (length >= SESSION_FIRMWARE_ROOT_BYTES) return 0;
     memcpy(destination, path, length + 1u);
@@ -186,7 +179,7 @@ static int session_set_root(session *instance, char *destination,
 
 static const char *session_root(const session *instance, const char *root)
 {
-    if (!session_valid(instance) || root == NULL || root[0] == '\0')
+    if (!session_valid(instance) || root[0] == '\0')
         return NULL;
     return root;
 }

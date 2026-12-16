@@ -18,7 +18,7 @@ static DWORD WINAPI foreign_selector(void *unused)
 {
     char narrow[32];WCHAR path[32];(void)unused;
     if(compat_fs_GetFullPathNameOem("C:\\",32,narrow,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 1;
-    if(ntvdm_guest_fs_instances_end()!=ERROR_ACCESS_DENIED)return 2;
+    if(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY)!=ERROR_ACCESS_DENIED)return 2;
     if(compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,32,path,NULL) || GetLastError()!=ERROR_ACCESS_DENIED)return 3;
     return 0;
 }
@@ -72,7 +72,7 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     REQUIRE(GetExitCodeThread(thread,&code) && !code);CloseHandle(thread);thread=NULL;
     a=control(3,100);active=1;current_virtual_byte=(uint8_t)a;
-    REQUIRE(ntvdm_guest_fs_instances_end()==ERROR_BUSY);
+    REQUIRE(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY)==ERROR_BUSY);
     REQUIRE(compat_fs_SetCurrentDirectoryW(L"C:\\one") && write_current("A"));
     REQUIRE(compat_fs_DefineDosDeviceW(0,L"Z:",L"C:\\one"));
     b=control(9,200);current_virtual_byte=(uint8_t)b;
@@ -99,11 +99,11 @@ int wmain(int argc,wchar_t **argv)
     REQUIRE(!compat_fs_SearchPathW(L"Z:\\",L"relative.txt",NULL,128,cwd,NULL));
     REQUIRE(!compat_fs_SearchPathW(L".",L"relative.txt",NULL,128,cwd,NULL));
     if(abnormal_exit){
-        REQUIRE(!ntvdm_guest_fs_instances_shutdown());
+        REQUIRE(!ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL));
         REQUIRE(!NIDDB_is_active());
     }else control(5,100);
     active=0;
-    REQUIRE(!ntvdm_guest_fs_instances_end());
+    REQUIRE(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY));
     REQUIRE(!compat_guest_fs_select_context(&selected) && selected==base);
     REQUIRE(!compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,128,cwd,NULL));
     REQUIRE(!errors && !(GetLogicalDrives()&(1u<<25)));
@@ -114,6 +114,6 @@ int wmain(int argc,wchar_t **argv)
 done:
     if(thread)CloseHandle(thread);
     if(active)control(5,100);
-    ntvdm_guest_fs_instances_end();compat_guest_fs_bind(NULL);compat_guest_drives_close(base);
+    ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY);compat_guest_fs_bind(NULL);compat_guest_drives_close(base);
     return result;
 }

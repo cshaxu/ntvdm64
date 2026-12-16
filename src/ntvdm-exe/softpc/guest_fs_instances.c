@@ -58,24 +58,17 @@ DWORD ntvdm_guest_fs_instances_begin(compat_guest_drives *base)
     compat_guest_fs_select_provider(select_instance,NULL);
     return ERROR_SUCCESS;
 }
-DWORD ntvdm_guest_fs_instances_end(void)
+DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode)
 {
     if(!instances)return ERROR_SUCCESS;
     if(GetCurrentThreadId()!=cpu_thread)return ERROR_ACCESS_DENIED;
-    /* Do not reset unrelated device owners or release live VM contexts. */
-    if(NIDDB_is_active())return ERROR_BUSY;
+    if(NIDDB_is_active()) {
+        if(mode!=NTVDM_FS_WORKER_FINAL)return ERROR_BUSY;
+        NIDDB_System_Reboot();
+        if(NIDDB_is_active())return ERROR_BUSY;
+    }
     compat_guest_fs_select_provider(NULL,NULL);
     NIDDB_Deallocate_Instance_Data((void **)instances);
     instances=NULL;cpu_thread=0;
     return ERROR_SUCCESS;
-}
-
-DWORD ntvdm_guest_fs_instances_shutdown(void)
-{
-    if(!instances)return ERROR_SUCCESS;
-    if(GetCurrentThreadId()!=cpu_thread)return ERROR_ACCESS_DENIED;
-    /* Worker-final boundary only: all producers have stopped, guest memory
-     * is still alive. Retire original mouse slots together with our clones. */
-    if(NIDDB_is_active())NIDDB_System_Reboot();
-    return ntvdm_guest_fs_instances_end();
 }

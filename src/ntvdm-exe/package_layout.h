@@ -7,16 +7,6 @@
 extern "C" {
 #endif
 
-/* Configure immutable SoftPC firmware below the installed executable's
- * directory.  The caller must do this before session activation. */
-int app_package_layout_set_firmware_root(session *owner,
-    const char *executable_path);
-
-/* Configure the immutable MVDM system root and its SoftPC firmware child:
- * the executable directory itself and its `softpc` child. */
-int app_package_layout_set_media_roots(session *owner,
-    const char *executable_path);
-
 /* Product admission for the unchanged original COMMAND configuration form.
  * The selected MVDM root must exist, have a 1..63-byte short-path spelling,
  * and produce the original cmdconf.c SHELL value within NTDOS's 64-byte
@@ -27,9 +17,7 @@ int app_package_layout_set_media_roots(session *owner,
 int app_package_layout_validate_command_configuration_root(
     const session *owner);
 
-/* Resolve the current executable through the public process API, then apply
- * the same installation layout. */
-int app_package_layout_set_process_firmware_root(session *owner);
+/* Resolve both roots before activation from <root>\system32\<image>. */
 int app_package_layout_set_process_media_roots(session *owner);
 
 #ifdef __cplusplus

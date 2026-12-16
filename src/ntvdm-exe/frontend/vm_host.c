@@ -42,8 +42,8 @@ static DWORD acquire_payload(ntvdm_vm_host *host,uint64_t identity,vm_payload **
 static void release_payload(ntvdm_vm_host *host,vm_payload *payload)
 {
     AcquireSRWLockExclusive(&host->lock);
-    --payload->users;
-    WakeAllConditionVariable(&host->changed);
+    if (!--payload->users && payload->closing)
+        WakeAllConditionVariable(&host->changed);
     ReleaseSRWLockExclusive(&host->lock);
 }
 DWORD ntvdm_vm_host_create(ntvdm_vm_host **output)

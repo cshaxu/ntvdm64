@@ -26,9 +26,8 @@ for (const architecture of ['x86', 'x64']) {
     for (const name of fixtures) {
         const exe = path.join(system, name + '.exe');
         fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-' + architecture, name + '.exe'), exe);
-        const args = name === 'softpc-media-resource-fixture' ? [directory] : [];
         const stdout = path.join(directory, name + '.txt');
-        const result = await runOwned(exe, args, { stdout });
+        const result = await runOwned(exe, [directory], { stdout });
         assert.equal(result.exit, 0, 'Failed; see ' + stdout);
         cases.push({ architecture, name, exit: result.exit, sha256: hashFile(exe), output: fs.readFileSync(stdout, 'utf8') });
     }

@@ -17,7 +17,7 @@ static void (*retire_slot)(void);
 static void *current_slot, *base_slot, *child_slot;
 static SIZE_T slot_bytes;
 static unsigned swaps, closes, reboots;
-static BOOL active, select_child, fail_registration, fail_clone;
+static BOOL active, select_child, fail_registration, fail_clone, refuse_reboot;
 
 DWORD compat_guest_drives_mask(compat_guest_drives *context)
 {
@@ -91,6 +91,7 @@ static void add_child(void)
 void NIDDB_System_Reboot(void)
 {
     CHECK(active && child_slot);
+    if (refuse_reboot) return;
     ++reboots;
     current_slot = child_slot;
     retire_slot();
@@ -106,8 +107,8 @@ static DWORD WINAPI foreign_thread(void *unused)
     unsigned before = swaps;
     (void)unused;
     CHECK(select_context(select_argument, &selected) == ERROR_ACCESS_DENIED && !selected);
-    CHECK(ntvdm_guest_fs_instances_end() == ERROR_ACCESS_DENIED);
-    CHECK(ntvdm_guest_fs_instances_shutdown() == ERROR_ACCESS_DENIED);
+    CHECK(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY) == ERROR_ACCESS_DENIED);
+    CHECK(ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL) == ERROR_ACCESS_DENIED);
     CHECK(swaps == before && reboots == 0);
     return 0;
 }
@@ -135,9 +136,12 @@ int main(void)
 
     fail_clone = TRUE;
     add_child();
-    CHECK(ntvdm_guest_fs_instances_end() == ERROR_BUSY);
+    CHECK(ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY) == ERROR_BUSY);
+    refuse_reboot = TRUE;
+    CHECK(ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL) == ERROR_BUSY && select_context && child_slot);
+    refuse_reboot = FALSE;
     CHECK(select_context(select_argument, &selected) == ERROR_NOT_ENOUGH_MEMORY && !selected);
-    CHECK(!ntvdm_guest_fs_instances_shutdown() && reboots == 1 && closes == 0 && !select_context);
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL) && reboots == 1 && closes == 0 && !select_context);
 
     fail_clone = FALSE;
     CHECK(!ntvdm_guest_fs_instances_begin(&base));
@@ -145,7 +149,9 @@ int main(void)
     CHECK(!select_context(select_argument, &selected) && selected == &clone);
     select_child = FALSE;
     CHECK(!select_context(select_argument, &selected) && selected == &base);
-    CHECK(!ntvdm_guest_fs_instances_shutdown() && reboots == 2 && closes == 1 && !select_context);
-    CHECK(!ntvdm_guest_fs_instances_end() && !base_slot);
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL) && reboots == 2 && closes == 1 && !select_context);
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY) && !base_slot);
+    CHECK(!ntvdm_guest_fs_instances_begin(&base));
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY) && !base_slot && !select_context && reboots == 2);
     return 0;
 }

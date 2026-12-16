@@ -20,8 +20,10 @@ static INT_PTR WINAPI fixture_dialog(HINSTANCE instance, LPCDLGTEMPLATEW form,
     modal_valid = form && form->cdit == 3 && procedure &&
         !lstrcmpW(data->title, L"File Error") &&
         !lstrcmpW(data->message, L"Missing test driver") &&
-        data->button_count == 2 && data->result_values[0] == 1 &&
-        data->result_values[1] == 3 && data->default_result == 3;
+        data->buttons.count == 2 && data->buttons.source_slots[0] == 1 &&
+        data->buttons.source_slots[1] == 3 && data->buttons.default_slot == 3 &&
+        data->buttons.cancel_slot == 1 && !lstrcmpW(data->labels[0], L"Cancel") &&
+        !lstrcmpW(data->labels[1], L"Retry");
     return modal_result;
 }
 

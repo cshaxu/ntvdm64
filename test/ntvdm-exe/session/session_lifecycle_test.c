@@ -148,6 +148,11 @@ int main(void)
 
     session_initialize(&first, 101u);
     session_initialize(&second, 202u);
+    if (session_set_firmware_root(NULL, "X") || session_set_mvdm_system_root(NULL, "X") ||
+        session_firmware_root(NULL) || session_mvdm_system_root(NULL) ||
+        session_firmware_root(&first) || session_mvdm_system_root(&first) ||
+        session_set_firmware_root(&first, NULL) || session_set_mvdm_system_root(&first, NULL))
+        return 70;
     if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_NONE ||
         session_select_machine_backend(&first, UINT32_C(2)) ||
         !session_select_machine_backend(&first, SESSION_MACHINE_BACKEND_SOFTPC) ||

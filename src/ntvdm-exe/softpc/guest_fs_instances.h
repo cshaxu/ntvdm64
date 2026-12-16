@@ -4,9 +4,8 @@
 /* CPU-thread owner. Begin before VMM activation; end after producers retire
  * and NIDDB restores its snapshot. Base context remains caller-owned. */
 DWORD ntvdm_guest_fs_instances_begin(compat_guest_drives *base);
-DWORD ntvdm_guest_fs_instances_end(void);
-
-/* CPU owner only, after stopping ALL worker producers, before memory teardown.
- * Retires all NIDDB VM instances; never use for an individual DOS VM exit. */
-DWORD ntvdm_guest_fs_instances_shutdown(void);
+/* Only worker-final shutdown may retire active VM instances, after all
+ * producers have stopped and before guest memory teardown. */
+typedef enum { NTVDM_FS_IDLE_ONLY, NTVDM_FS_WORKER_FINAL } ntvdm_fs_retirement;
+DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode);
 #endif

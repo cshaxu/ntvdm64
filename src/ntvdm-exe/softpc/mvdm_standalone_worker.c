@@ -130,7 +130,7 @@ static int mvdm_standalone_worker_cleanup(int result)
         worker_wow_attached=FALSE;
     }
     {
-        DWORD error=ntvdm_guest_fs_instances_shutdown();
+        DWORD error=ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL);
         if(error)return (int)error;
     }
     if (worker_memory) {

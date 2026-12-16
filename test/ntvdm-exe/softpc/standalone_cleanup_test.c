@@ -30,7 +30,11 @@ static int opennt_base_capture_heap_end(void) { ++heap_ends; return !reject_heap
 static void ntvdm_console_client_end(session *s) { ++console_ends; s->console_client=NULL; }
 static int bind_hook(void *p) { (void)p; return 1; }
 static int unbind_hook(void *p) { (void)p; return !reject_unbind; }
-DWORD ntvdm_guest_fs_instances_shutdown(void) { return guest_fs_error; }
+DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode)
+{
+    if (mode != NTVDM_FS_WORKER_FINAL) abort();
+    return guest_fs_error;
+}
 void compat_guest_fs_bind(compat_guest_drives *drives) { if (drives) abort(); }
 void compat_guest_fs_open_provider(compat_guest_open_provider provider) { if (provider) abort(); }
 void compat_guest_drives_close(compat_guest_drives *drives)

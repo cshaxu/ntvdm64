@@ -83,8 +83,6 @@ int session_select_machine_backend(session *instance, uint32_t backend);
 uint32_t session_machine_backend(const session *instance);
 int session_register_thread_hook(session *instance, session_thread_bind_fn bind,
     session_thread_unbind_fn unbind, void *context);
-int session_unregister_thread_hook(session *instance, session_thread_bind_fn bind,
-    session_thread_unbind_fn unbind, void *context);
 int session_dispose(session *instance);
 /* The worker supplies its own Console close operation when a client is
  * attached. It is used synchronously after registered compatibility cleanup. */
