@@ -135,7 +135,7 @@ Return Value:
     DWORD currentVol;
 
     if (HMidiOut) {
-        if (GetMidiVolumeProc(HMidiOut, &currentVol)) {
+        if (GetMidiVolumeProc(HMidiOut, &currentVol) == MMSYSERR_NOERROR) {
             if (currentVol != PreviousMidiVol) {
                 //
                 // SOmeone changed the volume besides NTVDM
@@ -143,8 +143,8 @@ Return Value:
 
                 OriginalMidiVol = currentVol;
             }
-            PreviousMidiVol = Volume;
-            SetMidiVolumeProc(HMidiOut, Volume);
+            if (SetMidiVolumeProc(HMidiOut, Volume) == MMSYSERR_NOERROR)
+                PreviousMidiVol = Volume;
         }
     }
 }
@@ -233,7 +233,7 @@ Return Value:
 
    if (HMidiOut) {
 
-       if (GetMidiVolumeProc(HMidiOut, &currentVol)) {
+       if (GetMidiVolumeProc(HMidiOut, &currentVol) == MMSYSERR_NOERROR) {
            if (currentVol == PreviousMidiVol) {
                //
                // If we are the last one changed volume restore it

@@ -170,9 +170,7 @@ GLOBAL int  Int10FlagCnt = 0;
 // #4183: status line of oakv(DOS/V FEP) doesn't disappear -yasuho
 GLOBAL half_word IMEStatusLines;
 #endif
-#define vd_text_mode() (vd_mode_table[sas_hw_at_no_check(vd_video_mode)])
 
-#line 178
 /*
  * ============================================================================
  * Local static data and defines
@@ -317,6 +315,8 @@ MODE_ENTRY vd_ext_graph_table[] = {
  * and start of page for a given row and column.
  */
 
+#define vd_text_mode() (vd_mode_table[sas_hw_at_no_check(vd_video_mode)])
+#line 398
 #define vd_page_offset(col, row)       ( ((row) * vd_cols_on_screen + (col))<<1)
 
 #define vd_regen_offset(page, col, row)					  \

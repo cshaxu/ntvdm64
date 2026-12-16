@@ -21,6 +21,27 @@ MIDIPREPAREHEADERPROC MidiPrepareHeaderProc;
 MIDIUNPREPAREHEADERPROC MidiUnprepareHeaderProc;
 VOID DbgOut(char *format, ...) { (void)format; }
 
+static DWORD volume;
+static unsigned writes;
+static MMRESULT read_result, write_result;
+static MMRESULT WINAPI read_volume(HMIDIOUT device, LPDWORD value)
+{
+    (void)device;
+    if(!read_result)*value=volume;
+    return read_result;
+}
+static MMRESULT WINAPI write_volume(HMIDIOUT device, DWORD value)
+{
+    (void)device;
+    ++writes;
+    if(!write_result)volume=value;
+    return write_result;
+}
+static MMRESULT WINAPI unprepare(HMIDIOUT device, LPMIDIHDR header, UINT size)
+{ (void)device; (void)header; (void)size; return 0; }
+static MMRESULT WINAPI close_device(HMIDIOUT device)
+{ (void)device; return 0; }
+
 int main(void)
 {
     MidiBuffer=VirtualAlloc(NULL,MIDI_BUFFER_SIZE,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
@@ -51,6 +72,31 @@ int main(void)
     if(captured_count!=5 || captured[4]!=0x645390 || NextCopyPosition!=0) return 10;
     BufferMidi(0x80); BufferMidi(83); BufferMidi(0);
     if(captured_count!=6 || captured[5]!=0x005380) return 11;
+    GetMidiVolumeProc=read_volume;
+    SetMidiVolumeProc=write_volume;
+    MidiUnprepareHeaderProc=unprepare;
+    MidiCloseProc=close_device;
+    PreviousMidiVol=OriginalMidiVol=volume=0x34563456;
+    SetMidiOutVolume(0);
+    if(writes!=1 || volume || PreviousMidiVol)return 12;
+    volume=0x12341234;
+    SetMidiOutVolume(0x55555555);
+    if(OriginalMidiVol!=0x12341234 || volume!=PreviousMidiVol)return 13;
+    write_result=MMSYSERR_ERROR;
+    SetMidiOutVolume(0);
+    if(PreviousMidiVol!=volume)return 14;
+    write_result=0;
+    read_result=MMSYSERR_ERROR;
+    SetMidiOutVolume(0);
+    if(writes!=3)return 15;
+    read_result=0;
+    CloseMidiDevice();
+    if(volume!=0x12341234 || writes!=4 || HMidiOut)return 16;
+    HMidiOut=(HMIDIOUT)(ULONG_PTR)1;
+    SetMidiOutVolume(0);
+    volume=0x98769876;
+    CloseMidiDevice();
+    if(volume!=0x98769876 || writes!=5)return 17;
     VirtualFree(MidiBuffer,0,MEM_RELEASE);
     puts("PASS complete MIDI messages are forwarded without a later command");
     return 0;

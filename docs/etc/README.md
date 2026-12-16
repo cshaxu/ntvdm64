@@ -1,5 +1,8 @@
 # Supporting Material
 
+[T499 S11 P1 BIOS and mixer alignment](evidence/t499-s11-mixer.md)
+and [Small receipts](evidence/t499-s11-results.json).
+
 [T499 S10 standard VGA and joint review](evidence/t499-s10-vga.md)
 and [receipts](evidence/t499-s10-results.json).
 

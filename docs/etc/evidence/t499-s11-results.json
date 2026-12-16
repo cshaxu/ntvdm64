@@ -1,0 +1,167 @@
+{
+  "baseline": "931ef186e",
+  "peer": "bf6d33f8",
+  "xp": "a2f6d7c93",
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/video/video.c": "8272d1d961dba807f116778fa330fd70b24204478153aa301336139f5ac3d46c",
+    "src/mvdm-host/softpc.new/host/src/nt_sbmid.c": "9990b8d2f290ebefda989ea32532e8cd593c51529284dfb4a3e2143ddd7d4968",
+    "src/mvdm-host/softpc.new/host/src/nt_sbmxr.c": "998991fe596d2a44cff5cca76ad405f4a2cc9f382508d8a2dabc5fad668f602b",
+    "test/integration/audio/sound_dma_physical_fixture.c": "72de19c60a055f26eab27d89a4c40ff6366087b9f4c2a94f6d5d2af1349dd173",
+    "test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c": "d984d8d66f21c44f554e7278e43d5ebcc8606a383757e976a51e4accf98fdaba"
+  },
+  "hostPackage": "53B5A562-C01E-401B-B61D-696406916A25",
+  "manifestSha256": "82b785d860ec557be0b21793fb151d34ebb6da54dac046d169c4612892c34a8a",
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "baselineFixtureExit": {
+    "sound-dma-physical": 88,
+    "sound-midi": 12
+  },
+  "candidateFixtureExit": {
+    "sound-dma-physical": 0,
+    "sound-midi": 0
+  },
+  "unitRuns": 1076,
+  "outsideSelection": 200,
+  "cpuFlags": {
+    "msvc-x86-release": {
+      "c_main.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ],
+      "nt_sbmxr.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ],
+      "nt_sbmid.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ],
+      "video.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ]
+    },
+    "msvc-x86-spc386-release": {
+      "c_main.c": [
+        [
+          "/DSPC386"
+        ]
+      ],
+      "nt_sbmxr.c": [
+        [
+          "/DSPC386"
+        ]
+      ],
+      "nt_sbmid.c": [
+        [
+          "/DSPC386"
+        ]
+      ],
+      "video.c": [
+        [
+          "/DSPC386"
+        ]
+      ]
+    }
+  },
+  "suites": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 43,
+      "preparationMs": 7,
+      "buildMs": 0,
+      "executionMs": 3211,
+      "elapsedMs": 3397
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 168,
+      "preparationMs": 651,
+      "buildMs": 14463,
+      "executionMs": 13084,
+      "elapsedMs": 28407
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 34,
+      "preparationMs": 3,
+      "buildMs": 41725,
+      "executionMs": 48506,
+      "elapsedMs": 90424
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 200,
+      "preparationMs": 147,
+      "buildMs": 58990,
+      "executionMs": 24106,
+      "elapsedMs": 83427
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 278,
+      "preparationMs": 44,
+      "buildMs": 59477,
+      "executionMs": 25322,
+      "elapsedMs": 84991
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 168,
+      "preparationMs": 362,
+      "buildMs": 12533,
+      "executionMs": 10401,
+      "elapsedMs": 23483
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 106,
+      "preparationMs": 44,
+      "buildMs": 62125,
+      "executionMs": 9961,
+      "elapsedMs": 72323
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 79,
+      "preparationMs": 16,
+      "buildMs": 27212,
+      "executionMs": 9890,
+      "elapsedMs": 37294
+    }
+  ],
+  "timings": {
+    "preparationMs": 1433,
+    "buildMs": 276525,
+    "executionMs": 144481,
+    "elapsedMs": 333590
+  },
+  "integration": "Not selected for Small"
+}

@@ -2,7 +2,34 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T499 S10 is closed. T499 remains open.
+**Active: M0 T499 S11** — Shared video and MIDI alignment.
+
+[P1 review](../etc/evidence/t499-s11-mixer.md) and
+[Small receipts](../etc/evidence/t499-s11-results.json). P1 completed.
+Three distinct production files since S10 Full. Both releases and
+1076 unit runs verified. No integration test or S closure in this P.
+No further P admitted.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T499 S11 P1, Ordinary Mode. |
+| Admission And Approval | Owner requested an additional P aligning reviewed SoftPC sites here with Small delivery. |
+| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [S10](../etc/evidence/t499-s10-vga.md). |
+| Objective | Align the video macro and shared PCM/MIDI gain. Preserve WinMM ownership across mixer writes and close. |
+| Non-goals | No peer or guest writes, dynamic console buffers, WaveOut retirement or new audio path. |
+| Reference Baseline | 931ef186e, read-only SoftPC bf6d33f8 and XP a2f6d7c93. |
+| Files And ABI Surface | video.c, nt_sbmxr.c, nt_sbmid.c, audio fixtures and release. Existing ABI. Estimate under 10 new blocks and 50 additional lexical lines. |
+| Applicable Rules | EXECUTION, CODING, original source policy, mirror registers. |
+| Verification | Before/after controls, cached build, dual publication and audited dual-profile unit checkpoint. |
+| Expected Markers | Zero gain, master affects both outputs, independent voice, restore only owned changes. |
+| Asset Needs | Cached worker build and packaged guest baseline. |
+| Reporting Requirements | Costs, unit timings and limits. |
+| Stop Conditions | Unexplained regression or scope conflict. |
+| Exit Criteria | Small P delivery, commit and push. Keep S11 open. |
+| Original Owner Request | Add a P for local alignment and deliver Small. |
+| Similar-Issue Sweep | FM and MIDI writes, reset, external changes, read and write failure, calibration and legacy DSP consumers. |
 
 ## S10 Closure Record
 
@@ -79,7 +106,8 @@ S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
 shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
 and compare the independent NTVDM64 S4 evidence. S9 align shared mirror changes
 and constrain Video Seven damage. S10 align standard VGA, AC10 and
-review shared CPU and sound code. S1 through S10 are closed.
+review shared CPU and sound code. S1 through S10 are closed. S11 aligns shared
+video and mixer code.
 
 ## Previous closures
 

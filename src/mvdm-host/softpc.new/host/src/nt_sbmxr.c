@@ -18,6 +18,7 @@
 #include "nt_sb.h"
 
 void SbApplyMixer(void);
+static void MidiApplyMixer(void);
 #line 20
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);
@@ -244,6 +245,7 @@ Return Value:
         volume = volume + (volume << 16);   // Both speaker
         SetVolumeProc(HWaveOut, volume);    // ????
     }
+    MidiApplyMixer();
     SbApplyMixer();
 #line 245
 }
@@ -314,28 +316,27 @@ Return Value:
 --*/
 
 {
-    ULONG volume = 0;
-    HANDLE hMidi;
-
     MixerSettings.FMVolume = level;
-    if (HFM || HMidiOut) {
-        level = level >> 1;
-        level = level & 0x07;
+    MidiApplyMixer();
+#line 328
+}
 
-        volume = level*0x2000 - 1;        // 0x10000/8
-        volume = volume + (volume << 16); // set both speaker
-        if (HFM) {
-            SetMidiVolumeProc(HFM, volume);
-        }
-        if (HMidiOut) {
-            SetMidiVolumeProc(HMidiOut, volume);
-        }
-    }
+static IU16 MixerGain(IU32 channel)
+{
+    IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u;
+    return master && channel ? (IU16)(((master - 1) * (channel - 1)) / 65535) : 0;
 }
 
 IU16 MixerGetVoiceGain(void)
 {
-    IU32 master = ((MixerSettings.MasterVolume >> 1) & 7) * 0x2000u;
-    IU32 voice = ((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u;
-    return master && voice ? (IU16)(((master - 1) * (voice - 1)) / 65535) : 0;
+    return MixerGain(((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u);
+}
+
+static void MidiApplyMixer(void)
+{
+    ULONG volume = MixerGain(((MixerSettings.FMVolume >> 1) & 7) * 0x2000u);
+    volume += volume << 16;
+    if (HFM)
+        SetMidiVolumeProc(HFM, volume);
+    SetMidiOutVolume(volume);
 }

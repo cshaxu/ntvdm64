@@ -42,6 +42,21 @@ extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
 static unsigned long delay_us;
+static DWORD midi_volume, fm_volume;
+static unsigned midi_writes, fm_writes;
+static MMRESULT WINAPI read_midi_volume(HMIDIOUT device, DWORD *value)
+{
+    if(device!=HMidiOut)return MMSYSERR_INVALHANDLE;
+    *value=midi_volume;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI write_midi_volume(HMIDIOUT device, DWORD value)
+{
+    if(device==HMidiOut){midi_volume=value; ++midi_writes;}
+    else if(device==HFM){fm_volume=value; ++fm_writes;}
+    else return MMSYSERR_INVALHANDLE;
+    return MMSYSERR_NOERROR;
+}
 static BYTE midi_data;
 static unsigned written, interrupts, midi_bytes, opens, closes;
 static lib_u64 epoch;
@@ -264,6 +279,33 @@ int main(void)
         if(gain_at_wave_write!=gains[4][3] || observed_gain!=gains[4][2])return 87;
         HWaveOut=NULL;
         SetVolumeProc=NULL;
+
+        /* Exercise the real mixer and WinMM gain path with separate device sinks. */
+        HMidiOut=(HMIDIOUT)&midi_volume;
+        HFM=(HMIDIOUT)&fm_volume;
+        GetMidiVolumeProc=read_midi_volume;
+        SetMidiVolumeProc=write_midi_volume;
+        MixerSetMidiVolume(0);
+        if(midi_volume || fm_volume || !midi_writes || !fm_writes)return 88;
+        for(master=0;master<8;++master){
+            unsigned fm;
+            for(fm=0;fm<8;++fm){
+                DWORD mono=master_gain[master]*master_gain[fm]/65535u;
+                unsigned prior=midi_writes;
+                MixerAddrWrite(0x06);MixerDataWrite((BYTE)(fm<<1));
+                MixerSetMasterVolume((BYTE)(master<<1));
+                if(midi_volume!=mono*0x10001u || fm_volume!=midi_volume)return 89;
+                if(midi_writes!=prior+2 || fm_writes!=midi_writes)return 90;
+                MixerSetVoiceVolume(6);
+                if(midi_writes!=prior+2 || fm_writes!=midi_writes)return 91;
+            }
+        }
+        MixerSetMasterVolume(0);
+        if(midi_volume || fm_volume || observed_gain)return 92;
+        HMidiOut=HFM=NULL;
+        GetMidiVolumeProc=NULL;
+        SetMidiVolumeProc=NULL;
+        ResetMixer();
     }
     /* Full reset and transfer stop. Close succeeds, fails before destruction,
        or reports a prior error after destroying the stream. */
