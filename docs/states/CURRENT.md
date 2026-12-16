@@ -2,35 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T499 S7** — CHAIN2 exit comparison.
+**No active M/T/S packet.** T499 S8 is closed.
+T499 remains open.
 
-## Active Packet
+## S8 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T499 S7, Ordinary Mode, main. |
-| Admission And Approval | Owner requested an independent NTVDM64 evaluation of the two SoftPC exits. |
-| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [Mirror review sequence](../etc/operations/t499-mirror-reviews.md) |
-| Objective | Decide separately whether to import or restore each exit. |
-| Non-goals | No production edits, peer changes, release changes or S8. |
-| Reference Baseline | NTVDM64 2992a3131, XP a2f6d7c93, read-only SoftPC eace188c. |
-| Files And ABI Surface | Isolated generated sevid016 and sevid017 variants only, unchanged ABI. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [source](../etc/operations/policy/source-policy.md). |
-| Verification | Two profiles, local fixture, rule counters and matched timing controls. |
-| Expected Markers | Correct output, per-exit hits, cycles and elapsed samples. |
-| Asset Needs | Local cached workers, private guest copies. |
-| Reporting Requirements | Separate guest and local performance with explicit coverage limits. |
-| Stop Conditions | Production changes or independent peer modifications. |
-| Exit Criteria | Evidence-based recommendation for both exits and projects. |
-| Original Owner Request | Check in NTVDM64 whether to import SoftPC optimizations or recommend XP restoration. |
-| Similar-Issue Sweep | Binding, odd tails and other write modes remain independent. |
+[Independent RAM transfer review](../etc/evidence/t499-s8-ram.md)
+retains both projects' page copies at their own service boundaries.
+No further production changes. No general startup or Setup speed claim.
+The S6 package and both release locations were verified unchanged.
 
-## S7 research checkpoint
+## S7 Closure Record
 
 [CHAIN2 comparison](../etc/evidence/t499-s7-chain2.md) and
 [samples](../etc/evidence/t499-s7-results.json). Retain both XP calls.
 No product changes or new release. Peer restoration requires independent
-workload checks. S8 remains scheduled.
+workload checks. Delivered in a90eb67ab.
 
 ## S6 Closure Record
 
@@ -39,7 +26,7 @@ workload checks. S8 remains scheduled.
 4 functional differences. Reverse WORD order in private calls retired.
 Both CPU profiles, D1 and D3, the public VDD negative controls and Full
 38/38 passed on the documented scope. Cached host build and both releases
-verified. Delivered in 2992a3131. S8 remains scheduled.
+verified. Delivered in 2992a3131.
 
 ## S5 Closure Record
 
@@ -75,7 +62,7 @@ the complete evidence.
 The owner added three sequential [mirror reviews](../etc/operations/t499-mirror-reviews.md).
 S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
 shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
-and compare the independent NTVDM64 S4 evidence. Only S6 is active.
+and compare the independent NTVDM64 S4 evidence. S1 through S8 are closed.
 
 ## Previous closures
 
