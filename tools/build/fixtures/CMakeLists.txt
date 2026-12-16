@@ -453,3 +453,5 @@ set_property(TARGET serial-port-mask_objects PROPERTY COMPILE_OPTIONS /nologo /M
 
 include(wow-entry-abi.cmake)
 include(interrupt-observer.cmake)
+
+include(private-drives.cmake)

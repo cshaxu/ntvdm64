@@ -134,3 +134,12 @@ The test-only `window-inspector` fixture uses the existing Windows Framework64
 into the stable fixture cache; test runners load the DLL without Add-Type source
 compilation. This compiler is required only when selecting that fixture, and the
 DLL is never a product release input.
+
+### Fixture build ownership
+
+Use tools/build-fixtures.cmd for host C probes, including private drives and
+WOW timeline observation. The architecture graph owns the object files and
+repository-local ccache. Configure and build under one lock. The configuration
+receipt covers options, tool identity and CMakeCache contents. Ninja checks
+included build definitions and compiler dependencies on every request.
+Test results always require their own runtime evidence.

@@ -44,8 +44,9 @@ function(generic_host directory define exported)
   file(MAKE_DIRECTORY "${directory}")
   set(source "${NTVDM_REPO}/test/integration/observation/wow_generic_callback_probe.c")
   add_custom_command(OUTPUT "${directory}/GENHOST.DLL" "${directory}/GENHOST.lib"
-    COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT /O2 "/D${define}"
-      "/Fo${directory}/generic.obj" "${source}" /link "/OUT:${directory}/GENHOST.DLL"
+    COMMAND ${NTVDM_COMPILER_LAUNCHER} "${CMAKE_C_COMPILER}" /nologo /c /D_WINDLL /MT /O2 "/D${define}"
+      "/Fo${directory}/generic.obj" "${source}"
+    COMMAND "${CMAKE_C_COMPILER}" /nologo /LD /MT "${directory}/generic.obj" /link "/OUT:${directory}/GENHOST.DLL"
       "/IMPLIB:${directory}/GENHOST.lib" "/EXPORT:${exported}"
       /EXPORT:ResolveGenericSegment=_ResolveGenericSegment@4
     DEPENDS "${source}" "${CMAKE_C_COMPILER}"

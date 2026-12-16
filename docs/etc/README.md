@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T498 S12 initial costs](evidence/t498-s12-costs.md) cover seven main-tree checkpoints.
+[T498 S12 costs and validation](evidence/t498-s12-costs.md) cover seven historical checkpoints and the independent unit and Full receipts.
 
 [T498 S11 acceptance](evidence/t498-s11-acceptance.md) and [T498 S11 results](evidence/t498-s11-results.json) accompany the [closure](../history/m0-t498-closure.md).
 

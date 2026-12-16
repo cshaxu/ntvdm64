@@ -1,8 +1,6 @@
 @echo off
 setlocal
-call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat" -arch=x86 -host_arch=x64 >nul
-if errorlevel 1 exit /b %errorlevel%
-cl /nologo /W4 /WX /O2 /MT test\integration\private-drives\retire-hold.c /Fobuild\private-drives\retire-hold.obj /Febuild\private-drives\HOLD.EXE
+call tools\build-fixtures.cmd x86 drive-retire
 if errorlevel 1 exit /b %errorlevel%
 nasm -f obj test\integration\ntvdm64-386\retire-vm.asm -o build\private-drives\retire.obj
 if errorlevel 1 exit /b %errorlevel%

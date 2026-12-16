@@ -115,12 +115,12 @@ async function runLane(lane) {
     }
 }
 const [support, ctest, addon, ...hostLanes] = lanes;
+// The support runner reads JS only. Keep one writer per host graph and
+// start the independent addon graph alongside CTest after support passes.
 await runLane(support);
-await runLane(ctest);
-// Addon tests own separate build graphs. The two host lanes share fixture caches.
 const results = await Promise.allSettled([
     runLane(addon),
-    (async () => { for (const lane of hostLanes) await runLane(lane); })()
+    (async () => { for (const lane of [ctest, ...hostLanes]) await runLane(lane); })()
 ]);
 const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
 if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));

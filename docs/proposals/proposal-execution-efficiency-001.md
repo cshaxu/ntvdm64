@@ -31,3 +31,10 @@ before cleanup and commit. Verify failure, cancellation and retry scope.
 Compare equivalent cold and warm workloads with repeated paired runs.
 Report wall time, total CPU, temporary bytes, case identities and failures.
 Reject a speedup that loses coverage or shifts costs to another session.
+
+## Disposition
+
+S12 closed on the independent branch. See the [measured results and limits](../etc/evidence/t498-s12-costs.md).
+Keep the existing gate set. Use the shared cached graphs and selective
+preparation. Retain failure evidence and avoid extrapolating timings across
+different workloads.
