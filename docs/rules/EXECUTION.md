@@ -368,6 +368,10 @@ never a passing result.
 
 ### Verification throughput
 
+Use one [six-area review](CODING.md#six-areas-of-code-review) for the
+affected components. Link the same baseline, evidence and remaining risks
+from checkpoint and closure records when the inputs are unchanged.
+
 | Boundary | Required action | Reuse |
 | --- | --- | --- |
 | T admission or handoff | Read the governing rules, active packet, worktree ownership and baseline. | Keep one evidence index. Check for changed instructions, inputs and concurrent writers before continuing. |

@@ -2,88 +2,18 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T498 S12 is complete on the independent branch.
-T497 remains with main. The [S11 driver closure](../history/m0-t498-closure.md)
-stands. No branch integration or shared deployment.
+**No active numeric M/T/S packet.** [T498](../history/m0-t498-closure.md) is integrated on main after S12.
+[Main verification](../etc/evidence/t498-main-results.json) passed 1076 unit runs and 37 Full gates after one retry. Shared build residue is recorded in the closure.
+The [whole-system optimization candidate](QUEUE.md) remains unadmitted.
 
-## S12 Closure Record
-
-[Execution costs and validation](../etc/evidence/t498-s12-costs.md) record
-1076 unit runs and 37 Full integration gates after scoped retries.
-The [plan](../proposals/proposal-execution-efficiency-001.md) covers cache
-ownership, scheduling and evidence reuse.
+## Previous closures
 
 [T495 closed](../history/m0-t495-closure.md) by owner direction after S17 P192.
-The [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
+The T495 closure [effective XP count](../history/m0-t495-s17-closure.md#effective-scope-after-p192) is 1582 groups / 7274 lines in 238 files.
 
 [T496 closed](../history/m0-t496-closure.md). The owner confirmed all
 manual acceptance, including the S13 fresh-install and cold-boot scope.
 [S12](../history/m0-t496-s12-closure.md) records the refresh tests.
-
-## S11 Closure Record
-
-[Six quality reviews and guest results](../etc/evidence/t498-s11-acceptance.md) include intermittent Windows 98 DOS pair timeouts. Eight drivers published in this worktree only.
-
-## S10 Closure Record
-
-[Eight-file cutover](../etc/evidence/t498-s10-cutover.md) records P3 publication and deployment tests.
-
-[Me directory tables](../etc/evidence/t498-s10-me-cds.md) records the P2 investigation.
-
-[Core exit gate](../etc/evidence/t498-s10-core-exit.md) records results and limits.
-
-## S9 Closure Record
-
-Tests delivered at 115f136233, rebased as 27c80f6358. The timer change was withdrawn.
-
-[Timer lifetime](../etc/evidence/t498-s9-timer.md) records results and limits.
-
-## S8 Closure Record
-
-Delivered at bc5fdf7fab.
-
-[LFN namespace](../etc/evidence/t498-s8-namespace.md) records results and limits.
-
-## S7 Closure Record
-
-Delivered at d29a27e8bc.
-
-[LFN execution](../etc/evidence/t498-s7-execution.md) records results and limits.
-
-## S6 Closure Record
-
-Mechanical split delivered at a06caffca3.
-
-[LFN layout](../etc/evidence/t498-s6-lfn.md) records the identical binaries and wire checks.
-
-## S5 Closure Record
-
-FAT delivery 027e9038ce.
-
-[FAT evidence](../etc/evidence/t498-s5-fat.md) records the private disk and Win95 checks.
-
-## S4 Closure Record
-
-Prototype delivery 5c9d886aa1. Release selection remains deferred pending DOS box and package acceptance.
-
-[Candidate evidence](../etc/evidence/t498-s4-core.md) records the prototype and outstanding acceptance work.
-
-## S3 Closure Record
-
-S3 work delivered at 506260f026 and a6c851486a. Me lifecycle and intermittent sharing remain open for S11 comparison.
-
-[JFT review](../etc/evidence/t498-s3-jft.md) records the smaller resident image and the Win98 sharing failure. [Startup review](../etc/evidence/t498-s3-p2.md) records IOS preflight, discardable parsing and the guest follow-up.
-
-## S2 Closure Record
-
-[Baseline and controls](../etc/evidence/t498-s2-baseline.md) delivered and
-remote-verified at 4988ef53f7. The owner confirmed the three-system scope of Windows 95, 98 and Me.
-
-## S1 Closure Record
-
-[Admission and survey](../etc/evidence/t498-s1-admission.md) and the eleven-stage proposal
-were reviewed and pushed at 819ec713f4. Both documentation checks and diff
-checks passed. Planning only, no affected binary or runtime acceptance.
 
 ## T494 S3 Closure Record
 
@@ -117,7 +47,10 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
+78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),
+1075 units, Full 37/37, 0/30 since Full).
+Earlier T497 receipts are indexed in [Supporting Material](../etc/README.md).
+Previous package was 43055BE0-A90F-4042-AFBE-1B0967EC81D2 ([P192](../etc/evidence/t495-s17-p192.md), 1079 unit runs, cumulative Full 37/37). Earlier packages include
 DC2EB394-1435-4E0E-A231-40982E745D13 (S14,866 units and Full36/36 through
 recorded continuations). S13 delivered5FBE4894 under the owner's Medium override;
 S12 delivered0E250990 under Small. Previous T495 S4 P2
@@ -171,6 +104,10 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
+
+- [T498](../history/m0-t498-closure.md) Windows 9x drivers and [execution efficiency](../etc/evidence/t498-s12-costs.md).
+
+- [T497](../history/m0-t497-closure.md) Component and horizontal architecture and performance reviews.
 
 - [T496](../history/m0-t496-closure.md) Windows Setup, installed startup and windowed EDIT refresh.
 

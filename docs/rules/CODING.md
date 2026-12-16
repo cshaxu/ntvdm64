@@ -151,6 +151,50 @@ monitor-adapter material.
   dependency, rejected earlier rungs, smallest new ABI, failure contract,
   focused test and disposition.
 
+## Six areas of code review
+
+Apply these checks to production code, tools and tests during design,
+implementation and final review. For refactoring and optimization, identify
+the baseline and affected callers before editing. Review each batch and
+reconcile the results by component at delivery. Use the existing review
+record. Separate production, tool and test changes. For each area record
+the change, evidence and remaining risks. Distinguish zero change, missing
+measurements and inapplicable checks. Explain omissions. Keep the review
+proportionate to the change and report the six areas separately.
+
+1. **Architecture.** Trace real callers, dependency direction, coupling,
+   shared state and lifetime ownership. Identify responsibilities moved,
+   dependency edges added or removed and changes in actual call depth.
+   Remove duplicate abstractions and pass-through layers. Retain boundaries
+   that own conversion, synchronization, failure handling or cleanup.
+2. **Complexity.** Compare function length, maximum nesting, repeated
+   decisions and cyclomatic complexity in the affected paths. Include
+   extracted helpers in both the peak and total. For C, start at one per
+   function. Add one for each if, loop, non-default case, conditional
+   operator and logical AND or OR operator. Count a do-while loop once.
+   State configuration and macro treatment. For assembly and other
+   languages document the counting method separately.
+3. **Defensive code.** Apply [invariant ownership](#check-each-invariant-at-its-owner).
+   Identify removed checks and redundant state, justify retained guards and
+   verify failure recovery, partial initialization and resource release.
+   Check that normal and failure assertions still cover the same contracts.
+4. **File organization.** Review file ownership, cohesion, names and directory
+   structure. Account for splits, merges, moves and retirements. Explain new
+   files and interfaces. Verify affected build inputs, callers, tests, package
+   lists and documentation, including stale references to retired names.
+5. **Code size.** Report added, deleted and net source lines, separating
+   mechanical moves from logic changes. Compare relevant image, code and
+   data section sizes and resident memory in the same build configuration.
+   Account for code moved into helpers, generated files and test fixtures.
+6. **Measured performance.** Follow [optimization evidence](#optimization-evidence).
+   Choose workloads for the changed paths, such as startup, file and disk
+   operations, timer overhead or DOS window creation and exit. Verify output
+   and completion first. For speed comparisons alternate baseline and
+   candidate runs with matched inputs, build flags and host conditions.
+   Record image and fixture identities, sample count, median, variation
+   and tail latency when supported by the sample. Report regressions and
+   unmeasured effects. A smaller image alone establishes no speedup.
+
 ## Check each invariant at its owner
 
 This rule applies project-wide to production code, tools and tests. During

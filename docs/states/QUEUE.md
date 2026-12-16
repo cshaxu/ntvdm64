@@ -20,7 +20,7 @@ active-packet transition does not change any candidate's proposed scope.
 ## Historical dispositions
 
 [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md)
-was admitted in the independent driver worktree. See [Current](CURRENT.md).
+was integrated into the main worktree. See [Current](CURRENT.md).
 
 
 The owner closed the CPU profile and XP mirror review and the shared Windows Setup task. See [Current](CURRENT.md#recent-m0-closures) for acceptance limits.

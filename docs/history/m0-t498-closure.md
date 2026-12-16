@@ -2,8 +2,7 @@
 
 The owner requested independent completion of the [eleven-stage plan](../proposals/proposal-win9x-driver-consolidation-001.md).
 The [admission](../etc/evidence/t498-s1-admission.md) reserved T497 for
-main. No integration, shared publication or modification of the owner's
-installed guests. The eight images are in this branch's assets/release.
+main. That independent checkpoint did not integrate or deploy to shared installations.
 The S10 checkpoint fac0b1b5b was pushed and verified before rebasing
 onto main 0cb59013c. The resulting cutover is ab1031af1. The overlap
 was limited to Current and the evidence index. Preserved main's T497
@@ -186,3 +185,53 @@ from disposable copies and test outputs. Clear-BuildOutput --check-residual
 passed with only .ccache, .ninja and .tools. The configured diagnostic
 Ninja tree remains in the protected cache. Documentation governance,
 relative links and diff whitespace checks passed.
+
+## S12 and main integration
+
+The [execution review](../etc/evidence/t498-s12-costs.md) covers the build,
+unit and integration tooling. The owner requested main-tree integration
+and closure on 2026-12-15. Rebased all sixteen commits from bdaa9e857 onto
+6bb8f8773 and fast-forwarded main to 588440791. Only the evidence index,
+queue and current state overlapped. Preserved the T497 closure, host package
+and unadmitted whole-system candidate. Reviewed the pending six-area coding
+rules and linked them to the execution record to avoid duplicate reviews.
+
+### Main verification
+
+The [main receipt](../etc/evidence/t498-main-results.json) records the
+tested inputs, per-lane counts, gate results and API witnesses. Use
+tools/build.cmd, bootstrap.cmd and the x64 observation-tools target.
+Stage assets/winnt.zip and the selected native and worker images using
+stage-system32.cmd. Verify against the published ID first, then use the
+fresh C7FA8276-7A25-4D64-A379-0253C05C4DE0 package for all tests.
+The 13 release images still matched both publication destinations.
+The same-ID comparison differed only at the COFF and debug timestamps
+of nthook64.dll. The eight new drivers matched their release manifest
+and source inputs. The five SYS and 386 rebuilds matched exactly and
+the three DLL rebuilds differed only at the same two PE timestamp fields.
+No host release refresh or writes to installed guest profiles.
+
+Run the audited unit checkpoint followed by Invoke-ProductVerification.mjs
+with Full, SkipUnitTests 1, XpGuestMedia 1, FullDeadlines 1 and
+WindowOwnedConsole 0, the native inputs and default installation sources.
+Both CPU profiles passed, 1076 runs with 200 outside selection. Full
+passed 36 gates on the first attempt. The Sol options stage refused
+an existing broker at O:/tmp/n33C. It passed alone on the same package
+after other branches exited. This provides 37 distinct passing gates
+without waiving process ownership or claiming the collision was fixed.
+
+Run test/integration/lfncmp95/verify-win9x-api.mjs serially against
+O:/W95C, O:/W98C and O:/WMEC with assets/release as the addon input.
+All three private copies passed with eight verified drivers. Source
+registry and configuration hashes remained unchanged. The probes check
+API behavior and stop after collecting a receipt. They do not establish
+normal shutdown, a new installation, or resolution of the historical
+Windows 98 DOS pair waits. Windows 98 SE was excluded by the owner.
+
+The T498 cleanup scope covers build/t498-final and the three new
+private-drives FAT artifacts only. The shared main tree had twelve
+non-cache entries before integration. The global residual check remains
+blocked by earlier Me experiments, private-drives, T495 and T496 evidence,
+S17 handoff and audit materials, the JFT review patch and volme. They are
+outside this run's ownership. Preserve their contents separately from
+the Git cleanliness and test verdicts.
