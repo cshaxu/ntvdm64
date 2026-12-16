@@ -10,6 +10,7 @@
 #include "ntvdm-exe/session/session.h"
 extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void);
 extern BOOL ntvdm_dpmi_initialize(void);
+extern DWORD VDDRequestDMA(HANDLE, WORD, PVOID, DWORD);
 extern int mvdm_softpc_guest_memory_begin(session *);
 extern void mvdm_softpc_guest_memory_end(session *);
 USHORT SbDmaChannel;
@@ -64,6 +65,23 @@ static void transfers(void)
                     sas_PW8(address + lane, (IU8)(0x30 + i * size + lane));
                     if (direction == DMA_WRITE_TRANSFER) buffer[8 + i * size + lane] = (IU8)(0x70 + i * size + lane);
                 }
+            }
+            /* Only the public VDD entry requests descending WORDs. Neither
+             * mask state transfers data in XP. A return count alone is not
+             * evidence that guest or device bytes actually moved. */
+            if (dec && size == 2) {
+                CHECK(VDDRequestDMA(NULL, (WORD)channel, buffer + 8, 8) == 0);
+                d->mask |= 1u << local;
+                (void)VDDRequestDMA(NULL, (WORD)channel, buffer + 8, 8);
+                CHECK(d->current_count[local][0] == 3 && d->current_count[local][1] == 0);
+                CHECK((d->current_address[local][0] | (d->current_address[local][1] << 8)) == offset);
+                for (i = 0; i < 8; ++i) {
+                    address = 0x20000 + ((offset - i / 2) & 0xffff) * 2 + i % 2;
+                    CHECK(sas_PR8(address) == 0x30 + i);
+                    CHECK(buffer[8 + i] == (direction == DMA_WRITE_TRANSFER ? 0x70 + i : 0xa5));
+                }
+                CHECK(buffer[7] == 0xa5 && buffer[16] == 0xa5);
+                continue;
             }
             CHECK(dma_request((half_word)channel, (char *)buffer + 8, 4) == FALSE);
             for (i = 0; i < 4; ++i) {

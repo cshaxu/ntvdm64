@@ -1,5 +1,9 @@
 # Supporting Material
 
+[T499 S6 DMA review](evidence/t499-s6-dma.md) and [receipts](evidence/t499-s6-results.json).
+
+[T499 S6–S8 mirror review plan](operations/t499-mirror-reviews.md).
+
 [T499 S5 consumers](evidence/t499-s5-consumers.md) and [receipts](evidence/t499-s5-results.json).
 
 [T499 S4 RAM transfer](evidence/t499-s4-transfer.md).

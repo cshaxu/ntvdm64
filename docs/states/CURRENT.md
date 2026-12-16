@@ -2,34 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T499 S5** — Setup and installed consumer acceptance.
+**Active: M0 T499 S6** — XP DMA mirror review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S5, Ordinary Mode, main. |
-| Admission And Approval | Remaining T499 acceptance plan. No new production edits admitted. |
-| Candidate Proposal | [FAT refresh, WinMe read and provider profiling](../proposals/proposal-w9xfat-volume-refresh-001.md) |
-| Objective | Reconcile private boot writes, Setup and installed consumer evidence. |
-| Non-goals | No SCANREG, registry, boot policy, original installation, physical disk or mirror edits. |
-| Reference Baseline | Published S4 host, S2 W9XFAT and unchanged W9XLFN. |
-| Files And ABI Surface | Private test stages and evidence only. No ABI change. |
+| Identifier Mode | M0 T499 S6, Ordinary Mode, main. |
+| Admission And Approval | Owner delegated S6 on main and approved retiring internal reverse WORD support and dual publication. S7 and S8 remain scheduled. |
+| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [Mirror review sequence](../etc/operations/t499-mirror-reviews.md) |
+| Objective | Minimize the eleven at_dma.c differences using actual controller consumers. |
+| Non-goals | No VDD or public ABI changes, no peer edits, no S7 or S8 implementation. |
+| Reference Baseline | Main 4ea64aacf, XP SP1 a2f6d7c93, SoftPC 540adadc read only. |
+| Files And ABI Surface | at_dma.c and focused DMA tests. Preserve the XP VDD ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [source](../etc/operations/policy/source-policy.md). |
-| Verification | Review prior coverage and close missing DOS and Windows 95, 98 and Me Setup and installed consumer cases. |
-| Expected Markers | Verify isolated writes, guest behavior and unchanged inputs. Record incomplete coverage explicitly. |
-| Asset Needs | Local Ninja and ccache, owned workloads, published x86 guest worker and approved private Windows copies. |
-| Reporting Requirements | Separate controlled results from historical trace and later guest verification. |
-| Stop Conditions | Ambiguous ownership, unsafe disk access or host mirror changes outside admission. |
-| Exit Criteria | Reconcile operation costs and overhead, archive measurements, review, cleanup and remote verification. |
-| Original Owner Request | Admit queue item 1 and execute performance repairs. |
-| Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
+| Verification | Trace production floppy, DSP and VDD paths. Exercise reverse WORD, offset wrap, D1/D3 address and count polling, both profiles and delivery gates. |
+| Expected Markers | Distinguish real port traffic, transferred bytes, direct controls and unreachable paths. |
+| Asset Needs | Local Ninja and ccache, original XP comparison, private DOS playback fixtures. |
+| Reporting Requirements | Point and line deltas, consequences, verification and remaining limits. |
+| Stop Conditions | ABI change, scope expansion or unapproved mirror growth. |
+| Exit Criteria | Account for all eleven points, validate retained behavior and deliver the reviewed scope. |
+| Original Owner Request | Take over S6 from the planning session. |
+| Similar-Issue Sweep | Byte and WORD controllers, transfer direction, terminal and partial counts. |
 
-## S5 acceptance result
+## S6 verification result
+
+[DMA review](../etc/evidence/t499-s6-dma.md) and
+[release receipts](../etc/evidence/t499-s6-results.json) record 11 to
+4 functional differences. Reverse WORD order in private calls retired.
+Both CPU profiles, D1 and D3, the public VDD negative controls and Full
+38/38 passed on the documented scope. Cached host build and both releases
+verified. S7 and S8 remain scheduled pending activation.
+
+## S5 Closure Record
 
 [Setup and installed consumer verification](../etc/evidence/t499-s5-consumers.md)
 passed on the S4 release. No production or installation changes. Capacity
-remains outside the approved scope. T499 awaits owner disposition.
+remains outside the approved scope. The owner extended T499 through S8.
 
 ## S4 Closure Record
 
@@ -54,7 +63,12 @@ include the native first-open control. Retain W9XLFN unchanged.
 S1 baseline and diagnosis. S2 implement and verify W9XFAT lookup, refresh
 and boot-sector behavior. S3 measure W9XLFN operations. S4 measure DEM and
 reconcile nested costs. S5 verify Setup and installed consumers and reconcile
-the complete evidence. Only the current S is active.
+the complete evidence.
+
+The owner added three sequential [mirror reviews](../etc/operations/t499-mirror-reviews.md).
+S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
+shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
+and compare the independent NTVDM64 S4 evidence. Only S6 is active.
 
 ## Previous closures
 

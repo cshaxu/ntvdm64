@@ -63,10 +63,10 @@ LOCAL void do_transfer  IPT6(int, type, int, decrement,
         sys_addr, dma_addr, char *, hw_buffer, unsigned long, length,
         unsigned long, size);
 
-LOCAL   void bwd_dest_copy_to_M IPT4(host_addr, s, sys_addr, d, sys_addr, l, unsigned long, size);
+LOCAL   void bwd_dest_copy_to_M IPT3(host_addr, s, sys_addr, d, sys_addr, l);
 
-LOCAL   void bwd_dest_copy_from_M       IPT4(sys_addr, s, host_addr, d,
-        sys_addr, l, unsigned long, size);
+LOCAL   void bwd_dest_copy_from_M       IPT3(sys_addr, s, host_addr, d,
+        sys_addr, l);
 
 #ifdef LIM
         static int lim_active = 0;
@@ -891,7 +891,7 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
 #error "Unsupported SoftPC mirror configuration: !PM"
 #endif /* nPM */
 #line 955
-                        bwd_dest_copy_to_M((half_word *)hw_buffer, dma_addr, length, size);
+                        bwd_dest_copy_to_M((half_word *)hw_buffer, dma_addr, length);
 
                 }
                 break;
@@ -902,7 +902,7 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
                         sas_PRS(dma_addr, (host_addr) hw_buffer, length);
                 else
                         /* decrement case */
-                        bwd_dest_copy_from_M(dma_addr, (half_word *)hw_buffer, length, size);
+                        bwd_dest_copy_from_M(dma_addr, (half_word *)hw_buffer, length);
                 break;
 
         case    DMA_VERIFY_TRANSFER:
@@ -919,22 +919,20 @@ LOCAL void do_transfer  IFN6(int, type, int, decrement,
  * in the host but there seemed to be little point
  */
 
-LOCAL   void    bwd_dest_copy_to_M      IFN4(host_addr, s, sys_addr, d,
-        sys_addr, l, unsigned long, size)
+LOCAL   void    bwd_dest_copy_to_M      IFN3(host_addr, s, sys_addr, d,
+        sys_addr, l)
 {
-        for (; l >= size; l -= size, d -= size, s += size)
-                sas_PWS(d, s, size);
+        while (l-- > 0)
+                sas_PW8(d--, *s++);
 }
 
-#line 990
-LOCAL   void    bwd_dest_copy_from_M    IFN4(sys_addr, s, host_addr, d,
-        sys_addr, l, unsigned long, size)
+LOCAL   void    bwd_dest_copy_from_M    IFN3(sys_addr, s, host_addr, d,
+        sys_addr, l)
 {
-        for (; l >= size; l -= size, s -= size, d += size)
-                sas_PRS(s, d, size);
+        while (l-- > 0)
+                *d++ = sas_PR8(s--);
 }
 
-#line 997
 #ifdef SEGMENTATION
 #error "Unsupported SoftPC mirror configuration: SEGMENTATION"
 #endif
