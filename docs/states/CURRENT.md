@@ -2,11 +2,41 @@
 
 ## Current Work
 
-**No active numeric M/T/S packet.** T498 remains open after
-[S13 Full regression stability](../history/m0-t498-s13-full-stability.md).
-Three consecutive Full runs passed 37/37 on main. The
-[S1–S12 closure](../history/m0-t498-closure.md) stands.
-See the [candidate queue](QUEUE.md) for unadmitted work.
+**Active: M0 T499 S2** — W9XFAT lookup, refresh and boot sector performance.
+[T498 S13](../history/m0-t498-s13-full-stability.md) is complete. T498 has
+no active work and remains unclosed pending owner disposition.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T499 S2, Ordinary Mode, main. |
+| Admission And Approval | Owner directed admission of queue 1 on 2026-12-16. |
+| Candidate Proposal | [FAT refresh, WinMe read and provider profiling](../proposals/proposal-w9xfat-volume-refresh-001.md) |
+| Objective | Remove quadratic lookup and redundant copies. Read private boot sectors regardless of directory capacity. |
+| Non-goals | No SCANREG, registry, boot policy, original installation, physical disk or mirror edits. |
+| Reference Baseline | ad28b1b50 and reported c04b874ed, main only. |
+| Files And ABI Surface | W9XFAT DLL and SYS, native FAT contract and isolated measurement harness. Preserve BOP58 ABI. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [source](../etc/operations/policy/source-policy.md). |
+| Verification | x86 MSVC /O2 lookup and real transfers, small tree and Me comparison, failure control and rollback. Compare old/new samples and sectors, then run production delivery gates. |
+| Expected Markers | Comparison counts, raw timings, first failure, returned status, unchanged source. |
+| Asset Needs | Local toolchain, private mapped trees, read-only WinMe installation metadata. |
+| Reporting Requirements | Separate controlled results from historical trace and later guest verification. |
+| Stop Conditions | Ambiguous ownership, unsafe disk access or host mirror changes outside admission. |
+| Exit Criteria | Native regression, controlled comparison, coherent delivery, integration, review, cleanup and remote verification. |
+| Original Owner Request | Admit queue item 1 and execute performance repairs. |
+| Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
+
+## S1 Closure Record
+
+[Baseline and diagnosis](../etc/evidence/t499-s1-baseline.md).
+
+## T499 sequence
+
+S1 baseline and diagnosis. S2 implement and verify W9XFAT lookup, refresh
+and boot-sector behavior. S3 measure W9XLFN operations. S4 measure DEM and
+reconcile nested costs. S5 verify Setup and installed consumers and reconcile
+the complete evidence. Only the current S is active.
 
 ## Previous closures
 

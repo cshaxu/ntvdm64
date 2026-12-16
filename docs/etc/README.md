@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T499 S1 W9XFAT baseline and diagnosis](evidence/t499-s1-baseline.md).
+
 [T498 S13 stability receipts](evidence/t498-s13-results.json) support the [Full stability review](../history/m0-t498-s13-full-stability.md).
 
 [T498 main verification](evidence/t498-main-results.json) supports the [driver and workflow closure](../history/m0-t498-closure.md).
