@@ -27,6 +27,15 @@ no active work and remains unclosed pending owner disposition.
 | Original Owner Request | Admit queue item 1 and execute performance repairs. |
 | Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
 
+## S3 measurement checkpoint
+
+[W9XLFN and shared DEM measurements](../etc/evidence/t499-s3-s4-file-services.md)
+include the S4 cost split requested by the owner. S3 remains the single
+active packet. Diagnostic observations only. No production or mirror
+changes. The primary host candidate is guest buffer transfer during DOS
+reads. Review lease semantics and the mirror change budget before any
+production experiment. S5 and full host closure are outstanding.
+
 ## S2 Closure Record
 
 [Refresh, boot sectors and targeted verification](../etc/evidence/t499-s2-refresh.md).
