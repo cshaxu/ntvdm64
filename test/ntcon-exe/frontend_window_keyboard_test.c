@@ -194,6 +194,49 @@ static void native_tests(BOOL cooked)
     puts("PASS native layout characters, key-up, supplementary Unicode; DOS records unchanged");
 }
 
+static void console_shortcut_tests(void)
+{
+    const DWORD ctrl = LEFT_CTRL_PRESSED, alt = LEFT_ALT_PRESSED;
+    INPUT_RECORD output[12], keys[] = {
+        {KEY_EVENT, {.KeyEvent={TRUE,1,VK_CONTROL,0x1d,{0},ctrl}}},
+        {KEY_EVENT, {.KeyEvent={TRUE,1,VK_MENU,0x38,{0},ctrl|alt}}},
+        {KEY_EVENT, {.KeyEvent={TRUE,3,'F',0x21,{0},ctrl|alt}}},
+        {KEY_EVENT, {.KeyEvent={FALSE,1,'F',0x21,{0},ctrl|alt}}},
+        {KEY_EVENT, {.KeyEvent={FALSE,1,VK_MENU,0x38,{0},ctrl}}},
+        {KEY_EVENT, {.KeyEvent={FALSE,1,VK_CONTROL,0x1d,{0},0}}}
+    };
+    frontend_console_keys state;
+    frontend_console_batch batch = {&state,output};
+    unsigned i;
+    frontend_console_keys_init(&state);
+    for (i=0; i<2; ++i) assert(!frontend_console_key(&batch,&keys[i]));
+    assert(batch.next==output && !batch.window);
+    /* Next read, including an auto-repeat. No make or break escapes. */
+    batch=(frontend_console_batch){&state,output};
+    assert(!frontend_console_key(&batch,&keys[2]));
+    for (i=2; i<ARRAYSIZE(keys); ++i) assert(!frontend_console_key(&batch,&keys[i]));
+    assert(batch.window && batch.next==output && !state.matcher.held_count);
+
+    /* An ordinary Ctrl+Alt chord must retain its native text and repeat count. */
+    keys[2].Event.KeyEvent.wVirtualKeyCode=keys[3].Event.KeyEvent.wVirtualKeyCode='X';
+    keys[2].Event.KeyEvent.wVirtualScanCode=keys[3].Event.KeyEvent.wVirtualScanCode=0x2d;
+    keys[2].Event.KeyEvent.uChar.UnicodeChar=0x20ac;
+    batch=(frontend_console_batch){&state,output};
+    for (i=0; i<ARRAYSIZE(keys); ++i) assert(!frontend_console_key(&batch,&keys[i]));
+    assert(!batch.window && batch.next==output+ARRAYSIZE(keys) && !memcmp(keys,output,sizeof(keys)));
+
+    /* Alt alone still opens a guest menu. Source loss cancels a pending make. */
+    keys[1].Event.KeyEvent.dwControlKeyState=RIGHT_ALT_PRESSED|ENHANCED_KEY;
+    keys[4].Event.KeyEvent.dwControlKeyState=ENHANCED_KEY;
+    batch=(frontend_console_batch){&state,output};
+    assert(!frontend_console_key(&batch,&keys[0]));
+    kvm_hotkey_matcher_discard(&state.matcher);
+    assert(!frontend_console_key(&batch,&keys[1]) && batch.next==output);
+    assert(!frontend_console_key(&batch,&keys[4]) && batch.next==output+2);
+    assert(!memcmp(output,&keys[1],sizeof(*output)) && !memcmp(output+1,&keys[4],sizeof(*output)));
+    kvm_hotkey_matcher_discard(&state.matcher);
+}
+
 int main(int argc,char **argv)
 {
     if (argc == 2) {
@@ -204,6 +247,7 @@ int main(int argc,char **argv)
         return 0;
     }
     if (argc != 1) return 2;
+    console_shortcut_tests();
     input_reset_tests();
     frontend_window_keyboard_state state = {0};
     kvm_input_event event = {0};

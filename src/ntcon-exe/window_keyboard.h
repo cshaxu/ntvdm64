@@ -2,8 +2,26 @@
 #define FRONTEND_WINDOW_KEYBOARD_H
 
 #include <windows.h>
-#include "lib-nxvm/lib/kvm-base/event_interface.h"
+#include "lib-nxvm/lib/kvm-base/hotkey_interface.h"
 #include "window_input_queue.h"
+
+/* KVM owns key lifetimes. Only left/right Ctrl and Alt makes can be
+ * deferred across batches. Keep their native payloads for lossless replay. */
+typedef struct frontend_console_keys {
+    kvm_hotkey_matcher matcher;
+    INPUT_RECORD modifiers[2][2];
+} frontend_console_keys;
+
+typedef struct frontend_console_batch {
+    frontend_console_keys *keys;
+    INPUT_RECORD *next;
+    const INPUT_RECORD *current;
+    BOOL window;
+} frontend_console_batch;
+
+void frontend_console_keys_init(frontend_console_keys *keys);
+/* Reserve four extra output records for makes deferred by earlier reads. */
+DWORD frontend_console_key(frontend_console_batch *batch,const INPUT_RECORD *record);
 
 /* Format conversion only. Call on the frontend input owner, passing its
  * reconciled native modifier/toggle state (including left/right Alt/Ctrl).

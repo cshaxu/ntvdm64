@@ -17,6 +17,64 @@ BOOL frontend_keyboard_key_identity(const KEY_EVENT_RECORD *key,unsigned *identi
     return TRUE;
 }
 
+void frontend_console_keys_init(frontend_console_keys *keys)
+{
+    static const kvm_hotkey_registry shortcuts = {
+        {{'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "window"}}, 1
+    };
+    kvm_hotkey_matcher_initialize(&keys->matcher, &shortcuts);
+}
+
+static INPUT_RECORD *console_modifier(frontend_console_keys *keys,const kvm_input_event *event)
+{
+    base_key key = event->data.key.key;
+    if (key != BASE_KEY_CONTROL && key != BASE_KEY_ALT) return NULL;
+    return &keys->modifiers[key == BASE_KEY_ALT][event->data.key.flags == BASE_KEY_FLAG_EXTENDED];
+}
+
+static lib_bool console_emit(void *context,const kvm_input_event *event)
+{
+    frontend_console_batch *batch = context;
+    if (event->type == KVM_EVENT_HOTKEY) {
+        batch->window = TRUE;
+    } else {
+        INPUT_RECORD *saved = console_modifier(batch->keys, event);
+        *batch->next++ = saved && event->data.key.pressed ? *saved : *batch->current;
+    }
+    return LIB_TRUE;
+}
+
+DWORD frontend_console_key(frontend_console_batch *batch,const INPUT_RECORD *record)
+{
+    const KEY_EVENT_RECORD *key = &record->Event.KeyEvent;
+    DWORD state = key->dwControlKeyState;
+    kvm_input_event event = {0};
+    INPUT_RECORD *saved;
+
+    event.type = KVM_EVENT_KEY;
+    event.data.key.pressed = key->bKeyDown != 0;
+    if (state & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED)) event.data.key.modifiers |= BASE_KEY_MODIFIER_CONTROL;
+    if (state & (LEFT_ALT_PRESSED | RIGHT_ALT_PRESSED)) event.data.key.modifiers |= BASE_KEY_MODIFIER_ALT;
+    if (state & SHIFT_PRESSED) event.data.key.modifiers |= BASE_KEY_MODIFIER_SHIFT;
+    if ((state & ENHANCED_KEY) || (key->wVirtualScanCode >> 8) == 0xe0 ||
+        key->wVirtualKeyCode == VK_RCONTROL || key->wVirtualKeyCode == VK_RMENU)
+        event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
+
+    /* Match modifiers by identity and side even for scan-less Console input. */
+    switch (key->wVirtualKeyCode) {
+    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: event.data.key.key = BASE_KEY_CONTROL; break;
+    case VK_MENU: case VK_LMENU: case VK_RMENU: event.data.key.key = BASE_KEY_ALT; break;
+    default:
+        event.data.key.key = key->wVirtualKeyCode;
+        event.data.key.scan_code = key->wVirtualScanCode & 0xff;
+    }
+    saved = console_modifier(batch->keys, &event);
+    if (saved && key->bKeyDown) *saved = *record;
+    batch->current = record;
+    return kvm_hotkey_matcher_submit(&batch->keys->matcher, &event, console_emit, batch, LIB_TRUE)
+        ? ERROR_SUCCESS : ERROR_NOT_ENOUGH_MEMORY;
+}
+
 DWORD frontend_keyboard_dispatch(frontend_keyboard_delivery *delivery,
     const frontend_window_input *input,frontend_keyboard_sink sink,void *context)
 {

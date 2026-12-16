@@ -83,7 +83,7 @@ struct frontend_session {
     frontend_keyboard_delivery keyboard;
     frontend_window_mouse window_mouse;
     BOOL window_active;
-    BOOL console_f_down,console_shortcut;
+    frontend_console_keys console_keys;
     frontend_input_item *input;
     DWORD input_count,input_capacity;
     uint64_t input_source;
@@ -500,7 +500,7 @@ static DWORD input_write(frontend_session *frontend,
     }
     return ERROR_SUCCESS;
 }
-static DWORD window_records(void *context,const INPUT_RECORD *records,DWORD count)
+static DWORD physical_records(void *context,const INPUT_RECORD *records,DWORD count)
 {
     frontend_session *frontend=context;
     /* Both workers consume this copied queue through the same channel. */
@@ -530,7 +530,7 @@ static lib_bool window_input(void *context,const frontend_window_input *input)
 {
     frontend_session *frontend=context;
     DWORD error;BOOL retiring;
-    error=frontend_window_mouse_dispatch(&frontend->window_mouse,input,window_records,frontend);
+    error=frontend_window_mouse_dispatch(&frontend->window_mouse,input,physical_records,frontend);
     if(error)return FALSE;
     retiring=input->event.type==KVM_EVENT_SOURCE_RETIRED || input->event.type==KVM_EVENT_INPUT_RESET;
     if(retiring && (!frontend->keyboard.physical.source_identity ||
@@ -542,14 +542,14 @@ static lib_bool window_input(void *context,const frontend_window_input *input)
         return input_retire(frontend)==ERROR_SUCCESS;
     }
     return frontend_keyboard_dispatch(&frontend->keyboard,input,
-        window_records,frontend)==ERROR_SUCCESS;
+        physical_records,frontend)==ERROR_SUCCESS;
 }
 static DWORD window_route(void *context,BOOL window,BOOL graphics)
 {
     frontend_session *frontend=context;
     (void)graphics;
     if(!window) {
-        DWORD error=frontend_window_mouse_leave(&frontend->window_mouse,window_records,frontend);
+        DWORD error=frontend_window_mouse_leave(&frontend->window_mouse,physical_records,frontend);
         if(error)return error;
     }
     /* Drain records with their old source policy before changing visibility.
@@ -582,62 +582,40 @@ static DWORD window_route(void *context,BOOL window,BOOL graphics)
             return error;
         }
     } else if(frontend->window_active!=window)++frontend->input_source;
+    if(frontend->window_active!=window)kvm_hotkey_matcher_discard(&frontend->console_keys.matcher);
     frontend->window_active=window;
     /* Painting must work before the user moves the mouse. Geometry may arrive
        after a forced Window selection; the frame path completes that case. */
     if(window && frontend->window_mouse.width)
-        return frontend_window_mouse_enter(&frontend->window_mouse,window_records,frontend);
-    return ERROR_SUCCESS;
-}
-/* Recover the former window_input_binding.c Console CAF debounce, with no
- * worker-global binding. Runs only after the frontend consumes a physical
- * Console record; guest peeking never triggers a policy change. */
-static DWORD console_input(void *context,const INPUT_RECORD *record,BOOL *keep)
-{
-    frontend_session *frontend=context;
-    *keep=TRUE;
-    if(record->EventType==WINDOW_BUFFER_SIZE_EVENT) {
-        /* A visible-canvas event is not a resize of either worker's execution
-         * Console. Reproject committed state; do not forward host geometry. */
-        *keep=FALSE;
-        return frontend_session_project_text(frontend);
-    }
-    if(record->EventType==KEY_EVENT && record->Event.KeyEvent.wVirtualKeyCode=='F') {
-        const KEY_EVENT_RECORD *key=&record->Event.KeyEvent;
-        BOOL chord=(key->dwControlKeyState&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED)) &&
-            (key->dwControlKeyState&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED));
-        if(!key->bKeyDown) {
-            *keep=!frontend->console_shortcut;
-            frontend->console_shortcut=frontend->console_f_down=FALSE;
-        } else if(frontend->console_shortcut)*keep=FALSE;
-        else {
-            if(!frontend->window_active && !frontend->console_f_down && chord) {
-                frontend->console_shortcut=TRUE;*keep=FALSE;
-                InterlockedExchange(&frontend->display_request,2);
-                if(!SetEvent(frontend->changed))return GetLastError();
-            }
-            frontend->console_f_down=TRUE;
-        }
-    }
-    if(record->EventType==FOCUS_EVENT && !record->Event.FocusEvent.bSetFocus)
-        frontend->console_f_down=frontend->console_shortcut=FALSE;
+        return frontend_window_mouse_enter(&frontend->window_mouse,physical_records,frontend);
     return ERROR_SUCCESS;
 }
 static DWORD collect_console(frontend_session *frontend)
 {
     typedef BOOL (WINAPI *read_input_ex)(HANDLE,PINPUT_RECORD,DWORD,LPDWORD,USHORT);
     read_input_ex read_nowait=(read_input_ex)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"ReadConsoleInputExW");
-    INPUT_RECORD records[64];DWORD count,i,kept,error,pending;
+    INPUT_RECORD records[64],output[ARRAYSIZE(records)+4];
+    frontend_console_batch batch={&frontend->console_keys};
+    DWORD count,i,error,pending;
     if(!read_nowait)return ERROR_CALL_NOT_IMPLEMENTED;
     if(!GetNumberOfConsoleInputEvents(frontend->console_input,&pending))return GetLastError();
     while(pending) {
         DWORD amount=pending<ARRAYSIZE(records) ? pending : ARRAYSIZE(records);
         if(!read_nowait(frontend->console_input,records,amount,&count,2))return GetLastError();
         if(!count)break;
-        pending-=count;kept=0;
+        pending-=count;batch.next=output;
         if(frontend->window_active)continue; /* Inactive physical source. */
         for(i=0;i<count;++i) {
-            BOOL keep;
+            if(records[i].EventType==KEY_EVENT) {
+                error=frontend_console_key(&batch,&records[i]);if(error)return error;
+                continue;
+            }
+            if(records[i].EventType==WINDOW_BUFFER_SIZE_EVENT) {
+                error=frontend_session_project_text(frontend);if(error)return error;
+                continue;
+            }
+            if(records[i].EventType==FOCUS_EVENT && !records[i].Event.FocusEvent.bSetFocus)
+                kvm_hotkey_matcher_discard(&frontend->console_keys.matcher);
             if(records[i].EventType==MOUSE_EVENT) {
                 CONSOLE_SCREEN_BUFFER_INFO canvas;
                 COORD *point=&records[i].Event.MouseEvent.dwMousePosition;
@@ -650,12 +628,11 @@ static DWORD collect_console(frontend_session *frontend)
                     point->Y>canvas.srWindow.Bottom-canvas.srWindow.Top)continue;
                 point->X+=frontend->logical_window.Left;point->Y+=frontend->logical_window.Top;
             }
-            error=console_input(frontend,&records[i],&keep);if(error)return error;
-            if(keep)records[kept++]=records[i];
+            *batch.next++=records[i];
         }
-        error=input_write(frontend,records,kept,FALSE,frontend->input_source);if(error)return error;
+        error=physical_records(frontend,output,(DWORD)(batch.next-output));if(error)return error;
     }
-    return ERROR_SUCCESS;
+    return batch.window ? frontend_session_display(frontend,TRUE) : ERROR_SUCCESS;
 }
 static BOOL WINAPI frontend_control(DWORD event)
 {
@@ -731,7 +708,7 @@ static DWORD present_loop(frontend_session *frontend)
                 frontend->park_error=restore_console_palette(frontend);
             if(!frontend->park_error) {
                 frontend->parked=TRUE;
-                frontend->console_f_down=frontend->console_shortcut=FALSE;
+                kvm_hotkey_matcher_discard(&frontend->console_keys.matcher);
             }
             SetEvent(frontend->park_done);
         }
@@ -746,7 +723,7 @@ static DWORD present_loop(frontend_session *frontend)
              * this synchronous acknowledgement; this is not an idle park. */
             frontend->return_error=restore_borrowed_console(frontend,TRUE);
             if(!frontend->return_error) {
-                frontend->console_f_down=frontend->console_shortcut=FALSE;
+                kvm_hotkey_matcher_discard(&frontend->console_keys.matcher);
                 frontend->console_return_frozen=TRUE;
             }
             SetEvent(frontend->return_done);
@@ -779,7 +756,7 @@ static DWORD present_loop(frontend_session *frontend)
                     if(!error)error=frontend_window_present(frontend->window,
                         video->description.kind==CONSOLE_VIDEO_DIB);
                     if(!error && frontend->window_active)
-                        error=frontend_window_mouse_enter(&frontend->window_mouse,window_records,frontend);
+                        error=frontend_window_mouse_enter(&frontend->window_mouse,physical_records,frontend);
                     /* A retained frame still has the old owner's geometry.
                      * Accept Window input only after its replacement commits. */
                     if(!error)error=frontend_window_suspend_input(frontend->window,FALSE);
@@ -823,6 +800,7 @@ DWORD frontend_session_create(frontend_session **output)
     frontend=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*frontend));
     if(!frontend)return ERROR_NOT_ENOUGH_MEMORY;
     frontend->input_source=1;
+    frontend_console_keys_init(&frontend->console_keys);
     InitializeCriticalSection(&frontend->io_lock);
     InitializeCriticalSection(&frontend->handoff_lock);
     frontend->console_input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,
@@ -1686,6 +1664,7 @@ DWORD frontend_session_destroy(frontend_session *frontend)
     /* All resources observe the frontend stop, but closing the native Console must
      * never signal that session-wide event. */
     if(frontend->thread) { WaitForSingleObject(frontend->thread,INFINITE);CloseHandle(frontend->thread);frontend->thread=NULL; }
+    kvm_hotkey_matcher_discard(&frontend->console_keys.matcher);
     /* A failed Window join retains callback storage, but must not leave the
      * outer command interpreter in window-mode input. */
     if(frontend->window)retain_first_error(&error,ERROR_BUSY);

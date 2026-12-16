@@ -76,6 +76,16 @@ static DWORD test_bind(frontend_session *frontend,const void *owner,BOOL active,
     }
     return error;
 }
+static INPUT_RECORD console_key(WORD vk,WORD scan,BOOL down,DWORD control)
+{
+    INPUT_RECORD record={KEY_EVENT};
+    KEY_EVENT_RECORD *key=&record.Event.KeyEvent;
+    key->bKeyDown=down;key->wRepeatCount=1;
+    key->wVirtualKeyCode=vk;key->wVirtualScanCode=scan;
+    key->dwControlKeyState=control;
+    return record;
+}
+
 static void test_console_source_owner_handoff(void)
 {
     int owner_a=0,owner_b=0;HANDLE input,output;DWORD written,count,i,down=0,up=0;
@@ -86,24 +96,24 @@ static void test_console_source_owner_handoff(void)
     BOOL no_return=GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_NO_RETURN",NULL,0)!=0;
     BOOL late=late_unread || late_neutral || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_LATE_RETURN",NULL,0)!=0;
     BOOL returned=repeat || late || GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_RETURNED",NULL,0)!=0;
-    INPUT_RECORD key={0},sent[2],records[16];uint64_t receipts[16],receipt=0;frontend_video video={0};
+    INPUT_RECORD key=console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),records[16];uint64_t receipts[16],receipt=0;frontend_video video={0};
     console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
-    key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
-    key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode=VK_CONTROL;
-    key.Event.KeyEvent.wVirtualScanCode=0x1d;key.Event.KeyEvent.dwControlKeyState=LEFT_CTRL_PRESSED;
-    sent[0]=sent[1]=key;
-    if(late_unread) {sent[1].Event.KeyEvent.wVirtualKeyCode='A';sent[1].Event.KeyEvent.wVirtualScanCode=0x1e;}
-    CHECK(WriteConsoleInputW(input,sent,(repeat || late_unread) ? 2 : 1,&written) && written==((repeat || late_unread) ? 2u : 1u));
+    /* Commit Ctrl with an ordinary chord before transferring its receipt.
+     * A lone Ctrl is still a possible host shortcut. */
+    INPUT_RECORD sent[]={key,console_key('A',0x1e,TRUE,LEFT_CTRL_PRESSED),
+        console_key('A',0x1e,FALSE,LEFT_CTRL_PRESSED),key};
+    DWORD amount=late_unread ? 2 : repeat ? 4 : 3;
+    CHECK(WriteConsoleInputW(input,sent,amount,&written) && written==amount);
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
         CHECK(!frontend_session_read_owned(test_frontend,FALSE,!no_return,records,receipts,late_unread ? 1 : 16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.bKeyDown) {
-            ++down;receipt=receipts[i];
+            if(records[i].Event.KeyEvent.wVirtualScanCode==0x1d){++down;receipt=receipts[i];}
         }
         if(down<(repeat ? 2u : 1u))Sleep(10);
     } while(down<(repeat ? 2u : 1u) && GetTickCount64()<deadline);
@@ -396,15 +406,14 @@ static void test_input_history_compaction(void)
 static void test_input_mixed_source_return(void)
 {
     int owner_a=0,owner_b=0;HANDLE input,output;DWORD written,count,i,found;
-    INPUT_RECORD key={0},got[16],returned[2];uint64_t ids[16],back[2]={0};
+    INPUT_RECORD got[16],returned[2];uint64_t ids[16],back[2]={0};
     frontend_video video={0},text={0};console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;BOOL saw_ctrl_up=FALSE,saw_a_up=FALSE;
     CHECK(!frontend_session_console(test_frontend,&input,&output));
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
-    key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
-    key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode=VK_CONTROL;
-    key.Event.KeyEvent.wVirtualScanCode=0x1d;key.Event.KeyEvent.dwControlKeyState=LEFT_CTRL_PRESSED;
-    CHECK(WriteConsoleInputW(input,&key,1,&written) && written==1);
+    INPUT_RECORD chord[]={console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),
+        console_key('B',0x30,TRUE,LEFT_CTRL_PRESSED),console_key('B',0x30,FALSE,LEFT_CTRL_PRESSED)};
+    CHECK(WriteConsoleInputW(input,chord,3,&written) && written==3);
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
@@ -713,23 +722,20 @@ static void run_case(unsigned mode,unsigned round)
         BOOL source_handoff=round==0 && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_HANDOFF",NULL,0);
         BOOL source_unread=source_handoff && GetEnvironmentVariableW(L"MVDM_TEST_SOURCE_UNREAD",NULL,0);
         if(source_handoff) {
-            INPUT_RECORD keys[2]={0},received[16];DWORD written,count,i,downs=0;
-            keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
-            keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=VK_CONTROL;
-            keys[0].Event.KeyEvent.wVirtualScanCode=0x1d;keys[0].Event.KeyEvent.dwControlKeyState=LEFT_CTRL_PRESSED;
-            keys[1]=keys[0];keys[1].Event.KeyEvent.wVirtualKeyCode=VK_MENU;
-            keys[1].Event.KeyEvent.wVirtualScanCode=0x38;
-            keys[1].Event.KeyEvent.dwControlKeyState|=LEFT_ALT_PRESSED;
-            CHECK(WriteConsoleInputW(channel->console.input,keys,2,&written) && written==2);
+            DWORD both=LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED,written,count,i,downs=0;
+            INPUT_RECORD keys[]={console_key(VK_CONTROL,0x1d,TRUE,LEFT_CTRL_PRESSED),
+                console_key(VK_MENU,0x38,TRUE,both),console_key('X',0x2d,TRUE,both),
+                console_key('X',0x2d,FALSE,both)},received[16];
+            CHECK(WriteConsoleInputW(channel->console.input,keys,4,&written) && written==4);
             deadline=GetTickCount64()+5000;
             do {
                 CHECK(!frontend_session_enter(test_frontend,channel));
                 CHECK(!frontend_session_read(test_frontend,source_unread,received,16,&count));
                 frontend_session_leave(test_frontend);
                 for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT && received[i].Event.KeyEvent.bKeyDown)++downs;
-                if(downs<2)Sleep(10);
-            } while(downs<2 && GetTickCount64()<deadline);
-            CHECK(downs==2);
+                if(downs<3)Sleep(10);
+            } while(downs<3 && GetTickCount64()<deadline);
+            CHECK(downs==3);
         }
         description.palette[1]=0xffffff;
         request.sequence=2;request.operation=CONSOLE_IO_VIDEO_BEGIN;
@@ -769,11 +775,11 @@ static void run_case(unsigned mode,unsigned round)
                     if(received[i].Event.KeyEvent.wVirtualScanCode==0x38)++alt;
                 }
             }
-            if(downs!=(source_unread ? 2u : 0u) || ctrl!=1 || alt!=1)
+            if(downs!=(source_unread ? 3u : 0u) || ctrl!=1 || alt!=1)
                 fprintf(private_report ? private_report : stderr,
                     "source handoff unread=%d downs=%lu ctrl-up=%lu alt-up=%lu\n",
                     source_unread,downs,ctrl,alt);
-            CHECK(downs==(source_unread ? 2u : 0u) && ctrl==1 && alt==1);
+            CHECK(downs==(source_unread ? 3u : 0u) && ctrl==1 && alt==1);
         }
         deadline=GetTickCount64()+5000;
         do {
@@ -941,18 +947,22 @@ static void run_case(unsigned mode,unsigned round)
             BOOL wanted=selection==1;
             ULONGLONG deadline=GetTickCount64()+5000;
             if(wanted) {
-                INPUT_RECORD keys[4]={0};console_io_input received[4];DWORD written;
-                unsigned key;
-                for(key=0;key<4;++key) {
-                    keys[key].EventType=KEY_EVENT;
-                    keys[key].Event.KeyEvent.bKeyDown=key!=2;
-                    keys[key].Event.KeyEvent.wRepeatCount=1;
-                    keys[key].Event.KeyEvent.wVirtualKeyCode=key==3 ? 'X' : 'F';
-                    keys[key].Event.KeyEvent.wVirtualScanCode=key==3 ? 0x2d : 0x21;
-                    keys[key].Event.KeyEvent.uChar.UnicodeChar=key==3 ? L'x' : 0;
-                    keys[key].Event.KeyEvent.dwControlKeyState=key==3 ? 0 : LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED;
-                }
-                CHECK(WriteConsoleInputW(channel->console.input,keys,4,&written) && written==4);
+                const DWORD ctrl=LEFT_CTRL_PRESSED, both=ctrl|LEFT_ALT_PRESSED;
+                INPUT_RECORD keys[]={
+                    console_key(VK_CONTROL,0x1d,TRUE,ctrl),
+                    console_key(VK_MENU,0x38,TRUE,both),
+                    console_key('F',0x21,TRUE,both),
+                    console_key('F',0x21,TRUE,both),
+                    console_key('F',0x21,FALSE,both),
+                    console_key(VK_MENU,0x38,FALSE,ctrl),
+                    console_key(VK_CONTROL,0x1d,FALSE,0),
+                    console_key('X',0x2d,TRUE,0)
+                };
+                console_io_input received[4];DWORD written;
+                keys[7].Event.KeyEvent.uChar.UnicodeChar=L'x';
+                CHECK(WriteConsoleInputW(channel->console.input,keys,2,&written) && written==2);
+                CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),50)==WAIT_TIMEOUT);
+                CHECK(WriteConsoleInputW(channel->console.input,keys+2,6,&written) && written==6);
                 CHECK(WaitForSingleObject(frontend_session_ready(test_frontend),5000)==WAIT_OBJECT_0);
                 request.operation=CONSOLE_IO_PEEK_INPUT;request.state.mode=0;request.state.count=4;
                 peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
