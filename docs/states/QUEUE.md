@@ -21,7 +21,7 @@ active-packet transition does not change any candidate's proposed scope.
 ## Historical dispositions
 
 [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md)
-was integrated into main and [closed by the owner](../history/m0-t498-closure.md) after S13.
+was integrated into main and [closed by the owner](CURRENT.md#recent-m0-closures) after the Full stability review.
 
 
 The owner closed the CPU profile and XP mirror review and the shared Windows Setup task. See [Current](CURRENT.md#recent-m0-closures) for acceptance limits.
