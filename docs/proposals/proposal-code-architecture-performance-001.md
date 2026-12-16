@@ -54,21 +54,32 @@ consumer or to S31 for shared infrastructure. Record one owner per file.
 Reconcile against git ls-files src test at S31. S15 and S19 cover the
 image contracts and project-authored tests only.
 
-### Group 2 - bottom-up architecture review
+### Group 2 - horizontal review from products inward
 
-Follow the [production layers](../rules/ARCHITECTURE.md#production-component-dependency-layers).
-Audit each entire layer against its actual consumers and accepted lower
-layers. Check forced includes, generated prerequisites, linked symbols and
-runtime providers. Do not introduce lateral dependencies or reverse calls.
-Treat guest inputs and generation as inputs to their consumers.
+Follow the [production layers](../rules/ARCHITECTURE.md#production-component-dependency-layers)
+from F to A under the owner's revised order. S24 and S25 remain withdrawn.
+The C mirrors are outside the work. Reconciled 16 eligible owners at
+72d1a72f29. Review siblings together. Within a single component review
+its submodules. Distinguish headers, forced includes, generated inputs,
+linked providers and runtime contracts. No sibling imports or reverse
+calls. Keep image entry points, endpoint policy and original ABIs local.
+
+For each opportunity compare direct removal, a simpler existing owner
+and the smallest possible shared implementation. Require matching
+semantics, ownership and failure ordering in actual callers before
+moving a mechanism inward. Include the receiving code and tests in
+the same change and recheck it at the receiving layer. Measure net
+lines including the receiver, call depth, complexity and performance.
+Reorganize files by responsibility where it reduces coupling. Keep
+independent expected values and report negative or inconclusive results.
 
 | Stage | Layer | Joint optimization and test scope |
 |---|---|---|
-| S22 | A | lib-win32 only. Review primitive ownership, lifetimes and boundary tests across consumers. Treat lib-nxvm as an external dependency. |
-| S23 | B | compat. Audit callback ownership and conversions across bindings. Prove failure contracts and absence of upper-layer imports. |
-| S26 | D | common. Check shared protocol and buffer ownership across all actual endpoints, with serialization and interoperability tests. |
-| S27 | E | frontend-base and worker-base. Reconcile duplicated transport work without sharing endpoint policy. Test close, loss and restart ordering. |
-| S28 | F | All eleven product owners in S10-S19 and S21. Trace cross-process handoffs, image roles and failure propagation. Audit launch and retirement fixtures together. |
+| S22 | F | ntcon-exe nthook-dll ntmon-exe ntsrv-exe ntvdm-exe ntvdmd-dll ntvwm-exe run16-exe vdmredir-dll vjoy-dll wow32-dll. Compare launch, session, presentation, worker and image entry paths. Distinguish protocols and loader imports from private implementation dependencies. Test both ends of shared mechanisms. |
+| S23 | E | frontend-base worker-base. Compare channel state, cancellation, waits and publication. Keep endpoint policy independent. Check shared transport candidates against close, loss and restart. |
+| S26 | D | common. Compare protocol, RPC, client, control and stream owners. Check repeated structures, serialization and failure cleanup across actual callers. |
+| S27 | B | compat. Review bindings, adapters, conversions and redundant state across subsystems. Verify typed providers, exceptional returns and absence of outward imports. |
+| S28 | A | lib-win32. Reconcile primitive ownership, lifetime and duplicated OS work across consumers. Check retained boundaries and all prior transfers. Keep NXVM external. |
 
 ### Group 3 - whole-system integration
 

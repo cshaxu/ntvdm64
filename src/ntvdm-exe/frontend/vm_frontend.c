@@ -69,12 +69,8 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
     vm_frontend *entry=context;
     const ntvdm_vm_cancel cancel={channel_cancel->stop,channel_cancel->worker,
         entry->invalidated,entry->broker};
-    DWORD error;
-    if(request->version!=CONSOLE_IO_VERSION)return ERROR_REVISION_MISMATCH;
-    if(!entry->wire_generation || request->generation!=entry->wire_generation)return ERROR_ACCESS_DENIED;
-    if(!request->sequence || entry->sequence==UINT32_MAX || request->sequence!=entry->sequence+1 ||
-        request->operation<CONSOLE_IO_WRITE || request->operation>CONSOLE_IO_WINDOW_MODAL ||
-        request->operation==38)return ERROR_INVALID_DATA;
+    DWORD error=frontend_base_check_request(request,entry->wire_generation,entry->sequence);
+    if(error)return error;
     entry->sequence=request->sequence;
     if(WaitForSingleObject(entry->invalidated,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
     error=entry->io.dispatch(entry->context,&cancel,request,reply,result);

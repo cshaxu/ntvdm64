@@ -238,7 +238,7 @@ DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *service,HANDLE process,
                         break;
                     }
                     for(root_link=service->connections.Flink;
-                        !error && !route_found && !selected_root && root_link!=&service->connections;root_link=root_link->Flink) {
+                        !route_found && root_link!=&service->connections;root_link=root_link->Flink) {
                         OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(root_link,
                             OPENNT_BASE_CONNECTION,service_link);
                         if(root->frontend.capability && service_root_console_matches(root,console) &&
@@ -257,13 +257,8 @@ DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *service,HANDLE process,
                 if (error || !RegisterWaitForSingleObject(&watch->wait,watch->process.ProcessHandle,
                     service_worker_terminated,watch,INFINITE,WT_EXECUTEONLYONCE)) {
                     if(!error)error=GetLastError();
-                    CloseHandle(watch->process.ProcessHandle);
-                    if(watch->shutdown)CloseHandle(watch->shutdown);
-                    if(watch->console_close)CloseHandle(watch->console_close);
-                    if(watch->wow_task_close)CloseHandle(watch->wow_task_close);
-                    service_clear_management_labels(watch);
                     service_release_frontend_association(watch->frontend_association);
-                    HeapFree(GetProcessHeap(),0,watch);
+                    service_free_worker_watch(watch);
                     if(!connection->native_worker)BaseSrvCleanupVDMResources(&connection->process);
                 } else {
                     InsertTailList(&service->worker_watches,&watch->link);

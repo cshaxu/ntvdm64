@@ -119,7 +119,13 @@ int main(void)
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_ACCESS_DENIED && !owner.sequence);
     request.generation=owner.generation;request.sequence=2;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
-    request.sequence=1;request.bytes=1;
+    owner.sequence=UINT32_MAX;request.sequence=0;
+    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && owner.sequence==UINT32_MAX);
+    owner.sequence=0;request.sequence=1;request.operation=38;
+    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
+    request.operation=CONSOLE_IO_WINDOW_MODAL+1;
+    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
+    request.operation=CONSOLE_IO_SCREEN_INFO;request.bytes=1;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
     request.bytes=0;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);

@@ -3,6 +3,18 @@
 #include <windows.h>
 #include "compat/include/console_io.h"
 
+/* Validate before either endpoint accepts the sequence. Zero cannot follow UINT32_MAX. */
+static __inline DWORD frontend_base_check_request(const console_io_request *request,
+    DWORD generation,DWORD sequence)
+{
+    if(request->version!=CONSOLE_IO_VERSION)return ERROR_REVISION_MISMATCH;
+    if(!generation || request->generation!=generation)return ERROR_ACCESS_DENIED;
+    if(!request->sequence || request->sequence!=sequence+1 ||
+        request->operation<CONSOLE_IO_WRITE || request->operation>CONSOLE_IO_WINDOW_MODAL ||
+        request->operation==38)return ERROR_INVALID_DATA; /* Retired peer activation. */
+    return ERROR_SUCCESS;
+}
+
 typedef struct frontend_base_channel frontend_base_channel;
 /* Borrowed until dispatch returns. Providers that block must include these
  * handles in their wait set; pipe cancellation cannot cancel a provider wait. */

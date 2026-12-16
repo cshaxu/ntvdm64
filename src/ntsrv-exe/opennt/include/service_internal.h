@@ -319,6 +319,7 @@ void service_signal_frontend_states(OPENNT_BASE_SERVICE *service);
 DWORD service_refresh_frontend_work(OPENNT_BASE_CONNECTION *root);
 void service_signal_worker_states(OPENNT_BASE_SERVICE *service);
 /* Process-watch callback is cross-module even without a direct call. */
+void service_free_worker_watch(OPENNT_BASE_WORKER_WATCH *watch);
 VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired);
 void service_delete_console_context(OPENNT_BASE_CONSOLE_CONTEXT *context);
 DWORD service_acquire_console_context(OPENNT_FRONTEND_INSTANCE *root,HANDLE console,

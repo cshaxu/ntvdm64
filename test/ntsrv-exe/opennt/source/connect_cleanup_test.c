@@ -61,7 +61,10 @@ static DWORD bind_watch(OPENNT_BASE_WORKER_WATCH *watch,OPENNT_FRONTEND_INSTANCE
 #define service_capture_initial_management_labels capture
 #define service_clear_management_labels clear_labels
 #define service_bind_frontend_watch bind_watch
+#define service_free_worker_watch tested_free_watch
+#include "watch-free.inc"
 #include "connect.inc"
+#undef service_free_worker_watch
 #undef OpenNtBaseServiceConnect
 #undef OpenNtBaseReservationClaimWorkerKind
 #undef CreateEventW

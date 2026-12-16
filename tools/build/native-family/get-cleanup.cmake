@@ -25,9 +25,11 @@ family_unit("obj/tests/get_cleanup.obj" "${NTVDM_REPO}/test/ntsrv-exe/get_cleanu
 family_image("get-cleanup-test.exe" "${flags}" "obj/tests/get_cleanup.obj" ${inputs})
 get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/service_core.c"
   "DWORD OpenNtBaseServiceConnect(" "DWORD OpenNtBaseServiceDisconnect(" connect.inc)
+get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/worker_registry.c"
+  "void service_free_worker_watch(" "VOID CALLBACK service_worker_terminated(" watch-free.inc)
 family_unit("obj/tests/connect_cleanup.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/connect_cleanup_test.c"
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2 /UNDEBUG"
-  "get-cleanup/connect.inc")
+  "get-cleanup/connect.inc" "get-cleanup/watch-free.inc")
 family_image("connect-cleanup-test.exe" "${flags}" "obj/tests/connect_cleanup.obj" ${inputs})
 get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/worker_registry.c"
   "VOID CALLBACK service_worker_terminated(" "DWORD OpenNtBaseServiceRegisterNativeBackend(" worker-exit.inc)

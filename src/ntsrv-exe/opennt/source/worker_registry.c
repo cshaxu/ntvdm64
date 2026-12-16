@@ -76,6 +76,20 @@ void service_signal_worker_states(OPENNT_BASE_SERVICE *service)
     WakeAllConditionVariable(&service->frontend_changed);
 }
 
+void service_free_worker_watch(OPENNT_BASE_WORKER_WATCH *watch)
+{
+    service_clear_management_labels(watch);
+    while(!IsListEmpty(&watch->wow_task_closes)) {
+        LIST_ENTRY *entry=RemoveHeadList(&watch->wow_task_closes);
+        HeapFree(GetProcessHeap(),0,CONTAINING_RECORD(entry,OPENNT_BASE_WOW_TASK_CLOSE,link));
+    }
+    CloseHandle(watch->process.ProcessHandle);
+    if(watch->shutdown)CloseHandle(watch->shutdown);
+    if(watch->console_close)CloseHandle(watch->console_close);
+    if(watch->wow_task_close)CloseHandle(watch->wow_task_close);
+    HeapFree(GetProcessHeap(),0,watch);
+}
+
 VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
 {
     OPENNT_BASE_WORKER_WATCH *watch=context;
@@ -144,16 +158,7 @@ VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
     notify=watch->service->empty_notify;
     notify_context=watch->service->empty_notify_context;
     LeaveCriticalSection(&watch->service->lock);
-service_clear_management_labels(watch);
-    while(!IsListEmpty(&watch->wow_task_closes)) {
-        LIST_ENTRY *entry=RemoveHeadList(&watch->wow_task_closes);
-        HeapFree(GetProcessHeap(),0,CONTAINING_RECORD(entry,OPENNT_BASE_WOW_TASK_CLOSE,link));
-    }
-    CloseHandle(watch->process.ProcessHandle);
-    if(watch->shutdown)CloseHandle(watch->shutdown);
-    if(watch->console_close)CloseHandle(watch->console_close);
-    if(watch->wow_task_close)CloseHandle(watch->wow_task_close);
-    HeapFree(GetProcessHeap(),0,watch);
+    service_free_worker_watch(watch);
     if (notify) notify(notify_context);
 }
 

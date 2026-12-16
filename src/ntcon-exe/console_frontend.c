@@ -1,7 +1,7 @@
 /* Presentation only: worker operations mutate frontend-owned logical cells.
  * No guest execution state, scrollback engine, command selection or scheduler. */
 #include "console_frontend.h"
-#include "compat/include/console_io.h"
+#include "frontend-base/channel.h"
 #include "compat/include/console_grid.h"
 #include <limits.h>
 #include <stddef.h>
@@ -130,7 +130,7 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
 {
     const console_io_state *s;
     COORD position;
-    DWORD count=0,mode=0;
+    DWORD count=0,mode=0,status;
     BOOL ok=FALSE;
     BOOL cells,write_cells,screen_operation,screen_write;
     BYTE *reply_data;
@@ -138,13 +138,9 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
     reply_data=reply->data;
     if (!!owner->screen_begin != !!owner->screen_end) return ERROR_INVALID_PARAMETER;
     ZeroMemory(reply,sizeof(*reply));reply->data=reply_data;
-    if (request->version!=CONSOLE_IO_VERSION) return ERROR_REVISION_MISMATCH;
-    if (!owner->generation || request->generation!=owner->generation) return ERROR_ACCESS_DENIED;
-    if (!request->sequence || owner->sequence==UINT32_MAX ||
-        request->sequence!=owner->sequence+1 || request->bytes>CONSOLE_IO_MAX_DATA_BYTES ||
-        (request->bytes && !request->data) ||
-        request->operation<CONSOLE_IO_WRITE || request->operation>CONSOLE_IO_WINDOW_MODAL ||
-        request->operation==38) /* Retired peer activation, never a data operation. */
+    status=frontend_base_check_request(request,owner->generation,owner->sequence);
+    if(status)return status;
+    if(request->bytes>CONSOLE_IO_MAX_DATA_BYTES || (request->bytes && !request->data))
         return ERROR_INVALID_DATA;
     cells=request->operation>=CONSOLE_IO_READ_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
     write_cells=request->operation>=CONSOLE_IO_WRITE_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
