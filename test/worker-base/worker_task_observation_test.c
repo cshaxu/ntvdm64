@@ -23,6 +23,15 @@ static void cancel(void *context)
     fixture *state=context;
     InterlockedIncrement(&state->cancelled);SetEvent(state->release);
 }
+static int start_held(worker_task_observer *observer,fixture *state,const common_dos_observation *fact)
+{
+    state->count=state->gaps=state->cancelled=0;
+    CHECK(ResetEvent(state->entered) && ResetEvent(state->release));
+    CHECK(!worker_task_observer_start(observer,publish,cancel,state));
+    CHECK(worker_task_observer_offer(observer,fact));
+    CHECK(WaitForSingleObject(state->entered,5000)==WAIT_OBJECT_0);
+    return 0;
+}
 int main(void)
 {
     worker_task_observer observer;fixture state={0};common_dos_observation fact={0};DWORD index;
@@ -32,15 +41,15 @@ int main(void)
     state.done=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(state.entered && state.release && state.done);
     CHECK(worker_task_observer_start(NULL,publish,cancel,&state)==ERROR_INVALID_PARAMETER);
-    CHECK(!worker_task_observer_start(&observer,publish,cancel,&state));
     fact.event=DOS_OBSERVATION_ENTER;fact.occurrence=1;
-    CHECK(worker_task_observer_offer(&observer,&fact));
-    CHECK(WaitForSingleObject(state.entered,5000)==WAIT_OBJECT_0);
+    CHECK(!start_held(&observer,&state,&fact));
     CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
     /* The consumer is held outside the queue lock. Filling/overflow never
      * waits for transport and preserves all accepted distinct events. */
     for(index=0;index<WORKER_OBSERVATION_CAPACITY;++index){fact.occurrence=index+2;CHECK(worker_task_observer_offer(&observer,&fact));}
+    CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
     ++fact.occurrence;CHECK(!worker_task_observer_offer(&observer,&fact));
+    CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(state.release));CHECK(WaitForSingleObject(state.done,5000)==WAIT_OBJECT_0);
     CHECK(!worker_task_observer_drain(&observer));
     worker_task_observer_stop(&observer);
@@ -49,18 +58,12 @@ int main(void)
     for(index=0;index<WORKER_OBSERVATION_CAPACITY+1;++index)CHECK(state.seen[index]==index+1);
     worker_task_observer_stop(&observer);CHECK(state.cancelled==1);
     /* Pending publication cancellation joins before context/handles die. */
-    state.count=state.gaps=state.cancelled=0;ResetEvent(state.entered);ResetEvent(state.release);
-    CHECK(!worker_task_observer_start(&observer,publish,cancel,&state));
-    CHECK(worker_task_observer_offer(&observer,&fact));
-    CHECK(WaitForSingleObject(state.entered,5000)==WAIT_OBJECT_0);
+    CHECK(!start_held(&observer,&state,&fact));
     worker_task_observer_stop(&observer);
     CHECK(state.cancelled==1 && state.count==1 && !observer.thread);
     /* Actual publisher exit also releases drain; pending facts must not be
      * mistaken for successful delivery merely because the thread stopped. */
-    state.count=state.gaps=state.cancelled=0;ResetEvent(state.entered);ResetEvent(state.release);
-    CHECK(!worker_task_observer_start(&observer,publish,cancel,&state));
-    CHECK(worker_task_observer_offer(&observer,&fact));
-    CHECK(WaitForSingleObject(state.entered,5000)==WAIT_OBJECT_0);
+    CHECK(!start_held(&observer,&state,&fact));
     CHECK(worker_task_observer_offer(&observer,&fact));
     CHECK(SetEvent(observer.stop) && SetEvent(state.release));
     CHECK(WaitForSingleObject(observer.thread,5000)==WAIT_OBJECT_0);

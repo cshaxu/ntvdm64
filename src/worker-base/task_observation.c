@@ -62,7 +62,8 @@ BOOL worker_task_observer_offer(worker_task_observer *state,const common_dos_obs
     if(!state || !state->thread || !fact)return FALSE;
     if(TryEnterCriticalSection(&state->lock)) {
         if(state->count<WORKER_OBSERVATION_CAPACITY) {
-            ResetEvent(state->drained);
+            /* Only an empty queue can have a signaled drain event. */
+            if(!state->count)ResetEvent(state->drained);
             state->queue[(state->head+state->count)%WORKER_OBSERVATION_CAPACITY]=*fact;
             ++state->count;accepted=TRUE;
         }

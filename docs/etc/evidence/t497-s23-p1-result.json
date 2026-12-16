@@ -1,0 +1,2124 @@
+{
+ "package": "56FC6B9E-2FCA-4FBB-8576-D14CD2515215",
+ "review": {
+  "files": {
+   "src/frontend-base/service.c": {
+    "lines": [
+     19,
+     33
+    ],
+    "cf": {
+     "frontend_base_service_start": [
+      [
+       21,
+       1,
+       10
+      ],
+      [
+       19,
+       1,
+       9
+      ]
+     ],
+     "frontend_base_service_stop": [
+      [
+       18,
+       1,
+       8
+      ],
+      [
+       17,
+       1,
+       8
+      ]
+     ],
+     "frontend_run": [
+      [
+       38,
+       2,
+       21
+      ],
+      [
+       30,
+       3,
+       20
+      ]
+     ]
+    },
+    "all": [
+     [
+      7,
+      77,
+      38,
+      2,
+      21
+     ],
+     [
+      7,
+      75,
+      34,
+      3,
+      20
+     ]
+    ]
+   },
+   "src/worker-base/task_observation.c": {
+    "lines": [
+     2,
+     1
+    ],
+    "cf": {
+     "worker_task_observer_offer": [
+      [
+       14,
+       2,
+       7
+      ],
+      [
+       15,
+       2,
+       8
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      41,
+      29,
+      3,
+      13
+     ],
+     [
+      5,
+      42,
+      29,
+      3,
+      13
+     ]
+    ]
+   },
+   "test/frontend-base/service_test.c": {
+    "lines": [
+     9,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       78,
+       0,
+       21
+      ],
+      [
+       86,
+       0,
+       22
+      ]
+     ]
+    },
+    "all": [
+     [
+      13,
+      48,
+      78,
+      0,
+      21
+     ],
+     [
+      13,
+      49,
+      86,
+      0,
+      22
+     ]
+    ]
+   },
+   "test/worker-base/worker_task_observation_test.c": {
+    "lines": [
+     14,
+     11
+    ],
+    "cf": {
+     "main": [
+      [
+       45,
+       1,
+       13
+      ],
+      [
+       39,
+       1,
+       13
+      ]
+     ],
+     "start_held": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       8,
+       0,
+       2
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      20,
+      45,
+      1,
+      13
+     ],
+     [
+      4,
+      22,
+      39,
+      1,
+      13
+     ]
+    ]
+   }
+  },
+  "component": {
+   "src/frontend-base/service.c": {
+    "lines": [
+     19,
+     33
+    ],
+    "cf": {
+     "frontend_base_service_start": [
+      [
+       21,
+       1,
+       10
+      ],
+      [
+       19,
+       1,
+       9
+      ]
+     ],
+     "frontend_base_service_stop": [
+      [
+       18,
+       1,
+       8
+      ],
+      [
+       17,
+       1,
+       8
+      ]
+     ],
+     "frontend_run": [
+      [
+       38,
+       2,
+       21
+      ],
+      [
+       30,
+       3,
+       20
+      ]
+     ]
+    },
+    "all": [
+     [
+      7,
+      77,
+      38,
+      2,
+      21
+     ],
+     [
+      7,
+      75,
+      34,
+      3,
+      20
+     ]
+    ]
+   },
+   "src/worker-base/task_observation.c": {
+    "lines": [
+     2,
+     1
+    ],
+    "cf": {
+     "worker_task_observer_offer": [
+      [
+       14,
+       2,
+       7
+      ],
+      [
+       15,
+       2,
+       8
+      ]
+     ]
+    },
+    "all": [
+     [
+      5,
+      41,
+      29,
+      3,
+      13
+     ],
+     [
+      5,
+      42,
+      29,
+      3,
+      13
+     ]
+    ]
+   },
+   "test/frontend-base/service_test.c": {
+    "lines": [
+     9,
+     0
+    ],
+    "cf": {
+     "main": [
+      [
+       78,
+       0,
+       21
+      ],
+      [
+       86,
+       0,
+       22
+      ]
+     ]
+    },
+    "all": [
+     [
+      13,
+      48,
+      78,
+      0,
+      21
+     ],
+     [
+      13,
+      49,
+      86,
+      0,
+      22
+     ]
+    ]
+   },
+   "test/worker-base/worker_task_observation_test.c": {
+    "lines": [
+     14,
+     11
+    ],
+    "cf": {
+     "main": [
+      [
+       45,
+       1,
+       13
+      ],
+      [
+       39,
+       1,
+       13
+      ]
+     ],
+     "start_held": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       8,
+       0,
+       2
+      ]
+     ]
+    },
+    "all": [
+     [
+      3,
+      20,
+      45,
+      1,
+      13
+     ],
+     [
+      4,
+      22,
+      39,
+      1,
+      13
+     ]
+    ]
+   }
+  },
+  "pe": {
+   "assets/release/ntcon.exe": [
+    {
+     "file": 427008,
+     "image": 442368,
+     ".text": 196160,
+     ".rdata": 210498,
+     ".data": 7960
+    },
+    {
+     "file": 427008,
+     "image": 442368,
+     ".text": 196112,
+     ".rdata": 210498,
+     ".data": 7960
+    }
+   ],
+   "assets/release/ntvdm.exe": [
+    {
+     "file": 2375168,
+     "image": 4825088,
+     ".text": 1727562,
+     ".rdata": 233814,
+     ".data": 2569464
+    },
+    {
+     "file": 2375168,
+     "image": 4825088,
+     ".text": 1727610,
+     ".rdata": 233814,
+     ".data": 2569464
+    }
+   ]
+  }
+ },
+ "scope": {
+  "frontend-base": {
+   "tracked": 5,
+   "ownTestFiles": 2,
+   "modules": {
+    ".": 4
+   },
+   "betweenModules": {},
+   "externalIncludes": {
+    "lib-win32": 2,
+    "compat": 1,
+    "common": 1
+   }
+  },
+  "worker-base": {
+   "tracked": 8,
+   "ownTestFiles": 5,
+   "modules": {
+    ".": 7
+   },
+   "betweenModules": {},
+   "externalIncludes": {
+    "common": 3,
+    "compat": 1
+   }
+  }
+ },
+ "paired": {
+  "patch": "ac7c3873561e7599bb8907f51de1316cc2aa5524c3f1f6e41e594a7e9dfa3f91",
+  "before": {
+   "src/frontend-base/service.c": "8250fb541740611f37ff8c0a638e91ad077061f1af01a51f41cd09b7b20e2a72",
+   "test/frontend-base/service_test.c": "e2316542e11a1ad47d0a5f682365c770f84d9f5f1a189d82036cc3be3adb3da7",
+   "src/worker-base/task_observation.c": "4c6e02334c1de05506ea4ba1ffa85bf54c9dabda642970afe6938c4d3e0f469a",
+   "test/worker-base/worker_task_observation_test.c": "a9110aea7b526316b7ddbb44b67009e7bbf7b2c0b1d8051b4487777975ee7926"
+  },
+  "evidence": {
+   "head": "72d1a72f299a1812a96743a29fe90cd0a4d5cb30",
+   "inputs": {
+    "src/frontend-base/service.c": [
+     "8250fb541740611f37ff8c0a638e91ad077061f1af01a51f41cd09b7b20e2a72",
+     "147866504c925df0ed92a5ebf9834cec9efb6bce826c82c6d7ecd8dd79d983e3"
+    ],
+    "test/frontend-base/service_test.c": [
+     "e2316542e11a1ad47d0a5f682365c770f84d9f5f1a189d82036cc3be3adb3da7",
+     "3380dc6d6bc9f60e0a683800137a0c1092e782eeee54a1cddc8322387b596237"
+    ],
+    "src/worker-base/task_observation.c": [
+     "4c6e02334c1de05506ea4ba1ffa85bf54c9dabda642970afe6938c4d3e0f469a",
+     "6e4b2de1de65bb8862423d58389f5d4fedafe3822971f13bbb3d3545146695fc"
+    ],
+    "test/worker-base/worker_task_observation_test.c": [
+     "a9110aea7b526316b7ddbb44b67009e7bbf7b2c0b1d8051b4487777975ee7926",
+     "d4bc3b191b120c1bec9e57599d7f0d053bd6d0f4c325c561bcfa8a1b9cb0f1fa"
+    ]
+   },
+   "runs": {
+    "x86-base-service": [
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ]
+    ],
+    "x86-base-channel": [
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ]
+    ],
+    "x86-base-worker": [
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ]
+    ],
+    "x86-new-service": [
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ]
+    ],
+    "x86-new-channel": [
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ]
+    ],
+    "x86-new-worker": [
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ]
+    ],
+    "x64-base-service": [
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ]
+    ],
+    "x64-base-channel": [
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ]
+    ],
+    "x64-base-worker": [
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ]
+    ],
+    "x64-new-service": [
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ],
+     [
+      0,
+      "PASS frontend-base service isolation release ordering fault authority and retained failed join"
+     ]
+    ],
+    "x64-new-channel": [
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ],
+     [
+      0,
+      "PASS frontend-base channel isolation framing cancellation rollback and reply ordering"
+     ]
+    ],
+    "x64-new-worker": [
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ],
+     [
+      0,
+      "PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join"
+     ]
+    ]
+   },
+   "cost": {
+    "x86/base": [
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       446.1074
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       214.1498
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       179.4633
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       174.8672
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       469.7296
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       212.3402
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       179.0387
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       175.5163
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       455.5548
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       214.563
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       184.919
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       178.5075
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       448.8351
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       211.2009
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       182.1297
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       176.2821
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       450.4967
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       210.7443
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       179.4104
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       172.237
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       453.5877
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       211.5712
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       192.7037
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       187.5799
+      ]
+     ]
+    ],
+    "x86/new": [
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       451.9582
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       135.6363
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       99.2345
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       94.5505
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       452.1642
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       140.3978
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       99.1207
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       95.0356
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       465.7389
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       143.8422
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       98.9875
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       96.3697
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       453.799
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       138.4916
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       98.5534
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       93.4733
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       452.1942
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       134.8208
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       95.9695
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       94.6278
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       459.5335
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       145.7104
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       96.7047
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       97.9632
+      ]
+     ]
+    ],
+    "x64/base": [
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       353.7604
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       166.3033
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       142.1236
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       142.7162
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       353.9551
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       169.7074
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       146.9018
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       144.4505
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       353.3321
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       169.7964
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       141.7786
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       141.3647
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       350.4016
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       169.7084
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       142.43
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       143.729
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       357.3517
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       171.5287
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       147.3169
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       141.4259
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       356.2433
+      ],
+      [
+       8.0,
+       131072.0,
+       131072.0,
+       171.1049
+      ],
+      [
+       64.0,
+       131072.0,
+       131072.0,
+       139.5461
+      ],
+      [
+       128.0,
+       131072.0,
+       131072.0,
+       137.4377
+      ]
+     ]
+    ],
+    "x64/new": [
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       349.0558
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       109.1198
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       77.6167
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       78.2921
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       352.0725
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       110.0623
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       77.3024
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       74.5165
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       364.4879
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       107.0178
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       77.8982
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       72.8131
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       355.8736
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       107.2121
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       77.9785
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       71.7547
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       359.6225
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       110.8347
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       81.0148
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       78.277
+      ]
+     ],
+     [
+      [
+       1.0,
+       131072.0,
+       131072.0,
+       365.0891
+      ],
+      [
+       8.0,
+       16384.0,
+       131072.0,
+       110.648
+      ],
+      [
+       64.0,
+       2048.0,
+       131072.0,
+       81.19
+      ],
+      [
+       128.0,
+       1024.0,
+       131072.0,
+       76.1135
+      ]
+     ]
+    ]
+   },
+   "negative": {
+    "x86/wrongreset": [
+     1,
+     "FAIL 46: WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT"
+    ],
+    "x86/wrongbroker": [
+     1,
+     "FAIL 83: WaitForSingleObject(f->attached,5000)==WAIT_OBJECT_0 error=0"
+    ],
+    "x64/wrongreset": [
+     1,
+     "FAIL 46: WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT"
+    ],
+    "x64/wrongbroker": [
+     1,
+     "FAIL 83: WaitForSingleObject(f->attached,5000)==WAIT_OBJECT_0 error=0"
+    ]
+   },
+   "patch_sha256": "ac7c3873561e7599bb8907f51de1316cc2aa5524c3f1f6e41e594a7e9dfa3f91",
+   "numstat": "19\t33\tsrc/frontend-base/service.c\n9\t0\ttest/frontend-base/service_test.c\n2\t1\tsrc/worker-base/task_observation.c\n14\t11\ttest/worker-base/worker_task_observation_test.c\n",
+   "witnesses": {
+    "x86/base": {
+     "compile.cmd": "73085895c064ee0e7a73685b211599f8834fcfc0e0265f769127f8ac6e4f1d8e",
+     "worker.exe": "f73ee832a3ae8c239a1429cac62c44dfd86a3ba2ff7b9a32ce5ee0f610a50320",
+     "channel.exe": "bbb796699d9a4871f37d3484e2b48b48413be210a8118b41b151790a606b6e96",
+     "service.exe": "b95f4c737e56618eb998e47e76231977c245ee80eb6b4e8727339f907a983325"
+    },
+    "x86/new": {
+     "compile.cmd": "34e9039a14ee555e3105990b83b5059e31432e93a93be0deae6768518b1466e3",
+     "worker.exe": "7ddc9dcfdc6aa61639fe274fd98dfb75f00b24f124781c66b5057edd1888ba45",
+     "channel.exe": "b12039b2db09671fd11d56795d4e2133f7961cc9f5ac30b4c83c274c00a6c26c",
+     "service.exe": "115a4dd94b5b9dadc51e6ceb8e5ffc33f7bc4bc7d29903de1554a6b0255cdfc3"
+    },
+    "x64/base": {
+     "compile.cmd": "1d1c15c14414c699e98cf3667855ef2a0af45d8b4a05ca060b7321e818a6dac1",
+     "worker.exe": "8c2c3bad423203c6a65b661b19f377d110a40f5d63fb84e6135720aae58ae4df",
+     "channel.exe": "2ef123d54e43ed2fafe95b6ad680c46424d8f52c0fe163b4f67173ad85912e0d",
+     "service.exe": "e697ab08d14dbcb39ba8c6b9fa5cb58fccc0801ac34d4061e865d1460ea35e2e"
+    },
+    "x64/new": {
+     "compile.cmd": "7fd9f88242d02006d333ecab0c3189ea2c8b1735ba5421e65d2eb80795a0202c",
+     "worker.exe": "e342623042cdedc4e249b439e7b4491273704058f4f41a58cd7c27a19aff223a",
+     "channel.exe": "c916d1853b62f9b781df56b3bd64e09bb126de2d3358f0d191df16736f63ff66",
+     "service.exe": "c6fe1f495e7123673d0c3ab740ee34f4f7ec6a3d67389b597800db5c5ce12cd4"
+    }
+   },
+   "local_summary": {
+    "x86/base": {
+     "1": [
+      446.1074,
+      452.0422,
+      469.7296
+     ],
+     "8": [
+      210.7443,
+      211.9557,
+      214.563
+     ],
+     "64": [
+      179.0387,
+      180.7965,
+      192.7037
+     ],
+     "128": [
+      172.237,
+      175.8992,
+      187.5799
+     ]
+    },
+    "x86/new": {
+     "1": [
+      451.9582,
+      452.9966,
+      465.7389
+     ],
+     "8": [
+      134.8208,
+      139.4447,
+      145.7104
+     ],
+     "64": [
+      95.9695,
+      98.77045,
+      99.2345
+     ],
+     "128": [
+      93.4733,
+      94.8317,
+      97.9632
+     ]
+    },
+    "x64/base": {
+     "1": [
+      350.4016,
+      353.85775,
+      357.3517
+     ],
+     "8": [
+      166.3033,
+      169.75240000000002,
+      171.5287
+     ],
+     "64": [
+      139.5461,
+      142.2768,
+      147.3169
+     ],
+     "128": [
+      137.4377,
+      142.07105,
+      144.4505
+     ]
+    },
+    "x64/new": {
+     "1": [
+      349.0558,
+      357.74805000000003,
+      365.0891
+     ],
+     "8": [
+      107.0178,
+      109.59105,
+      110.8347
+     ],
+     "64": [
+      77.3024,
+      77.93835,
+      81.19
+     ],
+     "128": [
+      71.7547,
+      75.315,
+      78.2921
+     ]
+    }
+   }
+  }
+ },
+ "inputs": {
+  "src/frontend-base/service.c": "147866504c925df0ed92a5ebf9834cec9efb6bce826c82c6d7ecd8dd79d983e3",
+  "src/worker-base/task_observation.c": "6e4b2de1de65bb8862423d58389f5d4fedafe3822971f13bbb3d3545146695fc",
+  "test/frontend-base/service_test.c": "3380dc6d6bc9f60e0a683800137a0c1092e782eeee54a1cddc8322387b596237",
+  "test/worker-base/worker_task_observation_test.c": "d4bc3b191b120c1bec9e57599d7f0d053bd6d0f4c325c561bcfa8a1b9cb0f1fa"
+ },
+ "unit": {
+  "cpuProfiles": [
+   "spc486",
+   "spc386"
+  ],
+  "passed": true,
+  "suites": [
+   {
+    "name": "test-support",
+    "status": "passed",
+    "buildMs": 0,
+    "preparationMs": 7,
+    "executionMs": 2198,
+    "runs": 43,
+    "cpuProfile": "spc486",
+    "elapsedMs": 2383
+   },
+   {
+    "name": "ctest",
+    "status": "passed",
+    "buildMs": 10973,
+    "preparationMs": 657,
+    "executionMs": 9789,
+    "runs": 168,
+    "cpuProfile": "spc486",
+    "elapsedMs": 21594
+   },
+   {
+    "name": "addon",
+    "status": "passed",
+    "buildMs": 37471,
+    "preparationMs": 2,
+    "executionMs": 43531,
+    "runs": 33,
+    "cpuProfile": "spc486",
+    "elapsedMs": 81167
+   },
+   {
+    "name": "native-contracts",
+    "status": "passed",
+    "buildMs": 33878,
+    "preparationMs": 96,
+    "executionMs": 21625,
+    "runs": 200,
+    "cpuProfile": "spc486",
+    "elapsedMs": 55765
+   },
+   {
+    "name": "host-objects",
+    "status": "passed",
+    "buildMs": 57927,
+    "preparationMs": 29,
+    "executionMs": 25222,
+    "runs": 278,
+    "cpuProfile": "spc486",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+     "ninjaSha256": "3DF3BAB35186C4728CC9C688973EF7D0B1C67CCE91C627842968BCEF96E07F2E"
+    },
+    "elapsedMs": 83358
+   },
+   {
+    "name": "cpu-ctest-spc386",
+    "status": "passed",
+    "buildMs": 11482,
+    "preparationMs": 624,
+    "executionMs": 11503,
+    "runs": 168,
+    "cpuProfile": "spc386",
+    "elapsedMs": 23771
+   },
+   {
+    "name": "cpu-native-spc386",
+    "status": "passed",
+    "buildMs": 60442,
+    "preparationMs": 38,
+    "executionMs": 9621,
+    "runs": 106,
+    "cpuProfile": "spc386",
+    "elapsedMs": 70266
+   },
+   {
+    "name": "cpu-host-spc386",
+    "status": "passed",
+    "buildMs": 19320,
+    "preparationMs": 5,
+    "executionMs": 7680,
+    "runs": 79,
+    "cpuProfile": "spc386",
+    "cpuInputs": {
+     "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+     "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+     "ninjaSha256": "03AEEC1E1929C44D210CD4E00B73FBEA013946EFF71F0BB40B32E54D2BB2AB6B"
+    },
+    "elapsedMs": 27173
+   }
+  ],
+  "preparationMs": 1582,
+  "buildMs": 231493,
+  "executionMs": 131169,
+  "elapsedMs": 284529
+ },
+ "attempts": [
+  {
+   "Suite": "Full",
+   "ElapsedMs": 648058,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [],
+   "UnitsOmitted": true,
+   "PreparationMs": 38072,
+   "Gates": [
+    {
+     "Gate": "guest-media",
+     "StartMs": 49057,
+     "ElapsedMs": 12836,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-monitor",
+     "StartMs": 56384,
+     "ElapsedMs": 13709,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "console-input-batch",
+     "StartMs": 56323,
+     "ElapsedMs": 28637,
+     "CleanupMs": 135,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdm-export-ordinals",
+     "StartMs": 85096,
+     "ElapsedMs": 582,
+     "CleanupMs": 142,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "ntvdmd-live",
+     "StartMs": 70094,
+     "ElapsedMs": 29237,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rpc",
+     "StartMs": 85821,
+     "ElapsedMs": 24805,
+     "CleanupMs": 250,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-frontiers",
+     "StartMs": 56276,
+     "ElapsedMs": 68078,
+     "CleanupMs": 145,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "native-gui",
+     "StartMs": 110877,
+     "ElapsedMs": 22893,
+     "CleanupMs": 161,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "version-negatives",
+     "StartMs": 133932,
+     "ElapsedMs": 2337,
+     "CleanupMs": 204,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "strict-dir",
+     "StartMs": 136473,
+     "ElapsedMs": 12655,
+     "CleanupMs": 160,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Console-17",
+     "StartMs": 124501,
+     "ElapsedMs": 65047,
+     "CleanupMs": 299,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "modern-edit-return",
+     "StartMs": 149289,
+     "ElapsedMs": 42911,
+     "CleanupMs": 241,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-install-drivers",
+     "StartMs": 99331,
+     "ElapsedMs": 95678,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-audio",
+     "StartMs": 61940,
+     "ElapsedMs": 139226,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win30-enhanced",
+     "StartMs": 61896,
+     "ElapsedMs": 142637,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "cooked-return",
+     "StartMs": 192441,
+     "ElapsedMs": 43983,
+     "CleanupMs": 191,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-redirector-netapi",
+     "StartMs": 195011,
+     "ElapsedMs": 46407,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "rapid-relaunch",
+     "StartMs": 236616,
+     "ElapsedMs": 6060,
+     "CleanupMs": 309,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "Window-17",
+     "StartMs": 189848,
+     "ElapsedMs": 60752,
+     "CleanupMs": 158,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "interactive-relaunch",
+     "StartMs": 242986,
+     "ElapsedMs": 8611,
+     "CleanupMs": 142,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "session-isolation",
+     "StartMs": 251739,
+     "ElapsedMs": 10851,
+     "CleanupMs": 143,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos-vdd-devices",
+     "StartMs": 241418,
+     "ElapsedMs": 52900,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "retirement-wiring",
+     "StartMs": 262734,
+     "ElapsedMs": 35137,
+     "CleanupMs": 178,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "keyb-tsr-exit",
+     "StartMs": 298050,
+     "ElapsedMs": 8580,
+     "CleanupMs": 185,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-standard",
+     "StartMs": 204536,
+     "ElapsedMs": 104038,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "patch-relocation",
+     "StartMs": 294319,
+     "ElapsedMs": 17072,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "nested-window-handoff",
+     "StartMs": 306816,
+     "ElapsedMs": 9161,
+     "CleanupMs": 186,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "dos4gw-nesticle",
+     "StartMs": 316163,
+     "ElapsedMs": 22271,
+     "CleanupMs": 235,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win31-desktop-audio",
+     "StartMs": 201167,
+     "ElapsedMs": 158663,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "mixed-batch-hooks",
+     "StartMs": 311391,
+     "ElapsedMs": 57441,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-native-launch",
+     "StartMs": 368833,
+     "ElapsedMs": 35059,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-version",
+     "StartMs": 308574,
+     "ElapsedMs": 117319,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "wow-sol-options",
+     "StartMs": 403893,
+     "ElapsedMs": 37514,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "compat95-xms",
+     "StartMs": 425895,
+     "ElapsedMs": 28498,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 359831,
+     "ElapsedMs": 170866,
+     "CleanupMs": 0,
+     "Passed": false,
+     "Status": "failed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t497-s23-p1\\gates\\commands\\038-node.exe.txt)\n\n1 !== 0\n",
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "fatcmp95",
+     "StartMs": 454393,
+     "ElapsedMs": 163745,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    },
+    {
+     "Gate": "guest-lfn",
+     "StartMs": 618139,
+     "ElapsedMs": 29756,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  },
+  {
+   "Suite": "Full",
+   "ElapsedMs": 268195,
+   "InputPolicy": "Observed",
+   "WindowOwnedConsole": false,
+   "RequestedGates": [
+    "win95-desktop-audio"
+   ],
+   "UnitsOmitted": true,
+   "PreparationMs": 34613,
+   "Gates": [
+    {
+     "Gate": "win95-desktop-audio",
+     "StartMs": 45958,
+     "ElapsedMs": 221721,
+     "CleanupMs": 0,
+     "Passed": true,
+     "Status": "passed",
+     "EnvironmentRequirements": [
+      "private-desktop",
+      "wave-output",
+      "midi-output"
+     ],
+     "Failure": null,
+     "EnvironmentFailure": null
+    }
+   ]
+  }
+ ],
+ "input95": {
+  "source": "O:/W95C/WINDOWS",
+  "count": 1086,
+  "overridesBeforeAfter": {
+   "SYSTEM.DAT": [
+    "4ea2c63facc277e9e245664203339b72c67dd8723d6c22825701ba66af839a32",
+    "83e23b4a93e653f516c94eac818559c85ae06f66555ff65fc23f369041e16bdf"
+   ],
+   "SYSTEM.INI": [
+    "5ba96876ee0fc8308337ff05f480cdfaf3a6bc278cbaf628b1955b0ce935bcea",
+    "285e8e3ba362bbc843462a62b29bb26bc55f50daa76abb1444aeb6ce384ba1a6"
+   ],
+   "USER.DAT": [
+    "ba11c4dd74f37c068d5ac8ae33276ac3731971215a51f79ccdb1a2523a2663db",
+    "312985a295e76cea261db0468ac46937d4278c8da43757c033cb77cee139b037"
+   ]
+  }
+ },
+ "publication": [
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "NTVDMD.DLL",
+   "1F4D658D146E1E74572059FAB5131E394A8669C89D70B14EFBB0EBDDCA21B365"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VJOY.DLL",
+   "21834D81DC99AEA892557E4EA3979DCB1B30D7E63EF36899472CCE57436B3286"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VCDEX.DLL",
+   "C9C80D8E44C728AFEDF8DB47F16BBFBBD82D5FD062CA15C7FAECB99B95858302"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "run16.exe",
+   "9690FAB179DB1D2CCD1C2C6B6B9822A69552406D2385728EF129C3A5E0C810C7"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntsrv.exe",
+   "7D36A0C3DB00979B1C015C9BDA32A3361D1DEE8BC18058A52ECC5976362FD011"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntcon.exe",
+   "9970022AF7CF4B7B1D1BAF046A6FFE259E86D95F8467751CE4B66F4147860E5D"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvdm.exe",
+   "05F995A052189A0ED64DFECFD7B683A895F8EBC4C3AF5CCBD077ABC6FDA138D7"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntvwm.exe",
+   "F0517867BCA210E5231D2A5C31E067E925141BE8DB9211D539DD27572087F78D"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "ntmon.exe",
+   "AB56F334E348995847569676511EDE4F4E566443AF727D82D70719C0ABC5DC7A"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "WOW32.DLL",
+   "867AD7A13F38EE89D480374CEAFD4E13EAE5C6B73F6E43C70D0E246E193EF857"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "VDMREDIR.DLL",
+   "A98E03058EAC0547D1E3779E558EDAAB08CABF0CC45FAC65215C3C8FFD2A1424"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook32.dll",
+   "3291FB311AF11FAAB663B96A48280565ABB2564FF0EA11133E7B455F3EDB8417"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "nthook64.dll",
+   "4F3D374D6AF0437DA5D8FEC6B5DB213945B3CEFD495F26BF1F1118497C83C41D"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "product-system32-manifest.json",
+   "FF7F16112958CB67BF078CBA913FEB5F08CDAF87496AD1976CAEC802CD2B89E9"
+  ],
+  [
+   "O:\\repos.hobby\\ntvdm64\\assets\\release",
+   "release-manifest.json",
+   "FF7F16112958CB67BF078CBA913FEB5F08CDAF87496AD1976CAEC802CD2B89E9"
+  ]
+ ]
+}

@@ -58,45 +58,34 @@ static DWORD serve_requests(frontend_base_service *scope)
 }
 static DWORD frontend_run(frontend_base_service *scope)
 {
-    HANDLE waits[6];
-    DWORD error=ERROR_SUCCESS;
+    HANDLE waits[6]={scope->stop,scope->broker};
+    const DWORD fixed=scope->broker ? 2 : 1;
     for (;;) {
-        DWORD wait_count=0,retire_index=MAXDWORD,broker_index=MAXDWORD,wait;
-        waits[wait_count++]=scope->stop;
-        if(scope->broker){broker_index=wait_count;waits[wait_count++]=scope->broker;}
-        if(!scope->return_prepared)waits[wait_count++]=scope->notification;
-        if(scope->retire && !scope->retire_requested && !scope->return_prepared) {
-            retire_index=wait_count;waits[wait_count++]=scope->retire;
+        DWORD wait_count=fixed,retire_index=MAXDWORD,wait,error,retired=0;
+        if(!scope->return_prepared) {
+            waits[wait_count++]=scope->notification;
+            if(scope->retire && !scope->retire_requested) {
+                retire_index=wait_count;waits[wait_count++]=scope->retire;
+            }
         }
         if(scope->state_changed) waits[wait_count++]=scope->state_changed;
         if(scope->channel && !scope->return_prepared)
             waits[wait_count++]=scope->ops.channel_thread(scope->context,scope->channel);
         wait=WaitForMultipleObjects(wait_count,waits,FALSE,INFINITE);
-        if (wait==WAIT_OBJECT_0) break;
-        if(broker_index!=MAXDWORD && wait==WAIT_OBJECT_0+broker_index)
-            return ERROR_INVALID_HANDLE;
-        if (wait>=WAIT_OBJECT_0+wait_count) {
-            return GetLastError();
-        }
-        /* Broker shutdown is authoritative even with a stale lease/pending
-         * request. Check it before joins, channel work or lease restoration. */
-        {
-            DWORD retired=0;
-            error=frontend_retirement(scope,&retired);
-            if(error)return error;
-            if(retired==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)return ERROR_SUCCESS;
-            if(retired!=OPENNT_FRONTEND_RETIRE_NONE)continue;
-        }
-        /* The prepared close has frozen producer access. Its resulting pipe
-         * EOF is not permission to finalize before NTSRV joins the workers.
-         * Wait only for service state/stop, not the already-signalled pipe. */
-        if(scope->return_prepared)continue;
+        if(wait==WAIT_OBJECT_0)return ERROR_SUCCESS;
+        if(scope->broker && wait==WAIT_OBJECT_0+1)return ERROR_INVALID_HANDLE;
+        if(wait>=WAIT_OBJECT_0+wait_count)return GetLastError();
+        /* Check the service decision before channel work or lease restoration. */
+        error=frontend_retirement(scope,&retired);
+        if(error)return error;
+        if(retired==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)return ERROR_SUCCESS;
+        /* Prepared return ignores EOF until NTSRV joins the workers. */
+        if(retired!=OPENNT_FRONTEND_RETIRE_NONE || scope->return_prepared)continue;
         if(retire_index!=MAXDWORD && wait==WAIT_OBJECT_0+retire_index)
             scope->retire_requested=TRUE;
         error=serve_requests(scope);
         if(error)return error;
     }
-    return ERROR_SUCCESS;
 }
 
 static DWORD WINAPI frontend_pump(void *context)
@@ -144,7 +133,6 @@ DWORD frontend_base_service_stop(frontend_base_service *scope)
     if(scope->channel) {
         error=scope->ops.channel_stop(scope->context,scope->channel);
         if(error)return error;
-        scope->channel=NULL;
     }
     if(scope->stop)CloseHandle(scope->stop);
     HeapFree(GetProcessHeap(),0,scope);
@@ -155,11 +143,9 @@ DWORD frontend_base_service_start(HANDLE notification,HANDLE retire,HANDLE broke
 {
     frontend_base_service *scope;
     DWORD error;
-    if(!output || !notification || (broker && !state_changed) || !ops) {
-        if(output)*output=NULL;
-        return ERROR_INVALID_PARAMETER;
-    }
+    if(!output)return ERROR_INVALID_PARAMETER;
     *output=NULL;
+    if(!notification || (broker && !state_changed) || !ops)return ERROR_INVALID_PARAMETER;
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
     if(!scope)return ERROR_NOT_ENOUGH_MEMORY;
     scope->notification=notification;scope->retire=retire;scope->broker=broker;

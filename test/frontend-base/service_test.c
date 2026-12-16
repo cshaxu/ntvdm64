@@ -110,6 +110,7 @@ int main(void)
     rejected=a.service;
     CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,NULL,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
+    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,&ops,&a,NULL)==ERROR_INVALID_PARAMETER);
     InterlockedExchange(&a.request,2);SetEvent(a.notify);
     CHECK(WaitForSingleObject(a.detached,5000)==WAIT_OBJECT_0);
     CHECK(a.acks==1 && !a.channel && b.channel && b.stops==0);
@@ -171,6 +172,14 @@ int main(void)
     InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
     CHECK(wait_exit(&a)==ERROR_INVALID_DATA);
     dispose(&a);CHECK(a.faults==1 && !a.starts && !a.acks);
+
+    /* Without a broker the notification occupies slot one. Reuse the
+     * fixture only after the previous service has joined. */
+    initialize(&a);
+    CHECK(!frontend_base_service_stop(a.service));
+    CHECK(!frontend_base_service_start(a.notify,NULL,NULL,NULL,&ops,&a,&a.service));
+    attach(&a);CHECK(a.starts==1 && !a.faults);
+    dispose(&a);CHECK(a.stops==1);
 
     puts("PASS frontend-base service isolation release ordering fault authority and retained failed join");
     return 0;
