@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 static const uint64_t first_ticket = UINT64_C(0x100000001);
-static const uint64_t second_ticket = UINT64_C(0x200000002);
+static const uint64_t second_ticket = UINT64_C(0x200000001);
 static const USHORT reused_task = 0x1234;
 static HANDLE handler_started, handler_release, ticket_reopened;
 static volatile LONG handler_result, calls;
@@ -93,9 +93,12 @@ int main(int argc,char **argv)
     /* Both tickets resolve to the same guest identity. The starter must
      * reopen only its ticket, even if another close request is waiting. */
     InterlockedExchange(&handler_result, ERROR_CANCELLED);
-    if (W32TerminateTaskTicket(3) != ERROR_NOT_FOUND ||
+    if (W32TerminateTaskTicket(0) != ERROR_INVALID_PARAMETER ||
+        W32TerminateTaskTicket(3) != ERROR_NOT_FOUND ||
         W32TerminateTaskTicket(first_ticket) ||
         WaitForSingleObject(handler_started, 5000) != WAIT_OBJECT_0 ||
+        W32TerminateTaskTicket(3) != ERROR_NOT_FOUND ||
+        W32TerminateTaskTicket(first_ticket) != ERROR_BUSY ||
         W32TerminateTaskTicket(second_ticket) != ERROR_BUSY ||
         !SetEvent(handler_release) ||
         WaitForSingleObject(ticket_reopened, 5000) != WAIT_OBJECT_0 ||
@@ -110,7 +113,7 @@ int main(int argc,char **argv)
         return 3;
 
     if(argc>1) {
-        LONG old_calls;unsigned i;
+        LONG old_calls,i;
         (void)argv;
         cleanup_complete=CreateEventW(NULL,FALSE,FALSE,NULL);
         if(!cleanup_complete)return 4;

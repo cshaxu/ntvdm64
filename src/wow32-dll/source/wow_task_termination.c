@@ -2,12 +2,10 @@
 #include "wow32-dll/include/wow_task_termination.h"
 #include "common/base_srv/base_rpc_client.h"
 
-static INIT_ONCE wow_task_termination_once=INIT_ONCE_STATIC_INIT;
-static CRITICAL_SECTION wow_task_termination_lock;
 /* W32HungAppNotifyThread owns one source-global completion event and target
  * TDB slot.  USER invokes that registered handler serially; preserve that
  * condition at the project management ingress. */
-static uint64_t wow_task_termination_active;
+static volatile LONG wow_task_termination_busy;
 
 DWORD WINAPI W32HungAppNotifyThread(UINT htask);
 
@@ -27,28 +25,11 @@ static VOID CALLBACK wow_task_termination_wait_for_handler(PTP_CALLBACK_INSTANCE
     if(result!=WAIT_OBJECT_0)RaiseFailFastException(NULL,NULL,0);
     failed=!GetExitCodeThread(wait->handler,&handler_exit) || handler_exit==ERROR_CANCELLED;
     CloseHandle(wait->handler);
-    EnterCriticalSection(&wow_task_termination_lock);
-    if(wow_task_termination_active==wait->ticket)
-        wow_task_termination_active=0;
-    LeaveCriticalSection(&wow_task_termination_lock);
+    InterlockedExchange(&wow_task_termination_busy,0);
     /* A missing exit result is not proof of successful task closure. */
     if(failed)(void)OpenNtBaseClientFailWowTaskClose(wait->ticket);
     CloseThreadpoolWait(completion);
     HeapFree(GetProcessHeap(),0,wait);
-}
-
-static BOOL CALLBACK wow_task_termination_initialize(PINIT_ONCE once,
-    PVOID parameter,PVOID *context)
-{
-    (void)once;(void)parameter;(void)context;
-    InitializeCriticalSection(&wow_task_termination_lock);
-    return TRUE;
-}
-
-static BOOL wow_task_termination_ready(void)
-{
-    return InitOnceExecuteOnce(&wow_task_termination_once,
-        wow_task_termination_initialize,NULL,NULL);
 }
 
 DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
@@ -57,16 +38,10 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
     DWORD error;
     PTP_WAIT completion=NULL;
     wow_task_termination_wait *wait;
-    if(!ticket || !wow_task_termination_ready())return ERROR_INVALID_PARAMETER;
+    if(!ticket)return ERROR_INVALID_PARAMETER;
     error=OpenNtBaseClientFindWowTask(ticket,&htask);
     if(error)return error;
-    EnterCriticalSection(&wow_task_termination_lock);
-    if(wow_task_termination_active) {
-        LeaveCriticalSection(&wow_task_termination_lock);
-        return ERROR_BUSY;
-    }
-    wow_task_termination_active=ticket;
-    LeaveCriticalSection(&wow_task_termination_lock);
+    if(InterlockedCompareExchange(&wow_task_termination_busy,1,0))return ERROR_BUSY;
     wait=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*wait));
     if(!wait) { error=ERROR_NOT_ENOUGH_MEMORY;goto failed; }
     wait->ticket=ticket;
@@ -84,8 +59,6 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
 failed:
     if(completion)CloseThreadpoolWait(completion);
     if(wait)HeapFree(GetProcessHeap(),0,wait);
-    EnterCriticalSection(&wow_task_termination_lock);
-    if(wow_task_termination_active==ticket)wow_task_termination_active=0;
-    LeaveCriticalSection(&wow_task_termination_lock);
+    InterlockedExchange(&wow_task_termination_busy,0);
     return error;
 }

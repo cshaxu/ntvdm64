@@ -67,7 +67,7 @@ VOID WINAPI task_test_arm(PTP_WAIT,HANDLE,PFILETIME);
 #define GetExitCodeThread task_test_exit
 #define SetThreadpoolWait task_test_arm
 ]=])
-string(REPLACE "static INIT_ONCE" "${task_close_api}\nstatic INIT_ONCE" task_close_source "${task_close_source}")
+string(REPLACE "static volatile LONG wow_task_termination_busy" "${task_close_api}\nstatic volatile LONG wow_task_termination_busy" task_close_source "${task_close_source}")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/task-close-controlled.c" CONTENT "${task_close_source}" @ONLY)
 wow_unit(wow_task_close_controlled "${CMAKE_BINARY_DIR}/task-close-controlled.c" "${task_close_flags}")
 set_property(TARGET wow_task_close_controlled PROPERTY EXCLUDE_FROM_ALL TRUE)
