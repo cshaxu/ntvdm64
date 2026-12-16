@@ -25,6 +25,12 @@
 | Original Owner Request | Admit queue item 1 and execute performance repairs. |
 | Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
 
+## S5 acceptance result
+
+[Setup and installed consumer verification](../etc/evidence/t499-s5-consumers.md)
+passed on the S4 release. No production or installation changes. Capacity
+remains outside the approved scope. T499 awaits owner disposition.
+
 ## S4 Closure Record
 
 [Page transfer, DOS comparisons and Full](../etc/evidence/t499-s4-transfer.md).

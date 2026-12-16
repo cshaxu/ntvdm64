@@ -1,0 +1,216 @@
+{
+  "baseline": "aff24b38a",
+  "package": "7DCFAFE2-3F8E-4F33-A601-B8F166827024",
+  "bios": [
+    "tick=311996250 INIT OK",
+    "tick=311996421 drive=C bios=80 dx=0080 kind=0013 ax=0201 op=read lba=0 count=1 status=0 nodes=1 clusters=2",
+    "tick=311996421 drive=C bios=80 dx=0180 kind=0013 ax=0201 op=read lba=63 count=1 status=0 nodes=1 clusters=2",
+    "tick=311996437 drive=C bios=80 dx=0180 kind=0013 ax=0201 op=read lba=64 count=1 status=1 nodes=1 clusters=2",
+    "tick=311996437 drive=C bios=80 dx=0080 kind=0013 ax=0201 op=read lba=0 count=1 status=0 nodes=1 clusters=2"
+  ],
+  "biosProbe": "F22E2E33C055F7F1FA6E2C01584502C6AB3A85DAF060F005011FF37FAD13885D",
+  "systems": {
+    "95": {
+      "installed": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 0
+        },
+        "requests": 38,
+        "successes": 32,
+        "receiptSha256": "414CB401799722F94A390BA0D20CA34747A18025F2E61F785C06C745A582B333",
+        "unicodeDirectory": "LFN API \u4e2d\u6587",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      },
+      "guestInputs": [
+        {
+          "name": "WINDOWS/SYSTEM.DAT",
+          "sha256": "7F43E0C9FCB139FC72F84AE54DBAA72376CBDFE2FC63486915EC7376955955F9"
+        },
+        {
+          "name": "WINDOWS/USER.DAT",
+          "sha256": "03D73C098A4688106618DB0B45375699F4FAE165FB175D7283290C131E833CD5"
+        },
+        {
+          "name": "WINDOWS/SYSTEM.INI",
+          "sha256": "D1303E35DD472E27A5959A4299D0AC75FC7E5885DDE3F606E18E5EE3281725CD"
+        },
+        {
+          "name": "WINDOWS/WIN.INI",
+          "sha256": "1B54E06AA8F9719F9E65A412C0D4E8F9D8E7277DBD2084692531BC6490E2573E"
+        }
+      ],
+      "media": {
+        "files": 45,
+        "changedNames": [
+          "MINI1.CAB",
+          "PRECOPY1.CAB",
+          "PRECOPY2.CAB",
+          "WIN95_10.CAB"
+        ],
+        "sourceUnchanged": true,
+        "unrelatedPatchPreserved": true
+      },
+      "setupExe": "69624E5AD1FF869B3679716978C7AFBD85990B6191D30DD78A07192E0C9096E8",
+      "frameSha256": "4436AAB4E25FBE6932624545758D82F1CEB3E9F77BD038F1C7756E443EF53BCD",
+      "unpackedSample": [
+        "WININST0.400\\COMM.DRV",
+        "WININST0.400\\COMMDLG.DLL",
+        "WININST0.400\\DELTEMP.COM",
+        "WININST0.400\\DOSX.EXE",
+        "WININST0.400\\EXTRACT.EXE",
+        "WININST0.400\\FULLABC.EXE",
+        "WININST0.400\\GDI.EXE"
+      ]
+    },
+    "98": {
+      "installed": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 10
+        },
+        "requests": 21,
+        "successes": 18,
+        "receiptSha256": "0BD77FC0F70BACD280B613F0CBB04960CCFF81AF8F429D38972C609BB7A5DEE8",
+        "unicodeDirectory": "LFN API \u4e2d\u6587",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      },
+      "guestInputs": [
+        {
+          "name": "WINDOWS/SYSTEM.DAT",
+          "sha256": "03941488B13D4ACE2D1CA26DA43B484C717E95D93F74BCE647F1E874E01F5CF2"
+        },
+        {
+          "name": "WINDOWS/USER.DAT",
+          "sha256": "1E331242925D46076AD73E5A6519BF87E5A8C765C0FF740C34761631AE1B060C"
+        },
+        {
+          "name": "WINDOWS/SYSTEM.INI",
+          "sha256": "A8C2353A921C4705D09351CDDA853F31564A3711745429F2E6E390326161073A"
+        },
+        {
+          "name": "WINDOWS/WIN.INI",
+          "sha256": "AAD65254FE05878BFCFB9A6D0994EC72EE2593C08D1B81A8801AF7AB1F6DB8CF"
+        }
+      ],
+      "media": {
+        "files": 100,
+        "changedNames": [
+          "BASE5.CAB",
+          "BASE6.CAB",
+          "MINI1.CAB",
+          "PRECOPY2.CAB",
+          "PRECOPY3.CAB"
+        ],
+        "sourceUnchanged": true,
+        "unrelatedPatchPreserved": true
+      },
+      "setupExe": "54B76AB7BB35670D2C73E54C6751294FA60895E18D0E08B6D2874CD80FB4BC06",
+      "frameSha256": "0CB4CEC8E28659A0E92D3CC68763235062BA8258E943E78DB0A32CDB2A2B1182",
+      "unpackedSample": [
+        "WININST0.400\\COMM.DRV",
+        "WININST0.400\\COMMDLG.DLL",
+        "WININST0.400\\DELTEMP.COM",
+        "WININST0.400\\DOSX.EXE",
+        "WININST0.400\\EXTRACT.EXE",
+        "WININST0.400\\FULLABC.EXE",
+        "WININST0.400\\GDI.EXE"
+      ]
+    },
+    "me": {
+      "installed": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 90
+        },
+        "requests": 21,
+        "successes": 18,
+        "receiptSha256": "5A1619836B061A718FDEBA67DDC8902D86DD8EDCE446CC045155585ACBC184F8",
+        "unicodeDirectory": "LFN API \u4e2d\u6587",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      },
+      "guestInputs": [
+        {
+          "name": "WINDOWS/SYSTEM.DAT",
+          "sha256": "6B12366814BBA71762519878AC0B49F38D532AEAC5792E54E0AD961DF63AC4CA"
+        },
+        {
+          "name": "WINDOWS/USER.DAT",
+          "sha256": "84484EBDC9D6F4510584180284E8D872CF8ABD8A4A32AF221A003FD53C3E5A3E"
+        },
+        {
+          "name": "WINDOWS/SYSTEM.INI",
+          "sha256": "ACDCA77C366960F7E9DD8CC47345F167085D539B0AC19E8239C01EC5C62B5647"
+        },
+        {
+          "name": "WINDOWS/WIN.INI",
+          "sha256": "ECFA3F381BE98FF53D9F01682693FE00D833FD95C6072B0729584F513D04675C"
+        }
+      ],
+      "media": {
+        "files": 54,
+        "changedNames": [
+          "BASE2.CAB",
+          "MINI1.CAB",
+          "PRECOPY1.CAB"
+        ],
+        "sourceUnchanged": true,
+        "unrelatedPatchPreserved": true
+      },
+      "setupExe": "1A4A5FA5951FB49D62372AC7D97189EB8C7299DF85BD8BCFA7A5848F3B3E1C0D",
+      "frameSha256": "36A75296146B329401F9A7BDA3372F8B8466DB4627BB60240CAB899CC5F43CD9",
+      "unpackedSample": [
+        "CONFIG.WIN",
+        "SETUPLOG.TXT",
+        "temp",
+        "WINBOOT.INI",
+        "WININST0.400",
+        "WININST0.400\\1394.INF",
+        "WININST0.400\\61883.INF"
+      ]
+    }
+  },
+  "images": [
+    {
+      "name": "w9xcore.sys",
+      "sha256": "807C0EB2171CEECBB67F3B25A4153D494F6FB63852AADFD8CD211713B9191E46"
+    },
+    {
+      "name": "w9xcore.386",
+      "sha256": "31020C77B353BA7660453FCE4896E3162D5965F07EAF842631E11BD9489DD955"
+    },
+    {
+      "name": "W9XFAT.SYS",
+      "sha256": "4C17572F4D4F389C00ED0E0DABE56255296F8E9F09A007A771DC958E949DE0D4"
+    },
+    {
+      "name": "W9XFAT.DLL",
+      "sha256": "3E034784749D9D985D99668A12EAF4CB1CC39455C9CB2ACB152F77D55F4BFBB7"
+    },
+    {
+      "name": "w9xlfn.386",
+      "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+    },
+    {
+      "name": "W9XLFN.DLL",
+      "sha256": "A2CF29733F8B3C0D33DADD9D0F2A89C93D6CF3C975DF9FEE0AC301A9111D8886"
+    },
+    {
+      "name": "w9xtimer.386",
+      "sha256": "15D50A0A4D168C7B5E81BC382B8A406DA06CCB074D9D29F9DCCE38D5280654C1"
+    },
+    {
+      "name": "W9XTIMER.DLL",
+      "sha256": "A19ECDA99A0ED4DDBA82E4E9C83F891B7FD6874BECC9C61CFF20E12FB4B980FE"
+    }
+  ]
+}
