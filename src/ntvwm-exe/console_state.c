@@ -448,7 +448,7 @@ fail:
 }
 
 DWORD ntvwm_capture_read(ntvwm_capture *capture,DWORD offset,
-    CHAR_INFO *cells,DWORD capacity,SMALL_RECT *region,DWORD *count)
+    CHAR_INFO *cells,DWORD capacity,DWORD *count)
 {
     CONSOLE_SCREEN_BUFFER_INFOEX before={sizeof(before)},after={sizeof(after)};
     SMALL_RECT requested,actual;
@@ -457,7 +457,7 @@ DWORD ntvwm_capture_read(ntvwm_capture *capture,DWORD offset,
     if (!count) return ERROR_INVALID_PARAMETER;
     *count=0;
     if (!capture || !capture->buffer || capture->buffer==INVALID_HANDLE_VALUE ||
-        !cells || !capacity || !region) return ERROR_INVALID_PARAMETER;
+        !cells || !capacity) return ERROR_INVALID_PARAMETER;
     width=(DWORD)capture->info.dwSize.X;height=(DWORD)capture->info.dwSize.Y;
     if (!width || !height || width>32767 || height>32767) return ERROR_INVALID_DATA;
     if (offset>=width*height) return ERROR_NO_MORE_ITEMS;
@@ -488,7 +488,7 @@ DWORD ntvwm_capture_read(ntvwm_capture *capture,DWORD offset,
     if (!GetConsoleScreenBufferInfoEx(capture->buffer,&after)) return GetLastError();
     if (memcmp(&requested,&actual,sizeof(actual)) || !same_geometry(&before,&after))
         return ERROR_RETRY;
-    *region=actual;*count=columns*rows;
+    *count=columns*rows;
     return ERROR_SUCCESS;
 }
 

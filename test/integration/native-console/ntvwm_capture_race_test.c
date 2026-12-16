@@ -29,7 +29,7 @@ int wmain(int argc,WCHAR **argv)
             !SetConsoleScreenBufferSize(output,(COORD){80,300}) ||
             ntvwm_capture_begin_output(&capture,output)) {++failures;break;}
         injected=mode;
-        error=ntvwm_capture_read(&capture,80*200,cells,80,&rect,&count);
+        error=ntvwm_capture_read(&capture,80*200,cells,80,&count);
         fprintf(log,"case=%u error=%lu expected=%lu count=%lu\n",mode,error,expected,count);
         if(error!=expected || count!=(mode ? 0u : 80u))++failures;
         ntvwm_capture_end(&capture);

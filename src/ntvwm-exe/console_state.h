@@ -25,7 +25,7 @@ DWORD ntvwm_console_hide(HWND);
 /* Explicit process-local buffer; no HANDLE is serialized. */
 DWORD ntvwm_capture_begin_output(ntvwm_capture *,HANDLE);
 DWORD ntvwm_capture_read(ntvwm_capture *,DWORD offset,
-    CHAR_INFO *,DWORD capacity,SMALL_RECT *,DWORD *count);
+    CHAR_INFO *,DWORD capacity,DWORD *count);
 void ntvwm_capture_end(ntvwm_capture *);
 /* Apply the acknowledged screen to this worker's invisible Console carrier.
  * Visible presentation and its bitmap font remain entirely NTCON-owned. */

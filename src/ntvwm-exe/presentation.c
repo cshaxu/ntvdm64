@@ -7,9 +7,9 @@
 #include <string.h>
 #include <limits.h>
 static BOOL native_sample_same(const native_publication *left,SIZE_T left_bytes,
-    const native_publication *right,SIZE_T right_bytes)
+    const native_publication *right,SIZE_T right_bytes,
+    const CHAR_INFO *cells,SIZE_T cell_bytes,const BYTE *payload)
 {
-    SIZE_T data_bytes;
     if(!left || left_bytes!=right_bytes || left_bytes<sizeof(*left) ||
         left->total!=right->total || left->info.dwSize.X!=right->info.dwSize.X ||
         left->info.dwSize.Y!=right->info.dwSize.Y ||
@@ -25,8 +25,8 @@ static BOOL native_sample_same(const native_publication *left,SIZE_T left_bytes,
         left->title_read!=right->title_read ||
         memcmp(left->title,right->title,sizeof(left->title)) ||
         memcmp(&left->description,&right->description,sizeof(left->description)))return FALSE;
-    data_bytes=left_bytes-sizeof(*left);
-    return !memcmp(left+1,right+1,data_bytes);
+    return !memcmp(left+1,cells,cell_bytes) &&
+        !memcmp((const BYTE *)(left+1)+cell_bytes,payload,right->description.bytes);
 }
 static void native_sample_clear(ntvwm_presentation *client)
 {
@@ -140,26 +140,23 @@ DWORD ntvwm_presentation_input(ntvwm_presentation *client,HANDLE input,DWORD *ac
 DWORD ntvwm_presentation_capture(ntvwm_presentation *client,const console_text_style *font)
 {
     ntvwm_capture capture={0};CHAR_INFO *cells=NULL;BYTE *payload=NULL;
-    char title[CONSOLE_IO_TITLE_BYTES]={0};BOOL title_read=FALSE;
+    native_publication sample={0};
     console_video_description description={0};DWORD error,total,offset=0,count;
-    SMALL_RECT region;
     if(!client || !font)return ERROR_INVALID_PARAMETER;
     error=ntvwm_capture_begin(&capture);
     if(error)return error;
     SetLastError(ERROR_SUCCESS);
-    if(GetConsoleTitleA(title,sizeof(title)) || GetLastError()==ERROR_SUCCESS) {
-        title[sizeof(title)-1]=0;title_read=TRUE;
+    if(GetConsoleTitleA(sample.title,sizeof(sample.title)) || GetLastError()==ERROR_SUCCESS) {
+        sample.title[sizeof(sample.title)-1]=0;sample.title_read=TRUE;
     }
     total=(DWORD)capture.info.dwSize.X*(DWORD)capture.info.dwSize.Y;
-    if(!total || total>SIZE_MAX/sizeof(*cells)) { error=ERROR_ARITHMETIC_OVERFLOW;goto done; }
     cells=HeapAlloc(GetProcessHeap(),0,(SIZE_T)total*sizeof(*cells));
     if(!cells) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
     while(offset<total) {
         DWORD capacity=total-offset;
         if(capacity>4096)capacity=4096;
-        error=ntvwm_capture_read(&capture,offset,cells+offset,capacity,&region,&count);
+        error=ntvwm_capture_read(&capture,offset,cells+offset,capacity,&count);
         if(error)goto done;
-        if(!count || count>capacity) { error=ERROR_INVALID_DATA;goto done; }
         offset+=count;
     }
     EnterCriticalSection(&client->lock);
@@ -172,37 +169,37 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *client,const console_text_s
     if(error)goto done;
     {
         SIZE_T cell_bytes=(SIZE_T)total*sizeof(*cells),bytes;
-        native_publication *snapshot;BOOL queued=FALSE;
+        native_publication *snapshot;BOOL unchanged,deferred=FALSE;
         if(cell_bytes>SIZE_MAX-sizeof(*snapshot) ||
             description.bytes>SIZE_MAX-sizeof(*snapshot)-cell_bytes) {
             error=ERROR_ARITHMETIC_OVERFLOW;goto done;
         }
         bytes=sizeof(*snapshot)+cell_bytes+description.bytes;
-        snapshot=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,bytes);
+        sample.info=capture.info;sample.cursor=capture.cursor;
+        sample.description=description;sample.total=total;
+
+        /* Compare the complete sample before allocating its retained copy.
+         * Equal glyphs can still represent different Unicode cells. */
+        EnterCriticalSection(&client->lock);
+        unchanged=native_sample_same(client->captured,client->captured_bytes,
+            &sample,bytes,cells,cell_bytes,payload);
+        LeaveCriticalSection(&client->lock);
+        if(unchanged)goto done;
+
+        snapshot=HeapAlloc(GetProcessHeap(),0,bytes);
         if(!snapshot){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-        snapshot->info=capture.info;snapshot->cursor=capture.cursor;
-        snapshot->description=description;snapshot->total=total;
-        snapshot->title_read=title_read;memcpy(snapshot->title,title,sizeof(title));
+        memcpy(snapshot,&sample,sizeof(sample));
         memcpy(snapshot+1,cells,cell_bytes);
         memcpy((BYTE *)(snapshot+1)+cell_bytes,payload,description.bytes);
-        /* Do this classification at the producer. The shared publisher owns
-         * scheduling and copies every offered event; it cannot know whether a
-         * fresh hidden-Console sample represents a user-visible change. */
-        EnterCriticalSection(&client->lock);
-        queued=native_sample_same(client->captured,client->captured_bytes,snapshot,bytes);
-        LeaveCriticalSection(&client->lock);
-        if(!queued) {
-            BOOL deferred=FALSE;
-            error=worker_base_publication_offer(client->publisher,snapshot,bytes,&deferred);
-            if(!error && !deferred)error=worker_base_publication_commit(client->publisher,snapshot,bytes);
-            if(!error) {
-                EnterCriticalSection(&client->lock);
-                native_sample_clear(client);
-                client->captured=snapshot;client->captured_bytes=bytes;snapshot=NULL;
-                LeaveCriticalSection(&client->lock);
-            }
+        error=worker_base_publication_offer(client->publisher,snapshot,bytes,&deferred);
+        if(!error && !deferred)error=worker_base_publication_commit(client->publisher,snapshot,bytes);
+        if(error)HeapFree(GetProcessHeap(),0,snapshot);
+        else {
+            EnterCriticalSection(&client->lock);
+            native_sample_clear(client);
+            client->captured=snapshot;client->captured_bytes=bytes;
+            LeaveCriticalSection(&client->lock);
         }
-        if(snapshot)HeapFree(GetProcessHeap(),0,snapshot);
     }
 done:
     if(payload)HeapFree(GetProcessHeap(),0,payload);

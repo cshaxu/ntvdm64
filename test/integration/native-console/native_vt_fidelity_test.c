@@ -61,7 +61,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void
     CHECK(GetConsoleScreenBufferInfoEx(source,&info));
     region=(SMALL_RECT){0,0,79,24};CHECK(ReadConsoleOutputW(source,oracle,size,zero,&region));
     error=ntvwm_capture_begin_output(&capture,source);CHECK(error==0);if(error)goto done;
-    while(offset<2000){error=ntvwm_capture_read(&capture,offset,cells+offset,2000-offset,&region,&count);
+    while(offset<2000){error=ntvwm_capture_read(&capture,offset,cells+offset,2000-offset,&count);
         CHECK(error==0 && count>0);if(error||!count)goto done;offset+=count;}
     CHECK(!memcmp(cells,oracle,sizeof(cells)));
     CHECK(!memcmp(capture.info.ColorTable,info.ColorTable,sizeof(info.ColorTable)));

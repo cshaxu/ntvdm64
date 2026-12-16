@@ -144,7 +144,7 @@ static int attached_client(PCWSTR self)
 {
     ntvwm_capture capture={0};CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)};
     CONSOLE_CURSOR_INFO cursor={25,TRUE};CHAR_INFO cells[24],readback[24];
-    SMALL_RECT region;DWORD count=0,error=0,index,code=0;
+    DWORD count=0,error=0,index,code=0;
     HANDLE output=INVALID_HANDLE_VALUE,alternate=INVALID_HANDLE_VALUE,ready=NULL,finish=NULL;
     PROCESS_INFORMATION child={0};STARTUPINFOW startup={sizeof(startup)};
     SECURITY_ATTRIBUTES security={sizeof(security),NULL,TRUE};WCHAR command[1024];
@@ -161,15 +161,19 @@ static int attached_client(PCWSTR self)
     CHECK(ntvwm_cells_write(output,(DWORD)info.dwSize.X*3,cells,24)==0);
     CHECK(ntvwm_capture_begin(&capture)==0);
     CHECK(capture.info.dwCursorPosition.X==7 && capture.info.dwCursorPosition.Y==3);
-    CHECK(ntvwm_capture_read(&capture,(DWORD)info.dwSize.X*3,readback,24,&region,&count)==0);
+    CHECK(ntvwm_capture_read(&capture,(DWORD)info.dwSize.X*3,readback,24,&count)==0);
     CHECK(count==24 && !memcmp(cells,readback,sizeof(cells)));
+    CHECK(!ntvwm_capture_read(&capture,(DWORD)info.dwSize.X*3+1,readback,7,&count));
+    CHECK(count==7 && !memcmp(cells+1,readback,7*sizeof(*cells)));
+    CHECK(!ntvwm_capture_read(&capture,(DWORD)info.dwSize.X*info.dwSize.Y-1,readback,24,&count));
+    CHECK(count==1);
     /* Never silently accept a tile against geometry from an older capture. */
     {COORD enlarged=info.dwSize;++enlarged.Y;
         if(!SetConsoleScreenBufferSize(output,enlarged)) {
             error=0x80000000u|((DWORD)(USHORT)info.dwSize.Y<<16)|(GetLastError()&0xffffu);
             goto done;
         }
-        CHECK(ntvwm_capture_read(&capture,0,readback,24,&region,&count)==ERROR_RETRY);
+        CHECK(ntvwm_capture_read(&capture,0,readback,24,&count)==ERROR_RETRY);
         CHECK(count==0 && SetConsoleScreenBufferSize(output,info.dwSize));}
     ntvwm_capture_end(&capture);
     info.dwCursorPosition.X=info.dwSize.X;
@@ -187,7 +191,7 @@ static int attached_client(PCWSTR self)
     CHECK(alternate!=INVALID_HANDLE_VALUE && SetConsoleActiveScreenBuffer(alternate));
     CHECK(ntvwm_cells_write(alternate,0,cells,24)==0);
     CHECK(ntvwm_capture_begin(&capture)==0);
-    CHECK(ntvwm_capture_read(&capture,0,readback,24,&region,&count)==0);
+    CHECK(ntvwm_capture_read(&capture,0,readback,24,&count)==0);
     CHECK(count==24 && !memcmp(cells,readback,sizeof(cells)));
     ntvwm_capture_end(&capture);
     CHECK(SetConsoleActiveScreenBuffer(output));

@@ -472,6 +472,9 @@ static void run_case(unsigned mode)
                         CHECK(state.video.pixels[sizeof(console_text_style)]==glyph);
                         CHECK(!ntvwm_presentation_capture(endpoint,&font));
                         CHECK(WaitForSingleObject(state.publication_ack,80)==WAIT_TIMEOUT);
+                        CHECK(SetConsoleTitleW(L"Changed capture title"));
+                        CHECK(!ntvwm_presentation_capture(endpoint,&font));
+                        CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
                         CHECK(SetConsoleCursorPosition(buffer,(COORD){3,4}));
                         CHECK(!ntvwm_presentation_capture(endpoint,&font));
                         /* End must drain this pending cursor before barrier,
@@ -661,7 +664,7 @@ done:
             CHECK(state.returned[i].type==KEY_EVENT && state.returned[i].key_down==1 &&
                 state.returned[i].repeat==1 && state.returned[i].character==0x100+i);
     }
-    if(mode==11 && !physical)CHECK(state.video.published_serial==4 && state.video.pixels &&
+    if(mode==11 && !physical)CHECK(state.video.published_serial==5 && state.video.pixels &&
         state.video.pixels[sizeof(console_text_style)+2*(2*20+4)]=='N');
     if(mode==13) {
         CHECK(state.video.published_serial==1 && state.video.pixels);
