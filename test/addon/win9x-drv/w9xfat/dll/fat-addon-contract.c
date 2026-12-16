@@ -1,9 +1,15 @@
 /* Native contract checks for the test VDD; no guest execution or volume I/O. */
 #include <windows.h>
-static BOOL fail_enumeration;
+static BOOL fail_enumeration, fail_allocation;
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data);
+#include <wchar.h>
+static unsigned comparisons;
+#define _wcsicmp(a, b) (++comparisons, _wcsicmp(a, b))
+#define HeapAlloc(h, f, n) (fail_allocation ? NULL : HeapAlloc(h, f, n))
 #define FindNextFileW checked_find_next
 #include "../../../../../src/addon/win9x-drv/w9xfat/dll/w9xfat.c"
+#undef HeapAlloc
+#undef _wcsicmp
 #undef FindNextFileW
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data)
 {
@@ -47,6 +53,64 @@ static BYTE *__cdecl test_map(ULONG address, ULONG size, BYTE mode)
     return NULL;
 }
 
+static int check_index(void)
+{
+    SCAN *work = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*work));
+    WCHAR path[MAX_PATH];
+    unsigned probes = 0;
+    CHECK(work);
+    work->vacant = work->volume.node_count = 1;
+    for (unsigned i = 1; i < NFILES; ++i)
+    {
+        CHECK(swprintf_s(path, MAX_PATH, L"C:\\WINDOWS\\SYSTEM\\F%07u.DLL", i) > 0);
+        CHECK(scan_slot(work, path) == i);
+    }
+    CHECK(!scan_slot(work, L"C:\\FULL"));
+    for (unsigned i = NFILES - 1; i; --i)
+    {
+        CHECK(swprintf_s(path, MAX_PATH, L"c:\\windows\\system\\f%07u.dll", i) > 0);
+        CHECK(scan_slot(work, path) == i);
+    }
+    probes = comparisons;
+    CHECK(probes > NFILES && probes < 5 * NFILES);
+    HeapFree(GetProcessHeap(), 0, work);
+    printf("PASS: dense path index, collisions and case folding: %u comparisons\n", probes);
+    return 0;
+}
+
+static int check_capacity(VOLUME *v)
+{
+    VOLUME *before = HeapAlloc(GetProcessHeap(), 0, sizeof(*v));
+    TRANSFER t = {0};
+    WCHAR path[MAX_PATH];
+    HANDLE file;
+    CHECK(before);
+    memcpy(before, v, sizeof(*v));
+    CHECK(swprintf_s(path, MAX_PATH, L"%s\\LARGE.DAT", v->nodes[0].path) > 0);
+    file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+    CHECK(file != INVALID_HANDLE_VALUE);
+    CHECK(SetFilePointer(file, (CLUSTERS - 2) * CLUSTER_BYTES, NULL, FILE_BEGIN) != INVALID_SET_FILE_POINTER);
+    CHECK(SetEndOfFile(file));
+    CHECK(CloseHandle(file));
+    request = (REQUEST){0x13, 0x201, 0, 1, 0x80, 0, 0x200, 0};
+    FatDispatch();
+    CHECK(!request.status && !memcmp(mapped_buffer, v->mbr, 512));
+    t.buffer = 0x2000000;
+    t.count = 1;
+    t.lba = PART;
+    CHECK(transfer_sectors(v, &t) && !memcmp(mapped_buffer, v->vbr, 512));
+    t.count = 2;
+    CHECK(!transfer_sectors(v, &t));
+    t.count = 1;
+    t.lba = PART + 1;
+    CHECK(!transfer_sectors(v, &t) && !memcmp(v, before, sizeof(*v)));
+    CHECK(DeleteFileW(path));
+    CHECK(transfer_sectors(v, &t));
+    HeapFree(GetProcessHeap(), 0, before);
+    puts("PASS: independent boot sectors, capacity rejection, rollback and recovery");
+    return 0;
+}
+
 static int check_refresh(VOLUME *v)
 {
     WCHAR path[MAX_PATH];
@@ -80,9 +144,14 @@ static int check_refresh(VOLUME *v)
     CHECK(refresh(v));
     CHECK(!v->nodes[n].first && !v->nodes[n].last && !v->nodes[n].allocated);
     CHECK(!v->fat[first] && !v->owner[first]);
-    CHECK(DeleteFileW(path));
-    CHECK(refresh(v));
-    CHECK(!v->nodes[n].path[0]);
+    {
+        WCHAR renamed[MAX_PATH];
+        CHECK(swprintf_s(renamed, MAX_PATH, L"%s\\RENAMED.DAT", v->nodes[0].path) > 0);
+        CHECK(MoveFileW(path, renamed));
+        CHECK(refresh(v) && !v->nodes[n].path[0]);
+        CHECK(DeleteFileW(renamed));
+        CHECK(refresh(v));
+    }
     /* Repeated create/delete reuses both node slots and clusters. */
     for (pass = 0; pass < 3; pass++)
     {
@@ -100,6 +169,9 @@ static int check_refresh(VOLUME *v)
     before = HeapAlloc(GetProcessHeap(), 0, sizeof(*before));
     CHECK(before);
     memcpy(before, v, sizeof(*before));
+    fail_allocation = TRUE;
+    CHECK(!refresh(v) && !memcmp(v, before, sizeof(*v)));
+    fail_allocation = FALSE;
     fail_enumeration = TRUE;
     CHECK(!refresh(v));
     CHECK(!memcmp(v, before, sizeof(*v)));
@@ -165,6 +237,7 @@ int wmain(int argc, WCHAR **argv)
     if (argc == 2 && !wcscmp(argv[1], L"--unit"))
         return check_session();
     CHECK(argc == 2);
+    CHECK(check_index() == 0);
     g_find_first = FindFirstFileW;
     g_open = CreateFileW;
     v = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*v));
@@ -259,6 +332,10 @@ int wmain(int argc, WCHAR **argv)
     CHECK(request.status && request.ax == 2);
     request.bx = 0x10;
     fail_enumeration = TRUE;
+    FatDispatch();
+    CHECK(!request.status && !memcmp(mapped_buffer, v->vbr, 512));
+    request.ax = 2;
+    dword(packet, 1); /* Unlike the VBR, the FAT needs the live directory. */
     FatDispatch();
     CHECK(request.status && request.ax == 2);
     fail_enumeration = FALSE;
@@ -363,6 +440,7 @@ int wmain(int argc, WCHAR **argv)
     FatDispatch();
     CHECK(request.status != 0);
     CHECK(check_refresh(v) == 0);
+    CHECK(check_capacity(v) == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
          "session state; OEM names, Unicode paths, real file write/readback, private boot "
          "session state, rejected unsupported writes");

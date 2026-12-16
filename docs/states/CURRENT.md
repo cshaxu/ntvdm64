@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T499 S2** — W9XFAT lookup, refresh and boot sector performance.
+**Active: M0 T499 S3** — W9XLFN operation profiling.
 [T498 S13](../history/m0-t498-s13-full-stability.md) is complete. T498 has
 no active work and remains unclosed pending owner disposition.
 
@@ -10,22 +10,26 @@ no active work and remains unclosed pending owner disposition.
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S2, Ordinary Mode, main. |
+| Identifier Mode | M0 T499 S3, Ordinary Mode, main. |
 | Admission And Approval | Owner directed admission of queue 1 on 2026-12-16. |
 | Candidate Proposal | [FAT refresh, WinMe read and provider profiling](../proposals/proposal-w9xfat-volume-refresh-001.md) |
-| Objective | Remove quadratic lookup and redundant copies. Read private boot sectors regardless of directory capacity. |
+| Objective | Measure W9XLFN operations, conversions, filesystem calls and elapsed time. |
 | Non-goals | No SCANREG, registry, boot policy, original installation, physical disk or mirror edits. |
-| Reference Baseline | ad28b1b50 and reported c04b874ed, main only. |
-| Files And ABI Surface | W9XFAT DLL and SYS, native FAT contract and isolated measurement harness. Preserve BOP58 ABI. |
+| Reference Baseline | Published S2 W9XFAT and unchanged main W9XLFN. |
+| Files And ABI Surface | Read-only W9XLFN and worker interfaces. Isolated diagnostic builds only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [coding](../rules/CODING.md), [source](../etc/operations/policy/source-policy.md). |
-| Verification | x86 MSVC /O2 lookup and real transfers, small tree and Me comparison, failure control and rollback. Compare old/new samples and sectors, then run production delivery gates. |
-| Expected Markers | Comparison counts, raw timings, first failure, returned status, unchanged source. |
-| Asset Needs | Local toolchain, private mapped trees, read-only WinMe installation metadata. |
+| Verification | x86 controlled contract, positive and negative operations, isolated guest phases and uninstrumented controls. |
+| Expected Markers | Counts by operation, conversion direction, backend API and phase. Record incomplete coverage explicitly. |
+| Asset Needs | Local Ninja and ccache, owned workloads, published x86 guest worker and approved private Windows copies. |
 | Reporting Requirements | Separate controlled results from historical trace and later guest verification. |
 | Stop Conditions | Ambiguous ownership, unsafe disk access or host mirror changes outside admission. |
-| Exit Criteria | Native regression, controlled comparison, coherent delivery, integration, review, cleanup and remote verification. |
+| Exit Criteria | Reconcile operation costs and overhead, archive measurements, review, cleanup and remote verification. |
 | Original Owner Request | Admit queue item 1 and execute performance repairs. |
 | Similar-Issue Sweep | FAT directory and data requests, sibling volumes, W9XLFN and DEM. |
+
+## S2 Closure Record
+
+[Refresh, boot sectors and targeted verification](../etc/evidence/t499-s2-refresh.md).
 
 ## S1 Closure Record
 

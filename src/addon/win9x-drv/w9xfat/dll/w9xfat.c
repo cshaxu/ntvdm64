@@ -1,10 +1,12 @@
 /* Directory-backed FAT16 view through the existing BOP58 VDD ABI.
  * Guest filesystem operations use the worker provider; no native volume handles.
  * Unsupported allocation/metadata writes fail rather than pretending success. */
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+#include <wctype.h>
 #include <windows.h>
 #define NFILES 8192
 #define CLUSTERS 32236
@@ -46,13 +48,21 @@ typedef struct
 } NODE;
 typedef struct
 {
-    NODE nodes[NFILES];
-    unsigned node_count, next_cluster;
+    unsigned next_cluster;
     WORD fat[CLUSTERS];
     unsigned owner[CLUSTERS], ordinal[CLUSTERS];
     BYTE mbr[512], vbr[512];
-    unsigned letter, bios;
+    unsigned letter, bios, node_count;
+    NODE nodes[NFILES];
 } VOLUME;
+
+/* A refresh owns this index. Slot zero is the root and never a lookup hit. */
+typedef struct
+{
+    WORD slots[2 * NFILES];
+    unsigned vacant;
+    VOLUME volume;
+} SCAN;
 static VOLUME *volumes[26];
 static unsigned volume_count;
 static WCHAR log_path[MAX_PATH];
@@ -114,28 +124,41 @@ static BOOL short_name(const WIN32_FIND_DATAW *f, char out[11])
         out[0] = 0x05; /* FAT escape for a live name beginning with OEM E5. */
     return TRUE;
 }
-/* A surviving path takes precedence over any earlier empty slot. */
-static unsigned scan_slot(VOLUME *v, const WCHAR *path)
+/* Linear probing stays below half load. Use the same case folding as _wcsicmp. */
+static WORD *path_slot(SCAN *work, const WCHAR *path)
 {
-    unsigned slot = v->node_count;
-    for (unsigned i = 1; i < v->node_count; ++i)
-    {
-        if (!_wcsicmp(v->nodes[i].path, path))
-            return i;
-        if (!v->nodes[i].path[0] && slot == v->node_count)
-            slot = i;
-    }
-    if (slot == NFILES)
-        return 0;
-    if (slot == v->node_count)
-        ++v->node_count;
-    wcscpy_s(v->nodes[slot].path, MAX_PATH, path);
+    const WCHAR *p;
+    unsigned hash = 2166136261u;
+    WORD *slot;
+    for (p = path; *p; ++p)
+        hash = (hash ^ towlower(*p)) * 16777619u;
+    slot = &work->slots[hash % (2 * NFILES)];
+    while (*slot && _wcsicmp(work->volume.nodes[*slot].path, path))
+        slot = &work->slots[++hash % (2 * NFILES)];
     return slot;
 }
 
-static unsigned scan_entry(VOLUME *v, unsigned parent, const WIN32_FIND_DATAW *f,
+static unsigned scan_slot(SCAN *work, const WCHAR *path)
+{
+    VOLUME *v = &work->volume;
+    WORD *slot = path_slot(work, path);
+    if (*slot)
+        return *slot;
+    while (work->vacant < v->node_count && v->nodes[work->vacant].path[0])
+        ++work->vacant;
+    if (work->vacant == NFILES)
+        return 0;
+    *slot = (WORD)work->vacant++;
+    if (*slot == v->node_count)
+        ZeroMemory(&v->nodes[v->node_count++], sizeof(NODE));
+    wcscpy_s(v->nodes[*slot].path, MAX_PATH, path);
+    return *slot;
+}
+
+static unsigned scan_entry(SCAN *work, unsigned parent, const WIN32_FIND_DATAW *f,
                            const char name[11])
 {
+    VOLUME *v = &work->volume;
     WCHAR path[MAX_PATH];
     FILETIME local;
     unsigned i;
@@ -149,7 +172,7 @@ static unsigned scan_entry(VOLUME *v, unsigned parent, const WIN32_FIND_DATAW *f
         trace("SCAN name/size failure");
         return 0;
     }
-    i = scan_slot(v, path);
+    i = scan_slot(work, path);
     if (!i)
         return 0;
     node = &v->nodes[i];
@@ -165,7 +188,7 @@ static unsigned scan_entry(VOLUME *v, unsigned parent, const WIN32_FIND_DATAW *f
     return i;
 }
 
-static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
+static BOOL scan(SCAN *work, unsigned parent, unsigned depth)
 {
     WCHAR pattern[MAX_PATH];
     WIN32_FIND_DATAW f;
@@ -173,7 +196,7 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
     unsigned i;
     char name[11];
     BOOL ok = TRUE;
-    if (depth > 24 || swprintf_s(pattern, MAX_PATH, L"%s\\*", v->nodes[parent].path) < 0)
+    if (depth > 24 || swprintf_s(pattern, MAX_PATH, L"%s\\*", work->volume.nodes[parent].path) < 0)
         return FALSE;
     h = g_find_first(pattern, &f);
     if (h == INVALID_HANDLE_VALUE)
@@ -193,8 +216,8 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
         /* Omit names without a valid DOS name or an existing host 8.3 alias. */
         if (!short_name(&f, name))
             continue;
-        i = scan_entry(v, parent, &f, name);
-        if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(v, i, depth + 1)))
+        i = scan_entry(work, parent, &f, name);
+        if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(work, i, depth + 1)))
         {
             ok = FALSE;
             break;
@@ -274,22 +297,36 @@ static BOOL resize_chains(VOLUME *v)
 
 static BOOL refresh(VOLUME *v)
 {
-    VOLUME *candidate = HeapAlloc(GetProcessHeap(), 0, sizeof(*candidate));
+    SCAN *work = HeapAlloc(GetProcessHeap(), 0, sizeof(*work));
+    VOLUME *candidate;
     unsigned i;
     BOOL ok;
-    if (!candidate)
+    if (!work)
         return FALSE;
-    memcpy(candidate, v, sizeof(*candidate));
+    candidate = &work->volume;
+    ZeroMemory(work->slots, sizeof(work->slots));
+    work->vacant = 1;
+    candidate->node_count = v->node_count;
+    memcpy(candidate->nodes, v->nodes, v->node_count * sizeof(NODE));
     for (i = 0; i < candidate->node_count; i++)
     {
+        if (i && candidate->nodes[i].path[0])
+            *path_slot(work, candidate->nodes[i].path) = (WORD)i;
         candidate->nodes[i].live = FALSE;
         candidate->nodes[i].count = 0;
     }
     candidate->nodes[0].live = TRUE;
-    ok = scan(candidate, 0, 0) && candidate->nodes[0].count <= 512 && resize_chains(candidate);
-    if (ok)
-        memcpy(v, candidate, sizeof(*v));
-    HeapFree(GetProcessHeap(), 0, candidate);
+    ok = scan(work, 0, 0) && candidate->nodes[0].count <= 512;
+    /* An identical enumeration preserves all chains. File data is read live. */
+    if (ok && (candidate->node_count != v->node_count ||
+               memcmp(candidate->nodes, v->nodes, v->node_count * sizeof(NODE))))
+    {
+        memcpy(candidate, v, offsetof(VOLUME, node_count));
+        ok = resize_chains(candidate);
+        if (ok)
+            memcpy(v, candidate, offsetof(VOLUME, nodes) + candidate->node_count * sizeof(NODE));
+    }
+    HeapFree(GetProcessHeap(), 0, work);
     return ok;
 }
 static void entry(VOLUME *v, BYTE *p, unsigned n)
@@ -663,7 +700,10 @@ static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
 {
     BYTE block[512];
     if (!t->count || t->count > 127 || t->lba >= PART + TOTAL ||
-        t->count > PART + TOTAL - t->lba || !refresh(v))
+        t->count > PART + TOTAL - t->lba)
+        return FALSE;
+    /* Only standalone boot sectors are independent of directory capacity. */
+    if (!(t->count == 1 && (t->lba == 0 || t->lba == PART)) && !refresh(v))
         return FALSE;
     for (DWORD i = 0; i < t->count; ++i)
     {
