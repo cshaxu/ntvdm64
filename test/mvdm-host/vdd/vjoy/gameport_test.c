@@ -8,7 +8,7 @@
 extern JOY_DD_INPUT_DATA JoyData;
 extern BOOL bEnabled, bAttemptedInit, bDataValid;
 
-static const USHORT timer_counts[] = {91, 88, 73, 94};
+static const USHORT timer_counts[] = {91, 88, 73, 94, 0, 0, 0, 0};
 static unsigned timer_reads, timer_writes, invalid_calls;
 
 BOOL VDDInstallIOHook(HANDLE module, WORD count, PVDD_IO_PORTRANGE ports,
@@ -80,6 +80,15 @@ int main(void)
     JoyData.YTime = JoyData.TTime = 0;
     JoystickPortWrite(JOYSTICK_PORT, 0);
     CHECK(read_gameport() == 0xae && timer_reads == 4 && timer_writes == 4);
+
+    /* Tied axes retain X, Y, Z, T ordering. No timer access after T. */
+    JoyData.XTime = JoyData.YTime = JoyData.ZTime = JoyData.TTime = 1;
+    JoystickPortWrite(JOYSTICK_PORT, 0);
+    CHECK(read_gameport() == 0xae);
+    CHECK(read_gameport() == 0xac);
+    CHECK(read_gameport() == 0xa8);
+    CHECK(read_gameport() == 0xa0 && timer_reads == 6 && timer_writes == 8);
+    CHECK(read_gameport() == 0xa0 && timer_reads == 6 && timer_writes == 8);
     CHECK(invalid_calls == 0);
     puts("VJOY_GAMEPORT_PASS");
     return 0;
