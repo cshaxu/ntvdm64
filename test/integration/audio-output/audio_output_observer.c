@@ -1,12 +1,14 @@
 /* Test-only render-loopback witness. Retain spectral metrics, never audio data.
- * Observe the default render endpoint; recognize 500Hz then 1000Hz windows.
- * This is an endpoint witness, not proof of physical speakers or process isolation.
+ * Use the default endpoint's mix format. Only the fixture process tree
+ * supplies samples so unrelated playback cannot mask or satisfy a tone.
  */
 #define COBJMACROS
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
+#include <audioclientactivationparams.h>
+#include <stdlib.h>
 #include <mmreg.h>
 #include <mmsystem.h>
 #include <ks.h>
@@ -40,6 +42,65 @@ static const GUID capture_iid={0xc8adbd64,0xe71e,0x48a0,{0xa4,0xde,0x18,0x5c,0x3
 static const GUID pcm_format={STATIC_KSDATAFORMAT_SUBTYPE_PCM};
 static const GUID float_format={STATIC_KSDATAFORMAT_SUBTYPE_IEEE_FLOAT};
 
+/* One activation per observer process. The callback has static lifetime. */
+
+typedef IActivateAudioInterfaceCompletionHandler Completion;
+static HANDLE activation;
+
+static HRESULT STDMETHODCALLTYPE query(Completion *self, REFIID iid, void **value)
+{
+    static const GUID callback = {0x41D949AB,0x9862,0x444A,{0x80,0xF6,0xC2,0x61,0x33,0x4D,0xA5,0xEB}};
+    if (!IsEqualIID(iid,&IID_IUnknown) && !IsEqualIID(iid,&callback) && !IsEqualIID(iid,&IID_IAgileObject)) {
+        *value=NULL;
+        return E_NOINTERFACE;
+    }
+    *value=self;
+    return S_OK;
+}
+static ULONG STDMETHODCALLTYPE lifetime(Completion *self) { (void)self; return 1; }
+
+static HRESULT STDMETHODCALLTYPE complete(Completion *self,IActivateAudioInterfaceAsyncOperation *operation)
+{
+    (void)self; (void)operation;
+    SetEvent(activation);
+    return S_OK;
+}
+
+static HRESULT process_capture(DWORD pid, IAudioClient **client)
+{
+    static IActivateAudioInterfaceCompletionHandlerVtbl methods={query,lifetime,lifetime,complete};
+    static Completion callback={&methods};
+    AUDIOCLIENT_ACTIVATION_PARAMS params={0};
+    PROPVARIANT input={0};
+    IActivateAudioInterfaceAsyncOperation *operation=NULL;
+    IUnknown *object=NULL;
+    HRESULT hr,status=E_FAIL;
+    params.ActivationType=AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK;
+    params.ProcessLoopbackParams.TargetProcessId=pid;
+    params.ProcessLoopbackParams.ProcessLoopbackMode=PROCESS_LOOPBACK_MODE_INCLUDE_TARGET_PROCESS_TREE;
+    input.vt=VT_BLOB;
+    input.blob.cbSize=sizeof(params);
+    input.blob.pBlobData=(BYTE *)&params;
+    activation=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!activation) return HRESULT_FROM_WIN32(GetLastError());
+    hr=ActivateAudioInterfaceAsync(VIRTUAL_AUDIO_DEVICE_PROCESS_LOOPBACK,&client_iid,&input,&callback,&operation);
+    if(SUCCEEDED(hr)) {
+        /* The caller's existing process deadline covers SDK activation. */
+        if(WaitForSingleObject(activation,INFINITE)==WAIT_OBJECT_0)
+            hr=IActivateAudioInterfaceAsyncOperation_GetActivateResult(operation,&status,&object);
+        else
+            hr=HRESULT_FROM_WIN32(GetLastError());
+        IActivateAudioInterfaceAsyncOperation_Release(operation);
+        if(SUCCEEDED(hr)) hr=status;
+        if(SUCCEEDED(hr)) {
+            hr=IUnknown_QueryInterface(object,&client_iid,(void **)client);
+            IUnknown_Release(object);
+        }
+    }
+    CloseHandle(activation);
+    return hr;
+}
+
 static double sample(const BYTE *p, WORD bits, BOOL floating)
 {
     if (floating) { float v; memcpy(&v,p,4); return v; }
@@ -71,7 +132,17 @@ int wmain(int argc, wchar_t **argv)
     unsigned midi_step=0;
     ULONGLONG midi_start=0;
     int result=1;
-    if(argc!=2 && (argc!=3 || wcscmp(argv[2],L"--midi-control"))) return 2;
+    DWORD pid;
+    BOOL control;
+    if(argc!=3) return 2;
+    control=!wcscmp(argv[2],L"--midi-control");
+    if(control) pid=GetCurrentProcessId();
+    else {
+        wchar_t *end;
+        pid=wcstoul(argv[2],&end,10);
+        if(!pid || *end) return 2;
+    }
+    setvbuf(stdout,NULL,_IONBF,0);
     hr=CoInitializeEx(NULL,COINIT_MULTITHREADED);
     if(FAILED(hr)) goto done;
     initialized=TRUE;
@@ -102,6 +173,11 @@ int wmain(int argc, wchar_t **argv)
     window=format->nSamplesPerSec/10;
     values=CoTaskMemAlloc((size_t)window*sizeof(*values));
     if(!values) {hr=E_OUTOFMEMORY;goto done;}
+    IAudioClient_Release(client);
+    client=NULL;
+    hr=process_capture(pid,&client);
+    if(FAILED(hr)) goto done;
+    printf("audio-process-tree pid=%lu\n",pid);
     hr=IAudioClient_Initialize(client,AUDCLNT_SHAREMODE_SHARED,
         AUDCLNT_STREAMFLAGS_LOOPBACK,1000000,0,format,NULL);
     if(FAILED(hr)) goto done;
@@ -116,9 +192,9 @@ int wmain(int argc, wchar_t **argv)
     fclose(ready); ready=NULL;
     /* Optional native control uses the same messages as midi_tones.asm. It
      * calibrates the observer/synth contract, never substitutes for guest MCI. */
-    if(argc==3) {
+    if(control) {
         static const DWORD setup[]={0x0065b0,0x0064b0,0x0206b0,0x0026b0,
-                                   0x7f07b0,0x7f0bb0,0x0050c0,0x4334e0};
+                                   0x7f07b0,0x7f0bb0,0x004fc0,0x4600e0};
         if(midiOutOpen(&midi,MIDI_MAPPER,0,0,CALLBACK_NULL)!=MMSYSERR_NOERROR) {
             hr=E_FAIL; goto done;
         }

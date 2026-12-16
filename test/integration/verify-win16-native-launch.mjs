@@ -55,7 +55,7 @@ try {
             'Original WINOLDAP chain failed');
         const observed = fs.readFileSync(log, 'utf8');
         assert(/^result=exited\r?$/m.test(observed) && /^exit=0x00000000\r?$/m.test(observed), 'Guest did not retire normally');
-    }, { retireOwnedUsers: true });
+    }, { freshPackageIdentity: true, retireOwnedUsers: true });
     fs.writeFileSync(path.join(out, 'result.txt'), 'PASS original WINOLDAP launch, native output and module retirement\n');
     fs.writeFileSync(path.join(out, 'result.exit'), '0\n');
 } catch (error) {

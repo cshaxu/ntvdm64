@@ -54,5 +54,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         .map(name => fs.readFileSync(path.join(folder, name), 'utf8')).join('\n');
     assert.match(snapshots, /^\[\d+\] S40-NATIVE-RETURN-OK\r?$/m);
     assert.match(snapshots, /bytes total conventional memory/i);
-});
+}, { freshPackageIdentity: true });
 console.log('PASS modern EDIT screen and Ctrl+Q, CMD echo, DOS MEM and original COMMAND exit 1');

@@ -1,0 +1,1297 @@
+{
+  "base": "c04b874ed",
+  "files": 6059,
+  "freezeSha256": "8ba82079ce4292baac42983b5c3804a4a200a5a095776a019b3c231af14799bd",
+  "package": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "B27742DF6027376B390A21D07E286F990ADDF2BB071680B1AE243F7E2A8F62AE",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "AC75834FDF023276D823DBF2A72CB6EB5DF5F79157D39C71808D36452DC72347"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "BE38155E979D141C6F9D1EEC94EF08CC6A9B7DD0327FB10B32C6F0AA5E0F35F1",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "A7649C80098D6DF93D3CE9EDF2BCFB8A4833FC31EAA532486288D26D52CC366A"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "D7904C2C9FC00A9CF22396918A1AB38C0B7FCDCD30F0085CEDDF14F663E585A3",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "5F8AB837C6EF1B92FA4F6E2E53F14EC85539D0402EEAB8A6E4A90EFEE1395932"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "30CBC77A87CA527BD15CDEF29944A07526154D618B29C301A2F7919F423A3908",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "3A753F1BF94BCAC64A03388B794A1F51872EACE6D103C03DA0B162D4AF728392"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "16001E83F636096FC8D4CBD4E4860B6BCB639E0AAEFA5A95CF32BEE0432FE9F9",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "366F213B5E5C08B5F91E5737F7EB82C7269ACAFC9815CF02AF35420016ADCC7E"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "EC62186FAC3913F9EE01B71FFA1F42ECC244A4254A4974EEDBF89B4CEC311552",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "21833FB0C67AAE4FBEAEF684A1F7252CC19079154418BC6266F12F6FFDC67087"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "CAFBDD0C4D7BBF6768259E371029B2CB2792DEB5B1CFCBCF09CC052E86BCDFC6",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "87FE0260EE87F326688E6D05C4FD64655D3728836B45D3203CA94B322E49B736"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "9869D0D3BF5EE4A2109D26B18BD0926A350E197E0E9A77DDE8BDF6E424BE081E",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "D487736F2BED1319D17FC10A9E5FBF4035A652317B97C0DA021EF426EDD258BA"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "988211026F85A9344A4FC5C99CBEF7F6B1340F0986E2DC33395CDA93EC06B0FE",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "B29A9CEFFBC8DEDAFADBF29123E84D5F7F1FE431AC419B193E4F7BBA31881286"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "F8E3BB037D986362102172966BB39E0388156D9DF76D1B6CFED8DA40DDA96000",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "F4D02A4F597613C713B79CBBAC0A67EB1C42479ADCDAA52F1490A2CA1757E5E3"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "8076974BD973FC9C476CDEB002DBACC3EB3CD4CB84874C2AC1302790B4B6812D",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "4034AE3A2EEA1B014A551BD66946399E964A762280B22661ABE23FBBDB477A1F"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "74C3A72287D15FB5441AE3D7315407781D595DBD14FFDD600B1AC56C67FF84CD",
+      "Machine": 332,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "31CEB7A118373DF4EAB73C92F7D9E4F147A8B4CE340DFA1B5E95DBC2CE446B0E"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "984481EB11906E2DA00EE9FEC3856DED615541CC6C18D6C93F26302D2C8CDD96",
+      "Machine": 34404,
+      "PackageId": "CE061DA4-0C5B-466E-A27A-9C0B893365A5",
+      "InputSha256": "F8BA186B7CB5B45D40F86097189BBDD392719771C455C8BC958D13B7039390D3"
+    }
+  ],
+  "units": {
+    "passed": true,
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "elapsedMs": 269567,
+    "buildMs": 224465,
+    "executionMs": 148483,
+    "count": 1076,
+    "outside": 200,
+    "sha256": "9e4ef6ef9d98104d7fd8cf9f3b89ca1382d439812116f5318d3e231b7195c5e4"
+  },
+  "tools": {
+    "assets\\release\\KRNLEXEC.SYS": "1aab3245fdfb6af9c9bb1ca8b7b89bde3ab7d8ed08eadc49bf0c4763f2dd2bc9",
+    "assets\\release\\SFTCON.SYS": "bd2a21d22e12294ee21990752347c18201dfebc3fa771c29243e99d6b457ae4d",
+    "assets\\release\\W9XFAT.SYS": "4c17572f4d4f389c00ed0e0dabe56255296f8e9f09a007a771dc958e949de0d4",
+    "assets\\release\\addon-manifest.json": "c182ee9cee3c39ca2f50525f27adf69c2dd0be8eefc073dc25791780617943cb",
+    "assets\\release\\insignia.386": "bb964d70fc5ffbe65466e597d0180c614b75fa7a604523cf5f8bc60cb3c3613b",
+    "assets\\release\\mltitask.386": "e73c6d396a2adff292658d1d619f3131106f68b9b49e7e761e52c680007caecc",
+    "assets\\release\\w9xcore.386": "31020c77b353ba7660453fce4896e3162d5965f07eaf842631e11bd9489dd955",
+    "assets\\release\\w9xcore.sys": "807c0eb2171ceecbb67f3b25a4153d494f6fb63852aadfd8cd211713b9191e46",
+    "assets\\release\\w9xlfn.386": "443d6c3b70f8b904f1d3748cd36c68a6d1a236a37d625401e376fed37c60b21d",
+    "assets\\release\\w9xtimer.386": "15d50a0a4d168c7b5e81bc382b8a406da06ccb074d9d29f9dcce38d5280654c1",
+    "build\\.ninja\\fixtures-x64\\NOIOLIFE.exe": "363ddd65d869842165c5159ead736eb6496a9229da8da4dd43f49d476c35db32",
+    "build\\.ninja\\fixtures-x64\\audio-output-observer.exe": "301492ad5c382a7cf9df1a39ff057d634e156c7348a1cacb26d39f090378670e",
+    "build\\.ninja\\fixtures-x64\\console-startup-observer.exe": "a56ebd01d8d24968c8e4ab2ae6002fcc57b0284aa4059275f207175fc65c64f1",
+    "build\\.ninja\\fixtures-x64\\terminal-observer.exe": "4c77cdd8997c2cf4b7076d6e54c364cecc00c50b2060d025fc0d6f5da05b41ac",
+    "build\\.ninja\\fixtures-x64\\worker-window-snapshot.exe": "ae4610267fbe68325ab189603dec8e654ca276d30113bb8727a28bcbd4bbf80a"
+  },
+  "attempts": [
+    {
+      "name": "run1",
+      "wallMs": 567320,
+      "preparationMs": 23162,
+      "targeted": [],
+      "passed": 28,
+      "gateMsPerWallMs": 2.411,
+      "timingsSha256": "4223df904b3f62071e4d340db689dc82290dce1db352f83eb586d180709dbdbd",
+      "gates": [
+        ["guest-media", "passed", 34347, 14426, 0],
+        ["console-input-batch", "passed", 42463, 8475, 151],
+        ["ntvdm-export-ordinals", "passed", 51089, 703, 236],
+        ["native-monitor", "passed", 42514, 12969, 0],
+        ["rpc", "passed", 52029, 23231, 165],
+        ["ntvdmd-live", "passed", 55485, 28790, 0],
+        ["native-gui", "passed", 75426, 21493, 143],
+        ["version-negatives", "passed", 97063, 2056, 147],
+        ["guest-audio", "passed", 48826, 54116, 0],
+        ["wow-frontiers", "passed", 42410, 69007, 155],
+        ["strict-dir", "passed", 99267, 12457, 184],
+        ["modern-edit-return", "failed", 111908, 1941, 211],
+        ["dos-install-drivers", "passed", 84275, 50163, 0],
+        ["win30-enhanced", "passed", 48778, 103896, 0],
+        ["dos-redirector-netapi", "passed", 134439, 20770, 0],
+        ["Console-17", "passed", 111572, 51372, 164],
+        ["dos-vdd-devices", "passed", 155210, 24732, 0],
+        ["patch-relocation", "passed", 179943, 17651, 0],
+        ["Window-17", "passed", 163110, 50125, 140],
+        ["mixed-batch-hooks", "passed", 197596, 29445, 0],
+        ["win31-desktop-audio", "passed", 102943, 129359, 0],
+        ["win31-standard", "passed", 152678, 82064, 0],
+        ["wow-native-launch", "passed", 227042, 17277, 0],
+        ["wow-sol-options", "passed", 244319, 18245, 0],
+        ["w9xcore-sys-version", "passed", 234743, 103472, 0],
+        ["w9xcore-sys-xms", "passed", 338216, 25941, 0],
+        ["win95-desktop-audio", "passed", 232303, 190536, 0],
+        ["w9xfat", "passed", 364158, 184718, 0],
+        ["guest-lfn", "passed", 548877, 18260, 0]
+      ],
+      "freeze": null,
+      "failures": [
+        "modern-edit-return"
+      ]
+    },
+    {
+      "name": "focused",
+      "wallMs": 143009,
+      "preparationMs": 5723,
+      "targeted": [
+        "modern-edit-return",
+        "cooked-return",
+        "rapid-relaunch",
+        "interactive-relaunch",
+        "session-isolation",
+        "retirement-wiring",
+        "keyb-tsr-exit",
+        "nested-window-handoff",
+        "dos4gw-nesticle"
+      ],
+      "passed": 5,
+      "gateMsPerWallMs": 0.89,
+      "timingsSha256": "d648d964e5f482aea37ace47da7593ed069d112d6c71eabe9d6468695de1268c",
+      "gates": [
+        ["modern-edit-return", "passed", 14733, 42901, 135],
+        ["cooked-return", "passed", 57770, 40184, 167],
+        ["rapid-relaunch", "passed", 98122, 4765, 148],
+        ["interactive-relaunch", "passed", 103036, 8072, 158],
+        ["session-isolation", "passed", 111267, 10363, 146],
+        ["retirement-wiring", "failed", 121777, 20937, 135]
+      ]
+    },
+    {
+      "name": "retire",
+      "wallMs": 92201,
+      "preparationMs": 4,
+      "targeted": [
+        "retirement-wiring",
+        "keyb-tsr-exit",
+        "nested-window-handoff",
+        "dos4gw-nesticle"
+      ],
+      "passed": 4,
+      "gateMsPerWallMs": 0.887,
+      "timingsSha256": "0ed8cc841e3d5a4a9a75917fcb4ee75df18d339e08ac94f6247c370e69bb5004",
+      "gates": [
+        ["retirement-wiring", "passed", 9244, 36138, 147],
+        ["keyb-tsr-exit", "passed", 45530, 8554, 156],
+        ["nested-window-handoff", "passed", 54240, 8886, 162],
+        ["dos4gw-nesticle", "passed", 63289, 28220, 157]
+      ]
+    },
+    {
+      "name": "audioCheck",
+      "wallMs": 82118,
+      "preparationMs": 2,
+      "targeted": [
+        "guest-audio",
+        "win31-desktop-audio",
+        "win95-desktop-audio"
+      ],
+      "passed": 0,
+      "gateMsPerWallMs": 0.895,
+      "timingsSha256": "e8c989299d0f29e008cd5b2790b52123850aeaa92bd589cf65c2f922a3d2d105",
+      "gates": [
+        ["guest-audio", "failed", 8449, 73498, 0]
+      ]
+    },
+    {
+      "name": "bound",
+      "wallMs": 387328,
+      "preparationMs": 4,
+      "targeted": [
+        "guest-audio",
+        "win31-desktop-audio",
+        "win95-desktop-audio"
+      ],
+      "passed": 3,
+      "gateMsPerWallMs": 0.977,
+      "timingsSha256": "e344df9373297837af3487c7e6e1a0eb7dca07086a1b679f066d0b01033cabde",
+      "gates": [
+        ["guest-audio", "passed", 8474, 47507, 0],
+        ["win31-desktop-audio", "passed", 55982, 127218, 0],
+        ["win95-desktop-audio", "passed", 183202, 203612, 0]
+      ]
+    },
+    {
+      "name": "q1",
+      "wallMs": 627829,
+      "preparationMs": 29999,
+      "targeted": [],
+      "passed": 37,
+      "gateMsPerWallMs": 2.731,
+      "timingsSha256": "7206813dc42705f5d0040ab24cf4854b25edcda50ff147aa82447275026d4795",
+      "gates": [
+        ["guest-media", "passed", 41953, 14312, 0],
+        ["console-input-batch", "passed", 50453, 7657, 154],
+        ["ntvdm-export-ordinals", "passed", 58264, 661, 162],
+        ["native-monitor", "passed", 50503, 12442, 0],
+        ["rpc", "passed", 59088, 22099, 187],
+        ["ntvdmd-live", "passed", 62946, 27619, 0],
+        ["native-gui", "passed", 81375, 21840, 177],
+        ["version-negatives", "passed", 103393, 2173, 164],
+        ["guest-audio", "passed", 56322, 51892, 0],
+        ["strict-dir", "passed", 105731, 12662, 179],
+        ["wow-frontiers", "passed", 50405, 68572, 197],
+        ["dos-install-drivers", "passed", 90566, 55304, 0],
+        ["modern-edit-return", "passed", 118573, 48295, 185],
+        ["win30-enhanced", "passed", 56271, 112167, 0],
+        ["dos-redirector-netapi", "passed", 145871, 23405, 0],
+        ["Console-17", "passed", 119175, 55318, 174],
+        ["dos-vdd-devices", "passed", 169277, 32914, 0],
+        ["cooked-return", "passed", 167055, 40725, 205],
+        ["rapid-relaunch", "passed", 207986, 6230, 157],
+        ["patch-relocation", "passed", 202191, 20055, 0],
+        ["interactive-relaunch", "passed", 214373, 8349, 276],
+        ["Window-17", "passed", 174668, 53828, 172],
+        ["session-isolation", "passed", 222999, 11043, 153],
+        ["win31-desktop-audio", "passed", 108216, 146100, 0],
+        ["mixed-batch-hooks", "passed", 222247, 35418, 0],
+        ["win31-standard", "passed", 168442, 99933, 0],
+        ["retirement-wiring", "passed", 234196, 35221, 225],
+        ["keyb-tsr-exit", "passed", 269642, 9513, 178],
+        ["wow-native-launch", "passed", 257667, 23281, 0],
+        ["nested-window-handoff", "passed", 279334, 9994, 247],
+        ["wow-sol-options", "passed", 280949, 26374, 0],
+        ["dos4gw-nesticle", "passed", 289577, 31978, 167],
+        ["w9xcore-sys-version", "passed", 268376, 129550, 0],
+        ["w9xcore-sys-xms", "passed", 397928, 30261, 0],
+        ["win95-desktop-audio", "passed", 254316, 228174, 0],
+        ["w9xfat", "passed", 428190, 181351, 0],
+        ["guest-lfn", "passed", 609541, 17831, 0]
+      ],
+      "freeze": "42d6c76e9527e3e350400e866d70ae13bac28c69233850535c2fcab3f285e2a6",
+      "failures": []
+    },
+    {
+      "name": "q2",
+      "wallMs": 634213,
+      "preparationMs": 24953,
+      "targeted": [],
+      "passed": 35,
+      "gateMsPerWallMs": 2.632,
+      "timingsSha256": "23745f8f3d3592af97c4f42ee77568548884f074ed42fa7dc5f12335cbf80775",
+      "gates": [
+        ["guest-media", "passed", 36658, 14174, 0],
+        ["console-input-batch", "passed", 44699, 7946, 211],
+        ["ntvdm-export-ordinals", "passed", 52857, 723, 179],
+        ["native-monitor", "passed", 44749, 13143, 0],
+        ["rpc", "passed", 53759, 23189, 172],
+        ["ntvdmd-live", "passed", 57893, 31625, 0],
+        ["native-gui", "passed", 77121, 23461, 160],
+        ["version-negatives", "passed", 100743, 1994, 243],
+        ["guest-audio", "passed", 50889, 57472, 0],
+        ["wow-frontiers", "passed", 44647, 68241, 157],
+        ["strict-dir", "passed", 102981, 12527, 146],
+        ["dos-install-drivers", "passed", 89519, 54224, 0],
+        ["modern-edit-return", "passed", 115655, 45620, 174],
+        ["dos-redirector-netapi", "passed", 143744, 22314, 0],
+        ["Console-17", "passed", 113045, 55240, 147],
+        ["win30-enhanced", "passed", 50837, 123387, 0],
+        ["dos-vdd-devices", "passed", 166058, 24941, 0],
+        ["cooked-return", "passed", 161449, 40498, 151],
+        ["rapid-relaunch", "passed", 202099, 5452, 187],
+        ["patch-relocation", "passed", 191000, 17986, 0],
+        ["interactive-relaunch", "passed", 207739, 8373, 162],
+        ["Window-17", "passed", 168433, 51795, 159],
+        ["session-isolation", "passed", 216274, 10961, 151],
+        ["mixed-batch-hooks", "passed", 208987, 30169, 0],
+        ["win31-desktop-audio", "passed", 108362, 135006, 0],
+        ["win31-standard", "passed", 174228, 85482, 0],
+        ["wow-native-launch", "passed", 239156, 20682, 0],
+        ["retirement-wiring", "passed", 227387, 33242, 163],
+        ["keyb-tsr-exit", "passed", 260792, 8699, 188],
+        ["nested-window-handoff", "passed", 269680, 9470, 148],
+        ["wow-sol-options", "passed", 259838, 22206, 0],
+        ["dos4gw-nesticle", "passed", 279299, 27596, 192],
+        ["w9xcore-sys-version", "passed", 259711, 111908, 0],
+        ["w9xcore-sys-xms", "passed", 371620, 30093, 0],
+        ["win95-desktop-audio", "passed", 243370, 207213, 0],
+        ["w9xfat", "failed", 401714, 232299, 0]
+      ],
+      "freeze": "42d6c76e9527e3e350400e866d70ae13bac28c69233850535c2fcab3f285e2a6",
+      "failures": [
+        "w9xfat"
+      ]
+    },
+    {
+      "name": "tray",
+      "wallMs": 199796,
+      "preparationMs": 4,
+      "targeted": [
+        "w9xfat"
+      ],
+      "passed": 1,
+      "gateMsPerWallMs": 0.951,
+      "timingsSha256": "aff0bcfce2fc40b2f836755b20fff902cbf060a7134a584f67e56fbdecaaff59",
+      "gates": [
+        ["w9xfat", "passed", 9297, 189936, 0]
+      ]
+    },
+    {
+      "name": "responsive",
+      "wallMs": 254964,
+      "preparationMs": 3,
+      "targeted": [
+        "w9xfat"
+      ],
+      "passed": 0,
+      "gateMsPerWallMs": 0.962,
+      "timingsSha256": "b527459e5789a3ba2508dbbb03016d1fd4d9cf97f200bdb2f3a908edf7a29b83",
+      "gates": [
+        ["w9xfat", "failed", 9381, 245356, 0]
+      ]
+    },
+    {
+      "name": "qB1",
+      "wallMs": 614965,
+      "preparationMs": 32556,
+      "targeted": [],
+      "passed": 37,
+      "gateMsPerWallMs": 2.727,
+      "timingsSha256": "65bd68715ac1398c4998b5993483cd4d7ef9434f0b6cc1cd4df20d41e00d008e",
+      "gates": [
+        ["guest-media", "passed", 44879, 15240, 0],
+        ["console-input-batch", "passed", 53786, 8855, 191],
+        ["ntvdm-export-ordinals", "passed", 62832, 724, 295],
+        ["native-monitor", "passed", 53838, 13537, 0],
+        ["rpc", "passed", 63853, 24465, 198],
+        ["ntvdmd-live", "passed", 67376, 32339, 0],
+        ["native-gui", "passed", 88517, 24196, 160],
+        ["version-negatives", "passed", 112875, 2232, 177],
+        ["guest-audio", "passed", 60174, 61732, 0],
+        ["wow-frontiers", "passed", 53729, 69401, 157],
+        ["strict-dir", "passed", 115284, 12517, 389],
+        ["dos-install-drivers", "passed", 99716, 56416, 0],
+        ["modern-edit-return", "passed", 128192, 47761, 243],
+        ["dos-redirector-netapi", "passed", 156132, 23942, 0],
+        ["Console-17", "passed", 123287, 57013, 182],
+        ["win30-enhanced", "passed", 60124, 121182, 0],
+        ["dos-vdd-devices", "passed", 180075, 32230, 0],
+        ["cooked-return", "passed", 176198, 40881, 188],
+        ["rapid-relaunch", "passed", 217268, 6016, 391],
+        ["patch-relocation", "passed", 212306, 19078, 0],
+        ["interactive-relaunch", "passed", 223677, 8472, 228],
+        ["Window-17", "passed", 180484, 53424, 195],
+        ["session-isolation", "passed", 232377, 11336, 154],
+        ["win31-desktop-audio", "passed", 121907, 140677, 0],
+        ["mixed-batch-hooks", "passed", 231384, 31506, 0],
+        ["win31-standard", "passed", 181310, 90443, 0],
+        ["retirement-wiring", "passed", 243867, 33624, 148],
+        ["wow-native-launch", "passed", 262891, 20404, 0],
+        ["keyb-tsr-exit", "passed", 277640, 9008, 154],
+        ["nested-window-handoff", "passed", 286803, 8983, 157],
+        ["wow-sol-options", "passed", 283296, 22422, 0],
+        ["dos4gw-nesticle", "passed", 295944, 28559, 154],
+        ["w9xcore-sys-version", "passed", 271753, 112884, 0],
+        ["w9xcore-sys-xms", "passed", 384637, 28183, 0],
+        ["win95-desktop-audio", "passed", 262585, 205911, 0],
+        ["w9xfat", "passed", 412821, 182000, 0],
+        ["guest-lfn", "passed", 594821, 19667, 0]
+      ],
+      "freeze": "e886d30b40118859775baf5e1ac764866f7b8f50dead1f38b778c48b11299751",
+      "failures": []
+    },
+    {
+      "name": "qB2",
+      "wallMs": 613667,
+      "preparationMs": 25871,
+      "targeted": [],
+      "passed": 36,
+      "gateMsPerWallMs": 2.781,
+      "timingsSha256": "9456c19d14c92eb083734ab392c494da6d96b56eb31ac7248a896fd57a4b6912",
+      "gates": [
+        ["guest-media", "passed", 37415, 14257, 0],
+        ["console-input-batch", "passed", 45622, 7800, 154],
+        ["ntvdm-export-ordinals", "passed", 53577, 699, 176],
+        ["native-monitor", "passed", 45675, 12568, 0],
+        ["rpc", "passed", 54454, 22772, 186],
+        ["ntvdmd-live", "passed", 58244, 28383, 0],
+        ["native-gui", "passed", 77413, 22274, 343],
+        ["version-negatives", "passed", 100031, 2117, 151],
+        ["guest-audio", "passed", 51728, 53580, 0],
+        ["wow-frontiers", "passed", 45576, 68625, 194],
+        ["strict-dir", "passed", 102300, 12641, 179],
+        ["dos-install-drivers", "passed", 86628, 55929, 0],
+        ["win30-enhanced", "passed", 51675, 109474, 0],
+        ["modern-edit-return", "passed", 115121, 46539, 166],
+        ["dos-redirector-netapi", "passed", 142558, 21605, 0],
+        ["Console-17", "passed", 114396, 54364, 166],
+        ["dos-vdd-devices", "passed", 164164, 30531, 0],
+        ["cooked-return", "passed", 161827, 40639, 214],
+        ["rapid-relaunch", "passed", 202680, 5989, 183],
+        ["patch-relocation", "passed", 194695, 20002, 0],
+        ["interactive-relaunch", "passed", 208854, 8472, 200],
+        ["Window-17", "passed", 168927, 53775, 178],
+        ["session-isolation", "passed", 217526, 11337, 165],
+        ["win31-desktop-audio", "passed", 105309, 137881, 0],
+        ["mixed-batch-hooks", "passed", 214699, 30662, 0],
+        ["win31-standard", "passed", 161153, 90458, 0],
+        ["retirement-wiring", "passed", 229029, 33415, 171],
+        ["wow-native-launch", "passed", 245361, 20857, 0],
+        ["keyb-tsr-exit", "passed", 262617, 9147, 198],
+        ["nested-window-handoff", "passed", 271963, 8920, 168],
+        ["wow-sol-options", "passed", 266219, 23641, 0],
+        ["dos4gw-nesticle", "passed", 281052, 28633, 183],
+        ["w9xcore-sys-version", "passed", 251611, 118072, 0],
+        ["w9xcore-sys-xms", "passed", 369684, 28759, 0],
+        ["win95-desktop-audio", "failed", 243191, 256589, 0],
+        ["w9xfat", "passed", 398444, 195647, 0],
+        ["guest-lfn", "passed", 594092, 19389, 0]
+      ],
+      "freeze": "e886d30b40118859775baf5e1ac764866f7b8f50dead1f38b778c48b11299751",
+      "failures": [
+        "win95-desktop-audio"
+      ]
+    },
+    {
+      "name": "qC1",
+      "wallMs": 615603,
+      "preparationMs": 27194,
+      "targeted": [],
+      "passed": 37,
+      "gateMsPerWallMs": 2.729,
+      "timingsSha256": "4886d589073e51f03c9248ad8fe3024735fe8b1bfcceb1440a13c61791b903a4",
+      "gates": [
+        ["guest-media", "passed", 39317, 14474, 0],
+        ["console-input-batch", "passed", 47552, 8255, 235],
+        ["ntvdm-export-ordinals", "passed", 56043, 685, 168],
+        ["native-monitor", "passed", 47605, 13050, 0],
+        ["rpc", "passed", 56898, 23456, 237],
+        ["ntvdmd-live", "passed", 60656, 32042, 0],
+        ["native-gui", "passed", 80592, 21860, 190],
+        ["version-negatives", "passed", 102642, 2186, 169],
+        ["guest-audio", "passed", 53853, 58399, 0],
+        ["wow-frontiers", "passed", 47497, 68610, 159],
+        ["strict-dir", "passed", 104998, 12702, 220],
+        ["dos-install-drivers", "passed", 92698, 55948, 0],
+        ["modern-edit-return", "passed", 117921, 47281, 169],
+        ["Console-17", "passed", 116266, 56278, 206],
+        ["dos-redirector-netapi", "passed", 148647, 25264, 0],
+        ["win30-enhanced", "passed", 53796, 124835, 0],
+        ["dos-vdd-devices", "passed", 173911, 29237, 0],
+        ["cooked-return", "passed", 165371, 40848, 245],
+        ["rapid-relaunch", "passed", 206465, 6123, 223],
+        ["interactive-relaunch", "passed", 212812, 8596, 173],
+        ["patch-relocation", "passed", 203149, 19527, 0],
+        ["Window-17", "passed", 172752, 54403, 156],
+        ["session-isolation", "passed", 221581, 11047, 154],
+        ["win31-desktop-audio", "passed", 112253, 138878, 0],
+        ["mixed-batch-hooks", "passed", 222677, 31560, 0],
+        ["retirement-wiring", "passed", 232783, 33024, 177],
+        ["win31-standard", "passed", 178635, 89111, 0],
+        ["wow-native-launch", "passed", 254238, 20554, 0],
+        ["keyb-tsr-exit", "passed", 265984, 8864, 153],
+        ["nested-window-handoff", "passed", 275002, 9173, 156],
+        ["wow-sol-options", "passed", 274793, 22344, 0],
+        ["dos4gw-nesticle", "passed", 284332, 29779, 154],
+        ["w9xcore-sys-version", "passed", 267747, 115025, 0],
+        ["w9xcore-sys-xms", "passed", 382774, 29826, 0],
+        ["win95-desktop-audio", "passed", 251132, 214047, 0],
+        ["w9xfat", "passed", 412601, 182797, 0],
+        ["guest-lfn", "passed", 595398, 19721, 0]
+      ],
+      "freeze": "8ba82079ce4292baac42983b5c3804a4a200a5a095776a019b3c231af14799bd",
+      "failures": [],
+      "retirement": [
+        {
+          "kind": "dos",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=31336 frontend=23148 broker=10932 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "dos",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=17860 frontend=22644 broker=25964 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=frontend broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=27412 frontend=20428 broker=11472 target=23236",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=10916 frontend=16952 broker=22716 target=2636",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=frontend broker=naturally-exited"
+          ]
+        }
+      ],
+      "fat": {
+        "passed": true,
+        "noMapping": false,
+        "guestFile": true,
+        "normalExit": false,
+        "knownExitOne": true,
+        "matrixExit": 0
+      },
+      "naturalRetirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          31796
+        ],
+        "survivors": []
+      },
+      "audio": {
+        "audio-output/dosaudio": [
+          "audio-process-tree pid=21588",
+          "audio-output metrics peak-rms=0.026089 audible-windows=7 peak-ratio-500=0.805848 peak-ratio-1000=0.843292",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "audio-output/media": [
+          "audio-process-tree pid=27708",
+          "audio-output metrics peak-rms=0.104567 audible-windows=8 peak-ratio-500=0.805840 peak-ratio-1000=0.843302",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/midi": [
+          "audio-process-tree pid=14616",
+          "audio-output metrics peak-rms=0.152008 audible-windows=15 peak-ratio-500=0.960263 peak-ratio-1000=0.858741",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/wav": [
+          "audio-process-tree pid=14616",
+          "audio-output metrics peak-rms=0.063216 audible-windows=8 peak-ratio-500=0.999973 peak-ratio-1000=0.999994",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/midi": [
+          "audio-process-tree pid=12820",
+          "audio-output metrics peak-rms=0.149735 audible-windows=14 peak-ratio-500=0.960075 peak-ratio-1000=0.859266",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/wav": [
+          "audio-process-tree pid=12820",
+          "audio-output metrics peak-rms=0.063220 audible-windows=8 peak-ratio-500=0.999975 peak-ratio-1000=0.999993",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ]
+      },
+      "diskWitness": [
+        "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+        "INDICATOR_SYNC=0"
+      ],
+      "midi": {
+        "win31": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 389
+            }
+          ]
+        },
+        "win95": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 360
+            }
+          ]
+        }
+      },
+      "guestInputs": {
+        "386-dosonly0.inputs.json": "7be59db5d8e1f9ac7078830622c0d1c130f5e13123c3e7cbd9abcfa7d41b8791"
+      }
+    },
+    {
+      "name": "qC2",
+      "wallMs": 603631,
+      "preparationMs": 26792,
+      "targeted": [],
+      "passed": 37,
+      "gateMsPerWallMs": 2.726,
+      "timingsSha256": "e82079ee75c93f30ddc5cd30a5301d62079e223c3f9e7e649cc80eb753a694d1",
+      "gates": [
+        ["guest-media", "passed", 38865, 14555, 0],
+        ["console-input-batch", "passed", 47269, 8300, 164],
+        ["ntvdm-export-ordinals", "passed", 55733, 651, 212],
+        ["native-monitor", "passed", 47325, 13042, 0],
+        ["rpc", "passed", 56598, 22765, 177],
+        ["ntvdmd-live", "passed", 60368, 29492, 0],
+        ["native-gui", "passed", 79540, 21230, 269],
+        ["version-negatives", "passed", 101039, 2164, 205],
+        ["guest-audio", "passed", 53479, 55847, 0],
+        ["strict-dir", "passed", 103409, 12101, 169],
+        ["wow-frontiers", "passed", 47213, 68785, 211],
+        ["dos-install-drivers", "passed", 89861, 54998, 0],
+        ["modern-edit-return", "passed", 115680, 46828, 190],
+        ["win30-enhanced", "passed", 53425, 112783, 0],
+        ["dos-redirector-netapi", "passed", 144859, 21448, 0],
+        ["Console-17", "passed", 116210, 55427, 166],
+        ["dos-vdd-devices", "passed", 166308, 29395, 0],
+        ["cooked-return", "passed", 162698, 40676, 222],
+        ["rapid-relaunch", "passed", 203597, 5631, 192],
+        ["patch-relocation", "passed", 195704, 18583, 0],
+        ["interactive-relaunch", "passed", 209421, 8350, 195],
+        ["Window-17", "passed", 171804, 53125, 152],
+        ["session-isolation", "passed", 217967, 11396, 153],
+        ["win31-desktop-audio", "passed", 109328, 132739, 0],
+        ["mixed-batch-hooks", "passed", 214288, 30944, 0],
+        ["win31-standard", "passed", 166210, 88079, 0],
+        ["retirement-wiring", "passed", 229517, 32891, 172],
+        ["wow-native-launch", "passed", 245233, 19903, 0],
+        ["keyb-tsr-exit", "passed", 262582, 9617, 167],
+        ["nested-window-handoff", "passed", 272367, 9416, 158],
+        ["wow-sol-options", "passed", 265137, 21982, 0],
+        ["dos4gw-nesticle", "passed", 281942, 27701, 180],
+        ["w9xcore-sys-version", "passed", 254290, 117256, 0],
+        ["w9xcore-sys-xms", "passed", 371547, 29853, 0],
+        ["win95-desktop-audio", "passed", 242068, 215975, 0],
+        ["w9xfat", "passed", 401401, 182698, 0],
+        ["guest-lfn", "passed", 584100, 19048, 0]
+      ],
+      "freeze": "8ba82079ce4292baac42983b5c3804a4a200a5a095776a019b3c231af14799bd",
+      "failures": [],
+      "retirement": [
+        {
+          "kind": "dos",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=4468 frontend=28600 broker=8892 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "dos",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=30596 frontend=21488 broker=32312 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=frontend broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=31928 frontend=11896 broker=20172 target=564",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=23244 frontend=22616 broker=20792 target=10032",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=frontend broker=naturally-exited"
+          ]
+        }
+      ],
+      "fat": {
+        "passed": true,
+        "noMapping": false,
+        "guestFile": true,
+        "normalExit": false,
+        "knownExitOne": true,
+        "matrixExit": 0
+      },
+      "naturalRetirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          24520
+        ],
+        "survivors": []
+      },
+      "audio": {
+        "audio-output/dosaudio": [
+          "audio-process-tree pid=9084",
+          "audio-output metrics peak-rms=0.026095 audible-windows=7 peak-ratio-500=0.805826 peak-ratio-1000=0.843294",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "audio-output/media": [
+          "audio-process-tree pid=31848",
+          "audio-output metrics peak-rms=0.104421 audible-windows=7 peak-ratio-500=0.805846 peak-ratio-1000=0.843277",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/midi": [
+          "audio-process-tree pid=504",
+          "audio-output metrics peak-rms=0.154672 audible-windows=15 peak-ratio-500=0.960215 peak-ratio-1000=0.858083",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/wav": [
+          "audio-process-tree pid=504",
+          "audio-output metrics peak-rms=0.063116 audible-windows=7 peak-ratio-500=0.999981 peak-ratio-1000=0.999960",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/midi": [
+          "audio-process-tree pid=8456",
+          "audio-output metrics peak-rms=0.156055 audible-windows=14 peak-ratio-500=0.960068 peak-ratio-1000=0.859310",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/wav": [
+          "audio-process-tree pid=8456",
+          "audio-output metrics peak-rms=0.063185 audible-windows=8 peak-ratio-500=0.999963 peak-ratio-1000=0.999984",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ]
+      },
+      "diskWitness": [
+        "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+        "INDICATOR_SYNC=1"
+      ],
+      "midi": {
+        "win31": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 319
+            }
+          ]
+        },
+        "win95": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 352
+            }
+          ]
+        }
+      },
+      "guestInputs": {
+        "386-dosonly0.inputs.json": "1db753572cc1da99570af9487aa15ccef573f8b87e208cdd596c84651ff704d1"
+      }
+    },
+    {
+      "name": "qC3",
+      "wallMs": 613360,
+      "preparationMs": 25181,
+      "targeted": [],
+      "passed": 37,
+      "gateMsPerWallMs": 2.705,
+      "timingsSha256": "f996ff67e7f679635b3ef037bb101d29697f7d80b0fb1478ebdf6c5826ae8c51",
+      "gates": [
+        ["guest-media", "passed", 36569, 14700, 0],
+        ["console-input-batch", "passed", 45103, 7963, 170],
+        ["ntvdm-export-ordinals", "passed", 53237, 731, 180],
+        ["native-monitor", "passed", 45161, 13205, 0],
+        ["rpc", "passed", 54148, 22723, 176],
+        ["ntvdmd-live", "passed", 58366, 28633, 0],
+        ["native-gui", "passed", 77049, 21572, 198],
+        ["version-negatives", "passed", 98819, 2088, 217],
+        ["guest-audio", "passed", 51331, 54505, 0],
+        ["strict-dir", "passed", 101126, 12218, 164],
+        ["wow-frontiers", "passed", 45053, 68942, 177],
+        ["dos-install-drivers", "passed", 87000, 55825, 0],
+        ["modern-edit-return", "passed", 113509, 47139, 191],
+        ["dos-redirector-netapi", "passed", 142826, 22720, 0],
+        ["Console-17", "passed", 114172, 55373, 152],
+        ["win30-enhanced", "passed", 51275, 121586, 0],
+        ["dos-vdd-devices", "passed", 165547, 27008, 0],
+        ["cooked-return", "passed", 160840, 40457, 229],
+        ["rapid-relaunch", "passed", 201526, 6000, 198],
+        ["patch-relocation", "passed", 192556, 19803, 0],
+        ["interactive-relaunch", "passed", 207725, 8311, 203],
+        ["Window-17", "passed", 169698, 53759, 185],
+        ["session-isolation", "passed", 216241, 11431, 162],
+        ["mixed-batch-hooks", "passed", 212359, 33284, 0],
+        ["win31-desktop-audio", "passed", 105837, 141196, 0],
+        ["retirement-wiring", "passed", 227835, 34076, 165],
+        ["wow-native-launch", "passed", 245645, 19905, 0],
+        ["win31-standard", "passed", 172864, 92743, 0],
+        ["keyb-tsr-exit", "passed", 262076, 8745, 157],
+        ["nested-window-handoff", "passed", 270980, 8639, 152],
+        ["wow-sol-options", "passed", 265550, 21561, 0],
+        ["dos4gw-nesticle", "passed", 279771, 27747, 157],
+        ["w9xcore-sys-version", "passed", 265608, 112787, 0],
+        ["w9xcore-sys-xms", "passed", 378395, 29769, 0],
+        ["win95-desktop-audio", "passed", 247034, 207133, 0],
+        ["w9xfat", "passed", 408165, 185488, 0],
+        ["guest-lfn", "passed", 593654, 19200, 0]
+      ],
+      "freeze": "8ba82079ce4292baac42983b5c3804a4a200a5a095776a019b3c231af14799bd",
+      "failures": [],
+      "retirement": [
+        {
+          "kind": "dos",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=13452 frontend=18104 broker=20780 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "dos",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=20172 frontend=20620 broker=10760 target=0",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvdm.exe fault=frontend broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "worker",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=10144 frontend=28152 broker=18512 target=5752",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=worker broker=naturally-exited"
+          ]
+        },
+        {
+          "kind": "native",
+          "fault": "frontend",
+          "broker": "naturally-exited",
+          "receipt": 1067,
+          "facts": [
+            "visible-prompt=ready",
+            "worker=19004 frontend=12064 broker=18244 target=27908",
+            "observer-exit=0 fault-exit=91",
+            "PASS broker retirement worker=ntvwm.exe fault=frontend broker=naturally-exited"
+          ]
+        }
+      ],
+      "fat": {
+        "passed": true,
+        "noMapping": false,
+        "guestFile": true,
+        "normalExit": false,
+        "knownExitOne": true,
+        "matrixExit": 0
+      },
+      "naturalRetirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          23264
+        ],
+        "survivors": []
+      },
+      "audio": {
+        "audio-output/dosaudio": [
+          "audio-process-tree pid=32536",
+          "audio-output metrics peak-rms=0.026083 audible-windows=7 peak-ratio-500=0.805846 peak-ratio-1000=0.843284",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "audio-output/media": [
+          "audio-process-tree pid=30596",
+          "audio-output metrics peak-rms=0.104446 audible-windows=7 peak-ratio-500=0.805847 peak-ratio-1000=0.843285",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/midi": [
+          "audio-process-tree pid=28828",
+          "audio-output metrics peak-rms=0.150401 audible-windows=15 peak-ratio-500=0.960229 peak-ratio-1000=0.859141",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win31-desktop-audio/wav": [
+          "audio-process-tree pid=28828",
+          "audio-output metrics peak-rms=0.063219 audible-windows=8 peak-ratio-500=0.999974 peak-ratio-1000=0.999994",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/midi": [
+          "audio-process-tree pid=5496",
+          "audio-output metrics peak-rms=0.155992 audible-windows=14 peak-ratio-500=0.960097 peak-ratio-1000=0.859338",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ],
+        "win95-desktop-audio/wav": [
+          "audio-process-tree pid=5496",
+          "audio-output metrics peak-rms=0.063208 audible-windows=8 peak-ratio-500=0.999971 peak-ratio-1000=0.999992",
+          "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+        ]
+      },
+      "diskWitness": [
+        "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+        "INDICATOR_SYNC=0"
+      ],
+      "midi": {
+        "win31": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 343
+            }
+          ]
+        },
+        "win95": {
+          "media": "179936ECE56F9A707F965056B1284B768B5AE89409AA499E3E3B5EF2F528E801",
+          "timing": [
+            {
+              "records": 2,
+              "hostElapsedMs": 397
+            }
+          ]
+        }
+      },
+      "guestInputs": {
+        "386-dosonly0.inputs.json": "9903ee4a8535a0b195a6654b822e0d88050f77246bb43325fad28c5bf6acb52b"
+      }
+    }
+  ],
+  "gateColumns": [
+    "gate",
+    "status",
+    "startMs",
+    "elapsedMs",
+    "cleanupMs"
+  ],
+  "controls": {
+    "reverse": [
+      "audio-output metrics peak-rms=0.278006 audible-windows=224 peak-ratio-500=0.999465 peak-ratio-1000=0.999652",
+      "audio-output result=FAIL hresult=0x00000000 tones=1 first-windows=2 second-windows=0"
+    ],
+    "missing": [
+      "audio-output metrics peak-rms=0.247282 audible-windows=599 peak-ratio-500=0.855778 peak-ratio-1000=0.053744",
+      "audio-output result=FAIL hresult=0x00000000 tones=1 first-windows=2 second-windows=0"
+    ],
+    "midi": [
+      "audio-output metrics peak-rms=0.231017 audible-windows=245 peak-ratio-500=0.375389 peak-ratio-1000=0.515745",
+      "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+    ],
+    "midi-quiet": [
+      "audio-output metrics peak-rms=0.120004 audible-windows=102 peak-ratio-500=0.413720 peak-ratio-1000=0.467665",
+      "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+    ],
+    "isolated": [
+      "audio-output metrics peak-rms=0.072424 audible-windows=15 peak-ratio-500=0.653212 peak-ratio-1000=0.527270",
+      "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+    ],
+    "reversed2": [
+      "audio-output metrics peak-rms=0.019418 audible-windows=12 peak-ratio-500=0.999998 peak-ratio-1000=0.999985",
+      "audio-output result=FAIL hresult=0x00000000 tones=1 first-windows=2 second-windows=0"
+    ],
+    "missing2": [
+      "audio-output metrics peak-rms=0.018926 audible-windows=6 peak-ratio-500=0.999975 peak-ratio-1000=0.000653",
+      "audio-output result=FAIL hresult=0x00000000 tones=1 first-windows=2 second-windows=0"
+    ],
+    "foreign": [
+      "audio-output metrics peak-rms=0.000000 audible-windows=0 peak-ratio-500=0.000000 peak-ratio-1000=0.000000",
+      "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+    ],
+    "c": [
+      "audio-output metrics peak-rms=0.148053 audible-windows=14 peak-ratio-500=0.960340 peak-ratio-1000=0.859105",
+      "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+    ]
+  },
+  "coldGraphs": [
+    "cold-hash 277154.9382157 277162.5428386 0",
+    "cold-fixture 277154.9383316 277163.1779904 0",
+    "cold-ini 277154.9375223 277167.1147781 0",
+    "wrongarch 277167.1171639 277168.3457539 1",
+    "recovered 277168.3460291 277175.970211 0",
+    "normal 277175.970324 277180.3640868 0"
+  ],
+  "nativeSynthTrials": {
+    "synth": [
+      "80 1 [0.61, 0.04, 0.66, 0.03, 0.65, 0.09, 0.63, 0.2, 0.58, 0.32, 0.1, 0.44, 0.49, 0.33, 0.54, 0.29, 0.51, 0.45, 0.42]",
+      "79 1 [0.63, 0.67, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.11, 0.11, 0.15, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16]",
+      "78 1 [0.1, 0.1, 0.64, 0.67, 0.62, 0.49, 0.79, 0.37, 0.84, 0.38, 0.78, 0.41, 0.04, 0.16, 0.22, 0.15, 0.05, 0.41, 0.01, 0.53]",
+      "73 1 [0.11, 0.45, 0.04, 0.05, 0.34, 0.23, 0.23, 0.23, 0.23, 0.23, 0.24, 0.19, 0.27, 0.2, 0.06, 0.16, 0.09, 0.09, 0.09, 0.1, 0.12, 0.15, 0.02]",
+      "80 0 [0.14, 0.03, 0.71, 0.08, 0.63, 0.19, 0.59, 0.31, 0.53, 0.42, 0.44, 0.45, 0.07, 0.39, 0.53, 0.26, 0.53, 0.41]",
+      "79 1 [0.66, 0.53, 0.6, 0.68, 0.68, 0.68, 0.68, 0.68, 0.68, 0.6, 0.21, 0.07, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16]"
+    ],
+    "sweep": [
+      "79 8470 1 [0.51, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.49, 0.5, 0.02, 0.0, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]",
+      "79 8510 1 [0.55, 0.53, 0.53, 0.53, 0.53, 0.53, 0.53, 0.54, 0.54, 0.54, 0.02, 0.01, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03]",
+      "79 8550 1 [0.03, 0.57, 0.57, 0.57, 0.57, 0.58, 0.58, 0.58, 0.57, 0.57, 0.58, 0.11, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05]",
+      "79 8590 1 [0.03, 0.06, 0.62, 0.63, 0.64, 0.64, 0.64, 0.64, 0.64, 0.64, 0.64, 0.63, 0.07, 0.03, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11]",
+      "79 8670 1 [0.03, 0.66, 0.73, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.74, 0.11, 0.16, 0.24, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]",
+      "79 8710 1 [0.72, 0.75, 0.76, 0.76, 0.76, 0.76, 0.76, 0.76, 0.76, 0.76, 0.14, 0.21, 0.31, 0.32, 0.32, 0.32, 0.32, 0.32, 0.32]",
+      "79 8750 1 [0.05, 0.75, 0.79, 0.8, 0.79, 0.8, 0.79, 0.8, 0.79, 0.8, 0.8, 0.02, 0.25, 0.39, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4]",
+      "79 8790 0 [0.05, 0.72, 0.84, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.85, 0.14, 0.33, 0.51, 0.51]",
+      "16 8628 1 [0.05, 0.17, 0.18, 0.17, 0.18, 0.19, 0.19, 0.18, 0.17, 0.18, 0.19, 0.04, 0.29, 0.32, 0.28, 0.3, 0.32, 0.32, 0.3, 0.29]",
+      "19 8628 1 [0.06, 0.13, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.15, 0.12, 0.16, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]",
+      "8 8628 1 [0.14, 0.1, 0.09, 0.6, 0.62, 0.62, 0.61, 0.61, 0.62, 0.61, 0.61, 0.61, 0.62, 0.09, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11]",
+      "70 8628 1 [0.28, 0.12, 0.05, 0.05, 0.04, 0.04, 0.04, 0.04, 0.06, 0.01, 0.07, 0.02, 0.05, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01]",
+      "75 8628 1 [0.0, 0.33, 0.65, 0.69, 0.55, 0.77, 0.51, 0.72, 0.66, 0.58, 0.79, 0.05, 0.04, 0.13, 0.2, 0.06, 0.36, 0.02, 0.24, 0.14]",
+      "72 8628 1 [0.05, 0.07, 0.62, 0.53, 0.55, 0.48, 0.58, 0.47, 0.56, 0.53, 0.49, 0.57, 0.06, 0.2, 0.1, 0.13, 0.05, 0.19, 0.03, 0.16, 0.11]",
+      "81 8628 0 [0.06, 0.04, 0.44, 0.68, 0.27, 0.66, 0.68, 0.29, 0.68, 0.68, 0.29, 0.66, 0.04, 0.52, 0.3, 0.27, 0.51, 0.35, 0.22, 0.49, 0.41]",
+      "10 8628 1 [0.03, 0.02, 0.37, 0.49, 0.48, 0.5, 0.47, 0.5, 0.45, 0.51, 0.46, 0.51, 0.02, 0.06, 0.1, 0.1, 0.13, 0.09, 0.13, 0.07, 0.14]"
+    ],
+    "fine": [
+      "79 8820 0 [0.81, 0.87, 0.88, 0.88, 0.88, 0.88, 0.88, 0.88, 0.88, 0.88, 0.05, 0.36, 0.59, 0.6]",
+      "79 8850 0 [0.05, 0.06, 0.88, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.88, 0.07, 0.47, 0.72]",
+      "79 8880 0 [0.05, 0.76, 0.91, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.14, 0.46, 0.71]",
+      "79 8910 0 [0.05, 0.86, 0.94, 0.94, 0.94, 0.94, 0.94, 0.94, 0.94, 0.94, 0.94, 0.02, 0.53, 0.79]",
+      "79 8940 0 [0.03, 0.78, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.11, 0.57, 0.86]",
+      "79 8970 0 [0.1, 0.06, 0.93, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.96, 0.02, 0.6, 0.86]"
+    ]
+  },
+  "guestDiagnostics": {
+    "fatTrace": {
+      "exitMarker": "ffff",
+      "report": [
+        "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+        "TRAY_WAIT=0"
+      ],
+      "observer": [
+        "container=console-owning-nondebug",
+        "pid=26376",
+        "result=timeout",
+        "exit=0x53504354"
+      ],
+      "frame37Sha256": "1fc365b0e7c7ba620f0802ccc3c507a4c612216b566695dd77f7a2890ebabfbe"
+    },
+    "indicator": {
+      "exitMarker": "ffff",
+      "report": [
+        "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+        "INDICATOR_WAIT=0"
+      ],
+      "observer": [
+        "container=console-owning-nondebug",
+        "pid=14316",
+        "result=exited",
+        "exit=0x00000001"
+      ]
+    },
+    "qB2": [
+      "audio-process-tree pid=24424",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=1 rms=0.028321 ratio-500=0.555884 ratio-1000=0.000662",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=2 rms=0.014921 ratio-500=0.120612 ratio-1000=0.028454",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=3 rms=0.025268 ratio-500=0.648795 ratio-1000=0.001623",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=4 rms=0.016573 ratio-500=0.032022 ratio-1000=0.028763",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=5 rms=0.030036 ratio-500=0.660657 ratio-1000=0.001544",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=6 rms=0.020175 ratio-500=0.027529 ratio-1000=0.029721",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=7 rms=0.035687 ratio-500=0.656717 ratio-1000=0.001499",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=8 rms=0.025829 ratio-500=0.101400 ratio-1000=0.029950",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=9 rms=0.041623 ratio-500=0.627477 ratio-1000=0.002096",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=10 rms=0.033716 ratio-500=0.217710 ratio-1000=0.020271",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=11 rms=0.044807 ratio-500=0.532068 ratio-1000=0.000892",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=12 rms=0.078218 ratio-500=0.000011 ratio-1000=0.435523",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=13 rms=0.057318 ratio-500=0.000010 ratio-1000=0.417965",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=14 rms=0.058905 ratio-500=0.000011 ratio-1000=0.449535",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=15 rms=0.071212 ratio-500=0.000008 ratio-1000=0.510122",
+      "audio-spectrum peak-hz=990",
+      "audio-window index=16 rms=0.048728 ratio-500=0.000008 ratio-1000=0.277452",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=17 rms=0.073954 ratio-500=0.000027 ratio-1000=0.541943",
+      "audio-spectrum peak-hz=990",
+      "audio-window index=18 rms=0.051709 ratio-500=0.000006 ratio-1000=0.340027",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=19 rms=0.066728 ratio-500=0.000016 ratio-1000=0.490212",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=20 rms=0.066148 ratio-500=0.000010 ratio-1000=0.476026",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=21 rms=0.052160 ratio-500=0.000005 ratio-1000=0.363001",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=22 rms=0.062933 ratio-500=0.000007 ratio-1000=0.483961",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=23 rms=0.055207 ratio-500=0.492084 ratio-1000=0.000820",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=24 rms=0.032331 ratio-500=0.241539 ratio-1000=0.020924",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=25 rms=0.049235 ratio-500=0.615935 ratio-1000=0.002343",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=26 rms=0.032925 ratio-500=0.110659 ratio-1000=0.024941",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=27 rms=0.054410 ratio-500=0.646581 ratio-1000=0.001836",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=28 rms=0.033431 ratio-500=0.034108 ratio-1000=0.029740",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=29 rms=0.055831 ratio-500=0.662768 ratio-1000=0.001349",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=30 rms=0.034229 ratio-500=0.028961 ratio-1000=0.035667",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=31 rms=0.055393 ratio-500=0.653212 ratio-1000=0.001385",
+      "audio-spectrum peak-hz=1490",
+      "audio-window index=32 rms=0.035762 ratio-500=0.101783 ratio-1000=0.028898",
+      "audio-spectrum peak-hz=500",
+      "audio-window index=33 rms=0.051232 ratio-500=0.574947 ratio-1000=0.000608",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=34 rms=0.080964 ratio-500=0.000012 ratio-1000=0.434964",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=35 rms=0.058199 ratio-500=0.000007 ratio-1000=0.418174",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=36 rms=0.059432 ratio-500=0.000009 ratio-1000=0.449825",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=37 rms=0.071461 ratio-500=0.000009 ratio-1000=0.510063",
+      "audio-spectrum peak-hz=990",
+      "audio-window index=38 rms=0.048797 ratio-500=0.000005 ratio-1000=0.277095",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=39 rms=0.074000 ratio-500=0.000025 ratio-1000=0.542102",
+      "audio-spectrum peak-hz=990",
+      "audio-window index=40 rms=0.051740 ratio-500=0.000005 ratio-1000=0.340358",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=41 rms=0.066706 ratio-500=0.000012 ratio-1000=0.490560",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=42 rms=0.066157 ratio-500=0.000012 ratio-1000=0.475894",
+      "audio-spectrum peak-hz=990",
+      "audio-window index=43 rms=0.052149 ratio-500=0.000006 ratio-1000=0.362331",
+      "audio-spectrum peak-hz=1000",
+      "audio-window index=44 rms=0.027400 ratio-500=0.000032 ratio-1000=0.181348",
+      "audio-spectrum peak-hz=1290",
+      "audio-window index=45 rms=0.020234 ratio-500=0.003646 ratio-1000=0.004823",
+      "audio-spectrum peak-hz=660",
+      "audio-window index=46 rms=0.016384 ratio-500=0.002082 ratio-1000=0.001587",
+      "audio-spectrum peak-hz=660",
+      "audio-window index=47 rms=0.032287 ratio-500=0.001977 ratio-1000=0.001168",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=48 rms=0.031770 ratio-500=0.000038 ratio-1000=0.001411",
+      "audio-spectrum peak-hz=660",
+      "audio-window index=49 rms=0.025164 ratio-500=0.000316 ratio-1000=0.001879",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=50 rms=0.023861 ratio-500=0.001301 ratio-1000=0.000509",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=51 rms=0.020595 ratio-500=0.000669 ratio-1000=0.000187",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=52 rms=0.020812 ratio-500=0.000988 ratio-1000=0.000166",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=53 rms=0.021330 ratio-500=0.002562 ratio-1000=0.000091",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=54 rms=0.018255 ratio-500=0.001540 ratio-1000=0.000226",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=55 rms=0.017260 ratio-500=0.000150 ratio-1000=0.000020",
+      "audio-spectrum peak-hz=1050",
+      "audio-window index=56 rms=0.014622 ratio-500=0.001453 ratio-1000=0.001392",
+      "audio-spectrum peak-hz=520",
+      "audio-window index=57 rms=0.004438 ratio-500=0.018845 ratio-1000=0.001824",
+      "audio-output metrics peak-rms=0.080964 audible-windows=57 peak-ratio-500=0.662768 peak-ratio-1000=0.542102",
+      "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+    ],
+    "q2": [
+      "tick=278619000 drive=D bios=81 dx=0181 kind=0013 ax=0301 op=write lba=63 count=1 status=0 nodes=2 clusters=2",
+      "tick=278619000 drive=D bios=81 dx=0181 kind=0013 ax=0201 op=read lba=63 count=1 status=0 nodes=2 clusters=2"
+    ],
+    "focused": [
+      "container=console-owning-nondebug",
+      "pid=26464",
+      "result=exited",
+      "exit=0x00000005"
+    ],
+    "responsive": [
+      "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+      "TRAY_WAIT=0"
+    ]
+  },
+  "trackedEdits": {
+    "test/environment-requirements.json": "199d532e859f2d07306a5ce2bbfaebde100af38740b76b919f02ae2a0cb4356d",
+    "test/integration/audio-output/audio_output_observer.c": "d5ce4eb2265f9c03bba296ecea1440bacb57d0a801f623867b93bd96e3d6be5b",
+    "test/integration/native-console/frontend_loss_noio_test.c": "ccd4b9b3bd0f2316e47938d9b9aa550995f31acc3ac546cca93fc2efe633e060",
+    "test/integration/observation/console_startup_observer.c": "531b452e4001d26b3e110ace502ead23163d47665a033b36e3ab0da972d2e4f9",
+    "test/integration/observation/midi_tones.asm": "886c0afef3ed4d4e0f3de61a23128addc49c394ffb820e6a6e9ea6194c5ad1dc",
+    "test/integration/observation/runtime-package.mjs": "d71e5700dcbe643dcff5bfca29121f5c0cf9d7a4af5d62cf0137b50a2640b844",
+    "test/integration/private-drives/multivol-win-actions.inc": "f341b7278af071129f35a699af3cfc0bd99d09fa61046e14d9e8c7baec6258c6",
+    "test/integration/private-drives/multivol-win-data.inc": "9a7ffb9b1c91e2ab31e4917fe68040908142182257e3c030c2e111c4bad81140",
+    "test/integration/private-drives/run-win95.mjs": "80654ed8c8c6152f699117870a54416927ef920b571a00da17972f2392a72b6b",
+    "test/integration/run-prepared-windows-desktop.mjs": "f1dd9632c2e9793112ed975a29c9e5d326f00a34141b66c705eb6549787b75a9",
+    "test/integration/verify-command-native-edit-return.mjs": "4babaab4627df9cda6ededa865154f04e5bc4fb6bf46bfc953c9dad05f7a06f3",
+    "test/integration/verify-dos4gw-nesticle.mjs": "56be5bce999c5e41a1ab5032cd5933b223463bc57cbd3433a34e142999178012",
+    "test/integration/verify-guest-audio-output.mjs": "9f780877b8e2e01e2387d5478cbb6b7492aa077a7ee94c05f459f96eddebcf03",
+    "test/integration/verify-guest-lfn.mjs": "2e1793ee11bc88512a8ec4e1a17049e857cfaa92e0d8bcfb82ba0fc2080c94d9",
+    "test/integration/verify-guest-windows-audio.mjs": "1c4e1ec06a0267f583209324238241dd4204fd2eae749f1b71fc763b1dae8c6a",
+    "test/integration/verify-win16-native-launch.mjs": "4a0e32dfc48ab9c16678c9e2414738657b9d54d5c096d472fe05c995878bd183",
+    "test/integration/verify-wow-sol-options.mjs": "bf8c1c979407890d299d8a4326314c8d9514d5258e5a0e9bf2a9cfbce59596c8",
+    "tools/build-addon.cmd": "39f4cc0375162d28f934ee14c21a07ca5801b2020298602b8b19a3c8ec58a6fd",
+    "tools/build/BuildFixtureGraph.cmake": "3c1734a1d76af9d2203b6d2de595c7051176e77f2a19e884bae552b67f0670d7",
+    "tools/build/fixtures/CMakeLists.txt": "5f097825bc0dda1c1f0884f2d476a292e7c4787f49b4d4033102ee9b475eca3f",
+    "tools/build/native/prepare-wow-diagnostic.cmd.in": "5788ec0515bb25b62ede35feb10a9d6a2889c86b0e4852bab88ae6172982ec79",
+    "tools/build/native/refresh-package.cmd.in": "59f57662a771df0d8504dc8cb22f2071cbfd2a8bba6e747c706c47bc38ffb642",
+    "tools/build/native/stage-runtime.cmd.in": "1e787e121374a68968469c363cbf31a2c55d8d60cb4def18fbc3aa81893e2db2"
+  }
+}

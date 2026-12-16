@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { runtimeWorkerPid, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, BuildRoot, Case = 'all', DebugObserver } =
     fixtureOptions(['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'DebugObserver']);
@@ -121,17 +121,8 @@ async function observeAudio(name, item) {
         const ready = path.join(out, 'audio-ready.txt');
         const output = path.join(out, 'audio-output.txt');
         const controller = new AbortController();
-        const started = performance.now();
-        let audioEnded = false;
-        const audio = runOwned(audioImage, [ready], {
-            stdout: output, stderr: output + '.stderr', timeout: 65000, signal: controller.signal,
-            onSpawn: pid => writeJson(path.join(out, 'audio-process.json'), { pid, storesAudio: false })
-        }).then(result => ({ result }), error => ({ error })).finally(() => { audioEnded = true; });
+        let audio, guest, ended = false;
         try {
-            while (!fs.existsSync(ready)) {
-                assert(!audioEnded && performance.now() - started < 30000, 'Audio output observer failed to become ready');
-                await delay(20);
-            }
             const report = path.join(out, 'observer.txt');
             const args = [path.join(binary, 'run16.exe'), tests, report, '--wait', path.join(tests, item.file),
                 '--observation-timeout-ms', '45000'];
@@ -144,8 +135,23 @@ async function observeAudio(name, item) {
                 });
                 throw new Error('Diagnostic debugger run; inspect exceptions');
             }
-            const result = await runOwned(observer, args,
-                { env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: 55000 });
+            guest = runOwned(observer, args,
+                { env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: 55000, signal: controller.signal })
+                .then(result => ({ result }), error => ({ error })).finally(() => { ended = true; });
+            const started = performance.now();
+            let pid;
+            while (!pid) {
+                pid = runtimeWorkerPid(observer, stage);
+                if (!pid) {
+                    assert(!ended && performance.now() - started < 30000, 'Missing audio worker');
+                    await delay(20);
+                }
+            }
+            audio = runOwned(audioImage, [ready, pid], {
+                stdout: output, stderr: output + '.stderr', timeout: 65000, signal: controller.signal
+            }).then(result => ({ result }), error => ({ error }));
+            const {result, error} = await guest;
+            if (error) throw error;
             writeJson(path.join(out, 'observer-process.json'), result);
             const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
             assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x00000000'), 'Guest/launcher failed');
@@ -161,7 +167,7 @@ async function observeAudio(name, item) {
             writeJson(path.join(out, 'guest-report.json'), name === 'media' ? mediaResult(bytes) : dosResult(bytes));
         } finally {
             controller.abort();
-            await audio;
+            await Promise.all([audio, guest]);
         }
     }, { testFiles: [file], freshPackageIdentity: true, retireOwnedUsers: true });
     const witness = 'PASS ' + name + ' guest verdict and rendered tone sequence';

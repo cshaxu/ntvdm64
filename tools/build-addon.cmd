@@ -13,7 +13,5 @@ if not defined selected (
 )
 call "%NTVDM_VSDEVCMD%" -arch=x64 -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
-cmake -S "%NTVDM_ROOT%\tools\build\addon" -B "%NTVDM_ROOT%\build\.ninja\addon" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_USE_CCACHE=ON
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\addon" --target %component%
+cmake "-DFIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\addon" "-DFIXTURE_TARGET=%component%" -DADDON_GRAPH=ON -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%

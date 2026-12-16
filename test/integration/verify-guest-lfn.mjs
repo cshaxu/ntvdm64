@@ -94,7 +94,7 @@ try {
         } finally {
             await Promise.all(guests.map(guest => guest.run));
         }
-    }, { retireOwnedUsers: true });
+    }, { freshPackageIdentity: true, retireOwnedUsers: true });
 } catch (error) {
     fs.writeFileSync(path.join(out, 'failure.txt'), error.stack + '\n');
     throw error;

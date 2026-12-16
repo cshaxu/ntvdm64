@@ -2,78 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T498 S13** — Full regression stability on main.
-The [S1–S12 closure](../history/m0-t498-closure.md) stands. The
-[whole-system optimization candidate](QUEUE.md) remains unadmitted.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T498 S13, Ordinary Mode. P1 begins with runtime isolation. |
-| Admission And Approval | Owner explicitly reopened T498 on 2026-12-15 for Full stability. |
-| Candidate Proposal | [Full stability and acceptance](../proposals/proposal-full-stability-001.md) |
-| Objective | Three consecutive first-attempt Full passes with all 37 integration gates, zero retries and unchanged coverage. |
-| Non-goals | No global serialization, relaxed assertions, deadline extensions, hidden retries, installed guest edits or unrelated optimization. |
-| Reference Baseline | Main e544ef7e7. [Main results](../etc/evidence/t498-main-results.json) and [independent trials](../etc/evidence/t498-s12-costs.md) are separate samples. |
-| Files And ABI Surface | Verification runner, test staging, build graph owners and observation fixtures. No product ABI change planned. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [six reviews](../rules/CODING.md#six-areas-of-code-review), [documentation](../rules/DOCUMENT.md). |
-| Verification | Reproduce each failure with controls. Run the audited dual-CPU unit checkpoint and three fresh Full runs against one frozen package. |
-| Expected Markers | First-attempt preparation, 37 distinct passes, intact inputs, no leaked users or copies, unchanged deadlines and recorded lane overlap per run. |
-| Asset Needs | Repository toolchains and caches, private desktops, approved guest copies, audio endpoints and existing observers. |
-| Reporting Requirements | Per-attempt identities, results, timing, cleanup, root cause confidence and remaining risks. Record failed starts too. |
-| Stop Conditions | Pause affected work on ambiguous ownership, weaker checks, changed inputs or required product changes beyond scope. |
-| Exit Criteria | Meet the three-run criterion, complete review, cleanup, governance, commit, push and remote verification. |
-| Original Owner Request | Reopen T498 and admit one S to address Full regression instability. |
-| Similar-Issue Sweep | Other staging callers, shared graph writers, audio capture, guest exit witnesses and frontend retirement. |
-
-## S12 Closure Record
-
-[Execution costs and validation](../etc/evidence/t498-s12-costs.md).
-
-## S11 Closure Record
-
-[Six quality reviews and guest results](../etc/evidence/t498-s11-acceptance.md).
-
-## S10 Closure Record
-
-[Eight-file cutover](../etc/evidence/t498-s10-cutover.md).
-
-## S9 Closure Record
-
-[Timer lifetime](../etc/evidence/t498-s9-timer.md).
-
-## S8 Closure Record
-
-[LFN namespace](../etc/evidence/t498-s8-namespace.md).
-
-## S7 Closure Record
-
-[LFN execution](../etc/evidence/t498-s7-execution.md).
-
-## S6 Closure Record
-
-[LFN layout](../etc/evidence/t498-s6-lfn.md).
-
-## S5 Closure Record
-
-[FAT evidence](../etc/evidence/t498-s5-fat.md).
-
-## S4 Closure Record
-
-[Candidate evidence](../etc/evidence/t498-s4-core.md).
-
-## S3 Closure Record
-
-[JFT review](../etc/evidence/t498-s3-jft.md).
-
-## S2 Closure Record
-
-[Baseline and controls](../etc/evidence/t498-s2-baseline.md).
-
-## S1 Closure Record
-
-[Admission and survey](../etc/evidence/t498-s1-admission.md).
+**No active numeric M/T/S packet.** T498 remains open after
+[S13 Full regression stability](../history/m0-t498-s13-full-stability.md).
+Three consecutive Full runs passed 37/37 on main. The
+[S1–S12 closure](../history/m0-t498-closure.md) stands.
+See the [candidate queue](QUEUE.md) for unadmitted work.
 
 ## Previous closures
 

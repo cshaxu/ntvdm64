@@ -135,6 +135,12 @@ export function runtimePackageUsers(observer, root) {
     return observed.stdout.trim();
 }
 
+export function runtimeWorkerPid(observer, stage) {
+    const workers = runtimePackageUsers(observer, stage).split(/\r?\n/).filter(line => /\\ntvdm\.exe$/i.test(line));
+    assert(workers.length <= 1, 'Ambiguous guest worker in private stage');
+    return workers[0]?.split('\t')[0];
+}
+
 function removeVerifiedStageDirectory(root) {
     for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
         assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),

@@ -19,7 +19,7 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
     Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, FullscreenKey = false, PromptPair = false, SurfaceObserver, FatLog,
     RegistrySnapshotMonitor, RegistrySnapshotMarker, MatrixMonitor = RegistrySnapshotMonitor, CaptureWindows = false, CloseSerialWarning = false,
-    RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
+    RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, OnStage, TimeoutMs = 150000 }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
@@ -90,6 +90,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
             const ntvdm = path.join(binary, 'ntvdm.exe');
             const monitor = MatrixMonitor ? path.join(binary, 'matrix-monitor.exe') : undefined;
+            OnStage?.(stage);
             await RuntimeWatch?.beforeLaunch?.({ stage, binary, out, monitor, timeout: TimeoutMs, caseName: Case });
             // Win95 WIN.CMD puts its PATCH directory on the native launch PATH for addon DLLs.
             const hostPath = [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot];

@@ -109,7 +109,8 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
     const WCHAR *name=native?L"ntvwm.exe":L"ntvdm.exe";
     WCHAR command[MAX_PATH*5+128],result_path[MAX_PATH],report[MAX_PATH],observer[MAX_PATH],binary[MAX_PATH];
     DWORD code,length=GetEnvironmentVariableW(L"MVDM_LIFETIME_RESULT",result_path,ARRAYSIZE(result_path));
-    HANDLE worker=NULL,front=NULL,broker=NULL,target=NULL;
+    HANDLE worker=NULL,front=NULL,broker=NULL,target=NULL,ready=NULL;
+    WCHAR event_name[64];
     FILE *result;
     const char *phase="launch";
     ULONGLONG deadline;
@@ -120,6 +121,10 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
     if(!length || length>=ARRAYSIZE(observer))goto cleanup;
     length=GetEnvironmentVariableW(L"MVDM_RETIREMENT_REPORT",report,ARRAYSIZE(report));
     if(!length || length>=ARRAYSIZE(report))goto cleanup;
+    swprintf_s(event_name,ARRAYSIZE(event_name),L"Local\\RetirementPrompt-%lu",GetCurrentProcessId());
+    ready=CreateEventW(NULL,TRUE,FALSE,event_name);
+    if(!ready || GetLastError()==ERROR_ALREADY_EXISTS ||
+       !SetEnvironmentVariableW(L"MVDM_OBSERVER_PROMPT_EVENT",event_name))goto cleanup;
     length=GetFullPathNameW(L"system32",ARRAYSIZE(binary),binary,NULL);
     if(!length || length>=ARRAYSIZE(binary) ||
        swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" \"%ls\\run16.exe\" \"%ls\" \"%ls\" %ls --observation-timeout-ms 30000",
@@ -133,10 +138,15 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
         if(!front)front=find_component(L"ntcon.exe",NULL);
         if(!broker)broker=find_component(L"ntsrv.exe",NULL);
         if(worker && native && !target)target=find_retirement_target(worker);
-        if(worker && front && broker && (!native || target))break;
+        if(worker && front && broker && (!native || target)){
+            phase="visible-prompt";
+            if(WaitForSingleObject(ready,0)==WAIT_OBJECT_0)break;
+        }
         Sleep(50);
     }while(GetTickCount64()<deadline && WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
-    if(!worker || !front || !broker || (native && !target))goto cleanup;
+    if(!worker || !front || !broker || (native && !target) ||
+       WaitForSingleObject(ready,0)!=WAIT_OBJECT_0)goto cleanup;
+    fputs("visible-prompt=ready\n",result);
     fprintf(result,"worker=%lu frontend=%lu broker=%lu target=%lu\n",
         GetProcessId(worker),GetProcessId(front),GetProcessId(broker),target?GetProcessId(target):0);
     phase="selected-loss";
@@ -154,6 +164,7 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
         name,worker_fault?"worker":"frontend",full?"naturally-exited":"fixture-cleanup");
     passed=TRUE;
 cleanup:
+    if(ready)CloseHandle(ready);
     if(!passed)fprintf(result,"FAIL phase=%s error=%lu\n",phase,GetLastError());
     if(fclose(result))passed=FALSE;
     {

@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
+import { runtimeWorkerPid } from './observation/runtime-package.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
 import { captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
 
@@ -39,7 +40,7 @@ const cases = kinds.map(kind => {
         port: kind === 'midi' ? port : -1 };
 });
 
-async function observeEndpoint(endpoint, { marker, ready, mci, evidence }, signal) {
+async function observeEndpoint(stage, endpoint, { marker, ready, mci, evidence }, signal) {
     const deadline = Date.now() + timeout + 30000;
     while (!fs.existsSync(marker)) {
         assert(Date.now() < deadline, 'Guest MCI start marker timed out');
@@ -49,7 +50,9 @@ async function observeEndpoint(endpoint, { marker, ready, mci, evidence }, signa
     const timing = [];
     let finished = false, seen = 0;
     const controller = new AbortController();
-    const audio = runOwned(endpoint, [ready], {
+    const pid = runtimeWorkerPid(observer, stage);
+    assert(pid, 'No guest worker at MCI start');
+    const audio = runOwned(endpoint, [ready, pid], {
         signal: AbortSignal.any([signal, controller.signal]), stdout: path.join(evidence, 'audio-output.txt'), stderr: path.join(evidence, 'audio-output.err'), timeout: 70000,
         onSpawn: pid => writeJson(path.join(evidence, 'audio-process.json'), { pid, path: endpoint, ready, start: new Date().toISOString() })
     }).then(result => ({ result }), error => ({ error })).finally(() => { finished = true; });
@@ -203,15 +206,18 @@ try {
         source: hashFile(path.join(repo, 'test/integration/observation/win31_midi_warning.inc')),
         mediaSource: hashFile(path.join(repo, 'test/integration/observation/midi_tones.asm'))
     });
-    audio = (async () => {
+    function startAudio(stage) {
+        audio = observeCases(stage);
+    }
+    async function observeCases(stage) {
         for (const testCase of cases) {
-            try { await observeEndpoint(endpoint, testCase, controller.signal); }
+            try { await observeEndpoint(stage, endpoint, testCase, controller.signal); }
             catch (error) { testCase.endpointError = error; }
         }
-    })();
+    }
     desktopStarted = true;
     const matrix = await runPreparedWindowsDesktop({
-        PackageRoot, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'runtime'),
+        OnStage: startAudio, PackageRoot, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'runtime'),
         Case: '386-dosonly0', Windows95: windows95, WindowsProbeImage: image, SurfaceObserver,
         FullscreenRoundtrip: roundtrip, TimeoutMs: timeout
     });
@@ -225,7 +231,7 @@ try {
                 mciOperations: operations.length, midiPort: testCase.port, reopenRounds: 2,
                 endpoint: '500Hz then1000Hz', probeSha256: inputs.probe, mediaSha256: testCase.mediaSha256,
                 normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne,
-                scope: 'Installed guest MCI and rendered endpoint; no process-exclusive capture claim' };
+                scope: 'Installed guest MCI and rendered worker process tree' };
         } catch (error) { return { result: 'fail', kind: testCase.kind, error: error.message }; }
     });
     for (const [index, result] of results.entries()) writeJson(path.join(cases[index].evidence, 'result.json'), result);

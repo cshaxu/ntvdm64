@@ -61,15 +61,21 @@ try {
     }
     fs.copyFileSync(path.join(destination, 'SYSTEM.INI'), path.join(out, 'SYSTEM.INI'));
     fs.copyFileSync(path.join(destination, 'PATCH/WIN.PIF'), path.join(out, 'WIN.PIF'));
-    const matrix = await runPreparedWindowsDesktop({
-        PackageRoot: stage, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'matrix'),
-        Case: '386-dosonly0', Windows95: true, WindowsProbeImage: image, TimeoutMs: 90000,
-        FatLog: w9xfat ? path.join(out, 'w9xfat.log') : undefined
-    });
     const witness = path.join(c, w9xfat ? 'MULTIPM.TXT' : 'W31MAP.TXT');
+    let matrix;
+    try {
+        matrix = await runPreparedWindowsDesktop({
+            PackageRoot: stage, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'matrix'),
+            Case: '386-dosonly0', Windows95: true, WindowsProbeImage: image, TimeoutMs: 90000,
+            FatLog: w9xfat ? path.join(out, 'w9xfat.log') : undefined
+        });
+    } finally {
+        if (fs.existsSync(witness)) fs.copyFileSync(witness, path.join(out, 'guest-result.txt'));
+    }
     const guestFile = fs.existsSync(witness);
-    if (guestFile) fs.copyFileSync(witness, path.join(out, 'guest-result.txt'));
-    const mapped = noMapping ? !guestFile : guestFile && (w9xfat || fs.readFileSync(witness, 'ascii') === 'WIN31-MAP-OK\r\n');
+    const mapped = noMapping ? !guestFile : guestFile && (w9xfat
+        ? /^WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE\r\nINDICATOR_SYNC=[01]\r\n$/.test(fs.readFileSync(witness, 'ascii'))
+        : fs.readFileSync(witness, 'ascii') === 'WIN31-MAP-OK\r\n');
     assert(!fs.readdirSync(out).some(name => /\.boot$/i.test(name)), 'Unexpected persistent boot state');
     writeJson(path.join(out, 'result.json'), {
         passed: mapped, noMapping, guestFile, normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne, matrixExit: 0

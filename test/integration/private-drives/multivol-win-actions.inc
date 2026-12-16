@@ -115,6 +115,23 @@ cmp byte [mv_letter-data],4
 jb .mv_loop
 push word [mv_selector-data]
 api 1,185                        ; GlobalDosFree
+; Explorer may still be starting the optional input indicator. Synchronize
+; with its window thread before ExitWindows without closing any dialogs.
+push ds
+push word mv_indicator-data
+push word 0
+push word 0
+api 2,50                         ; FindWindow
+test ax,ax
+jz .mv_report
+push ax
+push word 0
+push word 0
+push word 0
+push word 0
+api 2,111                        ; SendMessage(WM_NULL)
+mov byte [mv_synced-data],'1'
+.mv_report:
 push ds
 push word mv_result-data
 push word 0
@@ -131,7 +148,7 @@ cmp ax,mv_record_end-mv_record
 jne fatal
 push word [mv_file-data]
 api 1,81
-; Complete the shared ready record and ExitWindows lifecycle after disk checks.
+; Continue to the shared ExitWindows call.
 jmp mv_done
 mv_read_lba:
 mov ax,[mv_lba-data]

@@ -3808,6 +3808,15 @@ managed_close_done: ;
         if(length && (report_failed || length>=sizeof(ready_path) || !fullscreen_prompt_chord(ready_path,
             GetEnvironmentVariableA("MVDM_OBSERVER_PROMPT_PAIR",NULL,0) ? "B" : "READY")))report_failed=1;
     }
+    {
+        char name[64];
+        DWORD length=GetEnvironmentVariableA("MVDM_OBSERVER_PROMPT_EVENT",name,sizeof(name));
+        if(length) {
+            HANDLE event=length<sizeof(name)?OpenEventA(EVENT_MODIFY_STATE,FALSE,name):NULL;
+            if(!event || !wait_for_console_prompt(output,15000,NULL) || !SetEvent(event))report_failed=1;
+            if(event)CloseHandle(event);
+        }
+    }
     if(graphics_handshake)
         graphics_handshake_ok=graphics_window_return(input,output,argv[3]);
     if (scripted_console_input) {
