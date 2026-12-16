@@ -2,116 +2,12 @@
 
 ## Current Work
 
-**No active numeric M/T/S packet.** T497 S26 is closed after Full. T497 remains open.
+**No active numeric M/T/S packet.** T497 is closed after S26.
 
-[Group two](../etc/evidence/t497-s26-p1.md) is complete. S27 awaits owner
-admission under the [schedule](../proposals/proposal-code-architecture-performance-001.md#execution-order).
-The separate Windows 9x driver worktree remains outside T497.
-
-## S22 Closure Record
-
-[Layer F](../history/m0-t497-s22-closure.md) closed after [P1 Full](../etc/evidence/t497-s22-p1.md).
-
-## S23 Closure Record
-
-[Layer E](../history/m0-t497-s23-closure.md) closed after [P1 Full](../etc/evidence/t497-s23-p1.md).
-
-## S24 Closure Record
-
-[Layer D](../history/m0-t497-s24-closure.md) closed after [P1 Full](../etc/evidence/t497-s24-p1.md).
-
-## S25 Closure Record
-
-[Layer B](../history/m0-t497-s25-closure.md) closed after [P1 Full](../etc/evidence/t497-s25-p1.md).
-
-## S26 Closure Record
-
-[Layer A](../history/m0-t497-s26-closure.md) closed after [P1 Full](../etc/evidence/t497-s26-p1.md).
-
-## S9 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S8 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S7 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S6 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s6-s9-withdrawal.md). No execution.
-
-## S21 Closure Record
-
-[wow32-dll](../history/m0-t497-s21-closure.md) closed after [P1 Full](../etc/evidence/t497-s21-p1.md).
-
-## S20 Closure Record
-
-[worker-base](../history/m0-t497-s20-closure.md) closed after [P1 Full](../etc/evidence/t497-s20-p1.md).
-
-## S19 Closure Record
-
-[vjoy-dll](../history/m0-t497-s19-closure.md) closed after [P1 Full](../etc/evidence/t497-s19-p1.md).
-
-## S18 Closure Record
-
-[vdmredir-dll](../history/m0-t497-s18-closure.md) closed after [P1 Full](../etc/evidence/t497-s18-p1.md).
-
-## S17 Closure Record
-
-[run16-exe](../history/m0-t497-s17-closure.md) closed after [P1 Full](../etc/evidence/t497-s17-p1.md).
-
-## S16 Closure Record
-
-[ntvwm-exe](../history/m0-t497-s16-closure.md) closed after [P1 Full](../etc/evidence/t497-s16-p1.md).
-
-## S15 Closure Record
-
-[ntvdmd-dll](../history/m0-t497-s15-closure.md) closed after [P1 Full](../etc/evidence/t497-s15-p1.md).
-
-## S14 Closure Record
-
-[ntvdm-exe](../history/m0-t497-s14-closure.md) closed after [P1 Full](../etc/evidence/t497-s14-p1.md).
-
-## S13 Closure Record
-
-[ntsrv-exe](../history/m0-t497-s13-closure.md) closed after [P1 Full](../etc/evidence/t497-s13-p1.md).
-
-## S12 Closure Record
-
-[ntmon-exe](../history/m0-t497-s12-closure.md) closed after [P1 Full](../etc/evidence/t497-s12-p1.md).
-
-## S11 Closure Record
-
-[nthook-dll](../history/m0-t497-s11-closure.md) closed after [P1 Full](../etc/evidence/t497-s11-p1.md).
-
-## S10 Closure Record
-
-[NTCON](../history/m0-t497-s10-closure.md) closed after [P1 Full](../etc/evidence/t497-s10-p1.md).
-
-## S5 Closure Record
-
-[Win32](../history/m0-t497-s5-closure.md) closed after [P1 Full](../etc/evidence/t497-s5-p1.md).
-
-## S3 Closure Record
-
-[Frontend](../history/m0-t497-s3-closure.md) closed after [P1 Full](../etc/evidence/t497-s3-p1.md).
-
-## S2 Closure Record
-
-[Compat](../history/m0-t497-s2-closure.md) closed after [P13 Full](../etc/evidence/t497-s2-p13.md).
-
-## S1 Closure Record
-
-[Common](../history/m0-t497-s1-closure.md) closed after [P6 Full](../etc/evidence/t497-s1-p6.md).
-
-## S4 Closure Record
-
-[Withdrawn before admission](../etc/evidence/t497-s4-withdrawal.md) by owner
-direction. No S4 execution or acceptance. S5 remains lib-win32.
+[Component and horizontal reviews](../history/m0-t497-closure.md) are complete.
+The whole-system review is a separate unnumbered candidate at the end of
+the [queue](QUEUE.md). Windows 9x driver consolidation stays first.
+Neither candidate is admitted.
 
 ## Previous closures
 
@@ -212,6 +108,8 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
+
+- [T497](../history/m0-t497-closure.md) Component and horizontal architecture and performance reviews.
 
 - [T496](../history/m0-t496-closure.md) Windows Setup, installed startup and windowed EDIT refresh.
 

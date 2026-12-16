@@ -2,7 +2,11 @@
 
 The owner assigned architecture and performance work separately from
 Windows 9x driver consolidation. [Current](../states/CURRENT.md) defines
-the active scope. All stages remain within T497.
+the active scope. This historical plan is superseded by the
+[T497 closure](m0-t497-closure.md). Only groups one and two were delivered.
+Group three and its original stage labels below are historical planning
+references. Its unexecuted scope moved to the
+[queued proposal](../proposals/proposal-whole-system-architecture-performance-001.md).
 
 ## Execution order
 
