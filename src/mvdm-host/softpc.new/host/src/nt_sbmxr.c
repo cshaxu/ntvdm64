@@ -236,8 +236,6 @@ Return Value:
     ULONG volume = 0;
 
     MixerSettings.MasterVolume = level;
-    SbApplyMixer();
-#line 237
     if (HWaveOut) {
         level = level >> 1;
         level = level & 0x07;
@@ -246,6 +244,8 @@ Return Value:
         volume = volume + (volume << 16);   // Both speaker
         SetVolumeProc(HWaveOut, volume);    // ????
     }
+    SbApplyMixer();
+#line 245
 }
 
 VOID
@@ -273,9 +273,7 @@ Return Value:
     ULONG volume = 0;
 
     MixerSettings.VoiceVolume = level;
-    SbApplyMixer();
 
-#line 273
     //
     // Don't let apps set voice volume.  At least not through MM WaveOut
     // device.  Because On mixer reset, the voice volume will be set to zero.
@@ -290,6 +288,8 @@ Return Value:
         volume = volume + (volume << 16);   // Both speaker
         SetVolumeProc(HWaveOut, volume);
     }
+    SbApplyMixer();
+#line 287
 }
 
 VOID

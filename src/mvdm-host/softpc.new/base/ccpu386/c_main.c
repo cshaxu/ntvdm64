@@ -39,9 +39,9 @@ Actual worker routines are spun off elsewhere.
 #line 38
 #include <c_page.h>	/* Paging Interface */
 #include <c_mem.h>	/* CPU - Memory Interface */
-#include <c_intr.h>	/* Interrupt Interface */
 #include <c_seg.h>
-#line 41
+#line 40
+#include <c_intr.h>	/* Interrupt Interface */
 #include <c_debug.h>	/* Debug Regs and Breakpoint Interface */
 #include <c_oprnd.h>	/* Operand decoding functions(macros) */
 #include <c_xcptn.h>

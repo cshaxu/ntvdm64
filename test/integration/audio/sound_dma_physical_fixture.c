@@ -9,6 +9,7 @@
 #include <quick_ev.h>
 #include <ica.h>
 #include <nt_eoi.h>
+#include "nt_sb.h"
 #include "compat/sb_pcm.h"
 #include "ntvdm-exe/session/session.h"
 
@@ -16,8 +17,6 @@ extern void sas_init(PHY_ADDR), c_cpu_init(void), c_setPG(int), c_setPE(int), c_
 extern IU8 *c_GetLinAdd(IU32);
 extern int mvdm_softpc_guest_memory_begin(session *);
 extern void mvdm_softpc_guest_memory_end(session *);
-extern BOOL PrepareWaveInitialization(void);
-extern void ResetDSP(void), CleanUpWave(void), TableMunger(BYTE), DspWrite(BYTE);
 extern DMA_ADAPT *pDmaAdp;
 extern DMA_CNTRL *pDcp;
 extern WORD Chan;
@@ -25,9 +24,16 @@ extern USHORT SbDmaChannel, SbInterrupt;
 extern CRITICAL_SECTION DspLock;
 extern BOOL SbAnswerDMAPosition, bWriteBurstStarted;
 extern void StopDspTransfer(IBOOL);
-extern void MixerAddrWrite(BYTE), MixerDataWrite(BYTE);
 extern IU16 MixerGetVoiceGain(void);
 static lib_u16 observed_gain;
+static lib_u16 gain_at_wave_write;
+static MMRESULT WINAPI observe_wave_volume(HWAVEOUT device, DWORD volume)
+{
+    (void)device;
+    (void)volume;
+    gain_at_wave_write = observed_gain;
+    return MMSYSERR_NOERROR;
+}
 static DMA_ADAPT dma;
 static BYTE output[65536];
 extern void SbApplyMixer(void), SbGetDMAPosition(void);
@@ -249,6 +255,15 @@ int main(void)
         if(observed_gain!=gains[7][3])return 53;
         DspWrite(0xd3);if(observed_gain!=0)return 22;
         DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
+        /* With a WaveOut sink, the original write precedes the PCM update. */
+        HWaveOut=(HWAVEOUT)&observed_gain;
+        SetVolumeProc=observe_wave_volume;
+        MixerAddrWrite(0x02);MixerDataWrite(8);
+        if(gain_at_wave_write!=gains[7][3] || observed_gain!=gains[4][3])return 86;
+        MixerAddrWrite(0x0a);MixerDataWrite(4);
+        if(gain_at_wave_write!=gains[4][3] || observed_gain!=gains[4][2])return 87;
+        HWaveOut=NULL;
+        SetVolumeProc=NULL;
     }
     /* Full reset and transfer stop. Close succeeds, fails before destruction,
        or reports a prior error after destroying the stream. */

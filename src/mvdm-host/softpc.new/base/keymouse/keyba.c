@@ -2310,7 +2310,7 @@ if (!waiting_for_next_8042_code)
 		case 0xc0:
 			/* Read Input Port */
 			/* But don't cause an interrupt */
-			code_to_send=input_port_val; /* DIVERGENCE(MVDM-HOST-DIV-359) */
+			code_to_send=input_port_val;
 #line 2791
 			code_to_send_valid=TRUE;
 			break;

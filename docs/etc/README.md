@@ -1,5 +1,8 @@
 # Supporting Material
 
+[T499 S9 mirror alignment and Video Seven clipping](evidence/t499-s9-video7.md)
+and [receipts](evidence/t499-s9-results.json).
+
 [T499 S8 RAM review](evidence/t499-s8-ram.md) and [SoftPC S7 handoff](operations/t499-softpc-chain2.md).
 
 [T499 S7 CHAIN2 comparison](evidence/t499-s7-chain2.md) and [samples](evidence/t499-s7-results.json).

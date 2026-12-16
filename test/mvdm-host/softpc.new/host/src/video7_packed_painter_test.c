@@ -59,6 +59,22 @@ int main(void)
     /* Original vga_split_graph_update emits an empty top section at split 0. */
     nt_v7vga_hi_graph_std(0,0,0,width,0);
     CHECK(invalidations==3);
+    /* The visible window can be smaller than the backing bitmap. */
+    sc.PC_W_Width=638;sc.PC_W_Height=478;
+    memset(dst+guard,0,width*height);
+    nt_v7vga_hi_graph_std(0,636,476,4,4);
+    CHECK(invalidations==4 && damage.Left==636 && damage.Top==476);
+    CHECK(damage.Right==637 && damage.Bottom==477);
+    for(y=0;y<height;++y)for(x=0;x<width;++x)
+        CHECK(dst[guard+y*width+x]==((x>=636 && x<638 && y>=476 && y<478)
+              ? src[(y-476)*pitch+x-636] : 0));
+    nt_v7vga_hi_graph_std(4*EGA_PLANE_SIZE-2,0,0,4,2);
+    CHECK(invalidations==5 && damage.Right==1 && damage.Bottom==0);
+    nt_v7vga_hi_graph_std(0,638,0,1,1);
+    nt_v7vga_hi_graph_std(0,0,478,1,1);
+    PCDisplay.offset_per_line=0;
+    nt_v7vga_hi_graph_std(0,0,0,1,1);
+    CHECK(invalidations==5);
     for(x=0;x<guard;++x)CHECK(dst[x]==0xa5 && dst[guard+width*height+x]==0xa5);
     CloseHandle(sc.ConsoleBufInfo.hMutex);
     HeapFree(GetProcessHeap(),0,src);HeapFree(GetProcessHeap(),0,dst);

@@ -2,8 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T499 S8 is closed.
-T499 remains open.
+**No active M/T/S packet.** T499 S9 is closed. T499 remains open.
+
+## S9 Closure Record
+
+[Shared XP anchors and Video Seven bounds](../etc/evidence/t499-s9-video7.md)
+and [Large receipts](../etc/evidence/t499-s9-results.json). Two diagnostic
+blocks merged and one clipping block added. Cached build, dual publication,
+1076 selected unit runs and Full 38/38 passed on the same host package.
+No guest or peer changes.
 
 ## S8 Closure Record
 
@@ -62,7 +69,8 @@ the complete evidence.
 The owner added three sequential [mirror reviews](../etc/operations/t499-mirror-reviews.md).
 S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
 shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
-and compare the independent NTVDM64 S4 evidence. S1 through S8 are closed.
+and compare the independent NTVDM64 S4 evidence. S9 align shared mirror changes
+and constrain Video Seven damage. S1 through S9 are closed.
 
 ## Previous closures
 
