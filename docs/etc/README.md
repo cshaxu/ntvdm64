@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T499 S7 CHAIN2 comparison](evidence/t499-s7-chain2.md) and [samples](evidence/t499-s7-results.json).
+
 [T499 S6 DMA review](evidence/t499-s6-dma.md) and [receipts](evidence/t499-s6-results.json).
 
 [T499 S6–S8 mirror review plan](operations/t499-mirror-reviews.md).
