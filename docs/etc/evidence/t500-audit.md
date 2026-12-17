@@ -107,3 +107,36 @@ injects translated keys directly. Keep that sender local to diagnostics.
 Move cancellation and retirement checks to real 17. Old private callers
 outside this inventory would get invalid function and must use 17.
 No public export or driver rebuild. Baseline checks as in S2.
+
+## S4 VDD interfaces
+
+Eight W9XFAT and twenty W9XLFN named worker lookups all match the released
+PE and addon strings. No other production consumer of the six new names
+was found. W9XLFN resolves them at DLL attach because BOP58 registration
+alone does not enforce initialization carry. Removing any one prevents
+attachment. Shared VDD register, pointer, DOS handle, mapped file and drive
+exports remain general host services. A direct native filesystem call in
+either DLL cannot reproduce worker drive mappings. Time conversion and
+handle UTC policy stay with the original DEM providers.
+
+| Ordinal | Endpoint after guest request decoding | Why retain |
+| --- | --- | --- |
+| 317 | directory | DOS LCDS/CDS/TDB and current drive own cwd. Convert before OEM narrowing and expand on read. |
+| 318 | path | Reuse DEM full, short and long forms with expansion semantics. |
+| 319 | search_close | Normal cursor belongs to DEM. A volume label owns a slot only. XP demWOWLFNCloseSearchHandle unconditionally calls FindClose even after freeing an invalid cursor. |
+| 320 | search_result | DEM filters by attributes and current PSP. Addon supplies one label with 0808 and no cursor. Subsequent search must report exhaustion. |
+| 321 | short_name | Original DEM generation uses TEB scratch. Restore the borrowed descriptor on return. |
+| 322 | subst | Create, remove and query the same DOS drive mapping, never a second addon table. |
+
+XP LFN search management in dos/dem/demlfn.c validates the masked
+index and current PDB before use. Cleanup walks the same table and skips
+FindClose for invalid cursors. Moving only label close into the addon
+would require exposing table internals or a parallel PSP lifecycle.
+Keep label construction in W9XLFN, the slot contract in the worker.
+Reviewed first-error cleanup and the explicit close route. Both guest
+front ends share the provider. Unchanged addon, VDD and DEM sources
+since [installed API tests](t499-s5-consumers.md). Those are prior
+Win32 observations on 95, 98 and Me. Repeat with the final host.
+The Full guest LFN fixture is separate from installed Win16 Setup.
+No new claim of live Win16 Setup, arbitrary vendor VDD or cross-PSP
+fault injection.

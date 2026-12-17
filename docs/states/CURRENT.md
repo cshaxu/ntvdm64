@@ -2,19 +2,19 @@
 
 ## Current Work
 
-**Active: M0 T500 S4** — Host dependencies on addons and guest payloads.
+**Active: M0 T500 S5** — Host dependencies on addons and guest payloads.
 
 [Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S4 P1. Reconcile W9XLFN and W9XFAT lookups with worker exports and DEM ownership.
+S5 P1. Verify redirector callback identity, interrupt selection, errors and remaining controls.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T500 S4 P1, Ordinary Mode. |
+| Identifier Mode | M0 T500 S5 P1, Ordinary Mode. |
 | Admission And Approval | Owner requested autonomous execution through final Large delivery. |
 | Candidate Proposal | [Host dependencies on addons and guest payloads](../proposals/proposal-host-addon-guest-coupling-001.md). |
-| Objective | Reconcile W9XLFN and W9XFAT lookups with worker exports and DEM ownership. |
+| Objective | Verify redirector callback identity, interrupt selection, errors and remaining controls. |
 | Non-goals | No production edits or ABI changes. |
 | Reference Baseline | Main a02193d2e after [T499](../history/m0-t499-closure.md), XP SP1 a2f6d7c93, release B29125FB-C070-4B22-88B1-340EB7A3BBA0. |
 | Files And ABI Surface | Read src, build selectors, generated inputs, exports, manifests and tests. Write only task controls and evidence. |
@@ -24,7 +24,7 @@ S4 P1. Reconcile W9XLFN and W9XFAT lookups with worker exports and DEM ownership
 | Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
 | Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
 | Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
-| Exit Criteria | Record ownership, alternatives, checks and coverage limits for S4. Reuse unchanged T499 Full. |
+| Exit Criteria | Record ownership, alternatives, checks and coverage limits for S5. Reuse unchanged T499 Full. |
 | Original Owner Request | Execute T500 through closure with final Large delivery. |
 | Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
 
@@ -40,6 +40,10 @@ S4 P1. Reconcile W9XLFN and W9XFAT lookups with worker exports and DEM ownership
 ## S3 Closure Record
 
 [Decisions and coverage](../etc/evidence/t500-audit.md) for S3. No product changes.
+
+## S4 Closure Record
+
+[Decisions and coverage](../etc/evidence/t500-audit.md) for S4. No product changes.
 
 ## Previous closures
 
