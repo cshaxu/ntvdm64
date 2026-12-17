@@ -15,8 +15,7 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Audit and reduce addon and guest payload special cases in host components against the original XP source. | [Proposal](../proposals/proposal-host-addon-guest-coupling-001.md) |
-| 2 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
+| 1 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
 
 ## Historical dispositions
 

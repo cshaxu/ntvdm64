@@ -2,9 +2,31 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T499](../history/m0-t499-closure.md)
-is closed by owner direction after S11. See the [Queue](QUEUE.md)
-for unnumbered candidates.
+**Active: M0 T500 S1** — Host dependencies on addons and guest payloads.
+
+[Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
+S1 P1 admits the review and freezes the starting inputs. S1 remains open.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T500 S1 P1, Ordinary Mode. |
+| Admission And Approval | Owner admitted the queue head on main and requested a brief and S plan. |
+| Candidate Proposal | [Host dependencies on addons and guest payloads](../proposals/proposal-host-addon-guest-coupling-001.md). |
+| Objective | Reconcile host inputs and trace guest-to-host dependencies to real consumers and original XP behavior. |
+| Non-goals | No production edits, ABI retirement, guest or installation changes, performance work or new dependencies in S1. |
+| Reference Baseline | Main a02193d2e after [T499](../history/m0-t499-closure.md), XP SP1 a2f6d7c93, release B29125FB-C070-4B22-88B1-340EB7A3BBA0. |
+| Files And ABI Surface | Read src, build selectors, generated inputs, exports, manifests and tests. Write only task controls, plan and evidence. |
+| Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
+| Verification | Check tracked inputs against both selected CPU graphs, release hashes, caller chains, XP anchors, documentation governance and diff. |
+| Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
+| Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
+| Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
+| Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
+| Exit Criteria | P1 records admission, hashes and sequence. S1 requires reconciled inventory and candidate tests before S2. |
+| Original Owner Request | Admit the first queue task and provide a task brief and staged plan. |
+| Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
 
 ## Previous closures
 
