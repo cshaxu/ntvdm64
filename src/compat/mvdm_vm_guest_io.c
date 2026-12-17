@@ -11,7 +11,7 @@
 
 /* Existing BOP transport; copy a bounded descriptor, never retain VMM memory.
  * token[2], ticket[2], buffer address, capacity/extent, guest status. */
-DWORD mvdm_vm_application_bop(uint32_t operation, uint32_t vm,
+DWORD mvdm_vm_application_bop(BOOL acknowledge, uint32_t vm,
     uint32_t address, uint32_t extent)
 {
     uint32_t descriptor[7], size;
@@ -21,7 +21,7 @@ DWORD mvdm_vm_application_bop(uint32_t operation, uint32_t vm,
     if (extent != sizeof(descriptor) || !mvdm_cpu_access_current()->copy_memory_from(
         address, (uint8_t *)descriptor, sizeof(descriptor))) return ERROR_INVALID_ADDRESS;
     memcpy(&token, descriptor, 8); memcpy(&ticket, descriptor + 2, 8);
-    if (operation == 14)
+    if (acknowledge)
         return mvdm_vm_continuation_ack_io(token, vm, ticket, descriptor[6]);
     if (descriptor[5] > CONSOLE_IO_MAX_DATA_BYTES) return ERROR_INVALID_DATA;
     if (descriptor[4] && descriptor[5]) {

@@ -6,7 +6,7 @@
 
 /* CPU-side bounded descriptor transport, reached only after bridge signature
  * and ring checks. Uses the same continuation owner as native publication. */
-DWORD mvdm_vm_application_bop(uint32_t operation, uint32_t vm,
+DWORD mvdm_vm_application_bop(BOOL acknowledge, uint32_t vm,
     uint32_t descriptor_address, uint32_t descriptor_extent);
 
 /* CPU-only generation low/high and active OEM code page. Transfer one

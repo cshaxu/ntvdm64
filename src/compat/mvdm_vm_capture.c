@@ -16,38 +16,13 @@ typedef struct vm_client_frame {
 } vm_client_frame;
 typedef char vm_client_frame_size[(sizeof(vm_client_frame) == 72) ? 1 : -1];
 
-DWORD mvdm_vm_command_service(uint32_t address, uint32_t extent, uint32_t *service)
-{
-    uint32_t descriptor[5];
-    vm_client_frame frame;
-    guest_memory_lease *lease;
-    uint8_t *bytes;
-    mvdm_guest_location location;
-    mvdm_guest_location_lease instruction;
-    if (!service) return ERROR_INVALID_PARAMETER;
-    *service = 0;
-    if (extent != sizeof(descriptor)) return ERROR_INVALID_DATA;
-    if (!mvdm_cpu_access_current()->acquire_memory(address, extent,
-        GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) return ERROR_INVALID_ADDRESS;
-    memcpy(descriptor, bytes, sizeof(descriptor));
-    if (!mvdm_cpu_access_current()->release_memory(lease, 0)) return ERROR_INVALID_ADDRESS;
-    if (!mvdm_cpu_access_current()->acquire_memory(descriptor[0], sizeof(frame),
-        GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) return ERROR_INVALID_ADDRESS;
-    memcpy(&frame, bytes, sizeof(frame));
-    if (!mvdm_cpu_access_current()->release_memory(lease, 0)) return ERROR_INVALID_ADDRESS;
-    mvdm_guest_location_set_real_mode(&location, (uint16_t)frame.cs,
-        (uint16_t)(frame.eip - 1));
-    if (!compat_command_current_services()->acquire_vm(&location, descriptor[1], 1,
-        GUEST_MEMORY_ACCESS_READ, &instruction)) return ERROR_INVALID_ADDRESS;
-    *service = instruction.bytes[0];
-    if (!compat_command_current_services()->release_location(&instruction, 0)) return ERROR_INVALID_ADDRESS;
-    return *service == 8 || *service == 10 ? ERROR_SUCCESS : ERROR_INVALID_FUNCTION;
-}
-
-DWORD mvdm_vm_command_capture(uint32_t service, uint32_t frame_address,
+DWORD mvdm_vm_command_capture(uint32_t frame_address,
     uint32_t linear_base, uint32_t directory_address, mvdm_command_capture **output)
 {
     vm_client_frame frame;
+    mvdm_guest_location location;
+    mvdm_guest_location_lease instruction;
+    uint32_t service;
     mvdm_command_capture_input input = {0};
     mvdm_command_capture_view view;
     guest_memory_lease *lease;
@@ -57,13 +32,19 @@ DWORD mvdm_vm_command_capture(uint32_t service, uint32_t frame_address,
     DWORD error;
     if (!output) return ERROR_INVALID_PARAMETER;
     *output = NULL;
-    if (service != 8 && service != 10) return ERROR_INVALID_FUNCTION;
     if (!mvdm_cpu_access_current()->acquire_memory(frame_address,
         sizeof(frame), GUEST_MEMORY_ACCESS_READ, &lease, &bytes))
         return ERROR_INVALID_ADDRESS;
     memcpy(&frame, bytes, sizeof(frame));
     if (!mvdm_cpu_access_current()->release_memory(lease, 0))
         return ERROR_INVALID_ADDRESS;
+    mvdm_guest_location_set_real_mode(&location, (uint16_t)frame.cs,
+        (uint16_t)(frame.eip - 1));
+    if (!compat_command_current_services()->acquire_vm(&location, linear_base, 1,
+        GUEST_MEMORY_ACCESS_READ, &instruction)) return ERROR_INVALID_ADDRESS;
+    service = instruction.bytes[0];
+    if (!compat_command_current_services()->release_location(&instruction, 0)) return ERROR_INVALID_ADDRESS;
+    if (service != 8 && service != 10) return ERROR_INVALID_FUNCTION;
     input.command_segment = (uint16_t)frame.ds;
     input.command_offset = (uint16_t)frame.esi;
     input.environment_segment = (uint16_t)frame.es;
@@ -105,7 +86,7 @@ DWORD mvdm_vm_command_capture(uint32_t service, uint32_t frame_address,
     return ERROR_SUCCESS;
 }
 
-DWORD mvdm_vm_command_snapshot(uint32_t service, uint32_t address,
+DWORD mvdm_vm_command_snapshot(uint32_t address,
     uint32_t extent, mvdm_command_capture **capture, ntvdm_vm_text **text)
 {
     uint32_t descriptor[5];
@@ -115,7 +96,6 @@ DWORD mvdm_vm_command_snapshot(uint32_t service, uint32_t address,
     if (capture) *capture = NULL;
     if (text) *text = NULL;
     if (!capture || !text) return ERROR_INVALID_PARAMETER;
-    if (service != 8 && service != 10) return ERROR_INVALID_FUNCTION;
     if (extent != sizeof(descriptor)) return ERROR_INVALID_DATA;
     if (!mvdm_cpu_access_current()->acquire_memory(address, extent,
             GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) return ERROR_INVALID_ADDRESS;
@@ -130,7 +110,7 @@ DWORD mvdm_vm_command_snapshot(uint32_t service, uint32_t address,
     error = ntvdm_vm_text_create(bytes, descriptor[4], text);
     if (!mvdm_cpu_access_current()->release_memory(lease, 0)) error = ERROR_INVALID_ADDRESS;
     if (!error)
-        error = mvdm_vm_command_capture(service, descriptor[0], descriptor[1],
+        error = mvdm_vm_command_capture(descriptor[0], descriptor[1],
             descriptor[2], capture);
     if (error) {
         ntvdm_vm_text_destroy(*text);

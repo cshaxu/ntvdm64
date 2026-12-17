@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T500 S13 MLTITASK audit](evidence/t500-s13.md).
+[T500 S13 MLTITASK audit](evidence/t500-s13.md), [delivery](../history/m0-t500-s13-closure.md) and [receipts](evidence/t500-s13-results.json).
 
 [T500 reopened review](evidence/t500-reopened.md), [S12 receipts](evidence/t500-s12-results.json) and [closure](../history/m0-t500-s12-closure.md).
 

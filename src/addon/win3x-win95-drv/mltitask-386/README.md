@@ -14,8 +14,20 @@ directory. Publication copies validated artifacts to `assets/release/`, not
 the host `system32` directory. Original guest binaries remain unchanged.
 
 Retail 7F80 rejects selectors 6 and 8. The publication and wake probes
-use the mltitask-diagnostic build paired with a test worker. Signed B1
-operations 2 and 9 are absent from the product worker.
+use the mltitask-diagnostic build paired with a test worker. Test-only operations
+248 and 249 are absent from the product worker.
+
+The worker contract uses BOP B1 with EAX 31717A5Ch. ECX is contiguous.
+Pair worker and driver when upgrading. The separate 7F80 AX=0 guest
+identity remains 4E544D56h.
+
+| ECX | Action |
+| --- | --- |
+| 0, 1, 2, 3 | Reserve IRQ, register V86 callback and arm, snapshot serial, close |
+| 4, 5, 6 | Register VM generation, retire it, take wake or acknowledge entry serial on empty |
+| 7, 8 | Submit command, consume completion |
+| 9, 10 | Query or read output by ticket, acknowledge actual guest application |
+| 11, 12, 13 | BIOS key, unread key return, mouse |
 
 ## Current state
 

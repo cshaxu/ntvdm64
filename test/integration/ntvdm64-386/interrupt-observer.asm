@@ -53,7 +53,7 @@ observe:
     pushad
     mov edx, eax                   ; reflected vector
     mov esi, [ebx]                 ; actual CB_VM_Status, observed only
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 250                    ; diagnostic host only; no product service
     db 0xc4,0xc4,0xb1
     cmp dword [esp+28], 8         ; sample display during actual timer delivery
@@ -61,7 +61,7 @@ observe:
     mov ebx, [esp+16]             ; BOP returns its value in EBX; restore VM identity
     mov edx, [ebx+4]
     xor esi, esi
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 254
     db 0xc4,0xc4,0xb1
 .done:
@@ -78,7 +78,7 @@ observe_mouse_broadcast:
     pushad
     mov edx, 0x607                 ; observation tag, not a product operation
     movzx esi, word [ebp+24]       ; VMD broadcast subfunction
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 250
     db 0xc4,0xc4,0xb1
     popad
@@ -93,7 +93,7 @@ observe_dos_read:
     pushad
     mov edx, [ebx+4]              ; actual CB_High_Linear, observation only
     xor esi, esi
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 251
     db 0xc4,0xc4,0xb1
     popad
@@ -106,7 +106,7 @@ observe_bios_read:
     pushad
     mov edx, [ebx+4]
     movzx esi, word [ebp+28]
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 254
     db 0xc4,0xc4,0xb1
     popad
@@ -119,7 +119,7 @@ observe_keyboard_intercept:
     pushad
     movzx edx, byte [ebp+28]        ; Client_AL: actual translated scan byte
     mov esi, [ebp+44]              ; Client_EFlags (not host handler flags)
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 20
     db 0xc4,0xc4,0xb1
     cmp eax, 1                     ; explicit diagnostic receiver acceptance
@@ -169,13 +169,13 @@ stimulus:
     jz .done
     mov edx, [ebx]
     mov esi,edx
-    mov eax,0x4e544d56
+    mov eax,0x31717a5c
     mov ecx,252
     db 0xc4,0xc4,0xb1
 .send:
     movzx edx, word [esp]         ; saved original client AX
     movzx esi, word [ebp+16]       ; Client_EBX
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, 253
     db 0xc4,0xc4,0xb1
     mov dword [ebp+28],1
@@ -200,7 +200,7 @@ stimulus:
 .mouse_send:
     mov edx,esp
     mov esi,16
-    mov eax,0x4e544d56
+    mov eax,0x31717a5c
     mov ecx,255
     db 0xc4,0xc4,0xb1
     add esp,16

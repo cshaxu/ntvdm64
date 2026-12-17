@@ -1,9 +1,7 @@
 /* Diagnostic-only wrapper around the unchanged production VM I/O owner. */
 #define mvdm_vm_io_operations observed_vm_io_operations
 #define mvdm_vm_input_keys original_vm_io_keys
-#define mvdm_vm_input_key original_vm_io_key
 #include "compat/mvdm_vm_input.c"
-#undef mvdm_vm_input_key
 #undef mvdm_vm_input_keys
 #include "ntvdm-exe/softpc/mvdm_vm_io.c"
 #undef mvdm_vm_io_operations
@@ -43,5 +41,3 @@ DWORD mvdm_vm_input_keys(mvdm_vm_input *io, const KEY_EVENT_RECORD *keys, uint32
     SetLastError(saved);
     return error;
 }
-DWORD mvdm_vm_input_key(mvdm_vm_input *io, const KEY_EVENT_RECORD *key)
-{ return mvdm_vm_input_keys(io, key, 1); }

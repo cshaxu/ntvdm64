@@ -31,14 +31,13 @@ void CALLF(unsigned long target[2])
 { ++calls; return_ip = ip; far_target[0] = target[0]; far_target[1] = target[1]; ip = (uint16_t)target[0]; }
 static DWORD admission_thread;
 static unsigned submissions;
-DWORD mvdm_vm_notification_snapshot(uint64_t *serial)
-{ *serial = 0; return open ? ERROR_SUCCESS : ERROR_NOT_READY; }
-DWORD mvdm_vm_command_service(uint32_t address, uint32_t bytes, uint32_t *service)
-{ CHECK(address == 100 && bytes == 20); *service = 8; return stage == 1 ? ERROR_INVALID_ADDRESS : 0; }
-DWORD mvdm_vm_command_snapshot(uint32_t service, uint32_t address, uint32_t bytes,
+DWORD mvdm_vm_notification_ready(void)
+{ return open ? ERROR_SUCCESS : ERROR_NOT_READY; }
+DWORD mvdm_vm_command_snapshot(uint32_t address, uint32_t bytes,
     mvdm_command_capture **capture, ntvdm_vm_text **text)
 {
-    CHECK(service == 8 && address == 100 && bytes == 20);
+    CHECK(address == 100 && bytes == 20);
+    if (stage == 1) return ERROR_INVALID_ADDRESS;
     if (stage == 2) return ERROR_INVALID_DATA;
     *capture = (mvdm_command_capture *)1; *text = (ntvdm_vm_text *)1; return 0;
 }

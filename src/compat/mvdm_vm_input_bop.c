@@ -49,6 +49,24 @@ static DWORD bios_controls(uint32_t flags, uint32_t extended, uint32_t physical)
         state |= LEFT_ALT_PRESSED;
     return state;
 }
+static DWORD read_input(mvdm_vm_rundown *owner, uint32_t address, uint32_t extent,
+    uint32_t data[7])
+{
+    if (!owner) return ERROR_NOT_READY;
+    if (extent != 7 * sizeof(*data)) return ERROR_INVALID_PARAMETER;
+    return mvdm_cpu_access_current()->copy_memory_from(address, (uint8_t *)data, extent)
+        ? ERROR_SUCCESS : ERROR_INVALID_ADDRESS;
+}
+
+/* Caller holds the rundown lock. */
+static mvdm_vm_input_job *input_job(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token)
+{
+    mvdm_vm_input_job *job;
+    for (job = owner->jobs; job; job = job->next)
+        if (job->vm == vm && job->token == token) return job;
+    return NULL;
+}
+
 DWORD mvdm_vm_input_bios_key_bop(mvdm_vm_rundown *owner, uint32_t vm,
     uint32_t address, uint32_t extent)
 {
@@ -56,11 +74,9 @@ DWORD mvdm_vm_input_bios_key_bop(mvdm_vm_rundown *owner, uint32_t vm,
     KEY_EVENT_RECORD key = {0};
     mvdm_vm_input_job *job;
     uint64_t token;
-    DWORD error = ERROR_NOT_FOUND;
-    if (!owner) return ERROR_NOT_READY;
-    if (extent != sizeof(descriptor)) return ERROR_INVALID_PARAMETER;
-    if (!mvdm_cpu_access_current()->copy_memory_from(address, (uint8_t *)descriptor,
-        sizeof(descriptor))) return ERROR_INVALID_ADDRESS;
+    DWORD error = read_input(owner, address, extent, descriptor);
+    if (error) return error;
+    error = ERROR_NOT_FOUND;
     physical = descriptor[2];
     if (physical > 255 || descriptor[3] > 2 ||
         (descriptor[3] == 2 ? (physical || !descriptor[4] || descriptor[4] > 255) : !(physical & 127)) ||
@@ -83,9 +99,9 @@ DWORD mvdm_vm_input_bios_key_bop(mvdm_vm_rundown *owner, uint32_t vm,
         }
     }
     AcquireSRWLockExclusive(&owner->lock);
-    for (job = owner->jobs; job && job->token != token; job = job->next) {}
+    job = input_job(owner, vm, token);
     if (owner->closing) error = ERROR_OPERATION_ABORTED;
-    else if (job && job->vm == vm && job->input) {
+    else if (job && job->input) {
         if (job->finishing) error = ERROR_OPERATION_ABORTED;
         else if (descriptor[3] == 2) {
             /* Original nt_event.c reconstructs mapped BIOS characters as native
@@ -104,7 +120,7 @@ DWORD mvdm_vm_input_bios_key_bop(mvdm_vm_rundown *owner, uint32_t vm,
             if (bios_modifier(physical))
                 bios_modifier_edge(physical, descriptor[3] != 0, &descriptor[5], &descriptor[6]);
             key.dwControlKeyState = bios_controls(descriptor[5], descriptor[6], physical);
-            error = mvdm_vm_input_key(job->input, &key);
+            error = mvdm_vm_input_keys(job->input, &key, 1);
             if (!error) {
                 if (descriptor[3]) job->held[physical] = key;
                 else ZeroMemory(&job->held[physical], sizeof(key));
@@ -122,11 +138,9 @@ DWORD mvdm_vm_input_mouse_bop(mvdm_vm_rundown *owner, uint32_t vm,
     uint64_t token;
     mvdm_vm_input_job *job;
     MOUSE_EVENT_RECORD mouse = {0};
-    DWORD error = ERROR_NOT_FOUND;
-    if (!owner) return ERROR_NOT_READY;
-    if (extent != sizeof(d)) return ERROR_INVALID_PARAMETER;
-    if (!mvdm_cpu_access_current()->copy_memory_from(address, (uint8_t *)d, sizeof(d)))
-        return ERROR_INVALID_ADDRESS;
+    DWORD error = read_input(owner, address, extent, d);
+    if (error) return error;
+    error = ERROR_NOT_FOUND;
     if (!d[2] || d[2] > 127 || d[3] > 7 || d[4] > INT16_MAX ||
         d[5] > INT16_MAX || d[6] > 0xffffffu) return ERROR_INVALID_DATA;
     token = ((uint64_t)d[1] << 32) | d[0];
@@ -138,8 +152,7 @@ DWORD mvdm_vm_input_mouse_bop(mvdm_vm_rundown *owner, uint32_t vm,
     mouse.dwControlKeyState = bios_controls(d[6] & 0xffffu, d[6] >> 16, 0);
     mouse.dwEventFlags = (d[2] & 0x7e) ? 0 : MOUSE_MOVED;
     AcquireSRWLockExclusive(&owner->lock);
-    for (job = owner->jobs; job; job = job->next)
-        if (job->vm == vm && job->token == token) break;
+    job = input_job(owner, vm, token);
     if (job && !job->finishing && !owner->closing)
         error = mvdm_vm_input_mouse(job->input, &mouse);
     ReleaseSRWLockExclusive(&owner->lock);

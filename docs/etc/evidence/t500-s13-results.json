@@ -1,0 +1,396 @@
+{
+  "parent": "59873e7220a09a25c2e7b6e2e140caf4d4c20e8c",
+  "testedInputs": {
+    "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm": "135d013134e9d800b8f7d739f02e7c4e3a469d1b6d996b4c2a4f2654d3e8f59d",
+    "src/compat/include/mvdm_vm_application.h": "c7fb773436627721329d537cf20b5c411d01bd88d8faa100d836a439a437f43d",
+    "src/compat/include/mvdm_vm_bridge.h": "c67bc503940747ca20cb279cefe5288f1eb8c5ca2da7ff730d987ffc23695141",
+    "src/compat/include/mvdm_vm_capture.h": "4c59dc83bcfe2ce1e346ef56f8572efc59dfdd4af2910f81026f67981d61b185",
+    "src/compat/include/mvdm_vm_continuation_store.h": "77117a8572c5f1a1fe25e4a1ed33b655b6714ba22a2ca3756367c2a5e16aea9e",
+    "src/compat/include/mvdm_vm_guest_io.h": "959ff5954c9b328553bde432a60fb674df8c8fc148d8d217e9704ffcab29c548",
+    "src/compat/include/mvdm_vm_input.h": "2acc6596cc6a6dd98956ef0540f4acd6627fd28db928d73ba944b596872102c7",
+    "src/compat/include/mvdm_vm_text.h": "4ac42e3087f51dbbe57efd80dd692c378cab0107211b13b23eba807b9a8dfe5c",
+    "src/compat/mvdm_vm_application.c": "71ec0b96b78cafe67fb9dce7a2b1a10915534fd0a8e4aacd1132a5811c9f99db",
+    "src/compat/mvdm_vm_bridge.c": "d7400b471fa24d774f0713a41db6222aec198813f55c1fd515bfe3b5a1931d47",
+    "src/compat/mvdm_vm_capture.c": "2ed68d97b3685b2ca0d69d55265e306aeccd026d30456f41ee4e464dbf22f32f",
+    "src/compat/mvdm_vm_command_entry.c": "1b425cfa546d1fa4e5a3ecadcae08a55e0a33c34568bf38365c61a5d5e316060",
+    "src/compat/mvdm_vm_continuation.c": "ac6c46d9f2820673983e102657291f2fd01ba05e1cb88b9d6a0aa8c0df8c4a8e",
+    "src/compat/mvdm_vm_guest_io.c": "00a16b92f93c524dee639d9ccfb5ee989a063ce7f6895b498c3c81a78e10dfac",
+    "src/compat/mvdm_vm_ingress.c": "cec1d57a03438b8d9edd4f243e570f811d913629f77ea1afa4215e21124f0cbf",
+    "src/compat/mvdm_vm_input.c": "72eed13b4b05ea9e1f7278ac6deb4e6586ccc7c39a1f5acfb61e6f2471e7495b",
+    "src/compat/mvdm_vm_input_bop.c": "beb6b1eea847d2270e67229024408b081a8f4a58abca7952ef918d58692f76d3",
+    "src/compat/mvdm_vm_text.c": "467f10b3331d03d5a712cf79b4a33a69091d8d768cf8633d7136c06092c7efd0",
+    "src/mvdm-host/softpc.new/host/src/nt_bop.c": "160827c92e9158363426fb630c35f347f349cf4c96161bc44fb90a7de03a5d64",
+    "test/compat/mvdm_vm_ingress_test.c": "ba04edaf7180706fbcdf7619d0679aac66d8ab2b7aa7d814cc1f9ce6d4e120fb",
+    "test/compat/vm_text_test.c": "1725878eb210b93a07bebd1c372e6ce9fb995de39579f4d0502332ce4b798195",
+    "test/integration/ntvdm64-386/diagnostic-post.h": "c3532240fb2d9d938fea2acf113735712e9b72624f42fe69a8bc1c646ab75372",
+    "test/integration/ntvdm64-386/host-continuation.c": "a8b1519e3bceac5aad5890d2426a534a8c566de5dfad2b6e2c006eb9882c06fd",
+    "test/integration/ntvdm64-386/host-init-failure.c": "66ee0777707c777e9917ddab38045a29a80ee3133a1618f4062d8909d63b0fcb",
+    "test/integration/ntvdm64-386/host-wake.c": "8b73ece9cc168498eaa56bb902725a8db7ac3f0e34c8cab1e7bfc04f8915315f",
+    "test/integration/ntvdm64-386/interrupt-observer.asm": "2c1c2df6778e0eaf4dd3b33ebfe1be4c4bad5dc9d9c368f2f54059c29954a2b6",
+    "test/integration/ntvdm64-386/io-operation-observer.c": "6f20f2dee09c056562db03ecf123f6ebf81410d82ab7dd98369ab8a97bdc85be",
+    "test/integration/ntvdm64-386/verify-win31-editors.mjs": "493cb91b131a7696749b38db373cdd12360eb6cb11c26484b84cfa5c46f06185",
+    "test/integration/ntvdm64-386/verify-win95-editors.mjs": "56471ccf82692662e53c40a582a8698cc477e3bf70331a4f9a0023c77c157440",
+    "test/ntvdm-exe/command/command_capture.c": "54157adb0c13dc13600529e87d84de064780a4d398101a29217076e1922a76c7",
+    "test/ntvdm-exe/softpc/mvdm_vm_executor_test.c": "c39d1e857060f0ccc368d751ac92623abf3e6079fa49b13b1ffcc2ed9d066e97"
+  },
+  "hostPackage": "25BFC756-EFE0-4D9F-91F8-3C77A9CCE12A",
+  "manifestSha256": "65f4ddd74a4e7540d3413c2ad19140a33448b727ab48a481cc06ae9a0dc31048",
+  "changedHostInputs": [
+    "ntvdm.exe"
+  ],
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "unitTimes": {
+    "preparationMs": 3598,
+    "buildMs": 276128,
+    "executionMs": 138411,
+    "elapsedMs": 330281
+  },
+  "unitRuns": 1077,
+  "outsideSelection": 216,
+  "targetedUnitCounts": {
+    "ntvdm-vm-executor": 4,
+    "mvdm-vm-ingress": 4,
+    "mvdm-vm-notification": 4,
+    "mvdm-vm-text": 4,
+    "mvdm-vm-wake": 4,
+    "mltitask-instructions": 1,
+    "mvdm-command-capture": 4
+  },
+  "cpuBuilds": {
+    "spc386": {
+      "ninjaSha256": "1E821D4E3E1F04A37CE82F2872652D55C2391D26A706088126D732524F8D1436",
+      "selected": [
+        "/DSPC386"
+      ]
+    },
+    "spc486": {
+      "ninjaSha256": "C39F89B0B2A9200147F3D32FF2163F94318FF63F2FB3487EFC9A83BD73FD62B6",
+      "selected": [
+        "/DSPC386",
+        "/DSPC486"
+      ]
+    }
+  },
+  "installedRoots": [
+    "O:/W30",
+    "O:/W31",
+    "O:/W95C/WINDOWS",
+    "O:/W98C/WINDOWS",
+    "O:/WMEC/WINDOWS"
+  ],
+  "gates": {
+    "unit-tests": 330662,
+    "guest-media": 13842,
+    "console-input-batch": 9114,
+    "ntvdm-export-ordinals": 789,
+    "native-monitor": 11992,
+    "rpc": 24208,
+    "ntvdmd-live": 27331,
+    "native-gui": 12887,
+    "version-negatives": 2185,
+    "guest-audio": 53496,
+    "strict-dir": 12249,
+    "wow-frontiers": 69273,
+    "dos-install-drivers": 47192,
+    "modern-edit-return": 43990,
+    "dos-redirector-netapi": 20884,
+    "win30-enhanced": 108851,
+    "Console-17": 56431,
+    "dos-vdd-devices": 27448,
+    "cooked-return": 40602,
+    "patch-relocation": 15065,
+    "rapid-relaunch": 5811,
+    "interactive-relaunch": 8829,
+    "session-isolation": 13411,
+    "mixed-batch-hooks": 32829,
+    "Window-17": 59567,
+    "retirement-wiring": 11406,
+    "win31-desktop-audio": 129714,
+    "keyb-tsr-exit": 8564,
+    "wow-native-launch": 18451,
+    "win31-standard": 87581,
+    "nested-window-handoff": 8590,
+    "wow-sol-options": 19394,
+    "dos4gw-nesticle": 25383,
+    "w9xcore-sys-version": 93559,
+    "w9xcore-sys-xms": 25208,
+    "win95-desktop-audio": 169520,
+    "w9xfat": 147589,
+    "guest-lfn": 16631
+  },
+  "fullElapsedMs": 863066,
+  "fullReceiptSha256": "58994b845ccdbb48c667eb5e4e0d1f593f0ecd50ea6802f9580837e2a5c247f9",
+  "unitReceiptSha256": "2e6b3af30954b92ead37b05e40f637e897ecc07728438ebe7c96121db3f23e14",
+  "addonManifest": "40b487996df671209fc25c5d733c8c59ffa50c6c4c487f61e4323e48569a15b1",
+  "driver": "b504247cf7dc50a5824282bf00a1574aaf005578e09c4e586c66ae6877ef7e3e",
+  "signature": "31717A5C",
+  "operations": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "guestIdentity": "4E544D56",
+  "diagnosticOnly": [
+    248,
+    249
+  ],
+  "privateInstallations": {
+    "W95C": {
+      "sourceUnchanged": true,
+      "images": 10,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 0
+        },
+        "requests": 48,
+        "successes": 43,
+        "receiptSha256": "46E61D4AE2329D7655080110F83FE91F8CADE843E5BFC453B6156A193889AA73",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "W98C": {
+      "sourceUnchanged": true,
+      "images": 10,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 10
+        },
+        "requests": 22,
+        "successes": 19,
+        "receiptSha256": "03E8E4939F9C6EF60F80B90EDEBF846CE0D6B971235D309D0B498393D93BF233",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "WMEC": {
+      "sourceUnchanged": true,
+      "images": 10,
+      "result": {
+        "passed": true,
+        "version": {
+          "major": 4,
+          "minor": 90
+        },
+        "requests": 21,
+        "successes": 18,
+        "receiptSha256": "5A1619836B061A718FDEBA67DDC8902D86DD8EDCE446CC045155585ACBC184F8",
+        "unicodeDirectory": "LFN API 中文",
+        "exactBytes": true,
+        "deletedFileAbsent": true,
+        "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+      }
+    },
+    "live31": {
+      "family": "Win31",
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "mouseMenu": true,
+      "saveVerified": true
+    },
+    "wel95": {
+      "family": "Win95",
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "mouseMenu": true,
+      "saveVerified": true
+    }
+  },
+  "diagnosticWin31": {
+    "sha256": "1bcf6754ce4a683d294c61b2d13fd673187484b5834cf95e35c114c61d174382",
+    "log": "1184c8a782b03764434e4d97bc7c83e75aa3fc6669a87d7ae3e23994e45266e9",
+    "callbacks": 320,
+    "vmCount": 2
+  },
+  "guestUpdates": {
+    "W30": 1,
+    "W31": 1,
+    "W95C": 1,
+    "W98C": 1,
+    "WMEC": 1,
+    "unchangedChecks": 161,
+    "previousDriver": "57C2DB727C6FA71248837021B09779E9F6D771B31C73289D36B7BC3261C6B0CC"
+  },
+  "mirrorCensus": {
+    "head": "59873e7220a09a25c2e7b6e2e140caf4d4c20e8c",
+    "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "script_sha256": "1f086ba765a17735fad28c8cf8840d847aa884fbffe993a5ab0e00152ca72a0a",
+    "input_ledger_sha256": "0985b2b4a05c2b8c8e34da6d66c03676c487263371aa505a5a67b6a9f4a8c531",
+    "tracked": 3132,
+    "measured": 3130,
+    "metadata": 2,
+    "unresolved": 0,
+    "missing_from_old": [
+      "src/non-mvdm/com/ole32/ih/apcompat.hxx",
+      "src/non-mvdm/com/ole32/ih/valid.h",
+      "src/non-mvdm/com/ole32/olethunk/h/wow32fn.h",
+      "src/non-mvdm/com/ole32/olethunk/olethk32/struct16.hxx",
+      "src/non-mvdm/public/internal/base/inc/apcompat.h",
+      "src/non-mvdm/public/internal/base/inc/smb.h",
+      "src/non-mvdm/public/internal/base/inc/smbtrans.h",
+      "src/non-mvdm/public/internal/base/inc/srvfsctl.h",
+      "src/non-mvdm/public/internal/base/inc/xactsrv2.h",
+      "src/non-mvdm/public/internal/windows/inc/ddemlp.h",
+      "src/non-mvdm/public/internal/windows/inc/ddetrack.h",
+      "src/non-mvdm/public/sdk/inc/lmbrowsr.h",
+      "src/non-mvdm/public/sdk/inc/ntkeapi.h",
+      "src/non-mvdm/public/sdk/inc/ntlsa.h",
+      "src/non-mvdm/public/sdk/inc/ntmsv1_0.h",
+      "src/non-mvdm/public/sdk/inc/ntsam.h",
+      "src/non-mvdm/public/sdk/inc/winnls32.h",
+      "src/non-mvdm/public/sdk/inc/wownt32.h",
+      "src/non-mvdm/windows/core/ntuser/client/callproc.h",
+      "src/non-mvdm/windows/core/ntuser/client/csenda.c",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/app.ico",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/appstart.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/arrow.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/autorun.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/cross.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/error.ico",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/hand.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/help.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/help.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/ibeam.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/icon.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/info.ico",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/nodrop.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/nwpen.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/question.ico",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdr2dim.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdr2dim.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdreast.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrhorz.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrhorz.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrne.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrnorth.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrnw.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrse.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrsouth.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrsw.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrvert.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrvert.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrwest.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/sizeall.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/sizenesw.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/sizens.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/sizenwse.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/sizewe.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/uparrow.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/wait.cur",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/warning.ico",
+      "src/non-mvdm/windows/core/ntuser/client/cursicon/windows.ico",
+      "src/non-mvdm/windows/core/ntuser/client/ddemlcli.h",
+      "src/non-mvdm/windows/core/ntuser/client/rc120dpi/truetype.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/rc96dpi/truetype.bmp",
+      "src/non-mvdm/windows/core/ntuser/client/rcscale/truetype.bmp",
+      "src/non-mvdm/windows/core/ntuser/inc/cscall.tpl",
+      "src/non-mvdm/windows/core/ntuser/inc/ntuser.h",
+      "src/non-mvdm/windows/core/ntuser/inc/scf.lst",
+      "src/non-mvdm/windows/core/ntuser/inc/usercall.h",
+      "src/non-mvdm/windows/core/w32inc/w32err.h",
+      "src/non-mvdm/windows/core/w32inc/winuserk.h"
+    ],
+    "absent_from_tree": [
+      "src/mvdm-host/softpc.new/base/cvidc/sevid000.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid001.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid002.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid003.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid004.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid005.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid006.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid007.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid008.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid009.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid010.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid011.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid012.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid013.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid014.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid015.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid016.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid017.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid018.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid019.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid020.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid021.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid022.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid023.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid024.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid025.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid026.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid027.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid028.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid029.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sevid030.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sinit011.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sinit012.c",
+      "src/mvdm-host/softpc.new/base/cvidc/sinit013.c"
+    ],
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1039,
+        "byte_identical": 621,
+        "nonerror_identical": 773,
+        "nonerror_points": 2700,
+        "nonerror_lines": 7120
+      },
+      "src/non-mvdm": {
+        "files": 345,
+        "byte_identical": 237,
+        "nonerror_identical": 283,
+        "nonerror_points": 397,
+        "nonerror_lines": 26028
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "status": "lexical census complete; semantic review and decisions remain pending",
+    "fileInventorySha256": "806ad1df1d8aab3949baa843e076d9a7872c143f9b47f53000e6ed38a975cb62",
+    "beforeNonGuest": {
+      "files": 1384,
+      "byteIdentical": 858,
+      "afterExclusionsIdentical": 1056,
+      "different": 328,
+      "points": 3098,
+      "lines": 33149
+    },
+    "effectiveDelta": {
+      "groups": -1,
+      "lines": -1
+    }
+  },
+  "fullRetries": 0
+}

@@ -3,7 +3,7 @@
 #include "compat/include/mvdm_vm_text.h"
 
 DWORD mvdm_vm_application_publish(mvdm_vm_continuation *request,
-    const void *bytes, uint32_t size, const HANDLE cancellation[4])
+    const ntvdm_vm_text_publication *view, const HANDLE cancellation[4])
 {
     HANDLE waits[5], ready;
     DWORD count = 0, i, j, status, error;
@@ -19,7 +19,7 @@ DWORD mvdm_vm_application_publish(mvdm_vm_continuation *request,
         if (status == WAIT_FAILED) return GetLastError();
         if (status != WAIT_TIMEOUT) return ERROR_OPERATION_ABORTED;
     }
-    error = mvdm_vm_continuation_post_io(request, bytes, size, &ticket, &ready);
+    error = mvdm_vm_continuation_post_io(request, view, &ticket, &ready);
     if (error) return error;
     waits[count] = ready;
     status = WaitForMultipleObjects(count + 1, waits, FALSE, INFINITE);
@@ -31,12 +31,10 @@ DWORD mvdm_vm_application_publish(mvdm_vm_continuation *request,
 DWORD mvdm_vm_application_commit(mvdm_vm_continuation *request,
     ntvdm_vm_text *text, const HANDLE cancellation[4])
 {
-    void *bytes = NULL;
-    uint32_t size = 0;
-    DWORD error = ntvdm_vm_text_copy_application(text, &bytes, &size);
+    ntvdm_vm_text_publication view;
+    DWORD error = ntvdm_vm_text_candidate(text, &view);
     if (!error)
-        error = mvdm_vm_application_publish(request, bytes, size, cancellation);
-    if (bytes) HeapFree(GetProcessHeap(), 0, bytes);
+        error = mvdm_vm_application_publish(request, &view, cancellation);
     /* Preserve the originating failure even when no transaction was open. */
     {
         DWORD committed = ntvdm_vm_text_finish(text, error);

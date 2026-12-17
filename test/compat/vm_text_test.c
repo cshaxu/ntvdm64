@@ -6,6 +6,15 @@
 static unsigned checks;
 #define CHECK(x) do { ++checks; if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
+static DWORD copy_application(ntvdm_vm_text *text, void **bytes, uint32_t *size)
+{
+    ntvdm_vm_text_publication view;
+    DWORD error = ntvdm_vm_text_candidate(text, &view);
+    *bytes = NULL;
+    *size = 0;
+    return error ? error : ntvdm_vm_text_pack(&view, 0, bytes, size);
+}
+
 static int publication_video(void)
 {
     struct { ntvdm_vm_text_header h; uint8_t cells[2]; } initial = {
@@ -51,7 +60,7 @@ static int publication_video(void)
     CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
     CHECK(ntvdm_vm_text_candidate(text, &view) == ERROR_INVALID_STATE);
     CHECK(ntvdm_vm_text_finish(text, 0) == ERROR_INVALID_STATE);
-    CHECK(ntvdm_vm_text_copy_application(text, &application, &application_bytes) == ERROR_INVALID_STATE);
+    CHECK(copy_application(text, &application, &application_bytes) == ERROR_INVALID_STATE);
     CHECK(!application && !application_bytes);
     q.operation = CONSOLE_IO_VIDEO_DATA; q.bytes = sizeof(console_text_style);
     q.data = (uint8_t *)&frame;
@@ -62,7 +71,7 @@ static int publication_video(void)
     CHECK(!ntvdm_vm_text_candidate(text, &view));
     CHECK(view.video_serial == 1 && view.video->palette[7] == 0xaaaaaa &&
         ((const console_text_style *)view.video_bytes)->fonts[0][65][0] == 0x7e);
-    CHECK(!ntvdm_vm_text_copy_application(text, &application, &application_bytes));
+    CHECK(!copy_application(text, &application, &application_bytes));
     CHECK(application_bytes == sizeof(initial.h) + 2 + sizeof(trailer) + description.bytes);
     memcpy(&trailer, (uint8_t *)application + sizeof(initial.h) + 2, sizeof(trailer));
     CHECK(trailer.signature == NTVDM_VM_VIDEO_SIGNATURE &&
@@ -295,7 +304,7 @@ static int region_transaction(void)
     CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_INVALID_STATE);
     CHECK(!ntvdm_vm_text_begin(text, FALSE));
     CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
-    CHECK(!ntvdm_vm_text_copy_application(text, &copy, &size));
+    CHECK(!copy_application(text, &copy, &size));
     CHECK(size == sizeof(*h) + 18);
     h = copy; cells = (BYTE *)(h + 1);
     CHECK(h->columns == 3 && h->rows == 3 && h->x == 1 && h->y == 1);
@@ -312,7 +321,7 @@ static int region_transaction(void)
     CHECK(ntvdm_vm_text_dispatch(text, &q, &r) == ERROR_INVALID_PARAMETER);
     q.state.width = q.state.height = 1;
     CHECK(!ntvdm_vm_text_dispatch(text, &q, &r));
-    CHECK(!ntvdm_vm_text_copy_application(text, &copy, &size));
+    CHECK(!copy_application(text, &copy, &size));
     h = copy;
     CHECK(size == sizeof(*h) + 2 && h->x == 0 && h->y == 0);
     CHECK(((BYTE *)(h + 1))[0] == 'A');
@@ -429,7 +438,7 @@ int main(void)
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
     CHECK(!ntvdm_vm_text_candidate(text, &candidate));
     CHECK(candidate.text_bytes == sizeof(frame) && !candidate.video && ((const uint8_t *)candidate.text)[sizeof(frame.h)] == 'Z');
-    CHECK(!ntvdm_vm_text_copy_application(text, &application, &application_bytes));
+    CHECK(!copy_application(text, &application, &application_bytes));
     CHECK(application_bytes == candidate.text_bytes && !memcmp(application, candidate.text, application_bytes));
     HeapFree(GetProcessHeap(), 0, application);
     CHECK(ntvdm_vm_text_finish(text, ERROR_OPERATION_ABORTED) == ERROR_OPERATION_ABORTED);

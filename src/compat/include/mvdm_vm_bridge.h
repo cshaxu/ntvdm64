@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <windows.h>
 
-#define MVDM_VM_BRIDGE_SIGNATURE UINT32_C(0x4e544d56)
+#define MVDM_VM_BRIDGE_SIGNATURE UINT32_C(0x31717a5c)
 typedef struct {
     uint32_t status, value, serial_low, serial_high;
 } mvdm_vm_bridge_result;

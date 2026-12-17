@@ -31,8 +31,8 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         ring0, result);
     if (signature != MVDM_VM_BRIDGE_SIGNATURE || !ring0) return handled;
     if (operation == 0 && !result->status) irq = (WORD)result->value;
-    if (operation == 7) ExitProcess(ERROR_INVALID_STATE);
-    if (operation == 5 && injected) {
+    if (operation == 4) ExitProcess(ERROR_INVALID_STATE);
+    if (operation == 3 && injected) {
         WCHAR path[MAX_PATH];
         DWORD length, written, marker = 1;
         HANDLE file;

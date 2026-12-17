@@ -72,9 +72,9 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (signature != MVDM_VM_BRIDGE_SIGNATURE || !protected_ring0)
         return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, protected_ring0, result);
-    if (operation == 2)
+    if (operation == 248)
         return diagnostic_post(operation, vm, generation, result);
-    if (operation == 8 && !mvdm_vm_notification_snapshot(&serial)) {
+    if (operation == 5 && !mvdm_vm_notification_snapshot(&serial)) {
         /* The retirement witness has no other queued work. Create a pending
          * completion before the actual guest lifecycle call retires its VM;
          * it must disappear and later completion must be rejected. */
@@ -90,7 +90,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         host_ica_unlock();
         return (int)error;
     }
-    if (operation == 9) {
+    if (operation == 249) {
         ZeroMemory(result, sizeof(*result));
         if (producer.thread) {
             result->status = ERROR_ALREADY_EXISTS;
@@ -102,7 +102,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         result->status = producer.thread ? ERROR_SUCCESS : GetLastError();
         return 1;
     }
-    if (operation == 5 && producer.thread) {
+    if (operation == 3 && producer.thread) {
         /* No join on the CPU thread. Guest normal exit occurs only after
          * the wake was consumed; also verify the producer has returned.
          * A live/failed producer is a failed witness, never a success. */
@@ -115,7 +115,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     error = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
         vm, protected_ring0, result);
     if (operation == 0 && !result->status) producer.irq = (WORD)result->value;
-    if (operation == 5 && !result->status) {
+    if (operation == 3 && !result->status) {
         host_ica_lock();
         if (VDDReserveIrqLine(&producer, producer.irq) != producer.irq ||
             !RegisterEOIHook(producer.irq, observe_eoi) ||

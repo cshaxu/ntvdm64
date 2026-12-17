@@ -12,7 +12,7 @@ For identity tests which inject a peer wake or a synthetic publication,
 build `tools/build-addon.cmd mltitask-diagnostic` and select
 `build/.ninja/addon/mltitask/diagnostic/mltitask.386` with the continuation
 or wake diagnostic worker. The product pair rejects test API selectors
-6 and 8 and B1 operations 2 and 9. Use the product pair for editor tests.
+6 and 8 and B1 operations 248 and 249. Use the product pair for editor tests.
 
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.
@@ -28,7 +28,7 @@ normal worker archives in a separate test executable. The archive's ordinary
 notification object must not be extracted; verify both entry-point owners in
 the link map. The wake queue, ICA/PIC and CCPU objects stay unchanged.
 
-Only the witness's one operation-9 publication is moved to a native thread.
+Only the witness's one operation-249 publication is moved to a native thread.
 All other BOP operations use the real implementation. The producer also invokes
 the original ICA cancellation under the lock before CCPU can consume its
 publication. The EOI observation wrapper delegates unchanged and requires an
@@ -100,7 +100,7 @@ Pass the image as `-InterruptObserver` with a continuation diagnostic host and
 `-TraceContinuation -DeferredContinuation`. It chains reflected IRQ0/IRQ1
 without consuming either. Diagnostic trace operations 1032/1033 identify the
 vector, actual VM and observed CB status. Operation 11 marks request admission;
-the first operation 12 bounds the initial waiting interval, not proof of every
+the first operation 8 bounds the initial waiting interval, not proof of every
 subsequent wait. The test host holds each completion pair for 500ms solely to
 make that interval observable; this delay is absent from the product link.
 No IRQ1 assertion is valid without an actual keyboard stimulus. Observation
@@ -208,8 +208,8 @@ interposes CmdDispatch in the test-only nt_bop object. Supply the resulting
 `test\integration\setup\stage-system32.cmd -DiagnosticNtvdm` with the usual package inputs.
 The staging command preserves the link map and generates a coherent manifest
 in the disposable test package. In RealCommand mode, command admission
-and input operations 16 through 19 delegate to production. Operation 16
-returns invalid function. MLTITASK sends BIOS records with operation 17.
+and input operations 11 through 13 delegate to production. MLTITASK
+sends BIOS records with operation 11.
 The observer's translated command stimulus stays local to the fixture.
 
 Compile test/integration/observation/win31_vm_unread_input_child.c as an ordinary native

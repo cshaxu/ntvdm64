@@ -37,13 +37,14 @@ uint32_t mvdm_vm_continuation_consume(uint64_t token, uint32_t vm,
 void mvdm_vm_continuation_retire(uint32_t vm, uint64_t generation);
 void mvdm_vm_continuation_reset(void);
 
+struct ntvdm_vm_text_publication;
 /* One owned guest-application job per continuation. The existing VM wake
  * delivers it; ready is borrowed until finish_io and must be waited on only
  * off the CPU/ICA thread, together with the frontend's cancellation handles.
  * Acknowledgement means guest application, not merely copying the bytes.
  * The executor reference must outlive the job and its wait. */
 uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *,
-    const void *bytes, uint32_t size, uint64_t *ticket, HANDLE *ready);
+    const struct ntvdm_vm_text_publication *view, uint64_t *ticket, HANDLE *ready);
 /* CPU thread: ticket=0 queries identity/extent; otherwise copy that exact job.
  * No pointer into the retained job is returned. */
 uint32_t mvdm_vm_continuation_read_io(uint64_t token, uint32_t vm,

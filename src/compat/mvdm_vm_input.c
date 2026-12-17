@@ -80,8 +80,6 @@ DWORD mvdm_vm_input_mouse(mvdm_vm_input *io, const MOUSE_EVENT_RECORD *mouse)
     event.control = mouse->dwControlKeyState; event.flags = mouse->dwEventFlags;
     return enqueue_input(io, NULL, &event, 1);
 }
-DWORD mvdm_vm_input_key(mvdm_vm_input *io, const KEY_EVENT_RECORD *key)
-{ return mvdm_vm_input_keys(io, key, 1); }
 DWORD mvdm_vm_input_pending(mvdm_vm_input *io, BOOL *pending)
 {
     if (!pending) return ERROR_INVALID_PARAMETER;

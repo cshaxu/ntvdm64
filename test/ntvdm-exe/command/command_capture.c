@@ -262,13 +262,14 @@ int main(int argc, char **argv)
     CHECK(!mvdm_command_capture_create(&input,&failed));CHECK(!failed);
     /* Actual VMM layout and original 54:08 AH / 54:0A routing. Deliberately
      * keep CS and DS distinct: command input belongs to DS:SI, not code. */
-    frame[1]=100;frame[2]=800;frame[7]=2;frame[10]=0x1234;
+    frame[1]=100;frame[2]=800;frame[7]=2;frame[10]=32;frame[9]=1;memory[512]=9;
     memset(memory+1400,0,64);memcpy(memory+1400,"VM\\A",5);
     memcpy(vm_memory+100,"vmcmd\r",6);memcpy(vm_memory+400,"VM=frame\0",10);
     memcpy(vm_memory+800,handles,sizeof(handles));frame[14]=25;
     memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(!mvdm_vm_command_capture(8,1200,0x80000000u,1400,&b));
+    vm_memory[512] = 8;
+    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(!strcmp(bv.command,"vmcmd") && !strcmp(bv.environment,"VM=frame"));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_NONE && bv.default_drive==2);
@@ -277,12 +278,14 @@ int main(int argc, char **argv)
     /* The saved-VM caller must preserve syntax failure, not relabel it as
      * an invalid address. The live caller observes the same capture error. */
     memset(vm_memory + 100, 'x', 128);
-    CHECK(mvdm_vm_command_capture(8,1200,0x80000000u,1400,&failed)==ERROR_BAD_FORMAT);
+    vm_memory[512] = 8;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_FORMAT);
     CHECK(!failed && no_active_leases());
     memcpy(vm_memory + 100, "vmcmd\r", 6);
     frame[7]=0x102;memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(!mvdm_vm_command_capture(8,1200,0x80000000u,1400,&b));
+    vm_memory[512] = 8;
+    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_EXECUTE && !strcmp(bv.command,"vmcmd"));
     mvdm_command_capture_destroy(b);
@@ -308,40 +311,49 @@ int main(int argc, char **argv)
         CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     }
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(!mvdm_vm_command_capture(10,1200,0x80000000u,1400,&b));
+    vm_memory[512] = 10;
+    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_INTERACTIVE && !strcmp(bv.command,comspec));
     mvdm_command_capture_destroy(b);
     CHECK(SetEnvironmentVariableA("COMSPEC",NULL));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(10,1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
+    vm_memory[512] = 10;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
     CHECK(!failed && no_active_leases());
     CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     CHECK(SetEnvironmentVariableA("COMSPEC",NULL));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(8,1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
+    vm_memory[512] = 8;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
     CHECK(!failed && no_active_leases());
     frame[7]=2;memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(!mvdm_vm_command_capture(8,1200,0x80000000u,1400,&b));
+    vm_memory[512] = 8;
+    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
     mvdm_command_capture_destroy(b);
     CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(9,1200,0x80000000u,1400,&failed)==ERROR_INVALID_FUNCTION);
+    vm_memory[512] = 9;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_INVALID_FUNCTION);
     CHECK(!failed && no_active_leases());
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(8,65530,0x80000000u,1400,&failed)==ERROR_INVALID_ADDRESS);
+    vm_memory[512] = 8;
+    CHECK(mvdm_vm_command_capture(65530,0x80000000u,1400,&failed)==ERROR_INVALID_ADDRESS);
     CHECK(!failed && no_active_leases());
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(8,1200,0x80000000u,65530,&failed)==ERROR_INVALID_ADDRESS);
+    vm_memory[512] = 8;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,65530,&failed)==ERROR_INVALID_ADDRESS);
     CHECK(!failed && no_active_leases());
     memset(memory+1400,'X',64);
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(mvdm_vm_command_capture(8,1200,0x80000000u,1400,&failed)==ERROR_BAD_PATHNAME);
+    vm_memory[512] = 8;
+    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_PATHNAME);
     CHECK(!failed && no_active_leases());
     memory[1400]=0;
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-    CHECK(!mvdm_vm_command_capture(8,1200,0x80000000u,1400,&b));
+    vm_memory[512] = 8;
+    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(!strcmp(bv.directory,"C:\\"));
     memory[1400]='X';
@@ -359,35 +371,24 @@ int main(int argc, char **argv)
         memory[1400] = 0;
         memcpy(memory + 1600, descriptor, sizeof(descriptor));
         memcpy(memory + 2000, &screen, sizeof(screen));
-        {
-            uint32_t service, client[18];
-            memcpy(client, memory + 1200, sizeof(client));
-            client[9] = 1; client[10] = 32;
-            memcpy(memory + 1200, client, sizeof(client));
-            vm_memory[512] = 8; memory[512] = 9;
-            CHECK(!mvdm_vm_command_service(1600, 20, &service) && service == 8 && no_active_leases());
-            client[9] = client[10] = 0;
-            memcpy(memory + 1200, client, sizeof(client));
-            vm_memory[65535] = 10;
-            CHECK(!mvdm_vm_command_service(1600, 20, &service) && service == 10 && no_active_leases());
-            vm_memory[65535] = 9;
-            CHECK(mvdm_vm_command_service(1600, 20, &service) == ERROR_INVALID_FUNCTION && no_active_leases());
-            CHECK(mvdm_vm_command_service(1600, 19, &service) == ERROR_INVALID_DATA && no_active_leases());
-            fail_acquire = 1;
-            CHECK(mvdm_vm_command_service(1600, 20, &service) == ERROR_INVALID_ADDRESS && no_active_leases());
-            fail_acquire = 0;
-        }
+        /* IP zero wraps to FFFF in the VM's instruction mapping. */
+        frame[9]=frame[10]=0;
+        memcpy(memory+1200,frame,sizeof(frame));
+        vm_memory[65535] = 9;
+        CHECK(mvdm_vm_command_snapshot(1600,20,&b,&text)==ERROR_INVALID_FUNCTION);
+        CHECK(!b && !text && no_active_leases());
+        vm_memory[65535] = 8;
         vm_memory[105] = '\r';
         /* Snapshot must borrow the active inner context, never an F session. */
         CHECK(compat_host_context_unbind(&owner.host_context));
-        CHECK(mvdm_vm_command_snapshot(8, 1600, sizeof(descriptor), &b, &text) == ERROR_INVALID_ADDRESS);
+        CHECK(mvdm_vm_command_snapshot(1600, sizeof(descriptor), &b, &text) == ERROR_INVALID_ADDRESS);
         CHECK(!b && !text && no_active_leases());
         CHECK(compat_host_context_bind(&owner.host_context));
         fail_acquire = 1;
-        CHECK(mvdm_vm_command_snapshot(8, 1600, sizeof(descriptor), &b, &text) == ERROR_INVALID_ADDRESS);
+        CHECK(mvdm_vm_command_snapshot(1600, sizeof(descriptor), &b, &text) == ERROR_INVALID_ADDRESS);
         CHECK(!b && !text && no_active_leases());
         fail_acquire = 0;
-        CHECK(!mvdm_vm_command_snapshot(8, 1600, sizeof(descriptor), &b, &text));
+        CHECK(!mvdm_vm_command_snapshot(1600, sizeof(descriptor), &b, &text));
         CHECK(b && text && no_active_leases());
         memset(memory + 2000, 0xff, sizeof(screen));
         read.operation = CONSOLE_IO_READ_CELLS_W;
@@ -407,15 +408,16 @@ int main(int argc, char **argv)
             if (scenario == 4) descriptor[2] = 65530;
             memcpy(memory + 1600, descriptor, sizeof(descriptor));
             vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
-            error = mvdm_vm_command_snapshot(8, 1600,
+            error = mvdm_vm_command_snapshot(1600,
                 scenario == 5 ? 19 : sizeof(descriptor), &b, &text);
             CHECK(error == (DWORD)(scenario >= 2 && scenario <= 4 ?
                 ERROR_INVALID_ADDRESS : ERROR_INVALID_DATA));
             CHECK(!b && !text && no_active_leases());
         }
-        CHECK(mvdm_vm_command_snapshot(9, 1600, 20, &b, &text) == ERROR_INVALID_FUNCTION);
+        vm_memory[65535] = 9;
+        CHECK(mvdm_vm_command_snapshot(1600, 20, &b, &text) == ERROR_INVALID_FUNCTION);
         CHECK(!b && !text && no_active_leases());
-        CHECK(mvdm_vm_command_snapshot(8, 65530, 20, &b, &text) == ERROR_INVALID_ADDRESS);
+        CHECK(mvdm_vm_command_snapshot(65530, 20, &b, &text) == ERROR_INVALID_ADDRESS);
         CHECK(!b && !text && no_active_leases());
     }
     mvdm_command_capture_destroy(a);mvdm_command_native_child_abort();

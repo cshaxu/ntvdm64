@@ -48,6 +48,15 @@ typedef struct {
     char role;
     char guest_directory[67];
 } diagnostic_request;
+static DWORD copy_application(ntvdm_vm_text *text, void **bytes, uint32_t *size)
+{
+    ntvdm_vm_text_publication view;
+    DWORD error = ntvdm_vm_text_candidate(text, &view);
+    *bytes = NULL;
+    *size = 0;
+    return error ? error : ntvdm_vm_text_pack(&view, 0, bytes, size);
+}
+
 static diagnostic_request *waiting;
 static uint32_t waiting_service;
 static HANDLE blocked_keyboard_ready;
@@ -155,12 +164,12 @@ void test_virtual_device_trap(void)
             c_setEDX(test_original_cds_buffer);
         return;
     }
-    if(operation!=0x4e544d56) {
+    if(operation!=MVDM_VM_BRIDGE_SIGNATURE) {
         trace(0x590,operation,c_getEBX());
         trace(0x591,GetCurrentProcessId(),c_sas_hw_at(0x4ac));
     }
     virtual_device_trap();
-    if(operation!=0x4e544d56)
+    if(operation!=MVDM_VM_BRIDGE_SIGNATURE)
         trace(0x592,c_getEAX(),c_getCF());
 }
 void test_mouse_record(DWORD pid,const MOUSE_EVENT_RECORD *mouse,DWORD width,DWORD height)
@@ -317,7 +326,7 @@ static DWORD interactive_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t 
     for (job = owner->jobs; job && job->token != token; job = job->next) {}
     if (owner->closing) error = ERROR_OPERATION_ABORTED;
     else if (job && job->vm == vm && job->input)
-        error = job->finishing ? ERROR_OPERATION_ABORTED : mvdm_vm_input_key(job->input, key);
+        error = job->finishing ? ERROR_OPERATION_ABORTED : mvdm_vm_input_keys(job->input, key, 1);
     ReleaseSRWLockShared(&owner->lock);
     return error;
 }
@@ -436,13 +445,14 @@ static void complete_one(diagnostic_request *request)
         if (ntvdm_vm_text_dispatch(text, &write, &reply)) ExitProcess(ERROR_INVALID_STATE);
         if (GetEnvironmentVariableA("MVDM_VIDEO_APPLICATION", NULL, 0) &&
             stage_video(text, request->role)) { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
-        if (ntvdm_vm_text_copy_application(text, &application, &application_bytes)) ExitProcess(ERROR_INVALID_STATE);
+        if (copy_application(text, &application, &application_bytes)) ExitProcess(ERROR_INVALID_STATE);
         if (GetEnvironmentVariableA("MVDM_VIDEO_APPLICATION", NULL, 0)) {
             const ntvdm_vm_text_header *h = application;
             BYTE *version = (BYTE *)application + sizeof(*h) + h->columns * h->rows * 2 + 4;
             uint32_t bad = 2, good = NTVDM_VM_VIDEO_VERSION;
             memcpy(version, &bad, sizeof(bad));
-            if (mvdm_vm_application_publish(request->executor, application, application_bytes, NULL) != ERROR_INVALID_DATA)
+            if (mvdm_vm_application_publish(request->executor,
+                    &(ntvdm_vm_text_publication){application, application_bytes}, NULL) != ERROR_INVALID_DATA)
                 { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
             memcpy(version, &good, sizeof(good));
         }
@@ -504,7 +514,7 @@ static diagnostic_request *capture(uint32_t descriptor_address, uint32_t descrip
         (frame[7] & 0xff00u) ? MVDM_COMMAND_SERVICE_EXECUTE : MVDM_COMMAND_SERVICE_NONE;
     request->role = (char)frame[6];
     if (request->role != 'A' && request->role != 'B') { trace(0x3ff, __LINE__, ERROR_INVALID_DATA); ExitProcess(ERROR_INVALID_DATA); }
-    error = mvdm_vm_command_snapshot(request->service, descriptor_address,
+    error = mvdm_vm_command_snapshot(descriptor_address,
         descriptor_bytes, &request->capture, &request->text);
     trace(0x20a, request->service, error);
     if (error) ExitProcess(error);
@@ -635,7 +645,7 @@ void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD
 /* Read-only diagnostic of the existing vm_command descriptor and VMM client
  * frame (layout documented by mvdm_vm_command.c). Never recapture/normalize
  * the command: that would change the original CR terminator before admission. */
-static void trace_command(uint32_t address, uint32_t extent, uint32_t vm)
+static uint32_t trace_command(uint32_t address, uint32_t extent, uint32_t vm)
 {
     uint32_t descriptor[5], frame[18], word = 0, i;
     session *owner = session_thread_current();
@@ -652,6 +662,12 @@ static void trace_command(uint32_t address, uint32_t extent, uint32_t vm)
             GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) ExitProcess(ERROR_INVALID_ADDRESS);
     memcpy(frame, bytes, sizeof(frame));
     if (!session_guest_memory_release(owner, lease, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
+    mvdm_guest_location_set_real_mode(&location, (uint16_t)frame[10], (uint16_t)(frame[9]-1));
+    if (!mvdm_guest_location_acquire_vm(&location, descriptor[1], 1,
+        GUEST_MEMORY_ACCESS_READ, &command)) ExitProcess(ERROR_INVALID_ADDRESS);
+    i = command.bytes[0];
+    if (!mvdm_guest_location_release(&command, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
+    if (i != 8) return i;
     mvdm_guest_location_set_real_mode(&location, (uint16_t)frame[15], (uint16_t)frame[1]);
     if (!mvdm_guest_location_acquire_vm(&location, descriptor[1], 64,
         GUEST_MEMORY_ACCESS_READ, &command)) ExitProcess(ERROR_INVALID_ADDRESS);
@@ -662,6 +678,7 @@ static void trace_command(uint32_t address, uint32_t extent, uint32_t vm)
         if (!ch || ch == 13) break;
     }
     if (!mvdm_guest_location_release(&command, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
+    return 8;
 }
 BOOL test_cmd_dispatch(ULONG service)
 {
@@ -873,12 +890,12 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (signature != MVDM_VM_BRIDGE_SIGNATURE || !ring0)
         return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, ring0, result);
-    if (operation == 2 || operation == 9)
+    if (operation == 248 || operation == 249)
         return diagnostic_post(operation, vm, token, result);
     /* Original diagnostic keyboard operations predate the production input
      * ingress/handback BOPs. Real-command tests must use the actual providers,
      * never acknowledge a production handback with an empty diagnostic result. */
-    if (operation == 19 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
+    if (operation == 13 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
         uint32_t mouse[7] = {0};
         int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, ring0, result);
@@ -891,7 +908,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return handled;
     }
-    if (operation >= 16 && operation <= 19 &&
+    if (operation >= 11 && operation <= 13 &&
         GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0))
         return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, ring0, result);
@@ -954,12 +971,12 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return 1;
     }
-    if (operation == 16 || operation == 250) {
+    if (operation == 250) {
         trace(0x400 + low, vm, high);
         ZeroMemory(result, sizeof(*result));
         return 1;
     }
-    if (operation == 18 || operation == 252) {
+    if (operation == 12 || operation == 252) {
         trace(18, vm, high);
         if (GetEnvironmentVariableW(L"MVDM_CONSUME_KEYBOARD", NULL, 0))
             InterlockedExchange(&keyboard_consumer, (LONG)vm);
@@ -976,7 +993,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return 1;
     }
-    if (operation == 17 || operation == 253) {
+    if (operation == 11 || operation == 253) {
         KEY_EVENT_RECORD key = {0};
         ZeroMemory(result, sizeof(*result));
         /* Test-only stimulus through the original scan-code conversion and
@@ -1004,20 +1021,20 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             ExitProcess(GetLastError());
         return 1;
     }
-    if (operation == 5 || operation == 7 || operation == 8 ||
-        operation == 11 || operation == 12) trace(operation, vm, low);
-    if (operation == 13) {
+    if (operation == 3 || operation == 4 || operation == 5 ||
+        operation == 7 || operation == 8) trace(operation, vm, low);
+    if (operation == 9) {
         int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high, vm, ring0, result);
         if (handled && !result->status) trace_application(vm, low, high);
         return handled;
     }
-    if (operation == 14) {
+    if (operation == 10) {
         uint32_t descriptor[7];
         if (high == sizeof(descriptor) &&
             mvdm_softpc_guest_memory_copy_from(low, (BYTE *)descriptor, sizeof(descriptor)))
             trace(0x370, vm, descriptor[6]);
     }
-    if (operation == 12) {
+    if (operation == 8) {
         static LONG completed;
         WCHAR path[MAX_PATH];
         int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
@@ -1034,11 +1051,9 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return handled;
     }
-    if (operation == 11 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
-        uint32_t service;
-        DWORD error = mvdm_vm_command_service(low, high, &service);
-        if (!error && service == 8) trace_command(low, high, vm);
-        if (error) ExitProcess(error);
+    if (operation == 7 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
+        uint32_t service = trace_command(low, high, vm);
+        DWORD error;
         mvdm_vm_bridge_bop_direct(signature, operation, low, high, vm, ring0, result);
         trace(0x351, vm, result->status);
         if (result->status) ExitProcess(result->status);
@@ -1049,7 +1064,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return 1;
     }
-    if (operation == 11) {
+    if (operation == 7) {
         if (!blocked_keyboard_ready &&
             GetEnvironmentVariableW(L"MVDM_BLOCKED_KEYBOARD", NULL, 0)) {
             blocked_keyboard_ready = CreateEventW(NULL, TRUE, FALSE, NULL);

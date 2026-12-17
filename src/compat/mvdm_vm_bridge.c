@@ -23,10 +23,9 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (!protected_ring0) return 1;
     switch (operation) {
     case 0: result->status = mvdm_vm_notification_open(&irq); break;
-    case 1: result->status = mvdm_vm_notification_ready(); break;
-    case 3: result->status = mvdm_vm_notification_snapshot(&serial); break;
-    case 4: result->status = mvdm_vm_notification_acknowledge(serial); break;
-    case 5:
+    case 1: result->status = high ? ERROR_INVALID_PARAMETER : mvdm_vm_ingress_register(low); break;
+    case 2: result->status = mvdm_vm_notification_snapshot(&serial); break;
+    case 3:
         mvdm_vm_ingress_reset();
         mvdm_cpu_access_current()->ica_lock();
         result->status = mvdm_vm_notification_close();
@@ -36,42 +35,34 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         mvdm_cpu_access_current()->ica_unlock();
         break;
-    case 7: result->status = mvdm_vm_wake_register(vm, serial); break;
-    case 8:
+    case 4: result->status = mvdm_vm_wake_register(vm, serial); break;
+    case 5:
         mvdm_cpu_access_current()->ica_lock();
         result->status = mvdm_vm_wake_retire(vm, serial);
         if (!result->status) mvdm_vm_continuation_retire(vm, serial);
         mvdm_cpu_access_current()->ica_unlock();
         break;
-    case 10:
+    case 6:
+        /* Acknowledge only the observed serial, never a later post. */
+        mvdm_cpu_access_current()->ica_lock();
         result->status = mvdm_vm_wake_take(&wake);
+        if (result->status == ERROR_NO_MORE_ITEMS) {
+            DWORD error = mvdm_vm_notification_acknowledge(serial);
+            if (error) result->status = error;
+        }
+        mvdm_cpu_access_current()->ica_unlock();
         if (!result->status) {
             result->value = wake.vm;
             result->serial_low = (uint32_t)wake.generation;
             result->serial_high = (uint32_t)(wake.generation >> 32);
         }
         return 1;
-    case 11:
+    case 7:
         result->status = mvdm_vm_command_admit(vm, low, high, &serial);
         result->value = (uint32_t)serial;
         result->serial_low = (uint32_t)(serial >> 32);
         return 1;
-    case 15:
-        result->status = high ? ERROR_INVALID_PARAMETER : mvdm_vm_ingress_register(low);
-        break;
-    case 17:
-        result->status = mvdm_vm_input_bios_key_bop(mvdm_softpc_exit_rundown,
-            vm, low, high);
-        break;
-    case 19:
-        result->status = mvdm_vm_input_mouse_bop(mvdm_softpc_exit_rundown,
-            vm, low, high);
-        break;
-    case 18:
-        result->status = mvdm_vm_executor_return_key_bop(vm, low, high,
-            &result->value, &result->serial_low);
-        return 1;
-    case 12: {
+    case 8: {
         mvdm_vm_completion completion;
         result->value = 0;
         result->status = mvdm_vm_continuation_consume(serial, vm, &completion);
@@ -82,14 +73,26 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         return 1;
     }
-    case 13: case 14:
-        result->status = mvdm_vm_application_bop(operation, vm, low, high);
+    case 9: case 10:
+        result->status = mvdm_vm_application_bop(operation == 10, vm, low, high);
         break;
+    case 11:
+        result->status = mvdm_vm_input_bios_key_bop(mvdm_softpc_exit_rundown,
+            vm, low, high);
+        break;
+    case 13:
+        result->status = mvdm_vm_input_mouse_bop(mvdm_softpc_exit_rundown,
+            vm, low, high);
+        break;
+    case 12:
+        result->status = mvdm_vm_executor_return_key_bop(vm, low, high,
+            &result->value, &result->serial_low);
+        return 1;
     default: result->status = ERROR_INVALID_FUNCTION; break;
     }
     if (!result->status) {
         result->value = irq;
-        if (operation == 3) {
+        if (operation == 2) {
             result->serial_low = (uint32_t)serial;
             result->serial_high = (uint32_t)(serial >> 32);
         }

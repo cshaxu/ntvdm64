@@ -27,7 +27,6 @@ DWORD mvdm_vm_input_begin(mvdm_vm_input *, mvdm_vm_continuation *);
 DWORD mvdm_vm_input_pending(mvdm_vm_input *, BOOL *);
 DWORD mvdm_vm_input_read(mvdm_vm_input *, const console_io_request *, console_io_reply *);
 DWORD mvdm_vm_input_prepend(mvdm_vm_input *, const console_io_request *, console_io_reply *);
-DWORD mvdm_vm_input_key(mvdm_vm_input *, const KEY_EVENT_RECORD *);
 DWORD mvdm_vm_input_keys(mvdm_vm_input *, const KEY_EVENT_RECORD *, uint32_t count);
 DWORD mvdm_vm_input_mouse(mvdm_vm_input *, const MOUSE_EVENT_RECORD *);
 /* After all producers and callbacks join, transfer unread records to the VM. */

@@ -174,7 +174,7 @@ function verify() {
         result.dosVm=/^VM=(\w+)/.exec(dos)?.[1];
         assert(result.nativeVm&&result.dosVm&&result.nativeVm!==result.dosVm,'Expected distinct guest VMs');
         const trace=read(out('trace.txt'));
-        assert([...trace.matchAll(/^11 /gm)].length>=2&&[...trace.matchAll(/^12 /gm)].length>=2,
+        assert([...trace.matchAll(/^7 /gm)].length>=2&&[...trace.matchAll(/^8 /gm)].length>=2,
             'Expected both real command admissions and completions');
         Object.assign(result,{completed:2,menus:true});
     }

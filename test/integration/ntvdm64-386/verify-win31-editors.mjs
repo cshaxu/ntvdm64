@@ -41,7 +41,7 @@ function verifyGuestOnly(screens) {
         assert(records.every(row => [1, 2].includes(row.category)), 'DOSONLY admitted a host task or VM frontend');
     }
     for (const label of ['Save As', 'Exit']) assert(screens.includes(label), 'Missing DOS editor menu item: ' + label);
-    assert.doesNotMatch(text(log('trace.txt')), /^11 /m, 'DOSONLY admitted a host command');
+    assert.doesNotMatch(text(log('trace.txt')), /^7 /m, 'DOSONLY admitted a host command');
     assert.match(screens, /cannot be run in DOS mode|requires Microsoft Windows|must be run under Win32/i, 'Missing native executable DOS refusal');
     return { dosonly: 1, guestEditorMenu: true, mouseMenu, hostCommandAdmissions: 0, hostRegistryVerified: Boolean(RegistrySnapshotMonitor),
         normalExit: true };

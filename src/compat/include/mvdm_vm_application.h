@@ -6,7 +6,7 @@
  * handles (channel stop, worker, VM retirement, broker); NULL entries omitted.
  * The executor reference remains owned by the caller throughout. A guest ack
  * that already won remains authoritative; cancellation is never an ack. */
-DWORD mvdm_vm_application_publish(mvdm_vm_continuation *, const void *, uint32_t,
+DWORD mvdm_vm_application_publish(mvdm_vm_continuation *, const struct ntvdm_vm_text_publication *,
     const HANDLE cancellation[4]);
 /* Channel-thread publication boundary. Commit the private model only after
  * the exact copied frame has been applied by the calling VM. Any failure

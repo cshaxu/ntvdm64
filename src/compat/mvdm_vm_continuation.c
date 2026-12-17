@@ -1,7 +1,7 @@
 #include "include/mvdm_cpu_access.h"
 #include "include/mvdm_vm_continuation_store.h"
 #include "compat/include/mvdm_vm_notification.h"
-#include "compat/include/console_io.h"
+#include "compat/include/mvdm_vm_text.h"
 #include <string.h>
 
 
@@ -187,17 +187,19 @@ void mvdm_vm_continuation_reset(void)
 }
 
 uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *request,
-    const void *bytes, uint32_t size, uint64_t *ticket, HANDLE *ready)
+    const ntvdm_vm_text_publication *view, uint64_t *ticket, HANDLE *ready)
 {
     guest_application *io;
+    void *block;
+    uint32_t size;
     DWORD error;
     uint64_t serial;
     if (ticket) *ticket = 0;
     if (ready) *ready = NULL;
-    if (!request || !bytes || !size || size > CONSOLE_IO_MAX_DATA_BYTES ||
-        !ticket || !ready) return ERROR_INVALID_PARAMETER;
-    io = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*io) + size);
-    if (!io) return ERROR_NOT_ENOUGH_MEMORY;
+    if (!request || !ticket || !ready) return ERROR_INVALID_PARAMETER;
+    error = ntvdm_vm_text_pack(view, sizeof(*io), &block, &size);
+    if (error) return error;
+    io = block;
     io->ready = CreateEventW(NULL, TRUE, FALSE, NULL);
     if (!io->ready) {
         error = GetLastError();
@@ -205,7 +207,6 @@ uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *request,
         return error;
     }
     io->size = size;
-    memcpy(io + 1, bytes, size);
     mvdm_cpu_access_current()->ica_lock();
     if (request->retired) error = ERROR_OPERATION_ABORTED;
     else if (request->completed) error = ERROR_INVALID_STATE;

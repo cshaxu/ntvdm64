@@ -10,18 +10,14 @@ static uint32_t command_callback;
 
 DWORD mvdm_vm_ingress_register(uint32_t callback)
 {
-    uint64_t serial;
     DWORD error;
 
     /* The worker publishes the rundown only after creating the executor,
      * before CPU entry. It withdraws it after the CPU has stopped. */
     if (!callback || !mvdm_softpc_exit_rundown) return ERROR_NOT_READY;
     mvdm_cpu_access_current()->ica_lock();
-    error = mvdm_vm_notification_snapshot(&serial);
-    if (!error) {
-        if (command_callback) error = ERROR_ALREADY_EXISTS;
-        else command_callback = callback;
-    }
+    error = command_callback ? ERROR_ALREADY_EXISTS : mvdm_vm_notification_ready();
+    if (!error) command_callback = callback;
     mvdm_cpu_access_current()->ica_unlock();
     return error;
 }

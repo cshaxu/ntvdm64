@@ -429,36 +429,35 @@ DWORD ntvdm_vm_text_candidate(ntvdm_vm_text *text, ntvdm_vm_text_publication *vi
     return ERROR_SUCCESS;
 }
 
-DWORD ntvdm_vm_text_copy_application(ntvdm_vm_text *text, void **bytes, uint32_t *size)
+DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *view, size_t prefix,
+    void **block, uint32_t *size)
 {
-    ntvdm_vm_text_publication view;
     ntvdm_vm_video_application trailer;
     uint32_t total;
     BYTE *copy;
-    DWORD error;
-    if (bytes) *bytes = NULL;
-    if (size) *size = 0;
-    if (!bytes || !size) return ERROR_INVALID_PARAMETER;
-    error = ntvdm_vm_text_candidate(text, &view);
-    if (error) return error;
-    total = view.text_bytes;
-    if (view.video) {
+    if (!view || !view->text || !view->text_bytes ||
+        view->text_bytes > CONSOLE_IO_MAX_DATA_BYTES) return ERROR_INVALID_PARAMETER;
+    total = view->text_bytes;
+    if (view->video) {
         if (total > CONSOLE_IO_MAX_DATA_BYTES - sizeof(trailer) ||
-            view.video->bytes > CONSOLE_IO_MAX_DATA_BYTES - sizeof(trailer) - total)
+            view->video->bytes > CONSOLE_IO_MAX_DATA_BYTES - sizeof(trailer) - total)
             return ERROR_BUFFER_OVERFLOW;
-        total += sizeof(trailer) + view.video->bytes;
+        total += sizeof(trailer) + view->video->bytes;
     }
-    copy = HeapAlloc(GetProcessHeap(), 0, total);
-    if (!copy) return ERROR_NOT_ENOUGH_MEMORY;
-    memcpy(copy, view.text, view.text_bytes);
-    if (view.video) {
+    if (prefix > SIZE_MAX - total) return ERROR_BUFFER_OVERFLOW;
+    *block = HeapAlloc(GetProcessHeap(), 0, prefix + total);
+    if (!*block) return ERROR_NOT_ENOUGH_MEMORY;
+    ZeroMemory(*block, prefix);
+    copy = (BYTE *)*block + prefix;
+    memcpy(copy, view->text, view->text_bytes);
+    if (view->video) {
         trailer.signature = NTVDM_VM_VIDEO_SIGNATURE;
         trailer.version = NTVDM_VM_VIDEO_VERSION;
-        trailer.description = *view.video;
-        memcpy(copy + view.text_bytes, &trailer, sizeof(trailer));
-        memcpy(copy + view.text_bytes + sizeof(trailer), view.video_bytes, view.video->bytes);
+        trailer.description = *view->video;
+        memcpy(copy + view->text_bytes, &trailer, sizeof(trailer));
+        memcpy(copy + view->text_bytes + sizeof(trailer), view->video_bytes, view->video->bytes);
     }
-    *bytes = copy; *size = total;
+    *size = total;
     return ERROR_SUCCESS;
 }
 

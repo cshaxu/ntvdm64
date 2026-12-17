@@ -8,7 +8,7 @@ bits 32
 %endmacro
 
 %macro host_notify 1
-    mov eax, 0x4e544d56
+    mov eax, 0x31717a5c
     mov ecx, %1
     db 0xc4, 0xc4, 0xb1             ; existing CCPU BOP B1, not a CPU fault
 %endmacro
@@ -147,12 +147,9 @@ control:
     jc .release_notification
     mov [irq_handle], eax
     vpicd_call 9                    ; VPICD_Physically_Unmask
-    host_notify 1                  ; arm only after guest ownership exists
-    test eax, eax
-    jnz .shutdown_failed
     mov edx, [command_callback]
     xor esi, esi
-    host_notify 15                 ; admit only our allocated V86 FAR callback
+    host_notify 1                 ; register callback and arm after VPICD unmask
     test eax, eax
     jnz .shutdown_failed
 .register_vm:
@@ -161,7 +158,7 @@ control:
     add edi, ebx
     mov edx, [edi+vm_generation_low]
     mov esi, [edi+vm_generation_high]
-    host_notify 7
+    host_notify 4
     test eax, eax
     jz .registered
     cmp dword [esp+28], 1
@@ -180,7 +177,7 @@ control:
     jc .shutdown_failed
     jmp .ok
 .release_notification:
-    host_notify 5
+    host_notify 3
     jmp .initialization_failed
 .shutdown_failed:
     call notification_close
@@ -211,7 +208,7 @@ control:
     mov dword [ebx+edi+vm_executable], 0
     mov edx, [ebx+edi+vm_generation_low]
     mov esi, [ebx+edi+vm_generation_high]
-    host_notify 8                  ; invalidate queued old-generation wakes
+    host_notify 5                  ; invalidate queued old-generation wakes
     jmp .ok
 .destroy:
     call command_buffer_free       ; a destroyed VM cannot resume its callback
@@ -339,7 +336,7 @@ api:
 .queue_signal:
     mov edx, [ebp+client_edx]
     mov esi, [ebp+client_esi]
-    host_notify 9                  ; actual host queue -> PIC -> VMM wake
+    host_notify 249                  ; actual host queue -> PIC -> VMM wake
     test eax, eax
     jnz .unsupported
     jmp .success
@@ -365,7 +362,7 @@ api:
 %ifdef MLTITASK_DIAGNOSTIC
 .notification_publish:
     ; Isolated S4 notification witness; no task completion is asserted.
-    host_notify 2
+    host_notify 248
     test eax, eax
     jnz .unsupported
     mov [ebp+client_edx], edx
@@ -415,7 +412,7 @@ bios_return:
     mov ebx, [esp+12+16]
     mov edx, esp
     mov esi, 12
-    host_notify 18
+    host_notify 12
     add esp, 12
     cmp eax, 259                    ; no returned input: original BIOS/VKD
     je .chain
@@ -651,7 +648,7 @@ mouse_event:
     mov [esp+24], eax               ; same BIOS flags/extended state as keyboard
     mov edx, esp
     mov esi, 28
-    host_notify 19
+    host_notify 13
     test eax, eax
     jz .accepted
     mov [irq_error], eax            ; preserve failure, never report accepted
@@ -774,7 +771,7 @@ bios_character:
     mov [esp+4], eax
     mov edx, esp
     mov esi, 28
-    host_notify 17
+    host_notify 11
     test eax, eax
     jnz .retained
     cmp dword [esp+12], 0
@@ -830,7 +827,7 @@ command_return:
     push ebp                       ; restored original VMM client frame
     mov edx, esp                    ; synchronous descriptor, never retained
     mov esi, 20
-    host_notify 11
+    host_notify 7
     pushad
     mov ebx, [esp+32+20+64+16]
     call command_buffer_free
@@ -871,7 +868,7 @@ command_return:
     add edi, ebx
     mov edx, [edi+vm_token_low]
     mov esi, [edi+vm_token_high]
-    host_notify 12
+    host_notify 8
     cmp eax, 996                    ; ERROR_IO_INCOMPLETE: wait for next event
     je .wait_work
     test eax, eax
@@ -948,7 +945,7 @@ command_apply_work:
     mov [esp+24], eax
     mov edx, esp
     mov esi, 28
-    host_notify 13
+    host_notify 9
     cmp eax, 1168                   ; no pending I/O, check terminal result
     je .success
     cmp eax, 122                    ; query returns required extent
@@ -970,7 +967,7 @@ command_apply_work:
     mov [ebx+edi+vm_io_buffer], eax
     mov edx, esp
     mov esi, 28
-    host_notify 13
+    host_notify 9
     test eax, eax
     jnz .acknowledge
     mov ebx, [esp+28+16]
@@ -1009,7 +1006,7 @@ command_apply_work:
     call command_buffer_free
     mov edx, esp
     mov esi, 28
-    host_notify 14                  ; producer receives actual application error
+    host_notify 10                  ; producer receives actual application error
     mov dword [esp+28+24], 1
     jmp .finish
 .success:
@@ -1847,13 +1844,15 @@ command_directory:
 
 notification_interrupt:
     pushad
-    host_notify 3                  ; snapshot the host publication serial
+    host_notify 2                  ; snapshot the host publication serial
     test eax, eax
     jnz .failed
     mov [irq_serial_low], edx
     mov [irq_serial_high], esi
 .drain:
-    host_notify 10
+    mov edx, [irq_serial_low]
+    mov esi, [irq_serial_high]
+    host_notify 6                 ; empty queue acknowledges entry serial
     cmp eax, 259                    ; ERROR_NO_MORE_ITEMS
     je .acknowledge
     test eax, eax
@@ -1881,11 +1880,6 @@ notification_interrupt:
     vmm_call 0x28                   ; legal VMM wake, no target VM event
     jmp .drain
 .acknowledge:
-    mov edx, [irq_serial_low]
-    mov esi, [irq_serial_high]
-    host_notify 4                  ; acknowledge observed doorbell, not work
-    test eax, eax
-    jnz .failed
     inc dword [irq_count]
     jmp .eoi
 .failed:
@@ -1904,7 +1898,7 @@ notification_close:
     test eax, eax
     jz .done
     vpicd_call 8
-    host_notify 5                  ; no rearm while VPICD is relinquished
+    host_notify 3                  ; no rearm while VPICD is relinquished
     mov eax, [irq_handle]
     vpicd_call 0x11                 ; VPICD_Force_Default_Behavior
     mov dword [irq_handle], 0

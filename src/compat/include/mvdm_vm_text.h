@@ -47,8 +47,8 @@ typedef char ntvdm_vm_video_style_size[
     sizeof(console_text_style) == 16420 && offsetof(console_text_style, fonts) == 36 ? 1 : -1];
 typedef char ntvdm_vm_video_application_size[
     sizeof(ntvdm_vm_video_application) == 1056 ? 1 : -1];
-/* Allocates one immutable wire copy; caller HeapFree's it after the existing
- * continuation publication has copied it. Does not commit or acknowledge. */
-DWORD ntvdm_vm_text_copy_application(ntvdm_vm_text *, void **, uint32_t *);
+/* One HeapFree-owned allocation with a zeroed private prefix.
+ * Only the packed bytes after that prefix cross the guest boundary. */
+DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *, size_t, void **, uint32_t *);
 DWORD ntvdm_vm_text_finish(ntvdm_vm_text *, DWORD application_error);
 #endif

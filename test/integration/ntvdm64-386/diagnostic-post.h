@@ -9,7 +9,7 @@ static int diagnostic_post(uint32_t operation, uint32_t vm, uint64_t generation,
     uint64_t serial = 0;
     ZeroMemory(result, sizeof(*result));
     result->value = 0xffff;
-    result->status = operation == 2 ? mvdm_vm_notification_post(&serial) :
+    result->status = operation == 248 ? mvdm_vm_notification_post(&serial) :
         mvdm_vm_wake_publish(vm, generation, &serial);
     if (!result->status) {
         result->serial_low = (uint32_t)serial;

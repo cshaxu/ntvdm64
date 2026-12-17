@@ -6,6 +6,8 @@ a stage. Main owns integration. Reuse matching evidence from
 [T499](../../history/m0-t499-closure.md). Supply the final dependency map to
 the [whole-system review](../../proposals/proposal-whole-system-architecture-performance-001.md).
 
+[S13 MLTITASK delivery](../../history/m0-t500-s13-closure.md) updates the B1 contract.
+
 [S7–S12 disposition](../../history/m0-t500-s12-closure.md) supersedes earlier interface counts.
 
 [S1–S6 decisions](../evidence/t500-audit.md) and [delivery](../../history/m0-t500-closure.md).
