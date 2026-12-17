@@ -76,3 +76,34 @@ registration rejection, duplicate, reset, DOS fallback, service 9,
 both FAR targets and saved IP. Executor covers cross-VM isolation, failure,
 cancellation and rundown. These are model and real provider checks, not
 a live guest activated for every callback permutation.
+
+## S3 B1
+
+The standalone worker initializes the BIOS B1 slot only if it is still the
+expected virtual_device_trap or already bound. The DPMI CPU binding supplies
+the same XP handler for other signatures. The original INSIGNIA protocol
+in base/bios/virtual.c consequently survives. For EAX 4E544D56h, VM services
+require protected, non-V86 ring zero. Other callers receive access denied,
+unknown operations invalid function. EAX receives status, EBX value, EDX
+and ESI the serial or payload and carry reflects failure.
+
+| ECX | Released producer and actual responsibility | Decision |
+| --- | --- | --- |
+| 0,1,2,3,4,5 | MLTITASK opens, arms, posts, snapshots and acknowledges the PIC doorbell, then closes. Close revokes ingress and on success clears wakes and continuations. | Keep host IRQ and guest VPICD ownership separate. Acknowledgement is not completion. |
+| 6 | INSIGNIA initializes VMM instance items from DOS directory location and size. | Keep DOS pointer resolution in host. No copied layout offset in driver. |
+| 7,8,9,10 | MLTITASK registers and retires VM generations, publishes and takes wake records. | Keep generation checks and invalidate outstanding continuations on retirement. VM handles can recur. |
+| 11,12,15 | MLTITASK admits, consumes and registers the S2 callback. | Keep one pending owner per VM and exact token. |
+| 13,14 | MLTITASK applies host output and reports actual application error. | Keep separation between publication and guest completion. |
+| 16 | Old eight-DWORD pretranslated key. No released producer, ordinal or documented public entry. | Retire at integration. Reserve the number as unsupported. |
+| 17,18,19 | MLTITASK supplies seven-DWORD BIOS input, returns unread keys and reports mouse input. | Keep BIOS conversion and held-key pairing, VM token checks, bounded FIFO and mouse record conversion. |
+
+[Early experiment](../operations/m0-t479-s6-io-audit.md) explicitly
+distinguished translated-record unit tests from a real producer. The
+release has 20 signed immediate calls in MLTITASK and one in INSIGNIA.
+The extra signature constant in MLTITASK is a client identity result.
+No computed private selector found. The observer's 16 trace is a diagnostic
+interposition, not a shipped call. Its host-continuation fixture separately
+injects translated keys directly. Keep that sender local to diagnostics.
+Move cancellation and retirement checks to real 17. Old private callers
+outside this inventory would get invalid function and must use 17.
+No public export or driver rebuild. Baseline checks as in S2.
