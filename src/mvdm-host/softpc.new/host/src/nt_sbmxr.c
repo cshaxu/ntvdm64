@@ -19,14 +19,6 @@
 
 void SbApplyMixer(void);
 IU16 MixerGetMidiGain(void);
-
-static void MidiApplyMixer(void)
-{
-    DWORD volume = MixerGetMidiGain() * 0x10001u;
-    if (HFM)
-        SetMidiVolumeProc(HFM, volume);
-    SetMidiOutVolume(volume);
-}
 #line 20
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);
@@ -253,7 +245,7 @@ Return Value:
         volume = volume + (volume << 16);   // Both speaker
         SetVolumeProc(HWaveOut, volume);    // ????
     }
-    MidiApplyMixer();
+    MixerSetMidiVolume(MixerSettings.FMVolume);
     SbApplyMixer();
 #line 245
 }
@@ -324,8 +316,13 @@ Return Value:
 --*/
 
 {
+    ULONG volume = 0;
+
     MixerSettings.FMVolume = level;
-    MidiApplyMixer();
+    volume = MixerGetMidiGain() * 0x10001u;
+    if (HFM)
+        SetMidiVolumeProc(HFM, volume);
+    SetMidiOutVolume(volume);
 #line 328
 }
 

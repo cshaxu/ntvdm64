@@ -31,26 +31,32 @@ NT-only groups fell from 86 to 85. Both locations verified package
 DD050EE8-4412-4CB1-B36A-EC85BDC4AE57. All 1078 selected runs
 passed. One production file since P4 Full. T499 and S11 remain open.
 
+[P6 minimization](../etc/evidence/t499-s11-p6-minimization.md) and
+[Medium receipts](../etc/evidence/t499-s11-p6-results.json). P6 complete.
+Both locations verified package 6A1E994A-7A89-4E76-9A44-5422175DB04D.
+All 1078 selected runs and both CPU monitor and callback controls
+passed. Four production files since P4 Full. T499 and S11 remain open.
+
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S11 P5, Ordinary Mode. |
-| Admission And Approval | Owner requests unilateral XP-delta audit and feasible reversals. |
-| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [P4](../etc/evidence/t499-s11-p4-imports.md). |
-| Objective | Review 86 NT-only groups, prioritizing protected reads and DSP position pacing. Restore XP where proven feasible. |
+| Identifier Mode | M0 T499 S11 P6, Ordinary Mode. |
+| Admission And Approval | Owner requests parallel read-only review. Main verifies and integrates XP reductions. |
+| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [P5](../etc/evidence/t499-s11-p5-unilateral.md). |
+| Objective | Minimize remaining unilateral edits within functions. Restore XP where proven feasible. |
 | Non-goals | Preserve fixed 80-column registration, NT concurrency and guest images. No peer build input or snapshot backend. |
-| Reference Baseline | 9a4d4f8e1, read-only SoftPC 18306b5d and XP a2f6d7c93. |
+| Reference Baseline | 9f7bccbfa, read-only SoftPC 18306b5d and XP a2f6d7c93. |
 | Files And ABI Surface | Shared SoftPC mirrors, associated tests and evidence. No ABI changes. |
 | Applicable Rules | EXECUTION, CODING, source policy, primary mirror and pending registers. |
-| Verification | Focused comparisons. Small for production changes, documentation checks for evidence only. |
-| Expected Markers | Width, DMA progression, completion, scheduling and mirror totals. |
+| Verification | Focused comparisons. Medium with full audited units, monitor and WOW callback controls. |
+| Expected Markers | Guest access, display, CPU, mixer and mirror totals. |
 | Asset Needs | Cached Ninja and isolated controls under build/. |
 | Reporting Requirements | Point and file costs, convergence and non-transfer reasons, timings and coverage. |
 | Stop Conditions | Unexplained regression, identity drift or expansion past reviewed candidates. |
 | Exit Criteria | Record dispositions and verify feasible reductions. Keep S11 open. |
 | Original Owner Request | Audit unilateral points and withdraw feasible differences. |
-| Similar-Issue Sweep | Guest selector registration, active PCM and legacy WaveOut consumers, surrounding providers. |
+| Similar-Issue Sweep | Duplicate guards, native XP entries, lease ownership and display publication. |
 
 ## S10 Closure Record
 

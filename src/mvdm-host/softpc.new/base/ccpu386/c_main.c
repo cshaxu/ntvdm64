@@ -519,6 +519,12 @@ GLOBAL VOID ccpu_restore_debug_context IFN2(const IU32 *, registers, BOOL, pendi
    debug_context_resume_check = TRUE;
 }
 
+GLOBAL VOID ccpu_capture_debug_context IFN2(IU32 *, registers, BOOL *, pending)
+{
+   memcpy(registers, CCPU_DR, 4 * sizeof(*registers));
+   memcpy(registers + 4, CCPU_DR + 6, 2 * sizeof(*registers));
+   *pending = debug_exception_pending;
+}
 #line 547
 /* debugging stuff */
 IMPORT int do_condition_checks;
@@ -4644,15 +4650,13 @@ LOCAL VOID
    GLOBAL VOID
    c_cpu_simulate IFN0()
       {
-      jmp_buf *frame;
-#line 4833
       SYNCH_TICK();
       if (simulate_level >= FRAMES)
 	 fprintf(stderr, "Stack overflow in host_simulate()!\n");
 
       /* Save current context and invoke a new CPU level */
 #ifdef NTVDM
-      frame = ccpu386SimulatePtr();
+      jmp_buf *frame = ccpu386SimulatePtr();
       __try {
       if ( setjmp(*frame) == 0)
 #else
@@ -4723,10 +4727,3 @@ LOCAL VOID
       {
 	   /* Do nothing */
       }
-
-GLOBAL VOID ccpu_capture_debug_context IFN2(IU32 *, registers, BOOL *, pending)
-{
-   memcpy(registers, CCPU_DR, 4 * sizeof(*registers));
-   memcpy(registers + 4, CCPU_DR + 6, 2 * sizeof(*registers));
-   *pending = debug_exception_pending;
-}

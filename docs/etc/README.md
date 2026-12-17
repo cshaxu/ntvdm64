@@ -2,6 +2,8 @@
 
 [T499 S11 P4 XP-first device review](evidence/t499-s11-p4-imports.md) and [Large receipts](evidence/t499-s11-p4-results.json).
 
+[T499 S11 P6 minimization](evidence/t499-s11-p6-minimization.md) and [receipts](evidence/t499-s11-p6-results.json).
+
 [T499 S11 P5 unilateral review](evidence/t499-s11-p5-unilateral.md) and [Small receipts](evidence/t499-s11-p5-results.json).
 
 [T499 S11 P3 InPort and CGA alignment](evidence/t499-s11-p3-alignment.md) and [Small receipts](evidence/t499-s11-p3-results.json).

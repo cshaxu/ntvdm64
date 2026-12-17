@@ -782,8 +782,7 @@ GLOBAL void
 setup_vga_globals IFN0()
 {
 #include "cvidc_cpu_binding.inc"
-    static struct CpuPrivateVector CvidCpuPrivate;
-    CvidCpuPrivate.SetCPL = c_setCPL;
+    static struct CpuPrivateVector CvidCpuPrivate = { .SetCPL = c_setCPL };
     Cpu.Private = &CvidCpuPrivate;
 
     Sas.Sas_overwrite_memory = c_sas_overwrite_memory;
