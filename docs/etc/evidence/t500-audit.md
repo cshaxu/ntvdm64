@@ -46,3 +46,33 @@ guest SYS/EXE names, VDD lookups, BOP constants, environment projections,
 version and selector inputs. No extra version-specific host switch
 established by those leads. Unknown external consumers are outside the
 released set. Keep published interfaces stable.
+
+## S2 COMMAND
+
+At XP a2f6d7c93, softpc.new/host/src/nt_bop.c MS_bop_4 maps one
+byte at CS:IP, advances the 16-bit IP once and calls CmdDispatch.
+dos/command/cmddisp.c maps 08h to cmdExec and 0Ah to cmdExecComspec32.
+cmdexec.c starts a process thread, waits on the child and uses
+GetNextVDMCommand for re-entry and global shell state. That interface
+has no VMM handle, per-VM wait or completion token. It cannot tell the
+scheduler which waiting VM to resume. A wrapper around CmdDispatch
+would need the same decision and the same post-byte IP.
+
+Keep X05134 and X05136 together. With no registration, after reset, outside
+V86, for other commands and for a direct DOS child under 08h the original
+dispatch still runs. With an active executor and notification channel,
+MLTITASK registers its V86 callback via 15. The selector snapshots it under
+ICA lock, releases the lock and uses the CPU FAR call for the return frame.
+VMM supplies identity before 11 admits work. The per-VM wait and 12 consume
+the matching result (including re-entry and error) before return. Retirement
+invalidates outstanding work. Removing the gate would also bypass the only
+production admission path for registered native children. No XP service
+table duplication or pre-dispatch IP rewrite is justified.
+
+On the unchanged cached x86 and x64 trees CTest selected ntvdm-vm-executor,
+mvdm-vm-execute, text, ingress, wake, notification, guest-launch and command
+capture, 8/8 per architecture. Ingress uses a substituted CPU to check
+registration rejection, duplicate, reset, DOS fallback, service 9,
+both FAR targets and saved IP. Executor covers cross-VM isolation, failure,
+cancellation and rundown. These are model and real provider checks, not
+a live guest activated for every callback permutation.
