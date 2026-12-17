@@ -2,8 +2,56 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T500](../history/m0-t500-closure.md)
-closed after S6. See the [Queue](QUEUE.md) for the remaining candidate.
+**Active: M0 T500 S7** — Host dependencies on addons and guest payloads.
+
+[Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
+S7 P1. Resolve the DOS CDS inside INSIGNIA and retire private B1 operation 6.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T500 S7 P1, Ordinary Mode. |
+| Admission And Approval | Owner reopened T500 and requested execution through final closure. Require individual permission for unavoidable exceptions. |
+| Candidate Proposal | [Host dependencies on addons and guest payloads](../proposals/proposal-addon-host-minimization-001.md). |
+| Objective | Resolve the DOS CDS inside INSIGNIA and retire private B1 operation 6. |
+| Non-goals | No guest binary edits, new private service, alias or implicit exception. |
+| Reference Baseline | Main ce9307b16 after [S6](../history/m0-t500-closure.md), XP SP1 a2f6d7c93, host B5AB2EDD-0A52-4DAD-9F8E-78EBD65CC62F. |
+| Files And ABI Surface | Addon, Compat, worker, XP mirror reductions, tests, publication, evidence and task controls. |
+| Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
+| Verification | Check tracked inputs against both selected CPU graphs, release hashes, caller chains, XP anchors, documentation governance and diff. |
+| Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
+| Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
+| Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
+| Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
+| Exit Criteria | Verify the stage decision and checks in the [audit](../etc/evidence/t500-reopened.md). |
+| Original Owner Request | Eliminate dedicated addon support. Keep MLTITASK minimal and seek specific grants for unavoidable dependencies. |
+| Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
+
+
+## S1 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S2 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S3 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S4 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S5 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S6 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
 
 ## Previous closures
 

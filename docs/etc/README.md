@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T500 reopened review](evidence/t500-reopened.md).
+
 [T500 closure](../history/m0-t500-closure.md) and [final receipts](evidence/t500-results.json).
 
 [T500 decisions](evidence/t500-audit.md), [inventory](evidence/t500-inventory.json), [T500 sequence](operations/t500-host-coupling.md) and [admission inputs](evidence/t500-s1-admission.json).
