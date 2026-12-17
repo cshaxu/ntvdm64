@@ -113,12 +113,11 @@ error_status_t Client_RegisterFrontendRoot(PRPC_ASYNC_STATE async,handle_t bindi
     (void)capability;(void)instance;(void)frontend_generation;CHECK(FALSE);return ERROR_NOT_SUPPORTED;
 }
 error_status_t Client_RegisterEmbeddedFrontend(PRPC_ASYNC_STATE async,handle_t binding,
-    VDM_CONNECTION connection,HANDLE process,unsigned long generation,LONGLONG payload,
-    LONGLONG vm,LONGLONG incarnation,LONGLONG *instance,unsigned long *frontend_generation,
+    VDM_CONNECTION connection,HANDLE process,unsigned long generation,LONGLONG vm,LONGLONG incarnation,LONGLONG *instance,unsigned long *frontend_generation,
     HANDLE *notification,HANDLE *retire)
 {
     (void)async;(void)binding;(void)connection;(void)process;(void)generation;
-    (void)payload;(void)vm;(void)incarnation;(void)instance;(void)frontend_generation;
+    (void)vm;(void)incarnation;(void)instance;(void)frontend_generation;
     (void)notification;(void)retire;CHECK(FALSE);return ERROR_NOT_SUPPORTED;
 }
 

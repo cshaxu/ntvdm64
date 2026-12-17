@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T500 S15 VM frontend ownership](../history/m0-t500-s15-closure.md) and [verification](evidence/t500-s15-results.json).
+
 [T500 S14 feasibility](evidence/t500-s14.md), [B2 delivery](../history/m0-t500-s14-closure.md) and [receipts](evidence/t500-s14-results.json).
 
 [T500 S13 MLTITASK audit](evidence/t500-s13.md), [delivery](../history/m0-t500-s13-closure.md) and [receipts](evidence/t500-s13-results.json).

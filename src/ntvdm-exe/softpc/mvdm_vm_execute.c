@@ -35,15 +35,7 @@ DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request,
     if (status == WAIT_OBJECT_0) {
         /* 259 is a valid terminal exit code once the process is signaled. */
         error = GetExitCodeProcess(child.hProcess, exit_code) ? ERROR_SUCCESS : GetLastError();
-    } else {
-        DWORD retired;
-        error = status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
-        /* Includes cancellation racing successful creation. The registry owns
-         * authentication, NTSRV close, callback joins and concurrent retirement.
-         * Failure remains visible to its owner; do not fabricate task completion. */
-        retired = ntvdm_vm_host_retire(host, location);
-        if (retired && retired != ERROR_NOT_FOUND) error = retired;
-    }
+    } else error = status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
     CloseHandle(child.hProcess);
     return error;
 }

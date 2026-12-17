@@ -68,29 +68,20 @@ DWORD mvdm_vm_notification_ready(void)
     return error;
 }
 
-DWORD mvdm_vm_notification_post(uint64_t *serial)
+DWORD mvdm_vm_notification_post(void)
 {
-    DWORD error = ERROR_SUCCESS;
-    if (!serial) return ERROR_INVALID_PARAMETER;
-    *serial = 0;
-    mvdm_cpu_access_current()->ica_lock();
-    if (notification.irq == 0xffff) error = ERROR_NOT_READY;
-    else if (notification.published == UINT64_MAX) error = ERROR_ARITHMETIC_OVERFLOW;
-    else { *serial = ++notification.published; raise_pending(); }
-    mvdm_cpu_access_current()->ica_unlock();
-    return error;
+    if (notification.irq == 0xffff) return ERROR_NOT_READY;
+    if (notification.published == UINT64_MAX) return ERROR_ARITHMETIC_OVERFLOW;
+    ++notification.published;
+    raise_pending();
+    return ERROR_SUCCESS;
 }
 
 DWORD mvdm_vm_notification_snapshot(uint64_t *serial)
 {
-    DWORD error = ERROR_SUCCESS;
-    if (!serial) return ERROR_INVALID_PARAMETER;
-    *serial = 0;
-    mvdm_cpu_access_current()->ica_lock();
-    if (notification.irq == 0xffff) error = ERROR_NOT_READY;
-    else *serial = notification.published;
-    mvdm_cpu_access_current()->ica_unlock();
-    return error;
+    if (notification.irq == 0xffff) return ERROR_NOT_READY;
+    if (serial) *serial = notification.published;
+    return ERROR_SUCCESS;
 }
 
 DWORD mvdm_vm_notification_acknowledge(uint64_t serial)

@@ -103,7 +103,7 @@ static DWORD returned_bios_word(const console_io_input *input, UINT codepage, WO
 DWORD mvdm_vm_executor_return_key_bop(uint32_t vm, uint32_t address,
     uint32_t extent, uint32_t *word, uint32_t *repeat)
 {
-    uint32_t descriptor[3], count;
+    uint32_t descriptor[3];
     uint64_t generation;
     console_io_input input;
     WORD converted = 0;
@@ -116,13 +116,12 @@ DWORD mvdm_vm_executor_return_key_bop(uint32_t vm, uint32_t address,
     if (!descriptor[2] || !IsValidCodePage(descriptor[2])) return ERROR_INVALID_PARAMETER;
     mvdm_cpu_access_current()->ica_lock();
     for (;;) {
-        error = mvdm_vm_wake_read_input(vm, generation, &input, 1, &count, 0);
+        error = mvdm_vm_wake_read_input(vm, generation, &input, FALSE);
         if (error) break;
-        if (!count) { error = ERROR_NO_MORE_ITEMS; break; }
         error = returned_bios_word(&input, descriptor[2], &converted);
         if (error && error != ERROR_NO_MORE_ITEMS) break;
         {
-            DWORD consumed = mvdm_vm_wake_read_input(vm, generation, &input, 1, &count, 1);
+            DWORD consumed = mvdm_vm_wake_read_input(vm, generation, &input, TRUE);
             if (consumed) { error = consumed; break; }
         }
         if (error == ERROR_NO_MORE_ITEMS) continue;

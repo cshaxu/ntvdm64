@@ -14,13 +14,11 @@ typedef struct command_job {
 struct mvdm_vm_executor {
     mvdm_vm_rundown rundown;
     ntvdm_vm_host *host;
-    uint64_t payload;
 };
 
 DWORD mvdm_vm_executor_create(ntvdm_vm_host *host, mvdm_vm_executor **output)
 {
     mvdm_vm_executor *executor;
-    DWORD error;
     if (!output) return ERROR_INVALID_PARAMETER;
     *output = NULL;
     if (!host) return ERROR_INVALID_PARAMETER;
@@ -29,8 +27,6 @@ DWORD mvdm_vm_executor_create(ntvdm_vm_host *host, mvdm_vm_executor **output)
     InitializeSRWLock(&executor->rundown.lock);
     InitializeConditionVariable(&executor->rundown.changed);
     executor->host = host;
-    error = ntvdm_vm_payload_begin(host, &executor->payload);
-    if (error) { HeapFree(GetProcessHeap(), 0, executor); return error; }
     *output = executor;
     return ERROR_SUCCESS;
 }
@@ -61,7 +57,7 @@ static VOID CALLBACK execute(PTP_CALLBACK_INSTANCE instance, void *context)
     completion.error = status == WAIT_TIMEOUT ? ERROR_SUCCESS :
         status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
     if (!completion.error)
-        completion.error = ntvdm_vm_host_register(owner->host, owner->payload,
+        completion.error = ntvdm_vm_host_register(owner->host,
             job->input_job.vm, mvdm_vm_io_ready(job->io), &mvdm_vm_io_operations, job->io, &location);
     if (!completion.error)
         completion.error = mvdm_vm_command_execute(job->continuation, job->launch,
@@ -76,7 +72,7 @@ static VOID CALLBACK execute(PTP_CALLBACK_INSTANCE instance, void *context)
         error = ntvdm_vm_host_retire(owner->host, &location);
         /* Failed retirement cannot free memory under unjoined I/O callbacks.
          * This is an unrecoverable local lifecycle failure, not success. */
-        if (error && error != ERROR_NOT_FOUND) ExitProcess(error);
+        if (error) ExitProcess(error);
     }
     error = mvdm_vm_input_return(job->input_job.input, job->input_job.vm, job->input_job.generation);
     if (error && !completion.error)
@@ -101,14 +97,10 @@ static VOID CALLBACK execute(PTP_CALLBACK_INSTANCE instance, void *context)
     ReleaseSRWLockExclusive(&owner->rundown.lock);
 }
 
-static DWORD relay_modal(void *endpoint,BOOL acquire,DWORD count)
-{
-    return compat_console_window_modal(endpoint,acquire,count);
-}
-
-DWORD mvdm_vm_executor_submit(mvdm_vm_executor *owner, uint32_t vm,
+DWORD mvdm_vm_executor_submit(void *executor, uint32_t vm,
     ntvdm_command_launch *launch, ntvdm_vm_text *text, uint64_t *token)
 {
+    mvdm_vm_executor *owner = executor;
     command_job *job;
     DWORD error;
     if (!token) return ERROR_INVALID_PARAMETER;
@@ -125,7 +117,7 @@ DWORD mvdm_vm_executor_submit(mvdm_vm_executor *owner, uint32_t vm,
         error = mvdm_vm_io_create(text, job->continuation, "VM command", &job->io);
     if (!error) {
         compat_host_context *context=compat_host_context_current();
-        mvdm_vm_io_bind_modal(job->io,relay_modal,context ? context->console_endpoint : NULL);
+        mvdm_vm_io_bind_modal(job->io,compat_console_window_modal,context ? context->console_endpoint : NULL);
         job->input_job.input = mvdm_vm_io_input(job->io);
     }
     if (!error) {
@@ -162,18 +154,11 @@ mvdm_vm_rundown *mvdm_vm_executor_rundown(mvdm_vm_executor *owner)
     return owner ? &owner->rundown : NULL;
 }
 
-void mvdm_vm_executor_close(mvdm_vm_executor *owner)
-{
-    if (owner) {
-        DWORD error = mvdm_vm_rundown_close(&owner->rundown, TRUE);
-        if (error) ExitProcess(error);
-    }
-}
-
 void mvdm_vm_executor_destroy(mvdm_vm_executor *owner)
 {
+    DWORD error;
     if (!owner) return;
-    mvdm_vm_executor_close(owner);
-    /* The worker closes the host next; it owns the payload registry. */
+    error = mvdm_vm_rundown_close(&owner->rundown, TRUE);
+    if (error) ExitProcess(error);
     HeapFree(GetProcessHeap(), 0, owner);
 }

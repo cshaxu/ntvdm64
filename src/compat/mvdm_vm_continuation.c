@@ -61,7 +61,6 @@ uint32_t mvdm_vm_continuation_begin(uint32_t vm, uint64_t *token,
     mvdm_vm_continuation **executor)
 {
     mvdm_vm_continuation *request;
-    uint64_t serial;
     DWORD error;
     if (executor) *executor = NULL;
     if (!token) return ERROR_INVALID_PARAMETER;
@@ -76,7 +75,7 @@ uint32_t mvdm_vm_continuation_begin(uint32_t vm, uint64_t *token,
         return error;
     }
     mvdm_cpu_access_current()->ica_lock();
-    error = mvdm_vm_notification_snapshot(&serial);
+    error = mvdm_vm_notification_snapshot(NULL);
     if (!error) error = mvdm_vm_wake_lookup(vm, &request->identity);
     if (!error && sequence == UINT64_MAX) error = ERROR_ARITHMETIC_OVERFLOW;
     if (!error) {
@@ -117,7 +116,6 @@ uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *request,
     const mvdm_vm_completion *completion)
 {
     DWORD error;
-    uint64_t serial;
     if (!request || !completion || completion->reentry > 1)
         return ERROR_INVALID_PARAMETER;
     mvdm_cpu_access_current()->ica_lock();
@@ -128,7 +126,7 @@ uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *request,
         /* ICA also serializes VMM retirement and the existing wake queue.
          * Notification only sets a CPU flag; it cannot enter guest code here. */
         error = mvdm_vm_wake_publish(request->identity.vm,
-            request->identity.generation, &serial);
+            request->identity.generation);
     }
     mvdm_cpu_access_current()->ica_unlock();
     return error;
@@ -199,7 +197,6 @@ uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *request,
     void *block;
     uint32_t size;
     DWORD error;
-    uint64_t serial;
     if (ticket) *ticket = 0;
     if (ready) *ready = NULL;
     if (!request || !ticket || !ready) return ERROR_INVALID_PARAMETER;
@@ -220,7 +217,7 @@ uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *request,
         io->ticket = ++io_sequence;
         request->io = io;
         error = mvdm_vm_wake_publish(request->identity.vm,
-            request->identity.generation, &serial);
+            request->identity.generation);
         if (error) request->io = NULL;
         else { *ticket = io->ticket; *ready = io->ready; }
     }

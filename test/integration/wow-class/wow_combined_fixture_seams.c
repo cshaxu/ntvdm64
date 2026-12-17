@@ -4,12 +4,6 @@
 /* This executable has its own main and never starts a standalone worker. */
 PVOID CsrPortHeap;
 
-struct mvdm_vm_executor *mvdm_standalone_worker_executor(void)
-{
-    ExitProcess(ERROR_CALL_NOT_IMPLEMENTED);
-    return NULL;
-}
-
 DWORD mvdm_standalone_worker_close_frontends(void)
 {
     ExitProcess(ERROR_CALL_NOT_IMPLEMENTED);

@@ -8,7 +8,6 @@ typedef struct common_frontend_key {
     uint32_t generation;
 } common_frontend_key;
 typedef struct common_frontend_location {
-    uint64_t payload;
     uint64_t vm;
     uint64_t incarnation;
 } common_frontend_location;

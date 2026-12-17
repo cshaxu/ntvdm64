@@ -1,7 +1,7 @@
 import "wtypes.idl";
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(67.0),
+    version(68.0),
     pointer_default(unique)
 ]
 interface vdm_service
@@ -524,7 +524,7 @@ interface vdm_service
     error_status_t RegisterEmbeddedFrontend(
         [in] handle_t binding, [in] VDM_CONNECTION connection,
         [in, system_handle(sh_process)] HANDLE process, [in] unsigned long generation,
-        [in] hyper payload, [in] hyper vm, [in] hyper incarnation,
+        [in] hyper vm, [in] hyper incarnation,
         [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
         [out, system_handle(sh_event)] HANDLE *notification,
         [out, system_handle(sh_event)] HANDLE *retire);

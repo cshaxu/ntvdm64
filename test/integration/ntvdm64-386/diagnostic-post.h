@@ -1,5 +1,6 @@
 /* Only diagnostic VxDs can request publication without real worker work.
- * Both observation links call this after signature and privilege checks. */
+ * Both observation links call this after encoding and privilege checks. */
+#include "compat/include/mvdm_cpu_access.h"
 #include "compat/include/mvdm_vm_notification.h"
 #include "compat/include/mvdm_vm_wake.h"
 
@@ -9,8 +10,11 @@ static int diagnostic_post(uint32_t operation, uint32_t vm, uint64_t generation,
     uint64_t serial = 0;
     ZeroMemory(result, sizeof(*result));
     result->value = 0xffff;
-    result->status = operation == 248 ? mvdm_vm_notification_post(&serial) :
-        mvdm_vm_wake_publish(vm, generation, &serial);
+    mvdm_cpu_access_current()->ica_lock();
+    result->status = operation == 248 ? mvdm_vm_notification_post() :
+        mvdm_vm_wake_publish(vm, generation);
+    if (!result->status) result->status = mvdm_vm_notification_snapshot(&serial);
+    mvdm_cpu_access_current()->ica_unlock();
     if (!result->status) {
         result->serial_low = (uint32_t)serial;
         result->serial_high = (uint32_t)(serial >> 32);

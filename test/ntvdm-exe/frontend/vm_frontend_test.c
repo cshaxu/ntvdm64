@@ -1,7 +1,6 @@
 /* Unit boundary: real NTVDM registry and frontend-base threads, deterministic
  * BaseSrv control provider. Actual RPC/chain acceptance is separate. */
 #include "ntvdm-exe/frontend/vm_frontend.h"
-#include "ntvdm-exe/frontend/vm_host.h"
 #include "common/base_srv/frontend_client.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_lifecycle.h"
@@ -163,12 +162,12 @@ static void wire_rejections(HANDLE input,const ntvdm_vm_io *io)
 {
     unsigned i;
     for(i=0;i<4;++i) {
-        ntvdm_vm_frontends *registry=NULL;
+        ntvdm_vm_host *registry=NULL;
         common_frontend_location identity;
         io_state state={0};slot *s;
         console_io_request request={0};
-        CHECK(!ntvdm_vm_frontends_create(50+i,&registry));
-        CHECK(!ntvdm_vm_frontend_register(registry,0,input,io,&state,&identity));
+        CHECK(!ntvdm_vm_host_create(&registry));
+        CHECK(!ntvdm_vm_host_register(registry,0,input,io,&state,&identity));
         s=connect_vm(&identity,FALSE);
         request.version=CONSOLE_IO_VERSION;request.generation=23;request.sequence=1;
         request.operation=CONSOLE_IO_BARRIER;
@@ -178,7 +177,7 @@ static void wire_rejections(HANDLE input,const ntvdm_vm_io *io)
         if(i==3)request.operation=38;
         transfer(s->peer,TRUE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
         CHECK(WaitForSingleObject(s->close_seen,5000)==WAIT_OBJECT_0);
-        CHECK(!ntvdm_vm_frontends_destroy(registry));
+        CHECK(!ntvdm_vm_host_destroy(registry));
         CHECK(!state.calls && state.finished==1);
     }
 }
@@ -195,17 +194,15 @@ static DWORD WINAPI retire_vm(void *context)
 static void independent_retirement(HANDLE input,const ntvdm_vm_io *io)
 {
     ntvdm_vm_host *host=NULL;
-    uint64_t payload;
     common_frontend_location a,b,c;
     io_state one={0},two={0};
     slot *sa,*sb;
     retire_call call;
-    HANDLE release,seen,thread,origin=NULL,execution=NULL;
+    HANDLE release,seen,thread,closing,other_seen,origin=NULL,execution=NULL;
     DWORD result;
     CHECK(!ntvdm_vm_host_create(&host));
-    CHECK(!ntvdm_vm_payload_begin(host,&payload));
-    CHECK(!ntvdm_vm_host_register(host,payload,1,input,io,&one,&a));
-    CHECK(!ntvdm_vm_host_register(host,payload,2,input,io,&two,&b));
+    CHECK(!ntvdm_vm_host_register(host,1,input,io,&one,&a));
+    CHECK(!ntvdm_vm_host_register(host,2,input,io,&two,&b));
     CHECK(!ntvdm_vm_host_launch_context(host,&a,&origin,&execution));
     CHECK(origin && execution);CloseHandle(origin);CloseHandle(execution);
     origin=execution=NULL;fail_context=TRUE;
@@ -217,16 +214,24 @@ static void independent_retirement(HANDLE input,const ntvdm_vm_io *io)
     call.host=host;call.identity=a;
     thread=CreateThread(NULL,0,retire_vm,&call,0,NULL);CHECK(thread);
     CHECK(WaitForSingleObject(seen,5000)==WAIT_OBJECT_0);
-    /* A is in a held RPC: B and a new VM in the SAME payload must progress. */
+    /* A is in a held RPC: B and a new VM must progress. */
     CHECK(!ntvdm_vm_host_origin(host,&b,&origin));CloseHandle(origin);origin=NULL;
     exchange(sb,42,0);CHECK(two.calls==1);
-    CHECK(!ntvdm_vm_host_register(host,payload,3,input,io,NULL,&c));
+    CHECK(!ntvdm_vm_host_register(host,3,input,io,NULL,&c));
     CHECK(ntvdm_vm_host_origin(host,&a,&origin)==ERROR_INVALID_STATE && !origin);
     CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
+    /* Close can drain the siblings but must join A's outstanding retirement. */
+    CHECK(!copy(sb->close_seen,&other_seen));
+    closing=CreateThread(NULL,0,close_host,host,0,NULL);CHECK(closing);
+    CHECK(WaitForSingleObject(other_seen,5000)==WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(closing,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(release));
     CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&result) && result==ERROR_SUCCESS);
-    CHECK(ntvdm_vm_host_origin(host,&a,&origin)==ERROR_NOT_FOUND && !origin);
+    CHECK(WaitForSingleObject(closing,5000)==WAIT_OBJECT_0);
+    CHECK(GetExitCodeThread(closing,&result) && !result && one.finished==1 && two.finished==1);
+    CHECK(ntvdm_vm_host_origin(host,&a,&origin)==ERROR_OPERATION_ABORTED && !origin);
+    CloseHandle(closing);CloseHandle(other_seen);
     CHECK(!ntvdm_vm_host_destroy(host));
     CloseHandle(thread);CloseHandle(seen);CloseHandle(release);
 }
@@ -234,27 +239,24 @@ static void independent_retirement(HANDLE input,const ntvdm_vm_io *io)
 static void active_host_tests(HANDLE input,const ntvdm_vm_io *io)
 {
     ntvdm_vm_host *host=NULL;
-    uint64_t first,second,replacement;
     common_frontend_location a,b,c;
     io_state one={0},two={0};
     slot *sa,*sb;
     HANDLE thread,close_seen,origin=NULL;
     DWORD result;
     CHECK(!ntvdm_vm_host_create(&host));
-    CHECK(!ntvdm_vm_payload_begin(host,&first));CHECK(!ntvdm_vm_payload_begin(host,&second));
-    CHECK(first!=second);
-    CHECK(!ntvdm_vm_host_register(host,first,0,input,io,&one,&a));
-    CHECK(!ntvdm_vm_host_register(host,second,0,input,io,&two,&b));
+    CHECK(!ntvdm_vm_host_register(host,0,input,io,&one,&a));
+    CHECK(!ntvdm_vm_host_register(host,1,input,io,&two,&b));
     sa=connect_vm(&a,FALSE);sb=connect_vm(&b,FALSE);
     exchange(sa,11,0);exchange(sb,22,0);
     CHECK(one.calls==1 && two.calls==1);
-    CHECK(!ntvdm_vm_payload_end(host,first));CHECK(one.finished==1 && !two.finished);
+    CHECK(!ntvdm_vm_host_retire(host,&a));CHECK(one.finished==1 && !two.finished);
     CHECK(ntvdm_vm_host_origin(host,&a,&origin)==ERROR_NOT_FOUND && !origin);
     exchange(sb,23,0);CHECK(two.calls==2);
-    CHECK(!ntvdm_vm_payload_begin(host,&replacement));CHECK(replacement!=first);
-    CHECK(!ntvdm_vm_host_register(host,replacement,0,input,io,NULL,&c));
+    CHECK(!ntvdm_vm_host_register(host,0,input,io,NULL,&c));
+    CHECK(c.incarnation!=a.incarnation && ntvdm_vm_host_retire(host,&a)==ERROR_NOT_FOUND);
     sa=connect_vm(&c,TRUE);CHECK(WaitForSingleObject(sa->close_seen,5000)==WAIT_OBJECT_0);
-    CHECK(!ntvdm_vm_payload_end(host,replacement));
+    CHECK(!ntvdm_vm_host_retire(host,&c));
     two.entered=CreateEventW(NULL,TRUE,FALSE,NULL);two.release=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(two.entered && two.release);
     exchange(sb,24,1);CHECK(WaitForSingleObject(two.entered,5000)==WAIT_OBJECT_0);
@@ -264,7 +266,7 @@ static void active_host_tests(HANDLE input,const ntvdm_vm_io *io)
     /* Retirement must cancel provider wait without any test-side release. */
     CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&result) && result==0 && two.finished==1);
-    CHECK(ntvdm_vm_payload_begin(host,&replacement)==ERROR_OPERATION_ABORTED && !replacement);
+    CHECK(ntvdm_vm_host_register(host,0,input,io,NULL,&c)==ERROR_OPERATION_ABORTED && !c.incarnation);
     CHECK(ntvdm_vm_host_origin(host,&b,&origin)==ERROR_OPERATION_ABORTED && !origin);
     CHECK(!ntvdm_vm_host_destroy(host));
     CloseHandle(thread);CloseHandle(close_seen);CloseHandle(two.entered);CloseHandle(two.release);
@@ -272,40 +274,40 @@ static void active_host_tests(HANDLE input,const ntvdm_vm_io *io)
 
 int main(void)
 {
-    ntvdm_vm_frontends *registry=NULL;
+    ntvdm_vm_host *registry=NULL;
     common_frontend_location a,b,reused,failed;
     const ntvdm_vm_io io={dispatch,pending,finish};
     HANDLE input=CreateEventW(NULL,TRUE,FALSE,NULL),origin=NULL;
     unsigned i;
     broker=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(input && broker);
-    CHECK(ntvdm_vm_frontends_create(0,&registry)==ERROR_INVALID_PARAMETER);
-    CHECK(!ntvdm_vm_frontends_create(7,&registry));
-    CHECK(!ntvdm_vm_frontend_register(registry,0,input,&io,NULL,&a));
-    CHECK(!ntvdm_vm_frontend_register(registry,1,input,&io,NULL,&b));
+    CHECK(ntvdm_vm_host_create(NULL)==ERROR_INVALID_PARAMETER);
+    CHECK(!ntvdm_vm_host_create(&registry));
+    CHECK(!ntvdm_vm_host_register(registry,0,input,&io,NULL,&a));
+    CHECK(!ntvdm_vm_host_register(registry,1,input,&io,NULL,&b));
     CHECK(a.incarnation!=b.incarnation);
-    CHECK(ntvdm_vm_frontend_register(registry,0,input,&io,NULL,&failed)==ERROR_ALREADY_EXISTS);
-    CHECK(!ntvdm_vm_frontend_origin(registry,&a,&origin));CloseHandle(origin);
-    CHECK(!ntvdm_vm_frontend_retire(registry,&a));
-    CHECK(ntvdm_vm_frontend_origin(registry,&a,&origin)==ERROR_NOT_FOUND && !origin);
-    CHECK(!ntvdm_vm_frontend_origin(registry,&b,&origin));CloseHandle(origin);
-    CHECK(!ntvdm_vm_frontend_register(registry,0,input,&io,NULL,&reused));
+    CHECK(ntvdm_vm_host_register(registry,0,input,&io,NULL,&failed)==ERROR_ALREADY_EXISTS);
+    CHECK(!ntvdm_vm_host_origin(registry,&a,&origin));CloseHandle(origin);
+    CHECK(!ntvdm_vm_host_retire(registry,&a));
+    CHECK(ntvdm_vm_host_origin(registry,&a,&origin)==ERROR_NOT_FOUND && !origin);
+    CHECK(!ntvdm_vm_host_origin(registry,&b,&origin));CloseHandle(origin);
+    CHECK(!ntvdm_vm_host_register(registry,0,input,&io,NULL,&reused));
     CHECK(reused.incarnation!=a.incarnation);
-    CHECK(ntvdm_vm_frontend_retire(registry,&a)==ERROR_NOT_FOUND);
-    CHECK(!ntvdm_vm_frontends_destroy(registry));
-    CHECK(!ntvdm_vm_frontends_create(7,&registry));
+    CHECK(ntvdm_vm_host_retire(registry,&a)==ERROR_NOT_FOUND);
+    CHECK(!ntvdm_vm_host_destroy(registry));
+    CHECK(!ntvdm_vm_host_create(&registry));
     fail_state=TRUE;
-    CHECK(ntvdm_vm_frontend_register(registry,0,input,&io,NULL,&failed)==ERROR_NOT_ENOUGH_MEMORY);
+    CHECK(ntvdm_vm_host_register(registry,0,input,&io,NULL,&failed)==ERROR_NOT_ENOUGH_MEMORY);
     CHECK(failed.incarnation && failed.incarnation!=reused.incarnation);
-    CHECK(ntvdm_vm_frontend_origin(registry,&failed,&origin)==ERROR_INVALID_STATE);
-    CHECK(!ntvdm_vm_frontends_destroy(registry));fail_state=FALSE;
+    CHECK(ntvdm_vm_host_origin(registry,&failed,&origin)==ERROR_INVALID_STATE);
+    CHECK(!ntvdm_vm_host_destroy(registry));fail_state=FALSE;
     independent_retirement(input,&io);
     active_host_tests(input,&io);
     wire_rejections(input,&io);
-    CHECK(!ntvdm_vm_frontends_create(8,&registry));
+    CHECK(!ntvdm_vm_host_create(&registry));
     {
         io_state state={0},waiting={0};slot *s,*other;
-        CHECK(!ntvdm_vm_frontend_register(registry,0,input,&io,&state,&a));
-        CHECK(!ntvdm_vm_frontend_register(registry,1,input,&io,&waiting,&b));
+        CHECK(!ntvdm_vm_host_register(registry,0,input,&io,&state,&a));
+        CHECK(!ntvdm_vm_host_register(registry,1,input,&io,&waiting,&b));
         s=connect_vm(&a,FALSE);other=connect_vm(&b,FALSE);
         waiting.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         waiting.release=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -313,7 +315,7 @@ int main(void)
         transfer(s->peer,TRUE,"x",1); /* A blocked partial-header read. */
         exchange(other,1,1);CHECK(WaitForSingleObject(waiting.entered,5000)==WAIT_OBJECT_0);
         SetEvent(broker);
-        CHECK(!ntvdm_vm_frontends_destroy(registry));
+        CHECK(!ntvdm_vm_host_destroy(registry));
         CHECK(state.finished==1 && !state.calls);
         CHECK(waiting.finished==1 && waiting.calls==1);
         CloseHandle(waiting.entered);CloseHandle(waiting.release);

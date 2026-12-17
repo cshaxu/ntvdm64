@@ -23,7 +23,11 @@ void mvdm_vm_bridge_bop(uint32_t operation,
     switch (operation) {
     case 0: result->status = mvdm_vm_notification_open(&irq); break;
     case 1: result->status = high ? ERROR_INVALID_PARAMETER : mvdm_vm_ingress_register(low); break;
-    case 2: result->status = mvdm_vm_notification_snapshot(&serial); break;
+    case 2:
+        mvdm_cpu_access_current()->ica_lock();
+        result->status = mvdm_vm_notification_snapshot(&serial);
+        mvdm_cpu_access_current()->ica_unlock();
+        break;
     case 3:
         mvdm_vm_ingress_reset();
         mvdm_cpu_access_current()->ica_lock();

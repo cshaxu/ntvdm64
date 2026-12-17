@@ -906,7 +906,7 @@ int fixture_frontend_instances(void)
     BOOL inserted[3]={0};
     DWORD generations[4]={0},i,j,result=1,request=0,action=0,before=0,after=0;
     common_frontend_key keys[2]={{0}},invalid={0},extra={0};
-    common_frontend_location location={1,10,1};
+    common_frontend_location location={10,1};
     HANDLE notifications[2]={0},retires[2]={0},temp=NULL,other=NULL,worker=NULL;
     HANDLE read=NULL,write=NULL,ready=NULL,pipe=NULL,frontend=NULL,received_ready=NULL;
     OPENNT_FRONTEND_ROUTE *routes[2]={0};
@@ -1072,7 +1072,7 @@ int fixture_frontend_chains(void)
         PROCESS_INFORMATION children[6]={0};
         DWORD generations[7]={0};BOOL inserted[4]={0};
         common_frontend_key keys[3]={{0}};
-        common_frontend_location location={7,0,1};
+        common_frontend_location location={0,1};
         OPENNT_FRONTEND_INSTANCE *roots[3]={0};
         HANDLE events[6]={0},contexts[2]={0},selected=NULL;
         STARTUPINFOW startup={sizeof(startup)};WCHAR image[MAX_PATH],command[MAX_PATH+40];
@@ -1142,7 +1142,7 @@ int fixture_frontend_chains(void)
         }
         {
             uint64_t saved=service->next_frontend_instance;
-            common_frontend_key failed={0};common_frontend_location exhausted={7,999,1};
+            common_frontend_key failed={0};common_frontend_location exhausted={999,1};
             HANDLE notify=NULL,retire=NULL;DWORD before=0,after=0;
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
             service->next_frontend_instance=UINT64_MAX;

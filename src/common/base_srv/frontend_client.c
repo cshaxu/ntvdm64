@@ -230,7 +230,7 @@ DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *l
     error=common_rpc_begin_async(&async);if(error)return error;
     RpcTryExcept {
         Client_RegisterEmbeddedFrontend(&async,client.binding,client.connection,client.process,
-            client.generation,(LONGLONG)location->payload,(LONGLONG)location->vm,
+            client.generation,(LONGLONG)location->vm,
             (LONGLONG)location->incarnation,&instance,&generation,notification,retire);
     }
     RpcExcept(1){error=RpcExceptionCode();}

@@ -396,10 +396,9 @@ worker_unit("obj/frontend-base/service.obj" "${NTVDM_REPO}/src/frontend-base/ser
 worker_archive("frontend-base.lib"
   "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj" "obj/compat/console_video_buffer.obj")
 worker_unit("obj/worker/vm_frontend.obj" "${NTVDM_REPO}/src/ntvdm-exe/frontend/vm_frontend.c" "${profile_49}")
-worker_unit("obj/worker/vm_host.obj" "${NTVDM_REPO}/src/ntvdm-exe/frontend/vm_host.c" "${profile_49}")
 worker_unit("obj/compat/mvdm_vm_text.obj" "${NTVDM_REPO}/src/compat/mvdm_vm_text.c" "${profile_22}")
 worker_archive("ntvdm-vm-frontend.lib"
-  "obj/worker/vm_frontend.obj" "obj/worker/vm_host.obj" "obj/compat/mvdm_vm_text.obj")
+  "obj/worker/vm_frontend.obj" "obj/compat/mvdm_vm_text.obj")
 worker_unit("obj/tests/vm_frontend.obj" "${NTVDM_REPO}/test/ntvdm-exe/frontend/vm_frontend_test.c" "${profile_49}")
 worker_unit("obj/tests/frontend_base_channel.obj" "${NTVDM_REPO}/test/frontend-base/channel_test.c" "${profile_49}")
 worker_unit("obj/frontend/console_channel.obj" "${NTVDM_REPO}/src/ntcon-exe/console_channel.c" "${profile_49}")

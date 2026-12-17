@@ -16,23 +16,21 @@ typedef struct vm_frontend {
     DWORD close_error,wire_generation,sequence;
 } vm_frontend;
 
-struct ntvdm_vm_frontends {
+struct ntvdm_vm_host {
     SRWLOCK lock;
     CONDITION_VARIABLE changed;
     BOOL closing;
-    uint64_t payload;
     vm_frontend *entries;
 };
 
-/* Process-lifetime sequence, including successive payload registries. */
+/* Process-lifetime sequence, including registry recreation. */
 static SRWLOCK incarnation_lock=SRWLOCK_INIT;
 static uint64_t incarnation;
 
-static vm_frontend **find_entry(ntvdm_vm_frontends *registry,
+static vm_frontend **find_entry(ntvdm_vm_host *registry,
     const common_frontend_location *location)
 {
     vm_frontend **entry;
-    if(!registry || !location || registry->payload!=location->payload)return NULL;
     for(entry=&registry->entries;*entry;entry=&(*entry)->next)
         if((*entry)->location.vm==location->vm &&
             (*entry)->location.incarnation==location->incarnation)return entry;
@@ -124,20 +122,19 @@ static void free_entry(vm_frontend *entry)
     HeapFree(GetProcessHeap(),0,entry);
 }
 
-DWORD ntvdm_vm_frontends_create(uint64_t payload,ntvdm_vm_frontends **output)
+DWORD ntvdm_vm_host_create(ntvdm_vm_host **output)
 {
-    ntvdm_vm_frontends *registry;
+    ntvdm_vm_host *registry;
     if(!output)return ERROR_INVALID_PARAMETER;
     *output=NULL;
-    if(!payload)return ERROR_INVALID_PARAMETER;
     registry=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*registry));
     if(!registry)return ERROR_NOT_ENOUGH_MEMORY;
     InitializeSRWLock(&registry->lock);InitializeConditionVariable(&registry->changed);
-    registry->payload=payload;*output=registry;
+    *output=registry;
     return ERROR_SUCCESS;
 }
 
-DWORD ntvdm_vm_frontend_register(ntvdm_vm_frontends *registry,uint64_t vm,
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     HANDLE input_ready,const ntvdm_vm_io *io,void *context,common_frontend_location *identity)
 {
     vm_frontend *entry;
@@ -152,7 +149,7 @@ DWORD ntvdm_vm_frontend_register(ntvdm_vm_frontends *registry,uint64_t vm,
     if(!entry)return ERROR_NOT_ENOUGH_MEMORY;
     entry->invalidated=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!entry->invalidated){error=GetLastError();free_entry(entry);return error;}
-    entry->location.payload=registry->payload;entry->location.vm=vm;
+    entry->location.vm=vm;
     AcquireSRWLockExclusive(&incarnation_lock);
     if(incarnation!=UINT64_MAX)entry->location.incarnation=++incarnation;
     ReleaseSRWLockExclusive(&incarnation_lock);
@@ -201,7 +198,7 @@ DWORD ntvdm_vm_frontend_register(ntvdm_vm_frontends *registry,uint64_t vm,
     return error;
 }
 
-DWORD ntvdm_vm_frontend_origin(ntvdm_vm_frontends *registry,
+DWORD ntvdm_vm_host_origin(ntvdm_vm_host *registry,
     const common_frontend_location *identity,HANDLE *origin)
 {
     vm_frontend **found;
@@ -209,9 +206,10 @@ DWORD ntvdm_vm_frontend_origin(ntvdm_vm_frontends *registry,
     if(!origin || !registry || !identity)return ERROR_INVALID_PARAMETER;
     *origin=NULL;
     AcquireSRWLockShared(&registry->lock);
+    if(registry->closing){error=ERROR_OPERATION_ABORTED;goto done;}
     found=find_entry(registry,identity);
     if(!found)goto done;
-    if(registry->closing || (*found)->busy || (*found)->closing || !(*found)->service) {
+    if((*found)->busy || (*found)->closing || !(*found)->service) {
         error=ERROR_INVALID_STATE;goto done;
     }
     wait=WaitForSingleObject(frontend_base_service_thread((*found)->service),0);
@@ -227,7 +225,6 @@ static DWORD retire_entry(vm_frontend *entry)
 {
     DWORD error,wait,action=OPENNT_FRONTEND_RETIRE_NONE;
     BOOL lost;
-    if(!SetEvent(entry->invalidated))return GetLastError();
     lost=WaitForSingleObject(entry->broker,0)==WAIT_OBJECT_0;
     if(!lost && !entry->closing) {
         entry->closing=TRUE;
@@ -253,54 +250,77 @@ static DWORD retire_entry(vm_frontend *entry)
     return lost ? ERROR_SUCCESS : OpenNtBaseClientUnregisterFrontendInstance(&entry->key);
 }
 
-DWORD ntvdm_vm_frontend_retire(ntvdm_vm_frontends *registry,
-    const common_frontend_location *identity)
+DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *host,
+    const common_frontend_location *identity,HANDLE *frontend,HANDLE *execution)
+{
+    DWORD error;
+    if(!frontend || !execution || frontend==execution)return ERROR_INVALID_PARAMETER;
+    *frontend=NULL;*execution=NULL;
+    error=ntvdm_vm_host_origin(host,identity,frontend);
+    if(!error)error=OpenNtBaseClientAcquireConsoleContext(*frontend,execution);
+    if(error) {
+        if(*frontend)CloseHandle(*frontend);
+        if(*execution)CloseHandle(*execution);
+        *frontend=NULL;*execution=NULL;
+    }
+    return error;
+}
+
+/* Hold the registry lock except across broker calls and callback joins.
+ * Close drains the current head and reselects after every concurrent change. */
+static DWORD retire(ntvdm_vm_host *registry,const common_frontend_location *identity)
 {
     vm_frontend **found,*entry;
-    DWORD error=ERROR_NOT_FOUND;
-    if(!registry || !identity)return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockExclusive(&registry->lock);
+    DWORD error;
     for(;;) {
-        found=find_entry(registry,identity);
-        if(!found)goto done;
+        found=identity ? find_entry(registry,identity) : &registry->entries;
+        if(!found || !*found)return identity ? ERROR_NOT_FOUND : ERROR_SUCCESS;
         entry=*found;
-        if(!SetEvent(entry->invalidated)){error=GetLastError();goto done;}
+        if(identity && !SetEvent(entry->invalidated))return GetLastError();
         if(!entry->busy)break;
-        if(!SleepConditionVariableSRW(&registry->changed,&registry->lock,INFINITE,0)) {
-            error=GetLastError();goto done;
-        }
+        if(!SleepConditionVariableSRW(&registry->changed,&registry->lock,INFINITE,0))
+            return GetLastError();
     }
     entry->busy=TRUE;
     ReleaseSRWLockExclusive(&registry->lock);
     error=retire_entry(entry);
     AcquireSRWLockExclusive(&registry->lock);
-    found=find_entry(registry,identity);
-    if(!error)*found=entry->next;
-    else entry->busy=FALSE;
+    if(!error) {
+        found=find_entry(registry,&entry->location);
+        *found=entry->next;
+        free_entry(entry);
+    } else entry->busy=FALSE;
     WakeAllConditionVariable(&registry->changed);
-    if(!error)free_entry(entry);
-done:
-    ReleaseSRWLockExclusive(&registry->lock);return error;
+    return error;
 }
 
-DWORD ntvdm_vm_frontends_destroy(ntvdm_vm_frontends *registry)
+DWORD ntvdm_vm_host_retire(ntvdm_vm_host *registry,const common_frontend_location *identity)
+{
+    DWORD error;
+    if(!registry || !identity)return ERROR_INVALID_PARAMETER;
+    AcquireSRWLockExclusive(&registry->lock);
+    error=retire(registry,identity);
+    ReleaseSRWLockExclusive(&registry->lock);
+    return error;
+}
+
+DWORD ntvdm_vm_host_close(ntvdm_vm_host *registry)
 {
     vm_frontend *entry;
-    common_frontend_location identity;
     DWORD error=ERROR_SUCCESS;
     if(!registry)return ERROR_SUCCESS;
-    /* The owner has drained control callers; callbacks are joined below. */
     AcquireSRWLockExclusive(&registry->lock);
     registry->closing=TRUE;
     for(entry=registry->entries;entry;entry=entry->next)
         if(!SetEvent(entry->invalidated)){error=GetLastError();break;}
+    while(!error && registry->entries)error=retire(registry,NULL);
     ReleaseSRWLockExclusive(&registry->lock);
-    if(error)return error;
-    while(registry->entries) {
-        identity=registry->entries->location;
-        error=ntvdm_vm_frontend_retire(registry,&identity);
-        if(error)return error;
-    }
-    HeapFree(GetProcessHeap(),0,registry);
-    return ERROR_SUCCESS;
+    return error;
+}
+
+DWORD ntvdm_vm_host_destroy(ntvdm_vm_host *host)
+{
+    DWORD error=ntvdm_vm_host_close(host);
+    if(!error && host)HeapFree(GetProcessHeap(),0,host);
+    return error;
 }

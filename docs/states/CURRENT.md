@@ -2,8 +2,9 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T500 S14](../history/m0-t500-s14-closure.md)
-closed after the B2 delivery and [verification](../etc/evidence/t500-s14-results.json). The
+**No active M/T/S packet.** [T500 S15](../history/m0-t500-s15-closure.md)
+closed after the VM frontend simplification and [verification](../etc/evidence/t500-s15-results.json).
+Win95 dual-editor stability remains open, including one VMM 0E at 0028:C0003974. The
 [seven temporary dependencies](../etc/evidence/t500-reopened.md) from
 S12 remain unapproved. See the [Queue](QUEUE.md).
 
@@ -46,9 +47,9 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
+APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-E22F6FEE-0C7D-4F22-A59B-D45E3B0A03C0 ([S14 Full](../etc/evidence/t500-s14-results.json),
+235BCB10-8582-47D6-996D-124CAC58D83B ([S15 cumulative Full](../etc/evidence/t500-s15-results.json),
 1077 unit runs, Full 38/38, zero production files since Full).
 Historical T497 package was
 78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),

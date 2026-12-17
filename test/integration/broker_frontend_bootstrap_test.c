@@ -11,7 +11,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/base_srv/base_rpc_client.h"
 #include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
-#include "ntvdm-exe/frontend/vm_host.h"
+#include "ntvdm-exe/frontend/vm_frontend.h"
 #include "common/base_srv/scope.h"
 #include "common/rpc/management.h"
 #include "common/protocol/management.h"
@@ -233,7 +233,7 @@ done:
  * and reservation, not a seeded service watch or an authentication bypass. */
 static DWORD instance_rpc_begin(common_frontend_key keys[2],HANDLE events[4])
 {
-    common_frontend_location location={1,0,1};common_frontend_key bad={0};
+    common_frontend_location location={0,1};common_frontend_key bad={0};
     HANDLE first=NULL,second=NULL;DWORD error,i;
     for(i=0;i<2;++i) {
         location.vm=i;
@@ -286,7 +286,6 @@ static DWORD instance_rpc_close_first(common_frontend_key keys[2])
 typedef struct vm_host_fixture {
     ntvdm_vm_host *host;
     HANDLE input;
-    uint64_t payload;
     common_frontend_location first,second;
     DTASKMGR_KEY first_row;
 } vm_host_fixture;
@@ -334,9 +333,8 @@ static DWORD vm_host_begin(vm_host_fixture *fixture)
     fixture->input=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!fixture->input)return GetLastError();
     error=ntvdm_vm_host_create(&fixture->host);
-    if(!error)error=ntvdm_vm_payload_begin(fixture->host,&fixture->payload);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,fixture->payload,10,fixture->input,&io,NULL,&fixture->first);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,fixture->payload,0x10000000bULL,fixture->input,&io,NULL,&fixture->second);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,10,fixture->input,&io,NULL,&fixture->first);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,0x10000000bULL,fixture->input,&io,NULL,&fixture->second);
     if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->first,&origins[0],&contexts[0]);
     if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->second,&origins[1],&contexts[1]);
     if(!error && compare(contexts[0],contexts[1]))error=ERROR_INVALID_DATA;
@@ -351,7 +349,7 @@ static DWORD vm_host_retire_first(vm_host_fixture *fixture)
     HANDLE origin=NULL;
     DWORD error=ntvdm_vm_host_retire(fixture->host,&fixture->first);
     if(!error && ntvdm_vm_host_origin(fixture->host,&fixture->first,&origin)!=ERROR_NOT_FOUND)error=ERROR_INVALID_DATA;
-    if(!error)error=ntvdm_vm_host_register(fixture->host,fixture->payload,10,fixture->input,&io,NULL,&replacement);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,10,fixture->input,&io,NULL,&replacement);
     if(!error && replacement.incarnation==fixture->first.incarnation)error=ERROR_INVALID_DATA;
     if(!error)error=ntvdm_vm_host_retire(fixture->host,&replacement);
     if(!error)error=ntvdm_vm_host_origin(fixture->host,&fixture->second,&origin);

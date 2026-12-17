@@ -38,22 +38,26 @@ backend client remain in their existing common owners, with pipe primitives
 in lib-win32. Common never depends on executable-private code or worker-base.
 
 NTVDM directly composes frontend-base alongside its worker-base backend role.
-Its scoped payload/VM registry owns identity and adapter lifetime; NTSRV owns
+Its VM registry owns frontend identity and adapter lifetime. NTSRV owns
 multi-instance registration, independent chains and authenticated handoff.
 Worker-base does not depend on frontend-base. Future NTVWM frontend adoption
 can use the same direct composition. NTMON projects independent CONSOLE and
 VM groups before WOW and native observations; VM PID is hostPID-VMID, TASK
 is empty, and VM group management is read-only. Internal selection retains
-the full broker identity. The actual guest driver/bridge remains queued.
+the full broker identity. MLTITASK uses B2 for worker services.
 [Current](../states/CURRENT.md), [host composition evidence](../etc/evidence/m0-t477-s3-host-composition.md)
 and [monitor evidence](../etc/evidence/m0-t477-s4-vm-groups.md) record delivery.
 
 ## VM host lifetime and dispatch cancellation - T479 S2
 
-The NTVDM host registry pins payloads during control calls. Its locks protect
+One registry per worker identifies each frontend by VM and incarnation.
+NTSRV checks the owning connection and rejects duplicate live VM handles
+within that connection. Protocol 68 removes the former group identifier.
+The registry lock protects
 list/state changes only; authenticated RPC and thread joins occur outside them.
 Per-VM admission and retirement are serialized without blocking unrelated VMs.
-Close rejects new calls and drains existing references; destroy requires the
+Close rejects new registrations, signals all VMs and drains busy entries.
+Destroy requires the
 owner to have stopped its control callers. Guest/CCPU and I/O callbacks must
 not synchronously join their own control or channel execution.
 

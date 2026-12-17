@@ -418,7 +418,6 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     vm_io_reset_failure = NULL;
     {
         console_io_input returned;
-        uint32_t count;
         uint64_t generation = mvdm_vm_continuation_generation(continuation);
         CHECK(mvdm_vm_input_return(mvdm_vm_io_input(b), 1, generation + 1) == ERROR_NOT_FOUND);
         CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && pending);
@@ -426,9 +425,11 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && !pending);
         CHECK(!mvdm_vm_input_return(mvdm_vm_io_input(b), 1, generation)); /* No duplicate. */
         mvdm_vm_io_destroy(b);
-        CHECK(!mvdm_vm_wake_read_input(1, generation, &returned, 1, &count, 1));
-        CHECK(count == 1 && returned.character == 'a' && returned.scan == 0x1e);
-        CHECK(!mvdm_vm_wake_read_input(1, generation, &returned, 1, &count, 1) && !count);
+        host_ica_lock();
+        CHECK(!mvdm_vm_wake_read_input(1, generation, &returned, TRUE));
+        CHECK(returned.character == 'a' && returned.scan == 0x1e);
+        CHECK(mvdm_vm_wake_read_input(1, generation, &returned, TRUE) == ERROR_NO_MORE_ITEMS);
+        host_ica_unlock();
     }
     mvdm_vm_io_destroy(a); ntvdm_vm_text_destroy(text);
 }
@@ -489,7 +490,9 @@ static void application_tests(uint64_t token, mvdm_vm_continuation *request)
         }
         if (outcome < 4) context.cancellation[outcome] = cancel;
         if (outcome == 4) context.cancellation[0] = context.cancellation[3] = cancel;
+        host_ica_lock();
         CHECK(!mvdm_vm_notification_snapshot(&serial));
+        host_ica_unlock();
         CHECK(!mvdm_vm_notification_acknowledge(serial));
         eoi(15, 0); /* emulate the CPU acknowledging the previous IRQ */
         CHECK(ResetEvent(application_published) && ResetEvent(cancel));
@@ -712,21 +715,23 @@ static void continuation_tests(void)
 static HANDLE executor_started, executor_release, executor_retiring, executor_retire_release;
 static LONG executor_freed, executor_retired;
 static BOOL executor_hold_retirement;
-static DWORD executor_payload_error, executor_register_error;
+static DWORD executor_register_error;
 static void *executor_input[3]; /* Borrow only while the fixture holds execution. */
-DWORD ntvdm_vm_payload_begin(ntvdm_vm_host *host, uint64_t *payload)
-{ CHECK(host == (ntvdm_vm_host *)1); *payload = 0;
-  if (executor_payload_error) return executor_payload_error;
-  *payload = 1; return 0; }
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t payload, uint64_t vm,
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm,
     HANDLE input, const ntvdm_vm_io *io, void *context, common_frontend_location *location)
 {
-    CHECK(host == (ntvdm_vm_host *)1 && payload == 1 && input && context);
+    CHECK(host == (ntvdm_vm_host *)1 && input && context);
     CHECK(io == &mvdm_vm_io_operations);
     CHECK(vm > 0 && vm < 3);
-    if (executor_register_error) return executor_register_error;
+    if (executor_register_error) {
+        if (executor_register_error == ERROR_BROKEN_PIPE) {
+            location->vm = vm;
+            location->incarnation = vm;
+        }
+        return executor_register_error;
+    }
     executor_input[vm] = context;
-    location->payload = payload; location->vm = vm; location->incarnation = vm;
+    location->vm = vm; location->incarnation = vm;
     return 0;
 }
 DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request, ntvdm_command_launch *launch,
@@ -754,7 +759,7 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_frontend_location *
 void ntvdm_command_launch_destroy(ntvdm_command_launch *launch)
 { CHECK(launch == (ntvdm_command_launch *)1); InterlockedIncrement(&executor_freed); }
 static DWORD WINAPI close_executor(void *context)
-{ mvdm_vm_executor_close(context); return 0; }
+{ return mvdm_vm_rundown_close(mvdm_vm_executor_rundown(context), TRUE); }
 static ntvdm_vm_text *executor_text(void)
 {
     struct { ntvdm_vm_text_header h; BYTE cells[4]; } frame = {
@@ -1056,10 +1061,7 @@ static void executor_registration_failure_tests(void)
     uint64_t token;
     unsigned i;
     WORD irq;
-    executor_payload_error = ERROR_ACCESS_DENIED;
-    CHECK(mvdm_vm_executor_create((ntvdm_vm_host *)1, &executor) == ERROR_ACCESS_DENIED);
-    CHECK(!executor); /* Failed creation cannot publish a partial owner. */
-    executor_payload_error = 0;
+    CHECK(mvdm_vm_executor_create(NULL, &executor) == ERROR_INVALID_PARAMETER && !executor);
     for (i = 0; i < _countof(errors); ++i) {
         CHECK(!mvdm_vm_notification_open(&irq));
         CHECK(!mvdm_vm_notification_ready());
@@ -1075,7 +1077,7 @@ static void executor_registration_failure_tests(void)
         CHECK(completion.error == errors[i] && !completion.exit_code);
         mvdm_vm_executor_destroy(executor); /* Joins the completion producer. */
         CHECK(executor_freed == freed + (LONG)i + 1);
-        CHECK(executor_retired == retired); /* No registered frontend to retire. */
+        CHECK(executor_retired == retired + (LONG)i); /* Only the partial registration needs rollback. */
         executor_register_error = 0;
         CHECK(!mvdm_vm_notification_close());
         mvdm_vm_wake_reset();
@@ -1086,7 +1088,7 @@ static void executor_registration_failure_tests(void)
 static void returned_input_tests(void)
 {
     console_io_input keys[40] = {0}, output[40] = {0};
-    uint32_t count, i;
+    uint32_t i;
     WORD irq;
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_wake_register(1, 301));
@@ -1097,26 +1099,37 @@ static void returned_input_tests(void)
     }
     CHECK(mvdm_vm_wake_return_input(1, 300, keys, 40) == ERROR_NOT_FOUND);
     CHECK(!mvdm_vm_wake_return_input(1, 301, keys, 40));
-    CHECK(!mvdm_vm_wake_read_input(2, 302, output, 40, &count, 1) && !count);
-    CHECK(!mvdm_vm_wake_read_input(1, 301, output, 15, &count, 0) && count == 15);
+    host_ica_lock();
+    CHECK(mvdm_vm_wake_read_input(2, 302, output, TRUE) == ERROR_NO_MORE_ITEMS);
+    for (i = 0; i < 15; ++i) {
+        CHECK(!mvdm_vm_wake_read_input(1, 301, &output[i], FALSE));
+        CHECK(!memcmp(&keys[i], &output[i], sizeof(*keys)));
+        CHECK(!mvdm_vm_wake_read_input(1, 301, &output[i], TRUE));
+    }
     CHECK(!memcmp(keys, output, 15 * sizeof(*keys)));
-    CHECK(!mvdm_vm_wake_read_input(1, 301, output, 15, &count, 1) && count == 15);
-    CHECK(!memcmp(keys, output, 15 * sizeof(*keys)));
+    host_ica_unlock();
     CHECK(!mvdm_vm_wake_return_input(1, 301, keys, 2));
-    CHECK(!mvdm_vm_wake_read_input(1, 301, output, 40, &count, 1) && count == 27);
+    host_ica_lock();
+    for (i = 0; i < 27; ++i)
+        CHECK(!mvdm_vm_wake_read_input(1, 301, &output[i], TRUE));
     CHECK(!memcmp(keys + 15, output, 25 * sizeof(*keys)));
     CHECK(!memcmp(keys, output + 25, 2 * sizeof(*keys)));
-    CHECK(!mvdm_vm_wake_read_input(1, 301, output, 40, &count, 1) && !count);
+    CHECK(mvdm_vm_wake_read_input(1, 301, output, TRUE) == ERROR_NO_MORE_ITEMS);
+    host_ica_unlock();
     CHECK(!mvdm_vm_wake_return_input(1, 301, keys, 40));
     CHECK(!mvdm_vm_wake_retire(1, 301));
     CHECK(!mvdm_vm_wake_register(1, 303));
     CHECK(mvdm_vm_wake_return_input(1, 301, keys, 1) == ERROR_NOT_FOUND);
-    CHECK(mvdm_vm_wake_read_input(1, 301, output, 40, &count, 1) == ERROR_NOT_FOUND && !count);
-    CHECK(!mvdm_vm_wake_read_input(1, 303, output, 40, &count, 1) && !count);
+    host_ica_lock();
+    CHECK(mvdm_vm_wake_read_input(1, 301, output, TRUE) == ERROR_NOT_FOUND);
+    CHECK(mvdm_vm_wake_read_input(1, 303, output, TRUE) == ERROR_NO_MORE_ITEMS);
+    host_ica_unlock();
     CHECK(!mvdm_vm_wake_return_input(1, 303, keys, 40));
     mvdm_vm_wake_reset();
     CHECK(!mvdm_vm_wake_register(1, 304));
-    CHECK(!mvdm_vm_wake_read_input(1, 304, output, 40, &count, 1) && !count);
+    host_ica_lock();
+    CHECK(mvdm_vm_wake_read_input(1, 304, output, TRUE) == ERROR_NO_MORE_ITEMS);
+    host_ica_unlock();
     {
         uint32_t descriptor[3] = {304, 0, 437};
         mvdm_vm_bridge_result result;
@@ -1163,7 +1176,9 @@ static void returned_input_tests(void)
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
         mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(result.status == ERROR_NO_UNICODE_TRANSLATION);
-        CHECK(!mvdm_vm_wake_read_input(1, 304, output, 1, &count, 0) && count == 1);
+        host_ica_lock();
+        CHECK(!mvdm_vm_wake_read_input(1, 304, output, FALSE));
+        host_ica_unlock();
         CHECK(output[0].character == 0x4e00 && output[0].repeat == 20);
     }
     mvdm_vm_wake_reset();
@@ -1275,7 +1290,10 @@ int main(void)
     mvdm_vm_bridge_bop(249, 0, 0, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_FUNCTION && !result.serial_low);
     mvdm_vm_bridge_bop(4, 11, 0, 1, 1, &result);
-    CHECK(!result.status && !mvdm_vm_wake_publish(1, 11, &first));
+    mvdm_cpu_access_current()->ica_lock();
+    CHECK(!result.status && !mvdm_vm_wake_publish(1, 11));
+    CHECK(!mvdm_vm_notification_snapshot(&first));
+    mvdm_cpu_access_current()->ica_unlock();
     mvdm_vm_bridge_bop(2, 0, 0, 0, 1, &result);
     CHECK(!result.status && result.serial_low == (uint32_t)first);
     mvdm_vm_bridge_bop(6, (uint32_t)first, 0, 0, 1, &result);
@@ -1291,7 +1309,10 @@ int main(void)
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_notification_ready());
     CHECK(!mvdm_vm_wake_register(1, 11));
-    CHECK(!mvdm_vm_wake_publish(1, 11, &first));
+    mvdm_cpu_access_current()->ica_lock();
+    CHECK(!mvdm_vm_wake_publish(1, 11));
+    CHECK(!mvdm_vm_notification_snapshot(&first));
+    mvdm_cpu_access_current()->ica_unlock();
     mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &result);
     CHECK(!result.status && !owner);
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);

@@ -69,17 +69,6 @@ static void vm_exec_comspec(void)
     if (!mvdm_vm_command_enter(FALSE)) cmdExecComspec32();
 }
 
-static DWORD submit_vm_command(void *executor, uint32_t vm,
-    ntvdm_command_launch *launch, ntvdm_vm_text *text, uint64_t *token)
-{
-    return mvdm_vm_executor_submit(executor, vm, launch, text, token);
-}
-
-mvdm_vm_executor *mvdm_standalone_worker_executor(void)
-{
-    return worker_started && worker_character_io ? worker_vm_executor : NULL;
-}
-
 DWORD mvdm_standalone_worker_close_frontends(void)
 {
     return ntvdm_vm_host_close(worker_frontends);
@@ -267,7 +256,7 @@ static DWORD mvdm_standalone_worker_begin(void)
     }
     worker_escape=TRUE;
     worker_started=TRUE;
-    if (worker_character_io) mvdm_vm_command_bind(submit_vm_command, worker_vm_executor);
+    if (worker_character_io) mvdm_vm_command_bind(mvdm_vm_executor_submit, worker_vm_executor);
     return ERROR_SUCCESS;
 fail:
     error=ntvdm_worker_lifecycle_exit_result(error);

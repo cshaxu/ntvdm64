@@ -4,7 +4,7 @@
 #include <wchar.h>
 
 static HANDLE invalidated, gate, observed;
-static unsigned checks, starts, retires, mode;
+static unsigned checks, starts, mode;
 #define CHECK(x) do { ++checks; if (!(x)) { fprintf(stderr, "FAIL %u: %s (%lu)\n", __LINE__, #x, GetLastError()); ExitProcess(1); } } while (0)
 HANDLE mvdm_vm_continuation_invalidated(mvdm_vm_continuation *request)
 { (void)request; return invalidated; }
@@ -40,13 +40,6 @@ DWORD ntvdm_command_launch_start(ntvdm_command_launch *launch, HANDLE frontend,
     else CHECK(SetEvent(gate));
     return ERROR_SUCCESS;
 }
-DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_frontend_location *location)
-{
-    (void)host; (void)location;
-    ++retires;
-    CHECK(SetEvent(gate)); /* Stand-in for NTSRV-directed chain cleanup. */
-    return mode == 5 ? ERROR_ACCESS_DENIED : mode == 6 ? ERROR_NOT_FOUND : ERROR_SUCCESS;
-}
 int wmain(int argc, WCHAR **argv)
 {
     SECURITY_ATTRIBUTES inherit = {sizeof(inherit), NULL, TRUE};
@@ -61,20 +54,20 @@ int wmain(int argc, WCHAR **argv)
     invalidated = CreateEventW(NULL, TRUE, FALSE, NULL);
     gate = CreateEventW(&inherit, TRUE, FALSE, NULL);
     CHECK(invalidated && gate);
-    for (mode = 0; mode < 8; ++mode) {
-        const BOOL starts_child = mode == 0 || (mode >= 4 && mode <= 6);
+    for (mode = 0; mode < 6; ++mode) {
+        const BOOL starts_child = mode == 0 || mode == 4;
         if (starts_child != real_child) continue;
-        starts = retires = 0; observed = NULL;
+        starts = 0; observed = NULL;
         CHECK(ResetEvent(invalidated) && ResetEvent(gate));
-        if (mode == 7) CHECK(SetEvent(invalidated));
+        if (mode == 5) CHECK(SetEvent(invalidated));
         code = 123;
         error = mvdm_vm_command_execute((mvdm_vm_continuation *)1,
             (ntvdm_command_launch *)1, (ntvdm_vm_host *)1, &location, &code);
-        CHECK(error == (DWORD)(mode == 0 ? ERROR_SUCCESS : mode == 1 || mode == 5 ?
+        CHECK(error == (DWORD)(mode == 0 ? ERROR_SUCCESS : mode == 1 ?
             ERROR_ACCESS_DENIED : mode == 3 ? ERROR_FILE_NOT_FOUND : ERROR_OPERATION_ABORTED));
         CHECK(code == (mode == 0 ? 259u : 0u));
-        CHECK(starts == (mode == 1 || mode == 2 || mode == 7 ? 0u : 1u));
-        CHECK(retires == (mode >= 4 && mode <= 6 ? 1u : 0u));
+        CHECK(starts == (mode == 1 || mode == 2 || mode == 5 ? 0u : 1u));
+        if (mode == 4) CHECK(SetEvent(gate)); /* Owner releases the cancelled child. */
         if (observed) {
             CHECK(WaitForSingleObject(observed, 10000) == WAIT_OBJECT_0);
             CloseHandle(observed);

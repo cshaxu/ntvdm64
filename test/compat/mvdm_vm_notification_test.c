@@ -66,11 +66,22 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
     return &access;
 }
 
+static DWORD post(uint64_t *serial)
+{
+    DWORD error;
+    lock();
+    error = mvdm_vm_notification_post();
+    *serial = 0;
+    if (!error) error = mvdm_vm_notification_snapshot(serial);
+    unlock();
+    return error;
+}
+
 int main(void)
 {
     WORD irq;
     uint64_t first, second, latest;
-    CHECK(mvdm_vm_notification_post(&first) == ERROR_NOT_READY && !first);
+    CHECK(post(&first) == ERROR_NOT_READY && !first);
     busy = 1;
     CHECK(mvdm_vm_notification_open(&irq) == ERROR_BUSY && irq == 0xffff);
     busy = 0;
@@ -79,12 +90,14 @@ int main(void)
     eoi = NULL;
     CHECK(!mvdm_vm_notification_open(&irq) && irq == 15);
     CHECK(mvdm_vm_notification_open(&irq) == ERROR_ALREADY_EXISTS);
-    CHECK(!mvdm_vm_notification_post(&first) && raises == 0);
+    CHECK(!post(&first) && raises == 0);
     CHECK(!mvdm_vm_notification_ready() && raises == 1);
-    CHECK(!mvdm_vm_notification_post(&second) && second > first && raises == 1);
+    CHECK(!post(&second) && second > first && raises == 1);
     eoi(15, -1);
     CHECK(raises == 2); /* reset must not lose unacknowledged work */
+    lock();
     CHECK(!mvdm_vm_notification_snapshot(&latest) && latest == second);
+    unlock();
     CHECK(mvdm_vm_notification_acknowledge(second + 1) == ERROR_INVALID_DATA);
     CHECK(!mvdm_vm_notification_acknowledge(first));
     eoi(15, 0);
@@ -93,13 +106,13 @@ int main(void)
     eoi(15, 0);
     CHECK(raises == 3);
     CHECK(mvdm_vm_notification_acknowledge(first) == ERROR_INVALID_DATA);
-    CHECK(!mvdm_vm_notification_post(&latest) && raises == 4);
+    CHECK(!post(&latest) && raises == 4);
     CHECK(!mvdm_vm_notification_close() && raises == 4 && cancels == 1);
     CHECK(!owner && !eoi);
     CHECK(!mvdm_vm_notification_close() && cancels == 1);
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(mvdm_vm_notification_acknowledge(first) == ERROR_INVALID_DATA);
-    CHECK(!mvdm_vm_notification_post(&second) && second > latest);
+    CHECK(!post(&second) && second > latest);
     CHECK(!mvdm_vm_notification_close());
     CHECK(!owner && !eoi && !depth);
     return 0;

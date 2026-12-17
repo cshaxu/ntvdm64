@@ -16,7 +16,7 @@ typedef struct vm_client_frame {
 } vm_client_frame;
 typedef char vm_client_frame_size[(sizeof(vm_client_frame) == 72) ? 1 : -1];
 
-DWORD mvdm_vm_command_capture(uint32_t frame_address,
+static DWORD capture_command(uint32_t frame_address,
     uint32_t linear_base, uint32_t directory_address, mvdm_command_capture **output)
 {
     vm_client_frame frame;
@@ -25,19 +25,11 @@ DWORD mvdm_vm_command_capture(uint32_t frame_address,
     uint32_t service;
     mvdm_command_capture_input input = {0};
     mvdm_command_capture_view view;
-    guest_memory_lease *lease;
-    uint8_t *bytes;
     char comspec[MAX_PATH];
     char directory[67]; /* drive, colon, slash, DOS AH=47's 64-byte result */
     DWORD error;
-    if (!output) return ERROR_INVALID_PARAMETER;
-    *output = NULL;
-    if (!mvdm_cpu_access_current()->acquire_memory(frame_address,
-        sizeof(frame), GUEST_MEMORY_ACCESS_READ, &lease, &bytes))
-        return ERROR_INVALID_ADDRESS;
-    memcpy(&frame, bytes, sizeof(frame));
-    if (!mvdm_cpu_access_current()->release_memory(lease, 0))
-        return ERROR_INVALID_ADDRESS;
+    if (!mvdm_cpu_access_current()->copy_memory_from(
+            frame_address, (uint8_t *)&frame, sizeof(frame))) return ERROR_INVALID_ADDRESS;
     mvdm_guest_location_set_real_mode(&location, (uint16_t)frame.cs,
         (uint16_t)(frame.eip - 1));
     if (!compat_command_current_services()->acquire_vm(&location, linear_base, 1,
@@ -52,11 +44,8 @@ DWORD mvdm_vm_command_capture(uint32_t frame_address,
     input.standard_offset = (uint16_t)frame.ebp;
     input.default_drive = (uint8_t)frame.eax;
     input.vm_linear_base = linear_base;
-    if (input.default_drive >= 26 || !mvdm_cpu_access_current()->acquire_memory(
-        directory_address, 64, GUEST_MEMORY_ACCESS_READ, &lease, &bytes))
-        return ERROR_INVALID_ADDRESS;
-    memcpy(directory + 3, bytes, 64);
-    if (!mvdm_cpu_access_current()->release_memory(lease, 0)) return ERROR_INVALID_ADDRESS;
+    if (input.default_drive >= 26 || !mvdm_cpu_access_current()->copy_memory_from(
+            directory_address, (uint8_t *)directory + 3, 64)) return ERROR_INVALID_ADDRESS;
     if (!memchr(directory + 3, 0, 64)) return ERROR_BAD_PATHNAME;
     directory[0] = (char)('A' + input.default_drive);
     directory[1] = ':'; directory[2] = '\\';
@@ -97,10 +86,8 @@ DWORD mvdm_vm_command_snapshot(uint32_t address,
     if (text) *text = NULL;
     if (!capture || !text) return ERROR_INVALID_PARAMETER;
     if (extent != sizeof(descriptor)) return ERROR_INVALID_DATA;
-    if (!mvdm_cpu_access_current()->acquire_memory(address, extent,
-            GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) return ERROR_INVALID_ADDRESS;
-    memcpy(descriptor, bytes, sizeof(descriptor));
-    if (!mvdm_cpu_access_current()->release_memory(lease, 0)) return ERROR_INVALID_ADDRESS;
+    if (!mvdm_cpu_access_current()->copy_memory_from(
+            address, (uint8_t *)descriptor, sizeof(descriptor))) return ERROR_INVALID_ADDRESS;
     /* Validate the extent before leasing or allocating the guest-owned frame. */
     if (descriptor[4] < sizeof(ntvdm_vm_text_header) ||
         descriptor[4] > sizeof(ntvdm_vm_text_header) + 255u * 256u * 2u)
@@ -110,7 +97,7 @@ DWORD mvdm_vm_command_snapshot(uint32_t address,
     error = ntvdm_vm_text_create(bytes, descriptor[4], text);
     if (!mvdm_cpu_access_current()->release_memory(lease, 0)) error = ERROR_INVALID_ADDRESS;
     if (!error)
-        error = mvdm_vm_command_capture(descriptor[0], descriptor[1],
+        error = capture_command(descriptor[0], descriptor[1],
             descriptor[2], capture);
     if (error) {
         ntvdm_vm_text_destroy(*text);

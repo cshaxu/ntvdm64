@@ -47,7 +47,6 @@ static struct {
 
 static DWORD WINAPI publish(void *unused)
 {
-    uint64_t serial;
     DWORD error;
     LONG before;
     (void)unused;
@@ -55,7 +54,7 @@ static DWORD WINAPI publish(void *unused)
      * consume it. The original EOI cancellation hook must rearm the work. */
     host_ica_lock();
     before = cancelled;
-    error = mvdm_vm_wake_publish(producer.vm, producer.generation, &serial);
+    error = mvdm_vm_wake_publish(producer.vm, producer.generation);
     if (!error) ica_hw_interrupt_cancel(producer.irq >> 3, producer.irq & 7);
     if (!error && cancelled == before) error = ERROR_INVALID_STATE;
     host_ica_unlock();
@@ -67,7 +66,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
     mvdm_vm_bridge_result *result)
 {
     DWORD error;
-    uint64_t serial, generation = ((uint64_t)high << 32) | low;
+    uint64_t generation = ((uint64_t)high << 32) | low;
     mvdm_vm_wake_identity abandoned;
     if (!protected_ring0)
     {
@@ -80,17 +79,22 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         diagnostic_post(operation, vm, generation, result);
         return;
     }
-    if (operation == 5 && !mvdm_vm_notification_snapshot(&serial)) {
+    if (operation == 5) {
+        host_ica_lock();
+        if (mvdm_vm_notification_snapshot(NULL)) {
+            host_ica_unlock();
+            mvdm_vm_bridge_bop_direct(operation, low, high, vm, protected_ring0, result);
+            return;
+        }
         /* The retirement witness has no other queued work. Create a pending
          * completion before the actual guest lifecycle call retires its VM;
          * it must disappear and later completion must be rejected. */
-        host_ica_lock();
-        if (mvdm_vm_wake_publish(vm, generation, &serial))
+        if (mvdm_vm_wake_publish(vm, generation))
             ExitProcess(ERROR_INVALID_STATE);
         mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, protected_ring0, result);
         if (result->status ||
-            mvdm_vm_wake_publish(vm, generation, &serial) != ERROR_NOT_FOUND ||
+            mvdm_vm_wake_publish(vm, generation) != ERROR_NOT_FOUND ||
             mvdm_vm_wake_take(&abandoned) != ERROR_NO_MORE_ITEMS)
             ExitProcess(ERROR_INVALID_STATE);
         host_ica_unlock();

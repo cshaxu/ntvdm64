@@ -9,11 +9,10 @@ typedef struct mvdm_vm_executor mvdm_vm_executor;
  * and joins admitted jobs; NTSRV still owns all child/chain termination. */
 DWORD mvdm_vm_executor_create(ntvdm_vm_host *, mvdm_vm_executor **);
 mvdm_vm_rundown *mvdm_vm_executor_rundown(mvdm_vm_executor *);
-void mvdm_vm_executor_close(mvdm_vm_executor *);
 void mvdm_vm_executor_destroy(mvdm_vm_executor *);
 /* CPU admission: independently prepared launch/text transfer only on success.
  * No RPC or native wait occurs here. Output token is published only after a
  * real executor is queued. The caller retains both objects on any failure. */
-DWORD mvdm_vm_executor_submit(mvdm_vm_executor *, uint32_t vm,
+DWORD mvdm_vm_executor_submit(void *, uint32_t vm,
     ntvdm_command_launch *, ntvdm_vm_text *, uint64_t *token);
 #endif

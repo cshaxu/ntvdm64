@@ -10,7 +10,7 @@ struct mvdm_vm_io {
     uint32_t input_mode;
     DWORD modal_holds;
     mvdm_vm_modal_fn modal;
-    void *modal_context;
+    struct compat_console_endpoint *modal_context;
 };
 
 DWORD mvdm_vm_io_create(ntvdm_vm_text *text, mvdm_vm_continuation *continuation,
@@ -39,7 +39,7 @@ DWORD mvdm_vm_io_create(ntvdm_vm_text *text, mvdm_vm_continuation *continuation,
     *output = io;
     return ERROR_SUCCESS;
 }
-void mvdm_vm_io_bind_modal(mvdm_vm_io *io,mvdm_vm_modal_fn modal,void *context)
+void mvdm_vm_io_bind_modal(mvdm_vm_io *io,mvdm_vm_modal_fn modal,struct compat_console_endpoint *context)
 {
     io->modal=modal;
     io->modal_context=context;

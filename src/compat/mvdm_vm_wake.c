@@ -26,7 +26,6 @@ static vm_entry **find_vm(uint32_t vm)
 uint32_t mvdm_vm_wake_register(uint32_t vm, uint64_t generation)
 {
     vm_entry *entry;
-    uint64_t serial;
     DWORD error = ERROR_SUCCESS;
     if (!vm || !generation) return ERROR_INVALID_PARAMETER;
     entry = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*entry));
@@ -34,7 +33,7 @@ uint32_t mvdm_vm_wake_register(uint32_t vm, uint64_t generation)
     entry->identity.vm = vm;
     entry->identity.generation = generation;
     mvdm_cpu_access_current()->ica_lock();
-    error = mvdm_vm_notification_snapshot(&serial);
+    error = mvdm_vm_notification_snapshot(NULL);
     if (!error) {
         if (*find_vm(vm)) error = ERROR_ALREADY_EXISTS;
         else { entry->next = vms; vms = entry; entry = NULL; }
@@ -77,33 +76,27 @@ uint32_t mvdm_vm_wake_lookup(uint32_t vm, mvdm_vm_wake_identity *identity)
     vm_entry *entry;
     if (!identity) return ERROR_INVALID_PARAMETER;
     ZeroMemory(identity, sizeof(*identity));
-    mvdm_cpu_access_current()->ica_lock();
     entry = *find_vm(vm);
     if (entry) *identity = entry->identity;
-    mvdm_cpu_access_current()->ica_unlock();
     return entry ? ERROR_SUCCESS : ERROR_NOT_FOUND;
 }
 
-uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation, uint64_t *serial)
+uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation)
 {
     vm_entry **found;
     wake_entry *wake;
     DWORD error = ERROR_NOT_FOUND;
-    if (!serial) return ERROR_INVALID_PARAMETER;
-    *serial = 0;
     wake = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*wake));
     if (!wake) return ERROR_NOT_ENOUGH_MEMORY;
     wake->identity.vm = vm;
     wake->identity.generation = generation;
-    mvdm_cpu_access_current()->ica_lock();
     found = find_vm(vm);
     if (*found && (*found)->identity.generation == generation) {
         /* Posting only raises a CCPU interrupt flag; guest code cannot run
          * inside this native call or before the ICA lock is released. */
-        error = mvdm_vm_notification_post(serial);
+        error = mvdm_vm_notification_post();
         if (!error) { *tail = wake; tail = &wake->next; wake = NULL; }
     }
-    mvdm_cpu_access_current()->ica_unlock();
     if (wake) HeapFree(GetProcessHeap(), 0, wake);
     return error;
 }
@@ -161,34 +154,23 @@ uint32_t mvdm_vm_wake_return_input(uint32_t vm, uint64_t generation,
 }
 
 uint32_t mvdm_vm_wake_read_input(uint32_t vm, uint64_t generation,
-    console_io_input *keys, uint32_t capacity, uint32_t *count, int consume)
+    console_io_input *key, int consume)
 {
     vm_entry *entry;
-    DWORD error = ERROR_NOT_FOUND;
-    if (!count) return ERROR_INVALID_PARAMETER;
-    *count = 0;
-    if (!vm || !generation || !keys || !capacity || (consume != 0 && consume != 1))
-        return ERROR_INVALID_PARAMETER;
-    mvdm_cpu_access_current()->ica_lock();
+    if (!vm || !generation || !key) return ERROR_INVALID_PARAMETER;
     entry = *find_vm(vm);
-    if (entry && entry->identity.generation == generation) {
-        error = ERROR_SUCCESS;
-        *count = min(capacity, entry->input_count);
-        if (*count) {
-            memcpy(keys, entry->input + entry->input_head, *count * sizeof(*keys));
-            if (consume) {
-                entry->input_head += *count;
-                entry->input_count -= *count;
-                if (!entry->input_count) {
-                    HeapFree(GetProcessHeap(), 0, entry->input);
-                    entry->input = NULL;
-                    entry->input_head = 0;
-                }
-            }
+    if (!entry || entry->identity.generation != generation) return ERROR_NOT_FOUND;
+    if (!entry->input_count) return ERROR_NO_MORE_ITEMS;
+    *key = entry->input[entry->input_head];
+    if (consume) {
+        ++entry->input_head;
+        if (!--entry->input_count) {
+            HeapFree(GetProcessHeap(), 0, entry->input);
+            entry->input = NULL;
+            entry->input_head = 0;
         }
     }
-    mvdm_cpu_access_current()->ica_unlock();
-    return error;
+    return ERROR_SUCCESS;
 }
 
 void mvdm_vm_wake_reset(void)

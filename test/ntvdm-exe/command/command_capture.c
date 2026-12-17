@@ -23,9 +23,20 @@ DWORD ntvdm_command_launch_prepare(unsigned int service, const char *command,
     exit(90);
 }
 
+static int copy_from(uint32_t address, uint8_t *out, uint32_t count)
+{
+    guest_memory_lease *p;
+    uint8_t *bytes;
+    if (!mvdm_softpc_guest_memory_acquire(address,count,GUEST_MEMORY_ACCESS_READ,&p,&bytes))
+        return 0;
+    memcpy(out,bytes,count);
+    return mvdm_softpc_guest_memory_release(p,0);
+}
+
 const mvdm_cpu_access *mvdm_cpu_access_current(void)
 {
     static mvdm_cpu_access provider;
+    provider.copy_memory_from = copy_from;
     provider.acquire_memory = mvdm_softpc_guest_memory_acquire;
     provider.release_memory = mvdm_softpc_guest_memory_release;
     return &provider;
@@ -144,6 +155,21 @@ static int check_read_only_dos_admission(void)
     CHECK(!mvdm_command_native_child_is_dos(0, 100, 25));
     CHECK(memory[112] == '\r');
     return 0;
+}
+
+static DWORD capture_frame(uint32_t frame, uint32_t base, uint32_t directory,
+    mvdm_command_capture **capture)
+{
+    struct { ntvdm_vm_text_header h; BYTE cells[4]; } screen = {
+        {2, 1, 0, 0, 0x0607, 3, 0, 437, 16}, {'A', 7, 'B', 7}};
+    uint32_t descriptor[5] = {frame, base, directory, 2000, sizeof(screen)};
+    ntvdm_vm_text *text;
+    DWORD error;
+    memcpy(memory + 1600, descriptor, sizeof(descriptor));
+    memcpy(memory + 2000, &screen, sizeof(screen));
+    error = mvdm_vm_command_snapshot(1600, sizeof(descriptor), capture, &text);
+    ntvdm_vm_text_destroy(text);
+    return error;
 }
 
 int main(int argc, char **argv)
@@ -269,7 +295,7 @@ int main(int argc, char **argv)
     memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
+    CHECK(!capture_frame(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(!strcmp(bv.command,"vmcmd") && !strcmp(bv.environment,"VM=frame"));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_NONE && bv.default_drive==2);
@@ -279,13 +305,13 @@ int main(int argc, char **argv)
      * an invalid address. The live caller observes the same capture error. */
     memset(vm_memory + 100, 'x', 128);
     vm_memory[512] = 8;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_FORMAT);
+    CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_BAD_FORMAT);
     CHECK(!failed && no_active_leases());
     memcpy(vm_memory + 100, "vmcmd\r", 6);
     frame[7]=0x102;memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
+    CHECK(!capture_frame(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_EXECUTE && !strcmp(bv.command,"vmcmd"));
     mvdm_command_capture_destroy(b);
@@ -312,48 +338,48 @@ int main(int argc, char **argv)
     }
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 10;
-    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
+    CHECK(!capture_frame(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(bv.service==MVDM_COMMAND_SERVICE_INTERACTIVE && !strcmp(bv.command,comspec));
     mvdm_command_capture_destroy(b);
     CHECK(SetEnvironmentVariableA("COMSPEC",NULL));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 10;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
+    CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
     CHECK(!failed && no_active_leases());
     CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     CHECK(SetEnvironmentVariableA("COMSPEC",NULL));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
+    CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
     CHECK(!failed && no_active_leases());
     frame[7]=2;memcpy(memory+1200,frame,sizeof(frame));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
+    CHECK(!capture_frame(1200,0x80000000u,1400,&b));
     mvdm_command_capture_destroy(b);
     CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 9;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_INVALID_FUNCTION);
+    CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_INVALID_FUNCTION);
     CHECK(!failed && no_active_leases());
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(mvdm_vm_command_capture(65530,0x80000000u,1400,&failed)==ERROR_INVALID_ADDRESS);
+    CHECK(capture_frame(65530,0x80000000u,1400,&failed)==ERROR_INVALID_ADDRESS);
     CHECK(!failed && no_active_leases());
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,65530,&failed)==ERROR_INVALID_ADDRESS);
+    CHECK(capture_frame(1200,0x80000000u,65530,&failed)==ERROR_INVALID_ADDRESS);
     CHECK(!failed && no_active_leases());
     memset(memory+1400,'X',64);
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(mvdm_vm_command_capture(1200,0x80000000u,1400,&failed)==ERROR_BAD_PATHNAME);
+    CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_BAD_PATHNAME);
     CHECK(!failed && no_active_leases());
     memory[1400]=0;
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */
     vm_memory[512] = 8;
-    CHECK(!mvdm_vm_command_capture(1200,0x80000000u,1400,&b));
+    CHECK(!capture_frame(1200,0x80000000u,1400,&b));
     CHECK(mvdm_command_capture_read(b,&bv));
     CHECK(!strcmp(bv.directory,"C:\\"));
     memory[1400]='X';

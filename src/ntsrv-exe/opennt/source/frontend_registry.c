@@ -1766,7 +1766,7 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connecti
     DWORD error=ERROR_ACCESS_DENIED;
     if(!connection || !location || !key || !notification || !retire)return ERROR_INVALID_PARAMETER;
     ZeroMemory(key,sizeof(*key));*notification=*retire=NULL;
-    if(!location->payload || !location->incarnation)return ERROR_INVALID_PARAMETER;
+    if(!location->incarnation)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
     if(!OpenNtBaseServicePeer(connection,pid,generation))goto done;
     watch=service_find_worker_watch(connection->service,generation);
@@ -1780,7 +1780,7 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connecti
         link!=&connection->service->frontend_instances;link=link->Flink) {
         OPENNT_FRONTEND_INSTANCE *other=CONTAINING_RECORD(link,OPENNT_FRONTEND_INSTANCE,instance_link);
         if(other->owner==connection && other->embedded &&
-            other->location.payload==location->payload && other->location.vm==location->vm) {
+            other->location.vm==location->vm) {
             error=ERROR_ALREADY_EXISTS;goto done;
         }
     }

@@ -24,16 +24,26 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
 DWORD mvdm_vm_notification_snapshot(uint64_t *serial)
 {
     CHECK(lock_depth == 1);
-    *serial = published;
+    if (serial) *serial = published;
     return ready ? ERROR_SUCCESS : ERROR_NOT_READY;
 }
 
-DWORD mvdm_vm_notification_post(uint64_t *serial)
+DWORD mvdm_vm_notification_post(void)
 {
     CHECK(lock_depth == 1);
     if (!ready) return ERROR_NOT_READY;
-    *serial = ++published;
+    ++published;
     return ERROR_SUCCESS;
+}
+
+static DWORD publish(uint32_t vm, uint64_t generation, uint64_t *serial)
+{
+    DWORD error;
+    lock();
+    error = mvdm_vm_wake_publish(vm, generation);
+    *serial = error ? 0 : published;
+    unlock();
+    return error;
 }
 
 typedef struct producer_context {
@@ -44,12 +54,12 @@ static DWORD WINAPI publish_from_host(void *argument)
 {
     producer_context *p = argument;
     uint64_t serial;
-    p->first_error = mvdm_vm_wake_publish(3, 30, &serial);
+    p->first_error = publish(3, 30, &serial);
     SetEvent(p->published);
     if (WaitForSingleObject(p->resume, INFINITE) != WAIT_OBJECT_0)
         return ERROR_INVALID_HANDLE;
-    p->retired_error = mvdm_vm_wake_publish(3, 30, &serial);
-    p->reused_error = mvdm_vm_wake_publish(3, 31, &serial);
+    p->retired_error = publish(3, 30, &serial);
+    p->reused_error = publish(3, 31, &serial);
     return ERROR_SUCCESS;
 }
 
@@ -92,24 +102,24 @@ int main(void)
     CHECK(!mvdm_vm_wake_register(1, 11));
     CHECK(!mvdm_vm_wake_register(2, 12));
     CHECK(mvdm_vm_wake_register(1, 99) == ERROR_ALREADY_EXISTS);
-    CHECK(mvdm_vm_wake_publish(1, 99, &latest) == ERROR_NOT_FOUND && !latest);
-    CHECK(!mvdm_vm_wake_publish(1, 11, &first));
-    CHECK(!mvdm_vm_wake_publish(2, 12, &second) && second > first);
-    CHECK(!mvdm_vm_wake_publish(1, 11, &latest) && latest > second);
+    CHECK(publish(1, 99, &latest) == ERROR_NOT_FOUND && !latest);
+    CHECK(!publish(1, 11, &first));
+    CHECK(!publish(2, 12, &second) && second > first);
+    CHECK(!publish(1, 11, &latest) && latest > second);
     CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 1 && wake.generation == 11);
     CHECK(!mvdm_vm_wake_retire(1, 11));
     CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2 && wake.generation == 12);
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
-    CHECK(!mvdm_vm_wake_publish(2, 12, &latest));
+    CHECK(!publish(2, 12, &latest));
     CHECK(mvdm_vm_wake_retire(2, 11) == ERROR_NOT_FOUND);
     CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2);
     CHECK(!mvdm_vm_wake_register(1, 22));
-    CHECK(mvdm_vm_wake_publish(1, 11, &latest) == ERROR_NOT_FOUND);
+    CHECK(publish(1, 11, &latest) == ERROR_NOT_FOUND);
     ready = 0;
-    CHECK(mvdm_vm_wake_publish(1, 22, &latest) == ERROR_NOT_READY && !latest);
+    CHECK(publish(1, 22, &latest) == ERROR_NOT_READY && !latest);
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
     ready = 1;
-    CHECK(!mvdm_vm_wake_publish(1, 22, &latest));
+    CHECK(!publish(1, 22, &latest));
     mvdm_vm_wake_reset();
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
     CHECK(mvdm_vm_wake_retire(1, 22) == ERROR_NOT_FOUND);

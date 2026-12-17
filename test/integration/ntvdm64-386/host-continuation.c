@@ -1,7 +1,7 @@
 #include "mvdm_vm_io.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include "mvdm_vm_executor.h"
-#include "mvdm_standalone_worker.h"
+#include "compat/include/mvdm_softpc_worker_exit.h"
 #include "compat/include/mvdm_vm_bridge.h"
 #include "diagnostic-post.h"
 #include "compat/include/mvdm_vm_wake.h"
@@ -331,7 +331,7 @@ static DWORD interactive_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t 
 /* Deterministic provider-boundary stimulus, not a physical guest keyboard
  * translation claim. The interactive COMSPEC must really consume and execute
  * this line; no process completion or exit code is substituted. */
-static DWORD interactive_input(mvdm_vm_executor *executor, uint32_t vm, uint64_t token)
+static DWORD interactive_input(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token)
 {
     const char *line = "exit\r";
     unsigned i;
@@ -361,10 +361,10 @@ static DWORD interactive_input(mvdm_vm_executor *executor, uint32_t vm, uint64_t
         }
         key.wVirtualScanCode = (WORD)MapVirtualKeyW(key.wVirtualKeyCode, MAPVK_VK_TO_VSC);
         key.uChar.UnicodeChar = (WCHAR)line[i];
-        error = interactive_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
+        error = interactive_send_key(owner, vm, token, &key);
         if (error) return error;
         key.bKeyDown = FALSE;
-        error = interactive_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
+        error = interactive_send_key(owner, vm, token, &key);
         if (error) return error;
     }
     return ERROR_SUCCESS;
@@ -1065,7 +1065,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         if (result->status) ExitProcess(result->status);
         token = ((uint64_t)result->serial_low << 32) | result->value;
         if (service == 10) {
-            error = interactive_input(mvdm_standalone_worker_executor(), vm, token);
+            error = interactive_input(mvdm_softpc_exit_rundown, vm, token);
             if (error) ExitProcess(error);
         }
         return;
