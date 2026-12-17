@@ -5,13 +5,13 @@
 **Active: M0 T500 S13** — MLTITASK host boundary audit.
 
 [Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S13 P1. Trace each private operation and indirect adaptation. Rank XP restoration and simplifications, propose a signature and dense numbering.
+S13 P2. [Static audit](../etc/evidence/t500-s13.md) complete. Await owner disposition before any implementation.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T500 S13 P1, Ordinary Mode. |
+| Identifier Mode | M0 T500 S13 P2, Ordinary Mode. |
 | Admission And Approval | Owner reopened T500 for parallel read-only review. Documentation only. |
 | Candidate Proposal | [MLTITASK host boundary audit](../proposals/proposal-mltitask-host-audit-001.md). |
 | Objective | Trace each private operation and indirect adaptation. Rank XP restoration and simplifications, propose a signature and dense numbering. |
