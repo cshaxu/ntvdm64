@@ -2,10 +2,108 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T500 S13](../history/m0-t500-s13-closure.md)
-closed after the 14-operation MLTITASK delivery. The
-[seven temporary dependencies](../etc/evidence/t500-reopened.md) from
-S12 remain unapproved. See the [Queue](QUEUE.md).
+**Active: M0 T500 S14** — MLTITASK standard VDD feasibility.
+
+[Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
+S14 P1. Parallel investigation and isolated prototypes.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T500 S14 P1, Ordinary Mode. |
+| Admission And Approval | Owner reopened T500 for S14 with parallel agents and isolated prototype verification. |
+| Candidate Proposal | [MLTITASK standard VDD feasibility](../proposals/proposal-mltitask-vdd-001.md). |
+| Objective | Establish feasibility of XP VDD registration, COMMAND routing, IRQ, guest memory and executor ownership. Require evidence before creating sibling mltitask-386 and mltitask-dll. |
+| Non-goals | No private worker exports or new protocols, original guest edits, live installs, publication or product migration during feasibility review. |
+| Reference Baseline | Main f64011634 after [S13](../history/m0-t500-s13-closure.md). No deferred P delivery. Seven [unapproved dependencies](../etc/evidence/t500-reopened.md) remain outside scope. |
+| Files And ABI Surface | Read existing sources, paired runtime, pinned XP and VDD. Documents and ignored build prototypes. Private guest copies only. |
+| Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
+| Verification | Static and runtime controls, isolated prototype checks, source identity, governance and diff checks. |
+| Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
+| Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
+| Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
+| Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
+| Exit Criteria | Separate verified results, blockers and next steps for each dependency. |
+| Original Owner Request | Investigate hard problems first, using multiple agents and prototypes. Use flat sibling directories if viable. |
+| Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
+
+
+## S1 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S2 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S3 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S4 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S5 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S6 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
+
+## S1 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S2 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S3 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S4 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S5 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S6 Closure Record
+
+[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
+
+## S7 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S8 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S9 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S10 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S11 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S12 Closure Record
+
+[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
+
+## S13 Closure Record
+
+[S13 audit](../etc/evidence/t500-s13.md) and [paired delivery](../history/m0-t500-s13-closure.md).
 
 ## Previous closures
 
