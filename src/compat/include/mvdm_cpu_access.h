@@ -62,7 +62,8 @@ typedef struct mvdm_cpu_access {
     void (__cdecl *set_edx)(ULONG value);
     void (__cdecl *set_esi)(ULONG value);
     void (__cdecl *set_carry)(int value);
-    void (__cdecl *unhandled_bop)(void);
+    void (__cdecl *illegal_bop)(void);
+    unsigned (__cdecl *bop_operation)(void);
     /* Original ICA serialization, keyboard mapping and synchronous VM access. */
     void (__cdecl *ica_lock)(void);
     void (__cdecl *ica_unlock)(void);

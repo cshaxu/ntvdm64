@@ -8,9 +8,7 @@ bits 32
 %endmacro
 
 %macro host_notify 1
-    mov eax, 0x31717a5c
-    mov ecx, %1
-    db 0xc4, 0xc4, 0xb1             ; existing CCPU BOP B1, not a CPU fault
+    db 0xc4, 0xc5, 0xb2, %1        ; CCPU consumes the service byte
 %endmacro
 
 %macro vpicd_call 1

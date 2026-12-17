@@ -17,11 +17,12 @@ Retail 7F80 rejects selectors 6 and 8. The publication and wake probes
 use the mltitask-diagnostic build paired with a test worker. Test-only operations
 248 and 249 are absent from the product worker.
 
-The worker contract uses BOP B1 with EAX 31717A5Ch. ECX is contiguous.
+The worker accepts C4 C5 B2 followed by one service byte at ring zero.
+CCPU advances EIP past all four bytes. ECX is preserved. EAX returns status.
 Pair worker and driver when upgrading. The separate 7F80 AX=0 guest
 identity remains 4E544D56h.
 
-| ECX | Action |
+| Service | Action |
 | --- | --- |
 | 0, 1, 2, 3 | Reserve IRQ, register V86 callback and arm, snapshot serial, close |
 | 4, 5, 6 | Register VM generation, retire it, take wake or acknowledge entry serial on empty |

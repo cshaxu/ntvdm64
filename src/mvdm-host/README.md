@@ -3264,20 +3264,13 @@ MVDM-HOST-DIV-674: restore only the original generic-call branch in wow32/wkgthu
 MVDM-HOST-DIV-675: wow32/i386/callpr32.asm saves/restores EBX and adjusts its three parameter offsets by four bytes. Original dynamic stack restoration is unchanged. S2 actual-thunk, real Win16 normal/mismatch and exception-retirement tests passed; see docs/etc/evidence/m0-t478-s2-generic-thunk.md.
 
 T483 S14 restores the original NIDDB dispatch at the former
-MVDM-HOST-DIV-870 site. The NTVDM worker selects the addon handler using the
-existing BIOS BOP B1 slot at startup. The handler keeps the protected ring-zero
-check for addon requests and passes the original operations to `virtual.c`.
+MVDM-HOST-DIV-870 site. T500 S14 leaves B1 untouched and binds the
+previously unused B2 slot in the worker for protected ring-zero requests.
 
-MVDM-HOST-DIV-871: `softpc.new/host/src/nt_bop.c::MS_bop_4` calls the
-project bridge selector after reading the original COMMAND service. Only an
-installed ring-zero addon callback plus software-V86 mode and service08/0A
-selects CCPU CALLF and bypasses the old post-dispatch IP increment. Without
-that selection the original CmdDispatch and increment execute unchanged.
-Original cmdExec32's singleton/wait cannot service concurrent guest VMs;
-its bounded capture/launch owners and CCPU CALLF remain reused. No hardware
-V86 monitor or original guest changes. Source/return-state proof and current
-verification are in docs/etc/operations/m0-t479-s5-command-continuation.md;
-registration is not itself a runtime acceptance claim.
+MVDM-HOST-DIV-871 retired in T500 S14. XP MS_bop_4 consumes the service
+byte and calls CmdDispatch unchanged. Worker startup binds slots 08h and
+0Ah for registered software-V86 work and preserves the original handlers
+for ordinary execution. CCPU CALLF still owns the guest return frame.
 
 ### T478 host corrections
 

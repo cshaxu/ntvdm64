@@ -2,108 +2,10 @@
 
 ## Current Work
 
-**Active: M0 T500 S14** — MLTITASK standard VDD feasibility.
-
-[Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S14 P3. [B2 decoder results and joint review](../etc/evidence/t500-s14.md). Keep the single VxD and worker-owned services.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T500 S14 P3, Ordinary Mode. |
-| Admission And Approval | Owner selected B2, excluded Fast BOP and timer polling, and requested a joint follow-up audit. |
-| Candidate Proposal | [MLTITASK standard VDD feasibility](../proposals/proposal-mltitask-vdd-001.md). |
-| Objective | Verify B2 encoding and full-width return IP on both CCPU builds. Record COMMAND and IRQ integration criteria. |
-| Non-goals | No private worker exports, forwarding DLL, original guest edits, live installs, publication or product migration during P3. |
-| Reference Baseline | Main f64011634 after [S13](../history/m0-t500-s13-closure.md). No deferred P delivery. Seven [unapproved dependencies](../etc/evidence/t500-reopened.md) remain outside scope. |
-| Files And ABI Surface | Read existing sources, paired runtime, pinned XP and VDD. Documents and ignored build prototypes. Private guest copies only. |
-| Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
-| Verification | Static and runtime controls, isolated prototype checks, source identity, governance and diff checks. |
-| Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
-| Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
-| Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
-| Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
-| Exit Criteria | Separate verified results, blockers and next steps for each dependency. |
-| Original Owner Request | Investigate hard problems first, using multiple agents and prototypes. Use flat sibling directories if viable. |
-| Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
-
-
-## S1 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S2 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S3 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S4 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S5 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S6 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../etc/evidence/t500-results.json).
-
-## S1 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S2 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S3 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S4 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S5 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S6 Closure Record
-
-[Initial audit](../etc/evidence/t500-audit.md) and [S6 delivery](../history/m0-t500-closure.md).
-
-## S7 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S8 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S9 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S10 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S11 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S12 Closure Record
-
-[Reopened review](../etc/evidence/t500-reopened.md) and [S12 delivery](../history/m0-t500-s12-closure.md).
-
-## S13 Closure Record
-
-[S13 audit](../etc/evidence/t500-s13.md) and [paired delivery](../history/m0-t500-s13-closure.md).
+**No active M/T/S packet.** [T500 S14](../history/m0-t500-s14-closure.md)
+closed after the B2 delivery and [verification](../etc/evidence/t500-s14-results.json). The
+[seven temporary dependencies](../etc/evidence/t500-reopened.md) from
+S12 remain unapproved. See the [Queue](QUEUE.md).
 
 ## Previous closures
 
@@ -146,8 +48,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-B5AB2EDD-0A52-4DAD-9F8E-78EBD65CC62F ([T500 Full](../etc/evidence/t500-results.json),
-1078 unit runs, Full 38/38, zero production files since Full).
+E22F6FEE-0C7D-4F22-A59B-D45E3B0A03C0 ([S14 Full](../etc/evidence/t500-s14-results.json),
+1077 unit runs, Full 38/38, zero production files since Full).
 Historical T497 package was
 78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),
 1075 units, Full 37/37, 0/30 since Full).
@@ -183,7 +85,8 @@ Historical S14 non-guest census:1418 files,857 byte-identical,1054 identical aft
 evidenced #error exclusions,364 different,5371 points/37355 changed lines.
 S14 adds1435 non-error points/1428 lines from verified diagnostic controls;
 mirror physical net change is-32923 lines. No effective-code growth is claimed.
-Raw newline, EOF and #line differences count. S13 changed no mirror bytes.
+Raw newline, EOF and #line differences count. T500 S14 removes one group and three lines in nt_bop.c.
+The non-guest census after error exclusions is 3096 points and 33145 lines.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
 the current file hash and residual are synchronized in both registers.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The

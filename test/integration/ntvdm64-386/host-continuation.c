@@ -38,7 +38,7 @@ extern void nt_key_down_action(PKEY_EVENT_RECORD);
 extern void nt_key_up_action(PKEY_EVENT_RECORD);
 extern void host_ica_lock(void), host_ica_unlock(void);
 extern void CALLF(uint32_t target[2]);
-extern int mvdm_vm_bridge_bop_direct(uint32_t, uint32_t, uint32_t,
+extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
     uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
 typedef struct {
     mvdm_vm_continuation *executor;
@@ -164,13 +164,10 @@ void test_virtual_device_trap(void)
             c_setEDX(test_original_cds_buffer);
         return;
     }
-    if(operation!=MVDM_VM_BRIDGE_SIGNATURE) {
-        trace(0x590,operation,c_getEBX());
-        trace(0x591,GetCurrentProcessId(),c_sas_hw_at(0x4ac));
-    }
+    trace(0x590,operation,c_getEBX());
+    trace(0x591,GetCurrentProcessId(),c_sas_hw_at(0x4ac));
     virtual_device_trap();
-    if(operation!=MVDM_VM_BRIDGE_SIGNATURE)
-        trace(0x592,c_getEAX(),c_getCF());
+    trace(0x592,c_getEAX(),c_getCF());
 }
 void test_mouse_record(DWORD pid,const MOUSE_EVENT_RECORD *mouse,DWORD width,DWORD height)
 {
@@ -725,7 +722,7 @@ BOOL test_cmd_dispatch(ULONG service)
     }
     callback = c_getEDX();
     if (GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0))
-        ExitProcess(ERROR_INVALID_STATE); /* production ingress must intercept */
+        return CmdDispatch(service); /* worker owns slots 08 and 0A */
     target[0] = (uint16_t)callback;
     target[1] = callback >> 16;
     CALLF(target); /* original CCPU validation, stack push and segment load */
@@ -882,22 +879,28 @@ static void trace_guest_screen(uint32_t vm, uint32_t base)
     }
 }
 
-int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
+void mvdm_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int ring0,
     mvdm_vm_bridge_result *result)
 {
     uint64_t token = ((uint64_t)high << 32) | low;
-    if (signature != MVDM_VM_BRIDGE_SIGNATURE || !ring0)
-        return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+    if (!ring0)
+    {
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, ring0, result);
+        return;
+    }
     if (operation == 248 || operation == 249)
-        return diagnostic_post(operation, vm, token, result);
+    {
+        diagnostic_post(operation, vm, token, result);
+        return;
+    }
     /* Original diagnostic keyboard operations predate the production input
      * ingress/handback BOPs. Real-command tests must use the actual providers,
      * never acknowledge a production handback with an empty diagnostic result. */
     if (operation == 13 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
         uint32_t mouse[7] = {0};
-        int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, ring0, result);
         trace(0x530, vm, result->status);
         if (high == sizeof(mouse) && mvdm_softpc_guest_memory_copy_from(low,
@@ -906,17 +909,20 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             trace(0x532, mouse[2], mouse[3]);
             trace(0x533, mouse[4], mouse[5]);
         }
-        return handled;
+        return;
     }
     if (operation >= 11 && operation <= 13 &&
         GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0))
-        return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+    {
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, ring0, result);
+        return;
+    }
     if (operation == 255) {
         console_mouse_input mouse;
         ZeroMemory(result,sizeof(*result));
         if(high!=sizeof(mouse) || !mvdm_softpc_guest_memory_copy_from(low,(BYTE *)&mouse,sizeof(mouse))) {
-            result->status=ERROR_INVALID_PARAMETER;return 1;
+            result->status=ERROR_INVALID_PARAMETER;return;
         }
         {
             mvdm_mouse_bridge *state=mvdm_softpc_mouse_current();
@@ -934,12 +940,12 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
                 trace(0x542,state->queue.count,state->active);
             }
         }
-        return 1;
+        return;
     }
     if (operation == 254) {
         trace_guest_screen(vm,low);
         ZeroMemory(result,sizeof(*result));
-        return 1;
+        return;
     }
     if (operation == 251) {
         static uint32_t readers[16];
@@ -957,8 +963,8 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             CloseHandle(file);
         }
         ZeroMemory(result, sizeof(*result));
-        if (!GetEnvironmentVariableW(L"MVDM_PROMPT_READERS", path, MAX_PATH)) return 1;
-        for (i = 0; i < count; ++i) if (readers[i] == vm) return 1;
+        if (!GetEnvironmentVariableW(L"MVDM_PROMPT_READERS", path, MAX_PATH)) return;
+        for (i = 0; i < count; ++i) if (readers[i] == vm) return;
         if (count == sizeof(readers) / sizeof(readers[0])) ExitProcess(ERROR_BUFFER_OVERFLOW);
         readers[count++] = vm;
         {
@@ -969,19 +975,19 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
                 ExitProcess(ERROR_WRITE_FAULT);
             CloseHandle(file);
         }
-        return 1;
+        return;
     }
     if (operation == 250) {
         trace(0x400 + low, vm, high);
         ZeroMemory(result, sizeof(*result));
-        return 1;
+        return;
     }
     if (operation == 12 || operation == 252) {
         trace(18, vm, high);
         if (GetEnvironmentVariableW(L"MVDM_CONSUME_KEYBOARD", NULL, 0))
             InterlockedExchange(&keyboard_consumer, (LONG)vm);
         ZeroMemory(result, sizeof(*result));
-        return 1;
+        return;
     }
     if (operation == 20) {
         trace(20, vm, low);
@@ -991,7 +997,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             trace(22, vm, low); /* diagnostic receipt, not native delivery */
             result->status = 1;
         }
-        return 1;
+        return;
     }
     if (operation == 11 || operation == 253) {
         KEY_EVENT_RECORD key = {0};
@@ -1001,7 +1007,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         if (!(low & 0xff) || (low & ~0x3ffu) ||
             (low & 0x300) == 0x300 || !high || high > 0x7f) {
             result->status = ERROR_INVALID_PARAMETER;
-            return 1;
+            return;
         }
         key.wVirtualKeyCode = (WORD)(low & 0xff);
         key.wVirtualScanCode = (WORD)high;
@@ -1019,14 +1025,14 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         trace(17, vm, low);
         if (low == 'A' && blocked_keyboard_ready && !SetEvent(blocked_keyboard_ready))
             ExitProcess(GetLastError());
-        return 1;
+        return;
     }
     if (operation == 3 || operation == 4 || operation == 5 ||
         operation == 7 || operation == 8) trace(operation, vm, low);
     if (operation == 9) {
-        int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high, vm, ring0, result);
-        if (handled && !result->status) trace_application(vm, low, high);
-        return handled;
+        mvdm_vm_bridge_bop_direct(operation, low, high, vm, ring0, result);
+        if (!result->status) trace_application(vm, low, high);
+        return;
     }
     if (operation == 10) {
         uint32_t descriptor[7];
@@ -1037,9 +1043,9 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (operation == 8) {
         static LONG completed;
         WCHAR path[MAX_PATH];
-        int handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, ring0, result);
-        if (handled && !result->status &&
+        if (!result->status &&
             GetEnvironmentVariableW(L"MVDM_COMPLETION_COUNT", path, MAX_PATH)) {
             DWORD count = (DWORD)InterlockedIncrement(&completed), written;
             HANDLE file = CreateFileW(path, GENERIC_WRITE,
@@ -1049,12 +1055,12 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
                 ExitProcess(ERROR_WRITE_FAULT);
             CloseHandle(file);
         }
-        return handled;
+        return;
     }
     if (operation == 7 && GetEnvironmentVariableW(L"MVDM_REAL_COMMAND", NULL, 0)) {
         uint32_t service = trace_command(low, high, vm);
         DWORD error;
-        mvdm_vm_bridge_bop_direct(signature, operation, low, high, vm, ring0, result);
+        mvdm_vm_bridge_bop_direct(operation, low, high, vm, ring0, result);
         trace(0x351, vm, result->status);
         if (result->status) ExitProcess(result->status);
         token = ((uint64_t)result->serial_low << 32) | result->value;
@@ -1062,7 +1068,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             error = interactive_input(mvdm_standalone_worker_executor(), vm, token);
             if (error) ExitProcess(error);
         }
-        return 1;
+        return;
     }
     if (operation == 7) {
         if (!blocked_keyboard_ready &&
@@ -1096,8 +1102,8 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             if (!TrySubmitThreadpoolCallback(complete_single, request, NULL))
                 ExitProcess(GetLastError());
         }
-        return 1;
+        return;
     }
-    return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+    mvdm_vm_bridge_bop_direct(operation, low, high,
         vm, ring0, result);
 }

@@ -23,6 +23,7 @@ extern void (*BIOS[])(void);
 #include "mvdm_softpc_guest_memory.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_vm_bridge.h"
+#include "compat/include/mvdm_vm_command_entry.h"
 #include "compat/include/mvdm_vm_ingress.h"
 #include "ntvdm_dos_observer.h"
 #include "ntvdm-exe/session/session.h"
@@ -54,6 +55,20 @@ static BOOL worker_wow_attached;
 static ntvdm_vm_host *worker_frontends;
 static mvdm_vm_executor *worker_vm_executor;
 
+/* MS_bop_4 consumes the service byte before XP CmdDispatch. */
+extern void (*apfnSVCCmd[])(void);
+extern void cmdExec(void), cmdExecComspec32(void);
+
+static void vm_exec(void)
+{
+    if (!mvdm_vm_command_enter(TRUE)) cmdExec();
+}
+
+static void vm_exec_comspec(void)
+{
+    if (!mvdm_vm_command_enter(FALSE)) cmdExecComspec32();
+}
+
 static DWORD submit_vm_command(void *executor, uint32_t vm,
     ntvdm_command_launch *launch, ntvdm_vm_text *text, uint64_t *token)
 {
@@ -65,10 +80,6 @@ mvdm_vm_executor *mvdm_standalone_worker_executor(void)
     return worker_started && worker_character_io ? worker_vm_executor : NULL;
 }
 
-ntvdm_vm_host *mvdm_standalone_worker_frontends(void)
-{
-    return worker_started && worker_character_io ? worker_frontends : NULL;
-}
 DWORD mvdm_standalone_worker_close_frontends(void)
 {
     return ntvdm_vm_host_close(worker_frontends);
@@ -171,6 +182,8 @@ static DWORD mvdm_standalone_worker_begin(void)
             !mvdm_softpc_termination_bind(host_applClose) ||
             !opennt_thread_initialize() || !ntvdm_command_initialize() ||
             !ntvdm_dpmi_initialize() || !ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP])) return GetLastError();
+    apfnSVCCmd[8] = vm_exec;
+    apfnSVCCmd[10] = vm_exec_comspec;
     session_initialize(&worker_session,1u);
     worker_session_initialized=TRUE;
     mvdm_softpc_v7_pointer_attach();

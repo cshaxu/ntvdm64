@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T500 S14 VDD feasibility results](evidence/t500-s14.md).
+[T500 S14 feasibility](evidence/t500-s14.md), [B2 delivery](../history/m0-t500-s14-closure.md) and [receipts](evidence/t500-s14-results.json).
 
 [T500 S13 MLTITASK audit](evidence/t500-s13.md), [delivery](../history/m0-t500-s13-closure.md) and [receipts](evidence/t500-s13-results.json).
 

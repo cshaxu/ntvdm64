@@ -12,7 +12,7 @@ For identity tests which inject a peer wake or a synthetic publication,
 build `tools/build-addon.cmd mltitask-diagnostic` and select
 `build/.ninja/addon/mltitask/diagnostic/mltitask.386` with the continuation
 or wake diagnostic worker. The product pair rejects test API selectors
-6 and 8 and B1 operations 248 and 249. Use the product pair for editor tests.
+6 and 8 and B2 operations 248 and 249. Use the product pair for editor tests.
 
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.

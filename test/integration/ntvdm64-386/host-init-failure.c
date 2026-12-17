@@ -3,7 +3,7 @@
 
 /* Test-only link seam: fail arming after both host and guest IRQ ownership
  * exist. The real guest driver must call its rollback path. Never shipped. */
-extern int mvdm_vm_bridge_bop_direct(uint32_t, uint32_t, uint32_t,
+extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
     uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
 extern void host_ica_lock(void);
 extern void host_ica_unlock(void);
@@ -15,21 +15,20 @@ static WORD irq = 0xffff;
 static BOOL injected;
 static void unused_eoi(int line, int count) { (void)line; (void)count; }
 
-int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
+void mvdm_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int ring0,
     mvdm_vm_bridge_result *result)
 {
-    int handled;
-    if (signature == MVDM_VM_BRIDGE_SIGNATURE && ring0 && operation == 1) {
+    if (ring0 && operation == 1) {
         if (injected || irq == 0xffff) ExitProcess(ERROR_INVALID_STATE);
         injected = TRUE;
         ZeroMemory(result, sizeof(*result));
         result->status = ERROR_NOT_READY;
-        return 1;
+        return;
     }
-    handled = mvdm_vm_bridge_bop_direct(signature, operation, low, high, vm,
+    mvdm_vm_bridge_bop_direct(operation, low, high, vm,
         ring0, result);
-    if (signature != MVDM_VM_BRIDGE_SIGNATURE || !ring0) return handled;
+    if (!ring0) return;
     if (operation == 0 && !result->status) irq = (WORD)result->value;
     if (operation == 4) ExitProcess(ERROR_INVALID_STATE);
     if (operation == 3 && injected) {
@@ -54,5 +53,5 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             written != sizeof(marker)) ExitProcess(ERROR_WRITE_FAULT);
         CloseHandle(file);
     }
-    return handled;
+    return;
 }

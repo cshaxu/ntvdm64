@@ -9,7 +9,7 @@
  * object before the production archives. No product build selects this file.
  * Only the witness's single targeted publish moves to a native thread; the
  * queue, ICA, PIC, CCPU and guest driver remain the real implementations. */
-extern int mvdm_vm_bridge_bop_direct(uint32_t, uint32_t, uint32_t,
+extern void mvdm_vm_bridge_bop_direct(uint32_t, uint32_t,
     uint32_t, uint32_t, int, mvdm_vm_bridge_result *);
 extern void host_ica_lock(void);
 extern void host_ica_unlock(void);
@@ -62,18 +62,24 @@ static DWORD WINAPI publish(void *unused)
     return error;
 }
 
-int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
+void mvdm_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int protected_ring0,
     mvdm_vm_bridge_result *result)
 {
     DWORD error;
     uint64_t serial, generation = ((uint64_t)high << 32) | low;
     mvdm_vm_wake_identity abandoned;
-    if (signature != MVDM_VM_BRIDGE_SIGNATURE || !protected_ring0)
-        return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+    if (!protected_ring0)
+    {
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, protected_ring0, result);
+        return;
+    }
     if (operation == 248)
-        return diagnostic_post(operation, vm, generation, result);
+    {
+        diagnostic_post(operation, vm, generation, result);
+        return;
+    }
     if (operation == 5 && !mvdm_vm_notification_snapshot(&serial)) {
         /* The retirement witness has no other queued work. Create a pending
          * completion before the actual guest lifecycle call retires its VM;
@@ -81,26 +87,26 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         host_ica_lock();
         if (mvdm_vm_wake_publish(vm, generation, &serial))
             ExitProcess(ERROR_INVALID_STATE);
-        error = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+        mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, protected_ring0, result);
         if (result->status ||
             mvdm_vm_wake_publish(vm, generation, &serial) != ERROR_NOT_FOUND ||
             mvdm_vm_wake_take(&abandoned) != ERROR_NO_MORE_ITEMS)
             ExitProcess(ERROR_INVALID_STATE);
         host_ica_unlock();
-        return (int)error;
+        return;
     }
     if (operation == 249) {
         ZeroMemory(result, sizeof(*result));
         if (producer.thread) {
             result->status = ERROR_ALREADY_EXISTS;
-            return 1;
+            return;
         }
         producer.vm = vm;
         producer.generation = ((uint64_t)high << 32) | low;
         producer.thread = CreateThread(NULL, 0, publish, NULL, 0, NULL);
         result->status = producer.thread ? ERROR_SUCCESS : GetLastError();
-        return 1;
+        return;
     }
     if (operation == 3 && producer.thread) {
         /* No join on the CPU thread. Guest normal exit occurs only after
@@ -112,7 +118,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         CloseHandle(producer.thread);
         producer.thread = NULL;
     }
-    error = mvdm_vm_bridge_bop_direct(signature, operation, low, high,
+    mvdm_vm_bridge_bop_direct(operation, low, high,
         vm, protected_ring0, result);
     if (operation == 0 && !result->status) producer.irq = (WORD)result->value;
     if (operation == 3 && !result->status) {
@@ -124,5 +130,5 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             ExitProcess(ERROR_INVALID_STATE);
         host_ica_unlock();
     }
-    return (int)error;
+    return;
 }

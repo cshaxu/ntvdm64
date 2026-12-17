@@ -105,6 +105,14 @@ uint64_t mvdm_vm_continuation_generation(const mvdm_vm_continuation *request)
     return request ? request->identity.generation : 0;
 }
 
+/* Caller holds ICA through validation and publication. */
+static DWORD publication_status(const mvdm_vm_continuation *request)
+{
+    if (request->retired) return ERROR_OPERATION_ABORTED;
+    if (request->completed) return ERROR_INVALID_STATE;
+    return request->io ? ERROR_BUSY : ERROR_SUCCESS;
+}
+
 uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *request,
     const mvdm_vm_completion *completion)
 {
@@ -113,10 +121,8 @@ uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *request,
     if (!request || !completion || completion->reentry > 1)
         return ERROR_INVALID_PARAMETER;
     mvdm_cpu_access_current()->ica_lock();
-    if (request->retired) error = ERROR_OPERATION_ABORTED;
-    else if (request->completed) error = ERROR_INVALID_STATE;
-    else if (request->io) error = ERROR_BUSY;
-    else {
+    error = publication_status(request);
+    if (!error) {
         request->completion = *completion;
         request->completed = TRUE;
         /* ICA also serializes VMM retirement and the existing wake queue.
@@ -208,11 +214,9 @@ uint32_t mvdm_vm_continuation_post_io(mvdm_vm_continuation *request,
     }
     io->size = size;
     mvdm_cpu_access_current()->ica_lock();
-    if (request->retired) error = ERROR_OPERATION_ABORTED;
-    else if (request->completed) error = ERROR_INVALID_STATE;
-    else if (request->io) error = ERROR_BUSY;
-    else if (io_sequence == UINT64_MAX) error = ERROR_ARITHMETIC_OVERFLOW;
-    else {
+    error = publication_status(request);
+    if (!error && io_sequence == UINT64_MAX) error = ERROR_ARITHMETIC_OVERFLOW;
+    if (!error) {
         io->ticket = ++io_sequence;
         request->io = io;
         error = mvdm_vm_wake_publish(request->identity.vm,

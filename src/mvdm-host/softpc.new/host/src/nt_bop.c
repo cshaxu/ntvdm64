@@ -71,7 +71,6 @@ DATA OBJECTS      : None
 #include "config.h"
 #include "cntlbop.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
-#include "compat/include/mvdm_vm_command_entry.h"
 #line 73
 #include "host_bop.h"
 #include "demexp.h"
@@ -342,8 +341,6 @@ void MS_bop_4(void)
 
     Command = (ULONG)(*(PUCHAR)VdmMapFlat(getCS(), getIP(), VDM_V86));
     setIP((USHORT)(getIP() + 1));
-    if (mvdm_vm_command_enter(Command)) return;
-#line 337
     CmdDispatch((ULONG) Command);
 }
 

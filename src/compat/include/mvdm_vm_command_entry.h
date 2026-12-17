@@ -9,6 +9,6 @@ DWORD mvdm_vm_ingress_register(uint32_t callback);
 void mvdm_vm_ingress_reset(void);
 
 /* The BOP has consumed its service byte. A true result installs a CCPU far call. */
-int mvdm_vm_command_enter(uint32_t service);
+int mvdm_vm_command_enter(BOOL check_dos_child);
 
 #endif

@@ -9,18 +9,17 @@
 #include "compat/include/mvdm_vm_input.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
 
-int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
+void mvdm_vm_bridge_bop(uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int protected_ring0,
     mvdm_vm_bridge_result *result)
 {
     uint64_t serial = ((uint64_t)high << 32) | low;
     WORD irq = 0xffff;
     mvdm_vm_wake_identity wake;
-    if (signature != MVDM_VM_BRIDGE_SIGNATURE) return 0;
     result->value = 0xffff;
     result->serial_low = result->serial_high = 0;
     result->status = ERROR_ACCESS_DENIED;
-    if (!protected_ring0) return 1;
+    if (!protected_ring0) return;
     switch (operation) {
     case 0: result->status = mvdm_vm_notification_open(&irq); break;
     case 1: result->status = high ? ERROR_INVALID_PARAMETER : mvdm_vm_ingress_register(low); break;
@@ -56,12 +55,12 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             result->serial_low = (uint32_t)wake.generation;
             result->serial_high = (uint32_t)(wake.generation >> 32);
         }
-        return 1;
+        return;
     case 7:
         result->status = mvdm_vm_command_admit(vm, low, high, &serial);
         result->value = (uint32_t)serial;
         result->serial_low = (uint32_t)(serial >> 32);
-        return 1;
+        return;
     case 8: {
         mvdm_vm_completion completion;
         result->value = 0;
@@ -71,7 +70,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             result->value = completion.exit_code;
             result->serial_low = completion.reentry;
         }
-        return 1;
+        return;
     }
     case 9: case 10:
         result->status = mvdm_vm_application_bop(operation == 10, vm, low, high);
@@ -87,7 +86,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     case 12:
         result->status = mvdm_vm_executor_return_key_bop(vm, low, high,
             &result->value, &result->serial_low);
-        return 1;
+        return;
     default: result->status = ERROR_INVALID_FUNCTION; break;
     }
     if (!result->status) {
@@ -97,5 +96,4 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
             result->serial_high = (uint32_t)(serial >> 32);
         }
     }
-    return 1;
 }

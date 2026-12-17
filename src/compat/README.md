@@ -352,7 +352,7 @@ DPMI caller contracts live in `include/dpmi_services.h` and `include/dpmi_host.h
 The product installs immutable function addresses before guest execution; all
 debug-thread and WOW page-domain state and teardown remain in NTVDM.
 
-The NTVDM worker installs its addon handler in the existing BIOS BOP B1 slot.
+The worker binds B2 for the VxD. B1 remains on the original NIDDB handler.
 Original NIDDB dispatch stays in the mirror. Compat owns the PIC notification
 and VM wake queue, and provides the existing unsupported VDD cleanup result.
 

@@ -56,7 +56,9 @@ extern void __cdecl c_setEBX(ULONG value);
 extern void __cdecl c_setEDX(ULONG value);
 extern void __cdecl c_setESI(ULONG value);
 extern void __cdecl c_setCF(int value);
-extern void __cdecl virtual_device_trap(void);
+extern void __cdecl illegal_bop(void);
+extern ULONG __cdecl c_getCS_BASE(void), c_getEIP(void);
+extern USHORT __cdecl c_sas_w_at(ULONG);
 
 extern void __cdecl host_ica_lock(void);
 extern void __cdecl host_ica_unlock(void);
@@ -73,6 +75,16 @@ extern void __cdecl CALLF(unsigned long [2]);
 __declspec(noreturn) static void __cdecl ntvdm_fatal_mapping_error(DWORD error)
 {
     ExitProcess(error ? error : ERROR_INVALID_ADDRESS);
+}
+
+/* CCPU has consumed C4 C5 B2 op. Check the trailing word first so
+ * shorter D6 B2 and C4 C4 B2 never read before the instruction. */
+static unsigned bop_operation(void)
+{
+    ULONG end = c_getCS_BASE() + c_getEIP();
+    USHORT tail = c_sas_w_at(end - 2);
+    return (tail & 0xff) == 0xb2 && c_sas_w_at(end - 4) == 0xc5c4
+        ? tail >> 8 : 0x100u;
 }
 
 BOOL ntvdm_dpmi_initialize(void)
@@ -95,7 +107,7 @@ BOOL ntvdm_dpmi_initialize(void)
         c_getEAX, c_getECX, c_getEDX,
         c_getESI, c_getEBX, c_getPE,
         c_setEAX, c_setEBX, c_setEDX,
-        c_setESI, c_setCF, virtual_device_trap,
+        c_setESI, c_setCF, illegal_bop, bop_operation,
         host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine, RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord, c_getIP, c_setIP, CALLF, mvdm_softpc_guest_memory_acquire, mvdm_softpc_guest_memory_release, mvdm_softpc_guest_memory_copy_from, mvdm_softpc_guest_memory_copy_to, ntvdm_fatal_mapping_error, c_getDS, c_getES
     };
     static const compat_dpmi_services services = {

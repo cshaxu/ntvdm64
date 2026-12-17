@@ -44,6 +44,8 @@ static unsigned original_bop_calls;
 static uint32_t eax, ecx, edx, esi, ebx, cpu_cpl;
 static int32_t cpu_pe, cpu_vm, cpu_carry;
 void virtual_device_trap(void) { ++original_bop_calls; }
+static void illegal_bop(void) { abort(); }
+static unsigned test_operation(void) { return 14; }
 void (*BIOS[256])(void);
 ULONG c_getEAX(void) { return eax; }
 ULONG c_getECX(void) { return ecx; }
@@ -87,7 +89,8 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
     provider.set_edx = c_setEDX;
     provider.set_esi = c_setESI;
     provider.set_carry = c_setCF;
-    provider.unhandled_bop = virtual_device_trap;
+    provider.illegal_bop = illegal_bop;
+    provider.bop_operation = test_operation;
     provider.virtual_mode = c_getVM;
     provider.privilege = c_getCPL;
     provider.ica_lock = host_ica_lock;
@@ -557,26 +560,26 @@ static void io_tests(uint64_t token, mvdm_vm_continuation *request)
     CHECK(copy[0] == 1 && copy[1] == 2 && copy[2] == 3);
     memcpy(descriptor, &token, sizeof(token));
     memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 14, 0, 0, 0, 0, &bridge));
+    mvdm_vm_bridge_bop(14, 0, 0, 0, 0, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 14, 0, 0, 0, 1, &bridge));
+    mvdm_vm_bridge_bop(14, 0, 0, 0, 1, &bridge);
     CHECK(bridge.status == ERROR_INVALID_FUNCTION && !bridge.serial_low && !bridge.serial_high);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, sizeof(descriptor), 1, 0, &bridge));
+    mvdm_vm_bridge_bop(9, 0, sizeof(descriptor), 1, 0, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, sizeof(descriptor), 2, 1, &bridge));
+    mvdm_vm_bridge_bop(9, 0, sizeof(descriptor), 2, 1, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, sizeof(descriptor), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(9, 0, sizeof(descriptor), 1, 1, &bridge);
     CHECK(bridge.status == ERROR_INSUFFICIENT_BUFFER);
     memcpy(descriptor, guest_memory, sizeof(descriptor));
     CHECK(descriptor[2] == (uint32_t)ticket && descriptor[3] == (uint32_t)(ticket >> 32));
     CHECK(descriptor[5] == sizeof(bytes));
     descriptor[4] = 255; /* Invalid destination must not acknowledge application. */
     memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, sizeof(descriptor), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(9, 0, sizeof(descriptor), 1, 1, &bridge);
     CHECK(bridge.status == ERROR_INVALID_ADDRESS);
     descriptor[4] = 128;
     memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, sizeof(descriptor), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(9, 0, sizeof(descriptor), 1, 1, &bridge);
     CHECK(!bridge.status && guest_memory[128] == 1 && guest_memory[130] == 3);
     CHECK(WaitForSingleObject(ready, 0) == WAIT_TIMEOUT); /* copying is not application */
     CHECK(mvdm_vm_continuation_finish_io(request, ticket, 0) == ERROR_IO_INCOMPLETE);
@@ -584,7 +587,7 @@ static void io_tests(uint64_t token, mvdm_vm_continuation *request)
     CHECK(mvdm_vm_continuation_ack_io(token, 1, ticket + 1, 0) == ERROR_NOT_FOUND);
     descriptor[6] = ERROR_WRITE_FAULT;
     memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 10, 0, sizeof(descriptor), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(10, 0, sizeof(descriptor), 1, 1, &bridge);
     CHECK(!bridge.status);
     CHECK(mvdm_vm_continuation_ack_io(token, 1, ticket, 0) == ERROR_INVALID_STATE);
     CHECK(mvdm_vm_continuation_finish_io(request, ticket, 0) == ERROR_WRITE_FAULT);
@@ -634,8 +637,8 @@ static void continuation_tests(void)
     io_tests(one, a);
     CHECK(mvdm_vm_continuation_consume(one, 1, &result) == ERROR_IO_INCOMPLETE);
     CHECK(mvdm_vm_continuation_consume(one, 2, &result) == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge);
     CHECK(bridge.status == ERROR_IO_INCOMPLETE && !bridge.value && !bridge.serial_low);
     CHECK(!mvdm_vm_continuation_complete(b, &reentry));
     CHECK(!mvdm_vm_continuation_complete(a, &terminal));
@@ -644,21 +647,21 @@ static void continuation_tests(void)
     CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2 && wake.generation == 22);
     CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 1 && wake.generation == 11);
     mvdm_vm_continuation_release(b); /* executor can leave before consumption */
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)two, (uint32_t)(two >> 32), 2, 1, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)two, (uint32_t)(two >> 32), 2, 1, &bridge);
     CHECK(!bridge.status && bridge.serial_low == 1);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)one, (uint32_t)(one >> 32), 2, 1, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)one, (uint32_t)(one >> 32), 2, 1, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)one, (uint32_t)(one >> 32), 1, 0, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)one, (uint32_t)(one >> 32), 1, 0, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge);
     CHECK(!bridge.status && bridge.value == 19);
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(a), 0) == WAIT_OBJECT_0);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 8,
-        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge));
+    mvdm_vm_bridge_bop(8,
+        (uint32_t)one, (uint32_t)(one >> 32), 1, 1, &bridge);
     CHECK(bridge.status == ERROR_NOT_FOUND && !bridge.value && !bridge.serial_low);
     mvdm_vm_continuation_release(a); /* or after consumption */
 
@@ -667,7 +670,7 @@ static void continuation_tests(void)
         GetCurrentProcess(),&context.resume,SYNCHRONIZE,FALSE,0));
     thread = CreateThread(NULL, 0, complete_after_retirement, &context, 0, NULL);
     CHECK(thread != NULL);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 5, 11, 0, 1, 1, &bridge));
+    mvdm_vm_bridge_bop(5, 11, 0, 1, 1, &bridge);
     CHECK(!bridge.status);
     CHECK(!mvdm_vm_wake_register(1, 12));
     CHECK(WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0);
@@ -679,7 +682,7 @@ static void continuation_tests(void)
 
     CHECK(!mvdm_vm_continuation_begin(1, &one, &a));
     CHECK(!mvdm_vm_continuation_begin(2, &two, &b));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 3, 0, 0, 0, 1, &bridge));
+    mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &bridge);
     CHECK(!bridge.status);
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(a), 0) == WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(b), 0) == WAIT_OBJECT_0);
@@ -696,7 +699,7 @@ static void continuation_tests(void)
         &io_context.ticket, &io_context.ready));
     thread = CreateThread(NULL, 0, finish_guest_io, &io_context, 0, NULL);
     CHECK(thread != NULL);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 3, 0, 0, 0, 1, &bridge));
+    mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &bridge);
     CHECK(!bridge.status);
     CHECK(WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0);
     CHECK(io_context.error == ERROR_OPERATION_ABORTED);
@@ -768,13 +771,13 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
     frontend_base_result result = {0}; ntvdm_vm_cancel cancel = {0};
     BOOL pending;
     unsigned i;
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 11, 0, 28, 1, 1, &bridge));
+    mvdm_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
     CHECK(bridge.status == ERROR_NOT_READY);
     mvdm_softpc_exit_rundown = mvdm_vm_executor_rundown(executor);
     /* The retired translated-event selector must not consume guest input. */
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 1, &bridge));
+    mvdm_vm_bridge_bop(16, 0, 32, 1, 1, &bridge);
     CHECK(bridge.status == ERROR_INVALID_FUNCTION);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 0, &bridge));
+    mvdm_vm_bridge_bop(16, 0, 32, 1, 0, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
     CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
     CHECK(!mvdm_vm_io_operations.input_pending(executor_input[2], &pending) && !pending);
@@ -784,7 +787,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
         CHECK(mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 24) == ERROR_INVALID_PARAMETER);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 13, 0, 28, 1, 1, &bridge));
+        mvdm_vm_bridge_bop(13, 0, 28, 1, 1, &bridge);
         CHECK(!bridge.status);
         memset(guest_memory, 0xff, sizeof(guest_memory));
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 2;
@@ -816,7 +819,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         memcpy(guest_memory, bios, sizeof(bios));
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 27) == ERROR_INVALID_PARAMETER);
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 250, 28) == ERROR_INVALID_ADDRESS);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 11, 0, 28, 1, 0, &bridge));
+        mvdm_vm_bridge_bop(11, 0, 28, 1, 0, &bridge);
         CHECK(bridge.status == ERROR_ACCESS_DENIED);
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
         for (i = 2; i < 7; ++i) {
@@ -829,7 +832,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NO_UNICODE_TRANSLATION);
         CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
         bios[4] = 0x1e61; memcpy(guest_memory, bios, sizeof(bios));
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 11, 0, 28, 1, 1, &bridge));
+        mvdm_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
         CHECK(!bridge.status);
         /* A release must use this accepted make, not a second translation.
          * Its current BIOS flags may differ from those of the original make. */
@@ -1124,19 +1127,19 @@ static void returned_input_tests(void)
         keys[1].repeat = 1; keys[1].scan = 0x2c; keys[1].virtual_key = 'Z';
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 2));
         memcpy(guest_memory, descriptor, sizeof(descriptor));
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 0, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 1, 0, &result);
         CHECK(result.status == ERROR_ACCESS_DENIED);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 11, 1, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 11, 1, 1, &result);
         CHECK(result.status == ERROR_INVALID_PARAMETER);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 2, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 2, 1, &result);
         CHECK(result.status == ERROR_NOT_FOUND);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(!result.status && result.value == 0x2c7a && result.serial_low == 20);
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(result.status == ERROR_NO_MORE_ITEMS); /* Release is not another char. */
         keys[0].character = 0; keys[0].scan = 0x3b; keys[0].virtual_key = VK_F1;
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(!result.status && result.value == 0x3b00 && result.serial_low == 20);
         {
             const DWORD modifiers[] = {0, SHIFT_PRESSED, RIGHT_CTRL_PRESSED,
@@ -1149,7 +1152,7 @@ static void returned_input_tests(void)
                 for (mode = 0; mode != sizeof(scans) / sizeof(scans[0]); ++mode) {
                     keys[0].control = modifiers[mode];
                     CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
-                    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 1, &result));
+                    mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
                     CHECK(!result.status && result.value == (DWORD)((scans[mode] + key) << 8)
                         && result.serial_low == 20);
                 }
@@ -1158,7 +1161,7 @@ static void returned_input_tests(void)
         }
         keys[0].character = 0x4e00;
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
-        CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 12, 0, 12, 1, 1, &result));
+        mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(result.status == ERROR_NO_UNICODE_TRANSLATION);
         CHECK(!mvdm_vm_wake_read_input(1, 304, output, 1, &count, 0) && count == 1);
         CHECK(output[0].character == 0x4e00 && output[0].repeat == 20);
@@ -1233,76 +1236,70 @@ int main(void)
     CHECK(!ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP]) && GetLastError() == ERROR_INVALID_STATE);
     CHECK(!ntvdm_vm_services_initialize(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
     BIOS[0xb1] = virtual_device_trap;
+    BIOS[0xb2] = illegal_bop;
     CHECK(ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP]));
     CHECK(ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP]));
     eax = 3;
     BIOS[0xb1]();
     CHECK(original_bop_calls == 1 && eax == 3 && !cpu_carry);
-    eax = MVDM_VM_BRIDGE_SIGNATURE;
-    BIOS[0xb1]();
+    BIOS[0xb2]();
     CHECK(eax == ERROR_ACCESS_DENIED && cpu_carry && original_bop_calls == 1);
-    eax = MVDM_VM_BRIDGE_SIGNATURE;
     cpu_pe = 1;
     cpu_vm = 1;
-    BIOS[0xb1]();
+    BIOS[0xb2]();
     CHECK(eax == ERROR_ACCESS_DENIED && original_bop_calls == 1);
-    eax = MVDM_VM_BRIDGE_SIGNATURE;
     cpu_vm = 0;
     cpu_cpl = 3;
-    BIOS[0xb1]();
+    BIOS[0xb2]();
     CHECK(eax == ERROR_ACCESS_DENIED && original_bop_calls == 1);
-    eax = MVDM_VM_BRIDGE_SIGNATURE;
     cpu_cpl = 0;
-    ecx = 14;
-    BIOS[0xb1]();
-    CHECK(eax == ERROR_INVALID_FUNCTION && !edx && !esi && cpu_carry && original_bop_calls == 1);
+    ecx = 0x11223344;
+    BIOS[0xb2]();
+    CHECK(ecx == 0x11223344 && eax == ERROR_INVALID_FUNCTION && !edx && !esi && cpu_carry && original_bop_calls == 1);
     SetLastError(ERROR_SUCCESS);
     ClearInstanceDataMarking();
     CHECK(stop_calls == 1 && stop_code == ERROR_CALL_NOT_IMPLEMENTED);
     CHECK(GetLastError() == ERROR_CALL_NOT_IMPLEMENTED);
-    CHECK(!mvdm_vm_bridge_bop(0x4e544d56, 1, 0, 0, 0, 1, &result));
-    CHECK(!mvdm_vm_bridge_bop(0, 0, 0, 0, 0, 1, &result));
-    CHECK(result.status == 123 && result.value == 456);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 0, 0, 0, 0, 0, &result));
+    mvdm_vm_bridge_bop(0, 0, 0, 0, 0, &result);
     CHECK(result.status == ERROR_ACCESS_DENIED && !owner);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 99, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(99, 0, 0, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_FUNCTION && !owner);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 0, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(0, 0, 0, 0, 1, &result);
     CHECK(!result.status && result.value == 15);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 1, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(1, 0, 0, 0, 1, &result);
     CHECK(result.status == ERROR_NOT_READY);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 1, 1, 1, 0, 1, &result));
+    mvdm_vm_bridge_bop(1, 1, 1, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_PARAMETER);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 248, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(248, 0, 0, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_FUNCTION && !result.serial_low);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 249, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(249, 0, 0, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_FUNCTION && !result.serial_low);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 4, 11, 0, 1, 1, &result));
+    mvdm_vm_bridge_bop(4, 11, 0, 1, 1, &result);
     CHECK(!result.status && !mvdm_vm_wake_publish(1, 11, &first));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 2, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(2, 0, 0, 0, 1, &result);
     CHECK(!result.status && result.serial_low == (uint32_t)first);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, (uint32_t)first, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(6, (uint32_t)first, 0, 0, 1, &result);
     CHECK(!result.status && result.value == 1 && result.serial_low == 11);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, (uint32_t)first + 1, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(6, (uint32_t)first + 1, 0, 0, 1, &result);
     CHECK(result.status == ERROR_INVALID_DATA);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, (uint32_t)first, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(6, (uint32_t)first, 0, 0, 1, &result);
     CHECK(result.status == ERROR_NO_MORE_ITEMS);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 5, 11, 0, 1, 1, &result));
+    mvdm_vm_bridge_bop(5, 11, 0, 1, 1, &result);
     CHECK(!result.status);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 3, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &result);
     CHECK(!result.status && !owner);
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_notification_ready());
     CHECK(!mvdm_vm_wake_register(1, 11));
     CHECK(!mvdm_vm_wake_publish(1, 11, &first));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 3, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &result);
     CHECK(!result.status && !owner);
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
     CHECK(mvdm_vm_wake_retire(1, 11) == ERROR_NOT_FOUND);
     CHECK(mvdm_vm_wake_register(1, 23) == ERROR_NOT_READY);
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_notification_ready());
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 3, 0, 0, 0, 1, &result));
+    mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &result);
     CHECK(!result.status && !owner);
     CHECK(!depth);
     continuation_tests();

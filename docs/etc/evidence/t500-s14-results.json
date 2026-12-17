@@ -1,0 +1,860 @@
+{
+  "baseline": "3a0ef7c68",
+  "sourceStats": {
+    "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm": [
+      1932,
+      1930,
+      12,
+      12
+    ],
+    "src/compat/include/mvdm_cpu_access.h": [
+      91,
+      92,
+      0,
+      0
+    ],
+    "src/compat/include/mvdm_vm_bridge.h": [
+      20,
+      18,
+      0,
+      0
+    ],
+    "src/compat/include/mvdm_vm_command_entry.h": [
+      14,
+      14,
+      0,
+      0
+    ],
+    "src/compat/mvdm_vm_binding.c": [
+      32,
+      30,
+      6,
+      6
+    ],
+    "src/compat/mvdm_vm_bridge.c": [
+      101,
+      99,
+      25,
+      24
+    ],
+    "src/compat/mvdm_vm_command_entry.c": [
+      51,
+      51,
+      10,
+      8
+    ],
+    "src/compat/mvdm_vm_continuation.c": [
+      315,
+      319,
+      78,
+      78
+    ],
+    "src/compat/mvdm_vm_notification.c": [
+      124,
+      123,
+      22,
+      22
+    ],
+    "src/mvdm-host/softpc.new/host/src/nt_bop.c": [
+      1018,
+      1015,
+      77,
+      76
+    ],
+    "src/ntvdm-exe/softpc/include/mvdm_standalone_worker.h": [
+      14,
+      13,
+      0,
+      0
+    ],
+    "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c": [
+      107,
+      119,
+      2,
+      4
+    ],
+    "src/ntvdm-exe/softpc/mvdm_standalone_worker.c": [
+      300,
+      313,
+      62,
+      62
+    ]
+  },
+  "filesSha256": {
+    "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm": "c4c2cb2d78e0a0efcb6cfeb23d1fb494c2b5bdd9016a885600c98bd9ec7d3439",
+    "src/compat/include/mvdm_cpu_access.h": "47b7ad0305c9a75bdc96ad232cfde3a8682c97b294a2e25c5461a3867f176277",
+    "src/compat/include/mvdm_vm_bridge.h": "285b32f7c70605cea2b925128f45d765c98c4dc94b09e18e3c6f1ca849d6fb4c",
+    "src/compat/include/mvdm_vm_command_entry.h": "0f10d4ea04726e4d677430b93d6ca6dd11fdacdeab233ea8c3b1901aac55173e",
+    "src/compat/mvdm_vm_binding.c": "0fe3936227b3e43c6cb5bdb52f17197c09be7473594be5cd6baac9c8d56822a3",
+    "src/compat/mvdm_vm_bridge.c": "1d692859d49cc827fb2ed58e65a10aff3b35157e8b1c252d4ee68a6816c2edf4",
+    "src/compat/mvdm_vm_command_entry.c": "66fe95da5b6d740da0839ca04d3af33cf422852980ed5e87b0449c08c0349967",
+    "src/compat/mvdm_vm_continuation.c": "606f681c7616773475014bd88365c7f1dc22212e472bca2fcd958bc60dc071b2",
+    "src/compat/mvdm_vm_notification.c": "1ca6f603e7a66a1c6767101a6db9bccd31aa64aac97889bf3bd94e31601381c6",
+    "src/mvdm-host/softpc.new/host/src/nt_bop.c": "1cf17a26d6e2a2d67ef571eb46b524cbb55da7b79656d978c627386c748fcb82",
+    "src/ntvdm-exe/softpc/include/mvdm_standalone_worker.h": "17660da54f35c75d01f45091ecbb03dca341adf78f52ff2a4993e72059862c72",
+    "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c": "271b57e488e8d3f5d61762d103e20357d18e236133901da8c1eade25d04dcb8f",
+    "src/ntvdm-exe/softpc/mvdm_standalone_worker.c": "231aa659ac1151fa413a86554aa9ef3057e7ec9498d0c3d9b1d1d5fc8d161191"
+  },
+  "xp": {
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1039,
+        "byte_identical": 621,
+        "nonerror_identical": 773,
+        "nonerror_points": 2699,
+        "nonerror_lines": 7117
+      },
+      "src/non-mvdm": {
+        "files": 345,
+        "byte_identical": 237,
+        "nonerror_identical": 283,
+        "nonerror_points": 397,
+        "nonerror_lines": 26028
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "added": 6944,
+    "removed": 26201,
+    "filesSha256": "4d69cfaa08d48da0af34d72b7dc898670c86f58aa8bc1f2a53d070f13452a22c",
+    "nt_bopGroups": 11,
+    "beforeNonGuest": {
+      "points": 3097,
+      "lines": 33148
+    },
+    "afterNonGuest": {
+      "points": 3096,
+      "lines": 33145
+    },
+    "nt_bop": {
+      "columns": [
+        "groups",
+        "added",
+        "removed"
+      ],
+      "includingErrorArms": [
+        [
+          59,
+          127,
+          116
+        ],
+        [
+          58,
+          124,
+          116
+        ]
+      ],
+      "excludedErrorArms": [
+        [
+          12,
+          21,
+          10
+        ],
+        [
+          11,
+          18,
+          10
+        ]
+      ]
+    }
+  },
+  "driver": {
+    "old": "b504247cf7dc50a5824282bf00a1574aaf005578e09c4e586c66ae6877ef7e3e",
+    "new": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08",
+    "bytes": [
+      9344,
+      9344
+    ],
+    "services": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 2,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 2,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 1
+    }
+  },
+  "host": {
+    "package": "E22F6FEE-0C7D-4F22-A59B-D45E3B0A03C0",
+    "manifest": "eb1a545122c83782ce206524647fc951a11138161d23af4d293948b33c564270",
+    "verified": 26
+  },
+  "parent": "3a0ef7c68873c6ff6343c5bbe94a9b90d893493b",
+  "sourceColumns": [
+    "priorLines",
+    "finalLines",
+    "priorDecisionTokens",
+    "finalDecisionTokens"
+  ],
+  "focused": [
+    "ntvdm-vm-executor",
+    "mvdm-vm-ingress",
+    "mvdm-vm-wake",
+    "mvdm-vm-notification",
+    "ccpu-halt-reset"
+  ],
+  "mixed": {
+    "cpus": [
+      "spc486",
+      "spc386"
+    ],
+    "scope": "Initialization instruction sequences on opposite slot bindings. EAX nonzero and ZF clear after TEST. No mixed Windows boot.",
+    "initial386": "Exit 14 with pre-S14 fixture library. Relink after Full rebuilt the library passed."
+  },
+  "full": {
+    "suite": "Full",
+    "elapsedMs": 981913,
+    "preparationMs": 61848,
+    "passedGatesMs": {
+      "unit-tests": 399110,
+      "guest-media": 14551,
+      "console-input-batch": 8340,
+      "ntvdm-export-ordinals": 917,
+      "native-monitor": 12491,
+      "rpc": 24068,
+      "ntvdmd-live": 26260,
+      "native-gui": 12690,
+      "version-negatives": 1994,
+      "guest-audio": 49441,
+      "strict-dir": 12284,
+      "wow-frontiers": 69530,
+      "dos-install-drivers": 44285,
+      "win30-enhanced": 92161,
+      "dos-redirector-netapi": 19353,
+      "modern-edit-return": 43186,
+      "Console-17": 53422,
+      "dos-vdd-devices": 26364,
+      "patch-relocation": 13481,
+      "cooked-return": 40427,
+      "rapid-relaunch": 5324,
+      "interactive-relaunch": 8387,
+      "win31-standard": 68803,
+      "mixed-batch-hooks": 26640,
+      "session-isolation": 11498,
+      "win31-desktop-audio": 117004,
+      "Window-17": 51028,
+      "retirement-wiring": 9681,
+      "wow-native-launch": 17327,
+      "keyb-tsr-exit": 8244,
+      "nested-window-handoff": 8960,
+      "wow-sol-options": 20076,
+      "dos4gw-nesticle": 27290,
+      "w9xcore-sys-version": 105756,
+      "w9xcore-sys-xms": 29843,
+      "win95-desktop-audio": 195390,
+      "w9xfat": 177126,
+      "guest-lfn": 19710
+    },
+    "retries": 0
+  },
+  "units": {
+    "scope": "audited-unit-checkpoint",
+    "cpuProfiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "suites": [
+      {
+        "name": "test-support",
+        "status": "passed",
+        "buildMs": 0,
+        "preparationMs": 7,
+        "executionMs": 3254,
+        "runs": 43,
+        "cpuProfile": "spc486",
+        "elapsedMs": 3447
+      },
+      {
+        "name": "ctest",
+        "status": "passed",
+        "buildMs": 31360,
+        "preparationMs": 2539,
+        "executionMs": 17805,
+        "runs": 168,
+        "cpuProfile": "spc486",
+        "elapsedMs": 51895
+      },
+      {
+        "name": "addon",
+        "status": "passed",
+        "buildMs": 46507,
+        "preparationMs": 4,
+        "executionMs": 47805,
+        "runs": 34,
+        "cpuProfile": "spc486",
+        "elapsedMs": 94498
+      },
+      {
+        "name": "native-contracts",
+        "status": "passed",
+        "buildMs": 45567,
+        "preparationMs": 180,
+        "executionMs": 27414,
+        "runs": 200,
+        "cpuProfile": "spc486",
+        "elapsedMs": 73358
+      },
+      {
+        "name": "host-objects",
+        "status": "passed",
+        "buildMs": 70014,
+        "preparationMs": 70,
+        "executionMs": 32222,
+        "runs": 278,
+        "cpuProfile": "spc486",
+        "cpuInputs": {
+          "worker": "build/.ninja/msvc-x86-release/worker",
+          "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2 /DSPC486",
+          "ninjaSha256": "C39F89B0B2A9200147F3D32FF2163F94318FF63F2FB3487EFC9A83BD73FD62B6"
+        },
+        "elapsedMs": 102484
+      },
+      {
+        "name": "cpu-ctest-spc386",
+        "status": "passed",
+        "buildMs": 24525,
+        "preparationMs": 1576,
+        "executionMs": 14732,
+        "runs": 168,
+        "cpuProfile": "spc386",
+        "elapsedMs": 41025
+      },
+      {
+        "name": "cpu-native-spc386",
+        "status": "passed",
+        "buildMs": 81450,
+        "preparationMs": 78,
+        "executionMs": 11132,
+        "runs": 106,
+        "cpuProfile": "spc386",
+        "elapsedMs": 92845
+      },
+      {
+        "name": "cpu-host-spc386",
+        "status": "passed",
+        "buildMs": 23955,
+        "preparationMs": 20,
+        "executionMs": 9110,
+        "runs": 80,
+        "cpuProfile": "spc386",
+        "cpuInputs": {
+          "worker": "build/.ninja/msvc-x86-spc386-release/worker",
+          "flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/repos.hobby/ntvdm64/src/lib-nxvm\" /I \"O:/repos.hobby/ntvdm64/src\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/repos.hobby/ntvdm64/src/compat/include\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/repos.hobby/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/inc\" /I \"O:/repos.hobby/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/repos.hobby/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+          "ninjaSha256": "1E821D4E3E1F04A37CE82F2872652D55C2391D26A706088126D732524F8D1436"
+        },
+        "elapsedMs": 33292
+      }
+    ],
+    "elapsedMs": 398620,
+    "preparationMs": 4639,
+    "buildMs": 323378,
+    "executionMs": 163474,
+    "outsideSelection": 216,
+    "runs": 1077
+  },
+  "editors": {
+    "Win31": {
+      "family": "Win31",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": false,
+      "observerExit": "0x00000000",
+      "normalShutdownProved": false,
+      "A.TXT": "aaa",
+      "B.TXT": "bbb",
+      "targetAndObservedXY": [
+        [
+          69,
+          51,
+          69,
+          51
+        ],
+        [
+          69,
+          99,
+          69,
+          99
+        ],
+        [
+          47,
+          29,
+          47,
+          29
+        ],
+        [
+          47,
+          113,
+          47,
+          113
+        ],
+        [
+          69,
+          51,
+          69,
+          51
+        ],
+        [
+          69,
+          159,
+          69,
+          159
+        ]
+      ]
+    },
+    "Win95": {
+      "family": "Win95",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": false,
+      "observerExit": "0x00000001",
+      "normalShutdownProved": false,
+      "A.TXT": "aaa",
+      "B.TXT": "bbb",
+      "targetAndObservedXY": [
+        [
+          102,
+          123,
+          102,
+          123
+        ],
+        [
+          102,
+          156,
+          102,
+          156
+        ],
+        [
+          80,
+          101,
+          80,
+          101
+        ],
+        [
+          80,
+          159,
+          80,
+          159
+        ],
+        [
+          102,
+          123,
+          102,
+          123
+        ],
+        [
+          102,
+          198,
+          102,
+          198
+        ]
+      ]
+    },
+    "WinMe": {
+      "A.TXT": "aaa",
+      "B.TXT": "bbb",
+      "targetAndObservedXY": [
+        [
+          36,
+          58,
+          36,
+          58
+        ],
+        [
+          36,
+          99,
+          36,
+          99
+        ],
+        [
+          124,
+          146,
+          124,
+          146
+        ],
+        [
+          124,
+          219,
+          124,
+          219
+        ],
+        [
+          36,
+          58,
+          36,
+          58
+        ],
+        [
+          36,
+          151,
+          36,
+          151
+        ]
+      ],
+      "safePowerOffScreenSha256": "7bcf9272d24a9c02a443152e6e678b7401c1d7e6aeb38afddd3905b5d1df56ff",
+      "observer": "timeout 300s"
+    },
+    "Win98": {
+      "A.TXT": "aaa",
+      "B.TXT": "bbb",
+      "targetAndObservedXY": [
+        [
+          124,
+          146,
+          124,
+          146
+        ],
+        [
+          124,
+          187,
+          124,
+          187
+        ],
+        [
+          102,
+          124,
+          102,
+          124
+        ],
+        [
+          102,
+          197,
+          102,
+          197
+        ],
+        [
+          124,
+          146,
+          124,
+          146
+        ],
+        [
+          124,
+          239,
+          124,
+          239
+        ]
+      ],
+      "safePowerOffScreenSha256": "7bcf9272d24a9c02a443152e6e678b7401c1d7e6aeb38afddd3905b5d1df56ff",
+      "observer": "timeout 300s"
+    }
+  },
+  "diagnostic31": {
+    "assertions": [
+      "PASS 386-dosonly0 desktop and exit=0",
+      "PASS two concurrent DOS VMs, negative API and 320 callback checks",
+      "PASS native 54:08 AH=0/AH=1 and 54:0A with provider stimulus in both DOS VMs"
+    ],
+    "traceSha256": "e8772cb193d56d4b5c9b25c96ba267640a76f2931e9ca5912522f03f489f14a7"
+  },
+  "priorResults": {
+    "win95": "First run saved two empty files with six mouse records. Same assertions passed on new private copy. Both exits 1. Root cause open.",
+    "win30": "Experimental Win31 controller with Win30 selection timed out at 90s without mouse receipts.",
+    "win98AndMe": "First private mapped stages timed out at 180s. Both had six mouse files but the O drive lacked the editors.",
+    "addonStage": "Empty output missing seed manifest. Corrected staging and verified release.",
+    "win30Cleanup": "The retirement helper initially returned 1 for n057 and nCC1. The verified no-user cleanup removed each remaining stage.",
+    "win98": "First mapped correction reached BOOT/READY, no mouse receipts. Timeout 300s.",
+    "win98WelcomeFrame": "f63d9d4c11673e74ecc608652b86e16db6854c50cedcced1c16dba03179780aa"
+  },
+  "win30": {
+    "roundtrip": "Enabled MLTITASK, dosonly0, ROUND30 fullscreen and exit 0",
+    "inputs": {
+      "case": "386-dosonly0",
+      "package": "O:\\repos.hobby\\ntvdm64\\build\\t500-s14\\pkg",
+      "stage": "O:\\tmp\\n36E",
+      "packageId": "B07675389B9E7144B1A029E0A8D8D529",
+      "ntvdmSha256": "393CDA1AB8CE205F8FAF2A2E2C984904E85B1B1FA05A400762212445B236D3A6",
+      "pifSha256": "7B8B599C64E49F19F782B1CB7CF7A158368619E260A446A80FBACC3B50D0C7B7",
+      "configSha256": "5E0CD941C63A048C612E8B3BEA0479F3D8DCB6D92A5179A23F075D13A4395744",
+      "autoexecSha256": "46C9C627C5880A336CCF7CFCC38756CDE0323BB1D40AD0086EE630417539D341",
+      "systemIniSha256": "FDA69377B496CEC17135AA9E56BDE2E1D5829CBF055D3D95828ACD98F2BD3E89",
+      "winIniSha256": "95A0117E8BBD316711E4CE808B5C84986455EC24A66C9528D7E02C0BB5FFAC34",
+      "windowsProbeSha256": "E6ADE3E35CA1E1E089B239351D7D724B8B52CD7C6F6C2F111F5D8D7168B68AB0",
+      "dosProbeSha256": "51F5E341FB907641BC45DD9CF155F68A226D8A5A5C06230B0D6002ED5E9B511E"
+    },
+    "evidence": {
+      "FULL.RUN": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+      "WINDOW.BIN": "3ce884d07ef7b1dba15001d826520fe3909ce2aa21c4f6a2f93c454233138cb6",
+      "RETURN.FOC": "3ce884d07ef7b1dba15001d826520fe3909ce2aa21c4f6a2f93c454233138cb6",
+      "RETURN.KEY": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+      "RETURN.REQ": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "incompatibleDesktopProbe": {
+      "base30": "61498879757cde2c710998889734ee570797312861ce0ceb47bd80bd36f0e485",
+      "pair30": "61498879757cde2c710998889734ee570797312861ce0ceb47bd80bd36f0e485"
+    }
+  },
+  "mappedInputs": [
+    {
+      "name": "EDIT.COM",
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "name": "EDIT.EXE",
+      "sha256": "5F54A0FA8CBF5423AEF8BE8502173A59183CF3ADBC913212B1066EF8FFF3D9C0"
+    },
+    {
+      "name": "EDIT.HLP",
+      "sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+    },
+    {
+      "name": "QBASIC.EXE",
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "name": "QBASIC.HLP",
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    }
+  ],
+  "testFiles": {
+    "test/compat/mvdm_vm_ingress_test.c": "47fb6e2807b81f73c8dc38d732054cb5636c192335297c1ada3ccf65d8e62d79",
+    "test/integration/ccpu/ccpu_halt_reset_test.c": "862afe40d5cebd6b8abd23908c3ed9d57a3b8e58f362cda93eaaa306c142cb0e",
+    "test/integration/ntvdm64-386/README.md": "58e3065c8a5b732c4698e13bc811b0bffda11e135e49d4a6520f22c0a4b6544b",
+    "test/integration/ntvdm64-386/host-continuation.c": "e26e3c2380f9555100a0313b1f688fe4831436587b0e0eb6823962135616b3db",
+    "test/integration/ntvdm64-386/host-init-failure.c": "816d428e85905475e2bf0cef10f0e012de63c08be07a816105453c63dc2dbc9c",
+    "test/integration/ntvdm64-386/host-wake.c": "ece3d9a3c37dbbcc3ad5e1160147c00f83c9a3ef80d47d76c398e687b162137e",
+    "test/integration/ntvdm64-386/interrupt-observer.asm": "86fdde28f748ec9d5f95f9755f0cef0aa496b27ad04124a75f4fd8316cda905b",
+    "test/ntvdm-exe/softpc/dpmi_binding_test.c": "12b35ef9030316206ae464090c356c7fc2c4654b2c04622c907faf4ac3ed3df5",
+    "test/ntvdm-exe/softpc/mvdm_vm_executor_test.c": "ce0e425b7e3ad45b30a45fc4d2213c53c01343a7c1e7caaf58dfb7f825caa5ae",
+    "test/support/ccpu_host_fixture_seams.c": "58bf360e0a31f7ea2cace960db08d77010f59891b770ae2c5d9b540c804cbdc6"
+  },
+  "experiments": {
+    "mapped.mjs": "c39220c82182ffea93e9da37618587f4f4d548cf3075419ff9bfdffb38763428",
+    "snap.mjs": "02a915ba8ba742ba7bd4e9204ed03fd0420cf7fe379d9fb0b81eb5e9d866081e",
+    "edit9x.mjs": "d9614e89aac54efa0dd084959a043f24c496ea2b939e04f33f8056e24a85b67e",
+    "boot30.mjs": "74b85f5082b8d38d1c46040909e77a20a76466799c28229d66494221fbc30f22",
+    "control.mjs": "9733e0ebb6f0ee8d980e3daf0125642d8e37fa71d6c844cead7ecc26cb511928",
+    "edit30.mjs": "b1817a474a4c6d3c9e5c7014d1daeac2ccaea369e6df71aeea7af1c3fe4a36da",
+    "welcome.mjs": "753aa343d006922a50c3d1c9bcbe7e1b30519acd5a3a50651498db8b76f08b05"
+  },
+  "api": {
+    "W95C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 0
+      },
+      "requests": 41,
+      "successes": 36,
+      "receiptSha256": "D5FE47BCD345BD661D7FC939B2A5F84350585A64489B6B8322FD9655866E7C03",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "staged": [
+        {
+          "name": "w9xcore.sys",
+          "sha256": "807C0EB2171CEECBB67F3B25A4153D494F6FB63852AADFD8CD211713B9191E46"
+        },
+        {
+          "name": "w9xcore.386",
+          "sha256": "31020C77B353BA7660453FCE4896E3162D5965F07EAF842631E11BD9489DD955"
+        },
+        {
+          "name": "W9XFAT.SYS",
+          "sha256": "4C17572F4D4F389C00ED0E0DABE56255296F8E9F09A007A771DC958E949DE0D4"
+        },
+        {
+          "name": "W9XFAT.DLL",
+          "sha256": "28B061BE3FD12694C3C6FD375AFAA1CD3253DD178B4D2A52F2FE5845B0565691"
+        },
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        },
+        {
+          "name": "w9xtimer.386",
+          "sha256": "15D50A0A4D168C7B5E81BC382B8A406DA06CCB074D9D29F9DCCE38D5280654C1"
+        },
+        {
+          "name": "W9XTIMER.DLL",
+          "sha256": "BAAA35F9D6374BFA697B1A0265CCAC5889C7E52ACBF00986C7A30CB606D45BEF"
+        },
+        {
+          "name": "INSIGNIA.386",
+          "sha256": "8544DEA9E182241A8F2F27FB664084EBB9CF57D8FF46E64F45152AF2555B7C9A"
+        },
+        {
+          "name": "MLTITASK.386",
+          "sha256": "9241B9DDCC046F680D8CB09D557595CFA15968D9D81B77A24271FB5AD3A0BC08"
+        }
+      ]
+    },
+    "W98C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 10
+      },
+      "requests": 21,
+      "successes": 18,
+      "receiptSha256": "0BD77FC0F70BACD280B613F0CBB04960CCFF81AF8F429D38972C609BB7A5DEE8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "staged": [
+        {
+          "name": "w9xcore.sys",
+          "sha256": "807C0EB2171CEECBB67F3B25A4153D494F6FB63852AADFD8CD211713B9191E46"
+        },
+        {
+          "name": "w9xcore.386",
+          "sha256": "31020C77B353BA7660453FCE4896E3162D5965F07EAF842631E11BD9489DD955"
+        },
+        {
+          "name": "W9XFAT.SYS",
+          "sha256": "4C17572F4D4F389C00ED0E0DABE56255296F8E9F09A007A771DC958E949DE0D4"
+        },
+        {
+          "name": "W9XFAT.DLL",
+          "sha256": "28B061BE3FD12694C3C6FD375AFAA1CD3253DD178B4D2A52F2FE5845B0565691"
+        },
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        },
+        {
+          "name": "w9xtimer.386",
+          "sha256": "15D50A0A4D168C7B5E81BC382B8A406DA06CCB074D9D29F9DCCE38D5280654C1"
+        },
+        {
+          "name": "W9XTIMER.DLL",
+          "sha256": "BAAA35F9D6374BFA697B1A0265CCAC5889C7E52ACBF00986C7A30CB606D45BEF"
+        },
+        {
+          "name": "INSIGNIA.386",
+          "sha256": "8544DEA9E182241A8F2F27FB664084EBB9CF57D8FF46E64F45152AF2555B7C9A"
+        },
+        {
+          "name": "MLTITASK.386",
+          "sha256": "9241B9DDCC046F680D8CB09D557595CFA15968D9D81B77A24271FB5AD3A0BC08"
+        }
+      ]
+    },
+    "WMEC": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 90
+      },
+      "requests": 21,
+      "successes": 18,
+      "receiptSha256": "5A1619836B061A718FDEBA67DDC8902D86DD8EDCE446CC045155585ACBC184F8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "staged": [
+        {
+          "name": "w9xcore.sys",
+          "sha256": "807C0EB2171CEECBB67F3B25A4153D494F6FB63852AADFD8CD211713B9191E46"
+        },
+        {
+          "name": "w9xcore.386",
+          "sha256": "31020C77B353BA7660453FCE4896E3162D5965F07EAF842631E11BD9489DD955"
+        },
+        {
+          "name": "W9XFAT.SYS",
+          "sha256": "4C17572F4D4F389C00ED0E0DABE56255296F8E9F09A007A771DC958E949DE0D4"
+        },
+        {
+          "name": "W9XFAT.DLL",
+          "sha256": "28B061BE3FD12694C3C6FD375AFAA1CD3253DD178B4D2A52F2FE5845B0565691"
+        },
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        },
+        {
+          "name": "w9xtimer.386",
+          "sha256": "15D50A0A4D168C7B5E81BC382B8A406DA06CCB074D9D29F9DCCE38D5280654C1"
+        },
+        {
+          "name": "W9XTIMER.DLL",
+          "sha256": "BAAA35F9D6374BFA697B1A0265CCAC5889C7E52ACBF00986C7A30CB606D45BEF"
+        },
+        {
+          "name": "INSIGNIA.386",
+          "sha256": "8544DEA9E182241A8F2F27FB664084EBB9CF57D8FF46E64F45152AF2555B7C9A"
+        },
+        {
+          "name": "MLTITASK.386",
+          "sha256": "9241B9DDCC046F680D8CB09D557595CFA15968D9D81B77A24271FB5AD3A0BC08"
+        }
+      ]
+    }
+  },
+  "addonsVerified": 26,
+  "paired": {
+    "O:/W30": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08",
+    "O:/W31": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08",
+    "O:/W95C/WINDOWS": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08",
+    "O:/W98C/WINDOWS": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08",
+    "O:/WMEC/WINDOWS": "9241b9ddcc046f680d8cb09d557595cfa15968d9d81b77a24271fb5ad3a0bc08"
+  },
+  "controlFilesUnchanged": 102,
+  "controlsSha256": "449c222e6e4bb853f7a6839ec89bdfb7630d8925a9f88633b493f4a9c4a3d27d"
+}

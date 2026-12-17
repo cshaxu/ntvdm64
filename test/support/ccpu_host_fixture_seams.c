@@ -22,9 +22,6 @@ static DWORD unexpected_broker(void)
 }
 /* These host-only fixtures never own VM frontends or activate worker close. */
 DWORD mvdm_standalone_worker_close_frontends(void) { return unexpected_broker(); }
-/* PIC/CPU fixtures do not load the independent VMM frontend driver. */
-int mvdm_vm_command_enter(uint32_t service)
-{ (void)service; return (int)unexpected_broker(); }
 /* BOP decoding/dispatch now uses the production bridge. CPU-only cases can
  * verify side-effect-free protocol responses; broker/frontend leaves below
  * still reject any unexpected product orchestration. */

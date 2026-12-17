@@ -299,22 +299,25 @@ static LONG WINAPI report_exception(EXCEPTION_POINTERS *e)
  * original CCPU. Unknown operation is side-effect-free; verify both privilege
  * rejection and protected-mode result registers before the next instruction. */
 extern void (*BIOS[])(void);
-static int real_vm_bop(int protected_mode)
+extern uint32_t c_getEIP(void);
+static int real_vm_bop(int protected_mode, const unsigned char *code, unsigned length, DWORD expected)
 {
     unsigned char gdt[] = {
         0,0,0,0,0,0,0,0,
         0xff,0xff,0,0,0x0f,0x9b,0,0,
         0xff,0xff,0,0,0,0x93,0,0};
-    unsigned char program[] = {
-        0x66,0xb8,0x56,0x4d,0x54,0x4e, /* signature */
-        0x66,0xb9,0xff,0,0,0,          /* unsupported operation */
+    unsigned char program[38] = {
+        0x66,0xb8,0x10,0x32,0x54,0x76, /* unrelated EAX */
+        0x66,0xb9,0x44,0x33,0x22,0x11, /* preserve ECX */
         0x66,0xba,0x11,0x22,0x33,0x44,
         0x66,0xbe,0x55,0x66,0x77,0x88,
-        0x66,0xbb,0x99,0xaa,0xbb,0xcc,
-        0xc4,0xc4,0xb1,0xd6,0xfe};
+        0x66,0xbb,0x99,0xaa,0xbb,0xcc};
     const mvdm_cpu_access *cpu = mvdm_cpu_access_current();
     c_cpu_init();
     if (!ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP])) return 0;
+    CopyMemory(program+30, code, length);
+    program[30+length] = 0xd6;
+    program[31+length] = 0xfe;
     CopyMemory(c_GetPhyAdd(0xf1000), program, sizeof(program));
     if (protected_mode) {
         CopyMemory(c_GetPhyAdd(0x1000), gdt, sizeof(gdt));
@@ -324,9 +327,9 @@ static int real_vm_bop(int protected_mode)
     }
     c_setIP(0x1000);
     c_cpu_simulate();
-    return cpu->eax() == (protected_mode ? ERROR_INVALID_FUNCTION : ERROR_ACCESS_DENIED) &&
+    return c_getEIP() == 0x1020u + length && cpu->eax() == expected &&
         cpu->ebx() == 0xffff && cpu->edx() == 0 && cpu->esi() == 0 &&
-        cpu->ecx() == 0xff && (cpu->flags() & 1u);
+        cpu->ecx() == 0x11223344 && (cpu->flags() & 1u);
 }
 
 int main(int argc, char **argv)
@@ -455,7 +458,22 @@ int main(int argc, char **argv)
     report("S38_CCPU_TSS_TBIT_SINGLE_DELIVERY_OK\n");
     if (!stale_pic_notification()) return 11;
     report("T430_CCPU_STALE_PIC_SENTINEL_OK\n");
-    if (!real_vm_bop(0) || !real_vm_bop(1)) return 14;
+    {
+        /* Snapshot before open distinguishes a real service from invalid encoding. */
+        static const unsigned char snapshot[] = {0xc4,0xc5,0xb2,2};
+        static const unsigned char invalid[] = {0xc4,0xc5,0xb2,0xff};
+        static const unsigned char short_bop[] = {0xd6,0xb2};
+        static const unsigned char plain[] = {0xc4,0xc4,0xb2};
+        static const unsigned char extra[] = {0xc4,0xc6,0xb2,0xb2,2};
+        static const unsigned char longer[] = {0xc4,0xc7,0xb2,0xc5,0xb2,2};
+        if (!real_vm_bop(0, snapshot, sizeof(snapshot), ERROR_ACCESS_DENIED) ||
+            !real_vm_bop(1, snapshot, sizeof(snapshot), ERROR_NOT_READY) ||
+            !real_vm_bop(1, invalid, sizeof(invalid), ERROR_INVALID_FUNCTION) ||
+            !real_vm_bop(1, short_bop, sizeof(short_bop), ERROR_INVALID_FUNCTION) ||
+            !real_vm_bop(1, plain, sizeof(plain), ERROR_INVALID_FUNCTION) ||
+            !real_vm_bop(1, extra, sizeof(extra), ERROR_INVALID_FUNCTION) ||
+            !real_vm_bop(1, longer, sizeof(longer), ERROR_INVALID_FUNCTION)) return 14;
+    }
     report("CCPU_VM_BOP_CALLBACK_REGISTERS_OK real_denied=1 protected=1 synchronous=1\n");
     mvdm_softpc_ccpu_wait_end();
     return 0;

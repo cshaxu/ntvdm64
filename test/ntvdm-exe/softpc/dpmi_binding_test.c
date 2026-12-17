@@ -132,8 +132,10 @@ void c_setESI(ULONG value)
 { (void)value; abort(); }
 void c_setCF(int value)
 { (void)value; abort(); }
-void virtual_device_trap(void)
-{ abort(); }
+void illegal_bop(void) { abort(); }
+ULONG c_getCS_BASE(void) { abort(); }
+ULONG c_getEIP(void) { abort(); }
+USHORT c_sas_w_at(ULONG address) { (void)address; abort(); }
 /* VM callbacks are outside this bounded debug unit's behavior. */
 void host_ica_lock(void) { abort(); }
 void host_ica_unlock(void) { abort(); }

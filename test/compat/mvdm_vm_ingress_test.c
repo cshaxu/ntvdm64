@@ -81,7 +81,7 @@ int main(void)
     uint64_t token;
     DWORD error;
     vm_mode = 1; ip = 0xffff;
-    CHECK(!mvdm_vm_command_enter(8) && !calls && ip == 0xffff);
+    CHECK(!mvdm_vm_command_enter(TRUE) && !calls && ip == 0xffff);
     CHECK(mvdm_vm_ingress_register(0) == ERROR_NOT_READY);
     open = FALSE;
     CHECK(mvdm_vm_ingress_register(0x12345678) == ERROR_NOT_READY);
@@ -90,19 +90,19 @@ int main(void)
     mvdm_softpc_exit_rundown = &rundown;
     CHECK(!mvdm_vm_ingress_register(0x12345678));
     CHECK(mvdm_vm_ingress_register(0x12345678) == ERROR_ALREADY_EXISTS);
-    CHECK(!mvdm_vm_command_enter(9) && !calls && ip == 0xffff);
     vm_mode = 0;
-    CHECK(!mvdm_vm_command_enter(8) && !calls && ip == 0xffff);
+    CHECK(!mvdm_vm_command_enter(TRUE) && !calls && ip == 0xffff);
     vm_mode = 1;
     direct_dos = TRUE;
-    CHECK(!mvdm_vm_command_enter(8) && !calls && ip == 0xffff);
+    CHECK(!mvdm_vm_command_enter(TRUE) && !calls && ip == 0xffff);
     direct_dos = FALSE;
-    CHECK(mvdm_vm_command_enter(8) && calls == 1);
+    CHECK(mvdm_vm_command_enter(TRUE) && calls == 1);
     CHECK(return_ip == 0xffff && far_target[0] == 0x5678 && far_target[1] == 0x1234 && ip == 0x5678);
+    direct_dos = TRUE; /* COMSPEC32 does not classify a DOS child. */
     ip = 17;
-    CHECK(mvdm_vm_command_enter(10) && calls == 2 && return_ip == 17);
+    CHECK(mvdm_vm_command_enter(FALSE) && calls == 2 && return_ip == 17);
     mvdm_vm_ingress_reset();
-    CHECK(!mvdm_vm_command_enter(8) && calls == 2 && ip == 0x5678);
+    CHECK(!mvdm_vm_command_enter(TRUE) && calls == 2 && ip == 0x5678);
     admission_thread = GetCurrentThreadId();
     mvdm_vm_command_bind(submit, (void *)1);
     for (stage = 0; stage < 6; ++stage) {

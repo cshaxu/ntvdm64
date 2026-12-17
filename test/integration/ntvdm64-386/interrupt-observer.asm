@@ -53,17 +53,13 @@ observe:
     pushad
     mov edx, eax                   ; reflected vector
     mov esi, [ebx]                 ; actual CB_VM_Status, observed only
-    mov eax, 0x31717a5c
-    mov ecx, 250                    ; diagnostic host only; no product service
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,250
     cmp dword [esp+28], 8         ; sample display during actual timer delivery
     jne .done
     mov ebx, [esp+16]             ; BOP returns its value in EBX; restore VM identity
     mov edx, [ebx+4]
     xor esi, esi
-    mov eax, 0x31717a5c
-    mov ecx, 254
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,254
 .done:
     popad
     popfd
@@ -78,9 +74,7 @@ observe_mouse_broadcast:
     pushad
     mov edx, 0x607                 ; observation tag, not a product operation
     movzx esi, word [ebp+24]       ; VMD broadcast subfunction
-    mov eax, 0x31717a5c
-    mov ecx, 250
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,250
     popad
     popfd
 .chain:
@@ -93,9 +87,7 @@ observe_dos_read:
     pushad
     mov edx, [ebx+4]              ; actual CB_High_Linear, observation only
     xor esi, esi
-    mov eax, 0x31717a5c
-    mov ecx, 251
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,251
     popad
     popfd
 .chain:
@@ -106,9 +98,7 @@ observe_bios_read:
     pushad
     mov edx, [ebx+4]
     movzx esi, word [ebp+28]
-    mov eax, 0x31717a5c
-    mov ecx, 254
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,254
     popad
     popfd
     stc
@@ -119,9 +109,7 @@ observe_keyboard_intercept:
     pushad
     movzx edx, byte [ebp+28]        ; Client_AL: actual translated scan byte
     mov esi, [ebp+44]              ; Client_EFlags (not host handler flags)
-    mov eax, 0x31717a5c
-    mov ecx, 20
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,20
     cmp eax, 1                     ; explicit diagnostic receiver acceptance
     jne .observed
     and dword [ebp+44], ~1         ; BIOS contract: scan was consumed
@@ -169,15 +157,11 @@ stimulus:
     jz .done
     mov edx, [ebx]
     mov esi,edx
-    mov eax,0x31717a5c
-    mov ecx,252
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,252
 .send:
     movzx edx, word [esp]         ; saved original client AX
     movzx esi, word [ebp+16]       ; Client_EBX
-    mov eax, 0x31717a5c
-    mov ecx, 253
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,253
     mov dword [ebp+28],1
     jmp .done
 .mouse:
@@ -200,9 +184,7 @@ stimulus:
 .mouse_send:
     mov edx,esp
     mov esi,16
-    mov eax,0x31717a5c
-    mov ecx,255
-    db 0xc4,0xc4,0xb1
+    db 0xc4,0xc5,0xb2,255
     add esp,16
     test eax,eax
     jz .mouse_ok
