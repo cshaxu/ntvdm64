@@ -1,0 +1,356 @@
+{
+  "baseline": "ff8fe1499",
+  "trackedByFamily": {
+    "common": {
+      "support or data": 1,
+      "edge": 61
+    },
+    "compat": {
+      "support or data": 1,
+      "edge": 437,
+      "no direct C edge": 1
+    },
+    "frontend-base": {
+      "support or data": 1,
+      "edge": 4
+    },
+    "lib-nxvm": {
+      "support or data": 8,
+      "edge": 54,
+      "no direct C edge": 29
+    },
+    "lib-win32": {
+      "support or data": 4,
+      "edge": 54,
+      "no direct C edge": 14
+    },
+    "mvdm-host": {
+      "support or data": 115,
+      "edge": 886,
+      "indirect or alternate input": 34,
+      "no direct C edge": 5
+    },
+    "mvdm-templates": {
+      "indirect or alternate input": 74
+    },
+    "non-mvdm": {
+      "support or data": 92,
+      "edge": 239,
+      "no direct C edge": 7,
+      "indirect or alternate input": 8
+    },
+    "ntcon-exe": {
+      "support or data": 3,
+      "edge": 21
+    },
+    "nthook-dll": {
+      "support or data": 1,
+      "edge": 7
+    },
+    "ntmon-exe": {
+      "edge": 3
+    },
+    "ntsrv-exe": {
+      "support or data": 2,
+      "edge": 22
+    },
+    "ntvdm-exe": {
+      "support or data": 10,
+      "edge": 41,
+      "indirect or alternate input": 1,
+      "no direct C edge": 1
+    },
+    "ntvdmd-dll": {
+      "indirect or alternate input": 2
+    },
+    "ntvwm-exe": {
+      "support or data": 1,
+      "edge": 9
+    },
+    "run16-exe": {
+      "support or data": 1,
+      "edge": 11
+    },
+    "vdmredir-dll": {
+      "support or data": 2,
+      "edge": 1
+    },
+    "vjoy-dll": {
+      "indirect or alternate input": 1
+    },
+    "worker-base": {
+      "support or data": 1,
+      "edge": 7
+    },
+    "wow32-dll": {
+      "support or data": 2,
+      "no direct C edge": 1,
+      "edge": 14,
+      "indirect or alternate input": 1
+    }
+  },
+  "edgeMatrixSHA256": "349da998afbeabb33cf38380a8d2e29eb2922fc036fb5e7625f825a66c915382",
+  "withoutDirectCEdge": [
+    "src/compat/include/environapi.h",
+    "src/lib-nxvm/lib/base/clock.c",
+    "src/lib-nxvm/lib/base/clock.h",
+    "src/lib-nxvm/lib/base/clock_interface.h",
+    "src/lib-nxvm/lib/base/linux/clock.c",
+    "src/lib-nxvm/lib/base/linux/input.c",
+    "src/lib-nxvm/lib/base/linux/input.h",
+    "src/lib-nxvm/lib/base/linux/process.c",
+    "src/lib-nxvm/lib/base/linux/sync.c",
+    "src/lib-nxvm/lib/base/process.c",
+    "src/lib-nxvm/lib/base/process.h",
+    "src/lib-nxvm/lib/base/process_interface.h",
+    "src/lib-nxvm/lib/base/win32/clock.c",
+    "src/lib-nxvm/lib/base/win32/process.c",
+    "src/lib-nxvm/lib/kvm-window/linux/component.c",
+    "src/lib-nxvm/lib/types/file.h",
+    "src/lib-nxvm/lib/types/linux/clock.h",
+    "src/lib-nxvm/lib/types/linux/file.h",
+    "src/lib-nxvm/lib/types/linux/memory.h",
+    "src/lib-nxvm/lib/types/linux/process.h",
+    "src/lib-nxvm/lib/types/linux/sync.h",
+    "src/lib-nxvm/lib/types/linux/test.h",
+    "src/lib-nxvm/lib/types/math.h",
+    "src/lib-nxvm/lib/types/test.h",
+    "src/lib-nxvm/lib/types/win32/clock.h",
+    "src/lib-nxvm/lib/types/win32/console.h",
+    "src/lib-nxvm/lib/types/win32/file.h",
+    "src/lib-nxvm/lib/types/win32/memory.h",
+    "src/lib-nxvm/lib/types/win32/process.h",
+    "src/lib-nxvm/lib/types/win32/test.h",
+    "src/lib-win32/process-hook/late_batch.c",
+    "src/lib-win32/process-hook/late_batch.h",
+    "src/lib-win32/process-hook/late_guard.c",
+    "src/lib-win32/process-hook/late_guard.h",
+    "src/lib-win32/process-hook/late_patch.c",
+    "src/lib-win32/process-hook/late_patch.h",
+    "src/lib-win32/process-hook/propagate.c",
+    "src/lib-win32/process-hook/propagate.h",
+    "src/lib-win32/process-hook/unwind.c",
+    "src/lib-win32/process-hook/unwind.h",
+    "src/lib-win32/process-image/file_handle.c",
+    "src/lib-win32/process-image/file_handle.h",
+    "src/lib-win32/process-image/remote.c",
+    "src/lib-win32/process-image/remote.h",
+    "src/mvdm-host/dpmi32/debug.c",
+    "src/mvdm-host/softpc.new/base/cvidc/c2cpusad.h",
+    "src/mvdm-host/softpc.new/base/cvidc/fm_c.h",
+    "src/mvdm-host/softpc.new/host/link/nt_uis.h",
+    "src/mvdm-host/wow32/wnman.h",
+    "src/non-mvdm/base/ntos/ex/probe.c",
+    "src/non-mvdm/base/ntos/rtl/generr.c",
+    "src/non-mvdm/public/ddk/inc/ntddmou.h",
+    "src/non-mvdm/public/internal/shell/inc/pif.h",
+    "src/non-mvdm/public/internal/windows/inc/winconp.h",
+    "src/non-mvdm/public/sdk/inc/ntverp.h",
+    "src/non-mvdm/sdktools/generr/generr.c",
+    "src/ntvdm-exe/softpc/include/error_abi.h",
+    "src/wow32-dll/include/control-state/precomp.h"
+  ],
+  "buildAndSelectorCount": 214,
+  "buildAndSelectorPathsSHA256": "545170da7274eb3c4198366be213ce70aecc9ea50d087f6e53367946c7842127",
+  "targets": {
+    "ntvdm.exe": [
+      507,
+      537,
+      563,
+      9
+    ],
+    "ntvdmd.dll": [
+      515,
+      543,
+      566,
+      9
+    ],
+    "vjoy.dll": [
+      510,
+      538,
+      566,
+      9
+    ],
+    "vcdex.dll": [
+      510,
+      538,
+      566,
+      9
+    ],
+    "vdmredir.dll": [
+      551,
+      579,
+      633,
+      10
+    ],
+    "nthook32.dll": [
+      56,
+      54,
+      96,
+      4
+    ],
+    "wow32.dll": [
+      246,
+      241,
+      353,
+      7
+    ],
+    "386": [
+      507,
+      537,
+      563,
+      9
+    ],
+    "ntvwm.exe": [
+      69,
+      67,
+      107,
+      3
+    ],
+    "ntcon.exe": [
+      69,
+      68,
+      120,
+      3
+    ],
+    "ntmon.exe": [
+      18,
+      16,
+      24,
+      3
+    ],
+    "nthook64.dll": [
+      29,
+      26,
+      54,
+      2
+    ],
+    "run16.exe": [
+      63,
+      62,
+      106,
+      3
+    ],
+    "ntsrv.exe": [
+      63,
+      61,
+      106,
+      0
+    ]
+  },
+  "namedExports": {
+    "ntvdmd.dll": [
+      12,
+      "8d589ccdadcb853c61bc2a6e9375b9f906bd6f320d58768ae83d26ad9a81432c"
+    ],
+    "vjoy.dll": [
+      1,
+      "354a576168fd528ae2cb77bda41be311ee2dcc4fb46e10be97617e232c4982dd"
+    ],
+    "vcdex.dll": [
+      3,
+      "7e812b2081c00a928f5230d21d2c93bb5e0eefaa6f423749f8eb5cc65b7c833a"
+    ],
+    "run16.exe": [
+      0,
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    ],
+    "ntsrv.exe": [
+      0,
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    ],
+    "ntcon.exe": [
+      0,
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    ],
+    "ntvdm.exe": [
+      323,
+      "8115eb4766bf5ee6afaad36819094177e61b40ad9d4bd18d4a9eb0034e4e9399"
+    ],
+    "ntvwm.exe": [
+      0,
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    ],
+    "ntmon.exe": [
+      0,
+      "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    ],
+    "wow32.dll": [
+      29,
+      "96d77efa595c574e27ed9367086cb7b23c8ac60e1d09a5f67b333fecaf3f5867"
+    ],
+    "vdmredir.dll": [
+      10,
+      "b5e1468eecc2ff7c95445b2a399626c9feacfa47cc920620cf3dda0a2d703335"
+    ],
+    "nthook32.dll": [
+      2,
+      "51232e8c3b19a4bb923b56255da07cea5ebd453a831e56811703feeef5d40f2c"
+    ],
+    "nthook64.dll": [
+      2,
+      "51232e8c3b19a4bb923b56255da07cea5ebd453a831e56811703feeef5d40f2c"
+    ]
+  },
+  "workerConsumers": {
+    "w9xfat": {
+      "getDS": 107,
+      "getSI": 128,
+      "setCF": 229,
+      "MGetVdmPointer": 35,
+      "compat_fs_GetLogicalDrives": 316,
+      "compat_fs_GetDriveTypeW": 315,
+      "compat_fs_FindFirstFileW": 314,
+      "compat_fs_CreateFileW": 313
+    },
+    "w9xlfn": {
+      "getDS": 107,
+      "getSI": 128,
+      "setCF": 229,
+      "setAX": 224,
+      "MGetVdmPointer": 35,
+      "compat_fs_CreateFileW": 313,
+      "compat_fs_DeleteFileW": 323,
+      "VDDAllocateDosHandle": 49,
+      "VDDAssociateNtHandle": 50,
+      "compat_fs_FindFirstFileW": 314,
+      "demWOWLFNAllocateSearchHandle": 303,
+      "ntvdm_lfn_search_close": 319,
+      "dempLFNConvertFileTime": 139,
+      "ntvdm_lfn_search_result": 320,
+      "demLFNFileTimeControl": 142,
+      "dempUseUTCTimeByHandle": 146,
+      "ntvdm_lfn_path": 318,
+      "ntvdm_lfn_directory": 317,
+      "ntvdm_lfn_subst": 322,
+      "ntvdm_lfn_short_name": 321
+    }
+  },
+  "signedImmediateCalls": {
+    "insignia.386": [
+      6
+    ],
+    "mltitask.386": [
+      0,
+      1,
+      15,
+      7,
+      5,
+      8,
+      9,
+      2,
+      18,
+      19,
+      17,
+      11,
+      12,
+      13,
+      13,
+      14,
+      3,
+      10,
+      4,
+      5
+    ]
+  }
+}

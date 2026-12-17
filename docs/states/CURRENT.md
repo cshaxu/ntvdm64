@@ -2,31 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T500 S1** — Host dependencies on addons and guest payloads.
+**Active: M0 T500 S2** — Host dependencies on addons and guest payloads.
 
 [Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S1 P1 admits the review and freezes the starting inputs. S1 remains open.
+S2 P1. Trace COMMAND dispatch and compare V86 registration, DOS fallback, native execution and cancellation.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T500 S1 P1, Ordinary Mode. |
-| Admission And Approval | Owner admitted the queue head on main and requested a brief and S plan. |
+| Identifier Mode | M0 T500 S2 P1, Ordinary Mode. |
+| Admission And Approval | Owner requested autonomous execution through final Large delivery. |
 | Candidate Proposal | [Host dependencies on addons and guest payloads](../proposals/proposal-host-addon-guest-coupling-001.md). |
-| Objective | Reconcile host inputs and trace guest-to-host dependencies to real consumers and original XP behavior. |
-| Non-goals | No production edits, ABI retirement, guest or installation changes, performance work or new dependencies in S1. |
+| Objective | Trace COMMAND dispatch and compare V86 registration, DOS fallback, native execution and cancellation. |
+| Non-goals | No production edits or ABI changes. |
 | Reference Baseline | Main a02193d2e after [T499](../history/m0-t499-closure.md), XP SP1 a2f6d7c93, release B29125FB-C070-4B22-88B1-340EB7A3BBA0. |
-| Files And ABI Surface | Read src, build selectors, generated inputs, exports, manifests and tests. Write only task controls, plan and evidence. |
+| Files And ABI Surface | Read src, build selectors, generated inputs, exports, manifests and tests. Write only task controls and evidence. |
 | Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
 | Verification | Check tracked inputs against both selected CPU graphs, release hashes, caller chains, XP anchors, documentation governance and diff. |
 | Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
 | Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
 | Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
 | Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
-| Exit Criteria | P1 records admission, hashes and sequence. S1 requires reconciled inventory and candidate tests before S2. |
-| Original Owner Request | Admit the first queue task and provide a task brief and staged plan. |
+| Exit Criteria | Record ownership, alternatives, checks and coverage limits for S2. Reuse unchanged T499 Full. |
+| Original Owner Request | Execute T500 through closure with final Large delivery. |
 | Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
+
+
+## S1 Closure Record
+
+[Decisions and coverage](../etc/evidence/t500-audit.md) for S1. No product changes.
 
 ## Previous closures
 

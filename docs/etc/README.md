@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T500 sequence](operations/t500-host-coupling.md) and [admission inputs](evidence/t500-s1-admission.json).
+[T500 decisions](evidence/t500-audit.md), [inventory](evidence/t500-inventory.json), [T500 sequence](operations/t500-host-coupling.md) and [admission inputs](evidence/t500-s1-admission.json).
 
 [T499 closure](../history/m0-t499-closure.md) indexes the initial three-way audit tables and [final Full receipts](evidence/t499-closure-results.json).
 
