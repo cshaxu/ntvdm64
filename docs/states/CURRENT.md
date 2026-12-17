@@ -5,13 +5,13 @@
 **Active: M0 T500 S14** — MLTITASK standard VDD feasibility.
 
 [Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S14 P1. Parallel investigation and isolated prototypes.
+S14 P2. [Prototype results](../etc/evidence/t500-s14.md). Split deferred pending a demonstrated solution for host ownership.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T500 S14 P1, Ordinary Mode. |
+| Identifier Mode | M0 T500 S14 P2, Ordinary Mode. |
 | Admission And Approval | Owner reopened T500 for S14 with parallel agents and isolated prototype verification. |
 | Candidate Proposal | [MLTITASK standard VDD feasibility](../proposals/proposal-mltitask-vdd-001.md). |
 | Objective | Establish feasibility of XP VDD registration, COMMAND routing, IRQ, guest memory and executor ownership. Require evidence before creating sibling mltitask-386 and mltitask-dll. |
