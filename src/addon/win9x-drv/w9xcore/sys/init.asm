@@ -70,6 +70,10 @@ init:
  mov [d_old13],eax
  mov word [es:13h*4],d_int13
  mov [es:13h*4+2],cs
+ mov eax,[es:15h*4]
+ mov [a_old_15],eax
+ mov word [es:15h*4],a_apm
+ mov [es:15h*4+2],cs
  mov eax,[es:19h*4]
  mov [d_old19],eax
  mov word [es:19h*4],d_int19

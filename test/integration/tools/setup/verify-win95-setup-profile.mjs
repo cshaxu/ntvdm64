@@ -185,6 +185,23 @@ assert(lastPath.toLowerCase().startsWith(('PATH=' + patch + '\\;').toLowerCase()
 assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'W9XFAT.SYS'));
 shim(37);
 await run('child-error', win, [], '1\r\n', 37);
+// A normal DOS exit (including WIN.COM's internal 43h) must not relaunch.
+launched = count();
+for (const code of [67, 255]) {
+    shim(code);
+    await run('ordinary-exit-' + code, win, [], '1\r\n', code);
+    assert.equal(count(), ++launched);
+}
+// Simulate WININIT consuming its work before the guest requests a reboot.
+fs.writeFileSync(path.join(bin, 'run16.cmd'), [
+    '@echo off', '>>"%~dp0calls.txt" echo %~1',
+    'if not exist WININIT.INI exit /b 0', 'del WININIT.INI || exit /b 81', 'exit /b 21058', ''
+].join('\r\n'));
+const reboot = await run('guest-reboot', win, [], '1\r\n');
+assert.equal(count(), launched + 2);
+assert.equal(reboot.split('DOSONLY [').length, 2);
+assert(!readText(path.join(patch, 'STARTWIN.BAT')).includes('WININIT.EXE'));
+assert.match(readText(configPath), /^dosonly\r?$/im);
 shim(0);
 launched = count();
 await run('invalid-choice', win, [], '9\r\n', 4);

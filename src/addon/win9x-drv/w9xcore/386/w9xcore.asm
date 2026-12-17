@@ -6,6 +6,26 @@
 bits 32
 segment _LTEXT public align=16 class=CODE use32
 control:
+ ; Win98/Me also send 17h on power-off. Only 18h commits a reboot.
+ cmp eax,18h
+ jne .normal
+ pushad
+ vmm_call 1
+ mov ebp,[ebx+8]
+ sub esp,108                     ; VMM client state including nested frame
+ mov edi,esp
+ vmm_call 8dh
+ vmm_call 82h
+ mov word [ebp+28],0e79dh
+ mov word [ebp+16],095abh
+ mov eax,2fh
+ vmm_call 84h
+ vmm_call 86h
+ mov esi,esp
+ vmm_call 8eh
+ add esp,108
+ popad
+.normal:
  cmp eax,3
  je ifs_finish
  test eax,eax

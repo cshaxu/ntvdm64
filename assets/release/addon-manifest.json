@@ -28,7 +28,7 @@
     },
     {
       "name" : "startup.asm",
-      "sha256" : "1C9829F9B95FB70696107A326F0635BB3DBD602F67C327877719E63CE75579BA"
+      "sha256" : "08B40F5EC8A26E7C435D76BA61FA1A2E7BD311949A535C526D71FC1F42CD913D"
     },
     {
       "name" : "rmd.asm",
@@ -56,7 +56,7 @@
     },
     {
       "name" : "init.asm",
-      "sha256" : "3395DE2AD1C6D88C665DB8DC0E6B2E89A8491C2C3DFCBE1006ED3FDBCDFF7130"
+      "sha256" : "7DBF5757C0165954EA6CC39932D44FE1060C97C57CA7E6D57F2A26C1A138C77B"
     },
     {
       "name" : "ios-init.asm",
@@ -76,7 +76,7 @@
     }
   ]
 ,
-"sha256":"807C0EB2171CEECBB67F3B25A4153D494F6FB63852AADFD8CD211713B9191E46"}
+"sha256":"3675DB4639B51C0866F6169B3B4B7ADCA9679B9BFCB86CF6F9431018AF8B6A7F"}
 ,
 {
   "acceptance" : "candidate",
@@ -126,12 +126,12 @@
   "file" : "w9xcore.386",
   "id" : "w9xcore",
   "source" : "src/addon/win9x-drv/w9xcore/386/w9xcore.asm",
-  "sourceSha256" : "78787ADFFF2298D881AE68D14B0E24CA7AD4981E053DFC65BA6A2FE6019D3848",
+  "sourceSha256" : "D15BC3CCE65B8FA992F1129A435BAF38B386E3F342EDCAB5B40A46A77EA20E5B",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xcore/386/w9xcore.asm",
-      "sha256" : "78787adfff2298d881ae68d14b0e24ca7ad4981e053dfc65ba6a2fe6019d3848"
+      "sha256" : "d15bc3cce65b8fa992f1129a435baf38b386e3f342edcab5b40a46a77ea20e5b"
     },
     {
       "path" : "src/addon/win9x-drv/w9xcore/386/rmm.asm",
@@ -166,7 +166,7 @@
     }
   ]
 ,
-"sha256":"31020C77B353BA7660453FCE4896E3162D5965F07EAF842631E11BD9489DD955"}
+"sha256":"01F92863BB6F434DA9A4CC6C59AF55B90573CB35FBF4CBD192BB252EADB9FD28"}
 ,
 {
   "acceptance" : "candidate",

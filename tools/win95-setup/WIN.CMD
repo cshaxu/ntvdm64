@@ -18,6 +18,7 @@ set "DOSMODE=0"
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
+:configure
 rem One short-lived staging directory also rejects overlapping reconfiguration.
 set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
@@ -91,6 +92,7 @@ set "RESULT=0"
 for %%F in (SYSTEM.INI CONFIG.NT AUTOEXEC.NT STARTWIN.BAT WIN.PIF LOCALE.TXT OEMCP.TXT COUNTRY.TXT) do if exist "%WORK%\%%F" del /q "%WORK%\%%F"
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
+setlocal
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4
@@ -99,4 +101,9 @@ pushd "%ROOT%" || exit /b 3
 call run16 "%PATCH%WIN.PIF"
 set "RESULT=%errorlevel%"
 popd
+rem W9XCORE returns 5242h only for reboot. Recheck pending WININIT work.
+if "%RESULT%"=="21058" (
+  endlocal
+  goto configure
+)
 exit /b %RESULT%

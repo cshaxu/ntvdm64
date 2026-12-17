@@ -118,7 +118,7 @@ One flat SYS is assembled through NASM includes; no new linker or module ABI.
 | startup.asm | Win95 startup and DOS7 callback descriptor |
 | root.asm | Resident SYSTEM.DAT root and path state |
 | keyboard.asm | BIOS INT 16 chain and VKD return hook |
-| disk.asm | BIOS/A20 callback, raw-disk refusal, vector exchange and reboot |
+| disk.asm | BIOS/A20 callback, raw-disk refusal, vector exchange and INT 19h chaining |
 | ios.asm | Resident device-header forwarders and atomic IOS slot commit |
 | ios-init.asm | Discardable IOS preflight; no resident hook references it |
 | rmd.asm | Deferred snapshot of real resident character-driver metadata |
@@ -145,6 +145,15 @@ and hooks, with no failing DOS calls inside it. Failed preflight leaves the
 device chain, slots and IVT untouched and returns DOS status 810C.
 The disk callback, AH=13 exchange and reboot use these same slots directly;
 there is no second vector copy, E7A4 provider query or inter-SYS reboot bridge.
+
+For the launcher's close-on-exit PIF, startup.asm reports completion via
+XP COMMAND BOP 54h/01h with a 16-bit CMDINFO.ReturnCode and no redirection.
+APM 5307h for all devices off returns zero. Win95 requests a warm boot
+by returning 43h from the first child after 1606h. The driver lets DOS
+finish termination and WIN.COM's 0D43h disk flush before reporting 5242h.
+Win98 and Me relay VMM CRIT_REBOOT_NOTIFY (18h) from W9XCORE.386 through
+the system VM's nested INT 2Fh (AX=E79Dh, BX=95ABh). The earlier 17h
+notification also occurs on shutdown and cannot identify restart.
 E7A3/BX=4956 remains a diagnostic returning AX=4956, ES=resident segment,
 DI=version/publication-count words, DX=LPT3 and BX=COM2 header offsets.
 RMD is collected only at first query, after CONFIG loading and relocation.

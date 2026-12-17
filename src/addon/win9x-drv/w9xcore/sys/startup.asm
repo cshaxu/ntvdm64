@@ -42,6 +42,12 @@ a_handler:
     popf
     iret
 a_ordinary:
+    ; W9XCORE.386 relays CRIT_REBOOT_NOTIFY through the system VM.
+    cmp ax,0e79dh
+    jne .broadcast
+    cmp bx,095abh
+    je a_reboot
+.broadcast:
     cmp ax,1605h
     je a_observe_startup
     cmp ax,1606h
@@ -87,6 +93,7 @@ a_dos_version:
 a_end_windows:
     test dl,1                    ; Ignore 286 DOS extender broadcasts.
     jnz a_chain
+    mov byte [cs:a_shutdown],1
     mov word [cs:a_agent_version],0007h
     jmp a_chain
 a_observe_startup:
@@ -94,6 +101,7 @@ a_observe_startup:
     jnz a_chain
     push ax
     call a_dos_version
+    mov byte [cs:a_shutdown],0
     mov [cs:a_agent_version],ax
     pop ax
     inc word [cs:a_startup_record]
@@ -136,6 +144,9 @@ a_return_observed_flags:
 ; selected 7.00/7.10/8.00 processes to the actual-version query; COMMAND retains NTDOS.
 a_version:
     pushf
+    cmp byte [cs:a_shutdown],0
+    jne a_win95_exit
+.version:
     cmp ax,3306h
     jne .chain
     popf
@@ -174,3 +185,83 @@ a_version:
 .chain:
     popf
     jmp far [cs:a_old_21]
+
+; Win95 returns to WIN.COM after 1606h. Only the first terminating
+; child can request a warm boot. Let DOS terminate it and flush first.
+a_shutdown db 0
+a_win95_exit:
+    cmp ah,4ch
+    jne .flush
+    cmp byte [cs:a_shutdown],1
+    jne a_version.version
+    mov byte [cs:a_shutdown],0
+    cmp al,43h
+    jne a_version.version
+    mov [cs:a_shutdown],al
+    jmp a_version.version
+.flush:
+    cmp ax,0d43h
+    jne a_version.version
+    cmp byte [cs:a_shutdown],43h
+    jne a_version.version
+    popf
+    pushf
+    call far [cs:a_old_21]
+a_reboot:
+    mov ax,5242h                    ; WIN.CMD expects 21058, outside DOS AL
+    jmp a_complete
+
+; Real-mode APM connection used by the Windows shutdown path.
+a_old_15 dd 0
+a_apm:
+    pushf
+    cmp ah,53h
+    jne .chain
+    cmp word [cs:a_startup_record],0
+    je .chain
+    cmp ax,5307h
+    jne .query
+    cmp bx,1                       ; all devices
+    jne .chain
+    cmp cx,3                       ; off
+    jne .chain
+    xor ax,ax
+    jmp a_complete
+.query:
+    test bx,bx
+    jnz .chain
+    cmp ax,5300h
+    je .detect
+    cmp ax,5301h
+    je .ok
+    cmp ax,530eh
+    jne .chain
+    mov ax,cx
+    jmp .ok
+.detect:
+    mov ax,0101h
+    mov bx,504dh
+    xor cx,cx
+.ok:
+    popf
+    push bp
+    mov bp,sp
+    and word [ss:bp+6],0fffeh
+    pop bp
+    iret
+.chain:
+    popf
+    jmp far [cs:a_old_15]
+
+; XP CMDINFO for completion of the launcher's close-on-exit PIF.
+; No redirected pipes or next command buffer. BOP 19h if COMMAND returns.
+a_cmdinfo times 14 db 0
+a_return_code dw 0
+    times 20 db 0
+a_complete:
+    mov [cs:a_return_code],ax
+    push cs
+    pop ds
+    mov dx,a_cmdinfo
+    db 0c4h,0c4h,54h,1
+    db 0c4h,0c4h,19h

@@ -140,6 +140,12 @@ after the original first-stage installer returns; it has no standalone
 installation mode. UNAPPLY.CMD prompts for installation media and restores
 its cabinets; it does not remove an installed Windows PATCH.
 
+Keep WIN.CMD, W9XCORE.SYS and W9XCORE.386 together when updating a PATCH.
+The launcher accepts exit code 21058 (5242h) as a guest restart request.
+It keeps the DOSONLY selection and prepares another launch, including a
+fresh check for pending WININIT.INI work. All other results, including
+ordinary DOS exit codes 67 and 255, return to the caller.
+
 ## Long filenames
 
 W9XCORE.SYS registers W9XLFN.DLL for W9XLFN.386.
