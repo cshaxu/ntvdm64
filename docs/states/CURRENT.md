@@ -2,9 +2,10 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T500 S15](../history/m0-t500-s15-closure.md)
-closed after the VM frontend simplification and [verification](../etc/evidence/t500-s15-results.json).
-Win95 dual-editor stability remains open, including one VMM 0E at 0028:C0003974. The
+**T500 S16 closed. No active S.** T500 remains open for owner review.
+[Windows 95 environment repair](../history/m0-t500-s16-closure.md) and
+[verification](../etc/evidence/t500-s16-results.json) cover the VMM overwrite.
+Other intermittent editor symptoms have no proven common cause. The
 [seven temporary dependencies](../etc/evidence/t500-reopened.md) from
 S12 remain unapproved. See the [Queue](QUEUE.md).
 

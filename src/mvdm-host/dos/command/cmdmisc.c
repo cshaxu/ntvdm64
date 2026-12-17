@@ -404,11 +404,16 @@ char    CmdLine[MAX_PATH];
 
 
     if (DosEnvCreated) {
-        VDMInfo.Enviornment = (PVOID)GetVDMAddr(FETCHWORD(pCMDInfo->EnvSeg),0);
-        RtlMoveMemory(VDMInfo.Enviornment,
-                      cmdVDMEnvBlk.lpszzEnv,
-                      cmdVDMEnvBlk.cchEnv
-                     );
+        // Consecutive DOS environment pages need not be physically adjacent.
+        mvdm_guest_location env;
+        if (!mvdm_guest_location_set_real_mode(&env, FETCHWORD(pCMDInfo->EnvSeg), 0) ||
+            !mvdm_guest_location_copy_to_guest(&env, (PBYTE)cmdVDMEnvBlk.lpszzEnv,
+                                               cmdVDMEnvBlk.cchEnv)) {
+            VdmExitCode = ERROR_INVALID_ADDRESS;
+            TerminateVDM();
+            return;
+        }
+#line 410
         STOREWORD(pCMDInfo->EnvSize,cmdVDMEnvBlk.cchEnv);
         free(cmdVDMEnvBlk.lpszzEnv);
         DosEnvCreated = FALSE;
