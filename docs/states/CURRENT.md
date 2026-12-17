@@ -2,52 +2,8 @@
 
 ## Current Work
 
-**Active: M0 T500 S6** — Host dependencies on addons and guest payloads.
-
-[Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S6 P1. Retire the unused private translated key descriptor and validate the joint dispositions.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T500 S6 P1, Ordinary Mode. |
-| Admission And Approval | Owner requested autonomous execution through final Large delivery. |
-| Candidate Proposal | [Host dependencies on addons and guest payloads](../proposals/proposal-host-addon-guest-coupling-001.md). |
-| Objective | Retire the unused private translated key descriptor and validate the joint dispositions. |
-| Non-goals | No mirror edits, published ABI changes or guest installation changes. |
-| Reference Baseline | Main a02193d2e after [T499](../history/m0-t499-closure.md), XP SP1 a2f6d7c93, release B29125FB-C070-4B22-88B1-340EB7A3BBA0. |
-| Files And ABI Surface | Read src, build selectors, generated inputs, exports, manifests and tests. Write Compat VM input, matching tests, release files and closure evidence. |
-| Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |
-| Verification | Check tracked inputs against both selected CPU graphs, release hashes, caller chains, XP anchors, documentation governance and diff. |
-| Expected Markers | Input totals reconcile. Every lead has a disposition or an explicit unknown and a next check. |
-| Asset Needs | Pinned XP objects, main Git tree, cached Ninja graphs, released addons and guest archive. |
-| Reporting Requirements | Separate active dependencies, unselected code, tests, unresolved provenance and actual runtime evidence. |
-| Stop Conditions | Conflicting identity, unowned input or required scope growth. Preserve the working baseline. |
-| Exit Criteria | Record ownership, alternatives, checks and coverage limits for S6. Require final dual publication and Full. |
-| Original Owner Request | Execute T500 through closure with final Large delivery. |
-| Similar-Issue Sweep | Include indirect lookups, exports by ordinal, embedded identifiers, register protocols, version tests, file and environment assumptions. |
-
-
-## S1 Closure Record
-
-[Decisions and coverage](../etc/evidence/t500-audit.md) for S1. No product changes.
-
-## S2 Closure Record
-
-[Decisions and coverage](../etc/evidence/t500-audit.md) for S2. No product changes.
-
-## S3 Closure Record
-
-[Decisions and coverage](../etc/evidence/t500-audit.md) for S3. No product changes.
-
-## S4 Closure Record
-
-[Decisions and coverage](../etc/evidence/t500-audit.md) for S4. No product changes.
-
-## S5 Closure Record
-
-[Decisions and coverage](../etc/evidence/t500-audit.md) for S5. No product changes.
+**No active M/T/S packet.** [T500](../history/m0-t500-closure.md)
+closed after S6. See the [Queue](QUEUE.md) for the remaining candidate.
 
 ## Previous closures
 
@@ -90,7 +46,7 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-B29125FB-C070-4B22-88B1-340EB7A3BBA0 ([T499 Full](../etc/evidence/t499-closure-results.json),
+B5AB2EDD-0A52-4DAD-9F8E-78EBD65CC62F ([T500 Full](../etc/evidence/t500-results.json),
 1078 unit runs, Full 38/38, zero production files since Full).
 Historical T497 package was
 78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),
@@ -150,6 +106,8 @@ The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
 is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
+
+- [T500](../history/m0-t500-closure.md) Host, addon and guest dependency review.
 
 - [T499](../history/m0-t499-closure.md) File access performance, DOS boot sectors and XP-first mirror review.
 

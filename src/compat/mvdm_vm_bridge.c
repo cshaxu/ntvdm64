@@ -67,10 +67,6 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     case 15:
         result->status = high ? ERROR_INVALID_PARAMETER : mvdm_vm_ingress_register(low);
         break;
-    case 16:
-        result->status = mvdm_vm_input_key_bop(mvdm_softpc_exit_rundown,
-            vm, low, high);
-        break;
     case 17:
         result->status = mvdm_vm_input_bios_key_bop(mvdm_softpc_exit_rundown,
             vm, low, high);

@@ -27,7 +27,7 @@ No exhaustive disassembly of indirect guest calls or third-party payloads.
 
 Parsed named PE exports with their ordinal tables for all 13 images. The
 inventory records counts and SHA256 of sorted compact JSON name-to-ordinal
-maps. Crossed worker lookups in both addon DLLs with strings in their
+maps. Crossed worker lookups in all three addon VDDs with strings in their
 released binaries and actual exported ordinals. Scanned released 386 files
 for immediate EAX signature, ECX operation and C4 C4 B1. Cross-checked
 assembly macros, comments, binding slots and test-only observer dispatch.
@@ -110,7 +110,7 @@ No public export or driver rebuild. Baseline checks as in S2.
 
 ## S4 VDD interfaces
 
-Eight W9XFAT and twenty W9XLFN named worker lookups all match the released
+Eight W9XFAT, twenty W9XLFN and three W9XTIMER named worker lookups all match the released
 PE and addon strings. No other production consumer of the six new names
 was found. W9XLFN resolves them at DLL attach because BOP58 registration
 alone does not enforce initialization carry. Removing any one prevents
@@ -141,6 +141,14 @@ The Full guest LFN fixture is separate from installed Win16 Setup.
 No new claim of live Win16 Setup, arbitrary vendor VDD or cross-PSP
 fault injection.
 
+Final reverse sweep added W9XTIMER. Its BOP58 operations use XP
+RegisterModule, dispatch and unregister. DLL attach resolves setEAX,
+setEDX and setCF (240, 245, 229). QPC lifetime and timer conversion
+belong to the addon. No timer-specific host API. W9XCORE uses BOP52
+service 05h only after XMS reports unsupported. The addon converts the
+configured extended memory bound and orders the free counts. The XP
+XMS dispatcher stays generic. No mirrored timer or XMS changes.
+
 ## S5 redirector and negative controls
 
 WINNT/SYSTEM32/REDIR.EXE in the archive is 3338 bytes, SHA256
@@ -167,3 +175,37 @@ native saved environment. The drive-root separator rule follows module
 lookup for any projected root. No addon filename or guest release switch.
 Original NIDDB names found in virtual.h and virtual.c describe an XP
 protocol, independent of the new signature. No changes to these controls.
+
+## S6 joint review
+
+- Architecture. Retired only the private, pretranslated 32-byte keyboard
+  selector. Real keyboard ingress is 17. The production switch and default
+  error route handle all requests. No new protocol, alias or fallback.
+- Complexity. Removed one switch arm, descriptor validation and a second
+  token search from production. The diagnostic sender is file-local.
+- Defensive code. No guard for the retired selector. It follows the same
+  unknown-operation path as other unsupported requests after privilege
+  checks. BIOS input validation, key pairing and queue limits remain.
+- File organization. No new production files. The diagnostic stimulus
+  now lives beside interactive_input in host-continuation.c. Its real
+  mode still forwards the entire 16 through 19 range to the worker.
+- Size. Production +0/-51 in three Compat files, tests +41/-56 in two
+  C files. XP and non-MVDM mirror delta 0 files, 0 points, +0/-0.
+  382 named exports including 323 worker exports match by name and
+  ordinal before and after. Release restamping changes all 13 files.
+  Only ntvdm.exe has a different input digest.
+- Measurement. No shipping request used the removed branch. No throughput
+  claim. Compare gate and unit timings in the final receipt only as test
+  costs. Focused executor CTest elapsed 0.21 s x86 and 0.14 s x64.
+
+The first local build command selected a CTest subdirectory without a
+Ninja graph. Reissued from the profile root. Before editing production,
+the updated x86 executor test failed the unsupported-selector assertion
+at line 785. After the change x86 and x64 passed. The test sends real
+seven-DWORD BIOS descriptors through the production handler for wrong VM,
+wrong token, concurrent commands, closing, finishing and removed jobs.
+An unknown VM now exercises the handler's job lookup (not found). The old
+translated helper's null-VM parameter rejection was private to that helper.
+The normal BIOS suite continues to check invalid spans, release identity,
+overflow, modifier transitions, copying and queue ownership. The negative
+16 test checks ring-zero refusal, nonprivileged denial and no queued event.

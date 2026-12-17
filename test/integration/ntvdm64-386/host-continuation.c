@@ -306,6 +306,21 @@ int test_xtrn2phy(uint32_t address, uint8_t access, uint32_t *physical)
     return result;
 }
 
+static DWORD interactive_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token,
+    const KEY_EVENT_RECORD *key)
+{
+    mvdm_vm_input_job *job;
+    DWORD error = ERROR_NOT_FOUND;
+    if (!owner || !vm || !key) return ERROR_INVALID_PARAMETER;
+    AcquireSRWLockShared(&owner->lock);
+    for (job = owner->jobs; job && job->token != token; job = job->next) {}
+    if (owner->closing) error = ERROR_OPERATION_ABORTED;
+    else if (job && job->vm == vm && job->input)
+        error = job->finishing ? ERROR_OPERATION_ABORTED : mvdm_vm_input_key(job->input, key);
+    ReleaseSRWLockShared(&owner->lock);
+    return error;
+}
+
 /* Deterministic provider-boundary stimulus, not a physical guest keyboard
  * translation claim. The interactive COMSPEC must really consume and execute
  * this line; no process completion or exit code is substituted. */
@@ -339,10 +354,10 @@ static DWORD interactive_input(mvdm_vm_executor *executor, uint32_t vm, uint64_t
         }
         key.wVirtualScanCode = (WORD)MapVirtualKeyW(key.wVirtualKeyCode, MAPVK_VK_TO_VSC);
         key.uChar.UnicodeChar = (WCHAR)line[i];
-        error = mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
+        error = interactive_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
         if (error) return error;
         key.bKeyDown = FALSE;
-        error = mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
+        error = interactive_send_key(mvdm_vm_executor_rundown(executor), vm, token, &key);
         if (error) return error;
     }
     return ERROR_SUCCESS;

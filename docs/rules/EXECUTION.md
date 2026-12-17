@@ -15,6 +15,12 @@ failed tests prevent claiming delivery complete.
 
 ## Publication destination boundary
 
+Owner clarification 2026-12-16. Default to both host destinations.
+Only when the installed host set is in use may the delivery publish to
+`assets/release` alone. In that case leave the installed set and manifest
+intact, record the occupied target and report the single destination.
+A build, validation or other deployment error does not grant this exception.
+
 Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
 publication target. Do not publish or copy project `src/addon` products or
 `tools` packages into it, including SYSTEM32, a packages directory, or nested

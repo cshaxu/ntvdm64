@@ -1,10 +1,12 @@
 # T500 host dependencies on addons and guest payloads
 
-The [admitted proposal](../../proposals/proposal-host-addon-guest-coupling-001.md)
+The [admitted proposal](../../history/m0-t500-proposal-host-addon-guest-coupling-001.md)
 sets scope and acceptance. Only [Current](../../states/CURRENT.md) activates
 a stage. Main owns integration. Reuse matching evidence from
 [T499](../../history/m0-t499-closure.md). Supply the final dependency map to
 the [whole-system review](../../proposals/proposal-whole-system-architecture-performance-001.md).
+
+[Final decisions](../evidence/t500-audit.md) and [delivery](../../history/m0-t500-closure.md).
 
 ## Admission at a02193d2e
 
@@ -21,8 +23,8 @@ cannot establish the product selection.
 Matched 13 host members at each release location, both manifests, 14
 addon driver entries, 12 utilities, the ZIP digest and 72 guest file
 records. Those checks establish identity only. The initial leads below
-were rechecked in source. Complete dependency classification and runtime
-proof remain open.
+were rechecked in source. At admission, dependency classification and runtime
+proof were open.
 
 ## Sequence and decision gates
 

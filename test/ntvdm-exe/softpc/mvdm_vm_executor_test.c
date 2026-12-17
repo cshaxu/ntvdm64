@@ -771,60 +771,25 @@ static ntvdm_vm_text *executor_text(void)
 }
 static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
 {
-    uint32_t descriptor[8] = {(uint32_t)token, (uint32_t)(token >> 32),
-        1, 3, 'A', 0x1e, 'a', SHIFT_PRESSED};
     mvdm_vm_bridge_result bridge;
     console_io_input received[4];
     console_io_request q = {0}; console_io_reply r = {0};
     frontend_base_result result = {0}; ntvdm_vm_cancel cancel = {0};
     BOOL pending;
     unsigned i;
-    memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 1, &bridge));
+    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 17, 0, 28, 1, 1, &bridge));
     CHECK(bridge.status == ERROR_NOT_READY);
     mvdm_softpc_exit_rundown = mvdm_vm_executor_rundown(executor);
+    /* The retired translated-event selector must not consume guest input. */
+    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 1, &bridge));
+    CHECK(bridge.status == ERROR_INVALID_FUNCTION);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 0, &bridge));
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 2, 1, &bridge));
-    CHECK(bridge.status == ERROR_NOT_FOUND);
-    CHECK(mvdm_vm_input_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 31) == ERROR_INVALID_PARAMETER);
-    CHECK(mvdm_vm_input_key_bop(mvdm_vm_executor_rundown(executor), 1, 250, 32) == ERROR_INVALID_ADDRESS);
-    for (i = 2; i <= 6; ++i) {
-        uint32_t saved = descriptor[i];
-        descriptor[i] = UINT32_MAX;
-        memcpy(guest_memory, descriptor, sizeof(descriptor));
-        CHECK(mvdm_vm_input_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 32) == ERROR_INVALID_DATA);
-        descriptor[i] = saved;
-    }
-    descriptor[3] = 0;
-    memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_input_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 32) == ERROR_INVALID_DATA);
     CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
     CHECK(!mvdm_vm_io_operations.input_pending(executor_input[2], &pending) && !pending);
-    descriptor[3] = 3;
-    memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 16, 0, 32, 1, 1, &bridge));
-    CHECK(!bridge.status);
-    descriptor[2] = 0; descriptor[3] = 1;
-    memcpy(guest_memory, descriptor, sizeof(descriptor));
-    CHECK(!mvdm_vm_input_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 32));
-    memset(guest_memory, 0xff, sizeof(guest_memory)); /* No retained guest alias. */
-    q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 2;
     r.data = (uint8_t *)received;
-    CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
-    CHECK(r.result && r.state.count == 2 && r.bytes == 2 * sizeof(received[0]));
-    CHECK(received[0].key_down == 1 && received[0].repeat == 3);
-    CHECK(received[1].key_down == 0 && received[1].repeat == 1);
-    for (i = 0; i < 2; ++i) {
-        CHECK(received[i].type == KEY_EVENT && received[i].virtual_key == 'A');
-        CHECK(received[i].scan == 0x1e && received[i].character == 'a');
-        CHECK(received[i].control == SHIFT_PRESSED);
-        CHECK(!received[i].receipt_low && !received[i].receipt_high);
-    }
-    CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
-    CHECK(!mvdm_vm_io_operations.input_pending(executor_input[2], &pending) && !pending);
     {
-        uint32_t mouse[7] = {descriptor[0], descriptor[1], 3, 1, 4, 9, 3};
+        uint32_t mouse[7] = {(uint32_t)token, (uint32_t)(token >> 32), 3, 1, 4, 9, 3};
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 2, 0, 28) == ERROR_NOT_FOUND);
         CHECK(mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 24) == ERROR_INVALID_PARAMETER);
@@ -995,6 +960,13 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
     }
     mvdm_softpc_exit_rundown = NULL;
 }
+static DWORD executor_send_make(mvdm_vm_executor *executor, uint32_t vm, uint64_t token)
+{
+    uint32_t bios[7] = {(uint32_t)token, (uint32_t)(token >> 32), 0x1e, 1, 0x1e61, 0, 0};
+    memcpy(guest_memory, bios, sizeof(bios));
+    return mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), vm, 0, sizeof(bios));
+}
+
 static void executor_tests(void)
 {
     mvdm_vm_executor *executor;
@@ -1002,9 +974,7 @@ static void executor_tests(void)
     uint64_t first, second, rejected;
     WORD irq;
     HANDLE closing;
-    KEY_EVENT_RECORD key = {0};
     mvdm_vm_completion completion;
-    key.wRepeatCount = 1; key.bKeyDown = TRUE; key.wVirtualKeyCode = 'A';
     executor_started = CreateSemaphoreW(NULL, 0, 2, NULL);
     executor_release = CreateEventW(NULL, TRUE, FALSE, NULL);
     executor_retiring = CreateEventW(NULL, TRUE, FALSE, NULL);
@@ -1026,19 +996,19 @@ static void executor_tests(void)
         executor_text(), &second));
     CHECK(WaitForSingleObject(executor_started, 10000) == WAIT_OBJECT_0);
     executor_input_bop_tests(executor, first);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 0, first, &key) == ERROR_INVALID_PARAMETER);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 2, first, &key) == ERROR_NOT_FOUND);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, second, &key) == ERROR_NOT_FOUND);
-    CHECK(first != second && !mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, first, &key));
-    CHECK(!mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 2, second, &key));
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, UINT64_MAX, &key) == ERROR_NOT_FOUND);
+    CHECK(executor_send_make(executor, 0, first) == ERROR_NOT_FOUND);
+    CHECK(executor_send_make(executor, 2, first) == ERROR_NOT_FOUND);
+    CHECK(executor_send_make(executor, 1, second) == ERROR_NOT_FOUND);
+    CHECK(first != second && !executor_send_make(executor, 1, first));
+    CHECK(!executor_send_make(executor, 2, second));
+    CHECK(executor_send_make(executor, 1, UINT64_MAX) == ERROR_NOT_FOUND);
     /* Close cancels both commands but cannot return before broker retirement
      * joins their callbacks. No timeout/sleep drives the production protocol. */
     executor_hold_retirement = TRUE;
     closing = CreateThread(NULL, 0, close_executor, executor, 0, NULL);
     CHECK(closing && WaitForSingleObject(executor_retiring, 10000) == WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(closing, 0) == WAIT_TIMEOUT);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, first, &key) == ERROR_OPERATION_ABORTED);
+    CHECK(executor_send_make(executor, 1, first) == ERROR_OPERATION_ABORTED);
     CHECK(mvdm_vm_executor_submit(executor, 1, (ntvdm_command_launch *)1,
         retained, &rejected) == ERROR_OPERATION_ABORTED && !rejected);
     CHECK(!executor_freed && !executor_retired);
@@ -1066,13 +1036,13 @@ static void executor_tests(void)
         executor_text(), &first));
     CHECK(WaitForSingleObject(executor_retiring, 10000) == WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(application_published, 0) == WAIT_TIMEOUT);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, first, &key) == ERROR_OPERATION_ABORTED);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 2, first, &key) == ERROR_NOT_FOUND);
+    CHECK(executor_send_make(executor, 1, first) == ERROR_OPERATION_ABORTED);
+    CHECK(executor_send_make(executor, 2, first) == ERROR_NOT_FOUND);
     CHECK(SetEvent(executor_retire_release));
     CHECK(WaitForSingleObject(application_published, 10000) == WAIT_OBJECT_0);
     CHECK(!mvdm_vm_continuation_consume(first, 1, &completion));
     CHECK(!completion.error && completion.exit_code == 1);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, first, &key) == ERROR_NOT_FOUND);
+    CHECK(executor_send_make(executor, 1, first) == ERROR_NOT_FOUND);
     mvdm_vm_executor_destroy(executor);
     CHECK(executor_freed == 3 && executor_retired == 3);
     executor_hold_retirement = FALSE;
@@ -1237,11 +1207,11 @@ static void executor_reuse_tests(void)
     CHECK(!mvdm_vm_executor_submit(executor, 1, (ntvdm_command_launch *)1,
         executor_text(), &new_token));
     CHECK(new_token != old_token);
-    CHECK(mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, old_token, &key) == ERROR_OPERATION_ABORTED);
+    CHECK(executor_send_make(executor, 1, old_token) == ERROR_OPERATION_ABORTED);
     CHECK(WaitForSingleObject(executor_started, 0) == WAIT_TIMEOUT);
     CHECK(SetEvent(executor_retire_release));
     CHECK(WaitForSingleObject(executor_started, 10000) == WAIT_OBJECT_0);
-    CHECK(!mvdm_vm_input_send_key(mvdm_vm_executor_rundown(executor), 1, new_token, &key));
+    CHECK(!executor_send_make(executor, 1, new_token));
     CHECK(SetEvent(executor_release));
     CHECK(WaitForSingleObject(application_published, 10000) == WAIT_OBJECT_0);
     CHECK(mvdm_vm_continuation_consume(old_token, 1, &completion) == ERROR_NOT_FOUND);

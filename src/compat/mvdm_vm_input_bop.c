@@ -2,44 +2,6 @@
 #include "include/mvdm_vm_input.h"
 #include "include/guest_memory_access.h"
 
-DWORD mvdm_vm_input_send_key(mvdm_vm_rundown *owner, uint32_t vm, uint64_t token,
-    const KEY_EVENT_RECORD *key)
-{
-    mvdm_vm_input_job *job;
-    DWORD error = ERROR_NOT_FOUND;
-    if (!owner || !vm || !key) return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockShared(&owner->lock);
-    for (job = owner->jobs; job && job->token != token; job = job->next) {}
-    if (owner->closing) error = ERROR_OPERATION_ABORTED;
-    else if (job && job->vm == vm && job->input)
-        error = job->finishing ? ERROR_OPERATION_ABORTED : mvdm_vm_input_key(job->input, key);
-    ReleaseSRWLockShared(&owner->lock);
-    return error;
-}
-
-DWORD mvdm_vm_input_key_bop(mvdm_vm_rundown *owner, uint32_t vm,
-    uint32_t address, uint32_t extent)
-{
-    uint32_t descriptor[8];
-    KEY_EVENT_RECORD key = {0};
-    uint64_t token;
-    if (!owner) return ERROR_NOT_READY;
-    if (extent != sizeof(descriptor)) return ERROR_INVALID_PARAMETER;
-    if (!mvdm_cpu_access_current()->copy_memory_from(address, (uint8_t *)descriptor,
-        sizeof(descriptor))) return ERROR_INVALID_ADDRESS;
-    if (descriptor[2] > 1 || !descriptor[3] || descriptor[3] > UINT16_MAX ||
-        descriptor[4] > UINT16_MAX || descriptor[5] > UINT16_MAX ||
-        descriptor[6] > UINT16_MAX) return ERROR_INVALID_DATA;
-    token = ((uint64_t)descriptor[1] << 32) | descriptor[0];
-    key.bKeyDown = (BOOL)descriptor[2];
-    key.wRepeatCount = (WORD)descriptor[3];
-    key.wVirtualKeyCode = (WORD)descriptor[4];
-    key.wVirtualScanCode = (WORD)descriptor[5];
-    key.uChar.UnicodeChar = (WCHAR)descriptor[6];
-    key.dwControlKeyState = descriptor[7];
-    return mvdm_vm_input_send_key(owner, vm, token, &key);
-}
-
 /* Original BIOS character conversion; physical identity and current BIOS
  * modifier state come from the same guest VM, not the host foreground state. */
 static WORD bios_modifier(uint32_t physical)

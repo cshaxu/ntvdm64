@@ -1,8 +1,8 @@
 # Host dependencies on addons and guest payloads
 
-Admitted as T500 on main. See [Current](../states/CURRENT.md) and
+Closed as T500 on main. See [Current](../states/CURRENT.md) and
 the [six-stage sequence](../etc/operations/t500-host-coupling.md).
-This review precedes the [whole-system review](proposal-whole-system-architecture-performance-001.md).
+This review precedes the [whole-system review](../proposals/proposal-whole-system-architecture-performance-001.md).
 Pass its findings to that review for reuse where the inputs still match.
 
 ## Objective

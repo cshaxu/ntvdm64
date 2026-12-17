@@ -202,8 +202,9 @@ interposes CmdDispatch in the test-only nt_bop object. Supply the resulting
 `test\integration\setup\stage-system32.cmd -DiagnosticNtvdm` with the usual package inputs.
 The staging command preserves the link map and generates a coherent manifest
 in the disposable test package. In RealCommand mode, command admission
-and input BOP16--18 delegate to production; old keyboard diagnostics cannot
-return fabricated success for these requests.
+and input operations 16 through 19 delegate to production. Operation 16
+returns invalid function. MLTITASK sends BIOS records with operation 17.
+The observer's translated command stimulus stays local to the fixture.
 
 Compile test/integration/observation/win31_vm_unread_input_child.c as an ordinary native
 CUI test executable. Use the Node identity runner with `--continuation`,
@@ -290,6 +291,14 @@ closure. This is synthetic guest input; it does not prove physical Raw Input,
 VM identities or normal Win95 shutdown. Do not combine it with `--mouse-menu`.
 Add `--read-write-witness` to seed both files with distinct existing text and
 verify that the saved results contain the original text and the new edits.
+
+The legacy dual-editor diagnostic counts two host admissions and two
+application screen traces. With direct DOS re-entry, EDIT.COM stays in
+its DOS VM and can never supply the second host trace. Waiting for
+EDITORS.BIN to reach two in that configuration can time out even when
+both commands were dispatched. Use the production USER witness above
+for file contents and menu actions. Keep the diagnostic counts separate
+from production acceptance.
 
 For the Win31 dual editor witness, run `node test/integration/ntvdm64-386/verify-win31-editors.mjs` with
 `--package-root` (a staged VM-continuation diagnostic package), `--interrupt-observer`, `--observer`,

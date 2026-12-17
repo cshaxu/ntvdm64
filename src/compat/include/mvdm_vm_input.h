@@ -33,15 +33,6 @@ DWORD mvdm_vm_input_mouse(mvdm_vm_input *, const MOUSE_EVENT_RECORD *);
 /* After all producers and callbacks join, transfer unread records to the VM. */
 DWORD mvdm_vm_input_return(mvdm_vm_input *, uint32_t vm, uint64_t generation);
 
-/* A translated guest event, scoped to the submitting VM and exact live token.
- * The I/O owner also checks continuation invalidation before enqueueing. */
-DWORD mvdm_vm_input_send_key(mvdm_vm_rundown *, uint32_t vm, uint64_t token,
-    const KEY_EVENT_RECORD *);
-/* CPU-only BOP input: eight DWORDs (token low/high, down, repeat, virtual key,
- * scan, Unicode character, control state). Copy before enqueue; never retain
- * guest memory. Failure means the producer still owns the event. */
-DWORD mvdm_vm_input_key_bop(mvdm_vm_rundown *, uint32_t vm,
-    uint32_t address, uint32_t extent);
 /* CPU-only seven-DWORD descriptor: token low/high, physical scan (bit7=E0),
  * kind (0 release, 1 make, 2 BIOS-only character), BIOS scan/OEM word,
  * BIOS417/418, BIOS496. Kind2 has physical0 and a nonzero scanless OEM byte;

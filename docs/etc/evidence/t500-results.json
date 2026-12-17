@@ -1,0 +1,385 @@
+{
+  "parent": "86b6fd3325efdf687b6dd83cff779312f9de3201",
+  "testedInputs": {
+    "src/compat/include/mvdm_vm_input.h": "80a88d2d8fe1f633ce2ffeb7da19debcc8ae65bdb501e9e6241f5d9d410f231e",
+    "src/compat/mvdm_vm_bridge.c": "00dc179cd7f0d384d5540c361aa77dc09991e15bb226902030e008750237a84f",
+    "src/compat/mvdm_vm_input_bop.c": "268a72d9783dc8aa2197da8f29387f0c76b703f59899a18d2d54f903ee8a60e6",
+    "test/integration/ntvdm64-386/host-continuation.c": "fd95cec70da61436c9a92c019e91b2427b85d555c6ae904a9d0908344f4c3aa8",
+    "test/ntvdm-exe/softpc/mvdm_vm_executor_test.c": "48f8d1368d27fa36d5399ff051c9a5f817abb988fd46c1df5ae0da18536fc8df"
+  },
+  "hostPackage": "B5AB2EDD-0A52-4DAD-9F8E-78EBD65CC62F",
+  "manifestSha256": "44b36ccde37347baf150d2f2afa699d37058541773f47f1b422decf2386468e9",
+  "changedHostInputs": [
+    "ntvdm.exe"
+  ],
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "unitTimes": {
+    "preparationMs": 2130,
+    "buildMs": 233172,
+    "executionMs": 126754,
+    "elapsedMs": 284510
+  },
+  "unitRuns": 1078,
+  "outsideSelection": 216,
+  "targetedUnitCounts": {
+    "ntvdm-vm-executor": 4,
+    "mvdm-vm-ingress": 4,
+    "mvdm-vm-notification": 4,
+    "w9xlfn-vdd-request": 1,
+    "insignia-instructions": 1,
+    "mltitask-instructions": 1,
+    "lfncmp-instructions": 1
+  },
+  "cpuBuilds": {
+    "spc386": {
+      "ninjaSha256": "EDAE6265E40C9D0D5BE6112F10ED382115715B6D5F121B8458529258756D597E",
+      "selected": [
+        "/DSPC386"
+      ]
+    },
+    "spc486": {
+      "ninjaSha256": "CB95DF9EF402EA824682081840CECA3879C720AC4E4F7F45F65FAE199A7A9C88",
+      "selected": [
+        "/DSPC386",
+        "/DSPC486"
+      ]
+    }
+  },
+  "installedRoots": [
+    "O:/W30",
+    "O:/W31",
+    "O:/W95C/WINDOWS",
+    "O:/W98C/WINDOWS",
+    "O:/WMEC/WINDOWS"
+  ],
+  "gates": {
+    "unit-tests": 284851,
+    "guest-media": 16896,
+    "console-input-batch": 9073,
+    "ntvdm-export-ordinals": 657,
+    "native-monitor": 14276,
+    "rpc": 22882,
+    "ntvdmd-live": 28649,
+    "native-gui": 12325,
+    "version-negatives": 2085,
+    "strict-dir": 12344,
+    "guest-audio": 56797,
+    "wow-frontiers": 68690,
+    "dos-install-drivers": 55448,
+    "modern-edit-return": 47243,
+    "dos-redirector-netapi": 23100,
+    "win30-enhanced": 115239,
+    "Console-17": 53841,
+    "dos-vdd-devices": 25060,
+    "cooked-return": 40546,
+    "rapid-relaunch": 5461,
+    "patch-relocation": 15880,
+    "interactive-relaunch": 8509,
+    "Window-17": 49661,
+    "session-isolation": 11237,
+    "retirement-wiring": 9309,
+    "win31-desktop-audio": 128280,
+    "keyb-tsr-exit": 8569,
+    "mixed-batch-hooks": 30016,
+    "nested-window-handoff": 8619,
+    "win31-standard": 83149,
+    "wow-native-launch": 20050,
+    "dos4gw-nesticle": 28254,
+    "wow-sol-options": 20222,
+    "w9xcore-sys-version": 116260,
+    "w9xcore-sys-xms": 34749,
+    "win95-desktop-audio": 222183,
+    "w9xfat": 204725,
+    "guest-lfn": 19055
+  },
+  "fullElapsedMs": 910758,
+  "fullRetries": 0,
+  "fullReceiptSha256": "d00d23339bfc638575abffa467aa0eac77e960da532340fa9c81046c0b3cc460",
+  "unitReceiptSha256": "1febb67b1b856cf6000da33cf0ac9301a74568b3596248de410ce10aebb815ff",
+  "asyncResults": [
+    {
+      "name": "async",
+      "result": {
+        "pid": 11876,
+        "exit": 0,
+        "started": "2026-12-17T04:43:04.011Z",
+        "finished": "2026-12-17T04:43:08.004Z"
+      },
+      "probeSha256": "335974893DBB83CB73BA1578C23F362D0FE802623E56403A497ABBA39E984794",
+      "terminalSha256": "4C77CDD8997C2CF4B7076D6E54C364CECC00C50B2060D025FC0D6F5DA05B41AC",
+      "bodyMs": 3994,
+      "resetMs": 257
+    },
+    {
+      "name": "async-write",
+      "result": {
+        "pid": 17836,
+        "exit": 0,
+        "started": "2026-12-17T04:43:08.271Z",
+        "finished": "2026-12-17T04:43:11.042Z"
+      },
+      "probeSha256": "5A18A24184068C66991ABAA36331B072A172797C36515044375D7BA33F3A54D5",
+      "terminalSha256": "4C77CDD8997C2CF4B7076D6E54C364CECC00C50B2060D025FC0D6F5DA05B41AC",
+      "bodyMs": 2771,
+      "resetMs": 163
+    }
+  ],
+  "selectedExports": 382,
+  "win9x": {
+    "W95C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 0
+      },
+      "requests": 16,
+      "successes": 13,
+      "receiptSha256": "802B1415BEE59E2273E395060458DBD00C729CCB8F1A55B8EDDD15A2FD25CFF8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "A2CF29733F8B3C0D33DADD9D0F2A89C93D6CF3C975DF9FEE0AC301A9111D8886"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B"
+    },
+    "W98C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 10
+      },
+      "requests": 21,
+      "successes": 18,
+      "receiptSha256": "0BD77FC0F70BACD280B613F0CBB04960CCFF81AF8F429D38972C609BB7A5DEE8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "A2CF29733F8B3C0D33DADD9D0F2A89C93D6CF3C975DF9FEE0AC301A9111D8886"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B"
+    },
+    "WMEC": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 90
+      },
+      "requests": 21,
+      "successes": 18,
+      "receiptSha256": "5A1619836B061A718FDEBA67DDC8902D86DD8EDCE446CC045155585ACBC184F8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "A2CF29733F8B3C0D33DADD9D0F2A89C93D6CF3C975DF9FEE0AC301A9111D8886"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B"
+    }
+  },
+  "privateDesktopParent": [
+    "20132",
+    "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+    "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+  ],
+  "isolatedStages": {
+    "async": {
+      "package": "D1D683C6-8B6C-4A11-956C-1831DC9399A1",
+      "matchingInputHashes": 13,
+      "manifest": "c3838c93156cdf39a0235b96ddc373220e6d007c78f9440d206d2ef0a568d13f"
+    },
+    "W95C": {
+      "package": "CB474C8D-7A70-4CBB-8DDE-755B1CDC568D",
+      "matchingInputHashes": 13,
+      "manifest": "38a9d906de32ed2807100ec8797849757c62c64f3bb2c21cc21f62d30e0812bd"
+    },
+    "W98C": {
+      "package": "19573AB2-DD98-4EBB-ADCC-10BDEB4DC2A8",
+      "matchingInputHashes": 13,
+      "manifest": "5c3c68db0957842cd6d4b0bc715990a0c1cb199fc00fc9bb70f9bcf484411a89"
+    },
+    "WMEC": {
+      "package": "DACA1B93-75D5-4BC5-9526-AD6F97C9A841",
+      "matchingInputHashes": 13,
+      "manifest": "bc5ce2d78cd110b671009ffc35bf9adbddef93f353250f9dbcd7e751005e0cd5"
+    }
+  },
+  "scripts": {
+    "tools/audit/Invoke-ProductVerification.mjs": "d50d263f8685dd8fd19494caaef58b2a2a7f7959f56c77771c79d9a7ce8eeaf6",
+    "test/integration/verify-redirector-guest.mjs": "8c4c7e99920d5f2d4127a02d2619d5730bec8181a2c5bc7acfd2697cde219737",
+    "test/integration/lfncmp95/verify-win9x-api.mjs": "0944639d44612e233c85127f78dc8411c451e24453c9443601305d942f3ea787",
+    "test/integration/ntvdm64-386/verify-win31-editors.mjs": "32984ed64786ddd7286bd16b4c525e23b4778b57be6ce904c19bf20f57c94aa1",
+    "test/integration/ntvdm64-386/verify-win95-editors.mjs": "4de11fb52ed7323dfe6b2a0519e141af10f21124fbe7c7979e51fa64f9776948"
+  },
+  "diagnostics": {
+    "editor": {
+      "commandAdmit": 1,
+      "commandConsume": 0,
+      "cmdDispatch08": 1,
+      "screens": 1,
+      "marker": {
+        "EDITORS.BIN": 1,
+        "READERS.BIN": 2
+      },
+      "outcome": "timeout",
+      "traceSHA256": "714eaede0694fcc46065cec6ead5019a63311dbac723014ace19086353a182ec",
+      "reason": "Only the native command publishes an application screen. The legacy observer waits for two."
+    },
+    "editor95": {
+      "commandAdmit": 1,
+      "commandConsume": 0,
+      "cmdDispatch08": 1,
+      "screens": 1,
+      "marker": {
+        "EDITORS.BIN": 1,
+        "READERS.BIN": 2
+      },
+      "outcome": "timeout",
+      "traceSHA256": "406917549068b6cee0e51904a6028615d78ab27f9b4134e6637532efe5492394",
+      "reason": "Only the native command publishes an application screen. The legacy observer waits for two."
+    }
+  },
+  "diagnosticWorker": "f2710a7b9464bccdfd7a4a836964d4c483b6eea63144b316dde5fbcf51393e11",
+  "live": {
+    "live31": {
+      "family": "Win31",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": false,
+      "observerExit": "0x00000000",
+      "normalShutdownProved": false,
+      "package": "13E89BA5-C14F-4866-865B-B6F87FC0B36B",
+      "matchingInputHashes": 13,
+      "saved": [
+        "aaa",
+        "bbb"
+      ],
+      "clicks": 6
+    },
+    "wel95": {
+      "family": "Win95",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": false,
+      "observerExit": "0x00000001",
+      "normalShutdownProved": false,
+      "package": "C3BE6978-E7C9-4863-8C54-C11082D8346F",
+      "matchingInputHashes": 13,
+      "saved": [
+        "aaa",
+        "bbb"
+      ],
+      "clicks": 6
+    }
+  },
+  "runnerParents": {
+    "editor-parent.txt": [
+      "25120",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ],
+    "editor95-parent.txt": [
+      "21888",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ],
+    "live-parent.txt": [
+      "2012",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ],
+    "live95-parent.txt": [
+      "31860",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ],
+    "prior-parent.txt": [
+      "27264",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ],
+    "welcome-parent.txt": [
+      "17752",
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe",
+      "Mandatory Label\\Medium Mandatory Level                        Label            S-1-16-8192"
+    ]
+  },
+  "win95Timeouts": {
+    "live95prior": {
+      "source": "B29125FB-C070-4B22-88B1-340EB7A3BBA0",
+      "stage": "F82A69DA-3A5B-4A1E-AE70-814A31431FD8",
+      "packageInputsMatched": 13,
+      "observed": {
+        "observed-A.TXT": 0,
+        "observed-B.TXT": 0
+      },
+      "originalUnchanged": true,
+      "ready": true
+    },
+    "live95": {
+      "source": "B5AB2EDD-0A52-4DAD-9F8E-78EBD65CC62F",
+      "stage": "629F8B79-A603-4C92-A522-C950A73BE559",
+      "packageInputsMatched": 13,
+      "observed": {
+        "observed-A.TXT": 0,
+        "observed-B.TXT": 0
+      },
+      "originalUnchanged": true,
+      "ready": true
+    }
+  },
+  "win95Control": "Only exact Welcome caption bbb6d3ad enabled in wel95"
+}

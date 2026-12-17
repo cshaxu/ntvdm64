@@ -324,6 +324,11 @@
       "ntvdm_lfn_directory": 317,
       "ntvdm_lfn_subst": 322,
       "ntvdm_lfn_short_name": 321
+    },
+    "w9xtimer": {
+      "setEAX": 240,
+      "setEDX": 245,
+      "setCF": 229
     }
   },
   "signedImmediateCalls": {
