@@ -2,7 +2,9 @@
 
 ## Current Work
 
-**T500 S16 closed. No active S.** T500 remains open for owner review.
+**T500 S17 closed. No active S.** T500 remains open for owner review.
+[DOS service regressions](../etc/evidence/t500-s17.md) cover environment
+transfer, replay and handle allocation, lookup and release.
 [Windows 95 environment repair](../history/m0-t500-s16-closure.md) and
 [verification](../etc/evidence/t500-s16-results.json) cover the VMM overwrite.
 Other intermittent editor symptoms have no proven common cause. The
