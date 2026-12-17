@@ -140,3 +140,30 @@ Win32 observations on 95, 98 and Me. Repeat with the final host.
 The Full guest LFN fixture is separate from installed Win16 Setup.
 No new claim of live Win16 Setup, arbitrary vendor VDD or cross-PSP
 fault injection.
+
+## S5 redirector and negative controls
+
+WINNT/SYSTEM32/REDIR.EXE in the archive is 3338 bytes, SHA256
+8ecf05026ec3b12b93a0809040e45a43902b16f4a392305be21b2a8417850126.
+Offsets 3127 and 3143 contain B8 73 35 CD 21 and B8 73 25 CD 21,
+getting and setting INT 73h. The equivalent 72h sequences are absent.
+XP SP1 inc/vdmredir.h selects slave 2, NEC master 5. Keep X00338
+(slave 3, one replaced line), leave NEC unchanged. vrnmpipe.c queues
+VrNmPipeInterrupt and vrinit.c raises the PIC line. Correct pipe data
+alone cannot prove guest notification. [Paired control](t485-s1/h032.md)
+observed PONG without completion on the mismatched line. Restoring 2
+would require a different guest. No detection code or second route.
+
+Ran the cached async publication (28 assertions each), async contract,
+guest copy and lifecycle fixtures on both x86 and x64. All eight passed,
+including partial reads, write completion, publication errors, cancelled
+and stale owners, lease release and DOS cleanup. CTest in compat-tests
+had no matching redirector tests. These were direct fixture runs.
+Full selects netapi only. Require separate async and async-write on the
+final package. No new live forced-disconnect or NEC claim.
+
+guest_environment.c projects SYSTEMROOT for the guest and keeps the
+native saved environment. The drive-root separator rule follows module
+lookup for any projected root. No addon filename or guest release switch.
+Original NIDDB names found in virtual.h and virtual.c describe an XP
+protocol, independent of the new signature. No changes to these controls.
