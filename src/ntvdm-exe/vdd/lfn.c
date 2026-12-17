@@ -117,14 +117,3 @@ DWORD __cdecl ntvdm_lfn_subst(USHORT mode,USHORT drive,LPWSTR path,USHORT capaci
     text.Buffer=path;text.Length=0;text.MaximumLength=(USHORT)(capacity*sizeof(WCHAR));
     return dempLFNQuerySubst(drive,&text);
 }
-
-extern NTSTATUS demLFNGenerateShortFileName(LPSTR,LPSTR,USHORT,USHORT);
-DWORD __cdecl ntvdm_lfn_short_name(LPWSTR output,LPCWSTR input,USHORT format)
-{
-    UNICODE_STRING saved=*GET_STATIC_UNICODE_STRING_PTR();
-    DWORD status=NT_STATUS_FROM_WIN32(ERROR_INVALID_FUNCTION);
-    /* The original Unicode entry temporarily repoints the TEB scratch string. */
-    __try {status=demLFNGenerateShortFileName((LPSTR)output,(LPSTR)input,format,0x22);}
-    __finally {*GET_STATIC_UNICODE_STRING_PTR()=saved;}
-    return status;
-}

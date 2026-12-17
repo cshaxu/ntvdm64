@@ -2,7 +2,7 @@
 
 This x86 VDD is the host half of the independently authored LFNCMP95 adapter.
 The owner approved it on 2026-12-04. It is not one of the thirteen host images.
-The worker exports the existing DEM time provider; original algorithms and guest code remain unchanged. Candidate builds are not releases.
+The DLL links original XP DEM time and short-name routines from the local source tree.
 
 ## Classic Win16 path preparation
 
@@ -47,7 +47,7 @@ path length excludes its required terminator.
 AX7141 uses operation12 for both SI=0 and nonzero SI. Single-file mode rejects
 wildcards; wildcard mode borrows the original DEM search handle and attribute
 filters, closes it on every exit, and never recurses into directories. Both
-modes call the existing compat_fs_DeleteFileW mapped backend. Read-only and
+modes use a mapped DELETE open with delete-on-close and open-reparse-point. Read-only and
 sharing errors are preserved. As in original DOS, wildcard deletion stops at
 the first error but reports success if any prior file was deleted. No second
 matcher, path mapper or search-handle registry is introduced.
@@ -118,7 +118,7 @@ reentry, all DOS VMs, fresh Setup acceptance or shutdown-to-DOS support.
 ## Enumeration time ownership
 
 The public search selection accepts SI=0 and SI=1. Private action1
-requests the worker's original dempLFNConvertFileTime(dtfDos); the VDD owns
+calls the locally linked dempLFNConvertFileTime(dtfDos). The VDD owns
 no alternative date clamp, rounding or hundredths algorithm. For SI0 the VxD then
 uses the original guest AX71A7 DOS-to-FILETIME conversion, preserving the
 guest timezone policy. This follows original DOS enumeration precision,
@@ -126,7 +126,7 @@ including its two-second rounding and minimum-date handling, rather than
 promising host filesystem precision that the original path does not retain.
 All three fields use the same provider. First-result conversion failure
 closes its allocated search; subsequent failure retains the caller's search.
-The DLL refuses loading against an older worker without that export.
+No worker time exports are required.
 
 ## Attribute and request contracts
 
@@ -170,7 +170,7 @@ assign aliases.
 71AA forwards Unicode to original SUBST create/query/remove providers, which
 already use the worker's compat mapping bindings. No native host-wide SUBST is
 introduced. 71A8 uses the original short-name generator through its Unicode
-entry; its temporary TEB string descriptor is restored on every exit. The VxD
+entry with a call-local string descriptor. The VxD
 handles explicit ANSI/OEM/Unicode input/output encodings, including UTF16 page
 boundaries. No short-name generation algorithm was duplicated.
 

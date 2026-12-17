@@ -34,7 +34,6 @@ BOOL WINAPI compat_fs_MoveFileExW(LPCWSTR source,LPCWSTR target,DWORD flags);
 DWORD WINAPI compat_fs_GetShortPathNameW(LPCWSTR name,LPWSTR output,DWORD capacity);
 UINT WINAPI compat_fs_GetDriveTypeW(LPCWSTR root);
 BOOL WINAPI compat_fs_GetDiskFreeSpaceW(LPCWSTR root,LPDWORD sectors,LPDWORD bytes,LPDWORD available,LPDWORD total);
-DWORD WINAPI compat_fs_GetLogicalDrives(void);
 BOOL WINAPI compat_fs_SetCurrentDirectoryW(LPCWSTR);
 HANDLE WINAPI compat_fs_CreateFileA(LPCSTR name,DWORD access,DWORD sharing,LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file);
 BOOL WINAPI compat_fs_DeleteFileA(LPCSTR name);

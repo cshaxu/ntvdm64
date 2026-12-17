@@ -60,7 +60,6 @@ typedef struct compat_host_context {
     jmp_buf *escape_stack;
     uint32_t *escape_result;
     void *mvdm_command_native_child; /* Owned capture resource; registered cleanup. */
-    void *mvdm_command_guest_state; /* Owned DOS directory registration. */
     /* Borrowed B resource; the composing owner controls its begin/end lifetime. */
     struct guest_memory_lease_context *guest_memory;
     /* Owned resource, cleared by its registered cleanup before release. */

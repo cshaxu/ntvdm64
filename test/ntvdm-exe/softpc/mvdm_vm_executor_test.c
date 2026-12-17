@@ -121,11 +121,6 @@ BOOL BiosKeyToInputRecord(PKEY_EVENT_RECORD key)
     return TRUE;
 }
 HANDLE vm_io_reset_failure;
-/* Directory registration has an independent real session/lease fixture. */
-static int directory_available = 1;
-int mvdm_command_guest_state_directory_instance(uint32_t *linear, uint32_t *bytes)
-{ *linear = 0x1234; *bytes = 71; return directory_available; }
-
 /* Ingress selection/capture has its own tests; these isolate notification. */
 DWORD mvdm_vm_ingress_register(uint32_t callback)
 { return callback ? ERROR_SUCCESS : ERROR_NOT_READY; }
@@ -564,12 +559,7 @@ static void io_tests(uint64_t token, mvdm_vm_continuation *request)
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, 0, 0, 0, 0, &bridge));
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, 0, 0, 0, 1, &bridge));
-    CHECK(bridge.status == ERROR_SUCCESS && bridge.serial_low == 0x1234 &&
-        bridge.serial_high == 71);
-    directory_available = 0;
-    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 6, 0, 0, 0, 1, &bridge));
-    CHECK(bridge.status == ERROR_NOT_READY);
-    directory_available = 1;
+    CHECK(bridge.status == ERROR_INVALID_FUNCTION && !bridge.serial_low && !bridge.serial_high);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 13, 0, sizeof(descriptor), 1, 0, &bridge));
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 13, 0, sizeof(descriptor), 2, 1, &bridge));
@@ -1264,7 +1254,7 @@ int main(void)
     cpu_cpl = 0;
     ecx = 6;
     BIOS[0xb1]();
-    CHECK(eax == ERROR_SUCCESS && edx == 0x1234 && esi == 71 && !cpu_carry && original_bop_calls == 1);
+    CHECK(eax == ERROR_INVALID_FUNCTION && !edx && !esi && cpu_carry && original_bop_calls == 1);
     SetLastError(ERROR_SUCCESS);
     ClearInstanceDataMarking();
     CHECK(stop_calls == 1 && stop_code == ERROR_CALL_NOT_IMPLEMENTED);
@@ -1278,7 +1268,9 @@ int main(void)
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 0, 0, 0, 0, 1, &result));
     CHECK(!result.status && result.value == 15);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 2, 0, 0, 0, 1, &result));
-    CHECK(!result.status && result.serial_low != 0);
+    CHECK(result.status == ERROR_INVALID_FUNCTION && !result.serial_low);
+    CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 9, 0, 0, 0, 1, &result));
+    CHECK(result.status == ERROR_INVALID_FUNCTION && !result.serial_low);
     CHECK(mvdm_vm_bridge_bop(MVDM_VM_BRIDGE_SIGNATURE, 5, 0, 0, 0, 1, &result));
     CHECK(!result.status && !owner);
     CHECK(!mvdm_vm_notification_open(&irq));

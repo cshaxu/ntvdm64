@@ -16,7 +16,6 @@ enum {
  * session or guest mapping state. All signatures preserve
  * the existing COMMAND binding; strings remain borrowed until finish. */
 struct _STRING;
-struct guest_memory_lease_context;
 typedef struct compat_command_services {
     int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t);
     int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t);
@@ -26,17 +25,12 @@ typedef struct compat_command_services {
     int (*replace_command)(const char *);
     int (*select_service)(unsigned int);
     void (*finish)(void);
-    void (*clear_doswow)(void);
-    int (*register_doswow)(uint16_t, uint16_t);
     /* Original COMMAND provider; synchronous, output released by RTL. */
     BOOL (*transform_environment)(char *, struct _STRING *);
     /* Capture borrows CCPU memory synchronously; no lease escapes the call. */
     int (*acquire_vm)(const mvdm_guest_location *, uint32_t, uint32_t, uint32_t,
         mvdm_guest_location_lease *);
     int (*release_location)(mvdm_guest_location_lease *, int);
-    /* Original DOSWOWDATA/CDS projection; synchronous checked copy. */
-    int (*directory_instance)(struct guest_memory_lease_context *, uint32_t,
-        uint16_t, uint16_t, uint32_t *, uint32_t *);
     /* Original RTL conversion, including its thread-status side effect. */
     ULONG (NTAPI *status_to_dos_error)(LONG);
     int (*prepare_launch)(void); /* CPU admission before the startup thread. */

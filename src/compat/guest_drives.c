@@ -376,14 +376,6 @@ DWORD compat_guest_drives_mask(compat_guest_drives *drives)
     return mask;
 }
 
-DWORD compat_guest_drives_logical_mask(compat_guest_drives *drives)
-{
-    DWORD host;
-    if(!drives){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    host=GetLogicalDrives();
-    return host?host|compat_guest_drives_mask(drives):0;
-}
-
 static DWORD query_short(PCWSTR path,PWSTR *output)
 {
     DWORD length;

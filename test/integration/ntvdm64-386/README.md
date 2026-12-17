@@ -8,6 +8,12 @@ Run it with `node`, `--driver-image`, `--package-root`, `--install-source`,
 `--install-root`, `--observer`, and `--output-root`. `--install-root` and
 `--output-root` must be fresh disposable paths. The same entry point runs
 service loss, managed worker close and Console close.
+For identity tests which inject a peer wake or a synthetic publication,
+build `tools/build-addon.cmd mltitask-diagnostic` and select
+`build/.ninja/addon/mltitask/diagnostic/mltitask.386` with the continuation
+or wake diagnostic worker. The product pair rejects test API selectors
+6 and 8 and B1 operations 2 and 9. Use the product pair for editor tests.
+
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.
 The Win3.1 verifier shares the base identity and reuse record checks with Win95.

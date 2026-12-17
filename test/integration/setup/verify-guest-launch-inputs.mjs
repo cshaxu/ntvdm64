@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const drivers = ['w9xcore.386', 'w9xcore.sys', 'w9xtimer.386', 'W9XTIMER.DLL', 'w9xlfn.386', 'W9XLFN.DLL'];
+const drivers = ['w9xcore.386', 'w9xcore.sys', 'w9xtimer.386', 'W9XTIMER.DLL', 'w9xlfn.386', 'W9XLFN.DLL', 'W9XFAT.SYS', 'W9XFAT.DLL'];
 const enhanced = ['INSIGNIA.386', 'MLTITASK.386'];
 const helper = path.join(repo, 'build/.ninja/build-tools/prepare-test-inputs.cmd');
 assert(fs.statSync(helper).isFile(), 'Existing prepare-test-inputs helper is required');

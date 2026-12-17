@@ -1,0 +1,330 @@
+{
+  "parent": "c3e49d5073d436823b2b0db56f8819de0c7bfa62",
+  "testedInputs": {
+    "src/addon/win3x-win95-drv/insignia-386/insignia.asm": "e2e843760799c70a03887b87bed95b7574f580858ac174614219acf3492d3605",
+    "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm": "def152e7441afcba9fb14a1399921121f2f5583ff47bc70765873a50f3c029f2",
+    "src/addon/win9x-drv/w9xfat/dll/w9xfat.c": "b1023600d770a74af2651eab30ae5d4b5bca950e9d0636184bc2450d1cbfadba",
+    "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c": "22074aea594b41b063d79a306666d3e43dbfa1b82524a3ed9e1d83ae840dbbd5",
+    "src/compat/guest_drives.c": "9ccde8362dcac2389f42082c067af840aabed37ab9b7357ddf6594371d356ce5",
+    "src/compat/guest_fs.c": "4eb2b583c67d91036d9c3c5740b80fcd22bc85b5d8f91533099cc76048f47d2e",
+    "src/compat/include/command_guest_directory.h": "deleted",
+    "src/compat/include/command_services.h": "ff53b8f0511e8c59b3d0d4a7cbe390e7e3fb0be08d118213e6521cfdb791e208",
+    "src/compat/include/guest_drives.h": "3783c0076c41ad3f5334a097a5203f864885f85f8913fae4d63b14ede86f80b2",
+    "src/compat/include/guest_fs.h": "49c381acb1f6aeb42e6a22f7ebc03d3bfca1a7ddafce1cfcd1e22a6e7bd0451c",
+    "src/compat/include/host_context.h": "676612589ab50061847f517eafdac674640d79374a05a13c0146b7f0520d1e2c",
+    "src/compat/include/mvdm_command_guest_directory.h": "deleted",
+    "src/compat/mvdm_command_guest_state.c": "deleted",
+    "src/compat/mvdm_vm_bridge.c": "39046c6ad220f4cdf6a476d4aa18858c73dbc56dbf1754916f1cea3166f4f96b",
+    "src/mvdm-host/dos/dem/demgset.c": "a361eab0777b0a86664d22267c668bd2492e501aa3ed4ff15977e920cec653fe",
+    "src/ntvdm-exe/command/source/mvdm_command_binding.c": "538b40fadd63cf2eb88bbcab76c9edbdd5e8770af09ffba74d6e1da8a17f58b6",
+    "src/ntvdm-exe/ntvdm-export-ordinals.csv": "fe9c16fdfff1b7b487fd5af46b821d5bec3cfb5d7ef69edb343e9a4af520b089",
+    "src/ntvdm-exe/vdd/lfn.c": "c8a3a0f5a84b8555aca6b02d31ad3cbc326d494787aa7a73e7438ca3fdea7f71",
+    "test/addon/win3x-win95-drv/insignia-386/insignia-machine-test.c": "74b0d75d0c46f2fe550f94bab37bfc5c81cdba173e7a8306fe510c24bcbd6d17",
+    "test/addon/win3x-win95-drv/insignia-386/machine-payload.asm": "5f9c97af7d15b092a76c6a488286fcb4c8f64be52321abbc887ae68f776e0357",
+    "test/addon/win3x-win95-drv/mltitask-386/mltitask-machine-test.c": "76af0023978c11951833911bcbd127ca91341d4a6e3efe202eb0ac7141cf3865",
+    "test/addon/win9x-drv/w9xfat/dll/fat-addon-contract.c": "39584ba69d49dcc2a9a0662a11d53a146865bac705d41bc900df5f0f36ca22e1",
+    "test/addon/win9x-drv/w9xlfn/dll/vdd-contract.c": "9bc24c347ce4b1994bee170622fd0599075cbc9096865c1ced8d43c7a89095bd",
+    "test/compat/guest_path_contracts_test.c": "df5112b6a90af92f5a80327c157281607d1683e39aefa41f7184c7121906930e",
+    "test/integration/ntvdm64-386/host-continuation.c": "9ed60538ab97315170e18116416abdb713d7ace65084dfcb6d28cb76b8cdcd35",
+    "test/integration/ntvdm64-386/host-wake.c": "e41a206a08850c467b7eaf6eb082b49c791cb569e6fa93a9230b9b6e4bc3888b",
+    "test/integration/private-drives/guest-paths.c": "0f4e296e01ccecef44b6f8c0c5c5dbc87d83516f3d9a821936b6f211913e8163",
+    "test/integration/setup/select-guest-launch.cmd": "86a8f1365311724940fb4d754d952ecce1d91e4cb894bd98b9d8a317565e0098",
+    "test/integration/setup/stage-win9x.mjs": "a74e5df612317bf16eeb13fe64484d42db5d335d4d4d5a2c2ebd37f7eed3a35a",
+    "test/integration/setup/verify-guest-launch-inputs.mjs": "9f978a29395a269b00b3a5aedba736497a184df8b99c350567edf37e2dfc9018",
+    "test/mvdm-host/dos/dem/command_directory_test.c": "deleted",
+    "test/ntvdm-exe/command/command_capture.c": "20881c5b8eda1c343da106dc957648b7c1db7aba158a0cb037671f9a34b6c585",
+    "test/ntvdm-exe/softpc/mvdm_vm_executor_test.c": "43339f915c5757d0b3213f55714932f4d035a67a1726b564bc39f86ebb3b2cf3",
+    "test/support/unit/verify-host-object-fixtures.mjs": "4eb330065c1e45e0f2e9c71ac633625377f65d96aa807373e0a79bc3c205d54c",
+    "src/addon/win9x-drv/w9xlfn/dll/dem-local.c": "012bbc8468f7be8b2119f70a52d005a3666913b5babc5561f1fb76bfb2fa207a",
+    "src/addon/win9x-drv/w9xlfn/dll/dem-local.h": "c67192f80ccefa8f12bf9251decfcbe7fa95e124491563812c1cf453e6890e20",
+    "test/integration/ntvdm64-386/diagnostic-post.h": "fd4f8fab1d2f5077deb867c4252fdb776cc8aafc430038ee0e7d4304452a33e8",
+    "tools/build-addon.cmd": "11df2b19a03b50a01e18e94df70982ba5326e9e192835afcee1ef0b12f4cfeaf",
+    "tools/build-fixtures.cmd": "1ab6b3977756a553f96d96b7b30a2c12426721d4bfcb055078ba598deabc184a",
+    "tools/build/addon/CMakeLists.txt": "1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a",
+    "tools/build/addon/w9xlfn/CMakeLists.txt": "833fe14a784a70e251bb12b3ca369fa9bbabb51c686a46dde29d2fbe063df820",
+    "tools/build/worker/generated.cmake": "172bf0fd3ea85574ee230dffec6ed0fab1262368c365337379b9e099cd86928e",
+    "tools/build/worker/observation-tests.cmake": "0b3f5a7d69d894228e35b8521f36b628602ea9b401567deabe5ee04d4af709a7",
+    "tools/build/worker/private-exports.def": "3c7e081133b848bc7622b4ab033e776cb01797e222320d8a6677da2833df341d",
+    "tools/build/worker/units.cmake": "bbb4555d1150aef28b21beb6db98652016e5dc274d4e33b0f9ef358a45a57bc9"
+  },
+  "hostPackage": "C7438169-4EE3-43D2-8D6B-D5AF65E4D180",
+  "manifestSha256": "801f09240689fc697046e90c6ecdfcb950c658a79ff84b60f3fbcc9136becc75",
+  "changedHostInputs": [
+    "NTVDMD.DLL",
+    "VJOY.DLL",
+    "VCDEX.DLL",
+    "ntvdm.exe",
+    "WOW32.DLL",
+    "VDMREDIR.DLL"
+  ],
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "unitTimes": {
+    "preparationMs": 6527,
+    "buildMs": 423252,
+    "executionMs": 174180,
+    "elapsedMs": 489056
+  },
+  "unitRuns": 1077,
+  "outsideSelection": 216,
+  "targetedUnitCounts": {
+    "ntvdm-vm-executor": 4,
+    "mvdm-vm-ingress": 4,
+    "mvdm-vm-notification": 4,
+    "w9xlfn-vdd-request": 1,
+    "insignia-instructions": 1,
+    "mltitask-instructions": 1,
+    "lfncmp-instructions": 1
+  },
+  "cpuBuilds": {
+    "spc386": {
+      "ninjaSha256": "1E821D4E3E1F04A37CE82F2872652D55C2391D26A706088126D732524F8D1436",
+      "selected": [
+        "/DSPC386"
+      ]
+    },
+    "spc486": {
+      "ninjaSha256": "C39F89B0B2A9200147F3D32FF2163F94318FF63F2FB3487EFC9A83BD73FD62B6",
+      "selected": [
+        "/DSPC386",
+        "/DSPC486"
+      ]
+    }
+  },
+  "installedRoots": [
+    "O:/W30",
+    "O:/W31",
+    "O:/W95C/WINDOWS",
+    "O:/W98C/WINDOWS",
+    "O:/WMEC/WINDOWS"
+  ],
+  "gates": {
+    "unit-tests": 489517,
+    "guest-media": 12757,
+    "native-monitor": 11085,
+    "console-input-batch": 14469,
+    "ntvdm-export-ordinals": 719,
+    "ntvdmd-live": 26626,
+    "rpc": 22624,
+    "native-gui": 11568,
+    "version-negatives": 2424,
+    "guest-audio": 50901,
+    "strict-dir": 12371,
+    "wow-frontiers": 68764,
+    "dos-install-drivers": 43823,
+    "win30-enhanced": 91958,
+    "dos-redirector-netapi": 19143,
+    "modern-edit-return": 42264,
+    "Console-17": 53849,
+    "dos-vdd-devices": 28906,
+    "patch-relocation": 13805,
+    "cooked-return": 40585,
+    "rapid-relaunch": 6747,
+    "interactive-relaunch": 8696,
+    "win31-desktop-audio": 119998,
+    "session-isolation": 12798,
+    "mixed-batch-hooks": 34100,
+    "Window-17": 57986,
+    "win31-standard": 85512,
+    "retirement-wiring": 12684,
+    "wow-native-launch": 21277,
+    "keyb-tsr-exit": 8930,
+    "nested-window-handoff": 9003,
+    "wow-sol-options": 21301,
+    "dos4gw-nesticle": 27209,
+    "w9xcore-sys-version": 111211,
+    "w9xcore-sys-xms": 28174,
+    "win95-desktop-audio": 193878,
+    "w9xfat": 157432,
+    "guest-lfn": 17445
+  },
+  "fullElapsedMs": 1039930,
+  "fullRetries": 0,
+  "fullReceiptSha256": "1d214781d9acca7810b27b4c4ae392e5a9f818a9b6dec40bc185c1702bf4779f",
+  "unitReceiptSha256": "48b7b2511ab75a54009cd18aecc5435a87dd63c35f51409030f92b5c7933fac6",
+  "asyncResults": [
+    {
+      "name": "async",
+      "result": {
+        "pid": 25448,
+        "exit": 0,
+        "started": "2026-12-17T07:04:50.860Z",
+        "finished": "2026-12-17T07:04:54.609Z"
+      },
+      "probeSha256": "335974893DBB83CB73BA1578C23F362D0FE802623E56403A497ABBA39E984794",
+      "terminalSha256": "4C77CDD8997C2CF4B7076D6E54C364CECC00C50B2060D025FC0D6F5DA05B41AC",
+      "bodyMs": 3749,
+      "resetMs": 364
+    },
+    {
+      "name": "async-write",
+      "result": {
+        "pid": 10364,
+        "exit": 0,
+        "started": "2026-12-17T07:04:54.977Z",
+        "finished": "2026-12-17T07:04:58.092Z"
+      },
+      "probeSha256": "5A18A24184068C66991ABAA36331B072A172797C36515044375D7BA33F3A54D5",
+      "terminalSha256": "4C77CDD8997C2CF4B7076D6E54C364CECC00C50B2060D025FC0D6F5DA05B41AC",
+      "bodyMs": 3116,
+      "resetMs": 486
+    }
+  ],
+  "selectedExports": 316,
+  "win9x": {
+    "W95C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 0
+      },
+      "requests": 16,
+      "successes": 13,
+      "receiptSha256": "802B1415BEE59E2273E395060458DBD00C729CCB8F1A55B8EDDD15A2FD25CFF8",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B",
+      "verifiedImages": 10
+    },
+    "W98C": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 10
+      },
+      "requests": 46,
+      "successes": 43,
+      "receiptSha256": "7AE26928C278315A7DA08B7EF5F0598D04210D5C0C6368865BAD7A2225FA883D",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B",
+      "verifiedImages": 10
+    },
+    "WMEC": {
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 90
+      },
+      "requests": 68,
+      "successes": 59,
+      "receiptSha256": "FD9F8E1E749D60632FF85856AC64C8C53DFB3F5C5E07DA56B8EC6BDBDB200C02",
+      "unicodeDirectory": "LFN API 中文",
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance",
+      "sourceVerified": true,
+      "lfn": [
+        {
+          "name": "w9xlfn.386",
+          "sha256": "443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"
+        },
+        {
+          "name": "W9XLFN.DLL",
+          "sha256": "226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"
+        }
+      ],
+      "witness": "05ECAE9436B9E4AA9A11FD5474937E85F985DA0C84B27DC133CD947BC26A4F4B",
+      "verifiedImages": 10
+    }
+  },
+  "isolatedStages": {
+    "async": {
+      "package": "548CF47E-88B9-4ACB-97A0-C1C8E17F0082",
+      "matchingInputHashes": 13,
+      "manifest": "a55d788c1be3d254ebacf8b61c55d508a75e957fd996573e45ef43ae05718a8b"
+    },
+    "W95C": {
+      "package": "0CC65C05-2236-415D-A81E-505A5EDDDDD2",
+      "matchingInputHashes": 13,
+      "manifest": "c609f2faf9597302d21c0696fe75068e3cc57e7a61da0c788861c30df8af888e"
+    },
+    "W98C": {
+      "package": "1B1D4AA1-FA5F-4847-B402-C5AE3F77812C",
+      "matchingInputHashes": 13,
+      "manifest": "3228b6f7b85e7edd0336ab13f1f5a18fb413d2b6ba3c0eaceb2e543de5746d24"
+    },
+    "WMEC": {
+      "package": "7983B9B9-F2FB-4EB9-9D56-67D3D6E75EAB",
+      "matchingInputHashes": 13,
+      "manifest": "a8b8d2884ebdaef64f8c1f77862fd69d4cac6cbb84bb54d834feeddaad157091"
+    }
+  },
+  "addonManifest": "817372a6d71cb1864ad7c40207b23155586fa14f2cc053ca6a72f7af1700e8c3",
+  "unapprovedTemporary": [
+    313,
+    314,
+    317,
+    318,
+    319,
+    320,
+    322
+  ],
+  "withdrawn": [
+    139,
+    142,
+    146,
+    315,
+    316,
+    321,
+    323
+  ],
+  "guestUpdates": {
+    "W30": 2,
+    "W31": 2,
+    "W95C": 4,
+    "W98C": 4,
+    "WMEC": 4,
+    "unchangedChecks": 150
+  },
+  "editors": {
+    "live31": {
+      "family": "Win31",
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "mouseMenu": true,
+      "saveVerified": true
+    },
+    "wel95": {
+      "family": "Win95",
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "mouseMenu": true,
+      "saveVerified": true
+    }
+  }
+}

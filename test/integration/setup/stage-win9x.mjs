@@ -13,7 +13,7 @@ export async function stageWin9x(win, addon, core, run) {
     assert.match(stage, /^O:\\tmp\\n[\da-f]{3}$/i);
     assert.equal(fs.realpathSync(patch).toLowerCase(), patch.toLowerCase());
     const files = ['w9xcore.sys', 'w9xcore.386', 'W9XFAT.SYS', 'W9XFAT.DLL',
-        'w9xlfn.386', 'W9XLFN.DLL', 'w9xtimer.386', 'W9XTIMER.DLL'];
+        'w9xlfn.386', 'W9XLFN.DLL', 'w9xtimer.386', 'W9XTIMER.DLL', 'INSIGNIA.386', 'MLTITASK.386'];
     const images = files.map(name => {
         const from = core && name === 'w9xcore.sys' ? core : path.join(addon, name);
         const to = path.join(patch, name);

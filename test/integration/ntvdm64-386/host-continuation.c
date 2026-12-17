@@ -3,6 +3,7 @@
 #include "mvdm_vm_executor.h"
 #include "mvdm_standalone_worker.h"
 #include "compat/include/mvdm_vm_bridge.h"
+#include "diagnostic-post.h"
 #include "compat/include/mvdm_vm_wake.h"
 #include "compat/include/mvdm_vm_application.h"
 #include "compat/include/guest_location.h"
@@ -872,6 +873,8 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (signature != MVDM_VM_BRIDGE_SIGNATURE || !ring0)
         return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, ring0, result);
+    if (operation == 2 || operation == 9)
+        return diagnostic_post(operation, vm, token, result);
     /* Original diagnostic keyboard operations predate the production input
      * ingress/handback BOPs. Real-command tests must use the actual providers,
      * never acknowledge a production handback with an empty diagnostic result. */

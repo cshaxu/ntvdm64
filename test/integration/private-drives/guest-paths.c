@@ -300,8 +300,8 @@ int wmain(int argc,WCHAR **argv)
     swprintf_s(runtime_entry,2300,L"%lc=%ls\r\n",(WCHAR)(L'A'+spare),other_root);
     CHECK(config(other_ini,other_root,runtime_entry)==0);
     CHECK(compat_guest_drives_open(other_ini,&second)==0);
-    CHECK(compat_guest_drives_logical_mask(second)==(host_mask|compat_guest_drives_mask(second)));
-    CHECK(!(compat_guest_drives_logical_mask(drives)&(1u<<spare)));
+    CHECK(compat_guest_drives_mask(second)&(1u<<spare));
+    CHECK(!(compat_guest_drives_mask(drives)&(1u<<spare)));
     CHECK(GetLogicalDrives()==host_mask);
     {
         WCHAR key[3]={(WCHAR)(L'A'+spare),L':',0},target[32768];

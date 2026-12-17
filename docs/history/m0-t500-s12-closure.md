@@ -22,3 +22,24 @@ bundle or move a private entry to evade that rule.
 Qualify changes on isolated candidates first. Integrate coupled host and
 driver changes together. No editing original guests or installed Windows.
 Only code already covered by an identical Full qualifies for reuse.
+
+## S7 through S12 disposition
+
+Execution closed with seven explicitly deferred dependencies. The owner
+declined each exemption and directed temporary retention. No blanket
+authorization follows from a successful release. See the
+[decision ledger](../etc/evidence/t500-reopened.md) and
+[verification receipts](../etc/evidence/t500-s12-results.json).
+The opening audit predates these changes.
+
+INSIGNIA now reads DOS state directly. MLTITASK diagnostic calls are
+test-only. Seven worker exports were removed with unchanged surviving
+ordinals. The actual XP mirror shrank by two groups and 21 lines.
+The earlier 111 paths plus two local DEM files comprise 113 paths.
+
+The remaining risk is explicit. Previously installed private DLLs expect
+withdrawn names. The five approved installations have their matching
+driver files. Keep other installations paired when upgrading.
+The separate redirected O-drive isolation failure remains reproducible
+with the pre-change pair. No claim of redirected-drive isolation or
+physical optical media testing.

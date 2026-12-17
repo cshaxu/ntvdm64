@@ -72,7 +72,7 @@ all14 authored addons or one selected target; see the addon source index for
 the separate test targets. Both use stable native CMake/Ninja caches.
 `build-fixtures.cmd x86|x64 <group>` builds the migrated standalone groups:
 guest-memory, redirector-async, guest-location, wow-callback-frame,
-redirector-contract, redirector-guest-copy, and command-directory,
+redirector-contract, redirector-guest-copy,
 xms-mapped and xms-startup (x86 only).
 The redirector-contract x86 target also compiles seven original integration
 units. T280 and T282 shared one fixture and now share guest-location.

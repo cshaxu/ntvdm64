@@ -122,7 +122,7 @@ The native DLL contract projects the actual `dempLFNConvertFileTime` function
 from the current DEM source during CMake configuration. It does not maintain
 a second date algorithm. Checks cover all three enumeration fields, original
 DOS precision, the DOS epoch, native-format preservation and failed first
-search cleanup. Missing worker-provider loads must fail.
+search cleanup. The DLL owns these routines locally. Missing required worker providers still fail loading.
 
 The existing Win16 probe build also produces `TIME95.EXE` from
 `test/integration/observation/win95_filetime_probe.asm`. Run it as the witness in an

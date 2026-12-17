@@ -201,13 +201,6 @@ BOOL WINAPI compat_fs_GetDiskFreeSpaceW(LPCWSTR root,LPDWORD sectors,LPDWORD byt
     return context?compat_guest_drive_space(context,root,sectors,bytes,available,total):GetDiskFreeSpaceW(root,sectors,bytes,available,total);
 }
 
-DWORD WINAPI compat_fs_GetLogicalDrives(void)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_drives_logical_mask(context):GetLogicalDrives();
-}
-
 BOOL WINAPI compat_fs_SetCurrentDirectoryW(LPCWSTR name)
 {
     compat_guest_drives *context;

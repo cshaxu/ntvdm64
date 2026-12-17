@@ -13,6 +13,10 @@ Build products and diagnostic probes belong under the active task's `build/`
 directory. Publication copies validated artifacts to `assets/release/`, not
 the host `system32` directory. Original guest binaries remain unchanged.
 
+Retail 7F80 rejects selectors 6 and 8. The publication and wake probes
+use the mltitask-diagnostic build paired with a test worker. Signed B1
+operations 2 and 9 are absent from the product worker.
+
 ## Current state
 
 The S4 candidate uses NASM OMF and Open Watcom LE, with shared resident code

@@ -1,4 +1,4 @@
-; Project-authored guest VM bridge, S4 candidate. Not released.
+; Project-authored guest VM bridge, MLTITASK.386.
 ; ABI provenance and incomplete contracts are recorded in README.md.
 bits 32
 
@@ -241,14 +241,18 @@ api:
     je .wait
     cmp word [ebp+client_eax], 3
     je .signal
+%ifdef MLTITASK_DIAGNOSTIC
     cmp word [ebp+client_eax], 8
     je .signal
+%endif
     cmp word [ebp+client_eax], 4
     je .inventory_count
     cmp word [ebp+client_eax], 5
     je .notification_status
+%ifdef MLTITASK_DIAGNOSTIC
     cmp word [ebp+client_eax], 6
     je .notification_publish
+%endif
     cmp word [ebp+client_eax], 9
     je .command_address
     cmp word [ebp+client_eax], 0
@@ -324,11 +328,14 @@ api:
     and eax, 0x400                  ; VMStat_Blocked: actually on a semaphore
     or eax, [edi+vm_waiting]
     mov [ebp+client_ecx], eax        ; VMM + driver state before this signal
+%ifdef MLTITASK_DIAGNOSTIC
     cmp word [ebp+client_eax], 8
     je .queue_signal
+%endif
     mov eax, [edi+vm_semaphore]
     vmm_call 0x28                   ; Signal_Semaphore, including precompletion
     jmp .success
+%ifdef MLTITASK_DIAGNOSTIC
 .queue_signal:
     mov edx, [ebp+client_edx]
     mov esi, [ebp+client_esi]
@@ -336,6 +343,7 @@ api:
     test eax, eax
     jnz .unsupported
     jmp .success
+%endif
 .callback_address:
     mov eax, [v86_callback]
     test eax, eax
@@ -354,6 +362,7 @@ api:
     mov eax, [irq_count]
     mov [ebp+client_ecx], eax
     jmp .success
+%ifdef MLTITASK_DIAGNOSTIC
 .notification_publish:
     ; Isolated S4 notification witness; no task completion is asserted.
     host_notify 2
@@ -361,6 +370,7 @@ api:
     jnz .unsupported
     mov [ebp+client_edx], edx
     mov [ebp+client_esi], esi
+%endif
 .success:
     mov dword [ebp+client_eax], 0
     and dword [ebp+client_flags], ~1

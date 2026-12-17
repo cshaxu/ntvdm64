@@ -49,7 +49,6 @@ worker_archive("lib-thread.lib"
 worker_unit("obj/compat/thread_start.obj" "${NTVDM_REPO}/src/compat/thread_start.c" "${profile_24}")
 worker_archive("compat-worker-thread.lib"
   "obj/compat/thread_start.obj")
-worker_unit("obj/adapter-basesrv/mvdm_command_guest_state.obj" "${NTVDM_REPO}/src/compat/mvdm_command_guest_state.c" "${profile_22}")
 worker_unit("obj/adapter-basesrv/mvdm_command_launch.obj" "${NTVDM_REPO}/src/compat/mvdm_command_launch.c" "${profile_22}")
 worker_unit("obj/adapter-basesrv/mvdm_command_launch_request.obj" "${NTVDM_REPO}/src/compat/mvdm_command_launch_request.c" "${profile_22}")
 worker_unit("obj/adapter-basesrv/mvdm_command_native_child.obj" "${NTVDM_REPO}/src/compat/mvdm_command_native_child.c" "${profile_22}")
@@ -325,9 +324,6 @@ worker_archive("lib-process-launch.lib"
 worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/integration/ntvdm/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command_services.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "lib-process-launch.lib")
-worker_unit("obj/tests/ntvdm_command_directory.obj" "${NTVDM_REPO}/test/mvdm-host/dos/dem/command_directory_test.c" "${profile_51}" "${CMAKE_BINARY_DIR}/command-directory-owner.inc")
-worker_link("ntvdm-command-directory-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/ntvdm_command_directory.obj" "obj/adapter-basesrv/mvdm_command_guest_state.obj" "obj/compat/guest_location.obj" "obj/compat/host_context.obj" "obj/compat/guest_memory_lease.obj")
 worker_unit("obj/lib-win32/process-image/image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/image.c" "${profile_22}")
 worker_archive("lib-process-image.lib"
   "obj/lib-win32/process-image/image.obj")
@@ -758,7 +754,7 @@ worker_unit("obj/compat/command_services.obj" "${NTVDM_REPO}/src/compat/command_
 worker_unit("obj/compat/command_process.obj" "${NTVDM_REPO}/src/compat/command_process.c" "${profile_24}")
 worker_unit("obj/compat/vdm_control.obj" "${NTVDM_REPO}/src/compat/vdm_control.c" "${profile_24}")
 worker_archive("worker-command-bindings.lib"
-  "obj/adapter-basesrv/mvdm_command_guest_state.obj" "obj/adapter-basesrv/mvdm_command_launch.obj" "obj/compat/guest_application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "obj/adapter-basesrv/mvdm_command_native_child.obj" "obj/lib-win32/process-image/application.obj" "obj/adapter-basesrv/mvdm_command_binding.obj" "obj/compat/command_services.obj" "obj/compat/command_process.obj")
+  "obj/adapter-basesrv/mvdm_command_launch.obj" "obj/compat/guest_application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "obj/adapter-basesrv/mvdm_command_native_child.obj" "obj/lib-win32/process-image/application.obj" "obj/adapter-basesrv/mvdm_command_binding.obj" "obj/compat/command_services.obj" "obj/compat/command_process.obj")
 worker_archive("monitor-bindings.lib"
   "obj/adapter-monitor/mvdm_vdm_tib.obj" "obj/compat/vdm_control.obj")
 worker_archive("kernel-vdm-printer.lib"

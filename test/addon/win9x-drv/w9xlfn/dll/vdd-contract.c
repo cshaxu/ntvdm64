@@ -28,28 +28,24 @@ static BOOL WINAPI test_volume(HANDLE file,LPWSTR label,DWORD count,LPDWORD seri
         wcscpy_s(label,count,test_label);return TRUE;}
     return GetVolumeInformationByHandleW(file,label,count,serial,maximum,flags,fs,fs_count);
 }
-/* Exact original source is projected by CMake; initialize its DOS epoch as
- * DemInit does. These macros reproduce demlfn.h's status representation. */
-#define dtfDos 1
-#define dtfWin32 0
 #define STATUS_SUCCESS 0
 #define NT_STATUS_FROM_WIN32(e) (0x80070000u | (e))
 #define GET_LAST_STATUS() NT_STATUS_FROM_WIN32(GetLastError())
-static FILETIME gFileTimeDos0;
-#pragma warning(push)
-#pragma warning(disable:4701) /* Original API-success guard; keep source unchanged. */
-#include "dem-time-original.inc"
-#pragma warning(pop)
 static WCHAR root[MAX_PATH];
 static HANDLE associated;
 static DWORD owner, open_calls, access_seen, share_seen, flags_seen;
 static WORD mode_seen;
 static BOOL exhausted;
 #define CHECK(x) do { if (!(x)) {fprintf(stderr,"line %d: %s (error %lu)\n",__LINE__,#x,GetLastError());exit(1);} } while(0)
+static DWORD delete_calls,fail_delete_call;
 static HANDLE WINAPI test_open(LPCWSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
 {
     WCHAR path[MAX_PATH];
+    if(flags&FILE_FLAG_DELETE_ON_CLOSE) {
+        CHECK((flags&FILE_FLAG_OPEN_REPARSE_POINT) && !(flags&FILE_FLAG_BACKUP_SEMANTICS));
+        if(++delete_calls==fail_delete_call) {SetLastError(ERROR_ACCESS_DENIED);return INVALID_HANDLE_VALUE;}
+    }
     ++open_calls;
     access_seen=access;share_seen=share;flags_seen=flags;
     CHECK(!wcsncmp(name,L"C:\\",3));
@@ -82,16 +78,6 @@ BYTE *__cdecl MGetVdmPointer(ULONG address,ULONG bytes,BYTE mode)
 HANDLE WINAPI compat_fs_CreateFileW(LPCWSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
 {return test_open(name,access,share,sa,disposition,flags,templ);}
-static DWORD delete_calls,fail_delete_call;
-BOOL WINAPI compat_fs_DeleteFileW(LPCWSTR name)
-{
-    WCHAR path[MAX_PATH];
-    CHECK(!wcsncmp(name,L"C:\\",3));
-    ++delete_calls;
-    if(fail_delete_call==delete_calls) {SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
-    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
-    return DeleteFileW(path);
-}
 SHORT __cdecl VDDAllocateDosHandle(ULONG pdb,PVOID *sft,PVOID *jft)
 {return test_allocate(pdb,sft,jft);}
 VOID __cdecl VDDAssociateNtHandle(PVOID sft,HANDLE file,WORD mode)
@@ -149,24 +135,6 @@ static PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT handle)
 static VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY entry)
 {CHECK(entry==&search_entry && search_owned);search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;}
 #include "lfn-search-binding.inc"
-
-typedef DOS_TIME_INFO LFNFILETIMEINFO, *PLFNFILETIMEINFO;
-#define CSHORT SHORT
-#include "rtl-time-fields.inc"
-#undef CSHORT
-__declspec(dllimport) VOID NTAPI RtlTimeToTimeFields(PLARGE_INTEGER, TIME_FIELDS *);
-__declspec(dllimport) BOOLEAN NTAPI RtlTimeFieldsToTime(TIME_FIELDS *, PLARGE_INTEGER);
-#define AlmostTwoSeconds (2*1000*1000*10 - 1)
-#define FTCTL_CODEMASK 15
-#define FTCTL_UTCTIME 16
-#define fnFileTimeToDosDateTime 0
-#define fnDosDateTimeToFileTime 1
-#pragma warning(push)
-#pragma warning(disable:4101) /* Retain original unused local. */
-#include "demLFNFileTimeControl.inc"
-#pragma warning(pop)
-BOOL __cdecl dempUseUTCTimeByHandle(HANDLE file)
-{ CHECK(file!=INVALID_HANDLE_VALUE);return FALSE; }
 
 /* Worker path-service stand-in: native APIs test marshaling and mapped names.
  * Original DEM path/SUBST behavior is exercised by the real guest gate. */
@@ -246,7 +214,9 @@ static UNICODE_STRING scratch_string={0,sizeof(name_scratch),name_scratch};
 #include "dempStringInitZeroUnicode.inc"
 #include "dempStringDeleteCharsUnicode.inc"
 #include "dempStringFindLastChar.inc"
+#define demLFNGenerateShortFileName expected_short_name
 #include "demLFNGenerateShortFileName.inc"
+#undef demLFNGenerateShortFileName
 #include "lfn-directory-binding.inc"
 #undef RtlInitOemString
 #undef OEM_STRING
@@ -524,12 +494,15 @@ static void open_contract(void)
 
 static void time_contract(void)
 {
-    SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
     SYSTEMTIME input={1995,12,0,8,9,50,1,230};
     FILETIME local, utc, packed, zero={0};
     WORD date, clock;
-    CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
+    DOS_TIME_INFO info={0};
+    CHECK(!dempUseUTCTimeByHandle(INVALID_HANDLE_VALUE));
+    CHECK(demLFNFileTimeControl(1,&utc,&info)==NT_STATUS_FROM_WIN32(ERROR_INVALID_DATA));
     CHECK(SystemTimeToFileTime(&input,&local));
+    CHECK(!demLFNFileTimeControl(0x10,&local,&info));
+    CHECK(info.uDosDate==0x1f88 && info.uDosTime==0x4e41 && info.uMilliseconds==122);
     CHECK(LocalFileTimeToFileTime(&local,&utc));
     CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
     CHECK(FileTimeToDosDateTime(&local,&date,&clock));
@@ -734,7 +707,7 @@ static void short_name_contract(void (WINAPI *dispatch)(void))
     for(i=0;i<sizeof(inputs)/sizeof(inputs[0]);++i)for(format=0;format<2;++format) {
         WCHAR expected[32]={0};
         UNICODE_STRING saved=scratch_string;
-        CHECK(!demLFNGenerateShortFileName((LPSTR)expected,(LPSTR)inputs[i],(USHORT)format,0x22));
+        CHECK(!expected_short_name((LPSTR)expected,(LPSTR)inputs[i],(USHORT)format,0x22));
         scratch_string=saved;
         wire=names(15,inputs[i],NULL);wire.mode=(WORD)format;dispatch();
         CHECK(!observed_cf && !wcscmp((LPCWSTR)wire.second_path,expected));
@@ -818,7 +791,7 @@ static void missing_alias_contract(void (WINAPI *dispatch)(void))
     CHECK(observed_cf && wire.error==ERROR_PATH_NOT_FOUND);
     wire=names(18,L"C:\\Long folder from host\\*.tmp",L"");wire.mode=0x5a;wire.action=3;dispatch();
     CHECK(observed_cf && wire.error==ERROR_INVALID_NAME);
-    CHECK(compat_fs_DeleteFileW(leaf));
+    CHECK(!delete_file(leaf));
     wire=names(3,dir,NULL);dispatch();CHECK(!observed_cf);
     wire=names(3,L"C:\\LONGFO~1",NULL);dispatch();CHECK(!observed_cf);
 }

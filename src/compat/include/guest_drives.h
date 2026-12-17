@@ -27,7 +27,6 @@ DWORD compat_guest_drives_get_directory(compat_guest_drives *drives, PWSTR *outp
 DWORD compat_guest_drives_short_path(compat_guest_drives *drives, PCWSTR input,
     PWSTR *guest_short);
 DWORD compat_guest_drives_mask(compat_guest_drives *drives);
-DWORD compat_guest_drives_logical_mask(compat_guest_drives *drives);
 /* Configured NT target or private SUBST target, QueryDosDevice multi-string ABI. */
 DWORD compat_guest_drives_query_device(compat_guest_drives *,unsigned,PWSTR,DWORD);
 /* Private DOS SUBST; never creates/removes a host device definition. */

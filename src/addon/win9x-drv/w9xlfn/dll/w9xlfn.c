@@ -7,6 +7,7 @@
 #include <winternl.h>
 #include <stddef.h>
 #include "request.h"
+#include "dem-local.h"
 typedef WORD (WINAPI *GET16)(void);
 typedef void (__cdecl *SETCF)(ULONG);
 typedef void (WINAPI *SETAX)(USHORT);
@@ -20,8 +21,6 @@ static SETCF set_cf;
 static SETAX set_ax;
 static MAP map_guest;
 static OPEN open_guest;
-typedef BOOL (WINAPI *DELETE_FILE)(LPCWSTR);
-static DELETE_FILE delete_guest;
 static ALLOCATE allocate_dos;
 static ASSOCIATE associate_dos;
 typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
@@ -32,21 +31,12 @@ static SEARCH_ALLOCATE allocate_search;
 static SEARCH_CLOSE close_search;
 typedef DWORD (__cdecl *SEARCH_RESULT)(USHORT, USHORT, BOOL, PWIN32_FIND_DATAW);
 static SEARCH_RESULT search_result;
-typedef DWORD (__cdecl *CONVERT_TIME)(FILETIME *, FILETIME *, UINT);
-static CONVERT_TIME convert_time;
-typedef struct { WORD uDosDate, uDosTime, uMilliseconds; } DOS_TIME_INFO;
-typedef DWORD (__cdecl *TIME_CONTROL)(UINT, FILETIME *, DOS_TIME_INFO *);
-typedef BOOL (__cdecl *USE_UTC)(HANDLE);
-static TIME_CONTROL time_control;
-static USE_UTC use_utc;
 typedef DWORD (__cdecl *QUERY_PATH)(LPCWSTR,LPWSTR,USHORT,USHORT);
 static QUERY_PATH query_path;
 typedef DWORD (__cdecl *DIRECTORY)(USHORT,LPCWSTR,LPWSTR,USHORT);
 static DIRECTORY directory_guest;
 typedef DWORD (__cdecl *SUBST)(USHORT,USHORT,LPWSTR,USHORT);
 static SUBST subst_guest;
-typedef DWORD (__cdecl *SHORT_NAME)(LPWSTR,LPCWSTR,USHORT);
-static SHORT_NAME generate_short;
 static BOOL ready;
 __declspec(dllimport) BOOLEAN NTAPI RtlIsNameInExpression(PUNICODE_STRING,PUNICODE_STRING,BOOLEAN,PWCH);
 __declspec(dllimport) WCHAR NTAPI RtlUpcaseUnicodeChar(WCHAR);
@@ -284,13 +274,13 @@ static DWORD attribute_time(LFN_REQUEST *r, HANDLE file)
     DWORD status;
     r->taken=r->attributes;
     if(r->mode&1) {
-        status=time_control(1,&times[index],info);
+        status=demLFNFileTimeControl(1,&times[index],info);
         if(status)return native_error((NTSTATUS)status);
         if(!SetFileTime(file,index==0?&times[0]:NULL,
             index==1?&times[1]:NULL,index==2?&times[2]:NULL))return GetLastError();
     } else {
         if(!GetFileTime(file,&times[0],&times[1],&times[2]))return GetLastError();
-        status=time_control(use_utc(file)?0x10:0,&times[index],info);
+        status=demLFNFileTimeControl(dempUseUTCTimeByHandle(file)?0x10:0,&times[index],info);
         /* Original DEM permits its clamped last-write date on invalid data. */
         if(status && !(r->mode==4 && native_error((NTSTATUS)status)==ERROR_INVALID_DATA))
             return native_error((NTSTATUS)status);
@@ -324,6 +314,16 @@ static DWORD open_search(LPCWSTR path,WORD attributes,WIN32_FIND_DATAW *found,WO
     return 0;
 }
 
+/* Delete the mapped file itself, including a reparse point. Omit backup
+ * semantics so the file operation cannot remove a directory. */
+static DWORD delete_file(LPCWSTR path)
+{
+    HANDLE file=open_guest(path,DELETE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+        NULL,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_DELETE_ON_CLOSE,NULL);
+    if(file==INVALID_HANDLE_VALUE)return GetLastError();
+    return CloseHandle(file)?ERROR_SUCCESS:GetLastError();
+}
+
 /* DOS SI!=0 enables wildcard expansion. Both routes delete through the same
  * mapped Win32 facade; no separate matcher, mapping or handle registry. */
 static DWORD delete_request(LFN_REQUEST *r)
@@ -338,7 +338,7 @@ static DWORD delete_request(LFN_REQUEST *r)
     if(!valid_request(r) || !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
     if(!r->action) {
         if(wcspbrk((LPCWSTR)r->path,L"*?"))return ERROR_INVALID_PARAMETER;
-        return delete_guest((LPCWSTR)r->path)?0:GetLastError();
+        return delete_file((LPCWSTR)r->path);
     }
     if(!r->pdb || (r->pdb&0xffff))return ERROR_INVALID_PARAMETER;
     wcscpy_s(path,LFN_PATH_CHARS,(LPCWSTR)r->path);
@@ -352,7 +352,8 @@ static DWORD delete_request(LFN_REQUEST *r)
         length=wcslen(found.cFileName);
         if(prefix+length>=LFN_PATH_CHARS) {error=ERROR_FILENAME_EXCED_RANGE;break;}
         memcpy(leaf,found.cFileName,(length+1)*sizeof(WCHAR));
-        if(!delete_guest(path)) {error=GetLastError();break;}
+        error=delete_file(path);
+        if(error)break;
         deleted=TRUE;
         status=search_result(search,0,FALSE,&found);
         if(status) {error=native_error((NTSTATUS)status);break;}
@@ -737,7 +738,7 @@ static DWORD short_name_request(LFN_REQUEST *r)
         return ERROR_INVALID_PARAMETER;
     if(wcspbrk((LPCWSTR)r->path,L"\\/:"))return ERROR_INVALID_NAME;
     memset(r->second_path,0,sizeof(r->second_path));
-    status=generate_short((LPWSTR)r->second_path,(LPCWSTR)r->path,r->mode);
+    status=demLFNGenerateShortFileName((LPSTR)r->second_path,(LPSTR)r->path,r->mode,0x22);
     if(status)return native_error((NTSTATUS)status);
     r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
     r->handle=0;r->taken=0;
@@ -868,9 +869,9 @@ static DWORD search_request(LFN_REQUEST *r)
     } else return ERROR_INVALID_FUNCTION;
     if (r->action == 1) {
         FILETIME times[3];
-        status = convert_time(&times[0], &found.ftCreationTime, 1);
-        if (!status) status = convert_time(&times[1], &found.ftLastAccessTime, 1);
-        if (!status) status = convert_time(&times[2], &found.ftLastWriteTime, 1);
+        status = dempLFNConvertFileTime(&times[0], &found.ftCreationTime, 1);
+        if (!status) status = dempLFNConvertFileTime(&times[1], &found.ftLastAccessTime, 1);
+        if (!status) status = dempLFNConvertFileTime(&times[2], &found.ftLastWriteTime, 1);
         if (status) {
             if (r->operation == 8) { close_search(r->handle); r->handle = 0; }
             return native_error((NTSTATUS)status);
@@ -898,21 +899,16 @@ static BOOL bind_worker(void)
     set_ax = (SETAX)GetProcAddress(worker, "setAX");
     map_guest = (MAP)GetProcAddress(worker, "MGetVdmPointer");
     open_guest = (OPEN)GetProcAddress(worker, "compat_fs_CreateFileW");
-    delete_guest = (DELETE_FILE)GetProcAddress(worker, "compat_fs_DeleteFileW");
     allocate_dos = (ALLOCATE)GetProcAddress(worker, "VDDAllocateDosHandle");
     associate_dos = (ASSOCIATE)GetProcAddress(worker, "VDDAssociateNtHandle");
     find_guest = (FIND)GetProcAddress(worker, "compat_fs_FindFirstFileW");
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
     close_search = (SEARCH_CLOSE)GetProcAddress(worker, "ntvdm_lfn_search_close");
-    convert_time = (CONVERT_TIME)GetProcAddress(worker, "dempLFNConvertFileTime");
     search_result = (SEARCH_RESULT)GetProcAddress(worker, "ntvdm_lfn_search_result");
-    time_control = (TIME_CONTROL)GetProcAddress(worker, "demLFNFileTimeControl");
-    use_utc = (USE_UTC)GetProcAddress(worker, "dempUseUTCTimeByHandle");
     query_path = (QUERY_PATH)GetProcAddress(worker, "ntvdm_lfn_path");
     directory_guest = (DIRECTORY)GetProcAddress(worker, "ntvdm_lfn_directory");
     subst_guest = (SUBST)GetProcAddress(worker, "ntvdm_lfn_subst");
-    generate_short = (SHORT_NAME)GetProcAddress(worker, "ntvdm_lfn_short_name");
-    ready = generate_short && subst_guest && directory_guest && delete_guest && query_path && time_control && use_utc && search_result && convert_time && find_guest && allocate_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
+    ready = subst_guest && directory_guest && query_path && search_result && find_guest && allocate_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
             allocate_dos && associate_dos;
     return ready;
 }

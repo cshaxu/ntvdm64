@@ -63,8 +63,6 @@ ntvdm_source_projection(obj/basesrv/console-push-control.inc "${NTVDM_REPO}/src/
   "if (CntrlHandlerState & CNTRL_PUSHEXIT)" "if ( (CntrlHandlerState & CNTRL_PIFALLOWCLOSE)" "" FALSE)
 ntvdm_source_projection(obj/basesrv/console-group-exit.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_event.c"
   "void cmdPushExitInConsoleBuffer (void)" "/*:::::: Calculate no." "" FALSE)
-ntvdm_source_projection(command-directory-owner.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demgset.c"
-  "int dem_command_directory_instance(" "" "" FALSE)
 ntvdm_function_body(text_vlt "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c" set_the_vlt)
 ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c"
   "static void original_text_video_refresh_palette(void)" "" "${text_vlt}\n" FALSE)

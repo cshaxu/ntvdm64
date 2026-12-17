@@ -1,4 +1,5 @@
 #include "compat/include/mvdm_vm_bridge.h"
+#include "diagnostic-post.h"
 #include "compat/include/mvdm_vm_wake.h"
 #include "compat/include/mvdm_vm_notification.h"
 #include <windows.h>
@@ -71,6 +72,8 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     if (signature != MVDM_VM_BRIDGE_SIGNATURE || !protected_ring0)
         return mvdm_vm_bridge_bop_direct(signature, operation, low, high,
             vm, protected_ring0, result);
+    if (operation == 2)
+        return diagnostic_post(operation, vm, generation, result);
     if (operation == 8 && !mvdm_vm_notification_snapshot(&serial)) {
         /* The retirement witness has no other queued work. Create a pending
          * completion before the actual guest lifecycle call retires its VM;

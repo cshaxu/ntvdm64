@@ -90,6 +90,10 @@ void run_mltitask(machine_bytes payload)
     api_call(cpu, offsets[API], 3, 0x202);
     CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x203 && !services.signals);
     machine_put(cpu, CLIENT + CLIENT_ESI, 0x87654321);
+    api_call(cpu, offsets[API], 6, 0x202);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x203);
+    api_call(cpu, offsets[API], 8, 0x202);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x203);
     api_call(cpu, offsets[API], 3, 0x203);
     CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x202 && services.signals == 1);
     machine_put(cpu, services.waiting, 1);

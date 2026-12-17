@@ -85,9 +85,9 @@
   "id" : "mltitask",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm",
-  "sourceSha256" : "5F7D2D0CB9A17280AF5F17A94C60BD65C9B657234442BC6F29E78D980DBAA1F8"
+  "sourceSha256" : "DEF152E7441AFCBA9FB14A1399921121F2F5583FF47BC70765873A50F3C029F2"
 ,
-"sha256":"E73C6D396A2ADFF292658D1D619F3131106F68B9B49E7E761E52C680007CAECC"}
+"sha256":"57C2DB727C6FA71248837021B09779E9F6D771B31C73289D36B7BC3261C6B0CC"}
 ,
 {
   "acceptance" : "candidate",
@@ -96,9 +96,9 @@
   "id" : "insignia-niddb",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/insignia-386/insignia.asm",
-  "sourceSha256" : "D3C2E05139B67A9E43FFECBBC987D7D6D469242B1FEF69BD77D4F85E7A4E7A8F"
+  "sourceSha256" : "E2E843760799C70A03887B87BED95B7574F580858AC174614219ACF3492D3605"
 ,
-"sha256":"BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"}
+"sha256":"8544DEA9E182241A8F2F27FB664084EBB9CF57D8FF46E64F45152AF2555B7C9A"}
 ,
 {
   "acceptance" : "candidate",
@@ -183,7 +183,7 @@
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
-      "sha256" : "8ba4ee46849bf25f62a8be5460eb340719443e19c6b4c4f98d58f1e2cf6b01c9"
+      "sha256" : "1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"
     }
   ],
   "tools" :
@@ -202,12 +202,12 @@
   "file" : "W9XFAT.DLL",
   "id" : "w9xfat-dll",
   "source" : "src/addon/win9x-drv/w9xfat/dll/w9xfat.c",
-  "sourceSha256" : "D13805D6581996F0BCDA37E72962139E23B63B2CB67171AA1E3DBA003DB04D03",
+  "sourceSha256" : "B1023600D770A74AF2651EAB30AE5D4B5BCA950E9D0636184BC2450D1CBFADBA",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xfat/dll/w9xfat.c",
-      "sha256" : "d13805d6581996f0bcda37e72962139e23b63b2cb67171aa1e3dba003db04d03"
+      "sha256" : "b1023600d770a74af2651eab30ae5d4b5bca950e9d0636184bc2450d1cbfadba"
     },
     {
       "path" : "tools/build/addon/w9xfat-dll/CMakeLists.txt",
@@ -234,7 +234,7 @@
     }
   ]
 ,
-"sha256":"3E034784749D9D985D99668A12EAF4CB1CC39455C9CB2ACB152F77D55F4BFBB7"}
+"sha256":"28B061BE3FD12694C3C6FD375AFAA1CD3253DD178B4D2A52F2FE5845B0565691"}
 ,
 {
   "acceptance" : "candidate",
@@ -323,12 +323,32 @@
   "file" : "W9XLFN.DLL",
   "id" : "w9xlfn-vdd",
   "source" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-  "sourceSha256" : "8B409549BB844F3A724C20BAFB4D617A4B35974C61400A3756C157B567235DC9",
+  "sourceSha256" : "22074AEA594B41B063D79A306666D3E43DBFA1B82524A3ED9E1D83AE840DBBD5",
   "sources" :
   [
     {
+      "path" : "src/addon/win9x-drv/w9xlfn/dll/dem-local.h",
+      "sha256" : "c67192f80ccefa8f12bf9251decfcbe7fa95e124491563812c1cf453e6890e20"
+    },
+    {
+      "path" : "src/compat/include/ntioapi.h",
+      "sha256" : "2a1350185d1e2377beef3f2225e7f51c246e44460c1eab8e067b3e64d94345a2"
+    },
+    {
+      "path" : "src/addon/win9x-drv/w9xlfn/dll/dem-local.c",
+      "sha256" : "012bbc8468f7be8b2119f70a52d005a3666913b5babc5561f1fb76bfb2fa207a"
+    },
+    {
+      "path" : "src/mvdm-host/dos/dem/demlfn.c",
+      "sha256" : "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548"
+    },
+    {
+      "path" : "src/non-mvdm/public/sdk/inc/ntrtl.h",
+      "sha256" : "0c62e28893ff4738fa52ff5e35c04da791685ed6e0fafee25dce3c44dab44161"
+    },
+    {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256" : "8b409549bb844f3a724c20bafb4d617a4b35974c61400a3756c157b567235dc9"
+      "sha256" : "22074aea594b41b063d79a306666d3e43dbfa1b82524a3ed9e1d83ae840dbbd5"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/request.h",
@@ -336,7 +356,7 @@
     },
     {
       "path" : "tools/build/addon/w9xlfn/CMakeLists.txt",
-      "sha256" : "1b1557a7b6e33646e12b2683c876e291769bdd94e2dee11f4ae7c87446751e2e"
+      "sha256" : "833fe14a784a70e251bb12b3ca369fa9bbabb51c686a46dde29d2fbe063df820"
     },
     {
       "path" : "tools/build/addon/w9xlfn/build.cmd",
@@ -359,7 +379,7 @@
     }
   ]
 ,
-"sha256":"A2CF29733F8B3C0D33DADD9D0F2A89C93D6CF3C975DF9FEE0AC301A9111D8886"}
+"sha256":"226889064086F2AFBC9D1E428C346BED1537BCCC664EFD5C3C4B430C965CC142"}
 ,
 {
   "acceptance" : "candidate",
@@ -446,41 +466,41 @@
     }
   ]
 ,
-"sha256":"A19ECDA99A0ED4DDBA82E4E9C83F891B7FD6874BECC9C61CFF20E12FB4B980FE"}
+"sha256":"BAAA35F9D6374BFA697B1A0265CCAC5889C7E52ACBF00986C7A30CB606D45BEF"}
 ],"utilities":[
-{"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"EE0133EA0AC8FE0CAC96C56A58442025EEBC68AD8FA11381D81416A8C828289A","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"ee0133ea0ac8fe0cac96c56a58442025eebc68ad8fa11381d81416a8c828289a"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"2F73FFFD1424FFF2AA8FC2604EF22B564AD309742A16D600E2CE30041413473C"}
+{"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"EE0133EA0AC8FE0CAC96C56A58442025EEBC68AD8FA11381D81416A8C828289A","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"ee0133ea0ac8fe0cac96c56a58442025eebc68ad8fa11381d81416a8c828289a"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"A098E57253F6324DC08A724DA61B3B3D50CF92542202815E11D31F8713152DB5"}
 ,
-{"id":"cab","file":"CAB.EXE","architecture":"amd64","source":"src/addon/tools-exe/cab/cab.c","sourceSha256":"E69C2E1A33CCCACC486B3F45B5797A5E87C8879DD61E987EFD9C8526486A8E18","sources":[{"path":"src/addon/tools-exe/cab/cab.c","sha256":"e69c2e1a33cccacc486b3f45b5797a5e87c8879dd61e987efd9c8526486a8e18"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"A1E099FE1D5A684C731F6D610A8EDF6BCD9F52C9C5BA73BA7333ABE4661239E2"}
+{"id":"cab","file":"CAB.EXE","architecture":"amd64","source":"src/addon/tools-exe/cab/cab.c","sourceSha256":"E69C2E1A33CCCACC486B3F45B5797A5E87C8879DD61E987EFD9C8526486A8E18","sources":[{"path":"src/addon/tools-exe/cab/cab.c","sha256":"e69c2e1a33cccacc486b3f45b5797a5e87c8879dd61e987efd9c8526486a8e18"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"8A5194F7B749F92CBBF34BF6FA2797EF21673333591D8CABBA0EE5AAB543CDD4"}
 ,
-{"id":"grp","file":"GRP.EXE","architecture":"amd64","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"C7425F44D3F6615E783F752B673714847C33672FAF9EAB492C6D43E60033FF1D","sources":[{"path":"src/addon/tools-exe/grp/grp.c","sha256":"c7425f44d3f6615e783f752b673714847c33672faf9eab492c6d43e60033ff1d"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"77240670B3373BE48785168E2245C6F82FE8863EB232F524DBE24FDB93DA11C3"}
+{"id":"grp","file":"GRP.EXE","architecture":"amd64","source":"src/addon/tools-exe/grp/grp.c","sourceSha256":"C7425F44D3F6615E783F752B673714847C33672FAF9EAB492C6D43E60033FF1D","sources":[{"path":"src/addon/tools-exe/grp/grp.c","sha256":"c7425f44d3f6615e783f752b673714847c33672faf9eab492c6d43e60033ff1d"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"97F06192670B2FDB58BBA42C263AC10A264842FDC8F0DF389562100748AC14F0"}
 ,
-{"id":"ini","file":"INI.EXE","architecture":"amd64","source":"src/addon/tools-exe/ini/ini.c","sourceSha256":"BA9B870822125901F45C4309F8B40D2E1F1AA46D9308B3F1A6DA9696A6206F7A","sources":[{"path":"src/addon/tools-exe/ini/ini.c","sha256":"ba9b870822125901f45c4309f8b40d2e1f1aa46d9308b3f1a6da9696a6206f7a"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"DA1C6CAE3E2171428ECC1483694E3FA6B745D54117B7DCCF41F1D9908F355E41"}
+{"id":"ini","file":"INI.EXE","architecture":"amd64","source":"src/addon/tools-exe/ini/ini.c","sourceSha256":"BA9B870822125901F45C4309F8B40D2E1F1AA46D9308B3F1A6DA9696A6206F7A","sources":[{"path":"src/addon/tools-exe/ini/ini.c","sha256":"ba9b870822125901f45c4309f8b40d2e1f1aa46d9308b3f1a6da9696a6206f7a"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"BB33001FA23FA1055C359954F968AFBD4A13A6A2F8E89FA3F2A44FFBBC82DBAB"}
 ,
-{"id":"lnk","file":"LNK.EXE","architecture":"amd64","source":"src/addon/tools-exe/lnk/lnk.c","sourceSha256":"2A66AEF8F4B384587E2056AC2D851D67DCF6B7631ECE151B74DDB14533CA7AE9","sources":[{"path":"src/addon/tools-exe/lnk/lnk.c","sha256":"2a66aef8f4b384587e2056ac2d851d67dcf6b7631ece151b74ddb14533ca7ae9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"F6ED803E0AF81CFEFBCB2F10BCCBD9AB310EB68054DB57B9FA13404E0B13D548"}
+{"id":"lnk","file":"LNK.EXE","architecture":"amd64","source":"src/addon/tools-exe/lnk/lnk.c","sourceSha256":"2A66AEF8F4B384587E2056AC2D851D67DCF6B7631ECE151B74DDB14533CA7AE9","sources":[{"path":"src/addon/tools-exe/lnk/lnk.c","sha256":"2a66aef8f4b384587e2056ac2d851d67dcf6b7631ece151b74ddb14533ca7ae9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"1FE4912FE5D49259BC17D458C8334A0DB2B7BDB40F3DD55C74FBA7FB12EF3E57"}
 ,
-{"id":"szdd","file":"SZDD.EXE","architecture":"amd64","source":"src/addon/tools-exe/szdd/szdd.c","sourceSha256":"2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0","sources":[{"path":"src/addon/tools-exe/szdd/szdd.c","sha256":"2cba06e0f0132c7a24d3ee643e8d29923a873ee294128f145627d1d5fd97e2a0"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"62ABEAED7B76817BE6642444A2DE99450ABEFD25B04DD80248FFA3B4C75B4879"}
+{"id":"szdd","file":"SZDD.EXE","architecture":"amd64","source":"src/addon/tools-exe/szdd/szdd.c","sourceSha256":"2CBA06E0F0132C7A24D3EE643E8D29923A873EE294128F145627D1D5FD97E2A0","sources":[{"path":"src/addon/tools-exe/szdd/szdd.c","sha256":"2cba06e0f0132c7a24d3ee643e8d29923a873ee294128f145627d1d5fd97e2a0"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"BAC2AE3C2BB659AEB1C9CBE3DDD05957B2DA04EB1C7A789742DE49E25584FBD1"}
 ,
-{"id":"pif","file":"PIF.EXE","architecture":"amd64","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"3FB9E6957E56BF046ACE58770E9DBBB1D504E539B65D90C53336BF2994324E6E","sources":[{"path":"src/addon/tools-exe/pif/pif.c","sha256":"3fb9e6957e56bf046ace58770e9dbbb1d504e539b65d90c53336bf2994324e6e"},{"path":"src/non-mvdm/public/internal/shell/inc/pif.h","sha256":"2a48db08fb84331c0cfd7364f435d1a24b231c3365b3d18aebe9118a9b5f57a3"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"4A8F29E8367DE72D2F1169B99F6C1BEF12027261E4001F007F54D2D8BA3B9509"}
+{"id":"pif","file":"PIF.EXE","architecture":"amd64","source":"src/addon/tools-exe/pif/pif.c","sourceSha256":"3FB9E6957E56BF046ACE58770E9DBBB1D504E539B65D90C53336BF2994324E6E","sources":[{"path":"src/addon/tools-exe/pif/pif.c","sha256":"3fb9e6957e56bf046ace58770e9dbbb1d504e539b65d90c53336bf2994324e6e"},{"path":"src/non-mvdm/public/internal/shell/inc/pif.h","sha256":"2a48db08fb84331c0cfd7364f435d1a24b231c3365b3d18aebe9118a9b5f57a3"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"D21B6AF73BE23532320E4408B2850829F5AD90788388D0C04633B5514275B71F"}
 ,
-{"id":"winpath","file":"winpath.exe","architecture":"amd64","source":"src/addon/tools-exe/winpath/winpath.c","sourceSha256":"D5AC4A3A7A50011F1A6028D7F5C4729B3D58B7DE6B8933CEF7D65958D4E5172F","sources":[{"path":"src/addon/tools-exe/winpath/winpath.c","sha256":"d5ac4a3a7a50011f1a6028d7f5c4729b3d58b7de6b8933cef7d65958d4e5172f"},{"path":"src/addon/common/path-replace.h","sha256":"690066af7b3a420f88d1c5cc7c35150325fa9176131c264f51766ebba1a6d3d7"},{"path":"src/addon/tools-exe/winpath/discover31.h","sha256":"fa443c9133ad817b181027fa1ea94ce0d717b64e3a907cfcbc23503a9729add0"},{"path":"src/addon/tools-exe/winpath/ini-values.h","sha256":"d7ac1eef03bc8a9f5da9fc5a310cb69cedbacecd22cc34a03ee583e784961118"},{"path":"src/addon/tools-exe/winpath/registry-values.h","sha256":"539687a57785d4ea94ec0d113ce23f4ce862036d9156b6f611d32be978011f3d"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"A41EAC9050514EE272403EDF1F3B5A0F21609A8F57A3CE0FE3C2C44EE20DF94E"}
+{"id":"winpath","file":"winpath.exe","architecture":"amd64","source":"src/addon/tools-exe/winpath/winpath.c","sourceSha256":"D5AC4A3A7A50011F1A6028D7F5C4729B3D58B7DE6B8933CEF7D65958D4E5172F","sources":[{"path":"src/addon/tools-exe/winpath/winpath.c","sha256":"d5ac4a3a7a50011f1a6028d7f5c4729b3d58b7de6b8933cef7d65958d4e5172f"},{"path":"src/addon/common/path-replace.h","sha256":"690066af7b3a420f88d1c5cc7c35150325fa9176131c264f51766ebba1a6d3d7"},{"path":"src/addon/tools-exe/winpath/discover31.h","sha256":"fa443c9133ad817b181027fa1ea94ce0d717b64e3a907cfcbc23503a9729add0"},{"path":"src/addon/tools-exe/winpath/ini-values.h","sha256":"d7ac1eef03bc8a9f5da9fc5a310cb69cedbacecd22cc34a03ee583e784961118"},{"path":"src/addon/tools-exe/winpath/registry-values.h","sha256":"539687a57785d4ea94ec0d113ce23f4ce862036d9156b6f611d32be978011f3d"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"69174BE9D023DB66893DCED82447BB02B8F67AB2EE913D8D22C471399E728AD1"}
 ,
-{"id":"reg","file":"reg.exe","architecture":"amd64","source":"src/addon/tools-exe/reg/reg.c","sourceSha256":"D98565B4DFE706BF029DD2797B08555012A81557AB644162214818C67A2830D5","sources":[{"path":"src/addon/tools-exe/reg/reg.c","sha256":"d98565b4dfe706bf029dd2797b08555012a81557ab644162214818c67a2830d5"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/reg/catalog.h","sha256":"e80c7817fc3d47d70f7f64e83da2eade2d6c5caeaf428c4e45b04970fe1dc3d3"},{"path":"src/addon/tools-exe/reg/list.h","sha256":"c82fb264e5a0f35b1a09a01769e0b9ea18d95ce7ada49e4294c1184333eca9a0"},{"path":"src/addon/tools-exe/reg/batch.h","sha256":"2a09e99a7626e85a3e8ce29012d17d4e715b4995865bc8538294122345164bba"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"8ba4ee46849bf25f62a8be5460eb340719443e19c6b4c4f98d58f1e2cf6b01c9"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+{"id":"reg","file":"reg.exe","architecture":"amd64","source":"src/addon/tools-exe/reg/reg.c","sourceSha256":"D98565B4DFE706BF029DD2797B08555012A81557AB644162214818C67A2830D5","sources":[{"path":"src/addon/tools-exe/reg/reg.c","sha256":"d98565b4dfe706bf029dd2797b08555012a81557ab644162214818c67a2830d5"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/reg/catalog.h","sha256":"e80c7817fc3d47d70f7f64e83da2eade2d6c5caeaf428c4e45b04970fe1dc3d3"},{"path":"src/addon/tools-exe/reg/list.h","sha256":"c82fb264e5a0f35b1a09a01769e0b9ea18d95ce7ada49e4294c1184333eca9a0"},{"path":"src/addon/tools-exe/reg/batch.h","sha256":"2a09e99a7626e85a3e8ce29012d17d4e715b4995865bc8538294122345164bba"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"13EC52192EB374E58976DDE3EB60DD464DD404E705A982903F742ECCD3421C3E"}
 ,
-{"id":"locale","file":"LOCALE.EXE","architecture":"amd64","source":"src/addon/tools-exe/locale/locale.c","sourceSha256":"25610C34571454E45D9E4CBAE0DF7B66E5007A9942108BA867B1B81B09F1E0B9","sources":[{"path":"src/addon/tools-exe/locale/locale.c","sha256":"25610c34571454e45d9e4cbae0df7b66e5007a9942108ba867b1b81b09f1e0b9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"F9DD611F488D8CD179B0B20E77C9AC8CE6FBB4BAC2DC2ED38B67A594129C6AC4"}
+{"id":"locale","file":"LOCALE.EXE","architecture":"amd64","source":"src/addon/tools-exe/locale/locale.c","sourceSha256":"25610C34571454E45D9E4CBAE0DF7B66E5007A9942108BA867B1B81B09F1E0B9","sources":[{"path":"src/addon/tools-exe/locale/locale.c","sha256":"25610c34571454e45d9e4cbae0df7b66e5007a9942108ba867b1b81b09f1e0b9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"F9C052B162F054F8A6C632F89677625F7D06BEDC3C8AF78663BEAF7256617EE1"}
 ,
-{"id":"winlogo","file":"winlogo.exe","architecture":"amd64","source":"src/addon/tools-exe/winlogo/winlogo.c","sourceSha256":"5FE330C767A138FFF3A13BD371BA1F8973FA0C444E8E2F97925FAB2C46DD65B1","sources":[{"path":"src/addon/tools-exe/winlogo/winlogo.c","sha256":"5fe330c767a138fff3a13bd371ba1f8973fa0c444e8e2f97925fab2c46dd65b1"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/winlogo/LICENSE.txt","sha256":"e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
-"sha256":"7764DAE7A8EA7D8614E9D0A9F667721B96AA9FE9E55D0F2A62AEF6A6E5B21821"}
+{"id":"winlogo","file":"winlogo.exe","architecture":"amd64","source":"src/addon/tools-exe/winlogo/winlogo.c","sourceSha256":"5FE330C767A138FFF3A13BD371BA1F8973FA0C444E8E2F97925FAB2C46DD65B1","sources":[{"path":"src/addon/tools-exe/winlogo/winlogo.c","sha256":"5fe330c767a138fff3a13bd371ba1f8973fa0c444e8e2f97925fab2c46dd65b1"},{"path":"src/addon/common/file-helpers.h","sha256":"8c0df16d384dc457101a28e2f25daf545a7960233e5bee57a77783feb32eb1d6"},{"path":"src/addon/tools-exe/winlogo/LICENSE.txt","sha256":"e4900f554b4de46e0c5cdfe32c3af03e8e92d9e273e31fa81ef4ce508772f257"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+"sha256":"FBCE3BF4531201D23C58FE5C60D6654136A698BA477553A999102DC5B39398C2"}
 ,
-{"id":"nlsset","file":"NLSSET.COM","architecture":"dos16","source":"src/addon/tools-com/nlsset-com/nlsset.asm","sourceSha256":"0309C53EA7AFCA7838AFF305A11C5C5D5C4FE60FF301FE675A92F364B6F06BF9","sources":[{"path":"src/addon/tools-com/nlsset-com/nlsset.asm","sha256":"0309c53ea7afca7838aff305a11c5c5d5c4fe60ff301fe675a92f364b6f06bf9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"12fe7aed1eab9cd3222b51b201b15244e296c2e264c18d711680459569a2e511"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"47ac70eca50d085e3bdd205cdc143b4919ea11851ddaa30f9a3dbf397ceef6a7"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
+{"id":"nlsset","file":"NLSSET.COM","architecture":"dos16","source":"src/addon/tools-com/nlsset-com/nlsset.asm","sourceSha256":"0309C53EA7AFCA7838AFF305A11C5C5D5C4FE60FF301FE675A92F364B6F06BF9","sources":[{"path":"src/addon/tools-com/nlsset-com/nlsset.asm","sha256":"0309c53ea7afca7838aff305a11c5c5d5c4fe60ff301fe675a92f364b6f06bf9"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"1157658864193c5120bf8e4e24c1a1c0172da28ffc63fb5a691e8640879fa43a"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"226a6102e2f35afddf1ad3c2c4c5d43566b6348ec7313a0570cea61066d5f451"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"8B0A964EA10959F21C9A2F44D5D634C73B16E3AC09EE1AD51FBE25D4AD5880C6"}
 ]}

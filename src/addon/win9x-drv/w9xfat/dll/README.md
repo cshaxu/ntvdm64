@@ -20,9 +20,9 @@ it deliberately never publishes its temporary candidates.
 
 Make W9XFAT.SYS accessible to guest CONFIG.NT and add its DEVICE entry.
 Place W9XFAT.DLL beside NTVDM.EXE or on its DLL search path.
-There is no FATCMP95 configuration. The worker's existing filesystem provider
-enumerates drives and performs file lookup/open, using ntvdm64.ini mappings
-when configured and normal host filesystem access otherwise.
+There is no FATCMP95 configuration. The DLL reads the existing XP DEM physical drive table, then uses mapped
+Unicode file lookup and open. A drive added after DOS initialization does
+not create another BIOS disk.
 
 Synthetic MBR/VBR contents live only in this worker session. Writes can be read
 back during the session; unloading or restarting discards them. Ordinary file

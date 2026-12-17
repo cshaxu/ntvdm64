@@ -63,16 +63,10 @@ control:
     jc .fail
     jmp .ok
 .instance_byte:
-    ; Resolve DOS-owned CDS location via the existing authenticated host BOP.
-    push ebx
-    mov eax,0x4e544d56
-    mov ecx,6
-    db 0xc4,0xc4,0xb1
-    pop ebx
+    mov eax,[insignia_ddb+0x2c]    ; DDB_Reference_Data from real-mode init
     test eax,eax
-    jnz .fail
-    mov [directory_instance+8],edx
-    mov [directory_instance+12],esi
+    jz .fail
+    mov [directory_instance+8],eax
     push dword 0
     push dword instance_item
     vmm_call 0xa6                   ; _AddInstanceItem, initialization-only
@@ -161,4 +155,26 @@ mouse_segment: dw 0
 instance_item:
     dd 0,0,0x4ac,1,0x200            ; V86 address (not CB_High_Linear), ALWAYS_Field
 
-directory_instance: dd 0,0,0,0,0x200 ; original DOS-owned CDS, ALWAYS_Field
+directory_instance: dd 0,0,0,67+2+2,0x200 ; packed NTDOS CDS, ALWAYS_Field
+
+; Query NTDOS before VMM switches modes. Return V86 NetCDS in EDX.
+%ifidn __OUTPUT_FORMAT__,obj
+segment _RCODE public align=16 class=RCODE use16
+..start:
+%endif
+bits 16
+real_init:
+    push es
+    mov ah,0x52
+    int 0x21
+    mov bx,[es:bx+0x6a]            ; SYSINITVAR -> DOSWOWDATA
+    movzx edx,word [es:bx+10]      ; lpCDSBuffer far pointer
+    shl edx,4
+    movzx eax,word [es:bx+8]
+    add edx,eax
+    pop es
+    xor ax,ax
+    xor bx,bx
+    xor si,si
+    ret
+bits 32

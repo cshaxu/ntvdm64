@@ -312,7 +312,6 @@ static BOOL bound_fs_contract(compat_guest_drives *owner)
     CHECK(compat_fs_RtlGetFullPathName_U(L".",sizeof(after),after,NULL)==
         GetFullPathNameW(L".",32768,before,NULL)*sizeof(WCHAR));
     CHECK(!wcscmp(before,after));
-    CHECK(compat_fs_GetLogicalDrives()==GetLogicalDrives());
     CHECK(compat_fs_RtlGetFullPathName_U(L"native-relative.txt",sizeof(after),after,NULL)==
         GetFullPathNameW(L"native-relative.txt",32768,before,NULL)*sizeof(WCHAR));
     CHECK(!wcscmp(after,before));
@@ -364,7 +363,6 @@ static BOOL selection_contract(compat_guest_drives *owner)
         REJECT(compat_fs_GetShortPathNameW(L"C:\\",wide,256),0);
         REJECT(compat_fs_SetCurrentDirectoryW(NULL),FALSE);
         REJECT(compat_fs_GetDriveTypeW(L"C:\\"),DRIVE_UNKNOWN);
-        REJECT(compat_fs_GetLogicalDrives(),0);
         REJECT(compat_fs_GetDiskFreeSpaceW(NULL,NULL,NULL,NULL,NULL),FALSE);
         REJECT(compat_fs_GetVolumeInformationW(NULL,NULL,0,NULL,NULL,NULL,NULL,0),FALSE);
         REJECT(compat_fs_GetTempFileNameW(L"C:\\",L"tmp",1,wide),0);

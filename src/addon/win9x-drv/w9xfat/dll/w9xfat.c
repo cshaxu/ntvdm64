@@ -25,12 +25,10 @@ typedef struct
 typedef WORD(WINAPI *GET16)(void);
 typedef void(__cdecl *SETCF)(ULONG);
 typedef BYTE *(__cdecl *MAP)(ULONG, ULONG, BYTE);
-typedef DWORD (WINAPI *DRIVES)(void);
-typedef UINT (WINAPI *DRIVETYPE)(LPCWSTR);
+typedef UCHAR (__cdecl *DRIVETYPE)(UCHAR);
 typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
 typedef HANDLE (WINAPI *OPEN)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES,
                              DWORD, DWORD, HANDLE);
-static DRIVES g_drives;
 static DRIVETYPE g_drive_type;
 static FIND g_find_first;
 static OPEN g_open;
@@ -510,32 +508,25 @@ static void release_volumes(void)
     }
     volume_count = 0;
 }
-/* Only the existing filesystem provider decides which guest drives exist.
+/* Use the XP DEM drive table already initialized for this DOS session.
  * No mapping knowledge, configuration parsing or persistent private state. */
 static BOOL initialize_volumes(void)
 {
     unsigned letter;
     WCHAR root[] = L"A:\\";
-    DWORD mask;
     VOLUME *v;
     if (volume_count)
         return FALSE;
-    mask = g_drives();
-    if (!mask)
-        return FALSE;
     for (letter = 2; letter < 26; letter++)
     {
-        UINT type;
-        if (!(mask & (1u << letter)))
-            continue;
-        root[0] = (WCHAR)(L'A' + letter);
-        type = g_drive_type(root);
+        UCHAR type = g_drive_type((UCHAR)letter);
         if (type != DRIVE_FIXED && type != DRIVE_REMOVABLE)
             continue;
         v = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*v));
         if (!v)
             goto fail;
         volumes[letter] = v;
+        root[0] = (WCHAR)(L'A' + letter);
         v->letter = letter;
         v->bios = 0x80 + volume_count++;
         v->node_count = 1;
@@ -597,11 +588,10 @@ void WINAPI FatInit(void)
     g_si = (GET16)GetProcAddress(m, "getSI");
     g_cf = (SETCF)GetProcAddress(m, "setCF");
     g_map = (MAP)GetProcAddress(m, "MGetVdmPointer");
-    g_drives = (DRIVES)GetProcAddress(m, "compat_fs_GetLogicalDrives");
-    g_drive_type = (DRIVETYPE)GetProcAddress(m, "compat_fs_GetDriveTypeW");
+    g_drive_type = (DRIVETYPE)GetProcAddress(m, "demGetPhysicalDriveType");
     g_find_first = (FIND)GetProcAddress(m, "compat_fs_FindFirstFileW");
     g_open = (OPEN)GetProcAddress(m, "compat_fs_CreateFileW");
-    if (!g_ds || !g_si || !g_cf || !g_map || !g_drives || !g_drive_type ||
+    if (!g_ds || !g_si || !g_cf || !g_map || !g_drive_type ||
         !g_find_first || !g_open)
     {
         if (g_cf)

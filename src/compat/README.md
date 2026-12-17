@@ -305,7 +305,7 @@ selects this directory. No C include, table or implementation is introduced into
 
 `command_services.c` and `include/command_services.h` hold an immutable operation
 table installed before COMMAND execution. The source-shaped facades in
-`command_native_child.h` and `command_guest_directory.h` preserve the
+`command_native_child.h` preserve the
 selected call signatures. Compat owns capture and child-local stream staging.
 The compat launch entry captures the effective handles and COMMAND service on
 the original thread. Worker control accepts the request before creating the
@@ -316,8 +316,6 @@ streams before the guest-thread scope ends. It uses the linked original
 COMMAND environment transform and original RTL status conversion. The
 worker executor owns admission and native launch. See the
 [S14 implementation receipt](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s14-command-launch-preparation-owner.json).
-The DOSWOW location registration uses the same table; its session allocation,
-locking, epochs and live CDS resolution remain in the product provider.
 
 ## Console service boundary
 

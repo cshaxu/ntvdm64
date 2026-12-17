@@ -362,8 +362,6 @@ if "%TARGET%"=="command-launch" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="command-initialization" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dem-declarations" set "SELECTED=1"
 if "%TARGET%"=="dem-declarations" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="command-directory" set "SELECTED=1"
-if "%TARGET%"=="command-directory" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="command-redirection" set "SELECTED=1"
 if "%TARGET%"=="command-redirection" if not "%~1"=="x86" exit /b 2
 for %%I in (redirector-providers redirector-capacity server-enum-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -429,7 +427,6 @@ if "%TARGET%"=="frame-codepage" goto nativediagnostics
 for %%I in (dpmi-contracts ccpu-port-privilege dpmi-swint-selected pm-entry-contract) do if "%TARGET%"=="%%I" goto worker
 for %%I in (cpu-contracts ccpu-neg64 ccpu-neg64-negative ccpu-leaf ccpu-leaf-negative ccpu-notification ccpu-event-consumers native-int-prefix) do if "%TARGET%"=="%%I" goto worker
 if "%TARGET%"=="dem-declarations" goto worker
-if "%TARGET%"=="command-directory" goto worker
 if "%TARGET%"=="package-identity" goto worker
 if "%TARGET%"=="package-rpc-client" goto worker
 if "%TARGET%"=="broker-protocol-fixtures" goto worker

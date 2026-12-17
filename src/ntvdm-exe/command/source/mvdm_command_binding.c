@@ -1,12 +1,9 @@
 #include "ntvdm-exe/command/include/command_launch.h"
-#include "compat/include/mvdm_command_guest_directory.h"
 #include "compat/include/mvdm_command_native_child.h"
 #include "compat/include/command_services.h"
 #include <winternl.h>
 
 extern BOOL cmdXformEnvironment(char *, struct _STRING *);
-extern int dem_command_directory_instance(struct guest_memory_lease_context *,
-    uint32_t, uint16_t, uint16_t, uint32_t *, uint32_t *);
 
 BOOL ntvdm_command_initialize(void)
 {
@@ -19,11 +16,8 @@ BOOL ntvdm_command_initialize(void)
         mvdm_command_native_child_replace_command,
         mvdm_command_native_child_select_command_service,
         mvdm_command_native_child_finish,
-        mvdm_command_guest_state_clear_doswow,
-        mvdm_command_guest_state_register_doswow,
         cmdXformEnvironment,
         mvdm_guest_location_acquire_vm, mvdm_guest_location_release,
-        dem_command_directory_instance,
         RtlNtStatusToDosError,
         mvdm_command_native_child_prepare_launch
     };

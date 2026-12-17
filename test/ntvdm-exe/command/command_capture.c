@@ -87,34 +87,13 @@ static int no_active_leases(void)
     return 1;
 }
 
-static unsigned directory_clears;
-static uint16_t directory_segment, directory_offset;
-void mvdm_command_guest_state_clear_doswow(void)
-{
-    ++directory_clears;
-}
-int mvdm_command_guest_state_register_doswow(uint16_t segment, uint16_t offset)
-{
-    directory_segment = segment;
-    directory_offset = offset;
-    return 1;
-}
 #include "compat/include/command_native_child.h"
-#include "compat/include/command_guest_directory.h"
 
 BOOL cmdXformEnvironment(char *source, struct _STRING *output)
 {
     (void)source; (void)output;
     abort(); /* Capture must not convert the environment. */
 }
-
-int dem_command_directory_instance(struct guest_memory_lease_context *lease_context,
-    uint32_t epoch, uint16_t segment, uint16_t offset, uint32_t *linear, uint32_t *bytes)
-{
-    (void)lease_context; (void)epoch; (void)segment; (void)offset; (void)linear; (void)bytes;
-    abort(); /* Capture never resolves the DOS-owned directory instance. */
-}
-
 
 static int check_read_only_dos_admission(void)
 {
@@ -182,7 +161,6 @@ int main(int argc, char **argv)
     CHECK(compat_command_current_services()->transform_environment == cmdXformEnvironment);
     CHECK(compat_command_current_services()->acquire_vm == mvdm_guest_location_acquire_vm);
     CHECK(compat_command_current_services()->release_location == mvdm_guest_location_release);
-    CHECK(compat_command_current_services()->directory_instance == dem_command_directory_instance);
     {
         const compat_command_services *bound = compat_command_current_services();
         compat_command_services replacement = *bound;
@@ -191,10 +169,6 @@ int main(int argc, char **argv)
         CHECK(!compat_command_install(&replacement) && GetLastError() == ERROR_ALREADY_INITIALIZED);
         CHECK(compat_command_current_services() == bound);
     }
-    mvdm_command_guest_state_clear_doswow();
-    CHECK(directory_clears == 1);
-    CHECK(mvdm_command_guest_state_register_doswow(0x1234, 0x5678) &&
-        directory_segment == 0x1234 && directory_offset == 0x5678);
     owner.host_context.state=SESSION_STATE_ACTIVE;owner.host_context.epoch=1;
     owner.host_context.guest_memory = &owner.guest_memory_lease;
     CHECK(fixture_lease_memory_begin(&owner.guest_memory_lease, memory, read_memory, write_memory));

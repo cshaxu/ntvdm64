@@ -188,16 +188,19 @@ static int check_refresh(VOLUME *v)
     return 0;
 }
 
-static DWORD WINAPI no_drives(void) { return 0; }
-static DWORD WINAPI test_drives(void) { return (1u << 2) | (1u << 5); }
-static UINT WINAPI test_drive_type(LPCWSTR root) { (void)root; return DRIVE_FIXED; }
+static UCHAR __cdecl no_drives(UCHAR drive) { (void)drive; return DRIVE_UNKNOWN; }
+static UCHAR __cdecl test_drive_type(UCHAR drive)
+{
+    if (drive == 2) return DRIVE_FIXED;
+    if (drive == 5) return DRIVE_REMOVABLE;
+    return drive == 3 ? DRIVE_CDROM : DRIVE_UNKNOWN;
+}
 static int check_session(void)
 {
     BYTE sector[512];
     release_volumes();
-    g_drives = no_drives;
+    g_drive_type = no_drives;
     CHECK(!initialize_volumes() && !volume_count);
-    g_drives = test_drives;
     g_drive_type = test_drive_type;
     CHECK(initialize_volumes());
     CHECK(volume_count == 2 && volumes[2] && volumes[5] && !volumes[3]);

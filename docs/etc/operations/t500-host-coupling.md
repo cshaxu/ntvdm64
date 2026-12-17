@@ -6,7 +6,9 @@ a stage. Main owns integration. Reuse matching evidence from
 [T499](../../history/m0-t499-closure.md). Supply the final dependency map to
 the [whole-system review](../../proposals/proposal-whole-system-architecture-performance-001.md).
 
-[Final decisions](../evidence/t500-audit.md) and [delivery](../../history/m0-t500-closure.md).
+[S7–S12 disposition](../../history/m0-t500-s12-closure.md) supersedes earlier interface counts.
+
+[S1–S6 decisions](../evidence/t500-audit.md) and [delivery](../../history/m0-t500-closure.md).
 
 ## Admission at a02193d2e
 

@@ -556,13 +556,6 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host', worker: true, timeout: 15000,
         cases: [one('softpc-delay-heartbeat'), one('softpc-ica-lock')]
     },
-    'command-directory': {
-        worker: true, unitComponent: 'mvdm-host',
-        cases: [one('ntvdm-command-directory-test',
-            ['DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=4 owner_isolation=1 epoch_retry=1'])],
-        after: ['src/mvdm-host/dos/dem/demgset.c', 'src/compat/mvdm_command_guest_state.c',
-            'test/mvdm-host/dos/dem/command_directory_test.c']
-    },
     'dem-directory-reset': {
         worker: true, cases: [one('dem-directory-reset-test', ['assertions=126 failures=0'], {
             kind: 'host-integration',

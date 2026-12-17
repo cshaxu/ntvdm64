@@ -78,4 +78,4 @@ Editor087 proves actual DOSONLY1 guest EDIT mouse File-menu delivery and normal
 exit with this addon and no diagnostic TSR. The host package is instrumented;
 mouse Exit, native payload mouse and full delivery gates remain open.
 
-T481 S3 candidate: Device_Init resolves the DOS-owned DOSWOWDATA.lpCDSBuffer through the existing ring-0 BOP, then registers the returned address and original CDS size as an ALWAYS_Field. The address is not a fixed guest offset; the host revalidates session and guest-memory epochs and reads the live DOS-owned pointer. A failed lookup or _AddInstanceItem returns initialization failure. Strict dual-DOS-VM distinct-directory/yield control passes in video480; real native command lifecycle, other DOS layouts and Win95 remain unqualified. This candidate is not yet published.
+During real-mode initialization the driver follows the original NTDOS AH=52h list of lists to DOSWOWDATA.lpCDSBuffer, as used by XP kernel31. VMM carries the resulting address in DDB_Reference_Data. Device_Init instances the packed 71-byte CDS at its V86 address. Both records are ALWAYS_Field items. No host directory registration is needed.

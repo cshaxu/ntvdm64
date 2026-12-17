@@ -8,8 +8,6 @@
 #include "compat/include/mvdm_vm_command_entry.h"
 #include "compat/include/mvdm_vm_input.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "compat/include/mvdm_command_guest_directory.h"
-
 
 int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     uint32_t low, uint32_t high, uint32_t vm, int protected_ring0,
@@ -26,7 +24,6 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     switch (operation) {
     case 0: result->status = mvdm_vm_notification_open(&irq); break;
     case 1: result->status = mvdm_vm_notification_ready(); break;
-    case 2: result->status = mvdm_vm_notification_post(&serial); break;
     case 3: result->status = mvdm_vm_notification_snapshot(&serial); break;
     case 4: result->status = mvdm_vm_notification_acknowledge(serial); break;
     case 5:
@@ -39,10 +36,6 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         }
         mvdm_cpu_access_current()->ica_unlock();
         break;
-    case 6:
-        result->status = mvdm_command_guest_state_directory_instance(
-            &result->serial_low, &result->serial_high) ? ERROR_SUCCESS : ERROR_NOT_READY;
-        return 1;
     case 7: result->status = mvdm_vm_wake_register(vm, serial); break;
     case 8:
         mvdm_cpu_access_current()->ica_lock();
@@ -50,7 +43,6 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
         if (!result->status) mvdm_vm_continuation_retire(vm, serial);
         mvdm_cpu_access_current()->ica_unlock();
         break;
-    case 9: result->status = mvdm_vm_wake_publish(vm, serial, &serial); break;
     case 10:
         result->status = mvdm_vm_wake_take(&wake);
         if (!result->status) {
@@ -97,7 +89,7 @@ int mvdm_vm_bridge_bop(uint32_t signature, uint32_t operation,
     }
     if (!result->status) {
         result->value = irq;
-        if (operation == 2 || operation == 3 || operation == 9) {
+        if (operation == 3) {
             result->serial_low = (uint32_t)serial;
             result->serial_high = (uint32_t)(serial >> 32);
         }

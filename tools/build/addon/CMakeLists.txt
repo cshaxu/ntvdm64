@@ -159,7 +159,7 @@ foreach(id IN ITEMS insignia mltitask w9xcore w9xlfn w9xtimer)
     endforeach()
   endif()
   set(real_init "")
-  if(id STREQUAL "w9xcore")
+  if(id MATCHES "^(w9xcore|insignia)$")
     # VMM invokes only the non-preloaded 16-bit real-mode object.
     set(real_init "segment _RCODE loadoncall\n")
   endif()
@@ -174,6 +174,18 @@ foreach(id IN ITEMS insignia mltitask w9xcore w9xlfn w9xtimer)
     DEPENDS "${directory}/${id}.obj" "${directory}/${id}.lnk" ${wlink_dependencies}
     BYPRODUCTS "${directory}/${id}.map" WORKING_DIRECTORY "${directory}" VERBATIM)
   add_custom_target(${id} ALL DEPENDS "${directory}/${filename}")
+  if(id STREQUAL "mltitask")
+    set(probe "${directory}/diagnostic")
+    file(MAKE_DIRECTORY "${probe}")
+    configure_file("${directory}/mltitask.lnk" "${probe}/mltitask.lnk" COPYONLY)
+    add_custom_command(OUTPUT "${probe}/mltitask.386"
+      COMMAND "${NTVDM_NASM}" -DMLTITASK_DIAGNOSTIC -f obj "${source}" -o mltitask.obj
+      COMMAND "${NTVDM_WLINK}" "@mltitask.lnk"
+      DEPENDS "${source}" "${NTVDM_NASM}" "${probe}/mltitask.lnk" ${wlink_dependencies}
+      BYPRODUCTS "${probe}/mltitask.obj" "${probe}/mltitask.map"
+      WORKING_DIRECTORY "${probe}" VERBATIM)
+    add_custom_target(mltitask-diagnostic DEPENDS "${probe}/mltitask.386")
+  endif()
 endforeach()
 
 # The VDD is loaded in the x86 worker; native addon tools remain AMD64.
@@ -195,7 +207,10 @@ add_custom_target(w9xfat-tests
   DEPENDS w9xfat VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
-set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c src/addon/win9x-drv/w9xlfn/dll/request.h
+set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/include/ntioapi.h
+  src/addon/win9x-drv/w9xlfn/dll/dem-local.c
+  src/mvdm-host/dos/dem/demlfn.c src/non-mvdm/public/sdk/inc/ntrtl.h
+  src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c src/addon/win9x-drv/w9xlfn/dll/request.h
   tools/build/addon/w9xlfn/CMakeLists.txt tools/build/addon/w9xlfn/build.cmd
   tools/build/BuildTree.cmake)
 set(lfn_vdd_dependencies)
