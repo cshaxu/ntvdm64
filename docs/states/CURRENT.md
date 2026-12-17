@@ -25,26 +25,32 @@ The final package is A5356C8C-CF7A-457A-BE25-D93478BE729D.
 15 production files touched through P4 since S10, zero since this
 checkpoint. P4 complete. T499 and S11 remain open.
 
+[P5 unilateral review](../etc/evidence/t499-s11-p5-unilateral.md) and
+[Small receipts](../etc/evidence/t499-s11-p5-results.json). P5 complete.
+NT-only groups fell from 86 to 85. Both locations verified package
+DD050EE8-4412-4CB1-B36A-EC85BDC4AE57. All 1078 selected runs
+passed. One production file since P4 Full. T499 and S11 remain open.
+
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S11 P4, Ordinary Mode. |
-| Admission And Approval | Owner approved parallel investigation and import of the reviewed candidates, one Large delivery, then three-way audit. Main owns production changes. |
-| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [P3 dispositions](../etc/evidence/t499-s11-p3-alignment.md). |
-| Objective | Prefer XP, then share fixes with demonstrated NT consumers. Keep product-specific changes local. |
+| Identifier Mode | M0 T499 S11 P5, Ordinary Mode. |
+| Admission And Approval | Owner requests unilateral XP-delta audit and feasible reversals. |
+| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [P4](../etc/evidence/t499-s11-p4-imports.md). |
+| Objective | Review 86 NT-only groups, prioritizing protected reads and DSP position pacing. Restore XP where proven feasible. |
 | Non-goals | Preserve fixed 80-column registration, NT concurrency and guest images. No peer build input or snapshot backend. |
-| Reference Baseline | c75eb2689, read-only SoftPC 18306b5d and XP a2f6d7c93. |
-| Files And ABI Surface | Owner requested XP-first review across T499. Withdraw unproven changes in S10 and S11. Retain demonstrated functional repairs and measured product speedups only. No public ABI change. |
+| Reference Baseline | 9a4d4f8e1, read-only SoftPC 18306b5d and XP a2f6d7c93. |
+| Files And ABI Surface | Shared SoftPC mirrors, associated tests and evidence. No ABI changes. |
 | Applicable Rules | EXECUTION, CODING, source policy, primary mirror and pending registers. |
-| Verification | Focused controls, cached build, dual publication, audited units inside Full, commit, push and re-audit. |
-| Expected Markers | Stable memory binding, device state and output, 386 and 486 controls, Full gate receipts. |
-| Asset Needs | Cached Ninja trees, guest baseline and short-lived integration copies. |
+| Verification | Focused comparisons. Small for production changes, documentation checks for evidence only. |
+| Expected Markers | Width, DMA progression, completion, scheduling and mirror totals. |
+| Asset Needs | Cached Ninja and isolated controls under build/. |
 | Reporting Requirements | Point and file costs, convergence and non-transfer reasons, timings and coverage. |
 | Stop Conditions | Unexplained regression, identity drift or expansion past reviewed candidates. |
-| Exit Criteria | One verified Large delivery, remote check and comparison. Keep T499 open. |
-| Original Owner Request | Main implements, parallel agents research the approved imports. Run Large once on the integrated result and audit again. |
-| Similar-Issue Sweep | Width and binding consumers, partial device state, screen update variants, event withdrawal and presentation boundaries. |
+| Exit Criteria | Record dispositions and verify feasible reductions. Keep S11 open. |
+| Original Owner Request | Audit unilateral points and withdraw feasible differences. |
+| Similar-Issue Sweep | Guest selector registration, active PCM and legacy WaveOut consumers, surrounding providers. |
 
 ## S10 Closure Record
 

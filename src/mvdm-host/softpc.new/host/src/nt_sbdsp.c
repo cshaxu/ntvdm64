@@ -1591,8 +1591,6 @@ Return Value:
             DspVirtualInc = DspTransferSize / 4;
         }
     }
-    DspVirtualIncx = DspVirtualInc;     // remember the original virtual incr in case we
-                                        // need to fall back to original value.
 
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;
