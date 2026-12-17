@@ -10,6 +10,15 @@ static MMRESULT WINAPI capture_short(HMIDIOUT device, DWORD message)
     if(captured_count<32) captured[captured_count++]=message & 0x00ffffff;
     return MMSYSERR_NOERROR;
 }
+static MMRESULT WINAPI reset_device(HMIDIOUT device)
+{ (void)device; return MMSYSERR_NOERROR; }
+static DWORD sysex;
+static MMRESULT WINAPI capture_long(HMIDIOUT device,LPMIDIHDR header,UINT size)
+{
+    (void)device; (void)size;
+    if(header->dwBytesRecorded==4) memcpy(&sysex,header->lpData,4);
+    return MMSYSERR_NOERROR;
+}
 MIDISHORTMSGPROC MidiShortMsgProc=capture_short;
 MIDILONGMSGPROC MidiLongMsgProc;
 SETMIDIVOLUMEPROC SetMidiVolumeProc;
@@ -73,6 +82,38 @@ int main(void)
     if(captured_count!=5 || captured[4]!=0x645390 || NextCopyPosition!=0) return 10;
     BufferMidi(0x80); BufferMidi(83); BufferMidi(0);
     if(captured_count!=6 || captured[5]!=0x005380) return 11;
+    {
+        static MIDIHDR headers[MESSAGE_HEADERS];
+        static char payload[MESSAGE_CHUNK_SIZE];
+        unsigned i;
+        for(i=0;i<MESSAGE_HEADERS;i++) MidiHdrs[i]=&headers[i];
+        headers[0].lpData=payload;
+        MidiResetProc=reset_device;
+        MidiLongMsgProc=capture_long;
+        BufferMidi(0x90); BufferMidi(60);
+        ResetMidiDevice();
+        BufferMidi(127);
+        if(captured_count!=6) return 20;
+        BufferMidi(0x90); BufferMidi(60); BufferMidi(0xc0); BufferMidi(1);
+        if(captured_count!=7 || (captured[6]&0xffff)!=0x01c0) return 21;
+        BufferMidi(0x90); BufferMidi(60); BufferMidi(0xf8);
+        if(captured_count!=8 || (captured[7]&0xff)!=0xf8) return 22;
+        BufferMidi(127);
+        if(captured_count!=9 || captured[8]!=0x7f3c90) return 23;
+        BufferMidi(61); BufferMidi(100);
+        if(captured_count!=10 || (captured[9]&0xffff)!=0x643d) return 24;
+        BufferMidi(0xf0); BufferMidi(1); BufferMidi(0xfa);
+        BufferMidi(2); BufferMidi(0xf7);
+        if(captured_count!=11 || (captured[10]&0xff)!=0xfa || sysex!=0xf70201f0) return 25;
+        BufferMidi(0x90); BufferMidi(60); BufferMidi(0xf2);
+        BufferMidi(2); BufferMidi(3);
+        if(captured_count!=12 || captured[11]!=0x0302f2) return 26;
+        NextData=NextCopyPosition=LastCommand=MIDI_BUFFER_SIZE-8;
+        BufferMidi(0xf0); BufferMidi(1); BufferMidi(2); BufferMidi(3);
+        BufferMidi(0xf8); BufferMidi(0xf7);
+        if(captured_count!=13 || (captured[12]&0xff)!=0xf8 ||
+           headers[0].dwBytesRecorded!=5 || memcmp(payload,"\xf0\x01\x02\x03\xf7",5)) return 27;
+    }
     GetMidiVolumeProc=read_volume;
     SetMidiVolumeProc=write_volume;
     MidiUnprepareHeaderProc=unprepare;

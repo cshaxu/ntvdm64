@@ -269,6 +269,8 @@ DetachMidi(
     VOID
     );
 
+void ResetMidiParser(void);
+#line 272
 VOID
 ResetMidiDevice(
     VOID

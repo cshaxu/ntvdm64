@@ -218,8 +218,10 @@ if "%TARGET%"=="rtl-counted-oem" set "SELECTED=1"
 if "%TARGET%"=="monitor-printer" set "SELECTED=1"
 if "%TARGET%"=="audio-output-observer" set "SELECTED=1"
 if "%TARGET%"=="ems-rollback" set "SELECTED=1"
+if "%TARGET%"=="pit2-gate" set "SELECTED=1"
 if "%TARGET%"=="sound-midi" set "SELECTED=1"
 if "%TARGET%"=="ems-rollback" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="pit2-gate" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-midi" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="sound-dma-physical" set "SELECTED=1"
 if "%TARGET%"=="sound-dma-physical" if not "%~1"=="x86" exit /b 2
@@ -439,6 +441,7 @@ for %%T in (redirector-remote-name redirector-server-enum) do if "%TARGET%"=="%%
 if "%TARGET%"=="softpc-contracts" goto worker
 if "%TARGET%"=="niddb-no-retry" goto worker
 if "%TARGET%"=="ems-rollback" goto worker
+if "%TARGET%"=="pit2-gate" goto worker
 if "%TARGET%"=="sound-midi" goto worker
 if "%TARGET%"=="sound-dma-physical" goto worker
 if "%TARGET%"=="netlib-packstr" goto worker

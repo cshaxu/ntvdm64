@@ -43,6 +43,11 @@ worker_unit("obj/tests/sound_midi_fixture.obj"
 worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/sound_midi_fixture.obj")
+worker_unit("obj/tests/pit2-gate.obj"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/system/pit2_gate_fixture.c" "/nologo /MT /W4")
+worker_link("pit2-gate.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
+  "kernel32.lib user32.lib" INPUTS "obj/tests/pit2-gate.obj" "obj/system/timer.obj" "obj/keymouse/ppi.obj")
+worker_group(pit2-gate "pit2-gate.exe")
 add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
 worker_unit("obj/tests/fm-service.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c"

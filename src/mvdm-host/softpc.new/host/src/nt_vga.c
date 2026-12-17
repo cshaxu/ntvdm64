@@ -449,7 +449,7 @@ void nt_vga_med_graph_std(int offset, int screen_x, int screen_y,
     height <<= 1;
 
     /* If the image is completely outside the display area do nothing. */
-    if (screen_x >= sc.PC_W_Width / 8)
+    if (((screen_x << 3) >= sc.PC_W_Width) || (screen_y >= sc.PC_W_Height))
     {
         sub_note_trace2(EGA_HOST_VERBOSE,
                         "VDM: nt_vga_med_graph_std() x=%d y=%d",

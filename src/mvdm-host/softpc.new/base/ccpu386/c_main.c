@@ -4531,6 +4531,12 @@ LOCAL VOID
 #line 4726
       }
 
+   GLOBAL VOID c_cpu_clear_hw_int IFN0()
+      {
+      c_cpu_take_event(CPU_HW_INT_MASK);
+      }
+#line 4727
+
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
    /* Act like CPU 'reset' line activated. (Well nearly)                 */
    /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/

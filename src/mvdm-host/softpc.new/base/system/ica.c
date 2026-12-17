@@ -703,8 +703,8 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 
 	if ((*value = ica_scan_irr(adapter)) & 0x80) /* See if there is one */
 	{
+	    if (asp->ica_master) host_clear_hw_int();
 	    (void) ica_accept(adapter);		/* Acknowledge it	*/
-            host_clear_hw_int();
 	    /*	cpu_int_call_count[0] = 0;         Not used anymore	*/
 	}
 
@@ -1214,6 +1214,13 @@ void SWPIC_clear_int IFN2(IU32, adapter, IU32, line_no)
 		asp->ica_cpu_int=FALSE;
 		ica_clear_int(ICA_MASTER,asp->ica_ssr);
 		}
+	else if (asp->ica_master && asp->ica_cpu_int &&
+	         ica_scan_irr(adapter) == 7)
+		{
+		asp->ica_cpu_int = FALSE;
+		host_clear_hw_int();
+		}
+#line 1411
 #ifdef EOI_HOOKS
 	/*
 	// If the line has a pending interrupt, call the eoi hook

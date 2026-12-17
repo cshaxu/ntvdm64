@@ -47,6 +47,7 @@ extern void vga_gc_compare(io_addr, half_word);
 extern void vga_gc_dont_care(io_addr, half_word);
 extern void vga_mask_register_changed(BOOL);
 extern int cvidc_gc8_ports(void);
+extern int check_cursor_erase(void);
 static unsigned char expected[65536];
 static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     &r8,&r9,&r10,&r11,&r12,&r13,&r14,&r15,&r16,&r17,&r18,&r19,
@@ -1297,6 +1298,7 @@ int main(void)
     CHECK(check_text_aperture()==0);
     CHECK(check_inport()==0);
     CHECK(cvidc_gc8_ports()==0);
+    CHECK(check_cursor_erase()==0);
     { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,sizeof(message)-1,&written,NULL); }
     cvidc_sas_fixture_end();

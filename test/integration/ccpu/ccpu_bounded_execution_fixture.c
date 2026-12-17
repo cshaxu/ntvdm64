@@ -841,6 +841,27 @@ int main(void)
         return 1;
     }
     {
+        IU8 sample[] = { 1, 2, 3, 4 };
+        IU8 result[4], saved[4];
+        const IU8 repeated[] = { 1, 1, 1, 1 };
+        IU8 *alias = c_GetPhyAdd(0x2ffe);
+        c_sas_stores(0x2ffe, sample, 4);
+        c_sas_loads(0x2ffe, alias + 1, 3);
+        if (memcmp(alias, repeated, 4)) return 96;
+        c_sas_stores(0x2ffe, sample, 4);
+        c_sas_stores(0x2fff, alias, 3);
+        if (memcmp(alias, repeated, 4)) return 97;
+
+        /* A20 wraps the second chunk to physical page zero. */
+        sas_enable_20_bit_wrapping();
+        c_sas_loads(0xffffe, saved, 4);
+        c_sas_stores(0xffffe, sample, 4);
+        c_sas_loads(0xffffe, result, 4);
+        if (memcmp(sample, result, 4) || c_sas_w_at(0) != 0x0403) return 98;
+        c_sas_stores(0xffffe, saved, 4);
+        sas_disable_20_bit_wrapping();
+    }
+    {
         IU8 source_bytes[4] = { UINT8_C(0x19), UINT8_C(0x27),
             UINT8_C(0x35), UINT8_C(0x43) };
         IU8 loaded_bytes[4] = { 0u, 0u, 0u, 0u };

@@ -351,6 +351,12 @@ Object.assign(profiles, {
             { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
         after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'test/integration/audio/sound_dma_boundary.h']
     },
+    'pit2-gate': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('pit2-gate', ['PIT2_GATE cases=4 failures=0'],
+            { source: 'test/mvdm-host/softpc.new/base/system/pit2_gate_fixture.c' })],
+        after: ['src/mvdm-host/softpc.new/base/system/timer.c', 'src/mvdm-host/softpc.new/base/keymouse/ppi.c']
+    },
     'sound-midi': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-midi', ['PASS complete MIDI messages are forwarded without a later command'],
@@ -472,7 +478,12 @@ Object.assign(profiles, {
             one('ccpu-halt-reset-test', ['original-CCPU HALT RESET: AX=beef producer=0',
                 'CCPU_VM_BOP_CALLBACK_REGISTERS_OK'], {
                 kind: 'host-integration', source: 'test/integration/ccpu/ccpu_halt_reset_test.c'
-            })
+            }),
+            ...['beef', 'beef', '2345', '2345', 'beef', '3445', '3445', '3445'].map((ax, i) =>
+                one('ccpu-halt-reset-test', [`CCPU_HALT_IRQ case=${i} AX=${ax} expected=${ax}`], {
+                    name: `ccpu-halt-irq-${i}`, args: () => [String(i)],
+                    kind: 'host-integration', source: 'test/integration/ccpu/ccpu_halt_reset_test.c'
+                }))
         ]
     },
     'blocked-video-tick': {

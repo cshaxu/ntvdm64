@@ -324,3 +324,30 @@ int cvidc_gc8_ports(void)
     fprintf(stderr, "VGA_GC8 ports=512 cycles=2 failures=%u\n", failures);
     return failures != 0;
 }
+
+extern void remove_old_cursor(void);
+extern LONG dirty_curs_x, dirty_curs_y, dirty_curs_offs;
+static int cursor_calls, cursor_valid;
+
+static void record_cursor(int offset, int x, int y, int width, int height)
+{
+    ++cursor_calls;
+    cursor_valid = offset == 424 && x == 24 && y == 16 && width == 2 && height == 1;
+}
+
+int check_cursor_erase(void)
+{
+    void (*saved)() = paint_screen;
+    PCDisplay.pc_pix_height = PCDisplay.host_pix_height = 1;
+    PCDisplay.pix_char_width = PCDisplay.char_height = 8;
+    dirty_curs_x = 3;
+    dirty_curs_y = 2;
+    dirty_curs_offs = 424;
+    paint_screen = record_cursor;
+    remove_old_cursor();
+    remove_old_cursor();
+    paint_screen = saved;
+    if (cursor_calls != 1 || !cursor_valid) return 1;
+    fprintf(stderr, "CURSOR_ERASE cells=1 height=1\n");
+    return 0;
+}

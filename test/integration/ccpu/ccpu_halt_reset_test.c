@@ -25,7 +25,18 @@ extern void InitPerfCounter(void);
 extern void q_event_init(void);
 extern LONGLONG add_q_event_t(void (*)(long), unsigned long, long);
 static volatile LONG quick_fired;
-static void halt_quick(long param) { InterlockedExchange(&quick_fired, param); }
+static HANDLE irq_ready;
+static int irq_case;
+extern ULONG DelayIrqLine;
+extern void ica_outb(unsigned short, unsigned char), ica_inb(unsigned short, unsigned char *);
+extern void ica_hw_interrupt(uint32_t, uint32_t, long), ica_clear_int(uint32_t, uint32_t);
+static void halt_quick(long param)
+{
+    InterlockedExchange(&quick_fired, param);
+    /* Ensure the producer finishes the line transition before HLT checks IF. */
+    if (irq_ready && WaitForSingleObject(irq_ready, 3000) != WAIT_OBJECT_0)
+        ExitProcess(71);
+}
 extern void c_setIP(unsigned short);
 extern unsigned short c_getAX(void);
 extern void c_sas_stores(uint32_t, unsigned char *, uint32_t);
@@ -244,6 +255,25 @@ static DWORD WINAPI raise_reset(void *context)
         }
         Sleep(1);
     }
+    if (irq_ready) {
+        unsigned char poll = 0;
+        int slave = irq_case == 4;
+        ica_hw_interrupt(slave, 1, 1);
+        if (irq_case == 5 || irq_case == 6)
+            ica_hw_interrupt(0, 4, 1);
+        if (irq_case == 7)
+            ica_hw_interrupt(0, 7, 1);
+        if (irq_case == 6) {
+            /* AEOI can raise IRQ4 inside the acknowledgement of IRQ1. */
+            ica_outb(0x20, 0x0c);
+            ica_inb(0x20, &poll);
+            if (poll != 0x81) ExitProcess(72);
+        } else if (irq_case != 2)
+            ica_clear_int(slave, 1);
+        if (irq_case == 3)
+            ica_hw_interrupt(0, 1, 1);
+        SetEvent(irq_ready);
+    }
     /* HALT must dispatch the queued callback before the reset wakes it. */
     Sleep(delay);
     halt_quick_count_before_reset = c_cpu_q_ev_get_count();
@@ -299,8 +329,9 @@ static int real_vm_bop(int protected_mode)
         cpu->ecx() == 0xff && (cpu->flags() & 1u);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    static const unsigned short expected[] = {0xbeef,0xbeef,0x2345,0x2345,0xbeef,0x3445,0x3445,0x3445};
     session owner;
     HANDLE producer;
     DWORD producer_result = 1;
@@ -340,9 +371,37 @@ int main(void)
     InitializeIcaLock();
     InitPerfCounter();
     q_event_init();
+    if (argc > 1) {
+        /* 0 CLI, 1 STI, 2 live, 3 reassert, 4 cascade, 5 other line, 6 AEOI poll, 7 IRQ7. */
+        unsigned char halt[] = {0xc6,0x06,0x00,0x02,0x01,0xfb,0x90,0xf4,0x90,0xb8,0xad,0xde,0xd6,0xfe};
+        unsigned char handler[] = {0xb8,0x45,0x23,0xd6,0xfe};
+        if (argc != 2 || !argv[1][0] || argv[1][1]) return 73;
+        irq_case = argv[1][0] - '0';
+        if ((unsigned)irq_case >= ARRAYSIZE(expected)) return 73;
+        irq_ready = CreateEvent(NULL, FALSE, FALSE, NULL);
+        if (!irq_ready) return 74;
+        if (irq_case == 0) halt[5] = 0xfa;
+        DelayIrqLine = 0;
+        ica0_init();
+        ica1_init();
+        ica_outb(0x20,0x11); ica_outb(0x21,8); ica_outb(0x21,4);
+        ica_outb(0x21,irq_case == 6 ? 3 : 1); ica_outb(0x21,0);
+        ica_outb(0xa0,0x11); ica_outb(0xa1,0x70); ica_outb(0xa1,2);
+        ica_outb(0xa1,1); ica_outb(0xa1,0);
+        *(uint32_t *)c_GetPhyAdd(9*4) = 0xf0001300;
+        *(uint32_t *)c_GetPhyAdd(0x71*4) = 0xf0001300;
+        *(uint32_t *)c_GetPhyAdd(12*4) = 0xf0001400;
+        *(uint32_t *)c_GetPhyAdd(15*4) = 0xf0001400;
+        CopyMemory(c_GetPhyAdd(0xf1000), halt, sizeof(halt));
+        CopyMemory(c_GetPhyAdd(0xf1300), handler, sizeof(handler));
+        handler[2] = 0x34;
+        CopyMemory(c_GetPhyAdd(0xf1400), handler, sizeof(handler));
+        c_setSS(0);
+        c_setSP(0x7000);
+    }
     /* Reset must win before the restored instruction writes 0200h,
      * even when the restored task has no pending debug exception. */
-    {
+    else {
         extern void ccpu_restore_debug_context(const uint32_t *, int);
         const uint32_t regs[6] = {0};
         for (int pending = 0; pending <= 1; ++pending) {
@@ -367,6 +426,12 @@ int main(void)
     wsprintfA(message, "original-CCPU HALT RESET: AX=%04x producer=%lu quick=%lu\n",
         ax, producer_result, (unsigned long)halt_quick_count_before_reset);
     report(message);
+    if (irq_ready) {
+        CloseHandle(irq_ready);
+        wsprintfA(message, "CCPU_HALT_IRQ case=%d AX=%04x expected=%04x\n", irq_case, ax, expected[irq_case]);
+        report(message);
+        return ax != expected[irq_case] || producer_result != 0;
+    }
     /* BEEF proves execution restarted at the actual c_cpu_reset vector;
      * DEAD means it merely left HLT and continued after the instruction. */
     if (ax != 0xbeef || producer_result != 0) return 1;

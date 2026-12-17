@@ -502,6 +502,7 @@ const profiles = {
             /DWORD_RULE_ORACLE cases=24 failures=0/, /LEGACY_PLANE_ENABLE cases=8 failures=0 marks=8/,
             /BIOS_CHAIN2 cases=68 failures=0/, /BIOS_PIXEL cases=128 failures=0/,
             /CURSOR cases=33792 errors=0/, /VGA_SCANOUT errors=0/, /V7_POINTER cases=16 failures=0/,
+            /CURSOR_ERASE cells=1 height=1/,
             /VGA_GC8 ports=512 cycles=2 failures=0/ ] }]
     },
     ...Object.fromEntries(['page', 'span'].map(kind => {

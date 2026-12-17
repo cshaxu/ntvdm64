@@ -617,7 +617,7 @@ VOID remove_old_cursor IFN0()
 				"remove_old_cursor x=%d, y=%d", dirty_curs_x, dirty_curs_y );
 
 		(*paint_screen)( dirty_curs_offs, dirty_curs_x * get_pix_char_width(),
-								dirty_curs_y * get_host_char_height(), 2 );
+								dirty_curs_y * get_host_char_height(), 2, 1 );
 
 		dirty_curs_offs = -1;
 	}

@@ -43,8 +43,6 @@
 #include "egagraph.h"
 #include "egacpu.h"
 #include "egaports.h"
-#include "vgaports.h"
-#line 46
 #include "egamode.h"
 #include "host.h"
 #include "host_rrr.h"
@@ -1767,7 +1765,7 @@ void set_the_vlt(void)
                  * graphics mode, pixels 0-7 select palette entries 8-15
                  * i.e. bit 3, 0->1.
                  */
-                if ((sc.ModeType == GRAPHICS) && attribute_controller.mode_control.as_bfld.background_intensity_or_blink)
+                if ((sc.ModeType == GRAPHICS) && get_intensity())
                     ind |= 8;
 
                 ind = get_palette_val(ind);

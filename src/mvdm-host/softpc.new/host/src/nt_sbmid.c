@@ -157,6 +157,12 @@ Return Value:
     }
 }
 
+void ResetMidiParser(void)
+{
+    NextData = LastCommand = NextCopyPosition = 0;
+    BytesLeft = RunningStatus = 0;
+}
+#line 152
 VOID
 ResetMidiDevice(
     VOID
@@ -181,6 +187,8 @@ Return Value:
 {
     ULONG i;
 
+    ResetMidiParser();
+#line 176
     dprintf2(("Resetting MIDI device"));
     if (HMidiOut) {
 
@@ -324,12 +332,8 @@ Return Value:
 
     if (HMidiOut) {
 
-        NextData = LastData = 0;
-        BytesLeft = 0;
-        LastCommand=0;
-        LastCommandLength = 1;
-        RunningStatus = 0;
-        NextCopyPosition = 0;
+        ResetMidiParser();
+#line 323
         Alignment = sizeof(CMDHDR) + 4 - 1;
         MidiInitialized = TRUE;
 
@@ -388,41 +392,9 @@ Return Value:
             // app wants it to have the same time stamp as the current
             // command.
 
-            // We handle this differently depending on whether we
-            // get the realtime message inside a system exclusive
-            // message or not.  If it is NOT inside system exclusive,
-            // then we reorder this to be the current command and
-            // send the current command as the next chunk.
-
-            // If it IS inside a system exclusive, then we terminate
-            // the current chunk, add a new chunk for the realtime
-            // message, and then quit - since the running status
-            // will resume the system exclusive message on the next
-            // chunk.
-
-            if (RunningStatus == 0xf0) {  // We are in a sysex message.
-
-                dprintf3(("Realtime system message inside a sysex message!"));
-
-                //
-                // In this case, we truncate sysex.  Set the length to the current
-                // received data length.
-                //
-
-                header = (CMDHDR*)ToBufferAddr(LastCommand);
-                header->Length -= BytesLeft;
-                BytesLeft = 0;
-
-                //
-                // Now we are ready to do normal processing.  That
-                // will put this realtime message in as the next
-                // command without affecting running status, and the
-                // byte following will continue as a sysex - because
-                // of the running status.
-                //
-            } else {
-                dprintf3(("Realtime system message inside a non sysex message!"));
-                dprintf3(("Creating a new message."));
+            // Reorder the realtime byte before the unfinished command.
+            {
+#line 416
 
                 //
                 // Now copy the old chunk into the next slot.  Note
@@ -430,12 +402,12 @@ Return Value:
                 // regardless of the size of the current chunk.
                 //
 
-                endPtr = NextData + Alignment + 1 + sizeof(CMDHDR) + 1;
+                endPtr = NextData + Alignment + 1;
                 i = NextData;
                 NextData = endPtr;
                 ToBufferIndex(NextData);
                 while (i != LastCommand) {
-                    endPtr--; i--;
+                    endPtr += MIDI_BUFFER_SIZE - 1; i += MIDI_BUFFER_SIZE - 1;
                     ToBufferIndex(endPtr);
                     ToBufferIndex(i);
                     MidiBuffer[endPtr] = MidiBuffer[i];
@@ -461,13 +433,8 @@ Return Value:
                 Align(LastCommand);
                 ToBufferIndex(LastCommand);
 
-                // Really we should check if we need to queue stuff
-                // down - since if we repeatedly get these embedded
-                // realtime commands before this command completes
-                // we could exhaust our buffer space without ever
-                // sending down a new block of commands.  For now
-                // we don't do that.
-
+                SendMidiRequest();
+#line 461
                 return;
 
             }
@@ -517,8 +484,8 @@ Return Value:
                 // In this case, we truncate the previously started command.
                 //
 
-                header = (CMDHDR*)ToBufferAddr(LastCommand);
-                header->Length -= BytesLeft;
+                NextData = LastCommand;
+#line 512
                 BytesLeft=0;
             }
 
@@ -535,8 +502,8 @@ Return Value:
             // In this case, we truncate the previously started command.
             //
 
-            header = (CMDHDR*)ToBufferAddr(LastCommand);
-            header->Length -= BytesLeft;
+            NextData = LastCommand;
+#line 530
             BytesLeft = 0;
 
         }

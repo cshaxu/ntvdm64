@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T499 S11** — Shared video and MIDI alignment.
+**Active: M0 T499 S11** — XP-first review of shared device behavior.
 
 [P1 review](../etc/evidence/t499-s11-mixer.md) and
 [Small receipts](../etc/evidence/t499-s11-results.json). P1 completed.
@@ -17,26 +17,34 @@ both releases and the dual-profile checkpoint. Three files through P2.
 both releases and the dual-profile checkpoint. S11 remains open at
 five distinct production files since S10 Full.
 
+[P4 XP-first necessity audit](../etc/evidence/t499-s11-p4-imports.md) and
+[Large receipts](../etc/evidence/t499-s11-p4-results.json). P4 passed
+both releases, 1078 audited unit runs and Full 38/38 after
+removing 82 points and 372 XP difference lines from the second candidate.
+The final package is A5356C8C-CF7A-457A-BE25-D93478BE729D.
+15 production files touched through P4 since S10, zero since this
+checkpoint. P4 complete. T499 and S11 remain open.
+
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S11 P3, Ordinary Mode. |
-| Admission And Approval | Owner requests SoftPC alignment within standing limits, fixed 80-column stride. |
-| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [S10](../etc/evidence/t499-s10-vga.md). |
-| Objective | Review remaining peer groups. Align undefined InPort reads and CGA trace arity. |
-| Non-goals | No dynamic buffers, guest edits, peer dependency or device lifetime changes. |
-| Reference Baseline | 61ea6af75, read-only SoftPC 18306b5d and XP a2f6d7c93. |
-| Files And ABI Surface | mouse.c and nt_cga.c, CVIDC fixture, ledgers and release. No ABI change. Actual +3 lexical lines in two points. |
-| Applicable Rules | EXECUTION item 8, CODING, original source policy, mirror registers. |
-| Verification | Negative control, cached build, dual publication and audited dual-profile unit checkpoint. |
-| Expected Markers | Empty port FFh, working InPort ID and register reads, matching trace arity and unchanged 40/80 painting. |
-| Asset Needs | Cached worker builds and packaged guest baseline. |
-| Reporting Requirements | Three-way projection, XP costs, unit timings and limits. |
-| Stop Conditions | Scope or standing budget exceeded, unexplained regression. |
-| Exit Criteria | Small P delivery, commit and push. Keep S11 open. |
-| Original Owner Request | Align transferable SoftPC code within standing limits and retain fixed 80 columns. |
-| Similar-Issue Sweep | Device initialization, IRQ, CPU and presentation consumers, snapshot ownership, graphics panning. |
+| Identifier Mode | M0 T499 S11 P4, Ordinary Mode. |
+| Admission And Approval | Owner approved parallel investigation and import of the reviewed candidates, one Large delivery, then three-way audit. Main owns production changes. |
+| Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [P3 dispositions](../etc/evidence/t499-s11-p3-alignment.md). |
+| Objective | Prefer XP, then share fixes with demonstrated NT consumers. Keep product-specific changes local. |
+| Non-goals | Preserve fixed 80-column registration, NT concurrency and guest images. No peer build input or snapshot backend. |
+| Reference Baseline | c75eb2689, read-only SoftPC 18306b5d and XP a2f6d7c93. |
+| Files And ABI Surface | Owner requested XP-first review across T499. Withdraw unproven changes in S10 and S11. Retain demonstrated functional repairs and measured product speedups only. No public ABI change. |
+| Applicable Rules | EXECUTION, CODING, source policy, primary mirror and pending registers. |
+| Verification | Focused controls, cached build, dual publication, audited units inside Full, commit, push and re-audit. |
+| Expected Markers | Stable memory binding, device state and output, 386 and 486 controls, Full gate receipts. |
+| Asset Needs | Cached Ninja trees, guest baseline and short-lived integration copies. |
+| Reporting Requirements | Point and file costs, convergence and non-transfer reasons, timings and coverage. |
+| Stop Conditions | Unexplained regression, identity drift or expansion past reviewed candidates. |
+| Exit Criteria | One verified Large delivery, remote check and comparison. Keep T499 open. |
+| Original Owner Request | Main implements, parallel agents research the approved imports. Run Large once on the integrated result and audit again. |
+| Similar-Issue Sweep | Width and binding consumers, partial device state, screen update variants, event withdrawal and presentation boundaries. |
 
 ## S10 Closure Record
 
@@ -113,8 +121,8 @@ S6 reduce NTVDM64 DMA differences from XP. S7 evaluate SoftPC CHAIN2
 shortcuts against real guest workloads. S8 measure SoftPC RAM copy costs
 and compare the independent NTVDM64 S4 evidence. S9 align shared mirror changes
 and constrain Video Seven damage. S10 align standard VGA, AC10 and
-review shared CPU and sound code. S1 through S10 are closed. S11 aligns shared
-video and mixer code.
+review shared CPU and sound code. S1 through S10 are closed. S11 reviews shared
+video, audio, memory and device behavior against XP.
 
 ## Previous closures
 

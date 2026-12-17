@@ -9,6 +9,7 @@
 #include <quick_ev.h>
 #include <ica.h>
 #include <nt_eoi.h>
+#include "sndblst.h"
 #include "nt_sb.h"
 #include "compat/sb_pcm.h"
 #include "ntvdm-exe/session/session.h"
@@ -122,7 +123,53 @@ BOOL SoundRegister(int irq,EOIHOOKPROC fn)
 BOOL SoundRemove(int irq,EOIHOOKPROC fn)
 { if(irq!=eoi_irq || eoi!=fn)return FALSE; eoi=NULL; return TRUE; }
 void SoundMidi(BYTE data)
-{ midi_data=data; midi_bytes++; }
+{
+    midi_data=data;
+    midi_bytes++;
+    if(HMidiOut)BufferMidi(data);
+}
+extern VOID VsbByteOut(WORD, BYTE);
+static DWORD last_short;
+static unsigned short_count;
+static MMRESULT WINAPI observe_short(HMIDIOUT device,DWORD message)
+{
+    (void)device;
+    last_short=message & 0xffffff;
+    ++short_count;
+    return MMSYSERR_NOERROR;
+}
+
+static int check_midi_reset(void)
+{
+    unsigned path;
+    bDevicesActive=TRUE;
+    BasePort=0x220;
+    MidiShortMsgProc=observe_short;
+    for(path=0;path<2;path++){
+        WORD data=path ? BasePort+WRITE_PORT : MPU401_DATA_PORT;
+        unsigned i;
+        const BYTE bytes[]={0x90,60,127,0x91,61,100};
+        if(!path)VsbByteOut(MPU401_COMMAND_PORT,MPU_PASSTHROUGH_MODE);
+        short_count=0;
+        for(i=0;i<sizeof(bytes);i++){
+            if(i==2){
+                if(path){
+                    VsbByteOut(BasePort+RESET_PORT,1);
+                    VsbByteOut(BasePort+RESET_PORT,0);
+                }else{
+                    VsbByteOut(MPU401_COMMAND_PORT,MPU_RESET);
+                    VsbByteOut(MPU401_COMMAND_PORT,MPU_PASSTHROUGH_MODE);
+                }
+            }
+            if(path)VsbByteOut(data,MIDI_WRITE_POLL);
+            VsbByteOut(data,bytes[i]);
+            if(i<5 && short_count)return 109+path;
+        }
+        if(short_count!=1 || last_short!=0x643d91)return 111+path;
+    }
+    bDevicesActive=FALSE;
+    return 0;
+}
 static void complete(void)
 { Q_CALLBACK_FN fn=scheduled; scheduled=NULL; if(fn)fn(0); else overflow=1; }
 static void start(WORD address,int reverse)
@@ -333,6 +380,12 @@ int main(void)
         DetachMidi();
         if(midi_volume!=0x43214321)return 107;
         HFM=NULL;
+        if(!InitializeMidi())return 113;
+        {
+            int rc=check_midi_reset();
+            if(rc)return rc;
+        }
+        DetachMidi();
         GetMidiVolumeProc=NULL;
         SetMidiVolumeProc=NULL;
         ResetMixer();

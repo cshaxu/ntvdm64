@@ -129,9 +129,9 @@ void	host_clear_hw_int()
 {
 #ifndef CCPU
 #error DIVERGENCE MVDM-HOST-DIV-505: non-CCPU host branch is not selected; see mirror register.
-
-
-
+#else
+    extern void c_cpu_clear_hw_int(void);
+    c_cpu_clear_hw_int();
 
 
 
