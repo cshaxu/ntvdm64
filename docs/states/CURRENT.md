@@ -5,17 +5,17 @@
 **Active: M0 T500 S14** — MLTITASK standard VDD feasibility.
 
 [Sequence and admission baseline](../etc/operations/t500-host-coupling.md).
-S14 P2. [Prototype results](../etc/evidence/t500-s14.md). Split deferred pending a demonstrated solution for host ownership.
+S14 P3. [B2 decoder results and joint review](../etc/evidence/t500-s14.md). Keep the single VxD and worker-owned services.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T500 S14 P2, Ordinary Mode. |
-| Admission And Approval | Owner reopened T500 for S14 with parallel agents and isolated prototype verification. |
+| Identifier Mode | M0 T500 S14 P3, Ordinary Mode. |
+| Admission And Approval | Owner selected B2, excluded Fast BOP and timer polling, and requested a joint follow-up audit. |
 | Candidate Proposal | [MLTITASK standard VDD feasibility](../proposals/proposal-mltitask-vdd-001.md). |
-| Objective | Establish feasibility of XP VDD registration, COMMAND routing, IRQ, guest memory and executor ownership. Require evidence before creating sibling mltitask-386 and mltitask-dll. |
-| Non-goals | No private worker exports or new protocols, original guest edits, live installs, publication or product migration during feasibility review. |
+| Objective | Verify B2 encoding and full-width return IP on both CCPU builds. Record COMMAND and IRQ integration criteria. |
+| Non-goals | No private worker exports, forwarding DLL, original guest edits, live installs, publication or product migration during P3. |
 | Reference Baseline | Main f64011634 after [S13](../history/m0-t500-s13-closure.md). No deferred P delivery. Seven [unapproved dependencies](../etc/evidence/t500-reopened.md) remain outside scope. |
 | Files And ABI Surface | Read existing sources, paired runtime, pinned XP and VDD. Documents and ignored build prototypes. Private guest copies only. |
 | Applicable Rules | EXECUTION, architecture and coding rules, source policy, documentation governance and both mirror registers. |

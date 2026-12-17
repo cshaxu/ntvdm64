@@ -10,3 +10,8 @@ and ignored build prototypes. Leave the deployed pair unchanged.
 4. Check executor, frontend, memory and input boundaries against XP exports.
 5. Report what is demonstrated and what still needs an exception. Only
    proceed to flat mltitask-386 and mltitask-dll siblings when viable.
+
+## S14 P3 owner decision
+
+Use B2 with a single VxD. Exclude Fast BOP and polling. Review COMMAND,
+IRQ and the worker together against the [prototype criteria](../etc/evidence/t500-s14.md).
