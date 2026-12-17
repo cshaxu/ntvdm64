@@ -42,6 +42,16 @@ extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
 static unsigned long delay_us;
+static MMRESULT WINAPI open_midi(LPHMIDIOUT out, UINT id, DWORD cb, DWORD arg, DWORD flags)
+{
+    (void)id; (void)cb; (void)arg; (void)flags;
+    *out=(HMIDIOUT)1;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI midi_header(HMIDIOUT device, LPMIDIHDR hdr, UINT size)
+{ (void)device; (void)hdr; (void)size; return MMSYSERR_NOERROR; }
+static MMRESULT WINAPI midi_done(HMIDIOUT device)
+{ (void)device; return MMSYSERR_NOERROR; }
 static DWORD midi_volume, fm_volume;
 static unsigned midi_writes, fm_writes;
 static MMRESULT WINAPI read_midi_volume(HMIDIOUT device, DWORD *value)
@@ -281,10 +291,17 @@ int main(void)
         SetVolumeProc=NULL;
 
         /* Exercise the real mixer and WinMM gain path with separate device sinks. */
-        HMidiOut=(HMIDIOUT)&midi_volume;
+        MidiOpenProc=open_midi;
+        MidiPrepareHeaderProc=MidiUnprepareHeaderProc=midi_header;
+        MidiCloseProc=MidiResetProc=midi_done;
         HFM=(HMIDIOUT)&fm_volume;
         GetMidiVolumeProc=read_midi_volume;
         SetMidiVolumeProc=write_midi_volume;
+        midi_volume=0x34563456;
+        if(!InitializeMidi() || midi_writes)return 103;
+        CloseMidiDevice();
+        if(!OpenMidiDevice(0) || midi_volume!=0x34563456)return 108;
+        midi_writes=0;
         MixerSetMidiVolume(0);
         if(midi_volume || fm_volume || !midi_writes || !fm_writes)return 88;
         for(master=0;master<8;++master){
@@ -302,7 +319,20 @@ int main(void)
         }
         MixerSetMasterVolume(0);
         if(midi_volume || fm_volume || observed_gain)return 92;
-        HMidiOut=HFM=NULL;
+        CloseMidiDevice();
+        if(midi_volume!=0x34563456)return 104;
+        {
+            unsigned fm_before=fm_writes;
+            if(!OpenMidiDevice(0) || midi_volume || fm_writes!=fm_before)return 105;
+            CloseMidiDevice();
+            midi_volume=0x43214321;
+            MixerSetMasterVolume(14);
+            MixerSetMidiVolume(8);
+            if(!OpenMidiDevice(0) || midi_volume!=fm_volume || !midi_volume)return 106;
+        }
+        DetachMidi();
+        if(midi_volume!=0x43214321)return 107;
+        HFM=NULL;
         GetMidiVolumeProc=NULL;
         SetMidiVolumeProc=NULL;
         ResetMixer();

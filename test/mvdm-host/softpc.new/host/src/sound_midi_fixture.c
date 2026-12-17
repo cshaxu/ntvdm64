@@ -19,6 +19,7 @@ MIDIRESETPROC MidiResetProc;
 MIDICLOSEPROC MidiCloseProc;
 MIDIPREPAREHEADERPROC MidiPrepareHeaderProc;
 MIDIUNPREPAREHEADERPROC MidiUnprepareHeaderProc;
+IU16 MixerGetMidiGain(void) { return 0; }
 VOID DbgOut(char *format, ...) { (void)format; }
 
 static DWORD volume;

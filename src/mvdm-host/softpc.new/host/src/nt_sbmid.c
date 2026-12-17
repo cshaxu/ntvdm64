@@ -34,6 +34,9 @@ BOOL MidiInitialized = FALSE;
 
 DWORD OriginalMidiVol;
 DWORD PreviousMidiVol;
+static BOOL MidiVolumeSet;
+IU16 MixerGetMidiGain(void);
+#line 37
 
 typedef struct {
     //ULONG Time;
@@ -106,6 +109,9 @@ Return Value:
        }
        GetMidiVolumeProc(HMidiOut, &OriginalMidiVol);
        PreviousMidiVol = OriginalMidiVol;
+       if (MidiVolumeSet)
+           SetMidiOutVolume(MixerGetMidiGain() * 0x10001u);
+#line 109
    }
    return TRUE;
 }
@@ -134,6 +140,8 @@ Return Value:
 {
     DWORD currentVol;
 
+    MidiVolumeSet = TRUE;
+#line 137
     if (HMidiOut) {
         if (GetMidiVolumeProc(HMidiOut, &currentVol) == MMSYSERR_NOERROR) {
             if (currentVol != PreviousMidiVol) {
@@ -310,6 +318,8 @@ Return Value:
     // Open MIDI device
     //
 
+    MidiVolumeSet = FALSE;
+#line 313
     OpenMidiDevice(0);
 
     if (HMidiOut) {

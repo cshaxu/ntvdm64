@@ -18,7 +18,15 @@
 #include "nt_sb.h"
 
 void SbApplyMixer(void);
-static void MidiApplyMixer(void);
+IU16 MixerGetMidiGain(void);
+
+static void MidiApplyMixer(void)
+{
+    DWORD volume = MixerGetMidiGain() * 0x10001u;
+    if (HFM)
+        SetMidiVolumeProc(HFM, volume);
+    SetMidiOutVolume(volume);
+}
 #line 20
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);
@@ -332,11 +340,7 @@ IU16 MixerGetVoiceGain(void)
     return MixerGain(((MixerSettings.VoiceVolume >> 1) & 3) * 0x4000u);
 }
 
-static void MidiApplyMixer(void)
+IU16 MixerGetMidiGain(void)
 {
-    ULONG volume = MixerGain(((MixerSettings.FMVolume >> 1) & 7) * 0x2000u);
-    volume += volume << 16;
-    if (HFM)
-        SetMidiVolumeProc(HFM, volume);
-    SetMidiOutVolume(volume);
+    return MixerGain(((MixerSettings.FMVolume >> 1) & 7) * 0x2000u);
 }
