@@ -5,6 +5,8 @@
 #include <string.h>
 #include "insignia.h"
 #include "host_def.h"
+#include "ios.h"
+#include "mouse.h"
 #include "egacpu.h"
 #include "egaread.h"
 #include "egaports.h"
@@ -1041,6 +1043,31 @@ static int check_text_aperture(void)
     return 0;
 }
 
+static int check_inport(void)
+{
+    half_word value;
+    unsigned reg;
+    io_define_inb(MOUSE_ADAPTOR, mouse_inb);
+    io_define_outb(MOUSE_ADAPTOR, mouse_outb);
+    for (reg = MOUSE_PORT_START; reg <= MOUSE_PORT_END; ++reg)
+        io_connect_port(reg, MOUSE_ADAPTOR, IO_READ_WRITE);
+    inb(MOUSE_PORT_2, &value);
+    CHECK(value == 0xde);
+    inb(MOUSE_PORT_2, &value);
+    CHECK(value == 0x10);
+    inb(MOUSE_PORT_0, &value);
+    CHECK(value == IO_EMPTY_PORT_BYTE_VALUE);
+    for (reg = 0; reg < 8; ++reg) {
+        outb(MOUSE_PORT_0, reg);
+        value = 0x5a;
+        inb(MOUSE_PORT_1, &value);
+        CHECK(value == (reg >= 3 && reg <= 6 ? IO_EMPTY_PORT_BYTE_VALUE : 0));
+    }
+    inb(MOUSE_PORT_3, &value);
+    CHECK(value == IO_EMPTY_PORT_BYTE_VALUE);
+    return 0;
+}
+
 int main(void)
 {
     static const IUH values[]={0,0x5a,0x80000000,0xffffffff};
@@ -1268,6 +1295,7 @@ int main(void)
     CHECK(getVideodirty_total()==1000000);
     for(i=0;i<32;i++) CHECK(*scratch[i]==100+i);
     CHECK(check_text_aperture()==0);
+    CHECK(check_inport()==0);
     CHECK(cvidc_gc8_ports()==0);
     { const char message[]="PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation\r\n";
       WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),message,sizeof(message)-1,&written,NULL); }

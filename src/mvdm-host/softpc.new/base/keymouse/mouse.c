@@ -98,6 +98,7 @@ static int mouse_inb_toggle = 0;
 
 void mouse_inb IFN2(io_addr, port, half_word *, value)
 {
+    *value = IO_EMPTY_PORT_BYTE_VALUE;
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else   //NEC_98

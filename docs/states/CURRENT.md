@@ -10,29 +10,33 @@ Three distinct production files since S10 Full. Both releases and
 1076 unit runs verified. No integration test or S closure in this P.
 [P2 review](../etc/evidence/t499-s11-p2-midi.md) and
 [Small receipts](../etc/evidence/t499-s11-p2-results.json). P2 passed
+both releases and the dual-profile checkpoint. Three files through P2.
+
+[P3 review](../etc/evidence/t499-s11-p3-alignment.md) and
+[Small receipts](../etc/evidence/t499-s11-p3-results.json). P3 passed
 both releases and the dual-profile checkpoint. S11 remains open at
-three distinct production files since S10 Full.
+five distinct production files since S10 Full.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T499 S11 P2, Ordinary Mode. |
-| Admission And Approval | Owner approved reapplying MIDI gain at reopen and the shared gain getter. Continue Small P delivery. |
+| Identifier Mode | M0 T499 S11 P3, Ordinary Mode. |
+| Admission And Approval | Owner requests SoftPC alignment within standing limits, fixed 80-column stride. |
 | Candidate Proposal | [T499](../proposals/proposal-w9xfat-volume-refresh-001.md) and [S10](../etc/evidence/t499-s10-vga.md). |
-| Objective | Reapply guest MIDI gain at MPU reopen without changing an untouched device. Review reverse DSP convergence. |
-| Non-goals | No peer or guest writes, dynamic console buffers, WaveOut retirement or new audio path. |
-| Reference Baseline | cbe40b03a, read-only SoftPC 18306b5d and XP a2f6d7c93. |
-| Files And ABI Surface | nt_sbmxr.c, nt_sbmid.c, physical sound and standalone MIDI fixtures and release. Internal gain getter. Four new blocks and 14 lexical lines. |
-| Applicable Rules | EXECUTION, CODING, original source policy, mirror registers. |
-| Verification | Before/after controls, cached build, dual publication and audited dual-profile unit checkpoint. |
-| Expected Markers | Zero gain, master affects both outputs, independent voice, restore only owned changes. |
-| Asset Needs | Cached worker build and packaged guest baseline. |
-| Reporting Requirements | Costs, unit timings and limits. |
-| Stop Conditions | Unexplained regression or scope conflict. |
+| Objective | Review remaining peer groups. Align undefined InPort reads and CGA trace arity. |
+| Non-goals | No dynamic buffers, guest edits, peer dependency or device lifetime changes. |
+| Reference Baseline | 61ea6af75, read-only SoftPC 18306b5d and XP a2f6d7c93. |
+| Files And ABI Surface | mouse.c and nt_cga.c, CVIDC fixture, ledgers and release. No ABI change. Actual +3 lexical lines in two points. |
+| Applicable Rules | EXECUTION item 8, CODING, original source policy, mirror registers. |
+| Verification | Negative control, cached build, dual publication and audited dual-profile unit checkpoint. |
+| Expected Markers | Empty port FFh, working InPort ID and register reads, matching trace arity and unchanged 40/80 painting. |
+| Asset Needs | Cached worker builds and packaged guest baseline. |
+| Reporting Requirements | Three-way projection, XP costs, unit timings and limits. |
+| Stop Conditions | Scope or standing budget exceeded, unexplained regression. |
 | Exit Criteria | Small P delivery, commit and push. Keep S11 open. |
-| Original Owner Request | Approve shared MIDI getter and reopen fix. Assess DSP convergence in both directions and supply peer prompt. |
-| Similar-Issue Sweep | FM and MIDI writes, reset, external changes, read and write failure, calibration and legacy DSP consumers. |
+| Original Owner Request | Align transferable SoftPC code within standing limits and retain fixed 80 columns. |
+| Similar-Issue Sweep | Device initialization, IRQ, CPU and presentation consumers, snapshot ownership, graphics panning. |
 
 ## S10 Closure Record
 

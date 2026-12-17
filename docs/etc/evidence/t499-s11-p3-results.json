@@ -1,0 +1,143 @@
+{
+  "baseline": "61ea6af75",
+  "peer": "18306b5d",
+  "xp": "a2f6d7c93",
+  "inputs": {
+    "src/mvdm-host/softpc.new/base/keymouse/mouse.c": "e8a5dc43fb57b97aaeb32473fa74f5dea081583a60caaf06a4d32e076c1eb83e",
+    "src/mvdm-host/softpc.new/host/src/nt_cga.c": "02059bb90b3da2d6f49354c809488cec8d0fdeced71e2eb38683434be07eb5d4",
+    "test/integration/ccpu/cvidc_vector_binding_fixture.c": "15d343ae7133572807d1a4d16f8224966a4072b9c346464f2e6209c6a264e734"
+  },
+  "hostPackage": "C52DABE6-F7B7-42BD-AC93-35BCF94232DA",
+  "manifestSha256": "107eb1e7d11547280ae9f8a03c06ba3c2988a159d82c9fb840677ccc3c184bfe",
+  "verifiedPerLocation": {
+    "assets/release": 13,
+    "O:/WINNT/system32": 13
+  },
+  "baselineFixtureExit": {
+    "cvidc-vector-binding-fixture": 1,
+    "planar-object": 0
+  },
+  "candidateFixtureExit": {
+    "cvidc-vector-binding-fixture": 0,
+    "planar-object": 0
+  },
+  "unitRuns": 1076,
+  "outsideSelection": 200,
+  "cpuFlags": {
+    "msvc-x86-release": {
+      "mouse.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ],
+      "nt_cga.c": [
+        [
+          "/DSPC386",
+          "/DSPC486"
+        ]
+      ]
+    },
+    "msvc-x86-spc386-release": {
+      "mouse.c": [
+        [
+          "/DSPC386"
+        ]
+      ],
+      "nt_cga.c": [
+        [
+          "/DSPC386"
+        ]
+      ]
+    }
+  },
+  "suites": [
+    {
+      "name": "test-support",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 43,
+      "preparationMs": 6,
+      "buildMs": 0,
+      "executionMs": 2247,
+      "elapsedMs": 2413
+    },
+    {
+      "name": "ctest",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 168,
+      "preparationMs": 563,
+      "buildMs": 11673,
+      "executionMs": 11552,
+      "elapsedMs": 23962
+    },
+    {
+      "name": "addon",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 34,
+      "preparationMs": 2,
+      "buildMs": 36033,
+      "executionMs": 46359,
+      "elapsedMs": 82561
+    },
+    {
+      "name": "native-contracts",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 200,
+      "preparationMs": 132,
+      "buildMs": 34140,
+      "executionMs": 21054,
+      "elapsedMs": 55496
+    },
+    {
+      "name": "host-objects",
+      "status": "passed",
+      "cpuProfile": "spc486",
+      "runs": 278,
+      "preparationMs": 60,
+      "buildMs": 52826,
+      "executionMs": 27839,
+      "elapsedMs": 80908
+    },
+    {
+      "name": "cpu-ctest-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 168,
+      "preparationMs": 463,
+      "buildMs": 15261,
+      "executionMs": 11429,
+      "elapsedMs": 27361
+    },
+    {
+      "name": "cpu-native-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 106,
+      "preparationMs": 50,
+      "buildMs": 73864,
+      "executionMs": 10934,
+      "elapsedMs": 85060
+    },
+    {
+      "name": "cpu-host-spc386",
+      "status": "passed",
+      "cpuProfile": "spc386",
+      "runs": 79,
+      "preparationMs": 15,
+      "buildMs": 24285,
+      "executionMs": 8959,
+      "elapsedMs": 33476
+    }
+  ],
+  "timings": {
+    "preparationMs": 1435,
+    "buildMs": 248082,
+    "executionMs": 140373,
+    "elapsedMs": 308928
+  },
+  "integration": "Not selected for Small"
+}
